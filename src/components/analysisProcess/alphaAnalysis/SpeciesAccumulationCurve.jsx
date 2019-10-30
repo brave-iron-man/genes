@@ -1,0 +1,125 @@
+import React, { Component } from "react";
+import { Tabs, Icon, Collapse } from "antd";
+import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import { customPanelStyle } from "../../../utils/utils";
+
+const { TabPane } = Tabs;
+const { Panel } = Collapse;
+
+class SpeciesAccumulationCurve extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      collapseData: [
+        {
+          title: "功能简介",
+          content:
+            "物种累积曲线用于衡量和预测群落中物种丰富度随样本量扩大而增加的幅度，被广泛用于判断样本量是否足够并估计群落丰富度。一般而言，在样本量较少时，随着新样本的加入，将有较大可能性发现大量的新物种，此时曲线将呈现急剧上升的形态；当样本量已经较大时，此时群落中的ASV/OTU总数将不再随着新样本的加入而显著增加，曲线也将趋于平缓。"
+        },
+        {
+          title: "图表注解",
+          content: {
+            graphic_annotation:
+              "每个panel对应一种alpha多样性指数,在其顶端灰色区域标识。每个panel中，横坐标为分组标签，纵坐标为相应alpha多样性指数的值。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile range，IQR)；中位线，中位数；上下边缘，最大最小内围值(1.5倍的IQR)；在上下边缘的外部的点，表示异常值。多样性指数标签下的数字为Kruskal-Wallis检验的P值。",
+            table_notes:
+              "表中第一列为样本名，之后各列分别对应每个样本在相同测序深度下的alpha多样性指数计算结果。"
+          }
+        }
+      ]
+    };
+  }
+  render() {
+    const { collapseData } = this.state;
+
+    return (
+      <div className="analysis-container">
+        <HeaderComponent
+          firstTitle="Alpha多样性分析"
+          secondTitle="物种累积曲线"
+        />
+        <div className="analysis-process-content">
+          <div className="left-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="picture" />
+                    结果统计图
+                  </span>
+                }
+                key="1"
+              >
+                <div className="project-overview">
+                  <DownloadComponent />
+                  <div className="image-container">
+                    <img src={require("../chartImages/u2699.png")} alt="" />
+                  </div>
+                </div>
+              </TabPane>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="table" />
+                    结果统计表
+                  </span>
+                }
+                key="2"
+              >
+                <div className="project-overview left-process-overview">
+                  暂无表格数据
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+          <div className="right-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane tab="图表说明" key="1">
+                <div className="right-process-overview">
+                  <CollapseComponent collapseData={collapseData} />
+                </div>
+              </TabPane>
+              <TabPane tab="分析设置" key="2">
+                <div className="right-process-overview"></div>
+              </TabPane>
+              <TabPane tab="图表调整" key="3">
+                <div className="right-process-overview">
+                  <Collapse
+                    bordered={false}
+                    defaultActiveKey={[]}
+                    expandIcon={({ isActive }) => (
+                      <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                    )}
+                  >
+                    <Panel
+                      header="图表设置"
+                      key="1"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="主标题设置"
+                      key="2"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Y轴设置"
+                      key="3"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Z轴设置"
+                      key="4"
+                      style={customPanelStyle}
+                    ></Panel>
+                  </Collapse>
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+export default SpeciesAccumulationCurve;

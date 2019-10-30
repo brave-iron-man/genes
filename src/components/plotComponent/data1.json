@@ -1,0 +1,34 @@
+{
+  "name": "all",
+  "children": [
+    {
+      "name": "I",
+      "children": [{ "name": "Mo" }, { "name": "Tu" }]
+    },
+    {
+      "name": "II",
+      "children": [
+        {
+          "name": "We"
+        },
+        {
+          "name": "Th"
+        },
+        {
+          "name": "Fr"
+        },
+        {
+          "name": "III",
+          "children": [
+            {
+              "name": "Sa"
+            },
+            {
+              "name": "Su"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

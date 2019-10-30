@@ -1,0 +1,666 @@
+.overview {
+  display: inline-table;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #f5f5f5;
+  .title {
+    margin-bottom: 20px;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 28px;
+    color: rgba(41, 36, 35, 1);
+  }
+  .info {
+    display: flex;
+  }
+  .user,
+  .storage {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 49%;
+    height: 179px;
+    background: #fff;
+  }
+  // 用户信息
+  .user {
+    margin-right: 2%;
+    .center {
+      text-align: center;
+    }
+    .user-item1 {
+      width: 21%;
+      min-width: 125px;
+      .center;
+    }
+    .user-item2 {
+      width: 43%;
+    }
+    .user-item3 {
+      width: 17%;
+      min-width: 70px;
+      border-right: 1px solid #eee;
+      .center;
+    }
+    .user-item4 {
+      width: 19%;
+      min-width: 80px;
+      .center;
+    }
+    .avatar {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+    }
+    .name {
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 20px;
+      color: rgba(102, 102, 102, 1);
+    }
+    .unsign {
+      width: 86px;
+      height: 28px;
+      line-height: 26px;
+      text-align: center;
+      font-size: 14px;
+      border: 1px solid rgba(83, 169, 255, 1);
+      color: rgba(83, 169, 255, 1);
+      cursor: pointer;
+    }
+
+    .sign {
+      color: #ccc;
+      border-color: #ccc;
+      cursor: default;
+    }
+
+    .all,
+    .get {
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 20px;
+      color: rgba(131, 132, 134, 0.8);
+    }
+    .all {
+      display: inline-block;
+    }
+    .time {
+      line-height: 27px;
+      color: #666;
+      font-size: 24px;
+      font-family: Helvetica;
+    }
+    .day {
+      color: #666;
+      font-size: 14px;
+      font-family: PingFang SC;
+    }
+    .amount {
+      min-width: 89px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+      font-size: 24px;
+      font-family: Helvetica;
+      line-height: 27px;
+      color: rgba(246, 175, 63, 1);
+    }
+  }
+  // 存储空间
+  .storage {
+    .space,
+    .flow {
+      width: 50%;
+    }
+    .space-padding {
+      width: 100%;
+      padding-left: 8.7%;
+      padding-right: 10%;
+      border-right: 1px solid #eeeeee;
+    }
+    .flow-padding {
+      width: 100%;
+      padding-left: 11%;
+      padding-right: 8%;
+    }
+    .title {
+      font-size: 14px;
+      font-family: PingFang SC;
+      font-weight: bold;
+      line-height: 20px;
+      color: rgba(102, 102, 102, 1);
+    }
+    .size {
+      margin-bottom: 20px;
+      font-size: 16px;
+      font-family: PingFang SC;
+      line-height: 25px;
+      color: rgba(102, 102, 102, 1);
+    }
+    .size-item1,
+    .size-item2 {
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .size-item2 {
+      margin: 0 5px;
+    }
+    .size-item3 {
+      font-size: 14px;
+      // margin-left: 5px;
+    }
+
+    .progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .progress-item1 {
+      position: relative;
+      width: calc(~"100% - 45px");
+      height: 5px;
+      border-radius: 100px;
+    }
+    .progress-bottom,
+    .progress-start,
+    .progress-end {
+      position: absolute;
+      height: 100%;
+      border-radius: 100px;
+    }
+    .progress-bottom {
+      width: 100%;
+      background: rgba(238, 238, 238, 1);
+    }
+    .progress-start {
+      //   width: 10%;
+      background: rgba(0, 185, 255, 1);
+      box-shadow: 0px 1px 4px rgba(0, 185, 255, 0.5);
+    }
+    .progress-end {
+      width: 1%;
+      background: rgba(255, 92, 80, 1);
+      box-shadow: 0px 1px 4px rgba(255, 92, 80, 1);
+    }
+    .progress-item2 {
+      font-size: 14px;
+      font-family: PingFang SC;
+      font-weight: bold;
+      line-height: 20px;
+      color: rgba(102, 102, 102, 1);
+    }
+  }
+  // tab切换
+  .tab-title {
+    display: inline-flex;
+    height: 102px;
+    align-items: center;
+    .recommend-box,
+    .record-box,
+    .project-box {
+      display: flex;
+      height: 42px;
+      align-items: center;
+      font-size: 14px;
+      color: rgba(131, 132, 134, 0.8);
+      border-bottom: 2px solid #f5f5f5;
+      cursor: pointer;
+    }
+    .recommend-box {
+      margin-left: 10px;
+      margin-right: 20px;
+    }
+    .record-box {
+      margin: 0 20px;
+    }
+    .project-box {
+      margin-left: 20px;
+    }
+    .active {
+      font-size: 16px;
+      color: #53a9ff;
+      border-bottom: 2px solid rgba(83, 169, 255, 1);
+    }
+    .recommend-txt,
+    .record-txt,
+    .project-txt {
+      margin-left: 10px;
+      font-family: PingFang SC;
+      line-height: 20px;
+    }
+    .recommend {
+      width: 15px;
+      height: 18px;
+      background: url("../image/recommend.png") no-repeat center;
+    }
+    .recommend-active {
+      background: url("../image/recommended.png") no-repeat center;
+    }
+    .record {
+      width: 15px;
+      height: 15px;
+      background: url(../image/info_application.png) no-repeat center;
+    }
+    .record-active {
+      width: 15px;
+      height: 15px;
+      background: url(../image/info_applicationed.png) no-repeat center;
+    }
+    .project {
+      width: 15px;
+      height: 16px;
+      background: url(../image/info_project.png) no-repeat center;
+    }
+    .project-active {
+      width: 15px;
+      height: 16px;
+      background: url(../image/info_projected.png) no-repeat center;
+    }
+  }
+  // 推荐和记录
+  .recommend-ul {
+    .recommend-li {
+      position: relative;
+      width: 23.5%;
+      height: 171px;
+      margin-right: 2%;
+      margin-bottom: 2%;
+      padding-top: 40px;
+      background: #fff;
+      border-radius: 2px;
+      box-shadow: 0px 3px 6px rgba(83, 169, 255, 0.1);
+      cursor: pointer;
+    }
+    .recommend-li:nth-child(4n) {
+      margin-right: 0;
+    }
+    @media screen and (max-width: 1700px) {
+      .recommend-li {
+        width: 30%;
+        min-width: 300px;
+      }
+      .recommend-li:nth-child(4n) {
+        margin-right: 2%;
+      }
+      .recommend-li:nth-child(3n) {
+        margin-right: 0;
+      }
+    }
+    .recommend-li-item1,
+    .time {
+      display: flex;
+    }
+    .label {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+    }
+    .recommend-icon {
+      width: 24%;
+      min-width: 64px;
+    }
+    .recommend-icon-item {
+      width: 51px;
+      height: 58px;
+      margin: 0 auto;
+    }
+
+    .time {
+      align-items: center;
+    }
+    .time-item1 {
+      font-size: 16px;
+      font-family: PingFang SC;
+      font-weight: bold;
+      line-height: 22px;
+      margin-right: 20px;
+      color: rgba(102, 102, 102, 1);
+    }
+    .time-item2 {
+      font-size: 14px;
+      font-family: PingFang SC;
+      line-height: 20px;
+      color: rgba(102, 102, 102, 1);
+    }
+    .fn {
+      margin-top: 15px;
+      margin-bottom: 20px;
+    }
+    .fn-li {
+      width: 79px;
+      height: 24px;
+      font-size: 12px;
+      font-family: PingFang SC;
+      color: rgba(83, 169, 255, 1);
+      line-height: 22px;
+      text-align: center;
+      background: rgba(246, 251, 255, 1);
+      border: 1px solid rgba(208, 233, 250, 1);
+      border-radius: 2px;
+    }
+    .fn-item2 {
+      margin-left: 13px;
+    }
+    .feature {
+      font-size: 14px;
+      // margin-bottom: 20px;
+      font-family: PingFang SC;
+      // line-height: 24px;
+      line-height: 20px;
+      color: rgba(131, 132, 134, 0.8);
+    }
+  }
+
+  // 项目进展
+  .project-ul {
+    li {
+      width: 23.5%;
+      height: 171px;
+      margin-right: 2%;
+      margin-bottom: 2%;
+      cursor: pointer;
+      border-radius: 2px;
+      border: 1px solid #fff;
+      background: rgba(255, 255, 255, 1);
+      box-shadow: 0px 3px 6px rgba(83, 169, 255, 0.1);
+    }
+    li:nth-child(4n) {
+      margin-right: 0;
+    }
+    @media screen and (max-width: 1700px) {
+      li {
+        width: 30%;
+        min-width: 300px;
+      }
+      li:nth-child(4n) {
+        margin-right: 2%;
+      }
+      li:nth-child(3n) {
+        margin-right: 0;
+      }
+    }
+
+    .project-ul-li-item1 {
+      width: 47%;
+      min-width: 148px;
+      text-align: center;
+      margin-top: 12px;
+      margin-bottom: 31px;
+      font-size: 12px;
+      line-height: 16px;
+      color: rgba(131, 132, 134, 0.8);
+      span {
+        font-family: Helvetica;
+      }
+    }
+    .project-ul-li-item2 {
+      display: flex;
+    }
+    .new-add-box {
+      padding-top: 0;
+    }
+    .project-icon {
+      width: 25%;
+      min-width: 66px;
+    }
+    .content {
+      width: 75%;
+    }
+    .project-icon-item {
+      width: 58px;
+      height: 66px;
+      margin: 0 auto;
+    }
+    .time,
+    .progress {
+      display: flex;
+    }
+    .time {
+      height: 22px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .time-item1 {
+      white-space: nowrap;
+      margin-right: 30px;
+      font-size: 16px;
+      font-family: PingFang SC;
+      font-weight: bold;
+      line-height: 22px;
+      color: rgba(102, 102, 102, 1);
+    }
+    .time-item2 {
+      font-size: 14px;
+      white-space: nowrap;
+      font-family: Helvetica;
+      line-height: 36px;
+      color: rgba(131, 132, 134, 0.8);
+    }
+    .progress-item1,
+    .progress-item2,
+    .progress-item3 {
+      position: relative;
+    }
+    .progress-item1 {
+      width: 36.5%;
+    }
+    .progress-item2 {
+      width: 36%;
+    }
+    .progress-item3 {
+      width: 27.5%;
+    }
+    .found-box,
+    .analyze-box,
+    .unsuccess-box {
+      position: absolute;
+    }
+
+    .found,
+    .analyze,
+    .analyzing,
+    .unsuccess,
+    .success,
+    .fail {
+      position: relative;
+      z-index: 11;
+    }
+    .found {
+      width: 20px;
+      height: 20px;
+      margin: 0 auto;
+      background: url(../image/form.png) no-repeat center;
+      background-color: #fff;
+    }
+    .found-border,
+    .analyze-border {
+      position: absolute;
+      width: 100%;
+      height: 1px;
+      top: 11px;
+      border-bottom: 1px dashed rgba(204, 204, 204, 1);
+    }
+    .found-border {
+      right: -4px;
+    }
+    .analyze-border {
+      right: -6px;
+    }
+    .analyze,
+    .analyzing {
+      width: 21px;
+      height: 20px;
+      margin: 0 auto;
+    }
+    .analyze {
+      background: url(../image/analysis_completed.png) no-repeat center;
+      background-color: #fff;
+    }
+    .analyzing {
+      background: url(../image/analyzing.png) no-repeat center;
+      background-color: #fff;
+    }
+    .unsuccess,
+    .success,
+    .fail {
+      width: 21px;
+      height: 21px;
+      margin: 0 auto;
+    }
+    .unsuccess {
+      background: url(../image/undone.png) no-repeat center;
+      background-color: #fff;
+    }
+    .success {
+      background: url(../image/carry_out.png) no-repeat center;
+      background-color: #fff;
+    }
+    .fail {
+      background: url(../image/failure.png) no-repeat center;
+      background-color: #fff;
+    }
+    .found-txt,
+    .analyze-txt,
+    .unsuccess-txt {
+      margin-top: 10px;
+      font-size: 12px;
+      font-family: PingFang SC;
+      line-height: 17px;
+      color: rgba(131, 132, 134, 0.8);
+    }
+    .analyzing-txt {
+      color: rgba(246, 175, 63, 1);
+    }
+    .success-txt {
+      color: rgba(24, 209, 129, 1);
+    }
+    .fail-txt {
+      color: rgba(255, 80, 80, 1);
+    }
+
+    .new-add {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+      div {
+        text-align: center;
+      }
+    }
+    .new-add-item2 {
+      margin-top: 14px;
+      font-size: 12px;
+      font-family: PingFang SC;
+      line-height: 17px;
+      color: rgba(83, 169, 255, 1);
+    }
+  }
+
+  .recommend-ul,
+  .project-ul {
+    .BoxPlot {
+      background: url(../image/chart_box.png) no-repeat center;
+      background-size: cover;
+    }
+    .HeatMap {
+      background: url(../image/chart_heat.png) no-repeat center;
+      background-size: cover;
+    }
+    .TreePlot {
+      background: url(../image/chart_tree.png) no-repeat center;
+      background-size: cover;
+    }
+    .FlowerPlot {
+      background: url(../image/chart_flower.png) no-repeat center;
+      background-size: cover;
+    }
+    .NetWorkPlot {
+      background: url(../image/chart_network.png) no-repeat center;
+      background-size: cover;
+    }
+    .ChordPlot {
+      background: url(../image/chart_chord.png) no-repeat center;
+      background-size: cover;
+    }
+    .VennPlot {
+      background: url(../image/chart_venn.png) no-repeat center;
+      background-size: cover;
+    }
+    .PiePlot {
+      background: url(../image/chart_pie.png) no-repeat center;
+      background-size: cover;
+    }
+    .BarPlot {
+      background: url(../image/chart_bar.png) no-repeat center;
+      background-size: cover;
+    }
+    .PCAPlot {
+      background: url(../image/chart_pca.png) no-repeat center;
+      background-size: cover;
+    }
+    .PCA3DPlot {
+      background: url(../image/chart_3dpca.png) no-repeat center;
+      background-size: cover;
+    }
+    .PieNetWorkPlot {
+      background: url(../image/chart_pienetwork.png) no-repeat center;
+      background-size: cover;
+    }
+    .MutuBoxPlot {
+      background: url(../image/chart_interaction_boxplot.png) no-repeat center;
+      background-size: cover;
+    }
+    .NMDSPlot {
+      background: url(../image/chart_nmds.png) no-repeat center;
+      background-size: cover;
+    }
+    .AbundancePlot {
+      background: url(../image/chart_abundance.png) no-repeat center;
+      background-size: cover;
+    }
+  }
+  // 项目进展无数据
+  .nodata-box {
+    display: none;
+    width: 100%;
+    height: ~"calc(100% - 329px)";
+    text-align: center;
+    background: #fff;
+    .nodata {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .nodata-item {
+      display: none;
+    }
+    .nodata-txt {
+      color: #ccc;
+      font-size: 20px;
+      margin-top: 10px;
+    }
+    .btn {
+      width: 110px;
+      height: 40px;
+      margin: 0 auto;
+      margin-top: 30px;
+      line-height: 40px;
+      text-align: center;
+      border-radius: 2px;
+      font-size: 16px;
+      cursor: pointer;
+      font-family: PingFang SC;
+      color: rgba(208, 233, 250, 1);
+      background: linear-gradient(
+        90deg,
+        rgba(0, 166, 251, 1) 0%,
+        rgba(68, 129, 235, 1) 100%
+      );
+      box-shadow: 0px 3px 6px rgba(3, 126, 228, 0.5);
+    }
+  }
+}

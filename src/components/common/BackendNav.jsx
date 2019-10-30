@@ -1,0 +1,142 @@
+import React, { Component } from "react";
+import { Input, Icon } from "antd";
+import { storageFn } from "../../utils/utils";
+import { history } from "../../App";
+import LoginInfo from "./LoginInfo";
+import $ from "jquery";
+import "../../style/backendNav";
+
+const { Search } = Input;
+
+class BackendNav extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      login: false, //登录
+      ready: false, //
+      img: ""
+    };
+  }
+
+  componentDidMount() {
+    // 这个是防止登录成功后刷新页面出现注册登录按钮
+    this.setState({
+      login: true
+    });
+
+    if (storageFn("token")) {
+      this.setState({
+        login: true,
+        ready: true
+      });
+    } else {
+      this.setState({
+        login: false
+      });
+    }
+
+    // 个人信息展示
+    $(".bn-login, .bn-login-info-wrap")
+      .mouseenter(() => {
+        $(".bn-icon").css("transform", "rotate(180deg)");
+        $(".bn-login-info-wrap").css({ visibility: "visible", opacity: "1" });
+      })
+      .mouseleave(() => {
+        $(".bn-icon").css("transform", "rotate(0deg)");
+        $(".bn-login-info-wrap").css({ visibility: "hidden", opacity: 0 });
+      });
+  }
+
+  // 去首页
+  goHome = () => {
+    history.push("/home");
+  };
+
+  //登录
+  goLR = query => {
+    history.push({
+      pathname: query,
+      state: {
+        login: query
+      }
+    });
+  };
+
+  //设置头像
+  setAvatar = img => {
+    var d = new Date();
+    this.setState({
+      img: img + "?random=" + d.toUTCString()
+    });
+  };
+
+  render() {
+    return (
+      <div className="backend-nav">
+        <div className="bn-flex">
+          <div className="bn-flex-item1">
+            <img
+              src={require("../../image/logo.png")}
+              alt=""
+              onClick={this.goHome}
+              className="bn-logo"
+            />
+            <Search placeholder="搜索" className="search" />
+          </div>
+          <div
+            className={`bn-flex-item2${this.state.login ? " hide" : " show"}`}
+          >
+            <div className="flex">
+              <div className="flex-item1" onClick={() => this.goLR("/login")}>
+                <img src={require("../../image/log_in.png")} alt="" />
+                <span>登录</span>
+              </div>
+              <div
+                className="flex-item2"
+                onClick={() => this.goLR("/register")}
+              >
+                注册
+              </div>
+            </div>
+          </div>
+          <div
+            className={`bn-flex-item2${this.state.login ? " show" : " hide"}`}
+          >
+            <div
+              className={`bn-login${
+                (this.props.userInfo && this.props.userInfo.avatar) ||
+                this.state.img
+                  ? " show"
+                  : " hide"
+              }`}
+            >
+              {this.props.userInfo ? (
+                <img
+                  src={this.props.userInfo.avatar}
+                  className="bn-login-portrait"
+                  alt=""
+                />
+              ) : (
+                <img
+                  src={this.state.img}
+                  className="bn-login-portrait"
+                  alt=""
+                />
+              )}
+              <Icon type="caret-down" className="bn-icon transition" />
+            </div>
+            <div className="bn-login-info-wrap">
+              <LoginInfo
+                userInfo={this.props.userInfo}
+                setAvatar={this.setAvatar}
+                setUser={this.props.setUser}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default BackendNav;

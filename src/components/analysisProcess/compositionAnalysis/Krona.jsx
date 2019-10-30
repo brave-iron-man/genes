@@ -1,0 +1,125 @@
+import React, { Component } from "react";
+import { Tabs, Icon, Collapse } from "antd";
+import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import { customPanelStyle } from "../../../utils/utils";
+
+const { TabPane } = Tabs;
+const { Panel } = Collapse;
+
+class Krona extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      collapseData: [
+        {
+          title: "功能简介",
+          content:
+            "使用Krona软件 (https://github.com/marbl/Krona/wiki)进行群落分类学组成的交互展示。"
+        },
+        {
+          title: "图表注解",
+          content: {
+            graphic_annotation:
+              "该网页文件对样本分类学组成进行交互展示，圆圈从内到外依次代表门、纲、目、科、属五个分类水平，扇形的大小反映了不同分类单元的相对丰度高低，并给出具体数值。在每个分类水平，各分类单元以不同的颜色加以区分。网页左上方提供了图形的可视化选项，可通过点击相应按钮调整图形的尺寸和显示的分类水平深度等。点击图形中某一分类单元，将在网页右上方显示它在各分类层次中所占的比例。",
+            table_notes: "无"
+          }
+        }
+      ]
+    };
+  }
+  render() {
+    const { collapseData } = this.state;
+
+    return (
+      <div className="analysis-container">
+        <HeaderComponent
+          firstTitle="物种组成分析"
+          secondTitle="Krona物种组成图"
+        />
+        <div className="analysis-process-content">
+          <div className="left-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="picture" />
+                    结果统计图
+                  </span>
+                }
+                key="1"
+              >
+                <div className="project-overview">
+                  <iframe
+                    src="http://www.baidu.com"
+                    height="500px"
+                    width="100%"
+                    frameBorder="0"
+                  ></iframe>
+                </div>
+              </TabPane>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="table" />
+                    结果统计表
+                  </span>
+                }
+                key="2"
+              >
+                <div className="project-overview left-process-overview">
+                  无表格展示
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+          <div className="right-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane tab="图表说明" key="1">
+                <div className="right-process-overview">
+                  <CollapseComponent collapseData={collapseData} />
+                </div>
+              </TabPane>
+              <TabPane tab="分析设置" key="2">
+                <div className="right-process-overview"></div>
+              </TabPane>
+              <TabPane tab="图表调整" key="3">
+                <div className="right-process-overview">
+                  {/* <Collapse
+                    bordered={false}
+                    defaultActiveKey={[]}
+                    expandIcon={({ isActive }) => (
+                      <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                    )}
+                  >
+                    <Panel
+                      header="图表设置"
+                      key="1"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="主标题设置"
+                      key="2"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Y轴设置"
+                      key="3"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Z轴设置"
+                      key="4"
+                      style={customPanelStyle}
+                    ></Panel>
+                  </Collapse> */}
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+export default Krona;

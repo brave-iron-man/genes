@@ -1,0 +1,122 @@
+import axios from "axios";
+import settle from "axios/lib/core/settle";
+import { storageFn, storageDel } from "../utils/utils";
+import { history } from "../App";
+import { message } from "antd";
+
+const querystring = require("querystring");
+const REQUEST_TIMEOUT = 15000;
+const REQUEST_HEADERS = {};
+let baseURL = "";
+
+if (process.env.NODE_ENV === "development") {
+  // baseURL = "http://192.168.1.196:8000/";
+  baseURL = "http://47.103.176.40:9999/";
+} else if (process.env.NODE_ENV === "production") {
+  baseURL = "http://47.103.176.40/";
+}
+
+const instance = axios.create({
+  baseURL,
+  // timeout: REQUEST_TIMEOUT,
+  headers: REQUEST_HEADERS
+});
+const cacheMap = new Map();
+const wrapperAdapter = adapter => config => {
+  const cache = config.cache || false;
+  if (cache && cacheMap.has(config.url)) {
+    return new Promise((resolve, reject) => {
+      settle(resolve, reject, cacheMap.get(config.url));
+    });
+  }
+  return adapter(config);
+};
+
+// 请求拦截
+instance.interceptors.request.use(
+  config => {
+    config.params = { ...config.params };
+    config.headers["Authorization"] = storageFn("token")
+      ? "Bearer " + storageFn("token")
+      : "";
+    if (
+      config.headers["Content-Type"] === "application/x-www-form-urlencoded"
+    ) {
+      config.data = querystring.stringify(config.data);
+    }
+    config.adapter = wrapperAdapter(config.adapter); // 包装请求处理方法在请求之前查看缓存
+    return config;
+  },
+  error => {
+    Promise.reject(error);
+  }
+);
+
+// 响应拦截
+instance.interceptors.response.use(
+  response => {
+    if (response.config.cache) {
+      const cacheKey = response.config.url; // 使用缓存 根据请求地址 忽略参数
+      cacheMap.set(cacheKey, response);
+    }
+    if (
+      response.config.url.indexOf("user/register/") !== -1 ||
+      response.config.url.indexOf("user/login/") !== -1 ||
+      response.config.url.indexOf("user/mcode_login/") !== -1
+    ) {
+      storageFn("token", response.data.token);
+      setTimeout(function() {
+        history.push("/home");
+      }, 500);
+    }
+    return response;
+  },
+  error => {
+    // token失效
+    if (error.response) {
+      if (error.response.status === 401) {
+        // 无效时清楚token
+        storageDel("token");
+        storageDel("tab");
+        storageDel("plot");
+
+        history.push({
+          pathname: "/login"
+        });
+      } else if (error.response.status === 500) {
+        history.push({
+          pathname: "/login"
+        });
+      } else if (
+        error.response.status === 404 ||
+        error.response.status === 403
+      ) {
+        history.push({
+          pathname: "/sportContainer"
+        });
+      }
+      // 返回 response 里的错误信息
+      return error.response;
+    } else {
+      storageDel("token");
+      history.push({
+        pathname: "/sportContainer"
+      });
+    }
+  }
+);
+
+export default {
+  post(...options) {
+    return instance.post(...options);
+  },
+  get(...options) {
+    return instance.get(...options);
+  },
+  put(...options) {
+    return instance.put(...options);
+  },
+  patch(...options) {
+    return instance.patch(...options);
+  }
+};

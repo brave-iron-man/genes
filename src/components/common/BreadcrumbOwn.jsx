@@ -1,0 +1,67 @@
+/*
+ * @Author: wangyao
+ * @Date: 2019-10-23 11:44:29
+ * @Last Modified by: wangyao
+ * @Last Modified time: 2019-10-24 19:31:39
+ */
+import React from "react";
+import { Breadcrumb } from "antd";
+import { history } from "./../../App";
+const style = {
+  base: {
+    fontSize: 18,
+    color: "#666",
+    fontFamily: "PingFang SC"
+  },
+  cursor: {
+    cursor: "pointer"
+  },
+  active: {
+    fontWeight: 500,
+    color: "#292423"
+  }
+};
+
+const BreadcrumbOwn = props => {
+  // 返回
+  const goBack = index => {
+    if (
+      !index ||
+      props.breadcrumb.length <= 2 ||
+      props.breadcrumb.length === index + 1
+    )
+      return;
+    // 回退几步
+    let n = props.breadcrumb.length - index - 1;
+    history.go(-n);
+  };
+
+  // 添加加粗及手形
+  const active = index => {
+    if (index + 1 === props.breadcrumb.length) {
+      return style.active;
+    } else if (
+      index &&
+      props.breadcrumb.length > 2 &&
+      props.breadcrumb.length !== index + 1
+    ) {
+      return style.cursor;
+    }
+    return {};
+  };
+  return (
+    <Breadcrumb style={style.base}>
+      {props.breadcrumb &&
+        props.breadcrumb.map((item, index) => (
+          <Breadcrumb.Item
+            key={item}
+            onClick={() => goBack(index)}
+            style={active(index)}
+          >
+            {item}
+          </Breadcrumb.Item>
+        ))}
+    </Breadcrumb>
+  );
+};
+export default BreadcrumbOwn;

@@ -1,0 +1,163 @@
+/*
+ * @Author: wangyao 
+ * @Date: 2019-07-31 16:01:59 
+ * @Last Modified by: wangyao
+ * @Last Modified time: 2019-10-09 15:07:02
+ */
+// 项目数据
+.project-data {
+  // tab
+  .tab {
+    display: flex;
+    margin-top: 15px;
+    margin-bottom: 30px;
+    div {
+      display: inline-block;
+      height: 50px;
+      line-height: 50px;
+      font-size: 14px;
+      color: rgba(131, 132, 134, 0.8);
+      cursor: pointer;
+    }
+    .tab-item1 {
+      margin-right: 58px;
+    }
+    .active {
+      font-size: 16px;
+      font-weight: bold;
+      color: rgba(29, 106, 242, 1);
+      border-bottom: 2px solid rgba(29, 106, 242, 1);
+    }
+  }
+
+  // 个人数据
+  .personal {
+    .personal-tool {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+    .personal-tool-btn {
+      display: flex;
+      li {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 36px;
+        margin-right: 20px;
+        border-radius: 2px;
+        font-size: 14px;
+        color: rgba(215, 216, 218, 1);
+        border: 1px solid rgba(215, 216, 218, 1);
+        div {
+          margin-right: 10px;
+        }
+      }
+      .personal-tool-btn-item1,
+      .personal-tool-btn-item3,
+      .personal-tool-btn-item4,
+      .personal-tool-btn-item5,
+      .personal-tool-btn-item6 {
+        width: 100px;
+      }
+      .personal-tool-btn-item2 {
+        width: 142px;
+      }
+      .personal-tool-btn-item1 {
+        border: none;
+        color: rgba(245, 245, 245, 1);
+        background: rgba(215, 216, 218, 1);
+      }
+      .personal-active-border {
+        cursor: pointer;
+        color: rgba(83, 169, 255, 1);
+        border: 1px solid rgba(83, 169, 255, 1);
+      }
+      .personal-active-bg {
+        cursor: pointer;
+        background: rgba(83, 169, 255, 1);
+      }
+      .personal-upload {
+        width: 13px;
+        height: 16px;
+        background: url(../image/project-upload.png) no-repeat center;
+      }
+      .personal-folder {
+        width: 16px;
+        height: 15px;
+        background: url(../image/project-folder.png) no-repeat center;
+      }
+      .personal-folder-active {
+        background: url(../image/project-folder_active.png) no-repeat center;
+      }
+      .personal-download {
+        width: 13px;
+        height: 15px;
+        background: url(../image/download_project_gray.png) no-repeat center;
+      }
+      .personal-download-active {
+        background: url(../image/download_project.png) no-repeat center;
+      }
+      .personal-delete {
+        width: 14px;
+        height: 16px;
+        background: url(../image/delete_gray.png) no-repeat center;
+      }
+      .personal-delete-active {
+        background: url(../image/delete.png) no-repeat center;
+      }
+      .personal-copy {
+        width: 14px;
+        height: 16px;
+        background: url(../image/project-copy.png) no-repeat center;
+      }
+      .personal-copy-active {
+        background: url(../image/project-copy_active.png) no-repeat center;
+      }
+      .personal-move {
+        width: 15px;
+        height: 14px;
+        background: url(../image/project-move.png) no-repeat center;
+      }
+      .personal-move-active {
+        background: url(../image/project-move_active.png) no-repeat center;
+      }
+    }
+    .personal-tool-search-item {
+      width: 236px;
+      height: 32px;
+      border-radius: 2px;
+      input {
+        padding-left: 36px !important;
+        padding-right: 0;
+      }
+      span {
+        width: 0;
+        left: 10px !important;
+        top: 18px !important;
+      }
+    }
+
+    .breadcrumb {
+      font-size: 14px;
+      margin-bottom: 20px;
+      color: rgba(131, 132, 134, 0.8);
+    }
+  }
+
+  .add-in {
+    width: 150px;
+    vertical-align: middle;
+  }
+  .add-check {
+    margin-left: 5px;
+    color: #18d181;
+    cursor: pointer;
+  }
+  .add-close {
+    margin-left: 5px;
+    color: #ff5050;
+    cursor: pointer;
+  }
+}

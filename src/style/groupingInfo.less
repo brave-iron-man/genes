@@ -1,0 +1,330 @@
+.grouping-info-container {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.5);
+  .flex() {
+    display: flex;
+  }
+  .flex-align() {
+    align-items: center;
+  }
+  .flex-justify() {
+    justify-content: center;
+  }
+  .radius() {
+    border-radius: 2px;
+  }
+  .ellipsis() {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .widthheight(@width: 16px, @height: 16px) {
+    width: @width;
+    height: @height;
+  }
+  .font-size(@size: 14px) {
+    font-size: @size;
+  }
+  .grouping-info {
+    position: absolute;
+    .widthheight(726px, 615px);
+    left: 50%;
+    top: 50%;
+    padding: 24px 24px 32px 24px;
+    transform: translate(-50%, -50%);
+    border-radius: 4px;
+    background: #fff;
+  }
+  // 头部
+  .gi-header {
+    display: flex;
+    .flex;
+    .flex-align;
+    justify-content: space-between;
+    line-height: 25px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid rgba(204, 204, 204, 0.8);
+    .gi-header-item1 {
+      .font-size(18px);
+      font-weight: 800;
+      color: rgba(41, 36, 35, 1);
+    }
+    .gi-header-item2 {
+      .font-size(16px);
+      cursor: pointer;
+      color: #838486;
+      &:hover {
+        color: #000;
+      }
+    }
+  }
+  // section
+  .gi-section {
+    margin-top: 20px;
+    .gis-nav {
+      .flex;
+      justify-content: space-between;
+    }
+    .gis-nav-ul {
+      .flex;
+    }
+    .gis-nav-ul-li {
+      cursor: pointer;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .gisnu-li-close {
+      margin-bottom: 14px;
+    }
+    .gisnu-li-close-txt {
+      margin-right: 12px;
+      margin-left: 42px;
+      .font-size(16px);
+      font-weight: bold;
+      color: rgba(0, 0, 0, 0.4);
+    }
+    .gisnu-li-close-icon {
+      display: none;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.2);
+    }
+    .gisnu-li-active {
+      border-bottom: 2px solid #1d6af2;
+    }
+    .gisnu-li-close-active {
+      margin-left: 0;
+      color: #1d6af2;
+    }
+    .gis-nav-icon {
+      .flex;
+      .flex-align;
+      .flex-justify;
+      .radius();
+      .widthheight(18px, 18px);
+      .font-size(18px);
+      color: #fff;
+      margin-top: 5px;
+      padding-bottom: 3px;
+      cursor: pointer;
+      background: #53a9ff;
+    }
+    .gis-nav-icon-active {
+      background: rgba(0, 0, 0, 0.4);
+    }
+    .gis-area {
+      .flex;
+      margin-top: 22px;
+    }
+    .gisa-left {
+      margin-right: 20px;
+    }
+    .gisa-left-title {
+      margin-bottom: 16px;
+    }
+    .gisa-left-title {
+      .flex;
+      .flex-align;
+      justify-content: space-between;
+    }
+    .gisa-right-title {
+      .flex;
+      justify-content: space-between;
+    }
+    .gisal-title-item1,
+    .gisa-right-title-txt {
+      .font-size();
+      font-weight: bold;
+      line-height: 20px;
+      color: rgba(0, 0, 0, 0.6);
+    }
+    .gisa-right-title-txt {
+      margin-bottom: 16px;
+    }
+    .gisa-right-title-btn {
+      .flex();
+      .flex-align();
+      .flex-justify();
+      width: 66px;
+      height: 28px;
+      padding-bottom: 2px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.4);
+      border-radius: 2px;
+      border: 1px solid rgba(217, 217, 217, 1);
+      &:hover {
+        border: none;
+        color: #fff;
+        background: #53a9ff;
+      }
+      &:before {
+        margin-top: 7px;
+        margin-right: 4px;
+        content: url(../image/grouping-select.png);
+      }
+      // background: url(../image/grouping-select.png) no-repeat center;
+      &:hover:before {
+        content: url(../image/grouping_select_active.png);
+        // background: url(../image/grouping_select_active.png) no-repeat center;
+      }
+    }
+    .gisal-title-item2 {
+      .flex;
+      .flex-align;
+    }
+    .gisal-title-item2-icon1,
+    .gisal-title-item2-icon2 {
+      .flex;
+      .flex-align;
+      .flex-justify;
+      .widthheight();
+      .font-size(16px);
+      color: #fff;
+      cursor: pointer;
+      border-radius: 2px;
+      // border: 1px solid #53a9ff;
+      background: #d7d7d7;
+    }
+    .gisal-title-item2-icon1 {
+      padding-bottom: 2px;
+    }
+    .gisal-title-item2-active {
+      background: #53a9ff;
+    }
+    .gisal-title-item2-icon2 {
+      padding-bottom: 4px;
+      margin-left: 9px;
+    }
+    .gisa-left-content,
+    .gisa-right-content {
+      padding: 20px 0 20px 20px;
+      .widthheight(329px, 340px);
+      border: 1px solid #ccc;
+      .radius();
+      overflow-y: auto;
+    }
+    .gisl-content-radio {
+      .flex();
+      .flex-align();
+      margin-bottom: 20px;
+    }
+    .gisl-content-radio-txt {
+      display: inline-block;
+      .widthheight(80px, 28px);
+      line-height: 26px;
+      text-align: center;
+      .font-size();
+      font-weight: 500;
+      vertical-align: middle;
+      color: rgba(29, 106, 242, 1);
+      .radius();
+      border: 1px solid rgba(83, 169, 255, 1);
+      background: rgba(255, 255, 255, 1);
+    }
+    .gisl-content-radio-in {
+      .widthheight(80px, 28px);
+      .font-size();
+      font-weight: 500;
+      text-align: center;
+      color: rgba(29, 106, 242, 1);
+      border: 1px solid rgba(83, 169, 255, 1);
+    }
+    .gisl-content-ul {
+      .flex();
+      flex-wrap: wrap;
+      margin-left: 24px;
+    }
+    .gislc-ul-li {
+      .flex();
+      .flex-align();
+      justify-content: space-between;
+      .widthheight(80px, 28px);
+      padding: 0 3px;
+      margin-bottom: 20px;
+      margin-right: 11px;
+      .radius();
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      background: rgba(245, 245, 245, 1);
+    }
+    .gislc-ul-li:nth-child(3n) {
+      margin-right: 0;
+    }
+    .gislc-ul-li-item1 {
+      display: inline-block;
+      width: 60px;
+      .ellipsis();
+      .font-size(12px);
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+    }
+    .gislc-ul-li-item2 {
+      .font-size();
+      cursor: pointer;
+      color: rgba(0, 0, 0, 0.4);
+    }
+    // .gisar-content-checkbox {
+    //   margin-bottom: 27px;
+    // }
+    // .gisar-content-checkbox-txt {
+    //   .font-size(12px);
+    //   font-weight: 500;
+    //   vertical-align: 2px;
+    //   color: rgba(0, 0, 0, 0.4);
+    // }
+    .gisar-content-ul {
+      .flex();
+      flex-wrap: wrap;
+      margin-top: 48px;
+    }
+    .gisarc-ul-li {
+      .widthheight(80px, 28px);
+      text-align: center;
+      line-height: 26px;
+      margin-right: 22px;
+      margin-bottom: 20px;
+      .radius();
+      .ellipsis();
+      cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      background: rgba(245, 245, 245, 1);
+    }
+    .gisarc-ul-li::nth-child(3n) {
+      margin-right: 0;
+    }
+  }
+  // 底部
+  .gi-footer {
+    .flex;
+    justify-content: space-between;
+    margin-top: 24px;
+    .gi-footer-item1 {
+      visibility: hidden;
+      color: #ff5050;
+      white-space: pre;
+    }
+    .gi-footer-active {
+      visibility: visible;
+    }
+    .gi-footer-item2 {
+      .flex;
+      .flex-align;
+      .flex-justify;
+      .widthheight(108px, 36px);
+      .font-size();
+      .radius();
+      cursor: pointer;
+      font-weight: 500;
+      color: #fff;
+    }
+    .gi-footer-unactive {
+      color: rgba(0, 0, 0, 0.4);
+      background: #d9d9d9;
+    }
+  }
+}

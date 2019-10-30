@@ -1,0 +1,67 @@
+import React, { Component } from "react";
+import { Router, Route, Switch, Redirect } from "react-router-dom";
+import { createBrowserHistory } from "history";
+import HomePage from "./containers/HomePage";
+import LoginContainer from "./containers/LoginContainer";
+import RegisterContainer from "./containers/RegisterContainer";
+import SportContainer from "./containers/NotFoundPage";
+import BackendContainer from "./containers/BackendContainer";
+import ChartOverviewContainer from "./containers/ChartOverviewContainer";
+import AnalysisContainer from "./containers/AnalysisContainer";
+import AnalysisProcessContainer from "./containers/AnalysisProcessContainer";
+import CloudClassRoom from "./containers/CloudClassroom";
+import "./style/base";
+
+import { Provider } from "react-redux";
+import store from "./redux/config/Store";
+
+export const history = createBrowserHistory();
+
+// 页面刷新操作，防止store 数据丢失
+window.onbeforeunload = function() {
+  if (window.event === undefined) {
+    return;
+  } else {
+    var n = window.event.screenX - window.screenLeft;
+    var b = n > document.documentElement.scrollWidth - 20;
+    if ((b && window.event.clientY < 0) || window.event.altKey) {
+      // 这是一个关闭操作而非刷新
+      // window.event.returnValue = "";
+      //此处放你想要操作的代码
+    } else {
+      // 这是一个刷新操作而非关闭
+      sessionStorage.setItem(
+        "template_store",
+        JSON.stringify(store.getState())
+      );
+    }
+  }
+};
+
+class App extends Component {
+  render() {
+    return (
+      <Provider store={store}>
+        <Router history={history}>
+          <Switch>
+            <Route path="/home" component={HomePage} />
+            <Route path="/cloudClassroom" component={CloudClassRoom} />
+            <Route
+              path="/analysisProcess"
+              component={AnalysisProcessContainer}
+            />
+            <Route path="/analysis" component={AnalysisContainer} />
+            <Route path="/backend" component={BackendContainer} />
+            <Route path="/chart" component={ChartOverviewContainer} />
+            <Route path="/login" component={LoginContainer} />
+            <Route path="/register" component={RegisterContainer} />
+            <Route path="/sportContainer" component={SportContainer} />
+            <Redirect to="/home" />
+          </Switch>
+        </Router>
+      </Provider>
+    );
+  }
+}
+
+export default App;

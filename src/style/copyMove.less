@@ -1,0 +1,90 @@
+/*
+ * @Author: wangyao 
+ * @Date: 2019-09-20 14:00:47 
+ * @Last Modified by: wangyao
+ * @Last Modified time: 2019-09-20 18:02:08
+ */
+.copy-move-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 99999;
+    background: rgba(0, 0, 0, .5);
+    .copy-move {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 726px;
+        height: 606px;
+        padding: 0 30px 0 40px;
+        transform: translate(-50%; -50%);
+        border-radius: 10px;
+        background: #fff
+    }
+    .copy-move-title {
+        height: 65px;
+        font-size: 18px;
+        font-weight: 800;
+        color: #292423;
+        line-height: 65px;
+        border-bottom: 2px solid #ccc;
+    }
+    .copy-move-content {
+        height: 439px;
+    }
+    .copy-move-footer {
+        display: flex;
+        justify-content: space-between;
+    }
+    .width() {
+        width: 142px;
+        height: 40px;
+    }
+    .flex() {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .copy-move-footer {
+        margin-top: 30px;
+    }
+    .copy-move-new {
+        .flex;
+        .width;
+        cursor: pointer;
+        border-radius: 2px;
+        border: 1px solid rgba(83, 169, 255, 1);
+        box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
+    }
+    .copy-move-new-icon {
+        font-size: 18px;
+        margin-right: 5px;
+        color: #53A9FF;
+    }
+    .copy-move-new-txt {
+        font-size: 14px;
+        color: #53A9FF;
+    }
+    .copy-move-btn {
+        .flex;
+        div {
+            .flex;
+            .width;
+            font-size: 16px;
+            font-family: Helvetica;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+    }
+    .copy-move-btn-item1 {
+        color: #fff;
+    }
+    .copy-move-btn-item2 {
+        margin-left: 30px;
+        color: #666;
+        background: #eee;
+    }
+}

@@ -1,0 +1,177 @@
+import React, { Component } from "react";
+import { Tabs, Icon, Select, Collapse } from "antd";
+import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
+import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import { customPanelStyle } from "../../../utils/utils";
+
+const { TabPane } = Tabs;
+const { Option } = Select;
+const { Panel } = Collapse;
+
+class SequentialDenoising extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      current: 1,
+      total: 100,
+      pageSize: 10,
+      tableFile: "table1",
+      collapseData: [
+        {
+          title: "功能简介",
+          content:
+            "主要使用DADA2方法或者Vsearch方法对序列进行去引物，质量过滤，去噪，拼接和去嵌合体等步骤。"
+        },
+        {
+          title: "图表注解",
+          content: {
+            graphic_annotation: "横坐标为序列的长度，纵坐标为序列的数目。",
+            table_notes:
+              "表中第一列为样本名；第二列为原始数据量；第三列为去除低质量序列后的数据量；第四列为去噪后的序列数据量，即有效序列量；第五列为拼接后的序列量，第六列为去除嵌合体后序列量，即为高质量序列量；第七列为去除singleton后的序列量。"
+          }
+        }
+      ]
+    };
+  }
+
+  selectChange = value => {
+    this.setState({
+      tableFile: value
+    });
+  };
+
+  onTableChange = (current, pageSize) => {
+    this.setState({
+      current: current,
+      pageSize: pageSize
+    });
+  };
+
+  submitClick = () => {};
+
+  render() {
+    const { collapseData, tableFile, current, pageSize, total } = this.state;
+    return (
+      <div className="analysis-container">
+        <HeaderComponent
+          firstTitle="序列处理分析"
+          secondTitle="序列去噪或聚类"
+        />
+        <div className="analysis-process-content">
+          <div className="left-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="table" />
+                    序列去噪/聚类统计
+                  </span>
+                }
+                key="1"
+              >
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent />
+                  <TableComponent
+                    current={current}
+                    pageSize={pageSize}
+                    total={total}
+                    onTableChange={this.onTableChange}
+                  />
+                </div>
+              </TabPane>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="picture" />
+                    序列分布与统计图
+                  </span>
+                }
+                key="2"
+              >
+                <div className="project-overview">
+                  <DownloadComponent />
+                  <div className="image-container">
+                    <img src={require("../chartImages/u891.png")} alt="" />
+                  </div>
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+          <div className="right-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane tab="图表说明" key="1">
+                <div className="right-process-overview">
+                  <CollapseComponent collapseData={collapseData} />
+                </div>
+              </TabPane>
+              <TabPane tab="分析设置" key="2">
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <div className="element-detail">
+                      <span className="form-content-label">表格文件</span>
+                      <Select
+                        defaultValue={tableFile}
+                        onChange={this.selectChange}
+                      >
+                        <Option value="table1">table1</Option>
+                        <Option value="table2">table2</Option>
+                        <Option value="table3">table3</Option>
+                        <Option value="table4">table4</Option>
+                        <Option value="table5">table5</Option>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="button-container">
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  </div>
+                </div>
+              </TabPane>
+              <TabPane tab="图表调整" key="3">
+                <div className="right-process-overview">
+                  <Collapse
+                    bordered={false}
+                    defaultActiveKey={[]}
+                    expandIcon={({ isActive }) => (
+                      <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                    )}
+                  >
+                    <Panel
+                      header="图表设置"
+                      key="1"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="主标题设置"
+                      key="2"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Y轴设置"
+                      key="3"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Z轴设置"
+                      key="4"
+                      style={customPanelStyle}
+                    ></Panel>
+                  </Collapse>
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default SequentialDenoising;

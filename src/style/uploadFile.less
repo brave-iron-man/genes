@@ -1,0 +1,188 @@
+.upload-file-box {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.5);
+  .upload-file {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    padding: 0 20px;
+    transform: translate(-50%, -50%);
+    width: 650px;
+    // height: 509px;
+    border-radius: 4px;
+    background: #fff;
+  }
+  .upload-file-header {
+    position: relative;
+    height: 85px;
+  }
+  .upload-file-title {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    font-family: PingFang SC;
+    font-weight: 800;
+    color: rgba(41, 36, 35, 1);
+  }
+  .upload-file-close {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    font-size: 20px;
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+  .upload-file-body-heigh--unselect {
+    height: 207px;
+  }
+  .upload-file-body-heigh--select {
+    height: 330px;
+  }
+  .upload-file-body {
+    border-top: 1px solid rgba(204, 204, 204, 0.6);
+    border-bottom: 1px solid rgba(204, 204, 204, 0.6);
+    .ufb-origin {
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+    }
+    .ufb-origin-img {
+      width: 64px;
+      height: 57px;
+    }
+    .ufb-origin-title {
+      margin-left: 20px;
+      font-size: 14px;
+      line-height: 19px;
+      color: rgba(131, 132, 134, 0.8);
+    }
+    .ufb-origin-title-item2 {
+      line-height: 17px;
+      margin-top: 20px;
+    }
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      margin-top: 23px;
+    }
+    li {
+      position: relative;
+      width: 106px;
+      min-width: 106px;
+      height: 130px;
+      margin-right: 20px;
+      margin-bottom: 23px;
+      border-radius: 2px;
+      border: 1px solid rgba(238, 238, 238, 1);
+      background: rgba(245, 245, 245, 1);
+    }
+    li:nth-child(5n) {
+      margin-right: 0px;
+    }
+    .upload-file-body-close {
+      text-align: right;
+      line-height: 12px;
+    }
+    .upload-file-body-icon {
+      margin-top: 8px;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+    .upload-file-body-success {
+      background: url(../image/upload_success_file.png) no-repeat center;
+    }
+    .upload-file-body-fail {
+      background: url(../image/upload_fail_file.png) no-repeat center;
+    }
+    .upload-file-body-img {
+      width: 68px;
+      height: 66px;
+      margin: 0 auto;
+      line-height: 66px;
+      text-align: center;
+      font-size: 12px;
+      font-family: Helvetica;
+      color: #ecf2ff;
+    }
+    .upload-file-body-txt {
+      width: 70px;
+      margin: 0 auto;
+      line-height: 1;
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 17px;
+      overflow: hidden;
+      text-align: center;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: rgba(102, 102, 102, 1);
+    }
+    .upload-file-body-percent {
+      position: absolute;
+      width: 68%;
+      // bottom: 6px;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .upload-file-body-progress {
+      position: absolute;
+      bottom: 0;
+      // width: 100%;
+      height: 2px;
+      border-radius: 8px;
+    }
+    .upload-success-color {
+      color: #53a9ff;
+    }
+    .upload-success-bg {
+      background: #53a9ff;
+    }
+    .upload-fail-color {
+      color: #f05e55;
+    }
+    .upload-fail-bg {
+      background: #f05e55;
+    }
+  }
+  .upload-file-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 94px;
+  }
+  .upload-file-footer-forbid,
+  .upload-file-footer-start {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 108px;
+    height: 36px;
+    font-size: 14px;
+    color: rgba(131, 132, 134, 0.8);
+    border-radius: 2px;
+    cursor: pointer;
+    background: #eee;
+  }
+  .upload-file-footer-start {
+    margin-left: 20px;
+    margin-right: 14px;
+    cursor: pointer;
+  }
+  .upload-file-footer-origin {
+    color: #fff;
+    background: #53a9ff;
+  }
+  .upload-file-footer-select {
+    color: #53a9ff;
+    border: 2px solid rgba(83, 169, 255, 1);
+    box-shadow: 0px 2px 6px rgba(29, 106, 242, 0.2);
+  }
+}

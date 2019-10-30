@@ -1,0 +1,198 @@
+import React, { Component } from "react";
+import { history } from "../App";
+import { Carousel } from "antd";
+import HomeNav from "../components/home/HomeNav";
+import $ from "jquery";
+import "../style/home";
+
+class HomePage extends Component {
+  componentDidMount() {
+    // 第一个banner下的按钮有hover效果
+    $(".carousel0").css("z-index", "99");
+  }
+  // 去图表总览
+  goChart = value => {
+    if (value === "chart") {
+      history.push("/chart/");
+    } else if (value === "cloudClassroom") {
+      history.push("cloudClassroom");
+    } else {
+      history.push("/analysis/analysisOverview");
+    }
+  };
+
+  //按钮可以显示hover效果
+  afterChange = index => {
+    $(".carousel0, .carousel1,.carousel2").css("z-index", "1");
+    $(".carousel" + index).css("z-index", "99");
+  };
+
+  render() {
+    return (
+      <div className="home">
+        <HomeNav props={this.props} />
+        <div className="h-carousel-box">
+          <Carousel
+            autoplay
+            effect="fade"
+            afterChange={this.afterChange}
+            className="h-carousel"
+          >
+            <div className="h-carousel-one carousel0">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <img
+                    src={require("../image/banner_txt1.png")}
+                    alt=""
+                    className="hc-one-left-item1"
+                  />
+                  <div className="hc-one-left-item2">简单智能 形式多样</div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("chart")}
+                  >
+                    点击查看
+                  </div>
+                </div>
+                <div className="hc-one-analyze">
+                  <img
+                    src={require("../image/banner_one.gif")}
+                    alt=""
+                    className="hc-one-analyze-item1"
+                  />
+                  <img
+                    src={require("../image/banner_one_shadow.png")}
+                    className="hc-one-analyze-item2"
+                    alt=""
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="h-carousel-one carousel1">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <img
+                    src={require("../image/banner_txt2.png")}
+                    alt=""
+                    className="hc-one-left-item1"
+                  />
+                  <div className="hc-one-left-item2">
+                    无需编程，小白也能做分析
+                  </div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("chart")}
+                  >
+                    点击查看
+                  </div>
+                </div>
+                <div className="hc-one-interactive">
+                  <img
+                    src={require("../image/banner_two.gif")}
+                    className="hc-one-interactive-item1"
+                    alt=""
+                  />
+                  <img
+                    src={require("../image/banner_two_shadow.png")}
+                    className="hc-one-interactive-item2"
+                    alt=""
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="h-carousel-one carousel2">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <img
+                    src={require("../image/home-pricture.png")}
+                    alt=""
+                    className="hc-one-left-item1"
+                  />
+                  <div className="hc-one-left-item2">简单化 智能化 多样化</div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("chart")}
+                  >
+                    点击查看
+                  </div>
+                </div>
+                <div className="hc-one-interactive">
+                  <img
+                    src={require("../image/banner_3.png")}
+                    className="hc-one-interactive-item1"
+                    alt=""
+                  />
+                  <img
+                    src={require("../image/banner_two_shadow.png")}
+                    className="hc-one-interactive-item2"
+                    alt=""
+                  />
+                </div>
+              </div>
+            </div>
+          </Carousel>
+        </div>
+
+        <div className="h-modules-box">
+          <div className="h-modules-bg"></div>
+          <ul className="h-modules">
+            <li
+              className="h-modules-item1"
+              onClick={() => this.goChart("chart")}
+            >
+              <div>
+                <img src={require("../image/map.png")} alt="" />
+                <div>
+                  <div className="title">云图汇</div>
+                  <div className="txt">全方位的图片服务，让科研成果</div>
+                  <div className="txt">惊艳世界</div>
+                </div>
+              </div>
+              <div className="h-hover-one"></div>
+            </li>
+            <li
+              className="h-modules-item1"
+              onClick={() => this.goChart("analysis")}
+            >
+              {/* <div className="h-modules-opacity"> */}
+              <div>
+                <img src={require("../image/analysis.png")} alt="" />
+                <div>
+                  <div className="title">云分析</div>
+                  <div className="txt">更智能的数据分析，让数据信息</div>
+                  <div className="txt">精彩呈现</div>
+                </div>
+              </div>
+              <div className="h-hover-one"></div>
+              {/* <div className="h-hover-two">
+                <div></div>
+                <span>敬请期待，暂未上线</span>
+              </div> */}
+            </li>
+            <li
+              className="h-modules-item1"
+              onClick={() => this.goChart("cloudClassroom")}
+            >
+              {/* <div className="h-modules-opacity"> */}
+              <div>
+                <img src={require("../image/college.png")} alt="" />
+                <div>
+                  <div className="title">云课堂</div>
+                  <div className="txt">多样化的在线知识，让学识技能</div>
+                  <div className="txt">快速精进</div>
+                </div>
+              </div>
+              <div className="h-hover-one"></div>
+              {/* <div className="h-hover-two">
+                <div></div>
+                <span>敬请期待，暂未上线</span>
+              </div> */}
+            </li>
+          </ul>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default HomePage;

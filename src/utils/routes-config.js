@@ -1,0 +1,352 @@
+import AnalysisRouter from "../routers/AnalysisRouter";
+
+const backendRoutes = [
+  {
+    path: "/overviewInfo",
+    name: "信息总览",
+    key: "overviewInfo",
+    selected: false
+  },
+  {
+    path: "/personWrap",
+    name: "个人中心",
+    key: "personWrap",
+    childRoutes: [
+      {
+        path: "/basicInfo",
+        name: "基本信息",
+        key: "basicInfo",
+        selected: false
+      },
+      {
+        path: "/amendInfo",
+        name: "修改信息",
+        key: "amendInfo",
+        selected: false
+      },
+      {
+        path: "/securitySetWrap",
+        name: "安全设置",
+        key: "securitySetWrap",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/itemWrap",
+    name: "项目中心",
+    key: "itemWrap",
+    childRoutes: [
+      {
+        path: "/drawProjectWrap",
+        name: "绘图项目",
+        key: "drawProjectWrap",
+        selected: false
+      },
+      {
+        path: "/analyseProject",
+        name: "分析项目",
+        key: "analyseProject",
+        selected: false
+      },
+      {
+        path: "/projectData",
+        name: "项目数据",
+        key: "projectData",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/applyWrap",
+    name: "应用中心",
+    key: "applyWrap",
+    childRoutes: [
+      {
+        path: "/analysisProcess",
+        name: "分析流程",
+        key: "analysisProcess",
+        selected: false
+      },
+      {
+        path: "/drawTool",
+        name: "绘图工具",
+        key: "drawTool",
+        selected: false
+      },
+      {
+        path: "/genecollege",
+        name: "基因学院",
+        key: "genecollege",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/mailWrap",
+    name: "消息中心",
+    key: "mailWrap",
+    childRoutes: [
+      {
+        path: "/mail",
+        name: "站内信",
+        key: "mail",
+        selected: false
+      },
+      {
+        path: "/feedback",
+        name: "反馈",
+        key: "feedback",
+        selected: false
+      }
+    ]
+  }
+];
+
+const AnalysisRoutes = [
+  {
+    path: "/analysisOverview",
+    name: "总览",
+    key: "analysisOverview",
+    selected: false
+  },
+  {
+    path: "/microbiologicalAnalysis",
+    name: "微生物基因组分析",
+    key: "microbiologicalAnalysis",
+    childRoutes: [
+      {
+        path: "/diversityAnalysis",
+        name: "微生物多样性分析",
+        key: "diversityAnalysis",
+        selected: false
+      }
+    ]
+  }
+];
+
+const AnalysisProcessRoutes = [
+  {
+    path: "/projectOverview",
+    name: "项目概况",
+    key: "projectOverview",
+    selected: false
+  },
+  {
+    path: "/sequenceAnalysis",
+    name: "序列处理分析",
+    key: "sequenceAnalysis",
+    childRoutes: [
+      {
+        path: "/sequenceIntroduce",
+        name: "序列处理分析介绍",
+        key: "sequenceIntroduce",
+        selected: false
+      },
+      {
+        path: "/sequentialDenoising",
+        name: "序列去噪或聚类",
+        key: "sequentialDenoising",
+        selected: false
+      },
+      {
+        path: "/speciesClassification",
+        name: "物种分类学注释",
+        key: "speciesClassification",
+        selected: false
+      },
+      {
+        path: "/constructionTrees",
+        name: "构建系统发育树",
+        key: "constructionTrees",
+        selected: false
+      },
+      {
+        path: "/asvOtu",
+        name: "ASV/OTU表抽平",
+        key: "asvOtu",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/compositionAnalysis",
+    name: "物种组成分析",
+    key: "compositionAnalysis",
+    childRoutes: [
+      {
+        path: "/compositionIntroduce",
+        name: "物种组成分析介绍",
+        key: "compositionIntroduce",
+        selected: false
+      },
+      {
+        path: "/classifiedStatistics",
+        name: "分类单元数统计",
+        key: "classifiedStatistics",
+        selected: false
+      },
+      {
+        path: "/classificationAnalysis",
+        name: "分类学组成分析",
+        key: "classificationAnalysis",
+        selected: false
+      },
+      {
+        path: "/classificationTree",
+        name: "分类等级树图",
+        key: "classificationTree",
+        selected: false
+      },
+      {
+        path: "/graPhlAn",
+        name: "GraPhlAn进化树图",
+        key: "graPhlAn",
+        selected: false
+      },
+      {
+        path: "/krona",
+        name: "Krona物种组成图",
+        key: "krona",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/alphaAnalysis",
+    name: "Alpha多样性分析",
+    key: "alphaAnalysis",
+    childRoutes: [
+      {
+        path: "/alphaAnalysisIntroduce",
+        name: "Alpha多样性分析介绍",
+        key: "alphaAnalysisIntroduce",
+        selected: false
+      },
+      {
+        path: "/alphaIndex",
+        name: "Alpha多样性指数",
+        key: "alphaIndex",
+        selected: false
+      },
+      {
+        path: "/sparseCurve",
+        name: "稀疏曲线",
+        key: "sparseCurve",
+        selected: false
+      },
+      {
+        path: "/speciesAccumulationCurve",
+        name: "物种累积曲线",
+        key: "speciesAccumulationCurve",
+        selected: false
+      },
+      {
+        path: "/abundanceGradeCurve",
+        name: "丰度等级曲线",
+        key: "abundanceGradeCurve",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/BetaAnalysis",
+    name: "Beta多样性分析",
+    key: "BetaAnalysis",
+    childRoutes: [
+      {
+        path: "/BetaAnalysisIntroduce",
+        name: "Beta多样性分析介绍",
+        key: "BetaAnalysisIntroduce",
+        selected: false
+      },
+      {
+        path: "/pcoaAnalysis",
+        name: "距离矩阵与PCoA分析",
+        key: "pcoaAnalysis",
+        selected: false
+      },
+      {
+        path: "/NMDSAnalysis",
+        name: "NMDS分析",
+        key: "NMDSAnalysis",
+        selected: false
+      },
+      {
+        path: "/UPGMA",
+        name: "UPGMA聚类分析",
+        key: "UPGMA",
+        selected: false
+      },
+      {
+        path: "/differenceAnalysis",
+        name: "组间差异显著性分析",
+        key: "differenceAnalysis",
+        selected: false
+      },
+      {
+        path: "/adonisAnalysis",
+        name: "Adonis差异分析",
+        key: "adonisAnalysis",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/differenceAnalysis",
+    name: "物种差异与标志物种分析",
+    key: "differenceAnalysis",
+    childRoutes: [
+      {
+        path: "/analysisIntroduce",
+        name: "分析介绍",
+        key: "analysisIntroduce",
+        selected: false
+      },
+      {
+        path: "/veen",
+        name: "ASV/OTU韦恩图",
+        key: "veen",
+        selected: false
+      },
+      {
+        path: "/heatMap",
+        name: "物种组成热图",
+        key: "heatMap",
+        selected: false
+      },
+      {
+        path: "/PCA",
+        name: "PCA分析",
+        key: "PCA",
+        selected: false
+      },
+      {
+        path: "/metagenomeSeq",
+        name: "MetagenomeSeq分析",
+        key: "metagenomeSeq",
+        selected: false
+      },
+      {
+        path: "/LEfSe",
+        name: "LEfSe分析",
+        key: "LEfSe",
+        selected: false
+      },
+      {
+        path: "/OPLS-DA",
+        name: "OPLS-DA分析",
+        key: "OPLS-DA",
+        selected: false
+      },
+      {
+        path: "/stochasticAnalysis",
+        name: "随机森林分析",
+        key: "stochasticAnalysis",
+        selected: false
+      }
+    ]
+  }
+];
+
+export { backendRoutes, AnalysisRoutes, AnalysisProcessRoutes };

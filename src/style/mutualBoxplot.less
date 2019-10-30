@@ -1,0 +1,81 @@
+/*
+ * @Author: wangyao 
+ * @Date: 2019-09-10 14:55:17 
+ * @Last Modified by: wangyao
+ * @Last Modified time: 2019-09-16 18:01:50
+ */
+.mutual-boxplot {
+    .highcharts-scatter-series {
+        display: none;
+    }
+    .chart-type {
+        align-items: center;
+    }
+    .chart-type-item1 {
+        margin-top: 0 !important;
+    }
+    image {
+        display: block;
+        width: 14px;
+        height: 19px;
+    }
+    
+    .mb-type {
+        display: flex;
+        li {
+            position: relative;
+            margin-right: 30px;
+            &:hover {
+                .mb-type-title {
+                    display: block;
+                }
+            }
+        }
+        .mb-type-li-border {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+        }
+        .mb-type-active {
+            border-color: #53a9ff;
+        }
+        .mb-type-vertical {
+            width: 16px;
+            height: 33px;
+            background: url(../image/gray_normal_boxplot.png) no-repeat center;
+        }
+        .mb-type-vertical-active {
+            background: url(../image/normal_boxplot.png) no-repeat center;
+        }
+        .mb-type-horizontal {
+            width: 33px;
+            height: 15px;
+            background: url(../image/gray_h_normal_boxplot.png) no-repeat center;
+        }
+        .mb-type-horizontal-active {
+            background: url(../image/h_normal_boxplot.png) no-repeat center;
+        }
+        .mb-type-title {
+            display: none;
+            position: absolute;
+            text-align: center;
+            top: 38px;
+        }
+        .mb-type-icon {
+            color: #53a9ff;
+        }
+        .mb-type-txt {
+            width: 96px;
+            padding: 2px 0;
+            margin-top: -6px;
+            font-size: 12px;
+            color: #fff;
+            text-align: center;
+            background: #53a9ff;
+        }
+    }
+}

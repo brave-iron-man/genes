@@ -1,0 +1,184 @@
+import React, { Component } from "react";
+import { history } from "../../App";
+import { Icon } from "antd";
+import api from "../../fetch/fetch";
+import { storageDel, storageFn } from "../../utils/utils";
+import { GETSERIALIZE } from "../../request/request";
+import "../../style/loginInfo";
+
+class LoginInfo extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      sign: false, //是否签到
+      money: 0, //云贝
+      day: 0, //签到天数
+      level: "", //等级
+      username: "", //昵称
+      avatar: "" //头像
+    };
+  }
+
+  componentDidMount() {
+    if (storageFn("token")) {
+      this.sbuttonFn();
+    }
+  }
+
+  //用户信息
+  userInfo = val => {
+    GETSERIALIZE(api.userindex).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          sign: val,
+          day: res.data.user_sign_count,
+          username: res.data.username,
+          money: res.data.user_yunbei,
+          level: res.data.user_level,
+          avatar: res.data.user_avatar
+        });
+        if (this.props.userInfo) {
+          this.props.setUser(Object.assign({ sign: val }, res.data));
+        } else {
+          this.props.setAvatar(res.data.user_avatar);
+        }
+      }
+    });
+  };
+
+  // 是否签到
+  sbuttonFn = e => {
+    GETSERIALIZE(api.sbutton).then(res => {
+      if (res.data.code === 2000) {
+        this.userInfo(res.data.sign_tag);
+      } else {
+        this.userInfo(true);
+      }
+    });
+  };
+
+  //签到接口
+  signApi = e => {
+    if (this.state.sign) {
+      return;
+    }
+    GETSERIALIZE(api.sign).then(res => {
+      this.setState({
+        sign: res.data.sign_tag,
+        day: res.data.sign_count,
+        money: res.data.user_yb,
+        level: res.data.user_level
+      });
+      if (this.props.userInfo) {
+        this.props.setUser(
+          Object.assign({ avatar: this.state.avatar }, res.data)
+        );
+      }
+    });
+  };
+
+  //签到
+  signFn = () => {
+    this.signApi();
+  };
+
+  //退出
+  goOut = () => {
+    storageDel("token");
+    storageDel("tab");
+    storageDel("plot");
+    history.push({
+      pathname: "/login",
+      query: {
+        login: "login"
+      }
+    });
+  };
+
+  // 去个人中心
+  goBackend = () => {
+    history.replace({
+      pathname: "/backend/overviewInfo"
+    });
+  };
+
+  //去消息中心
+  goMail = () => {
+    history.replace({
+      pathname: "/backend/mailWrap/mail"
+    });
+  };
+
+  render() {
+    return (
+      <div className="h-login-info-box">
+        <div className="h-login-info">
+          <Icon type="caret-up" className="h-login-icon" />
+          <div className="h-login-content">
+            <div className="clear h-name">
+              <span className="fl h-name-item1">
+                {this.props.userInfo
+                  ? this.props.userInfo.username
+                  : this.state.username}
+              </span>
+              <img
+                src={require("../../image/grade.png")}
+                alt=""
+                className="fl h-name-item2"
+              />
+              <span className="fl h-name-item3">
+                {this.props.userInfo
+                  ? this.props.userInfo.level
+                  : this.state.level}
+              </span>
+            </div>
+            <div className="h-money">
+              <div className="h-money-item1">
+                <span className="h-money-title">云贝:</span>
+                <span className="h-money-txt">
+                  {this.props.userInfo
+                    ? this.props.userInfo.money
+                    : this.state.money}
+                </span>
+              </div>
+              <div
+                onClick={this.signFn}
+                className={`h-money-item2${
+                  this.props.userInfo
+                    ? this.props.userInfo.sign
+                      ? " h-money-sign"
+                      : " h-money-unsign"
+                    : this.state.sign
+                    ? " h-money-sign"
+                    : " h-money-unsign"
+                }`}
+              >
+                {this.props.userInfo
+                  ? this.props.userInfo.sign
+                    ? "已签到"
+                    : "签到"
+                  : this.state.sign
+                  ? "已签到"
+                  : "签到"}
+              </div>
+            </div>
+            <div onClick={this.goBackend} className="h-person h-common">
+              <div className="h-person-item1"></div>
+              <span className="h-person-item2">个人中心</span>
+            </div>
+            <div onClick={this.goMail} className="h-info h-common">
+              <div className="h-info-item1"></div>
+              <span className="h-info-item2">消息中心</span>
+            </div>
+            <div onClick={this.goOut} className="h-out h-common">
+              <div className="h-out-item1"></div>
+              <span className="h-out-item2">退出登录</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default LoginInfo;

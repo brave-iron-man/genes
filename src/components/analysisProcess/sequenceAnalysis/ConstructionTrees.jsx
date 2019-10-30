@@ -1,0 +1,187 @@
+import React, { Component } from "react";
+import { Tabs, Icon, Select, Collapse, Input } from "antd";
+import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import { customPanelStyle } from "../../../utils/utils";
+
+const { TabPane } = Tabs;
+const { Option } = Select;
+const { Panel } = Collapse;
+
+class ConstructionTrees extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      classificationLevel: "phylum",
+      abundanceRatio: ">1%",
+      topData: "",
+      collapseData: [
+        {
+          title: "功能简介",
+          content:
+            "使用“qiime phylogeny align-to-tree-mafft-fasttree”的分析流程，调用mafft (Katoh, 2002)进行多序列对齐，并mask无系统发育信息的部分，再调用FastTree (Price et al., 2009)构建了系统发育树，生成树文件。"
+        },
+        {
+          title: "图表注解",
+          content: {
+            graphic_annotation:
+              "树文件以Newick格式保存 (https://en.wikipedia.org/wiki/Newick_format)， 可使用MEGA (http://www.megasoftware.net/)， FigTree (http://tree.bio.ed.ac.uk/software/figtree/)或 TopiaryExplorer(http://topiaryexplorer.sourceforge.net/)等软件打开和编辑。",
+            table_notes: "无"
+          }
+        }
+      ]
+    };
+  }
+
+  selectChange = (name, value) => {
+    this.setState({ [name]: value });
+  };
+
+  inputChange = e => {
+    this.setState({
+      topData: e.target.value
+    });
+  };
+
+  submitClick = () => {};
+
+  render() {
+    const { collapseData, classificationLevel, abundanceRatio } = this.state;
+    return (
+      <div className="analysis-container">
+        <HeaderComponent
+          firstTitle="序列处理分析"
+          secondTitle="构建系统发育树"
+        />
+        <div className="analysis-process-content">
+          <div className="left-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="picture" />
+                    结果统计图
+                  </span>
+                }
+                key="1"
+              >
+                <div className="project-overview"></div>
+              </TabPane>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="table" />
+                    结果统计表
+                  </span>
+                }
+                key="2"
+              >
+                <div className="project-overview">
+                  <a>点击下载树文件</a>
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+          <div className="right-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane tab="图表说明" key="1">
+                <div className="right-process-overview">
+                  <CollapseComponent collapseData={collapseData} />
+                </div>
+              </TabPane>
+              <TabPane tab="分析设置" key="2">
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <div className="element-detail">
+                      <span className="form-content-label">分类水平</span>
+                      <Select
+                        defaultValue={classificationLevel}
+                        onChange={value =>
+                          this.selectChange("classificationLevel", value)
+                        }
+                      >
+                        <Option value="phylum">phylum</Option>
+                        <Option value="class">class</Option>
+                        <Option value="order">order</Option>
+                        <Option value="family">family</Option>
+                        <Option value="genus">genus</Option>
+                        <Option value="species">species</Option>
+                      </Select>
+                    </div>
+                    <div className="element-detail">
+                      <span className="form-content-label input-label">
+                        微生物丰度TOP
+                      </span>
+                      <Input
+                        addonBefore="TOP"
+                        defaultValue=""
+                        onChange={this.inputChange}
+                      />
+                    </div>
+                    <div className="element-detail">
+                      <span className="form-content-label">丰度比例</span>
+                      <Select
+                        defaultValue={abundanceRatio}
+                        onChange={value =>
+                          this.selectChange("abundanceRatio", value)
+                        }
+                      >
+                        <Option value=">1%">>1%</Option>
+                        <Option value=">2%">>2%</Option>
+                        <Option value=">3%">>3%</Option>
+                        <Option value=">4%">>4%</Option>
+                        <Option value=">5%">>5%</Option>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="button-container">
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  </div>
+                </div>
+              </TabPane>
+              <TabPane tab="图表调整" key="3">
+                <div className="right-process-overview">
+                  <Collapse
+                    bordered={false}
+                    defaultActiveKey={[]}
+                    expandIcon={({ isActive }) => (
+                      <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                    )}
+                  >
+                    <Panel
+                      header="图表设置"
+                      key="1"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="主标题设置"
+                      key="2"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Y轴设置"
+                      key="3"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Z轴设置"
+                      key="4"
+                      style={customPanelStyle}
+                    ></Panel>
+                  </Collapse>
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default ConstructionTrees;

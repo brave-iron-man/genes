@@ -1,0 +1,141 @@
+import React from "react";
+import { storageFn } from "../../utils/utils";
+import { Icon } from "antd";
+import LoginInfo from "../common/LoginInfo";
+import { history } from "../../App";
+import $ from "jquery";
+import "../../style/homeNav";
+
+class HomeNav extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      login: false, //登录
+      img: ""
+    };
+  }
+
+  componentDidMount() {
+    // 这个是防止登录成功后刷新页面出现注册登录按钮
+    this.setState({
+      login: true
+    });
+
+    if (storageFn("token")) {
+      this.setState({
+        login: true
+      });
+    } else {
+      this.setState({
+        login: false
+      });
+    }
+
+    // 个人信息展示
+    $(".h-login-header, .h-login-info-wrap")
+      .mouseenter(() => {
+        $(".h-icon").css("transform", "rotate(180deg)");
+        $(".h-login-info-wrap").css({ visibility: "visible", opacity: "1" });
+      })
+      .mouseleave(() => {
+        $(".h-icon").css("transform", "rotate(0deg)");
+        $(".h-login-info-wrap").css({ visibility: "hidden", opacity: 0 });
+      });
+  }
+
+  // 重新加载
+  reloadFn = () => {
+    history.push("/home");
+  };
+
+  //登录
+  goLR = query => {
+    history.push({
+      pathname: query,
+      state: {
+        login: query
+      }
+    });
+  };
+
+  //设置头像
+  setAvatar = img => {
+    var d = new Date();
+    this.setState({
+      img: img + "?random=" + d.toUTCString()
+    });
+  };
+
+  goBack = value => {
+    if (value === "chart") {
+      history.push({
+        pathname: "/chart"
+      });
+    } else if (value === "analysis") {
+      history.push({
+        pathname: "/analysis/analysisOverview"
+      });
+    } else {
+    }
+  };
+
+  render() {
+    return (
+      <div className="home-nav">
+        <div className="h-nav">
+          {/* logo */}
+          <img
+            src={require("../../image/logo.png")}
+            alt=""
+            onClick={this.reloadFn}
+            className="h-logo"
+          />
+          {this.props.isClassroom ? (
+            <div className="classroom-button-list">
+              <div onClick={() => this.goBack("chart")}>云图绘</div>
+              <div onClick={() => this.goBack("analysis")}>云分析</div>
+              <div onClick={() => this.goBack("classroom")}>云学院</div>
+            </div>
+          ) : null}
+
+          {/* the tab of login and register  */}
+          <div
+            className={`h-register-box${this.state.login ? " hide" : " show"}`}
+          >
+            <div className="h-register">
+              <div
+                className="h-register-item1"
+                onClick={() => this.goLR("/login")}
+              >
+                登录
+              </div>
+              <div
+                className="h-register-item2"
+                onClick={() => this.goLR("/register")}
+              >
+                注册
+              </div>
+            </div>
+          </div>
+          <div className={`h-login${this.state.login ? " show" : " hide"}`}>
+            {/* 个人信息头像 */}
+            <div
+              className={`h-login-header${this.state.img ? " show" : " hide"}`}
+            >
+              <img src={this.state.img} alt="" className="h-login-portrait" />
+              <Icon type="caret-down" className="h-icon transition" />
+            </div>
+            {/* 个人信息下拉 */}
+            <div className="h-login-info-wrap">
+              <LoginInfo setAvatar={this.setAvatar} />
+            </div>
+          </div>
+        </div>
+        {/* border-bottom */}
+        <div className="h-border"></div>
+      </div>
+    );
+  }
+}
+
+export default HomeNav;

@@ -1,0 +1,65 @@
+import React from "react";
+import { Route, Switch } from "react-router-dom";
+import { asyncComponent } from "../components/AsyncComponent";
+
+const AsyncChartOverview = asyncComponent(() =>
+  import("../components/plot/ChartOverview")
+);
+const AsyncBoxplot = asyncComponent(() => import("../components/plot/Boxplot"));
+const AsyncHeatmap = asyncComponent(() => import("../components/plot/Heatmap"));
+const AsyncFlowerplot = asyncComponent(() =>
+  import("../components/plot/Flowerplot")
+);
+const AsyncTreeplot = asyncComponent(() =>
+  import("../components/plot/Treeplot")
+);
+const AsyncBarplot = asyncComponent(() => import("../components/plot/Barplot"));
+const AsyncPieplot = asyncComponent(() => import("../components/plot/Pieplot"));
+const AsyncVenn = asyncComponent(() => import("../components/plot/Venn"));
+const AsyncChordplot = asyncComponent(() =>
+  import("../components/plot/Chordplot")
+);
+const AsyncNetworkplot = asyncComponent(() =>
+  import("../components/plot/Networkplot")
+);
+const AsyncPcaplot = asyncComponent(() => import("../components/plot/Pcaplot"));
+const AsyncPca3d = asyncComponent(() => import("../components/plot/Pca3d"));
+const AsyncPieNetwork = asyncComponent(() =>
+  import("../components/plot/PieNetwork")
+);
+const AsyncMutualBoxplot = asyncComponent(() =>
+  import("../components/plot/MutualBoxplot")
+);
+const AsyncNMDSPlot = asyncComponent(() =>
+  import("../components/plot/NMDSPlot")
+);
+const AsyncAbundance = asyncComponent(() =>
+  import("../components/plot/Abundance")
+);
+
+class ChartRouter extends React.Component {
+  render() {
+    return (
+      <Switch>
+        <Route path="/chart/" exact component={AsyncChartOverview} />
+        <Route path="/chart/BoxPlot" exact component={AsyncBoxplot} />
+        <Route path="/chart/HeatMap" exact component={AsyncHeatmap} />
+        <Route path="/chart/FlowerPlot" exact component={AsyncFlowerplot} />
+        <Route path="/chart/TreePlot" exact component={AsyncTreeplot} />
+        <Route path="/chart/BarPlot" exact component={AsyncBarplot} />
+        <Route path="/chart/PiePlot" exact component={AsyncPieplot} />
+        <Route path="/chart/VennPlot" exact component={AsyncVenn} />
+        <Route path="/chart/ChordPlot" exact component={AsyncChordplot} />
+        <Route path="/chart/NetWorkPlot" exact component={AsyncNetworkplot} />
+        <Route path="/chart/PCAPlot" exact component={AsyncPcaplot} />
+        <Route path="/chart/PCA3DPlot" exact component={AsyncPca3d} />
+        <Route path="/chart/PieNetWorkPlot" exact component={AsyncPieNetwork} />
+        <Route path="/chart/MutuBoxPlot" exact component={AsyncMutualBoxplot} />
+        <Route path="/chart/NMDSPlot" exact component={AsyncNMDSPlot} />
+        <Route path="/chart/AbundancePlot" exact component={AsyncAbundance} />
+      </Switch>
+    );
+  }
+}
+
+export default ChartRouter;

@@ -1,0 +1,332 @@
+// 空字符串
+export const sRe = /\s/g;
+
+// 非全局空字符窜
+export const eRe = /\s/;
+
+//判断手机号
+export const telRe = /^1[3456789]\d{9}$/;
+
+// 判断手机号是否为0~11位数字
+export const isElevenNum = /^1\d{0,10}$/;
+
+//6验证码
+export const verifyRe = /^\d{6}$/;
+
+// 判断是否为0~6位数字(验证码)
+export const isSixVerify = /^\d{0,6}$/;
+
+//判断\S 6~32
+export const userLenRe = /^[\w\u4e00-\u9fa5]{6,32}$/i;
+
+//判断\S(多个)
+export const userRe = /^[\w\u4e00-\u9fa5]+$/i;
+// export const userRe = /^\S+$/g;
+
+//中文
+export const chineseRe = /[\u4e00-\u9fa5]/;
+
+//非纯数字
+export const notNumRe = /\D+/g;
+
+export const noNumRe = /\D+/;
+
+//纯数字
+export const reD = /^\d+$/;
+
+// 密码(6~20)
+export const passwordLenRe = /^(?![0-9]+$)(?![a-z]+$)(?![A-Z]+$)(?![`~!@#$%^&*()_+<>?:"{},.\/;'[\]]+$)(?!([^(0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\])])+$)^.{6,20}$/;
+
+//密码不包括长度
+export const passwordRe = /^(?![0-9]+$)(?![a-z]+$)(?![A-Z]+$)(?![`~!@#$%^&*()_+<>?:"{},.\/;'[\]]+$)(?!([^(0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\])])+$)^.{0,}$/;
+
+//英文特殊字符
+export const reEn = /[`~!@#$%^&*()_+<>?:"{},.\/;'[\]]/;
+
+//数值、字母、英文特殊字符、空字符串
+export const excludeOther = /[^0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\]]/;
+
+// 邮箱
+export const emailRe = /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
+
+// 文件夹名
+export const folder = /^[a-zA-Z0-9-_\u4e00-\u9fa5]+$/;
+
+// 禁止上传格式文件
+export const forbidFile = /\.(php|php3|php5|phtml|asp|aspx|ascx|jsp|cfm|cfc|pl|bat|exe|dll|cgi|reg)$/i;
+
+// 交互图形router's name
+export const interacteRouter = [
+  "BarPlot",
+  "PiePlot",
+  "VennPlot",
+  "ChordPlot",
+  "NetWorkPlot",
+  "MutuBoxPlot"
+];
+
+//保留两位小数
+export const keepTwoDec = dot => {
+  dot = dot.toString();
+  if (dot.indexOf(".") !== -1) {
+    let arr = [];
+    arr = dot.split(".");
+    if (arr[1].length >= 2) {
+      return arr[0] + "." + arr[1].substr(0, 2);
+    } else {
+      return arr[0] + "." + arr[1] + "0";
+    }
+  } else {
+    return dot + ".00";
+  }
+};
+
+//替换手机号中间五位
+export const reReplace = str => {
+  if (!str) return;
+  if (typeof str != "string") {
+    str = str.toString();
+  }
+  return str.replace(/(\d{3})(\d{5})(\d{3})/, "$1*****$3");
+};
+
+//替换反斜杠"/"
+export const backslash = str => {
+  if (!str) return;
+  if (typeof str != "string") {
+    str = str.toString();
+  }
+  return str.replace(/\//, "");
+};
+
+// 截取文件链接后缀前的内容
+export const urlPrefix = str => {
+  if (!str) return;
+  if (typeof str != "string") {
+    str = str.toString();
+  }
+  return str.substr(0, str.lastIndexOf("."));
+};
+
+//去掉协议域名及端口号
+export const urlPathname = (origin, url) => {
+  // origin：去掉的内容，url：链接
+  if (!origin || !url) return;
+  if (typeof origin != "string") {
+    origin = origin.toString();
+  } else if (typeof url != "string") {
+    url = url.toString();
+  }
+  return url.substr(origin.length);
+};
+
+//去掉#
+export const colorPrefix = str => {
+  if (!str) return;
+  if (typeof str != "string") {
+    str = str.toString();
+  }
+  return str.replace(/#/, "");
+};
+
+//localStorage保存和获取
+export const storageFn = function(key, value) {
+  if (key && value) {
+    if (typeof key != "string") {
+      key = key.toString();
+    }
+    if (typeof value == "object") {
+      value = value.toString();
+    }
+    localStorage.setItem(key, value);
+  } else if (key && !value) {
+    if (typeof key != "string") {
+      key = key.toString();
+    }
+    return localStorage.getItem(key);
+  }
+};
+
+//localStorage移除
+export const storageDel = function(key) {
+  if (!key) return;
+  if (typeof key != "string") {
+    key = key.toString();
+  }
+  localStorage.removeItem(key);
+};
+
+//数据表格
+export const columnsData = arg => {
+  if (!arg.show_data.length) {
+    return {
+      columns: [],
+      data: []
+    };
+  }
+  let columns = [],
+    data = [],
+    json = {};
+  arg.show_data[0].forEach((val, index) => {
+    columns.push({
+      title: val,
+      dataIndex: val,
+      key: val
+    });
+  });
+  arg.show_data.slice(1).forEach((val, index) => {
+    for (let i = 0; i < val.length; i++) {
+      json[arg.show_data[0][i]] = val[i];
+    }
+    json["key"] = index;
+    data.push(json);
+    json = {};
+  });
+  return {
+    columns: columns,
+    data: data
+  };
+};
+
+//uuid的生成
+export const uuid = () => {
+  var s = [];
+  var hexDigits = "0123456789abcdef";
+  for (var i = 0; i < 36; i++) {
+    s[i] = hexDigits.substr(Math.floor(Math.random() * 0x10), 1);
+  }
+  s[14] = "4"; // bits 12-15 of the time_hi_and_version field to 0010
+  s[19] = hexDigits.substr((s[19] & 0x3) | 0x8, 1); // bits 6-7 of the clock_seq_hi_and_reserved to 01
+  s[8] = s[13] = s[18] = s[23] = "-";
+  var uuid = s.join("");
+  return uuid;
+};
+
+// 图表颜色;默认brgb
+export const plotColor = [
+  "Accent",
+  "BrBG",
+  "Dark2",
+  "Paired",
+  "Pastel1",
+  "Pastel2",
+  "PiYG",
+  "PRGn",
+  "PuOr",
+  "RdBu",
+  "RdGy",
+  "RdYlBu",
+  "RdYlGn",
+  "Set1",
+  "Set2",
+  "Set3",
+  "Spectral"
+];
+//主标题字体
+export const fontFamily = ["serif", "sans", "mono"];
+//主标题字体大小
+export const fontSize = ["12", "13", "14", "15", "16"];
+// 旋转角度
+export const angle = [
+  "10",
+  "15",
+  "20",
+  "25",
+  "30",
+  "35",
+  "40",
+  "45",
+  "50",
+  "55",
+  "60",
+  "65"
+];
+// 形状宽度
+export const width = ["0.2", "0.5", "1", "1.2", "1.5", "1.8", "2"];
+//形状类型
+export const border = ["1", "2", "3", "4", "5"];
+// 旋转角度
+export const rotate = ["0", "45", "90"];
+// 图片下载按钮
+export const download =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAUCAYAAACEYr13AAABDklEQVQ4T+2TsU7DMBCG/QeEmDP5ffIEDAkDEoIB2wPyBBvDSbDRBXWIjyViqFSx9LHyAJkQgkNGtGpD0kSwdKg33/3+5Lv/Dqp1mNkrpZ7a8XgXEe+cm67nsAeoHehBCOEewF2XbUMxEXn4LiGE8AjgZujBel5EJs6521UPmDkOyPUYCICpMSYO3EYTEUJgAFcDkGdrrV1qNlwgokRrXQE474G8GGMuAUgnIAbzPD/IsmwG4LQFmdd1fUZEn1t3ISaJ6FBr/Qrg5GeJFmma5kVRfLR/9muQlgIiOtJaL+ISRpC19r2rrF5AFFdVddw0jXjv3/oauxUwytKyLC/GCLs0SZIImHllyV9A/wZ8ASlvfx7cfxlRAAAAAElFTkSuQmCC";
+// export const download = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAOCAYAAAAbvf3sAAAABGdBTUEAALGPC/xhBQAAAMJJREFUKBVjZEADs2bN2vr//38vkDAjI+O2tLQ0b2QlTMgcEBumGJ0NU4ehASaBix6EGhiBoZIF9OhEoJtZcLkbKv4HGGr5jCAOUJMLUNMqIFMQKolOvQcqDgMG8R6wBpAsUJMakNoM1Aii4QCo8BaQ4wtUDKIZ4BpAnKVLlwp+/fp1FVCTC1iSkXEPNzd3WHR09HsQHwRQNIAE9u/fz3L79m2QnxhUVVXzHR0d/4DYZAPGGTNmwNMOIVNAaYvUmP4PAPdeQ1bG91/LAAAAAElFTkSuQmCC';
+
+// 项目中各种文件icon
+export const fileType = {
+  gif: "img-icon",
+  svg: "img-icon",
+  jpg: "img-icon",
+  jpeg: "img-icon",
+  bmp: "img-icon",
+  png: "img-icon",
+  doc: "doc-icon",
+  docx: "doc-icon",
+  xls: "xls-icon",
+  xlsx: "xls-icon",
+  ppt: "ppt-icon",
+  pptx: "ppt-icon",
+  pdf: "pdf-icon",
+  eps: "eps-icon",
+  txt: "txt-icon",
+  csv: "txt-icon",
+  tsv: "txt-icon",
+  wmv: "video-icon",
+  mov: "video-icon",
+  mp4: "video-icon",
+  avi: "video-icon",
+  flv: "video-icon",
+  rm: "video-icon",
+  htm: "html-icon",
+  html: "html-icon",
+  zip: "compress-icon",
+  rar: "compress-icon",
+  bz2: "compress-icon",
+  gz: "compress-icon",
+  tar: "compress-icon",
+  fastq: "fq-icon",
+  fq: "fq-icon",
+  directory: "directory-icon",
+  unknown: "unknown-icon"
+};
+
+export const customPanelStyle = {
+  border: 0,
+  overflow: "hidden",
+  fontSize: "16px",
+  fontFamily: "PingFang-SC-Bold,PingFang-SC",
+  fontWeight: "bold",
+  color: "rgba(0,0,0,0.8)",
+  width: "99%"
+};
+
+export const pagingMethods = function(dataSource, current, pageSize) {
+  let dataArr = dataSource.slice(
+    current * pageSize - pageSize,
+    current * pageSize
+  );
+
+  return {
+    dataSource: dataArr,
+    current: current,
+    pageSize: pageSize
+  };
+};
+
+// 数组排序
+export const sort = array => {
+  if (Object.prototype.toString.call(array) !== "[object Array]") return array;
+  array.sort((a, b) => {
+    if (a > b) {
+      return 1;
+    } else if (a < b) {
+      return -1;
+    } else {
+      return 0;
+    }
+  });
+  return array;
+};
+
+// 样品信息
+export const sampleRe = /^[a-zA-Z]+([a-zA-Z_0-9]+)?$/;

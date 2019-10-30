@@ -1,0 +1,68 @@
+.project-overview {
+  position: relative;
+  min-height: 50px;
+  .image-container {
+    text-align: center;
+    img {
+      width: 80%;
+    }
+  }
+  .download-container {
+    position: absolute;
+    right: 20px;
+    top: 0px;
+  }
+
+  .table-titles-container1 {
+    width: 60% !important;
+  }
+  .table-titles-container {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    .title-text {
+      margin-right: 100px;
+      padding-top: 5px;
+      font-family: PingFang-SC-Medium, PingFang-SC;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+    }
+    .search-content {
+      display: flex;
+      margin-bottom: 20px;
+      input {
+        background: rgba(240, 240, 240, 1);
+        border-radius: 2px;
+        width: 160px;
+      }
+      .ant-input-affix-wrapper {
+        width: 160px;
+      }
+      .drop-tips {
+        margin-left: 10px;
+        width: 45px;
+        height: 32px;
+        background: rgba(240, 240, 240, 1);
+        border-radius: 2px;
+        line-height: 32px;
+        text-align: center;
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.other-table-container {
+  table {
+    width: 60%;
+    tr td {
+      padding: 10px;
+    }
+    tr:nth-child(2n-1) {
+      background: rgba(239, 239, 239, 1);
+    }
+    tr:nth-child(2n) {
+      background: rgba(255, 255, 255, 1);
+    }
+  }
+}

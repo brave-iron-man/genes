@@ -1,0 +1,242 @@
+/*
+ * @Author: wangyao 
+ * @Date: 2019-09-03 21:55:14 
+ * @Last Modified by: wangyao
+ * @Last Modified time: 2019-10-18 10:25:22
+ */
+.project-detail {
+  height: 100%;
+  padding: 30px;
+  // title
+  .title {
+    font-size: 16px;
+    line-height: 22px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #ccc;
+  }
+  .title-item1,
+  .title-item2,
+  .title-item3 {
+    color: #666;
+  }
+  .title-item3 {
+    cursor: pointer;
+  }
+  .title-item4,
+  .title-item5 {
+    font-weight: 800;
+    color: #292423;
+  }
+
+  // center
+  .center {
+    display: flex;
+    align-items: center;
+    padding: 40px 0;
+    border-bottom: 1px solid #eee;
+    .center-item2 {
+      margin-left: 30px;
+      margin-right: 50px;
+    }
+    .id,
+    .status {
+      color: #666;
+    }
+    .id {
+      font-size: 14px;
+      font-family: Helvetica;
+    }
+    .status {
+      font-size: 12px;
+    }
+    .status-item1 {
+      margin-right: 10px;
+    }
+    .center-item3 {
+      width: 109px;
+      height: 32px;
+      line-height: 32px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(83, 169, 255, 1);
+      border-radius: 2px;
+      cursor: pointer;
+      border: 1px solid rgba(83, 169, 255, 1);
+    }
+  }
+
+  .center-item1 {
+    width: 81px;
+    height: 92px;
+  }
+  .BoxPlot {
+    background: url(../image/project_box.png) no-repeat center;
+  }
+  .HeatMap {
+    background: url(../image/project_heat.png) no-repeat center;
+  }
+  .FlowerPlot {
+    background: url(../image/project_flower.png) no-repeat center;
+  }
+  .TreePlot {
+    background: url(../image/project_tree.png) no-repeat center;
+  }
+  .BarPlot {
+    background: url(../image/project_bar.png) no-repeat center;
+  }
+  .PiePlot {
+    background: url(../image/project_pie.png) no-repeat center;
+  }
+  .VennPlot {
+    background: url(../image/project_venn.png) no-repeat center;
+  }
+  .NetWorkPlot {
+    background: url(../image/project_network.png) no-repeat center;
+  }
+  .ChordPlot {
+    background: url(../image/project_chord.png) no-repeat center;
+  }
+  .PCAPlot {
+    background: url(../image/project_pca.png) no-repeat center;
+  }
+  .PCA3DPlot {
+    background: url(../image/project_3dpca.png) no-repeat center;
+  }
+  .PieNetWorkPlot {
+    background: url(../image/project_pienetwork.png) no-repeat center;
+  }
+  .MutuBoxPlot {
+    background: url(../image/project_interactionboxplot.png) no-repeat center;
+  }
+  .NMDSPlot {
+    background: url(../image/project_nmds.png) no-repeat center;
+  }
+  .AbundancePlot {
+    background: url(../image/project_abundance.png) no-repeat center;
+  }
+  .tab {
+    display: inline-flex;
+    margin-top: 20px;
+    margin-bottom: 30px;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.4);
+    border-bottom: 1px solid #ccc;
+    div {
+      height: 42px;
+      line-height: 42px;
+      cursor: pointer;
+    }
+    .active {
+      font-size: 16px;
+      color: #1d6af2;
+      font-weight: bold;
+      border-bottom: 2px solid #1d6af2;
+    }
+    .tab-item2 {
+      margin: 0 50px;
+    }
+  }
+  // 项目数据
+  .data {
+    .btn {
+      display: flex;
+      div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100px;
+        height: 36px;
+        color: #d7d8da;
+        font-size: 14px;
+        border-radius: 2px;
+        cursor: pointer;
+        border: 1px solid #d7d8da;
+      }
+      .delete,
+      .download {
+        display: inline-block;
+        margin-right: 10px;
+      }
+      .delete {
+        width: 14px;
+        height: 16px;
+        border: none;
+        background: url(../image/delete_gray.png) no-repeat center;
+      }
+      .delete-active {
+        background: url(../image/delete.png) no-repeat center;
+      }
+      .download {
+        width: 13px;
+        height: 15px;
+        border: none;
+        background: url(../image/download_project_gray.png) no-repeat center;
+      }
+      .download-active {
+        background: url(../image/download_project.png) no-repeat center;
+      }
+    }
+    .btn-item1 {
+      margin-right: 30px;
+    }
+    .btn-active {
+      color: #53a9ff !important;
+      border-color: #53a9ff !important;
+    }
+
+    .breadcrumb {
+      margin: 20px 0;
+      color: #666;
+    }
+  }
+
+  // 参数设置
+  .set {
+    // .set-item {
+    //   margin-bottom: 10px;
+    // }
+    .set-title {
+      font-size: 14px;
+      font-weight: bold;
+      line-height: 20px;
+      color: rgba(41, 36, 35, 1);
+      margin-bottom: 20px;
+    }
+    .set-subtitle {
+      display: flex;
+      font-size: 14px;
+      line-height: 20px;
+      margin-bottom: 20px;
+    }
+    .set-subtitle-item1 {
+      min-width: 115px;
+      text-align: right;
+      color: #292423;
+      margin-right: 20px;
+    }
+    .set-subtitle-item2 {
+      color: #838486;
+    }
+  }
+
+  // 日志信息
+  .log {
+    height: ~"calc(100% - 309px)";
+    .log-nodata {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      text-align: center;
+      background: #f5f5f5;
+      border: 1px solid rgba(204, 204, 204, 1);
+      div {
+        margin-top: 21px;
+        font-size: 14px;
+        line-height: 20px;
+        color: rgba(131, 132, 134, 0.8);
+      }
+    }
+  }
+}

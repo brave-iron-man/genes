@@ -1,0 +1,303 @@
+/* css reset */
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul,
+ol,
+dl,
+dd,
+form,
+pre,
+input,
+textarea,
+select,
+th,
+td {
+  margin: 0;
+  padding: 0;
+  font-family: "Microsoft Yahei";
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+tr,
+th,
+td,
+textarea {
+  word-wrap: break-word;
+  word-break: break-all;
+}
+
+body {
+  font-size: 12px;
+  font-family: PingFang SC;
+}
+
+header,
+section,
+footer,
+article,
+aside,
+nav,
+hgroup {
+  display: block;
+}
+
+em {
+  font-style: normal;
+}
+
+li {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+}
+
+img {
+  border: none;
+  vertical-align: middle;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0;
+}
+
+/* end css reset */
+
+/*public.css*/
+.wrap {
+  width: 1170px;
+  margin: 0 auto;
+}
+
+// margin水平居中
+.auto {
+  margin: 0 auto;
+}
+
+// 清楚浮动
+.clear {
+  zoom: 1;
+}
+
+// 清楚浮动
+.clear:after {
+  content: "";
+  display: block;
+  clear: both;
+  overflow: hidden;
+  visibility: hidden;
+  height: 0;
+}
+
+// 左浮动
+.fl {
+  float: left;
+}
+
+// 右浮动
+.fr {
+  float: right;
+}
+
+// 高斯模糊
+.filter {
+  filter: blur(8px);
+  opacity: 0.75;
+}
+
+// 显示
+.show {
+  display: block !important;
+}
+.show-flex {
+  display: flex !important;
+}
+
+// 行内块显示
+.inline-show {
+  display: inline-block !important;
+}
+
+// 隐藏
+.hide {
+  display: none !important;
+}
+
+// transform运动0.5s
+.transition {
+  transition: transform 0.5s;
+}
+
+// 灰色字体
+.gray {
+  color: #666 !important;
+}
+
+// 失败字体颜色
+.fail-color {
+  color: #ff5050 !important;
+}
+
+// 成功字体颜色
+.success-color {
+  color: #18d181 !important;
+}
+
+// 失败边框颜色
+.fail-border {
+  border-color: #ff5050 !important;
+}
+
+//进行中
+.ongoing {
+  color: #1d6af2;
+}
+
+// 禁止鼠标
+.not-allowed {
+  cursor: not-allowed !important;
+}
+
+//带有渐变及hover按钮的背景色
+.linear-gradient-btn-hover {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 166, 251, 1) 0%,
+    rgba(68, 129, 235, 1) 100%
+  );
+  box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
+  &:hover {
+    background: linear-gradient(
+      90deg,
+      rgba(10, 205, 255, 1) 0%,
+      rgba(29, 106, 242, 1) 100%
+    );
+    box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
+  }
+}
+
+//带有渐变按钮的背景色
+.linear-gradient-btn {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 166, 251, 1) 0%,
+    rgba(68, 129, 235, 1) 100%
+  );
+  box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
+}
+
+.ant-menu-inline .ant-menu-item,
+.ant-menu-inline .ant-menu-submenu-title,
+.ant-menu-inline .ant-menu-item:not(:last-child) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.wh() {
+  width: 16px;
+  height: 16px;
+}
+// 项目中icon
+// png/gif/svg/jpg/jpeg/bmp文件icon
+.img-icon {
+  .wh;
+  background: url(../image/project-icon_img.png) no-repeat center;
+}
+// doc/docx文件icon
+.doc-icon {
+  .wh;
+  background: url(../image/project-icon_doc.png) no-repeat center;
+}
+// xls/xlsx文件icon
+.xls-icon {
+  .wh;
+  background: url(../image/project-icon_excel.png) no-repeat center;
+}
+// ppt、pptx文件icon
+.ppt-icon {
+  .wh;
+  background: url(../image/project-icon_ppt.png) no-repeat center;
+}
+// pdf文件icon
+.pdf-icon {
+  .wh;
+  background: url(../image/project-icon_pdf.png) no-repeat center;
+}
+// eps文件icon
+.eps-icon {
+  .wh;
+  background: url(../image/project-icon_eps.png) no-repeat center;
+}
+// txt、tsv、csv文件icon
+.txt-icon {
+  .wh;
+  background: url(../image/project-icon_txt.png) no-repeat center;
+}
+// wmv、mov、mp4、avi、flv、rm视频icon
+.video-icon {
+  width: 12px;
+  height: 16px;
+  background: url(../image/project-icon_mp4.png) no-repeat center;
+}
+// html、htm文件icon
+.html-icon {
+  .wh;
+  background: url(../image/project-icon_html.png) no-repeat center;
+}
+// zip、rar、tar、gz、bz2压缩包icon
+.compress-icon {
+  width: 16px;
+  height: 15px;
+  background: url(../image/project-icon_compression.png) no-repeat center;
+}
+// fq/fastq文件icon
+.fq-icon {
+  .wh;
+  background: url(../image/project-icon_fq.png) no-repeat center;
+}
+// 文件夹icon
+.directory-icon {
+  .wh;
+  background: url(../image/project-icon_file.png) no-repeat center;
+}
+// 未知文件
+.unknown-icon {
+  .wh;
+  background: url(../image/project-icon_unknown.png) no-repeat center;
+}
+
+// 文件icon距离文件名间距
+.file-style {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+// 面包屑
+.breadcrumb-hover {
+  color: #1d6af2;
+  cursor: pointer;
+}
+
+// 文件名
+.file-txt {
+  .breadcrumb-hover;
+  font-family: Helvetica;
+}

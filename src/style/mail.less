@@ -1,0 +1,79 @@
+.message-center {
+    height: 100%;
+    padding: 30px 20px;
+    .title {
+        display: flex;
+        justify-content: space-between;
+        font-size: 16px;
+        font-family: PingFang SC;
+        line-height: 22px;
+        margin-left: 30px;
+        margin-right: 20px;
+    }
+    .title-granson1 {
+        color: rgba(102, 102, 102, 1);
+    }
+    .title-granson2, .title-granson3 {
+        font-weight: 800;
+        color: rgba(41, 36, 35, 1);
+    }
+    .title-granson2 {
+        margin: 0 5px;
+    }
+    .title-item2 {
+        position: relative;
+    }
+    .search-icon {
+        position: absolute;
+        top: 7px;
+        left: 10px;
+    }
+    .search {
+        width: 198px;
+        height: 32px;
+        padding-left: 29px;
+        background: rgba(255, 255, 255, 1);
+        border: 1px solid rgba(204, 204, 204, 1);
+        border-radius: 2px;
+        outline: none;
+    }
+    .search:focus {
+        border-color: #108ee9;
+    }
+    ::-webkit-input-placeholder {
+        position: relative;
+        left: 15px;
+        top: -2px;
+        font-size: 14px;
+        font-family: PingFang SC;
+        color: rgba(131, 132, 134, 0.80);
+    }
+    :-ms-input-placeholder {
+        position: relative;
+        left: 15px;
+        top: -2px;
+        font-size: 14px;
+        font-family: PingFang SC;
+        color: rgba(131, 132, 134, 0.80);
+    }
+    :-moz-placeholder {
+        position: relative;
+        left: 15px;
+        top: -2px;
+        font-size: 14px;
+        font-family: PingFang SC;
+        color: rgba(131, 132, 134, 0.80);
+    }
+    .content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        text-align: center;
+        .nodata-txt {
+            font-size: 14px;
+            color: rgba(102, 102, 102, 1);
+            margin-top: 20px;
+        }
+    }
+}

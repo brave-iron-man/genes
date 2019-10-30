@@ -1,0 +1,59 @@
+import React from "react";
+import { Link } from "react-router-dom";
+import { history } from "../../App";
+import "../../style/logResNav";
+
+class LogResNav extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      login: "login"
+    };
+  }
+
+  componentDidMount() {
+    // 判断当前是登录还是注册
+    this.setState({
+      login: this.props.login
+    });
+  }
+
+  // 去首页
+  goHome = () => {
+    history.push("/home");
+  };
+
+  render() {
+    return (
+      <div className="lr-nav">
+        <div className="nav">
+          <img
+            src={require("./../../image/logo.png")}
+            alt=""
+            onClick={this.goHome}
+            className="nav-item1"
+          />
+          <div className="nav-item2">
+            <div className={this.state.login === "login" ? "show" : "hide"}>
+              已有帐号？
+              <Link to={{ pathname: "/login", state: { login: "login" } }}>
+                <span className="login-btn">立即登录</span>
+              </Link>
+            </div>
+            <div className={this.state.login === "register" ? "show" : "hide"}>
+              没有帐号？
+              <Link
+                to={{ pathname: "/register", state: { login: "register" } }}
+              >
+                <span className="register-btn">立即注册</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+        <div className="border"></div>
+      </div>
+    );
+  }
+}
+
+export default LogResNav;

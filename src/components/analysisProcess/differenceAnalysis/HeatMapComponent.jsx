@@ -1,0 +1,172 @@
+import React, { Component } from "react";
+import { Tabs, Icon, Select, Collapse } from "antd";
+import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import { customPanelStyle } from "../../../utils/utils";
+
+const { TabPane } = Tabs;
+const { Panel } = Collapse;
+const { Option } = Select;
+
+class HeatMapComponent extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      clusteringMethod: "按样本聚类",
+      clusteringType: "行聚类",
+      collapseData: [
+        {
+          title: "功能简介",
+          content:
+            "主坐标分析(Principal coordinates analysis，PCoA)便是一种最经典的非约束排序(Classical Multidimensional Scaling，cMDScale)分析方法(Ramette, 2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal  analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。"
+        },
+        {
+          title: "图表注解",
+          content: {
+            graphic_annotation:
+              "在对样本聚类的图中，样本按照物种组成数据的欧式距离(euclidean distance)进行UPGMA聚类，并根据聚类结果排列；否则则按照样本的分组或默认顺序排列。在对物种聚类的图中，默认物种按照其组成数据的Pearson 相关性系数矩阵进行UPGMA聚类，并根据聚类结果排列；否则则按照物种的在样本中的平均丰度排序。图中，红色色块代表该属在该样本中的丰度较其他样本高，蓝色色块代表该属在该样本中的丰度较其他样本低。",
+            table_notes: "无"
+          }
+        }
+      ]
+    };
+  }
+
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  submitClick = () => {};
+
+  render() {
+    const { collapseData, clusteringType, clusteringMethod } = this.state;
+
+    return (
+      <div className="analysis-container">
+        <HeaderComponent
+          firstTitle="物种差异与标志物种分析"
+          secondTitle="物种组成热图"
+        />
+        <div className="analysis-process-content">
+          <div className="left-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="picture" />
+                    结果统计图
+                  </span>
+                }
+                key="1"
+              >
+                <div className="project-overview">
+                  <DownloadComponent />
+                  <div className="image-container">
+                    <img src={require("../chartImages/u4168.png")} alt="" />
+                  </div>
+                </div>
+              </TabPane>
+              <TabPane
+                tab={
+                  <span>
+                    <Icon type="table" />
+                    结果统计表
+                  </span>
+                }
+                key="2"
+              >
+                <div className="project-overview left-process-overview">
+                  暂无表格数据
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+          <div className="right-process-content">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane tab="图表说明" key="1">
+                <div className="right-process-overview">
+                  <CollapseComponent collapseData={collapseData} />
+                </div>
+              </TabPane>
+              <TabPane tab="分析设置" key="2">
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <div className="element-detail">
+                      <span className="form-content-label">聚类类型</span>
+                      <Select
+                        defaultValue={clusteringType}
+                        onChange={value =>
+                          this.selectChange("clusteringType", value)
+                        }
+                      >
+                        <Option value="按样本聚类">按样本聚类</Option>
+                        <Option value="按组聚类">按组聚类</Option>
+                      </Select>
+                    </div>
+                    <div className="element-detail">
+                      <span className="form-content-label">聚类方式</span>
+                      <Select
+                        defaultValue={clusteringMethod}
+                        onChange={value =>
+                          this.selectChange("clusteringMethod", value)
+                        }
+                      >
+                        <Option value="行聚类">行聚类</Option>
+                        <Option value="列聚类">列聚类</Option>
+                        <Option value="行列聚类">行列聚类</Option>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="button-container">
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  </div>
+                </div>
+              </TabPane>
+              <TabPane tab="图表调整" key="3">
+                <div className="right-process-overview">
+                  <Collapse
+                    bordered={false}
+                    defaultActiveKey={[]}
+                    expandIcon={({ isActive }) => (
+                      <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                    )}
+                  >
+                    <Panel
+                      header="图表设置"
+                      key="1"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="主标题设置"
+                      key="2"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Y轴设置"
+                      key="3"
+                      style={customPanelStyle}
+                    ></Panel>
+                    <Panel
+                      header="Z轴设置"
+                      key="4"
+                      style={customPanelStyle}
+                    ></Panel>
+                  </Collapse>
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+export default HeatMapComponent;

@@ -1,0 +1,101 @@
+.home-nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 9;
+
+  .h-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    width: 80%;
+    margin: 0 auto;
+    a {
+      margin-left: -6%;
+    }
+  }
+
+  //导航条在1280下显示样式
+  @media screen and (max-width: 1280px) {
+    .h-nav {
+      width: 93%;
+    }
+    .h-nav a {
+      margin-left: 0;
+    }
+  }
+
+  .h-border {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    z-index: -1;
+    background: linear-gradient(
+      7deg,
+      rgba(51, 196, 248, 1) 0%,
+      rgba(115, 183, 251, 1) 100%
+    );
+    opacity: 0.5;
+  }
+
+  .h-logo {
+    cursor: pointer;
+  }
+  .h-register-box {
+    display: none;
+  }
+  .h-register {
+    display: flex;
+    align-items: center;
+    div {
+      cursor: pointer;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 1);
+    }
+    .h-register-item2 {
+      width: 60px;
+      height: 28px;
+      margin-left: 40px;
+      line-height: 26px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 1);
+      border-radius: 2px;
+    }
+  }
+
+  .h-login {
+    position: relative;
+  }
+
+  .h-login-header {
+    position: relative;
+    z-index: 999;
+    cursor: pointer;
+  }
+
+  .h-login-portrait {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    margin-right: 14px;
+  }
+
+  .h-icon {
+    color: #fff;
+  }
+  .h-login-info-wrap {
+    position: absolute;
+    padding-top: 43px;
+    top: 0px;
+    // padding-top: 18px;
+    // top: 24px;
+    left: -160px;
+    width: 220px;
+    z-index: 111;
+    visibility: hidden;
+    opacity: 0;
+    transition: all 0.2s;
+  }
+}
