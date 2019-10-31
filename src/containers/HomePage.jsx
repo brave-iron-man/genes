@@ -16,8 +16,10 @@ class HomePage extends Component {
       history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
     } else if (value === "cloudClassroom") {
       history.push("cloudClassroom");
+    } else if (value === "chart1") {
+      history.push("/chart");
     } else {
-      history.push("/analysis/analysisOverview");
+      history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
     }
   };
 
@@ -138,7 +140,7 @@ class HomePage extends Component {
           <ul className="h-modules">
             <li
               className="h-modules-item1"
-              onClick={() => this.goChart("chart")}
+              onClick={() => this.goChart("chart1")}
             >
               <div>
                 <img src={require("../image/map.png")} alt="" />
