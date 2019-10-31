@@ -81,7 +81,7 @@ class BackendNav extends Component {
               onClick={this.goHome}
               className="bn-logo"
             />
-            <Search placeholder="搜索" className="search" />
+            <Search placeholder="搜索功能暂未开放" className="search" />
           </div>
           <div
             className={`bn-flex-item2${this.state.login ? " hide" : " show"}`}
