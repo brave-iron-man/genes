@@ -13,8 +13,8 @@ class HomePage extends Component {
   // 去图表总览
   goChart = value => {
     if (value === "chart") {
-      history.push("/chart/");
-      // history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
+      // history.push("/chart/");
+      history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
     } else if (value === "cloudClassroom") {
       history.push("cloudClassroom");
     } else if (value === "chart1") {
