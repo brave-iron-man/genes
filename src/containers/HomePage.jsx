@@ -17,6 +17,8 @@ class HomePage extends Component {
       // history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
     } else if (value === "cloudClassroom") {
       history.push("cloudClassroom");
+    } else if (value === "chart1") {
+      history.push("/chart/");
     } else {
       history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
       // history.push("/analysis/analysisOverview");
@@ -140,7 +142,7 @@ class HomePage extends Component {
           <ul className="h-modules">
             <li
               className="h-modules-item1"
-              onClick={() => this.goChart("chart")}
+              onClick={() => this.goChart("chart1")}
             >
               <div>
                 <img src={require("../image/map.png")} alt="" />
@@ -172,11 +174,11 @@ class HomePage extends Component {
               </div> */}
             </li>
             <li
-              className="h-modules-item1"
-              onClick={() => this.goChart("cloudClassroom")}
+              className="h-modules-item3"
+              // onClick={() => this.goChart("cloudClassroom")}
             >
-              {/* <div className="h-modules-opacity"> */}
-              <div>
+              <div className="h-modules-opacity">
+                {/* <div> */}
                 <img src={require("../image/college.png")} alt="" />
                 <div>
                   <div className="title">云课堂</div>
@@ -184,11 +186,11 @@ class HomePage extends Component {
                   <div className="txt">快速精进</div>
                 </div>
               </div>
-              <div className="h-hover-one"></div>
-              {/* <div className="h-hover-two">
+              {/* <div className="h-hover-one"></div> */}
+              <div className="h-hover-two">
                 <div></div>
                 <span>敬请期待，暂未上线</span>
-              </div> */}
+              </div>
             </li>
           </ul>
         </div>
