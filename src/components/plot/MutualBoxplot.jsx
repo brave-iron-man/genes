@@ -12,7 +12,6 @@ import {
   storageFn,
   storageDel,
   rotate,
-  fontFamily,
   fontSize,
   download
 } from "../../utils/utils";
@@ -126,26 +125,37 @@ export default class MutualBoxplot extends Component {
       show_legend: plot ? plot.submit.show_legend : "TRUE", //显示图注
       legend_pos: plot ? plot.submit.legend_pos : "bottom", //图注位置;默认right;
       maintitle: plot ? plot.submit.maintitle : "", //主标题
-      maintitle_font: plot ? plot.submit.maintitle_font : "serif", //主标题字体
+      maintitle_font: plot ? plot.submit.maintitle_font : "Arial", //主标题字体
       maintitle_fontsize: plot ? plot.submit.maintitle_fontsize : "14", //主标题字体大小
       maintitle_color: plot ? plot.submit.maintitle_color : "#666666", //主标题字体颜色
       maintitle_colorrgb: plot
         ? plot.other.maintitle_colorrgb
         : "RGB(102, 102, 102)", //主标题字体颜色rgb
       x_axis_title: plot ? plot.submit.x_axis_title : "", //
-      x_axis_font: plot ? plot.submit.x_axis_font : "serif", //X轴字体
+      x_axis_font: plot ? plot.submit.x_axis_font : "Arial", //X轴字体
       x_axis_fontsize: plot ? plot.submit.x_axis_fontsize : "14", //X轴字体大小
       x_axis_rotate: plot ? plot.submit.x_axis_rotate : "0", //X轴文字旋转角度
       x_axis_color: plot ? plot.submit.x_axis_color : "#666666", //X轴字体颜色
       x_axis_colorrgb: plot ? plot.other.x_axis_colorrgb : "RGB(102, 102, 102)", //X轴字体颜色rgb
       y_axis_title: plot ? plot.submit.y_axis_title : "", //
-      y_axis_font: plot ? plot.submit.y_axis_font : "serif", //Y轴字体
+      y_axis_font: plot ? plot.submit.y_axis_font : "Arial", //Y轴字体
       y_axis_fontsize: plot ? plot.submit.y_axis_fontsize : "14", //Y轴字体大小
       y_axis_color: plot ? plot.submit.y_axis_color : "#666666", //Y轴字体颜色
       y_axis_colorrgb: plot ? plot.other.y_axis_colorrgb : "RGB(102, 102, 102)", //Y轴字体颜色rgb
       project_id: plot ? plot.other.project_id : "", //项目ID
       chartOpen: plot ? plot.other.chartOpen : false, //判断是否提交绘图
-      isFontweight: false
+      isFontweight: false,
+      maintitleFont: [
+        { name: "Arial", value: "Arial" },
+        { name: "Times New Roman", value: "Times New Roman" },
+        { name: "Calibri", value: "Calibri" },
+        { name: "verdana", value: "verdana" },
+        { name: "微软雅黑", value: "Microsoft Yahei" },
+        { name: "宋体", value: "SimSun" },
+        { name: "仿宋", value: "FangSong" },
+        { name: "楷体", value: "KaiTi" },
+        { name: "黑体", value: "SimHei" }
+      ]
     };
 
     // 防止组件未挂载完就触发setState
@@ -945,7 +955,8 @@ export default class MutualBoxplot extends Component {
         saveAsImage: this.state.saveAsImage,
         x_axis_colorrgb: this.state.x_axis_colorrgb,
         y_axis_colorrgb: this.state.y_axis_colorrgb,
-        maintitle_colorrgb: this.state.maintitle_colorrgb
+        maintitle_colorrgb: this.state.maintitle_colorrgb,
+        plot_file_path: this.state.plot_file_path
       }
     };
     storageFn("plotMB", JSON.stringify(plotparams));
@@ -1045,6 +1056,7 @@ export default class MutualBoxplot extends Component {
               submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
+              isElse={true}
             />
             {/*分界线*/}
 
@@ -1177,8 +1189,8 @@ export default class MutualBoxplot extends Component {
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
-                        <Option key={val}>{val}</Option>
+                      {this.state.maintitleFont.map(val => (
+                        <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
                   </div>
@@ -1245,8 +1257,8 @@ export default class MutualBoxplot extends Component {
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
-                        <Option key={val}>{val}</Option>
+                      {this.state.maintitleFont.map(val => (
+                        <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
                   </div>
@@ -1326,8 +1338,8 @@ export default class MutualBoxplot extends Component {
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
-                        <Option key={val}>{val}</Option>
+                      {this.state.maintitleFont.map(val => (
+                        <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
                   </div>

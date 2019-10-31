@@ -45,19 +45,31 @@ const plotStyleLayout = [
   }
 ];
 // font-family数组
+// const classFont = [
+//   "Arial",
+//   "Arial Black",
+//   "Courier",
+//   "Cursive",
+//   "Fantasy",
+//   "Monospace",
+//   "Sans-serif",
+//   "Serif",
+//   "SimSun",
+//   "SimHei",
+//   "Times New Roman",
+//   "Verdana"
+// ];
+
 const classFont = [
-  "Arial",
-  "Arial Black",
-  "Courier",
-  "Cursive",
-  "Fantasy",
-  "Monospace",
-  "Sans-serif",
-  "Serif",
-  "SimSun",
-  "SimHei",
-  "Times New Roman",
-  "Verdana"
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "微软雅黑", value: "Microsoft Yahei" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" }
 ];
 
 export default class Venn extends Component {
@@ -890,7 +902,7 @@ export default class Venn extends Component {
                       className="family-item2"
                     >
                       {classFont.map(val => (
-                        <Option key={val}>{val}</Option>
+                        <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
                   </div>
@@ -980,7 +992,7 @@ export default class Venn extends Component {
                       className="family-item2"
                     >
                       {classFont.map(val => (
-                        <Option key={val}>{val}</Option>
+                        <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
                   </div>

@@ -59,20 +59,31 @@ export default class Networkplot extends Component {
       class_fontcolor: "#666666", //类别字体颜色
       class_fontcolorrgb: "RGB(102, 102, 102)",
       project_id: "", //项目ID
+      // maintitleFont: [
+      //   "Arial",
+      //   "Arial Black",
+      //   "Courier",
+      //   "Cursive",
+      //   "Fantasy",
+      //   "Monospace",
+      //   "Sans-serif",
+      //   "Serif",
+      //   "SimSun",
+      //   "SimHei",
+      //   "Times New Roman",
+      //   "Verdana"
+      // ], //主标题字体;默认arial
       maintitleFont: [
-        "Arial",
-        "Arial Black",
-        "Courier",
-        "Cursive",
-        "Fantasy",
-        "Monospace",
-        "Sans-serif",
-        "Serif",
-        "SimSun",
-        "SimHei",
-        "Times New Roman",
-        "Verdana"
-      ], //主标题字体;默认arial
+        { name: "Arial", value: "Arial" },
+        { name: "Times New Roman", value: "Times New Roman" },
+        { name: "Calibri", value: "Calibri" },
+        { name: "verdana", value: "verdana" },
+        { name: "微软雅黑", value: "Microsoft Yahei" },
+        { name: "宋体", value: "SimSun" },
+        { name: "仿宋", value: "FangSong" },
+        { name: "楷体", value: "KaiTi" },
+        { name: "黑体", value: "SimHei" }
+      ],
       maintitleFontsize: ["12", "13", "14", "15", "16"], //主标题字体大小;默认14
       isFontweight: false
     };
@@ -868,7 +879,7 @@ export default class Networkplot extends Component {
                       className="family-item2"
                     >
                       {this.state.maintitleFont.map(val => (
-                        <Option key={val}>{val}</Option>
+                        <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
                   </div>
@@ -934,7 +945,7 @@ export default class Networkplot extends Component {
                       className="family-item2"
                     >
                       {this.state.maintitleFont.map(val => (
-                        <Option key={val}>{val}</Option>
+                        <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
                   </div>

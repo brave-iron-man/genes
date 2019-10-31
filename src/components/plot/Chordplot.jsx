@@ -50,16 +50,27 @@ export default class Chordplot extends Component {
       plot_file_path: "", //文件路径
       submitTxt: "提交绘图",
       maintitle: "", //主标题
-      maintitle_font: "serif", //主标题字体;默认arial
+      maintitle_font: "Arial", //主标题字体;默认arial
       maintitle_fontsize: "14", //主标题字体大小;默认12
       maintitle_color: "#666666", //主标题颜色支持hex、rgba
       maintitle_colorrgb: "RGB(102, 102, 102)",
-      class_font: "serif", //类别字体;默认
+      class_font: "Arial", //类别字体;默认
       class_fontsize: "12", //类别字号;默认12
       class_fontcolor: "#666666", //类别字体颜色
       class_fontcolorrgb: "RGB(102, 102, 102)",
       project_id: "", //项目ID
-      maintitleFont: ["serif", "sans", "mono"], //主标题字体;默认arial
+      // maintitleFont: ["serif", "sans", "mono"], //主标题字体;默认arial
+      maintitleFont: [
+        { name: "Arial", value: "Arial" },
+        { name: "Times New Roman", value: "Times New Roman" },
+        { name: "Calibri", value: "Calibri" },
+        { name: "verdana", value: "verdana" },
+        { name: "微软雅黑", value: "Microsoft Yahei" },
+        { name: "宋体", value: "SimSun" },
+        { name: "仿宋", value: "FangSong" },
+        { name: "楷体", value: "KaiTi" },
+        { name: "黑体", value: "SimHei" }
+      ],
       maintitleFontsize: ["12", "13", "14", "15", "16"], //主标题字体大小;默认14
       isFontweight: false
     };
@@ -791,7 +802,7 @@ export default class Chordplot extends Component {
                       className="family-item2"
                     >
                       {this.state.maintitleFont.map(val => (
-                        <Option key={val}>{val}</Option>
+                        <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
                   </div>
@@ -850,7 +861,7 @@ export default class Chordplot extends Component {
                       className="family-item2"
                     >
                       {this.state.maintitleFont.map(val => (
-                        <Option key={val}>{val}</Option>
+                        <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
                   </div>
