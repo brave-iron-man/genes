@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-10-31 18:36:48
+ * @Last Modified time: 2019-10-31 18:52:58
  */
 
 import React, { Component } from "react";
@@ -457,7 +457,7 @@ export default class ProjectDetail extends Component {
                       : "breadcrumb-hover"
                   }`}
                 >
-                  {index ? item.fname : item.fname}
+                  {item.fname}
                   {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
                 </Breadcrumb.Item>
               ))}

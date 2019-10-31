@@ -99,8 +99,18 @@ class EditableTable extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      perBreadcrumb: ["个人数据"], //个人面包屑
-      pubBreadcrumb: ["公共数据"], //公共面包屑
+      perBreadcrumb: [
+        {
+          fname: "个人数据",
+          path: ""
+        }
+      ], //个人面包屑
+      pubBreadcrumb: [
+        {
+          fname: "公共数据",
+          path: ""
+        }
+      ], //公共面包屑
       perLoading: false, //个人loading
       pubLoading: false, //公共loading
       personData: [], //个人数据
@@ -286,6 +296,7 @@ class EditableTable extends React.Component {
           e.stopPropagation();
         }}
         onConfirm={e => {
+          console.log(22);
           e.stopPropagation();
           this.setState({
             editingKey: ""
@@ -418,6 +429,7 @@ class EditableTable extends React.Component {
 
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows) => {
+    // console.log(selectedRowKeys);
     this.setState({
       [perPub[this.state.tab]]: selectedRowKeys
     });
@@ -440,12 +452,21 @@ class EditableTable extends React.Component {
     });
   };
 
+  // 处理文件夹最后一个反斜杠(不去掉下载会失败)
+  deleteSprit = sprit => {
+    if (sprit.charAt(sprit.length - 1) === "/") {
+      return sprit.substr(0, sprit.length - 1);
+    }
+    return sprit;
+  };
+
   // 数据渲染
   dataFn = (data, name) => {
     let dataArr = [];
     data.forEach((val, index) => {
       dataArr.push({
-        key: val.path,
+        key: this.deleteSprit(val.path),
+        // key: val.path,
         fname: (
           <span>
             <span
@@ -476,7 +497,8 @@ class EditableTable extends React.Component {
     });
     this.setState({
       [perPub[name].loading]: false,
-      [name]: dataArr
+      [name]: dataArr,
+      [perPub[this.state.tab]]: []
     });
   };
   // 单元格事件
@@ -489,8 +511,11 @@ class EditableTable extends React.Component {
       });
       return;
     }
-    let data = this.state[perPub[name].bread];
-    data.push(val.path);
+    let data = [...this.state[perPub[name].bread]];
+    data.push({
+      fname: val.fname,
+      path: val.path
+    });
     this.setState({
       [perPub[name].bread]: data
     });
@@ -570,7 +595,7 @@ class EditableTable extends React.Component {
       this.state[perPub[name].bread].length - 1 == index
     )
       return;
-    let data = this.state[perPub[name].bread];
+    let data = [...this.state[perPub[name].bread]];
     data = data.slice(0, index + 1);
     this.setState(
       {
@@ -578,7 +603,7 @@ class EditableTable extends React.Component {
       },
       () => {
         if (index) {
-          this.getFileinfo({ path: data[index], type: "directory" }, name);
+          this.getFileinfo({ path: data[index].path, type: "directory" }, name);
         } else {
           if (perPub[name].bread === "perBreadcrumb") {
             this.personData();
@@ -604,7 +629,7 @@ class EditableTable extends React.Component {
               type: "directory",
               path: this.state[perPub[mode].bread][
                 this.state[perPub[mode].bread].length - 1
-              ]
+              ].path
             },
             mode
           );
@@ -688,7 +713,8 @@ class EditableTable extends React.Component {
     });
     // 设置rowSelection
     const rowSelection = {
-      onChange: this.onSelectChange
+      onChange: this.onSelectChange,
+      selectedRowKeys: this.state[perPub[this.state.tab]]
     };
 
     return (
@@ -848,7 +874,8 @@ class EditableTable extends React.Component {
                         : "breadcrumb-hover"
                     }`}
                   >
-                    {index ? item.substr(item.lastIndexOf("/") + 1) : item}
+                    {item.fname}
+                    {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
                   </Breadcrumb.Item>
                 ))}
               </Breadcrumb>
@@ -982,7 +1009,8 @@ class EditableTable extends React.Component {
                         : "breadcrumb-hover"
                     }`}
                   >
-                    {index ? item.substr(item.lastIndexOf("/") + 1) : item}
+                    {item.fname}
+                    {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
                   </Breadcrumb.Item>
                 ))}
               </Breadcrumb>
