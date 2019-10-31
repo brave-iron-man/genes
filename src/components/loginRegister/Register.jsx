@@ -59,7 +59,7 @@ class Register extends Component {
   componentDidMount() {
     storageDel("token");
     $("body").append(
-      "<script src=http://pv.sohu.com/cityjson?ie=utf-8></script>"
+      "<script src=https://pv.sohu.com/cityjson?ie=utf-8></script>"
     );
   }
 
