@@ -141,7 +141,7 @@ export default class AmendInfo extends Component {
               <div className="subtitle">注册邮箱</div>
               <Input
                 value={this.state.email}
-                placeholder="a注册邮箱"
+                placeholder="暂未设置邮箱"
                 disabled={true}
                 className="in"
               />
