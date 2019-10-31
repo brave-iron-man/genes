@@ -289,14 +289,13 @@ class EditableTable extends React.Component {
     ) : (
       <Popconfirm
         title={`${del ? "确定要取消吗?" : "确定要删除吗?"}`}
-        disabled={true}
+        // disabled={false}
         cancelText="取消"
         okText="确定"
         onCancel={e => {
           e.stopPropagation();
         }}
         onConfirm={e => {
-          console.log(22);
           e.stopPropagation();
           this.setState({
             editingKey: ""
@@ -822,14 +821,14 @@ class EditableTable extends React.Component {
                 </li>
                 <li
                   className={`personal-tool-btn-item5${
-                    this.state.perEditKey.length
+                    false && this.state.perEditKey.length
                       ? " personal-active-border"
                       : ""
                   }`}
                 >
                   <div
                     className={`personal-copy${
-                      this.state.perEditKey.length
+                      false && this.state.perEditKey.length
                         ? " personal-copy-active"
                         : ""
                     }`}
@@ -838,14 +837,14 @@ class EditableTable extends React.Component {
                 </li>
                 <li
                   className={`personal-tool-btn-item6${
-                    this.state.perEditKey.length
+                    false && this.state.perEditKey.length
                       ? " personal-active-border"
                       : ""
                   }`}
                 >
                   <div
                     className={`personal-move${
-                      this.state.perEditKey.length
+                      false && this.state.perEditKey.length
                         ? " personal-move-active"
                         : ""
                     }`}
