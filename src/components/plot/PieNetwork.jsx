@@ -459,7 +459,7 @@ export default class PieNetwork extends Component {
       plot_type: type
     };
 
-    handleFetchGet(`${api.samplefile}?plot_type=${type}`, param)
+    handleFetchGet(`${api.pienetwork_sample}?plot_type=${type}`, param)
       .then(res => {
         if (res.data.code === 2000) {
           if (this.ready) {

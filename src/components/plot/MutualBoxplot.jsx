@@ -737,16 +737,17 @@ export default class MutualBoxplot extends Component {
 
   //X轴标题
   xaxisFn = e => {
+    let value = e.target.value;
     if (e.target.value.length <= 12) {
       this.setState(
         {
-          x_axis_title: e.target.value
+          x_axis_title: value
         },
         () => {
           if (this.state.type === "v") {
-            options.xAxis.name = e.target.value;
+            options.xAxis.name = value;
           } else {
-            options.yAxis.name = e.target.value;
+            options.yAxis.name = value;
           }
           myEcharts.setOption(options);
           this.updateFn();
@@ -799,16 +800,17 @@ export default class MutualBoxplot extends Component {
 
   //Y轴标题
   yaxisFn = e => {
+    let value = e.target.value;
     if (e.target.value.length <= 12) {
       this.setState(
         {
-          y_axis_title: e.target.value
+          y_axis_title: value
         },
         () => {
           if (this.state.type === "v") {
-            options.yAxis.name = e.target.value;
+            options.yAxis.name = value;
           } else {
-            options.xAxis.name = e.target.value;
+            options.xAxis.name = value;
           }
           myEcharts.setOption(options);
           this.updateFn();
