@@ -142,7 +142,7 @@ export default class EmailBind extends Component {
 
     handleFetchPostJson(api.confirmMessCode, params)
       .then(res => {
-        if (res.data.code === 405) {
+        if (res.data.code !== 2000) {
           this.setState({
             err: res.data.message,
             verify: "",
@@ -160,9 +160,9 @@ export default class EmailBind extends Component {
         }
       })
       .catch(err => {
-        this.setState({
-          confirmCode: false
-        });
+        // this.setState({
+        //   confirmCode: false
+        // });
       });
   };
 

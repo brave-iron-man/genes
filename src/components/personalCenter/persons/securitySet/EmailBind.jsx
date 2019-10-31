@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-08-02 15:49:15
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-09-16 14:35:46
+ * @Last Modified time: 2019-10-31 20:15:35
  */
 import React, { Component } from "react";
 import { history } from "../../../../App";
@@ -140,7 +140,7 @@ export default class EmailBind extends Component {
 
     handleFetchPostJson(api.confirmMessCode, params)
       .then(res => {
-        if (res.data.code === 405) {
+        if (res.data.code !== 2000) {
           this.setState({
             err: res.data.message,
             verify: "",
@@ -158,9 +158,9 @@ export default class EmailBind extends Component {
         }
       })
       .catch(err => {
-        this.setState({
-          confirmCode: false
-        });
+        // this.setState({
+        //   confirmCode: false
+        // });
       });
   };
 
