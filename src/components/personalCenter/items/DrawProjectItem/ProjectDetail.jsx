@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-10-30 18:08:54
+ * @Last Modified time: 2019-10-31 15:28:47
  */
 
 import React, { Component } from "react";
@@ -51,7 +51,13 @@ export default class ProjectDetail extends Component {
     type: false, //调用接口类型
     fileType: "", //文件类型
     path: "", //文件路径
-    breadcrumb: ["Home"]
+    breadcrumb: [
+      {
+        fname: "Home",
+        path: ""
+      }
+    ],
+    selectedRowKeys: [] // 选中keys
   };
 
   componentDidMount() {
@@ -146,10 +152,14 @@ export default class ProjectDetail extends Component {
     };
     handleFetchPostJson(api.delfile, params)
       .then(res => {
-        if (this.state.type) {
-          this.getFileinfo();
+        if (res.data.code === 2000) {
+          if (this.state.type) {
+            this.getFileinfo();
+          } else {
+            this.projectFile();
+          }
         } else {
-          this.projectFile();
+          message.error("项目删除失败！");
         }
       })
       .catch(err => {});
@@ -163,7 +173,11 @@ export default class ProjectDetail extends Component {
     };
     handleFetchPostJson(api.downloadfile, params)
       .then(res => {
-        location.href = res.data.file_path;
+        if (res.data.code === 2000) {
+          location.href = res.data.file_path;
+        } else {
+          message.error("文件下载失败！");
+        }
       })
       .catch(err => {});
   };
@@ -204,12 +218,12 @@ export default class ProjectDetail extends Component {
       this.state.breadcrumb.length - 1 == index
     )
       return;
-    let data = this.state.breadcrumb;
+    let data = [...this.state.breadcrumb];
     data = data.slice(0, index + 1);
     this.setState(
       {
         breadcrumb: data,
-        path: data[index],
+        path: data[index].path,
         type: index ? true : false
       },
       () => {
@@ -224,11 +238,14 @@ export default class ProjectDetail extends Component {
 
   // 单元格事件
   rowCell = (val, index) => {
-    // console.log(val);
     // console.log(index);
     if (val.type != "directory") return;
-    let data = this.state.breadcrumb;
-    data.push(val.path);
+    let data = [...this.state.breadcrumb];
+    // data.push(val.path);
+    data.push({
+      fname: val.fname,
+      path: val.path
+    });
     this.setState(
       {
         path: val.path,
@@ -244,7 +261,7 @@ export default class ProjectDetail extends Component {
   rowFn = (e, record, index) => {
     // console.log(record);
     // console.log(index);
-    let data = this.state.breadcrumb;
+    let data = [...this.state.breadcrumb];
     data.push(record.key);
     this.setState(
       {
@@ -330,7 +347,8 @@ export default class ProjectDetail extends Component {
         this.setState({
           deleteArr: data
         });
-      }
+      },
+      selectedRowKeys: this.state.selectedRowKeys
     };
     return (
       <div className="project-detail">
@@ -430,7 +448,8 @@ export default class ProjectDetail extends Component {
                       : "breadcrumb-hover"
                   }`}
                 >
-                  {index ? item.substr(item.lastIndexOf("/") + 1) : item}
+                  {index ? item.fname : item.fname}
+                  {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
                 </Breadcrumb.Item>
               ))}
             </Breadcrumb>

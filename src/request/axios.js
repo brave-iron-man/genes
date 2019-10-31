@@ -10,7 +10,6 @@ const REQUEST_HEADERS = {};
 let baseURL = "";
 
 if (process.env.NODE_ENV === "development") {
-  // baseURL = "http://192.168.1.196:8000/";
   baseURL = "http://47.103.176.40:9999/";
 } else if (process.env.NODE_ENV === "production") {
   baseURL = "https://www.genescloud.cn/";

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Modal } from "antd";
+import { Tabs, Modal, Menu } from "antd";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { history } from "../../App";
 import "../../style/diversityAnalysis";
@@ -41,7 +41,7 @@ class DiversityAnalysis extends Component {
         </header>
         <section className="da-section">
           <img
-            src={require("../../image/banner_two_bottom.png")}
+            src={require("../../image/result_test.png")}
             className="da-section-img"
           />
           <ul className="da-section-ul">
@@ -57,21 +57,25 @@ class DiversityAnalysis extends Component {
             </li>
             <li className="das-ul-li3">
               <span className="das-ul-li3-time">发布时间：</span>
-              <span className="das-ul-li3-txt">2019/8/27</span>
+              <span className="das-ul-li3-txt">待发布</span>
+              {/* <span className="das-ul-li3-txt">2019/8/27</span> */}
             </li>
             <li className="das-ul-li4">
               <div>
                 <span className="das-ul-li4-version">最新版本：</span>
-                <span className="das-ul-li4-txt">2.0</span>
+                <span className="das-ul-li4-txt">1.0</span>
               </div>
               <div style={{ display: "flex" }}>
                 <div
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
-                  onClick={this.showModal}
+                  // onClick={this.showModal}
                 >
                   立即使用
                 </div>
-                <div onClick={this.getCase} className="das-ul-li4-btn2">
+                <div
+                  // onClick={this.getCase}
+                  className="das-ul-li4-btn2"
+                >
                   获取示例
                 </div>
               </div>
@@ -122,17 +126,45 @@ class DiversityAnalysis extends Component {
                 </ul>
                 <div className="daf-process-img">
                   <img
-                    src={require("../../image/login_bg.png")}
+                    src={require("../../image/result.png")}
                     style={{ width: "60%" }}
                   />
                 </div>
               </div>
             </TabPane>
             <TabPane tab="结果示例" key="3">
-              Content of Tab Pane 3
+              <div className="da-footer-example">
+                <Menu
+                  defaultSelectedKeys={["1"]}
+                  defaultOpenKeys={["sub1"]}
+                  mode="inline"
+                  inlineCollapsed={this.state.collapsed}
+                  className="daf-example-menu"
+                >
+                  <Menu.Item key="1">
+                    <span>Option 1</span>
+                  </Menu.Item>
+                  <Menu.Item key="2">
+                    <span>Option 2</span>
+                  </Menu.Item>
+                  <Menu.Item key="3">
+                    <span>Option 3</span>
+                  </Menu.Item>
+                </Menu>
+              </div>
             </TabPane>
             <TabPane tab="版本记录" key="4">
-              Content of Tab Pane 3
+              <div className="da-footer-record">
+                <div className="daf-record-item1">版本V1</div>
+                <div className="daf-record-item2">
+                  <span>更新时间：</span>
+                  <span>待发布</span>
+                </div>
+                <div className="daf-record-item3">
+                  <span>更新说明：</span>
+                  <span>暂无</span>
+                </div>
+              </div>
             </TabPane>
           </Tabs>
         </footer>

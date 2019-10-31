@@ -104,12 +104,12 @@ const backendRoutes = [
 ];
 
 const AnalysisRoutes = [
-  {
-    path: "/analysisOverview",
-    name: "总览",
-    key: "analysisOverview",
-    selected: false
-  },
+  // {
+  //   path: "/analysisOverview",
+  //   name: "总览",
+  //   key: "analysisOverview",
+  //   selected: false
+  // },
   {
     path: "/microbiologicalAnalysis",
     name: "微生物基因组分析",
