@@ -5,9 +5,30 @@ import { history } from "../../App";
 import "../../style/diversityAnalysis";
 const breadcrumb = ["微生物基因组分析", "微生物多样化分析"];
 const { TabPane } = Tabs;
+// 结果示例
+const result = [
+  {
+    title: "分类学注释结果统计图",
+    img: require("./../../image/analysis_heatmap.png")
+  },
+  {
+    title: "OTU 韦恩图",
+    img: require("./../../image/analysis_venn.png")
+  },
+  {
+    title: "NMDS二维排序图",
+    img: require("./../../image/analysis_sort.png")
+  },
+  {
+    title: "物种组成热图",
+    img: require("./../../image/analysis_statistics.png")
+  }
+];
 class DiversityAnalysis extends Component {
   state = {
-    visible: false
+    visible: false,
+    title: result[0].title,
+    img: result[0].img
   };
 
   // 立即使用
@@ -30,7 +51,19 @@ class DiversityAnalysis extends Component {
   // 关闭
   handleCancel = e => {
     this.setState({
-      visible: false
+      visible: false,
+      title: result[0].title, // 图片title
+      img: result[0].img // 图片
+    });
+  };
+
+  // 结果示例选中当前图片
+  onSelect = params => {
+    console.log(params);
+    let { key } = params;
+    this.setState({
+      title: result[key].title,
+      img: result[key].img
     });
   };
   render() {
@@ -120,8 +153,46 @@ class DiversityAnalysis extends Component {
               <div className="da-footer-process">
                 <ul className="daf-process-ul">
                   <li>
-                    <span>1) </span>
+                    <span>1)&nbsp;</span>
                     首先对高通量测序的原始下机数据根据序列质量进行初步筛查；对问题样本进行重测、补测。
+                  </li>
+                  <li>
+                    <span>2)&nbsp; </span>
+                    通过质量初筛的原始序列按照index和Barcode信息，进行文库和样本划分，并去除barcode序列。
+                  </li>
+                  <li>
+                    <span>3)&nbsp;</span>
+                    按照QIIME2
+                    dada2分析流程或Vsearch软件的分析流程进行序列去噪或OTU聚类。
+                  </li>
+                  <li>
+                    <span>4)&nbsp;</span>
+                    对各样本(组)在不同物种分类学水平的具体组成进行展示，了解整体概况。
+                  </li>
+                  <li>
+                    <span>5)&nbsp;</span>
+                    根据ASV/OTU在不同样本中的分布，评估每个样本的Alpha多样性水平，并通过稀疏曲线反映测序深度是否合适。
+                  </li>
+                  <li>
+                    <span>6)&nbsp;</span>
+                    在ASV/OTU层面，计算各样本的距离矩阵，并通过多种非监督的排序、聚类手段，结合相应统计学检验方法，衡量不同样本(组)间的beta多样性差异及差异显著性。
+                  </li>
+                  <li>
+                    <span>7)&nbsp;</span>
+                    在物种分类学组成层面，通过各种非监督、监督的排序、聚类和建模手段，结合相应统计学检验方法，进一步衡量不同样本(组)间的物种丰度组成差异，并尝试寻找标志物种。
+                  </li>
+                  <li>
+                    <span>8)&nbsp;</span>
+                    根据物种在各样本中的组成分布，构建关联网络，计算拓扑指数，并尝试找出关键物种。
+                  </li>
+                  <li>
+                    <span>9)&nbsp;</span>
+                    根据16S rRNA、18S
+                    rRNA和ITS基因测序结果，还可预测样本的菌群代谢功能，找出差异通路，并获得特定通路的物种组成。
+                  </li>
+                  <li>
+                    <span>10)&nbsp;</span>
+                    在以上结果的基础上，绘制具备论文发表水准的图表，并进行统计检验分析，分析结果文档可参见附录。
                   </li>
                 </ul>
                 <div className="daf-process-img">
@@ -135,22 +206,21 @@ class DiversityAnalysis extends Component {
             <TabPane tab="结果示例" key="3">
               <div className="da-footer-example">
                 <Menu
-                  defaultSelectedKeys={["1"]}
-                  defaultOpenKeys={["sub1"]}
+                  onSelect={this.onSelect}
+                  defaultSelectedKeys={["0"]}
                   mode="inline"
-                  inlineCollapsed={this.state.collapsed}
                   className="daf-example-menu"
                 >
-                  <Menu.Item key="1">
-                    <span>Option 1</span>
-                  </Menu.Item>
-                  <Menu.Item key="2">
-                    <span>Option 2</span>
-                  </Menu.Item>
-                  <Menu.Item key="3">
-                    <span>Option 3</span>
-                  </Menu.Item>
+                  {result.map((item, index) => (
+                    <Menu.Item key={index}>
+                      <span>{item.title}</span>
+                    </Menu.Item>
+                  ))}
                 </Menu>
+                <div className="daf-example-img">
+                  <div className="daf-example-item1">{this.state.title}</div>
+                  <img src={this.state.img} className="daf-example-item2" />
+                </div>
               </div>
             </TabPane>
             <TabPane tab="版本记录" key="4">

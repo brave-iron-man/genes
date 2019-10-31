@@ -13,11 +13,13 @@ class HomePage extends Component {
   // 去图表总览
   goChart = value => {
     if (value === "chart") {
-      history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
+      history.push("/chart/");
+      // history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
     } else if (value === "cloudClassroom") {
       history.push("cloudClassroom");
     } else {
-      history.push("/analysis/analysisOverview");
+      history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
+      // history.push("/analysis/analysisOverview");
     }
   };
 
