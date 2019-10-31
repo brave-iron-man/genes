@@ -136,7 +136,7 @@ export default class BasicInfo extends Component {
           </ul>
         </div>
         {/* 团队 */}
-        <div className="team">
+        {/* <div className="team">
           <div className="title">团队</div>
           <div className="team-list">
             <ul>
@@ -155,7 +155,7 @@ export default class BasicInfo extends Component {
               alt=""
             />
           </div>
-        </div>
+        </div> */}
         {/* </div> */}
       </div>
     );

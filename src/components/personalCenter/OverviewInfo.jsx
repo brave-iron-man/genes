@@ -426,30 +426,32 @@ export default class OverviewInfo extends Component {
                         </div>
                     </li> */}
         </ul>
-        <div
-          className={`nodata-box${
-            this.state.tab !== 1 &&
-            (!this.state.apply.length || !this.state.process.length)
-              ? " show"
-              : " hide"
-          }`}
-        >
-          <div className="nodata">
-            <div>
-              <img src={require("../../image/nodata_record.png")} alt="" />
-              <div onClick={() => this.plotFn("")} className="btn">
-                前往应用
+        <div className="nodata-box">
+          {this.state.tab === 2 && this.state.apply.length === 0 && (
+            <div className="nodata-box-detail">
+              <div className="top-image">
+                <img src={require("../../image/nodata_record.png")} alt="" />
+              </div>
+
+              <div className="bottom-button">
+                <div onClick={() => this.plotFn("")} className="btn">
+                  前往应用
+                </div>
               </div>
             </div>
-            <div
-              className={`nodata-item${
-                !this.state.process.length ? " show" : " hide"
-              }`}
-            >
-              <img src={require("../../image/nodata_progress.png")} alt="" />
-              <div className="nodata-txt">暂无记录</div>
+          )}
+
+          {this.state.tab === 3 && this.state.process.length === 0 && (
+            <div className="nodata-box-detail">
+              <div className="top-image">
+                <img src={require("../../image/nodata_record.png")} alt="" />
+              </div>
+
+              <div className="bottom-button">
+                <div className="nodata-txt">暂无记录</div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     );

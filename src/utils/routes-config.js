@@ -63,15 +63,15 @@ const backendRoutes = [
     key: "applyWrap",
     childRoutes: [
       {
-        path: "/analysisProcess",
-        name: "分析流程",
-        key: "analysisProcess",
-        selected: false
-      },
-      {
         path: "/drawTool",
         name: "绘图工具",
         key: "drawTool",
+        selected: false
+      },
+      {
+        path: "/analysisProcess",
+        name: "分析流程",
+        key: "analysisProcess",
         selected: false
       },
       {

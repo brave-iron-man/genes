@@ -60,7 +60,6 @@ instance.interceptors.response.use(
       cacheMap.set(cacheKey, response);
     }
     if (
-      response.config.url.indexOf("user/register/") !== -1 ||
       response.config.url.indexOf("user/login/") !== -1 ||
       response.config.url.indexOf("user/mcode_login/") !== -1
     ) {

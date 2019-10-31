@@ -13,7 +13,7 @@ class HomePage extends Component {
   // 去图表总览
   goChart = value => {
     if (value === "chart") {
-      history.push("/chart/");
+      history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
     } else if (value === "cloudClassroom") {
       history.push("cloudClassroom");
     } else {
@@ -122,11 +122,11 @@ class HomePage extends Component {
                     className="hc-one-interactive-item1"
                     alt=""
                   />
-                  <img
+                  {/* <img
                     src={require("../image/banner_two_shadow.png")}
                     className="hc-one-interactive-item2"
                     alt=""
-                  />
+                  /> */}
                 </div>
               </div>
             </div>
