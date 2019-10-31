@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-10-31 18:11:29
+ * @Last Modified time: 2019-10-31 18:36:48
  */
 
 import React, { Component } from "react";
@@ -69,14 +69,22 @@ export default class ProjectDetail extends Component {
     history.goBack();
   };
 
+  // 处理文件夹最后一个反斜杠(不去掉下载会失败)
+  deleteSprit = sprit => {
+    if (sprit.charAt(sprit.length - 1) === "/") {
+      return sprit.substr(0, sprit.length - 1);
+    }
+    return sprit;
+  };
+
   //处理data数据
   dataFn = data => {
     // if (!data.length) return;
     let dataArr = [];
     data.forEach((val, index) => {
-      console.log();
       dataArr.push({
-        key: val.path,
+        key: this.deleteSprit(val.path),
+        // key: val.path,
         fname: (
           <span type={`${val.type}`}>
             <span
