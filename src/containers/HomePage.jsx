@@ -13,15 +13,11 @@ class HomePage extends Component {
   // 去图表总览
   goChart = value => {
     if (value === "chart") {
-      // history.push("/chart/");
-      history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
+      history.push("/chart/");
     } else if (value === "cloudClassroom") {
       history.push("cloudClassroom");
-    } else if (value === "chart1") {
-      history.push("/chart/");
     } else {
       history.push("/analysis/microbiologicalAnalysis/diversityAnalysis");
-      // history.push("/analysis/analysisOverview");
     }
   };
 
@@ -115,7 +111,7 @@ class HomePage extends Component {
                   <div className="hc-one-left-item2">简单化 智能化 多样化</div>
                   <div
                     className="hc-one-left-item3"
-                    onClick={() => this.goChart("chart")}
+                    onClick={() => this.goChart("analysis")}
                   >
                     点击查看
                   </div>
@@ -142,7 +138,7 @@ class HomePage extends Component {
           <ul className="h-modules">
             <li
               className="h-modules-item1"
-              onClick={() => this.goChart("chart1")}
+              onClick={() => this.goChart("chart")}
             >
               <div>
                 <img src={require("../image/map.png")} alt="" />
