@@ -44,7 +44,7 @@ class HomePage extends Component {
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
-                    src={require("../image/banner_txt1.png")}
+                    src={require("../image/o_shu.png")}
                     alt=""
                     className="hc-one-left-item1"
                   />
@@ -74,7 +74,7 @@ class HomePage extends Component {
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
-                    src={require("../image/banner_txt2.png")}
+                    src={require("../image/P_two.png")}
                     alt=""
                     className="hc-one-left-item1"
                   />
