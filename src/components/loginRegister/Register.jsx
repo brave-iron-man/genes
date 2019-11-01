@@ -406,9 +406,9 @@ class Register extends Component {
 
   componentDidMount() {
     storageDel("token");
-    $("body").append(
-      "<script src=https://pv.sohu.com/cityjson?ie=utf-8></script>"
-    );
+    // $("body").append(
+    //   "<script src=https://pv.sohu.com/cityjson?ie=utf-8></script>"
+    // );
   }
 
   componentWillUnmount() {
@@ -864,7 +864,8 @@ class Register extends Component {
       password: this.state.password,
       password2: this.state.affirmpass,
       agree_deal: this.state.checkVal,
-      register_ip: returnCitySN.cip,
+      register_ip: "183.193.224.50",
+      // register_ip: returnCitySN.cip,
       user_uuid: uuid()
     };
     handleFetchPostJson(api.register, params)

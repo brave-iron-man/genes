@@ -9,7 +9,7 @@ const { TabPane } = Tabs;
 const result = [
   {
     title: "分类学注释结果统计图",
-    img: require("./../../image/analysis_heatmap.png")
+    img: require("./../../image/analysis_statistics.png")
   },
   {
     title: "OTU 韦恩图",
@@ -21,7 +21,7 @@ const result = [
   },
   {
     title: "物种组成热图",
-    img: require("./../../image/analysis_statistics.png")
+    img: require("./../../image/analysis_heatmap.png")
   }
 ];
 class DiversityAnalysis extends Component {
@@ -59,7 +59,6 @@ class DiversityAnalysis extends Component {
 
   // 结果示例选中当前图片
   onSelect = params => {
-    console.log(params);
     let { key } = params;
     this.setState({
       title: result[key].title,

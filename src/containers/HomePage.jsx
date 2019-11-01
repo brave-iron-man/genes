@@ -100,7 +100,7 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
-            <div className="h-carousel-one carousel2">
+            {/* <div className="h-carousel-one carousel2">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
@@ -121,15 +121,15 @@ class HomePage extends Component {
                     src={require("../image/banner_3.png")}
                     className="hc-one-interactive-item1"
                     alt=""
-                  />
-                  {/* <img
+                  /> */}
+            {/* <img
                     src={require("../image/banner_two_shadow.png")}
                     className="hc-one-interactive-item2"
                     alt=""
                   /> */}
-                </div>
+            {/* </div>
               </div>
-            </div>
+            </div> */}
           </Carousel>
         </div>
 
