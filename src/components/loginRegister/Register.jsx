@@ -13,7 +13,8 @@ import {
   userRe,
   passwordRe,
   passwordLenRe,
-  excludeOther
+  excludeOther,
+  storageFn
 } from "../../utils/utils";
 import $ from "jquery";
 import { GETSERIALIZE, handleFetchPostJson } from "../../request/request";
@@ -877,6 +878,7 @@ class Register extends Component {
             failVal: res.data.message
           });
         } else {
+          storageFn("token", res.data.token);
           this.props.data(this.state.username, reReplace(this.state.tel));
         }
       })
