@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Icon, Upload, message } from "antd";
 import axios from "axios";
 import api from "../../fetch/fetch";
-import { forbidFile, keepTwoDec } from "../../utils/utils";
+import { forbidFile, keepTwoDec, storageFn } from "../../utils/utils";
 import "../../style/uploadFile";
 // 定时器
 let timer = null;
@@ -45,6 +45,12 @@ export default class uploadFile extends Component {
   };
   //上传文件名接口
   uploadApi = (file, index) => {
+    axios.defaults.headers.common["Authorization"] =
+      "Bearer " + storageFn("token");
+    axios.defaults.baseURL =
+      process.env.NODE_ENV === "development"
+        ? "http://47.103.176.40:9999/"
+        : "https://www.genescloud.cn/";
     const formData = new FormData();
     formData.append("dest_diectory", this.props.upload.uploadPath);
     formData.append("upload_file", file);
@@ -102,7 +108,6 @@ export default class uploadFile extends Component {
     const props = {
       multiple: true,
       fileList: [],
-      openFileDialogOnClick: false,
       disabled:
         !this.state.newFile && this.state.fileList.length == 10 ? true : false,
       showUploadList: false,

@@ -58,8 +58,11 @@ class BackendContainer extends Component {
     this.setState({
       sign: val.sign ? val.sign : val.sign_tag,
       username: val.username,
-      day: val.user_sign_count ? val.user_sign_count : val.sign_count,
-      money: val.user_yunbei ? val.user_yunbei : val.user_yb,
+      day:
+        val.user_sign_count !== undefined
+          ? val.user_sign_count
+          : val.sign_count,
+      money: val.user_yunbei !== undefined ? val.user_yunbei : val.user_yb,
       level: val.user_level,
       avatar: val.user_avatar ? val.user_avatar : val.avatar,
       start: true

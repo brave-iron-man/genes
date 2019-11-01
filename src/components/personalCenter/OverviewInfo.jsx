@@ -7,6 +7,7 @@ import "../../style/overviewInfo";
 export default class OverviewInfo extends Component {
   constructor(props) {
     super(props);
+    // console.log(props);
     this.state = {
       tab: 1, //推荐、应用、进展切换
       commend: [], //推荐
@@ -137,11 +138,7 @@ export default class OverviewInfo extends Component {
               <div>
                 <div className="all">累计签到</div>
                 <div style={{ height: "27px" }}>
-                  <span
-                    className={`time${
-                      this.props.args.start ? " inline-show" : " hide"
-                    }`}
-                  >
+                  <span className="time inline-show">
                     {this.props.args.day}
                   </span>
                   <span className="day">天</span>
@@ -151,13 +148,7 @@ export default class OverviewInfo extends Component {
             <div className="user-item4">
               <div className="get">已获得云贝</div>
               <div style={{ height: "27px" }}>
-                <span
-                  className={`amount${
-                    this.props.args.start ? " show" : " hide"
-                  }`}
-                >
-                  {this.props.args.money}
-                </span>
+                <span className="amount show">{this.props.args.money}</span>
               </div>
             </div>
           </div>

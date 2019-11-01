@@ -228,7 +228,7 @@ export default class Boxplot extends Component {
             select_path: this.props.args.path
           })
             .then(res => {
-              if (res.code === 2000) {
+              if (res.data.code === 2000) {
                 if (this.ready) {
                   var data = columnsData(res.data);
                   this.setState(

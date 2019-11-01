@@ -34,8 +34,18 @@ export default class CloudFile extends Component {
     tab: 0, //tab切换
     active: "", //选中当前文件
     path: "", //文件路径
-    pubBreadcrumb: ["Home"], //公共面包屑
-    perBreadcrumb: ["Home"], //个人面包屑
+    pubBreadcrumb: [
+      {
+        fname: "Home",
+        path: ""
+      }
+    ], //公共面包屑
+    perBreadcrumb: [
+      {
+        fname: "Home",
+        path: ""
+      }
+    ], //个人面包屑
     perLoading: false, //个人loading
     pubLoading: false, //公共loading
     personData: [], //个人数据
@@ -57,7 +67,12 @@ export default class CloudFile extends Component {
           <span>
             <span
               className={`file-style ${
-                fileType[val.type] ? fileType[val.type] : " unknown-icon"
+                val.type === "directory"
+                  ? "directory-icon"
+                  : val.suffix
+                  ? fileType[val.suffix]
+                  : "unknown-icon"
+                // fileType[val.type] ? fileType[val.type] : " unknown-icon"
               }`}
             ></span>
             <span
@@ -71,7 +86,8 @@ export default class CloudFile extends Component {
         fsize: val.fsize,
         ftime: val.ftime,
         user: val.user ? val.user : "",
-        type: val.type
+        type: val.type,
+        suffix: val.suffix
       });
     });
     this.setState({
@@ -83,8 +99,11 @@ export default class CloudFile extends Component {
   rowCell = (e, val, name, loading, bread) => {
     e.stopPropagation();
     if (val.type != "directory") return;
-    let data = this.state[bread];
-    data.push(val.path);
+    let data = [...this.state[bread]];
+    data.push({
+      fname: val.fname,
+      path: val.path
+    });
     this.setState({
       [bread]: data
     });
@@ -150,12 +169,15 @@ export default class CloudFile extends Component {
 
   //选中txt、tsv、csv当前行
   rowFn = record => {
-    // console.log(record);
-    // console.log(this.state.active);
-    if (record.type == "txt" || record.type == "csv" || record.type == "tsv") {
+    if (
+      record.type === "file" &&
+      (record.suffix === "txt" ||
+        record.suffix === "csv" ||
+        record.suffix === "tsv")
+    ) {
       this.setState({
-        path: this.state.active == record.key ? "" : record.key,
-        active: this.state.active == record.key ? "" : record.key
+        path: this.state.active === record.key ? "" : record.key,
+        active: this.state.active === record.key ? "" : record.key
       });
     }
   };
@@ -164,7 +186,7 @@ export default class CloudFile extends Component {
   breadcrumbFn = (name, loading, bread, index) => {
     if (this.state[bread].length == 1 || this.state[bread].length - 1 == index)
       return;
-    let data = this.state[bread];
+    let data = [...this.state[bread]];
     data = data.slice(0, index + 1);
     this.setState(
       {
@@ -174,7 +196,7 @@ export default class CloudFile extends Component {
       () => {
         if (index) {
           this.getFileinfo(
-            { path: data[index], type: "directory" },
+            { path: data[index].path, type: "directory" },
             name,
             loading,
             bread
@@ -258,7 +280,8 @@ export default class CloudFile extends Component {
                       : "breadcrumb-hover"
                   }`}
                 >
-                  {index ? item.substr(item.lastIndexOf("/") + 1) : item}
+                  {item.fname}
+                  {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
                 </Breadcrumb.Item>
               ))}
             </Breadcrumb>
@@ -283,7 +306,8 @@ export default class CloudFile extends Component {
                       : "breadcrumb-hover"
                   }`}
                 >
-                  {index ? item.substr(item.lastIndexOf("/") + 1) : item}
+                  {item.fname}
+                  {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
                 </Breadcrumb.Item>
               ))}
             </Breadcrumb>
