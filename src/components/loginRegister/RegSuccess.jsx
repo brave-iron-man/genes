@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { history } from "../../App";
 import "../../style/regSuccess";
+import { createRequireFromPath } from "module";
 
 class regSuccess extends Component {
   constructor(props) {
@@ -46,7 +47,7 @@ class regSuccess extends Component {
       <div className="res-success">
         <div className="icon">
           <img
-            src="../../image/registration_success.png"
+            src={require("../../image/registration_success.png")}
             alt=""
             className="icon-item1"
           />
