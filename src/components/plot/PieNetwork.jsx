@@ -33,7 +33,6 @@ import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import $ from "jquery";
 import "../../style/pca3d";
-import { resolveSoa } from "dns";
 
 const { Option } = Select;
 let timerData = null,
@@ -193,7 +192,10 @@ export default class PieNetwork extends Component {
       label_dist: "0", //标签距离
       label_colorrgb: "RGB(0, 0, 0)",
       maintitle_colorrgb: "RGB(0, 0, 0)",
-      zoomInState: false //判断是不是默认图，默认图不放大
+      zoomInState: false, //判断是不是默认图，默认图不放大
+      isFontweight1: false,
+      isFontweight2: false,
+      isFontweight3: false
     };
 
     // 防止组件未挂载完就触发setState
@@ -478,21 +480,24 @@ export default class PieNetwork extends Component {
                 errorData: "",
                 datumData: data.data,
                 datumColumns: data.columns,
-                data_file: res.data.sample_file_path
+                data_file: res.data.sample_file_path,
+                isFontweight1: !allow
               }));
             } else if (type === "group") {
               this.setState(() => ({
                 errorGroup: "",
                 groupData: data.data,
                 groupColumns: data.columns,
-                group_file: res.data.sample_file_path
+                group_file: res.data.sample_file_path,
+                isFontweight2: !allow
               }));
             } else {
               this.setState(() => ({
                 errorNetwork: "",
                 networkData: data.data,
                 networkColumns: data.columns,
-                network_file: res.data.sample_file_path
+                network_file: res.data.sample_file_path,
+                isFontweight3: !allow
               }));
             }
           }
@@ -539,14 +544,14 @@ export default class PieNetwork extends Component {
     if (!storageFn("token") && index !== 3) {
       return;
     } else if (index === 3) {
-      this.sampleFn(sampleType[this.state.selectIndex]);
+      this.sampleFn(sampleType[this.state.selectIndex], false);
     } else if (index === 2) {
       this.props.args.cloudFile(1);
       this.setState({
         cloudFile: true
       });
     } else if (index === 1) {
-      this.sampleFn(sampleType[this.state.selectIndex]);
+      this.sampleFn(sampleType[this.state.selectIndex], false);
     }
 
     this.setState(() => ({
@@ -760,7 +765,8 @@ export default class PieNetwork extends Component {
                     uploadData: true,
                     datumData: data.data,
                     datumColumns: data.columns,
-                    data_file: res.data.file_save_path
+                    data_file: res.data.file_save_path,
+                    isFontweight1: true
                   }),
                   () => {
                     timerData = setTimeout(() => {
@@ -784,7 +790,8 @@ export default class PieNetwork extends Component {
                     uploadGroup: true,
                     groupData: data.data,
                     groupColumns: data.columns,
-                    group_file: res.data.file_save_path
+                    group_file: res.data.file_save_path,
+                    isFontweight2: true
                   }),
                   () => {
                     timerGroup = setTimeout(() => {
@@ -808,7 +815,8 @@ export default class PieNetwork extends Component {
                     uploadNetwork: true,
                     networkData: data.data,
                     networkColumns: data.columns,
-                    network_file: res.data.file_save_path
+                    network_file: res.data.file_save_path,
+                    isFontweight3: true
                   }),
                   () => {
                     timerNetwork = setTimeout(() => {
@@ -1077,11 +1085,16 @@ export default class PieNetwork extends Component {
                 <div className="data-file">
                   <div className="upload-title">数据文件</div>
                   <Input
-                    value={this.state.data_file}
+                    value={
+                      this.state.data_file.split("/")[
+                        this.state.data_file.split("/").length - 1
+                      ]
+                    }
                     placeholder="请上传数据文件"
                     onFocus={() => this.dataFile(0)}
                     className="upload-input"
                     readOnly
+                    style={this.state.isFontweight1 ? { color: "black" } : null}
                   />
                   <div
                     className={`file-err${
@@ -1094,11 +1107,16 @@ export default class PieNetwork extends Component {
                 <div className="group-file">
                   <div className="upload-title">分组文件</div>
                   <Input
-                    value={this.state.group_file}
+                    value={
+                      this.state.group_file.split("/")[
+                        this.state.group_file.split("/").length - 1
+                      ]
+                    }
                     onFocus={() => this.dataFile(1)}
                     placeholder="请上传分组文件"
                     className="upload-input"
                     readOnly
+                    style={this.state.isFontweight2 ? { color: "black" } : null}
                   />
                   <div
                     className={`file-err${
@@ -1111,11 +1129,16 @@ export default class PieNetwork extends Component {
                 <div className="network-file">
                   <div className="upload-title">网络文件</div>
                   <Input
-                    value={this.state.network_file}
+                    value={
+                      this.state.network_file.split("/")[
+                        this.state.network_file.split("/").length - 1
+                      ]
+                    }
                     onFocus={() => this.dataFile(2)}
                     placeholder="请上传网络文件"
                     className="upload-input"
                     readOnly
+                    style={this.state.isFontweight3 ? { color: "black" } : null}
                   />
                   <div
                     className={`file-err${

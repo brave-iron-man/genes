@@ -76,7 +76,7 @@ export default class Abundance extends Component {
       project_path: plot ? plot.other.project_path : "", //图片路径
       color: plot ? plot.submit.color : "Accent", //图表默认brgb
       style: plot ? (plot.submit.style === "1" ? true : false) : true, //图表样式
-      maintitle: plot ? plot.submit.maintitle : "NMDS", //主标题
+      maintitle: plot ? plot.submit.maintitle : "Rank Abundance Curve", //主标题
       maintitle_font: plot ? plot.submit.maintitle_font : "sans", //主标题字体;默认arial
       maintitle_fontsize: plot ? plot.submit.maintitle_fontsize : "14", //主标题字体大小;默认12
       maintitle_color: plot ? plot.submit.maintitle_color : "#000000", //主标题颜色
@@ -496,6 +496,7 @@ export default class Abundance extends Component {
               this.setState(
                 {
                   plot_file_path: res.data.file_save_path,
+                  isFontweight: true,
                   columns: data.columns,
                   data: data.data,
                   error: "文件上传成功",

@@ -151,7 +151,7 @@ class HomePage extends Component {
               <div className="h-hover-one"></div>
             </li>
             <li
-              className="h-modules-item1"
+              className="h-modules-item2"
               onClick={() => this.goChart("analysis")}
             >
               {/* <div className="h-modules-opacity"> */}
