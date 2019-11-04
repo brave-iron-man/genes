@@ -44,8 +44,7 @@ export default class Treeplot extends Component {
       columns: [], //表格头部
       data: [], //表格内容
       plot_file_path: "", //文件路径
-      project_path:
-        "http://192.168.1.196:8001/genecloud/genecloud/media/data_file/sample_data/sample_imge/output_treeplot.gif", //图片路径
+      project_path: "", //图片路径
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       maintitle: "Tree plot", //主标题

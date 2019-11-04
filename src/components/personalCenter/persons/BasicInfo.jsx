@@ -16,8 +16,7 @@ export default class BasicInfo extends Component {
       introduction: "", //个人简介
       level: "", //用户等级
       telephone: "", //手机号码
-      img:
-        "http://192.168.1.196:8001/genecloud/genecloud/media/avatar/default_image/default.png"
+      img: ""
     };
   }
 
