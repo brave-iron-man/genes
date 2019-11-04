@@ -70,28 +70,31 @@ export default class uploadFile extends Component {
       cancelToken: this[file.uid].token
     })
       .then(res => {
-        if (this.props.upload.homeDir) {
-          if (this.props.upload.tab) {
-            this.props.upload.public();
+        if (res.data.code === 2000) {
+          if (this.props.upload.homeDir) {
+            if (this.props.upload.tab) {
+              this.props.upload.public();
+            } else {
+              this.props.upload.person();
+            }
           } else {
-            this.props.upload.person();
+            let name = this.props.upload.tab ? "publicData" : "personData";
+            let params = {
+              type: "directory",
+              path: this.props.upload.uploadPath
+            };
+            this.props.upload.getFIleInfo(params, name);
           }
         } else {
-          let name = this.props.upload.tab ? "publicData" : "personData";
-          let params = {
-            type: "directory",
-            path: this.props.upload.uploadPath
-          };
-          this.props.upload.getFIleInfo(params, name);
+          message.error(`${file.name}上传失败！`);
+          this.setState({
+            [file.uid + "err"]: true
+          });
         }
+
         // message.success("上传成功！");
       })
-      .catch(err => {
-        message.error(`${file.name}上传失败！`);
-        this.setState({
-          [file.uid + "err"]: true
-        });
-      });
+      .catch(err => {});
   };
 
   // 转换文件大小
