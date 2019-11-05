@@ -9,15 +9,24 @@ import {
   Tooltip,
   InputNumber
 } from "antd";
+import $ from "jquery";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import GroupingInfo from "../common/GroupingInfo";
 import SampleInfo from "../common/SampleInfo";
+import SelectModal from "../common/SelectModal";
 import "../../style/analysisSet";
 const breadcrumb = ["微生物基因组分析", "微生物多样化分析", "分析设置"];
 const { Option } = Select;
 const { TextArea } = Input;
 const { Panel } = Collapse;
 const { TabPane } = Tabs;
+// 正反向
+const dot = /^[0-9]{1,2}$/;
+// 嵌合体
+const chimera = /^[1-9]([0-6]?)(\.([0-9]?))?$/;
+// const chimera = /^[0-9]{1,2}(\.([0-9]?))?$/;
+// 相似性
+const similar = /^[0-1](\.[0-9]{0,2})?$/;
 // 流程版本
 const versions = ["v1"];
 // 序列类型
@@ -101,19 +110,52 @@ class AnalysisSet extends Component {
     testZone: "16S_V3V4_bacteria", //测试区域
     database: "greengenes", //数据库
     mainWay: "dada2", //主要方法
-    mainPositive: 0, //主要方法的正向
-    mainReverse: 0, //主要方法的方向
-    denoisethreshold: 0, //去噪阀值
+    mainPositive: 2, //主要方法的正向
+    mainReverse: 4, //主要方法的方向
+    denoisethreshold: 8.0, //去噪阀值
     denoiseSingleton: true, //去噪的去除singleton
-    similarThreshold: 0, //序列相似性阈值
+    similarThreshold: 0.97, //序列相似性阈值
     vesearchThreshold: 0, //聚类阈值
     vesearchSingleton: true, //聚类的去除singleton
     otuTable: "", //OTU表格
     otuFile: "", //OTU分组文件
     otuTreeFile: "", //OTU树文件
-    otuSingleton: true //OTU去除singleton
+    otuSingleton: true, //OTU去除singleton
+    sequenceModal: false,
+    packetModal: false,
+    tranchingModal: false,
+    otuModal: false,
+    treeModal: false
   };
-
+  async componentDidMount() {
+    $(document).mouseup(e => {
+      let sequenceIn = $(".ascu-li2-sequence-in");
+      let packetIn = $(".ascu-li3-group-in");
+      let otuIn = $(".asct-li1-in");
+      let tranchingIn = $(".asct-li2-in");
+      let treeIn = $(".asct-li3-in");
+      if (
+        !sequenceIn.is(e.target) &&
+        sequenceIn.has(e.target).length === 0 &&
+        !packetIn.is(e.target) &&
+        packetIn.has(e.target).length === 0 &&
+        !otuIn.is(e.target) &&
+        otuIn.has(e.target).length === 0 &&
+        !tranchingIn.is(e.target) &&
+        tranchingIn.has(e.target).length === 0 &&
+        !treeIn.is(e.target) &&
+        treeIn.has(e.target).length === 0
+      ) {
+        this.setState({
+          sequenceModal: false,
+          packetModal: false,
+          tranchingModal: false,
+          otuModal: false,
+          treeModal: false
+        });
+      }
+    });
+  }
   // 项目名称
   projectNameFn = e => {
     let name = e.target.name;
@@ -157,23 +199,58 @@ class AnalysisSet extends Component {
     });
   };
 
+  // 正反向
+  formatterPR = (value, name) => {
+    if (value >= "1" && value <= "10" && dot.test(value)) {
+      return value;
+    } else {
+      return this.state[name];
+    }
+  };
+
+  // 嵌合体比例
+  ratio = (value, name) => {
+    if (value >= 1 && value <= 16 && chimera.test(value)) {
+      return value;
+    } else {
+      return this.state[name];
+    }
+  };
+  // 相似性
+  similarFn = (value, name) => {
+    if (value >= 0 && value <= 1 && similar.test(value)) {
+      return value;
+    } else {
+      return this.state[name];
+    }
+  };
   //number类型的input
   inputNumberFn = (value, name) => {
     switch (name) {
       case "mainPositive":
-        this.setStateFn(value, name);
+        if (value >= 1 && value <= 10 && dot.test(value.toString())) {
+          this.setStateFn(value, name);
+        }
         break;
       case "mainReverse":
-        this.setStateFn(value, name);
+        if (value >= 1 && value <= 10 && dot.test(value.toString())) {
+          this.setStateFn(value, name);
+        }
         break;
       case "denoisethreshold":
-        this.setStateFn(value, name);
+        if (value >= 1 && value <= 16 && chimera.test(value)) {
+          this.setStateFn(value, name);
+        }
         break;
       case "similarThreshold":
-        this.setStateFn(value, name);
+        if (value >= 0 && value <= 1 && similar.test(value)) {
+          this.setStateFn(value, name);
+        }
         break;
       case "vesearchThreshold":
-        this.setStateFn(value, name);
+        if (value >= 1 && value <= 16 && chimera.test(value)) {
+          this.setStateFn(value, name);
+        }
         break;
     }
   };
@@ -190,6 +267,23 @@ class AnalysisSet extends Component {
     this.setState({
       grouping: bool
     });
+  };
+
+  // 选择文件
+  selectFile = (bool, name) => {
+    this.setStateFn(bool, name);
+    switch (name) {
+      case "":
+        break;
+      case "":
+        break;
+      case "":
+        break;
+      case "":
+        break;
+      case "":
+        break;
+    }
   };
 
   // 运行、保存
@@ -338,12 +432,18 @@ class AnalysisSet extends Component {
                       <li className="asc-ul-li2">
                         <div className="analysis-set-flex analysis-set-flex-align ascu-li2-sequence">
                           <Title required={true} txt="序列文件" />
-                          <Input
-                            value={this.state.sequenceFile}
-                            readOnly
-                            placeholder="点击上传分析文件"
-                            className="ascu-li2-sequence-in"
-                          />
+                          <div className="ascu-li2-sequence-input">
+                            <Input
+                              onClick={() =>
+                                this.selectFile(true, "sequenceModal")
+                              }
+                              value={this.state.sequenceFile}
+                              readOnly
+                              placeholder="点击上传分析文件"
+                              className="ascu-li2-sequence-in"
+                            />
+                            <SelectModal visible={this.state.sequenceModal} />
+                          </div>
                           <div
                             className="ascu-li2-sequence-edit"
                             onClick={() => this.editTableFn(true)}
@@ -353,12 +453,18 @@ class AnalysisSet extends Component {
                       <li className="asc-ul-li3">
                         <div className="analysis-set-flex analysis-set-flex-align ascu-li3-group">
                           <Title required={true} txt="分组文件" />
-                          <Input
-                            value={this.state.groupFile}
-                            readOnly
-                            placeholder="点击上传分析文件"
-                            className="ascu-li3-group-in"
-                          />
+                          <div className="ascu-li3-group-input">
+                            <Input
+                              onClick={() =>
+                                this.selectFile(true, "packetModal")
+                              }
+                              value={this.state.groupFile}
+                              readOnly
+                              placeholder="点击上传分析文件"
+                              className="ascu-li3-group-in"
+                            />
+                            <SelectModal visible={this.state.packetModal} />
+                          </div>
                           <div
                             className="ascu-li3-group-edit"
                             onClick={() => this.groupingFn(true)}
@@ -376,10 +482,12 @@ class AnalysisSet extends Component {
                               className="ascul-inwrap-positive-in"
                               onChange={this.projectNameFn}
                             />
-                            <Icon
-                              type="question-circle"
-                              className="ascul-inwrap-positive-icon"
-                            />
+                            <Tooltip placement="right" title="正向">
+                              <Icon
+                                type="question-circle"
+                                className="ascul-inwrap-positive-icon"
+                              />
+                            </Tooltip>
                           </div>
                           <div className="ascul-inwrap-reverse">
                             <Input
@@ -445,7 +553,7 @@ class AnalysisSet extends Component {
                               <Radio
                                 key={item.key}
                                 value={item.key}
-                                className="analysis-set-radio analysis-set-radio-width"
+                                className="ascu-li7-radio-margin analysis-set-radio analysis-set-radio-width"
                               >
                                 {item.value}
                               </Radio>
@@ -466,9 +574,14 @@ class AnalysisSet extends Component {
                                 </span>
                                 <InputNumber
                                   value={this.state.mainPositive}
+                                  formatter={value =>
+                                    this.formatterPR(value, "mainPositive")
+                                  }
                                   onChange={value =>
                                     this.inputNumberFn(value, "mainPositive")
                                   }
+                                  max={10}
+                                  min={1}
                                   className="ascul-radio-positive-in"
                                 />
                               </div>
@@ -478,9 +591,14 @@ class AnalysisSet extends Component {
                                 </span>
                                 <InputNumber
                                   value={this.state.mainReverse}
+                                  formatter={value =>
+                                    this.formatterPR(value, "mainReverse")
+                                  }
                                   onChange={value =>
                                     this.inputNumberFn(value, "mainReverse")
                                   }
+                                  max={10}
+                                  min={1}
                                   className="ascul-radio-reverse-in"
                                 />
                               </div>
@@ -491,15 +609,27 @@ class AnalysisSet extends Component {
                               </span>
                               <InputNumber
                                 value={this.state.denoisethreshold}
+                                formatter={value =>
+                                  this.ratio(value, "denoisethreshold")
+                                }
                                 onChange={value =>
                                   this.inputNumberFn(value, "denoisethreshold")
                                 }
+                                max={16}
+                                min={1}
+                                precision={1}
+                                step="0.1"
                                 className="ascul-radio-threshold-in"
                               />
-                              <Icon
-                                type="question-circle"
-                                className="ascul-radio-threshold-icon"
-                              />
+                              <Tooltip
+                                placement="right"
+                                title="取值范围(1, 16]"
+                              >
+                                <Icon
+                                  type="question-circle"
+                                  className="ascul-radio-threshold-icon"
+                                />
+                              </Tooltip>
                             </div>
                             <div>
                               <span className="ascul-radio-title ascul-radio-singleton">
@@ -539,9 +669,16 @@ class AnalysisSet extends Component {
                               </span>
                               <InputNumber
                                 value={this.state.similarThreshold}
+                                formatter={value =>
+                                  this.similarFn(value, "similarThreshold")
+                                }
                                 onChange={value =>
                                   this.inputNumberFn(value, "similarThreshold")
                                 }
+                                min={0}
+                                max={1}
+                                precision={2}
+                                step="0.01"
                                 className="ascul-radio-threshold-in"
                               />
                             </div>
@@ -554,8 +691,24 @@ class AnalysisSet extends Component {
                                 onChange={value =>
                                   this.inputNumberFn(value, "vesearchThreshold")
                                 }
+                                formatter={value =>
+                                  this.ratio(value, "vesearchThreshold")
+                                }
+                                max={16}
+                                min={1}
+                                precision={1}
+                                step="0.1"
                                 className="ascul-radio-threshold-in"
                               />
+                              <Tooltip
+                                placement="right"
+                                title="取值范围(1, 16]"
+                              >
+                                <Icon
+                                  type="question-circle"
+                                  className="ascul-radio-threshold-icon"
+                                />
+                              </Tooltip>
                             </div>
                             <div>
                               <span className="ascul-radio-title ascul-radio-singleton">
@@ -594,35 +747,53 @@ class AnalysisSet extends Component {
                       <li className="asc-table-li1">
                         <div className="analysis-set-flex analysis-set-flex-align">
                           <Title required={true} txt="OTU表格" />
-                          <Input
-                            readOnly
-                            value={this.state.otuTable}
-                            placeholder="请上传tab分割符文件"
-                            className="asct-li1-in"
-                          />
+                          <div className="asct-li1-input">
+                            <Input
+                              readOnly
+                              onClick={() => this.selectFile(true, "otuModal")}
+                              value={this.state.otuTable}
+                              placeholder="请上传tab分割符文件"
+                              className="asct-li1-in"
+                            />
+                            <SelectModal visible={this.state.otuModal} />
+                          </div>
                         </div>
                       </li>
                       <li className="asc-table-li2">
                         <div className="analysis-set-flex analysis-set-flex-align">
                           <Title required={true} txt="分组文件" />
-                          <Input
-                            readOnly
-                            value={this.state.otuFile}
-                            placeholder="请上传分组文件"
-                            className="asct-li2-in"
-                          />
+                          <div className="asct-li2-input">
+                            <Input
+                              readOnly
+                              onClick={() =>
+                                this.selectFile(true, "tranchingModal")
+                              }
+                              value={this.state.otuFile}
+                              placeholder="请上传分组文件"
+                              className="asct-li2-in"
+                            />
+                            <SelectModal visible={this.state.tranchingModal} />
+                          </div>
+                          <div
+                            className="asct-li2-edit"
+                            onClick={() => this.groupingFn(true)}
+                          ></div>
                         </div>
                       </li>
-                      <li className="asc-table-li3">
-                        <div>
-                          <Title required={false} txt="树文件" />
+                      <li className="asc-table-li3 analysis-set-flex analysis-set-flex-align">
+                        {/* <div> */}
+                        <Title required={false} txt="树文件" />
+                        <div className="asct-li3-input">
                           <Input
                             readOnly
+                            onClick={() => this.selectFile(true, "treeModal")}
                             value={this.state.otuTreeFile}
                             placeholder="请上传树形文件"
                             className="asct-li3-in"
                           />
+                          <SelectModal visible={this.state.treeModal} />
                         </div>
+                        {/* </div> */}
                       </li>
                       <li className="asc-table-li4">
                         <span className="analysis-set-txt">去除singleton</span>

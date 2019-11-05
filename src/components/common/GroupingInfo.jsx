@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from "react";
-import { Icon, Radio, Checkbox, Input } from "antd";
+import { Icon, Radio, Checkbox, Input, message } from "antd";
 import { sort, sampleRe } from "../../utils/utils";
 import "../../style/groupingInfo";
 // 分类index
@@ -46,9 +46,25 @@ export default class GroupingInfo extends Component {
       radio
     };
   };
+
+  // 判断每组是否为空
+  groupingEmpty = () => {
+    let { grouping } = this.copyState();
+    let empty = false;
+    for (let i = 0; i < grouping.length; i++) {
+      for (let j = 0; j < grouping[i].content.length; j++) {
+        if (!grouping[i].content[j].length) {
+          empty = true;
+          message.warning("每组内容不能为空！");
+          break;
+        }
+      }
+    }
+    return empty;
+  };
   // 添加分类
   addType = () => {
-    if (this.state.typeArr.length > 5) return;
+    if (this.state.typeArr.length > 5 || this.groupingEmpty()) return;
     let { len, type, sample, grouping, radio } = this.copyState();
     ++count;
     type.push("treat" + count);
