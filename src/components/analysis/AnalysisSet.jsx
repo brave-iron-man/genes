@@ -135,16 +135,11 @@ class AnalysisSet extends Component {
       let tranchingIn = $(".asct-li2-in");
       let treeIn = $(".asct-li3-in");
       if (
-        !sequenceIn.is(e.target) &&
-        sequenceIn.has(e.target).length === 0 &&
-        !packetIn.is(e.target) &&
-        packetIn.has(e.target).length === 0 &&
-        !otuIn.is(e.target) &&
-        otuIn.has(e.target).length === 0 &&
-        !tranchingIn.is(e.target) &&
-        tranchingIn.has(e.target).length === 0 &&
-        !treeIn.is(e.target) &&
-        treeIn.has(e.target).length === 0
+        (!sequenceIn.is(e.target) && sequenceIn.has(e.target).length === 0) ||
+        (!packetIn.is(e.target) && packetIn.has(e.target).length === 0) ||
+        (!otuIn.is(e.target) && otuIn.has(e.target).length === 0) ||
+        (!tranchingIn.is(e.target) && tranchingIn.has(e.target).length === 0) ||
+        (!treeIn.is(e.target) && treeIn.has(e.target).length === 0)
       ) {
         this.setState({
           sequenceModal: false,
@@ -180,13 +175,6 @@ class AnalysisSet extends Component {
 
   //所有的输入框值的设置
   setStateFn = (value, name) => {
-    this.setState({
-      [name]: value
-    });
-  };
-
-  // 流程版本
-  versionFn = (value, name) => {
     this.setState({
       [name]: value
     });
@@ -255,46 +243,15 @@ class AnalysisSet extends Component {
     }
   };
 
-  // 显示序列文件和分组文件编辑框
-  editTableFn = bool => {
-    this.setState({
-      editTable: bool
-    });
-  };
-
-  // 显示隐藏样品信息
-  groupingFn = bool => {
-    this.setState({
-      grouping: bool
-    });
-  };
-
-  // 选择文件
-  selectFile = (bool, name) => {
-    this.setStateFn(bool, name);
-    switch (name) {
-      case "":
-        break;
-      case "":
-        break;
-      case "":
-        break;
-      case "":
-        break;
-      case "":
-        break;
-    }
-  };
-
   // 运行、保存
   runSave = () => {};
 
   render() {
     return (
       <div className="analysis-set">
-        <SampleInfo edit={this.state.editTable} editFn={this.editTableFn} />
+        <SampleInfo edit={this.state.editTable} editFn={this.setStateFn} />
         {this.state.grouping ? (
-          <GroupingInfo groupingFn={this.groupingFn} />
+          <GroupingInfo groupingFn={this.setStateFn} />
         ) : (
           ""
         )}
@@ -365,7 +322,7 @@ class AnalysisSet extends Component {
                     dropdownClassName="version"
                     className="asi-version"
                     defaultValue={this.state.version}
-                    onChange={e => this.versionFn(e, "version")}
+                    onChange={e => this.setStateFn(e, "version")}
                   >
                     {versions.map((item, index) => (
                       <Option key={item} value={item}>
@@ -434,11 +391,11 @@ class AnalysisSet extends Component {
                           <Title required={true} txt="序列文件" />
                           <div className="ascu-li2-sequence-input">
                             <Input
-                              onClick={() =>
-                                this.selectFile(true, "sequenceModal")
-                              }
                               value={this.state.sequenceFile}
                               readOnly
+                              onClick={() =>
+                                this.setStateFn(true, "sequenceModal")
+                              }
                               placeholder="点击上传分析文件"
                               className="ascu-li2-sequence-in"
                             />
@@ -446,7 +403,7 @@ class AnalysisSet extends Component {
                           </div>
                           <div
                             className="ascu-li2-sequence-edit"
-                            onClick={() => this.editTableFn(true)}
+                            onClick={() => this.setStateFn(true, "editTable")}
                           ></div>
                         </div>
                       </li>
@@ -455,11 +412,11 @@ class AnalysisSet extends Component {
                           <Title required={true} txt="分组文件" />
                           <div className="ascu-li3-group-input">
                             <Input
-                              onClick={() =>
-                                this.selectFile(true, "packetModal")
-                              }
                               value={this.state.groupFile}
                               readOnly
+                              onClick={() =>
+                                this.setStateFn(true, "packetModal")
+                              }
                               placeholder="点击上传分析文件"
                               className="ascu-li3-group-in"
                             />
@@ -467,7 +424,7 @@ class AnalysisSet extends Component {
                           </div>
                           <div
                             className="ascu-li3-group-edit"
-                            onClick={() => this.groupingFn(true)}
+                            onClick={() => this.setStateFn(true, "grouping")}
                           ></div>
                         </div>
                       </li>
@@ -750,7 +707,7 @@ class AnalysisSet extends Component {
                           <div className="asct-li1-input">
                             <Input
                               readOnly
-                              onClick={() => this.selectFile(true, "otuModal")}
+                              onClick={() => this.setStateFn(true, "otuModal")}
                               value={this.state.otuTable}
                               placeholder="请上传tab分割符文件"
                               className="asct-li1-in"
@@ -766,7 +723,7 @@ class AnalysisSet extends Component {
                             <Input
                               readOnly
                               onClick={() =>
-                                this.selectFile(true, "tranchingModal")
+                                this.setStateFn(true, "tranchingModal")
                               }
                               value={this.state.otuFile}
                               placeholder="请上传分组文件"
@@ -776,7 +733,7 @@ class AnalysisSet extends Component {
                           </div>
                           <div
                             className="asct-li2-edit"
-                            onClick={() => this.groupingFn(true)}
+                            onClick={() => this.setStateFn(true, "grouping")}
                           ></div>
                         </div>
                       </li>
@@ -786,7 +743,7 @@ class AnalysisSet extends Component {
                         <div className="asct-li3-input">
                           <Input
                             readOnly
-                            onClick={() => this.selectFile(true, "treeModal")}
+                            onClick={() => this.setStateFn(true, "treeModal")}
                             value={this.state.otuTreeFile}
                             placeholder="请上传树形文件"
                             className="asct-li3-in"

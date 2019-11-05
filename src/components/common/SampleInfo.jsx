@@ -282,7 +282,7 @@ class SampleInfo extends Component {
       <Modal
         title="样品信息"
         visible={this.props.edit}
-        onCancel={() => this.props.editFn(false)}
+        onCancel={() => this.props.editFn(false, "editTable")}
         className="sample-info"
         footer={null}
       >

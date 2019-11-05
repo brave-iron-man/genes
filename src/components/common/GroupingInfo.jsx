@@ -245,7 +245,7 @@ export default class GroupingInfo extends Component {
             <Icon
               type="close"
               className="gi-header-item2"
-              onClick={() => this.props.groupingFn(false)}
+              onClick={() => this.props.groupingFn(false, "grouping")}
             />
           </header>
           {/* section */}
