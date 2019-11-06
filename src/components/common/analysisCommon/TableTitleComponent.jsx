@@ -37,6 +37,19 @@ class TableTitleComponent extends Component {
         </Menu.Item>
       </Menu>
     );
+    const menu1 = (
+      <Menu>
+        <Menu.Item>
+          <a>CSV</a>
+        </Menu.Item>
+        <Menu.Item>
+          <a>TXT</a>
+        </Menu.Item>
+        <Menu.Item>
+          <a>XLS</a>
+        </Menu.Item>
+      </Menu>
+    );
     return (
       <div className="table-titles-container">
         <div className="title-text">样本表格</div>
@@ -48,7 +61,7 @@ class TableTitleComponent extends Component {
               <Icon type="down" />
             </div>
           </Dropdown>
-          <Dropdown overlay={menu} placement="bottomCenter">
+          <Dropdown overlay={menu1} placement="bottomCenter">
             <div className="drop-tips">
               <Icon type="vertical-align-bottom" />
               <Icon type="down" />

@@ -19,6 +19,7 @@ class MetagenomeSeq extends Component {
       pageSize: 10,
       total: 100,
       dataType: "A_vs_B",
+      upType: "A",
       collapseData: [
         {
           title: "功能简介",
@@ -38,9 +39,9 @@ class MetagenomeSeq extends Component {
     };
   }
 
-  selectChange = value => {
+  selectChange = (name, value) => {
     this.setState({
-      dataType: value
+      [name]: value
     });
   };
 
@@ -54,7 +55,14 @@ class MetagenomeSeq extends Component {
   submitClick = () => {};
 
   render() {
-    const { collapseData, dataType, current, total, pageSize } = this.state;
+    const {
+      collapseData,
+      dataType,
+      upType,
+      current,
+      total,
+      pageSize
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -113,10 +121,10 @@ class MetagenomeSeq extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <div className="element-detail">
-                      <span className="form-content-label">数据类型</span>
+                      <span className="form-content-label">比较类型</span>
                       <Select
                         defaultValue={dataType}
-                        onChange={this.selectChange}
+                        onChange={value => this.selectChange("dataType", value)}
                       >
                         <Option value="A_vs_B">A_vs_B</Option>
                         <Option value="A_vs_C">A_vs_C</Option>
@@ -124,6 +132,18 @@ class MetagenomeSeq extends Component {
                         <Option value="B_vs_C">B_vs_C</Option>
                         <Option value="B_vs_D">B_vs_D</Option>
                         <Option value="C_vs_D">C_vs_D</Option>
+                      </Select>
+                    </div>
+                    <div className="element-detail">
+                      <span className="form-content-label">上调样本</span>
+                      <Select
+                        defaultValue={upType}
+                        onChange={value => this.selectChange("upType", value)}
+                      >
+                        <Option value="A">A</Option>
+                        <Option value="B">B</Option>
+                        <Option value="C">C</Option>
+                        <Option value="D">D</Option>
                       </Select>
                     </div>
                   </div>
