@@ -98,6 +98,7 @@ class AsvOtu extends Component {
                     current={current}
                     pageSize={pageSize}
                   />
+                  <a>点击下载更多抽平表</a>
                 </div>
               </TabPane>
             </Tabs>

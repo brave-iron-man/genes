@@ -79,6 +79,57 @@ class UPGMA extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <a>点击下载树文件</a>
+                  <div style={{ marginTop: "20px" }}>
+                    <p>
+                      树文件以Newick格式保存(
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https://en.wikipedia.org/wiki/Newick_format"
+                      >
+                        https://en.wikipedia.org/wiki/Newick_format
+                      </a>
+                      )
+                    </p>
+                    <div>
+                      可使用如下等软件打开
+                      <div style={{ marginLeft: "10px" }}>
+                        <p>
+                          MEGA (
+                          <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="http://www.megasoftware.net/"
+                          >
+                            http://www.megasoftware.net/
+                          </a>
+                          )
+                        </p>
+                        <p>
+                          FigTree (
+                          <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="http://tree.bio.ed.ac.uk/software/figtree/"
+                          >
+                            http://tree.bio.ed.ac.uk/software/figtree/
+                          </a>
+                          )
+                        </p>
+                        <p>
+                          TopiaryExplorer ({" "}
+                          <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="http://topiaryexplorer.sourceforge.net/"
+                          >
+                            http://topiaryexplorer.sourceforge.net/
+                          </a>
+                          )
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

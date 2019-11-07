@@ -18,7 +18,8 @@ class DifferenceAnalysis extends Component {
       current: 1,
       pageSize: 10,
       total: 100,
-      analysisMethod: "permanova",
+      analysisMethod: "Jaccard",
+      checkMethod: "permanova",
       sampleSelection: "A",
       collapseData: [
         {
@@ -57,6 +58,7 @@ class DifferenceAnalysis extends Component {
     const {
       collapseData,
       analysisMethod,
+      checkMethod,
       sampleSelection,
       total,
       current,
@@ -123,8 +125,24 @@ class DifferenceAnalysis extends Component {
                       <span className="form-content-label">分析方法</span>
                       <Select
                         defaultValue={analysisMethod}
+                        onChange={this.selectChange}
+                      >
+                        <Option value="Jaccard">Jaccard</Option>
+                        <Option value="Bray-Curtis">Bray-Curtis</Option>
+                        <Option value="unweighted UniFrac">
+                          unweighted UniFrac
+                        </Option>
+                        <Option value="weighted UniFrac">
+                          weighted UniFrac
+                        </Option>
+                      </Select>
+                    </div>
+                    <div className="element-detail">
+                      <span className="form-content-label">检验方法</span>
+                      <Select
+                        defaultValue={checkMethod}
                         onChange={value =>
-                          this.selectChange("analysisMethod", value)
+                          this.selectChange("checkMethod", value)
                         }
                       >
                         <Option value="permanova">permanova</Option>

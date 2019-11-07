@@ -78,6 +78,17 @@ class SparseCurve extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <a>点击下载qzv文件</a>
+                  <p style={{ marginTop: "10px" }}>
+                    将该文件拖入
+                    <a
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      href="https://view.qiime2.org/"
+                    >
+                      https://view.qiime2.org/
+                    </a>
+                    ，可实现可视化
+                  </p>
                 </div>
               </TabPane>
             </Tabs>
