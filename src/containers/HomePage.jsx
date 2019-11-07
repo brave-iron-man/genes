@@ -177,7 +177,7 @@ class HomePage extends Component {
                 {/* <div> */}
                 <img src={require("../image/college.png")} alt="" />
                 <div>
-                  <div className="title">云课堂</div>
+                  <div className="title">云学院</div>
                   <div className="txt">多样化的在线知识，让学识技能</div>
                   <div className="txt">快速精进</div>
                 </div>

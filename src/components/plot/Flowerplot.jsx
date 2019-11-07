@@ -847,6 +847,7 @@ export default class Flowerplot extends Component {
                     top: "50%",
                     transform: "translate(-50%, -50%)"
                   }}
+                  className={`${this.state.updateState ? "cursor" : ""}`}
                   alt=""
                 />
               </div>

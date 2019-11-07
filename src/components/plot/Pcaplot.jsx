@@ -511,7 +511,7 @@ export default class Pcaplot extends Component {
   shapeFn = value => {
     this.setState({
       shapeState: value,
-      shape: value === "不显示" ? "0" : value === "链接" ? "1" : "2"
+      shape: value === "不显示" ? "0" : value === "连接" ? "1" : "2"
     });
   };
 
@@ -849,7 +849,7 @@ export default class Pcaplot extends Component {
                     top: "50%",
                     transform: "translate(-50%, -50%)"
                   }}
-                  alt=""
+                  className={`${this.state.updateState ? "cursor" : ""}`}
                 />
               </div>
               {/* 下载 */}
