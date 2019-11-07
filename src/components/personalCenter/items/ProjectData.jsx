@@ -367,9 +367,22 @@ class EditableTable extends React.Component {
               message.error("文件夹名字只能为下划线、数字、字母、中横线、中文");
               return;
             }
-
+            let data = [
+              ...this.state[this.state.tab ? "publicData" : "personData"]
+            ];
             let time = new Date().getTime();
-            this.buildFolderFn(value + "_" + time);
+            let sameName = false;
+            for (let i = 0; i < data.length; i++) {
+              if (data[i].value === value) {
+                sameName = true;
+                break;
+              }
+            }
+            if (sameName) {
+              this.buildFolderFn(value + "_" + time);
+            } else {
+              this.buildFolderFn(value);
+            }
           }}
         />
         <Icon
