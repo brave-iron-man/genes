@@ -38,6 +38,8 @@ class UPGMA extends Component {
     });
   };
 
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -62,7 +64,7 @@ class UPGMA extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u3423.png")} alt="" />
                   </div>

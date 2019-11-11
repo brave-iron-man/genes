@@ -5,7 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -19,6 +19,15 @@ class SequentialDenoising extends Component {
       total: 100,
       pageSize: 10,
       tableFile: "table1",
+      plainOptions: [
+        "SampleID",
+        "Input",
+        "Filtered",
+        "Denoised",
+        "Merged",
+        "Non-chimeric",
+        "Non-singleton"
+      ],
       collapseData: [
         {
           title: "功能简介",
@@ -33,8 +42,53 @@ class SequentialDenoising extends Component {
               "表中第一列为样本名；第二列为原始数据量；第三列为去除低质量序列后的数据量；第四列为去噪后的序列数据量，即有效序列量；第五列为拼接后的序列量，第六列为去除嵌合体后序列量，即为高质量序列量；第七列为去除singleton后的序列量。"
           }
         }
-      ]
+      ],
+      columns: [
+        {
+          title: "SampleID",
+          dataIndex: "SampleID",
+          align: "center"
+        },
+        {
+          title: "Input",
+          dataIndex: "Input",
+          align: "center"
+        },
+        {
+          title: "Filtered",
+          dataIndex: "Filtered",
+          align: "center"
+        },
+        {
+          title: "Denoised",
+          dataIndex: "Denoised",
+          align: "center"
+        },
+        {
+          title: "Merged",
+          dataIndex: "Merged",
+          align: "center"
+        },
+        {
+          title: "Non-chimeric",
+          dataIndex: "Non_chimeric",
+          align: "center"
+        },
+        {
+          title: "Non-singleton",
+          dataIndex: "Non_singleton",
+          align: "center"
+        }
+      ],
+      columns_backend: [],
+      dataSource: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   selectChange = value => {
@@ -50,10 +104,32 @@ class SequentialDenoising extends Component {
     });
   };
 
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
-    const { collapseData, tableFile, current, pageSize, total } = this.state;
+    const {
+      collapseData,
+      tableFile,
+      current,
+      pageSize,
+      total,
+      columns,
+      plainOptions,
+      dataSource
+    } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -73,12 +149,18 @@ class SequentialDenoising extends Component {
                 key="1"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     pageSize={pageSize}
                     total={total}
                     onTableChange={this.onTableChange}
+                    columns={columns}
+                    dataSource={dataSource}
                   />
                 </div>
               </TabPane>
@@ -92,7 +174,7 @@ class SequentialDenoising extends Component {
                 key="2"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u891.png")} alt="" />
                   </div>

@@ -1,52 +1,84 @@
 import React, { Component } from "react";
-import { Input, Icon, Menu, Dropdown } from "antd";
+import { Input, Icon, Menu, Dropdown, Checkbox } from "antd";
+
+const CheckboxGroup = Checkbox.Group;
+
 class TableTitleComponent extends Component {
   constructor(props) {
     super(props);
-    this.state = {};
+    this.state = {
+      checkedList: props.plainOptions,
+      indeterminate: false,
+      checkAll: true,
+      plainOptions: props.plainOptions
+    };
   }
+
+  onChange = checkedList => {
+    this.setState(
+      {
+        checkedList,
+        indeterminate:
+          !!checkedList.length &&
+          checkedList.length < this.state.plainOptions.length,
+        checkAll: checkedList.length === this.state.plainOptions.length
+      },
+      () => {
+        this.props.checkBoxChange(this.state.checkedList);
+      }
+    );
+  };
+
+  onCheckAllChange = e => {
+    this.setState(
+      {
+        checkedList: e.target.checked ? this.state.plainOptions : [],
+        indeterminate: false,
+        checkAll: e.target.checked
+      },
+      () => {
+        this.props.checkBoxChange(this.state.checkedList);
+      }
+    );
+  };
+
+  downloadButton = value => {
+    this.props.downloadClick(value);
+  };
+
   render() {
     const menu = (
       <Menu>
-        <Menu.Item>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="http://www.alipay.com/"
-          >
-            点击操作
-          </a>
-        </Menu.Item>
-        <Menu.Item>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="http://www.taobao.com/"
-          >
-            点击操作
-          </a>
-        </Menu.Item>
-        <Menu.Item>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="http://www.tmall.com/"
-          >
-            点击操作
-          </a>
-        </Menu.Item>
+        <div className="checkbox-container-table-title">
+          <div className="checkbox-all-content">
+            <Checkbox
+              indeterminate={this.state.indeterminate}
+              onChange={this.onCheckAllChange}
+              checked={this.state.checkAll}
+            >
+              全选
+            </Checkbox>
+          </div>
+          <div className="checkbox-all-details">
+            <CheckboxGroup
+              options={this.state.plainOptions}
+              value={this.state.checkedList}
+              onChange={this.onChange}
+            />
+          </div>
+        </div>
       </Menu>
     );
     const menu1 = (
       <Menu>
         <Menu.Item>
-          <a>CSV</a>
+          <a onClick={() => this.downloadButton("CSV")}>下载CSV文件</a>
         </Menu.Item>
         <Menu.Item>
-          <a>TXT</a>
+          <a onClick={() => this.downloadButton("TXT")}>下载TXT文件</a>
         </Menu.Item>
         <Menu.Item>
-          <a>XLS</a>
+          <a onClick={() => this.downloadButton("XLS")}>下载XLS文件</a>
         </Menu.Item>
       </Menu>
     );

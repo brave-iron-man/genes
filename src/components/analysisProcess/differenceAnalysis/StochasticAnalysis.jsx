@@ -5,7 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -33,8 +33,29 @@ class StochasticAnalysis extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      plainOptions: ["feature", "importance"],
+      columns: [
+        {
+          title: "feature",
+          dataIndex: "feature",
+          align: "center"
+        },
+        {
+          title: "importance",
+          dataIndex: "importance",
+          align: "center"
+        }
+      ],
+      columns_backend: [],
+      dataSource: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   selectChange = value => {
@@ -50,6 +71,19 @@ class StochasticAnalysis extends Component {
     });
   };
 
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -58,7 +92,10 @@ class StochasticAnalysis extends Component {
       classificationLevel,
       total,
       current,
-      pageSize
+      pageSize,
+      columns,
+      plainOptions,
+      dataSource
     } = this.state;
 
     return (
@@ -80,7 +117,7 @@ class StochasticAnalysis extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u5083.png")} alt="" />
                   </div>
@@ -96,12 +133,18 @@ class StochasticAnalysis extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     pageSize={pageSize}
                     total={total}
                     onTableChange={this.onTableChange}
+                    columns={columns}
+                    dataSource={dataSource}
                   />
                 </div>
               </TabPane>

@@ -5,7 +5,11 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle, pagingMethods } from "../../../utils/utils";
+import {
+  customPanelStyle,
+  pagingMethods,
+  checkBoxChangeMethod
+} from "../../../utils/utils";
 import { data } from "./data";
 
 const { TabPane } = Tabs;
@@ -37,46 +41,74 @@ class SpeciesClassification extends Component {
           }
         }
       ],
+      plainOptions: [
+        "Sample",
+        "Kingdom",
+        "Phylum",
+        "Class",
+        "Order",
+        "Family",
+        "Genus",
+        "Species",
+        "Unclassified"
+      ],
       columns: [
         {
-          title: "sample",
+          title: "Sample",
           dataIndex: "sample",
           align: "center"
         },
         {
-          title: "kingdom",
+          title: "Kingdom",
           dataIndex: "kingdom",
           align: "center"
         },
         {
-          title: "phylum",
+          title: "Phylum",
           dataIndex: "phylum",
           align: "center"
         },
         {
-          title: "class",
+          title: "Class",
           dataIndex: "class",
           align: "center"
         },
         {
-          title: "order",
+          title: "Order",
           dataIndex: "order",
           align: "center"
         },
         {
-          title: "family",
+          title: "Family",
           dataIndex: "family",
+          align: "center"
+        },
+        {
+          title: "Genus",
+          dataIndex: "Genus",
+          align: "center"
+        },
+        {
+          title: "Species",
+          dataIndex: "Species",
+          align: "center"
+        },
+        {
+          title: "Unclassified",
+          dataIndex: "Unclassified",
           align: "center"
         }
       ],
-      data: []
+      data: [],
+      columns_backend: []
     };
   }
 
   componentDidMount() {
     this.setState({
       data: data,
-      total: data.length
+      total: data.length,
+      columns_backend: this.state.columns
     });
     this.getData(data, this.state.current, this.state.pageSize);
   }
@@ -102,6 +134,19 @@ class SpeciesClassification extends Component {
     this.getData(data, current, pageSize);
   };
 
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -112,7 +157,8 @@ class SpeciesClassification extends Component {
       current,
       pageSize,
       total,
-      dataSource
+      dataSource,
+      plainOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -133,7 +179,7 @@ class SpeciesClassification extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u1017.png")} alt="" />
                   </div>
@@ -149,7 +195,11 @@ class SpeciesClassification extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     dataSource={dataSource}
                     columns={columns}

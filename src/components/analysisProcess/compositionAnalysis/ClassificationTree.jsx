@@ -38,6 +38,8 @@ class ClassificationTree extends Component {
     });
   };
 
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -58,7 +60,7 @@ class ClassificationTree extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u1925.png")} alt="" />
                   </div>

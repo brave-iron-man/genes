@@ -5,7 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -34,8 +34,63 @@ class ClassifiedStatistics extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      plainOptions: [
+        "Sample",
+        "Phylum",
+        "Class",
+        "Order",
+        "Family",
+        "Genus",
+        "Species",
+        "Unclassified"
+      ],
+      columns: [
+        {
+          title: "Sample",
+          dataIndex: "sample",
+          align: "center"
+        },
+        {
+          title: "Phylum",
+          dataIndex: "Phylum",
+          align: "center"
+        },
+        {
+          title: "Class",
+          dataIndex: "Class",
+          align: "center"
+        },
+        {
+          title: "Order",
+          dataIndex: "Order",
+          align: "center"
+        },
+        {
+          title: "Family",
+          dataIndex: "Family",
+          align: "center"
+        },
+        {
+          title: "Genus",
+          dataIndex: "Genus",
+          align: "center"
+        },
+        {
+          title: "Species",
+          dataIndex: "Species",
+          align: "center"
+        }
+      ],
+      columns_backend: [],
+      dataSource: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   selectChange = value => {
@@ -57,6 +112,19 @@ class ClassifiedStatistics extends Component {
     });
   };
 
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -65,7 +133,10 @@ class ClassifiedStatistics extends Component {
       classificationLevel,
       current,
       total,
-      pageSize
+      pageSize,
+      columns,
+      plainOptions,
+      dataSource
     } = this.state;
 
     return (
@@ -87,7 +158,7 @@ class ClassifiedStatistics extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u174.png")} alt="" />
                   </div>
@@ -103,12 +174,18 @@ class ClassifiedStatistics extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     total={total}
                     pageSize={pageSize}
                     onTableChange={this.onTableChange}
+                    columns={columns}
+                    dataSource={dataSource}
                   />
                 </div>
               </TabPane>

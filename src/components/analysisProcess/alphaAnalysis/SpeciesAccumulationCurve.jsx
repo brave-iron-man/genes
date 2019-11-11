@@ -30,6 +30,9 @@ class SpeciesAccumulationCurve extends Component {
       ]
     };
   }
+
+  downloadImage = value => {};
+
   render() {
     const { collapseData } = this.state;
 
@@ -52,7 +55,7 @@ class SpeciesAccumulationCurve extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u2699.png")} alt="" />
                   </div>

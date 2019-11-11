@@ -40,6 +40,8 @@ class SparseCurve extends Component {
     });
   };
 
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -61,7 +63,7 @@ class SparseCurve extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u2567.png")} alt="" />
                   </div>

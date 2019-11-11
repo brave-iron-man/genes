@@ -67,6 +67,8 @@ class AbundanceGradeCurve extends Component {
     });
   };
 
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -101,9 +103,13 @@ class AbundanceGradeCurve extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u2828.png")} alt="" />
+                    <img
+                      style={{ width: "70%" }}
+                      src={require("../chartImages/u2828.png")}
+                      alt=""
+                    />
                   </div>
                 </div>
               </TabPane>
@@ -150,7 +156,7 @@ class AbundanceGradeCurve extends Component {
                         indeterminate={indeterminate1}
                         onChange={e => this.onCheckAllChange(e, 1)}
                         checked={checkAll1}
-                        className="checkbox-all-container"
+                        className="checkbox-all-container1"
                       >
                         全选
                       </Checkbox>
@@ -166,7 +172,7 @@ class AbundanceGradeCurve extends Component {
                         indeterminate={indeterminate2}
                         onChange={e => this.onCheckAllChange(e, 2)}
                         checked={checkAll2}
-                        className="checkbox-all-container"
+                        className="checkbox-all-container1"
                       >
                         全选
                       </Checkbox>

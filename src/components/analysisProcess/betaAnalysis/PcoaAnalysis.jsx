@@ -5,7 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -34,8 +34,50 @@ class PcoaAnalysis extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      plainOptions: [
+        "columns1",
+        "columns2",
+        "columns3",
+        "columns4",
+        "columns5"
+      ],
+      columns: [
+        {
+          title: "columns1",
+          dataIndex: "columns1",
+          align: "center"
+        },
+        {
+          title: "columns2",
+          dataIndex: "columns2",
+          align: "center"
+        },
+        {
+          title: "columns3",
+          dataIndex: "columns3",
+          align: "center"
+        },
+        {
+          title: "columns4",
+          dataIndex: "columns4",
+          align: "center"
+        },
+        {
+          title: "columns5",
+          dataIndex: "columns5",
+          align: "center"
+        }
+      ],
+      dataSource: [],
+      columns_backend: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   selectChange = (name, value) => {
@@ -51,6 +93,19 @@ class PcoaAnalysis extends Component {
     });
   };
 
+  downloadImage = value => {};
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -60,7 +115,10 @@ class PcoaAnalysis extends Component {
       graphicStyle,
       total,
       current,
-      pageSize
+      pageSize,
+      plainOptions,
+      dataSource,
+      columns
     } = this.state;
     return (
       <div className="analysis-container">
@@ -81,7 +139,7 @@ class PcoaAnalysis extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u176.png")} alt="" />
                   </div>
@@ -97,12 +155,18 @@ class PcoaAnalysis extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     pageSize={pageSize}
                     total={total}
                     onTableChange={this.onTableChange}
+                    columns={columns}
+                    dataSource={dataSource}
                   />
                 </div>
               </TabPane>

@@ -5,7 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -33,8 +33,43 @@ class LEfSe extends Component {
               "第一列为样本群落中从门到属的所有分类单元列表，LEfSe会逐一判断这些分类单元的组间差异是否具有统计学显著性。后四列分别为各分类单元的最高组内相对丰度均值(为对数转换值)，其对应的分组标签名、LDA效应量大小(默认要求> 2)以及P值(默认< 0.05)。然而，如果该分类单元未体现出显著的组间差异"
           }
         }
-      ]
+      ],
+      plainOptions: ["Taxa", "Abundace", "Group", "LDA_score", "Pvalue"],
+      columns: [
+        {
+          title: "Taxa",
+          dataIndex: "Taxa",
+          align: "center"
+        },
+        {
+          title: "Abundace",
+          dataIndex: "Abundace",
+          align: "center"
+        },
+        {
+          title: "Group",
+          dataIndex: "Group",
+          align: "center"
+        },
+        {
+          title: "LDA_score",
+          dataIndex: "LDA_score",
+          align: "center"
+        },
+        {
+          title: "Pvalue",
+          dataIndex: "Pvalue",
+          align: "center"
+        }
+      ],
+      columns_backend: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   radioChange = e => {
@@ -48,10 +83,31 @@ class LEfSe extends Component {
     });
   };
 
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
-    const { collapseData, radioValue, current, total, pageSize } = this.state;
+    const {
+      collapseData,
+      radioValue,
+      current,
+      total,
+      pageSize,
+      columns,
+      plainOptions
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -72,7 +128,7 @@ class LEfSe extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u4682.png")} alt="" />
                   </div>
@@ -88,12 +144,17 @@ class LEfSe extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     total={total}
                     pageSize={pageSize}
                     onTableChange={this.onTableChange}
+                    columns={columns}
                   />
                 </div>
               </TabPane>

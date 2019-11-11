@@ -1,6 +1,9 @@
 import React, { Component } from "react";
 import HeaderComponent from "../common/analysisCommon/HeaderComponent";
-import { Tabs, Table, Input, Icon, Menu, Dropdown } from "antd";
+import { Tabs, Table } from "antd";
+import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
+import { checkBoxChangeMethod } from "../../utils/utils";
+
 const { TabPane } = Tabs;
 
 class ProjectOverview extends Component {
@@ -33,23 +36,25 @@ class ProjectOverview extends Component {
           }
         }
       ],
+      plainOptions: ["sample-id", "Treat1", "Description"],
       projectColumns2: [
         {
           title: "sample-id",
           dataIndex: "sampleId",
           width: 260,
-          sorter: () => {},
-          ellipsis: true
+          align: "center"
         },
         {
           title: "Treat1",
           dataIndex: "Treat1",
-          width: 260
+          width: 260,
+          align: "center"
         },
         {
           title: "Description",
           dataIndex: "Description",
-          width: 250
+          width: 250,
+          align: "center"
         }
       ],
       data1: [
@@ -138,45 +143,40 @@ class ProjectOverview extends Component {
           name: "流程版本",
           detail: "V1"
         }
-      ]
+      ],
+      columns_backend: []
     };
   }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.projectColumns2
+    });
+  }
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      projectColumns2: new_columns
+    });
+  };
+
+  downloadClick = value => {};
 
   callback = () => {};
 
   render() {
-    const { data1, data2, data3, projectColumns, projectColumns2 } = this.state;
-    const menu = (
-      <Menu>
-        <Menu.Item>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="http://www.alipay.com/"
-          >
-            点击操作
-          </a>
-        </Menu.Item>
-        <Menu.Item>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="http://www.taobao.com/"
-          >
-            点击操作
-          </a>
-        </Menu.Item>
-        <Menu.Item>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="http://www.tmall.com/"
-          >
-            点击操作
-          </a>
-        </Menu.Item>
-      </Menu>
-    );
+    const {
+      data1,
+      data2,
+      data3,
+      projectColumns,
+      projectColumns2,
+      plainOptions
+    } = this.state;
+
     return (
       <div className="analysis-container">
         <HeaderComponent firstTitle="项目概况" />
@@ -195,27 +195,14 @@ class ProjectOverview extends Component {
             </TabPane>
             <TabPane tab="样本信息" key="2">
               <div className="project-overview other-table-container">
-                <div className="table-titles-container table-titles-container1">
-                  <div className="title-text">样品信息统计表</div>
-                  <div className="search-content">
-                    <Input
-                      placeholder="搜索具体列表"
-                      prefix={<Icon type="search" />}
-                    />
-                    <Dropdown overlay={menu} placement="bottomCenter">
-                      <div className="drop-tips">
-                        <Icon type="unordered-list" />
-                        <Icon type="down" />
-                      </div>
-                    </Dropdown>
-                    <Dropdown overlay={menu} placement="bottomCenter">
-                      <div className="drop-tips">
-                        <Icon type="vertical-align-bottom" />
-                        <Icon type="down" />
-                      </div>
-                    </Dropdown>
-                  </div>
+                <div style={{ width: "60%" }}>
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                 </div>
+
                 <Table
                   columns={projectColumns2}
                   dataSource={data2}

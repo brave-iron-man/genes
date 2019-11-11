@@ -5,7 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -35,8 +35,115 @@ class MetagenomeSeq extends Component {
               "每个结果文件将给出相应两个分组间的ASV/OTU的倍数(fold change; FC)的log2值，该值标准误(standard error; se)以及P值(Pvalues)和“FDR”校正后的P值(adjPvalue)"
           }
         }
-      ]
+      ],
+      plainOptions: [
+        "ID",
+        "logFC",
+        "se",
+        "pvalues",
+        "adjPvalues",
+        "kingdom",
+        "phylum",
+        "class",
+        "order",
+        "family",
+        "genus",
+        "species",
+        "ASV_id_used_only_in_this_analysis"
+      ],
+      columns: [
+        {
+          title: "ID",
+          dataIndex: "id",
+          align: "center"
+        },
+        {
+          title: "logFC",
+          dataIndex: "logFC",
+          align: "center"
+        },
+        {
+          title: "se",
+          dataIndex: "se",
+          align: "center"
+        },
+        {
+          title: "pvalues",
+          dataIndex: "pvalues",
+          align: "center"
+        },
+        {
+          title: "adjPvalues",
+          dataIndex: "adjPvalues",
+          align: "center"
+        },
+        {
+          title: "kingdom",
+          dataIndex: "kingdom",
+          align: "center"
+        },
+        {
+          title: "phylum",
+          dataIndex: "phylum",
+          align: "center"
+        },
+        {
+          title: "class",
+          dataIndex: "class",
+          align: "center"
+        },
+        {
+          title: "order",
+          dataIndex: "order",
+          align: "center"
+        },
+        {
+          title: "family",
+          dataIndex: "family",
+          align: "center"
+        },
+        {
+          title: "genus",
+          dataIndex: "genus",
+          align: "center"
+        },
+        {
+          title: "species",
+          dataIndex: "species",
+          align: "center"
+        },
+        {
+          title: "ASV_id_used_only_in_this_analysis",
+          dataIndex: "ASV_id_used_only_in_this_analysis",
+          align: "center"
+        }
+      ],
+      dataSource: [
+        {
+          key: 0,
+          id: "1",
+          logFC: "1212",
+          se: "121",
+          pvalues: "1221",
+          adjPvalues: "1221",
+          kingdom: "121",
+          phylum: "121",
+          class: "121",
+          order: "21",
+          family: "12121231232131231",
+          genus: "122",
+          species: "12",
+          ASV_id_used_only_in_this_analysis: "1221"
+        }
+      ],
+      columns_backend: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   selectChange = (name, value) => {
@@ -52,6 +159,19 @@ class MetagenomeSeq extends Component {
     });
   };
 
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -61,7 +181,10 @@ class MetagenomeSeq extends Component {
       upType,
       current,
       total,
-      pageSize
+      pageSize,
+      columns,
+      dataSource,
+      plainOptions
     } = this.state;
 
     return (
@@ -83,7 +206,7 @@ class MetagenomeSeq extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u4495.png")} alt="" />
                   </div>
@@ -99,12 +222,18 @@ class MetagenomeSeq extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     total={total}
                     pageSize={pageSize}
                     onTableChange={this.onTableChange}
+                    columns={columns}
+                    dataSource={dataSource}
                   />
                 </div>
               </TabPane>

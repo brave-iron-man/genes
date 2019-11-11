@@ -6,35 +6,22 @@ class DownloadComponent extends Component {
     super(props);
     this.state = {};
   }
+
+  downloadImage = value => {
+    this.props.downloadImage(value);
+  };
+
   render() {
     const menu = (
       <Menu>
         <Menu.Item>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="http://www.alipay.com/"
-          >
-            点击操作
-          </a>
+          <a onClick={() => this.downloadImage("jpg")}>下载jpg</a>
         </Menu.Item>
         <Menu.Item>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="http://www.taobao.com/"
-          >
-            点击操作
-          </a>
+          <a onClick={() => this.downloadImage("png")}>下载png</a>
         </Menu.Item>
         <Menu.Item>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="http://www.tmall.com/"
-          >
-            点击操作
-          </a>
+          <a onClick={() => this.downloadImage("pdf")}>下载pdf</a>
         </Menu.Item>
       </Menu>
     );

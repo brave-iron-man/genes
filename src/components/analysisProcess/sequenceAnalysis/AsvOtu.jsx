@@ -4,7 +4,7 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -34,8 +34,50 @@ class AsvOtu extends Component {
               "“Phylum”、 “Class”、 “Order”、 “Family”、 “Genus”、 “Species” 分别对应各样本中能分类至门、纲、目、科、属、种的OTU数；“Unclassified”指未能归属到任何已知分类单元的ASV/ OTU数目。"
           }
         }
-      ]
+      ],
+      plainOptions: [
+        "columns1",
+        "columns2",
+        "columns3",
+        "columns4",
+        "columns5"
+      ],
+      columns: [
+        {
+          title: "columns1",
+          dataIndex: "columns1",
+          align: "center"
+        },
+        {
+          title: "columns2",
+          dataIndex: "columns2",
+          align: "center"
+        },
+        {
+          title: "columns3",
+          dataIndex: "columns3",
+          align: "center"
+        },
+        {
+          title: "columns4",
+          dataIndex: "columns4",
+          align: "center"
+        },
+        {
+          title: "columns5",
+          dataIndex: "columns5",
+          align: "center"
+        }
+      ],
+      columns_backend: [],
+      dataSource: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   selectChange = value => {
@@ -57,10 +99,30 @@ class AsvOtu extends Component {
     });
   };
 
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
   submitClick = () => {};
 
   render() {
-    const { collapseData, dataFile, current, total, pageSize } = this.state;
+    const {
+      collapseData,
+      dataFile,
+      current,
+      total,
+      pageSize,
+      dataSource,
+      columns,
+      plainOptions
+    } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -91,12 +153,18 @@ class AsvOtu extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     onTableChange={this.onTableChange}
                     total={total}
                     current={current}
                     pageSize={pageSize}
+                    columns={columns}
+                    dataSource={dataSource}
                   />
                   <a>点击下载更多抽平表</a>
                 </div>

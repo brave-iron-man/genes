@@ -37,6 +37,8 @@ class GraPhlAn extends Component {
     });
   };
 
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -60,7 +62,7 @@ class GraPhlAn extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u2054.png")} alt="" />
                   </div>

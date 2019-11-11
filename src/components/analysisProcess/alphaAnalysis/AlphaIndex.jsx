@@ -5,7 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -33,7 +33,61 @@ class AlphaIndex extends Component {
               "表中第一列为样本名，之后各列分别对应每个样本在相同测序深度下的alpha多样性指数计算结果。"
           }
         }
-      ]
+      ],
+      plainOptions: [
+        "Sample",
+        "Chao1",
+        "Simpson",
+        "Shannon",
+        "Pielou_e",
+        "Observed_species",
+        "Faith_pd",
+        "Goods_coverage"
+      ],
+      columns: [
+        {
+          title: "Sample",
+          dataIndex: "sample",
+          align: "center"
+        },
+        {
+          title: "Chao1",
+          dataIndex: "Chao1",
+          align: "center"
+        },
+        {
+          title: "Simpson",
+          dataIndex: "Simpson",
+          align: "center"
+        },
+        {
+          title: "Shannon",
+          dataIndex: "Shannon",
+          align: "center"
+        },
+        {
+          title: "Pielou_e",
+          dataIndex: "Pielou_e",
+          align: "center"
+        },
+        {
+          title: "Observed_species",
+          dataIndex: "Observed_species",
+          align: "center"
+        },
+        {
+          title: "Faith_pd",
+          dataIndex: "Faith_pd",
+          align: "center"
+        },
+        {
+          title: "Goods_coverage",
+          dataIndex: "Goods_coverage",
+          align: "center"
+        }
+      ],
+      columns_backend: [],
+      dataSource: []
     };
   }
 
@@ -44,8 +98,35 @@ class AlphaIndex extends Component {
     });
   };
 
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
+  }
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
+  downloadImage = value => {};
+
   render() {
-    const { collapseData, current, pageSize, total } = this.state;
+    const {
+      collapseData,
+      current,
+      pageSize,
+      total,
+      columns,
+      plainOptions,
+      dataSource
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -66,7 +147,7 @@ class AlphaIndex extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u2399.jpg")} alt="" />
                   </div>
@@ -82,12 +163,18 @@ class AlphaIndex extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     total={total}
                     pageSize={pageSize}
                     onTableChange={this.onTableChange}
+                    columns={columns}
+                    dataSource={dataSource}
                   />
                 </div>
               </TabPane>

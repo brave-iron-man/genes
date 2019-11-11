@@ -9,7 +9,7 @@ const customPanelStyle = {
   fontFamily: "PingFang-SC-Bold,PingFang-SC",
   fontWeight: "bold",
   color: "rgba(0,0,0,0.8)",
-  width: "99%"
+  width: "95%"
 };
 
 class CollapseComponent extends Component {

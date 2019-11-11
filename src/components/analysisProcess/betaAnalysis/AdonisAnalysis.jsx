@@ -4,7 +4,7 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -32,8 +32,50 @@ class AdonisAnalysis extends Component {
               "表中“Df”表示自由度，“SumsOfSqs”和“Mean Sqs”分别表示离差平方和以及均方差，“F.Model”为F统计量检验值，“R2”表明分组解释的方差以及残差分别占总体方差的比例。“Pr(>F)”为通过置换检验获得的P值。"
           }
         }
-      ]
+      ],
+      plainOptions: [
+        "columns1",
+        "columns2",
+        "columns3",
+        "columns4",
+        "columns5"
+      ],
+      columns: [
+        {
+          title: "columns1",
+          dataIndex: "columns1",
+          align: "center"
+        },
+        {
+          title: "columns2",
+          dataIndex: "columns2",
+          align: "center"
+        },
+        {
+          title: "columns3",
+          dataIndex: "columns3",
+          align: "center"
+        },
+        {
+          title: "columns4",
+          dataIndex: "columns4",
+          align: "center"
+        },
+        {
+          title: "columns5",
+          dataIndex: "columns5",
+          align: "center"
+        }
+      ],
+      dataSource: [],
+      columns_backend: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   selectChange = value => {
@@ -49,6 +91,19 @@ class AdonisAnalysis extends Component {
     });
   };
 
+  downloadImage = value => {};
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -57,7 +112,10 @@ class AdonisAnalysis extends Component {
       analysisMethod,
       current,
       pageSize,
-      total
+      total,
+      plainOptions,
+      dataSource,
+      columns
     } = this.state;
 
     return (
@@ -90,12 +148,18 @@ class AdonisAnalysis extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     total={total}
                     pageSize={pageSize}
                     onTableChange={this.onTableChange}
+                    dataSource={dataSource}
+                    columns={columns}
                   />
                 </div>
               </TabPane>

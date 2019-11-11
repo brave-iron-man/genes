@@ -5,7 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -34,8 +34,50 @@ class VeenComponent extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      plainOptions: [
+        "columns1",
+        "columns2",
+        "columns3",
+        "columns4",
+        "columns5"
+      ],
+      columns: [
+        {
+          title: "columns1",
+          dataIndex: "columns1",
+          align: "center"
+        },
+        {
+          title: "columns2",
+          dataIndex: "columns2",
+          align: "center"
+        },
+        {
+          title: "columns3",
+          dataIndex: "columns3",
+          align: "center"
+        },
+        {
+          title: "columns4",
+          dataIndex: "columns4",
+          align: "center"
+        },
+        {
+          title: "columns5",
+          dataIndex: "columns5",
+          align: "center"
+        }
+      ],
+      dataSource: [],
+      columns_backend: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   radioChange = (name, e) => {
@@ -65,6 +107,19 @@ class VeenComponent extends Component {
     });
   };
 
+  downloadImage = value => {};
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -75,7 +130,10 @@ class VeenComponent extends Component {
       selected,
       current,
       pageSize,
-      total
+      total,
+      plainOptions,
+      dataSource,
+      columns
     } = this.state;
 
     return (
@@ -97,7 +155,7 @@ class VeenComponent extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u4013.png")} alt="" />
                   </div>
@@ -113,12 +171,18 @@ class VeenComponent extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     pageSize={pageSize}
                     total={total}
+                    columns={columns}
                     onTableChange={this.onTableChange}
+                    dataSource={dataSource}
                   />
                 </div>
               </TabPane>
@@ -170,10 +234,13 @@ class VeenComponent extends Component {
                       </Radio.Group>
                     </div>
                     <div className="element-detail">
-                      <span className="form-content-label">显示类型</span>
+                      <span className="form-content-label radio-label1">
+                        显示类型
+                      </span>
                       <Radio.Group
                         value={radioStyle}
                         onChange={e => this.radioChange("radioStyle", e)}
+                        className="radio-container"
                       >
                         <Radio value={1}>ASV/OTU数量</Radio>
                         <Radio value={2}>ASV/OTU丰度</Radio>

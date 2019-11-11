@@ -30,7 +30,6 @@ class TableComponent extends React.Component {
               pagination={false}
               columns={this.props.columns}
               dataSource={this.props.dataSource}
-              // scroll={{ y: 200 }}
             />
           </ConfigProvider>
         </div>

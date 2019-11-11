@@ -313,6 +313,17 @@ export const pagingMethods = function(dataSource, current, pageSize) {
   };
 };
 
+export const checkBoxChangeMethod = function(value, columns, new_columns) {
+  for (let i = 0; i < value.length; i++) {
+    for (let j = 0; j < columns.length; j++) {
+      if (value[i] === columns[j]["title"]) {
+        new_columns.push(columns[j]);
+      }
+    }
+  }
+  return new_columns;
+};
+
 // 数组排序
 export const sort = array => {
   if (Object.prototype.toString.call(array) !== "[object Array]") return array;

@@ -4,7 +4,7 @@
   .image-container {
     text-align: center;
     img {
-      width: 80%;
+      width: 75%;
     }
   }
   .download-container {
@@ -63,6 +63,30 @@
     }
     tr:nth-child(2n) {
       background: rgba(255, 255, 255, 1);
+    }
+  }
+}
+
+.checkbox-container-table-title {
+  max-height: 300px;
+  overflow: auto;
+  .checkbox-all-content {
+    padding: 5px 10px;
+  }
+  .checkbox-all-content:hover {
+    background: #e6f7ff;
+  }
+  .checkbox-all-details {
+    .ant-checkbox-group {
+      display: block !important;
+      .ant-checkbox-group-item {
+        display: block !important;
+        padding: 5px 10px;
+        margin-right: 0;
+      }
+      .ant-checkbox-group-item:hover {
+        background: #e6f7ff;
+      }
     }
   }
 }

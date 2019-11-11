@@ -5,7 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -35,8 +35,62 @@ class DifferenceAnalysis extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      plainOptions: [
+        "Group 1",
+        "Group 2",
+        "Sample size",
+        "Permutations",
+        "R",
+        "p-value",
+        "q-value"
+      ],
+      columns: [
+        {
+          title: "Group 1",
+          dataIndex: "Group1",
+          align: "center"
+        },
+        {
+          title: "Group 2",
+          dataIndex: "Group2",
+          align: "center"
+        },
+        {
+          title: "Sample size",
+          dataIndex: "Sample_size",
+          align: "center"
+        },
+        {
+          title: "Permutations",
+          dataIndex: "Permutations",
+          align: "center"
+        },
+        {
+          title: "R",
+          dataIndex: "R",
+          align: "center"
+        },
+        {
+          title: "p-value",
+          dataIndex: "p_value",
+          align: "center"
+        },
+        {
+          title: "q-value",
+          dataIndex: "q_value",
+          align: "center"
+        }
+      ],
+      columns_backend: [],
+      dataSource: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      columns_backend: this.state.columns
+    });
   }
 
   selectChange = (name, value) => {
@@ -52,6 +106,19 @@ class DifferenceAnalysis extends Component {
     });
   };
 
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState({
+      columns: new_columns
+    });
+  };
+
+  downloadClick = value => {};
+
+  downloadImage = value => {};
+
   submitClick = () => {};
 
   render() {
@@ -62,7 +129,10 @@ class DifferenceAnalysis extends Component {
       sampleSelection,
       total,
       current,
-      pageSize
+      pageSize,
+      columns,
+      plainOptions,
+      dataSource
     } = this.state;
 
     return (
@@ -84,7 +154,7 @@ class DifferenceAnalysis extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent />
+                  <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
                     <img src={require("../chartImages/u3557.png")} alt="" />
                   </div>
@@ -100,12 +170,18 @@ class DifferenceAnalysis extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent />
+                  <TableTitleComponent
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    downloadClick={this.downloadClick}
+                  />
                   <TableComponent
                     current={current}
                     total={total}
                     pageSize={pageSize}
                     onTableChange={this.onTableChange}
+                    columns={columns}
+                    dataSource={dataSource}
                   />
                 </div>
               </TabPane>
