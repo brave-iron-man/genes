@@ -5,10 +5,10 @@ const { Panel } = Collapse;
 const customPanelStyle = {
   border: 0,
   overflow: "hidden",
-  fontSize: "16px",
+  fontSize: "14px",
   fontFamily: "PingFang-SC-Bold,PingFang-SC",
   fontWeight: "bold",
-  color: "rgba(0,0,0,0.8)",
+  color: "rgba(0,0,0,0.6)",
   width: "98%"
 };
 

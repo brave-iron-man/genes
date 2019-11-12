@@ -1,0 +1,29 @@
+@font-face {font-family: "iconfont";
+  src: url('iconfont.eot?t=1573541251797'); /* IE9 */
+  src: url('iconfont.eot?t=1573541251797#iefix') format('embedded-opentype'), /* IE6-IE8 */
+  url('data:application/x-font-woff2;charset=utf-8;base64,d09GMgABAAAAAAVEAAsAAAAACrgAAAT2AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHEIGVgCDFAqJAIcQATYCJAMQCwoABCAFhG0HQhv0CCMRdntQgpL9MyHDS+YpZMoO9zMFh+ObogpN6Lwla5aVH41n8kG7+pdJVplFDgLK+zBL1HBF4C87/H2JdxMvIqIC1KaF79q7Egpc5UtoWk2fAPD95hypzpgIVZJzYwfoCz8t514uo4NjqR+Jr0959t+smbE1NcgokgcWkRYJOt3A5jqV6Lx00gvezUAAcNjDFyQ1PbcUajBweoK23q6OJqhtDrAQEoHarPQ5kYEshTfU0jzpDIAl6u+T1wgmakCCgoI7sLA9rRWJz8KeMTr1X8K4jIAyPx+A62kABeALgAGk0TdQDarrfFUD9+Nl8AegBNNLecX+n4NQVPExKWuql/DPI0pwBi2woXraV0qRCQR4RmUI4hmDAxRotrsagDFApoDIYYY19arAEHOxMRUcIoDqx4RgX1LomsKfdd57V3brR/+PwV+9g6ZsqWzg59Dv36Uvf9Z+7TFsfV7h33p/De7tC0vI1qlhs7MifzY+7TAce1Ix+fGvphR/82eCpNOBfl1izFDFkCVzbir22SyGPdHcq19J8uVoTPcflwcCQ4CiI4kgqu9E7H5Vv8e7e5yDzPci7FxEW38sBBjPGWhZwpODsPaj974pX2KcXcYQRxiIewmOf7e//JkoXYgg0s6DMffjPGWTBwBz8x6+8UX6WqreF4KAIAwnd3DJssiHqHdTQXfzYexywK1HcZ7el/KQDBIIhBk3ye3v8rcy5Qal2cTQ2X2S8aYHP1qUe1lroZJYCTnpfKutC025qc/GB6u6Tn1WGSy0dr2+q02+HArhIVKd7ZAZ7/mu8Y1HA5Z/LeqffeK0gQ0ZZok6k0bTupqaDrN3dKKurqL1m8OIoZ1ddU23OfEloML0d1u8pvWTrjhRtJSqfVQq+U3hPe8SQ56hfPeNy+MmD/fH5bscTPt29fa2m71j4339IUmWU5783tbLP2fPThOpc8tE2axZ0rq5qSK7zEmcXRotNTiZ69kyUTo3DbbZs/z162KMT18D7fCFvhK9teHz+lPwQZx8EDZbl9/J+rb0OW//U9/SglIV/fx2Tvq2meH73c+GKH1JSfMnCDF8jrb1Hda3T3yQJdn/4YPwi+1bsT198l6B6WBqYdqgaeC95fTtM8NYLOFD1IOIR+lLih9Gfazf8DbkLsS17FE2eXssfIGmfafVtqVB1SNSkQnzD4ZPFVwP/1AAfPZP+p5UGW+dFmdguhkq1RfpcqqWpWn+bmsjaqONxJOyJ1i8bnZ12NbS0i1ha0vRCAD4LzFCp4CEEVbqDilp0ocGQ+xXP7Iw5938Mz6D1PGboIYEXJV77QgG4P85g5uaczL20oiKbzPDfl9gRxgODg7gP+IixriXh8kstgF/CZOZCRJUsAMKNVyRDOsLCsgIBSXUSAAOH2ScLsMEw6AgTAPAG7MYEAjsBQl6HAEKgbNIhr0LCpjjLSghCAWOcmJyQRnupIun7FNkhpLyPzWFjCy4LdDab6jefaZWtUp5QX2TpiSMneUjRmgeh/hPlZoxscpAB3Y79L2QU2lRWFibuVUUsd8rhYUMkwApisxQUv6nppCR5bktcP38DdW7zzRk3LfgC+qbjVMSxjGQR8MYa9y69PpPlRrlmPjaKgMdyIeeLwg5/+1aFBbWKXJuFdFUHNcQlm8apvAyAA7uMEY8wBO8wBvR1NN62XE5J76xoahfsOgwmQAAAA==') format('woff2'),
+  url('iconfont.woff?t=1573541251797') format('woff'),
+  url('iconfont.ttf?t=1573541251797') format('truetype'), /* chrome, firefox, opera, Safari, Android, iOS 4.2+ */
+  url('iconfont.svg?t=1573541251797#iconfont') format('svg'); /* iOS 4.1- */
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-DNA:before {
+  content: "\e612";
+}
+
+.icon-composition:before {
+  content: "\e614";
+}
+
+.icon-form:before {
+  content: "\e615";
+}
+
