@@ -196,7 +196,9 @@ class EditableTable extends React.Component {
                               <span
                                 className={`file-style ${
                                   fileType[record.type]
-                                    ? fileType[record.type]
+                                    ? fileType[val.suffix]
+                                      ? fileType[val.suffix]
+                                      : "unknown-icon"
                                     : " unknown-icon"
                                 }`}
                               ></span>
@@ -492,7 +494,9 @@ class EditableTable extends React.Component {
             ></span>
             <span
               onClick={e => this.rowCell(e, val, name)}
-              className="file-txt"
+              className={`${
+                val.type === "directory" ? "file-txt" : "file-hover"
+              }`}
             >
               {val.fname}
             </span>
@@ -516,7 +520,7 @@ class EditableTable extends React.Component {
   // 单元格事件
   rowCell = (e, val, name) => {
     e.stopPropagation();
-    if (val.type != "directory") {
+    if (val.type !== "directory") {
       this.setState({
         preview: true,
         previewPath: val.path
@@ -604,7 +608,8 @@ class EditableTable extends React.Component {
   breadcrumbFn = (name, index) => {
     if (
       this.state[perPub[name].bread].length == 1 ||
-      this.state[perPub[name].bread].length - 1 == index
+      this.state[perPub[name].bread].length - 1 == index ||
+      this.state[perPub[name].loading]
     )
       return;
     let data = [...this.state[perPub[name].bread]];

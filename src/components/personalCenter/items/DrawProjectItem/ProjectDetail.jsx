@@ -2,11 +2,12 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-10-31 18:52:58
+ * @Last Modified time: 2019-11-12 11:55:54
  */
 
 import React, { Component } from "react";
 import { Breadcrumb, Table, message } from "antd";
+import PreviewInfo from "../../../common/PreviewInfo";
 import { history } from "../../../../App";
 import api from "../../../../fetch/fetch";
 import {
@@ -50,6 +51,8 @@ export default class ProjectDetail extends Component {
     type: false, //调用接口类型
     fileType: "", //文件类型
     path: "", //文件路径
+    preview: false, //预览
+    previewPath: "", //预览路径
     breadcrumb: [
       {
         fname: "Home",
@@ -93,11 +96,18 @@ export default class ProjectDetail extends Component {
                   ? "directory-icon"
                   : val.suffix
                   ? fileType[val.suffix]
+                    ? fileType[val.suffix]
+                    : "unknown-icon"
                   : "unknown-icon"
                 // fileType[val.type] ? fileType[val.type] : " unknown-icon"
               }`}
             ></span>
-            <span onClick={() => this.rowCell(val, index)} className="file-txt">
+            <span
+              onClick={() => this.rowCell(val, index)}
+              className={`${
+                val.type === "directory" ? "file-txt" : "file-hover"
+              }`}
+            >
               {val.fname}
             </span>
           </span>
@@ -228,7 +238,8 @@ export default class ProjectDetail extends Component {
     // console.log(this.state.path);
     if (
       this.state.breadcrumb.length == 1 ||
-      this.state.breadcrumb.length - 1 == index
+      this.state.breadcrumb.length - 1 == index ||
+      this.state.loading
     )
       return;
     let data = [...this.state.breadcrumb];
@@ -252,7 +263,13 @@ export default class ProjectDetail extends Component {
   // 单元格事件
   rowCell = (val, index) => {
     // console.log(index);
-    if (val.type != "directory") return;
+    if (val.type !== "directory") {
+      this.setState({
+        preview: true,
+        previewPath: val.path
+      });
+      return;
+    }
     let data = [...this.state.breadcrumb];
     // data.push(val.path);
     data.push({
@@ -286,6 +303,13 @@ export default class ProjectDetail extends Component {
         this.getFileinfo();
       }
     );
+  };
+
+  // 关闭预览弹框
+  close = () => {
+    this.setState({
+      preview: false
+    });
   };
 
   // 结果预览
@@ -361,6 +385,14 @@ export default class ProjectDetail extends Component {
     };
     return (
       <div className="project-detail">
+        {/* 文件预览组件 */}
+        {this.state.preview ? (
+          <PreviewInfo
+            preview={{ path: this.state.previewPath, close: this.close }}
+          />
+        ) : (
+          ""
+        )}
         {/* title */}
         <div className="title">
           <span className="title-item1">项目中心</span>

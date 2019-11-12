@@ -1,7 +1,9 @@
 import React, { Component } from "react";
-import { Tabs, Modal, Menu } from "antd";
+import { Tabs, Modal, Menu, message } from "antd";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { history } from "../../App";
+import api from "../../fetch/fetch";
+import { handleFetchGet } from "../../request/request";
 import "../../style/diversityAnalysis";
 const breadcrumb = ["微生物基因组分析", "微生物多样化分析"];
 const { TabPane } = Tabs;
@@ -26,11 +28,32 @@ const result = [
 ];
 class DiversityAnalysis extends Component {
   state = {
-    visible: false,
-    title: result[0].title,
-    img: result[0].img
+    visible: false, // 立即使用
+    title: result[0].title, // 结果示例的第一个title
+    img: result[0].img, // 结果示例的第一张图片
+    analysis: null
   };
 
+  async componentDidMount() {
+    this.mivdivIndex();
+  }
+
+  // 微生物多样化分析
+  mivdivIndex = () => {
+    handleFetchGet(api.mivdiv_index)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            analysis: {
+              ...res.data
+            }
+          });
+        } else {
+          message.error("暂无数据！");
+        }
+      })
+      .catch(err => {});
+  };
   // 立即使用
   showModal = () => {
     this.setState(
@@ -38,7 +61,12 @@ class DiversityAnalysis extends Component {
         visible: true
       },
       () => {
-        history.push("/analysis/microbiologicalAnalysis/AnalysisSet");
+        history.push({
+          pathname: "/analysis/microbiologicalAnalysis/AnalysisSet",
+          state: {
+            ...this.state.analysis
+          }
+        });
       }
     );
   };
@@ -71,43 +99,52 @@ class DiversityAnalysis extends Component {
         <header className="da-header">
           <BreadcrumbOwn breadcrumb={breadcrumb} />
         </header>
+        {/* //"../../image/result_test.png" */}
         <section className="da-section">
           <img
-            src={require("../../image/result_test.png")}
+            src={this.state.analysis && this.state.analysis.app_image}
             className="da-section-img"
           />
           <ul className="da-section-ul">
             <li className="das-ul-li1">
-              <span className="das-ul-li1-title">微生物多样性平台</span>
+              <span className="das-ul-li1-title">
+                {this.state.analysis && this.state.analysis.app_name}
+              </span>
               <img
                 src={require("../../image/new.png")}
-                className="das-ul-li1-new"
+                className={`das-ul-li1-new${
+                  this.state.analysis &&
+                  this.state.analysis.new_or_old === "new"
+                    ? " inline-show"
+                    : " hide"
+                }`}
               />
             </li>
             <li className="das-ul-li2">
-              对样品中的微生物群落进行整体研究，分析微生物群落的多样性和分布规律……
+              {this.state.analysis && this.state.analysis.app_description}
             </li>
             <li className="das-ul-li3">
               <span className="das-ul-li3-time">发布时间：</span>
-              <span className="das-ul-li3-txt">待发布</span>
+              <span className="das-ul-li3-txt">
+                {this.state.analysis && this.state.analysis.app_createtime}
+              </span>
               {/* <span className="das-ul-li3-txt">2019/8/27</span> */}
             </li>
             <li className="das-ul-li4">
               <div>
                 <span className="das-ul-li4-version">最新版本：</span>
-                <span className="das-ul-li4-txt">1.0</span>
+                <span className="das-ul-li4-txt">
+                  {this.state.analysis && this.state.analysis.app_version}
+                </span>
               </div>
               <div style={{ display: "flex" }}>
                 <div
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
-                  // onClick={this.showModal}
+                  onClick={this.showModal}
                 >
                   立即使用
                 </div>
-                <div
-                  // onClick={this.getCase}
-                  className="das-ul-li4-btn2"
-                >
+                <div onClick={this.getCase} className="das-ul-li4-btn2">
                   获取示例
                 </div>
               </div>

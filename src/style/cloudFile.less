@@ -17,6 +17,9 @@
     border-radius: 4px;
     background: rgba(255, 255, 255, 1);
   }
+  .file-font {
+    font-family: Helvetica;
+  }
   .title {
     margin-bottom: 6px;
     font-size: 18px;
@@ -24,63 +27,42 @@
     line-height: 25px;
     color: rgba(41, 36, 35, 1);
   }
-  .flex {
+  .flex() {
     display: flex;
   }
-  .justify {
+  .justify() {
     display: flex;
     justify-content: space-between;
   }
-  .align {
+  .align() {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
   .tab {
     .align;
-  }
-  .tab-item1 {
-    .flex;
-  }
-
-  .tab-personal,
-  .tab-common {
-    width: 82px;
-    height: 50px;
-    line-height: 50px;
-  }
-  .tab-common {
-    text-align: right;
-  }
-  .tab-personal-item1,
-  .tab-common-item1 {
-    display: inline-block;
-    font-size: 14px;
-    cursor: pointer;
-    color: rgba(131, 132, 134, 0.8);
-  }
-  .tab-active {
-    font-size: 16px;
-    font-weight: bold;
-    color: rgba(29, 106, 242, 1);
-    border-bottom: 2px solid rgba(29, 106, 242, 1);
-  }
-  .tab-item2 {
-    position: relative;
-  }
-  .tab-in {
-    width: 200px;
-    height: 32px;
-    padding-left: 37px;
-  }
-  .tab-img {
-    position: absolute;
-    z-index: 1;
-    top: 7px;
-    left: 9px;
+    .ant-tabs {
+      width: 100%;
+    }
+    .ant-tabs-top-bar {
+      border-bottom: none;
+    }
+    .ant-tabs-tab-active {
+      font-size: 16px;
+      font-weight: bold;
+      color: #1d6af2;
+    }
+    .ant-tabs-tab {
+      padding: 12px 0;
+      &:hover {
+        color: #1d6af2;
+      }
+    }
+    .ant-tabs-ink-bar {
+      background-color: #1d6af2;
+    }
   }
   .bread-crumb {
-    margin-top: 10px;
     margin-bottom: 20px;
   }
   .table-file {
@@ -88,7 +70,7 @@
     overflow: auto;
   }
   .sure {
-    margin-top: 30px;
+    margin-top: 24px;
     div {
       width: 120px;
       height: 40px;
@@ -106,8 +88,6 @@
     }
     .sure-item2 {
       color: #fff;
-      // box-shadow: 0px 3px 6px rgba(83, 169, 255, 0.2);
-      // background: linear-gradient(90deg,rgba(41, 187, 239, 1) 0%,rgba(29, 106, 242, 1) 100%);
     }
     .sure-unactive {
       background: #ccc;

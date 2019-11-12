@@ -14,6 +14,9 @@ import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import GroupingInfo from "../common/GroupingInfo";
 import SampleInfo from "../common/SampleInfo";
 import SelectModal from "../common/SelectModal";
+import CloudFile from "../common/CloudFile";
+import api from "../../fetch/fetch";
+import { handleFetchGet } from "../../request/request";
 import "../../style/analysisSet";
 const breadcrumb = ["微生物基因组分析", "微生物多样化分析", "分析设置"];
 const { Option } = Select;
@@ -24,7 +27,6 @@ const { TabPane } = Tabs;
 const dot = /^[0-9]{1,2}$/;
 // 嵌合体
 const chimera = /^[1-9]([0-6]?)(\.([0-9]?))?$/;
-// const chimera = /^[0-9]{1,2}(\.([0-9]?))?$/;
 // 相似性
 const similar = /^[0-1](\.[0-9]{0,2})?$/;
 // 流程版本
@@ -105,8 +107,8 @@ class AnalysisSet extends Component {
     sequenceType: "single", //序列类型
     sequenceFile: "", //序列文件
     groupFile: "", //分组文件
-    positive: "", //正向
-    reverse: "", //方向
+    positive: "default", //正向
+    reverse: "default", //方向
     testZone: "16S_V3V4_bacteria", //测试区域
     database: "greengenes", //数据库
     mainWay: "dada2", //主要方法
@@ -125,9 +127,16 @@ class AnalysisSet extends Component {
     packetModal: false,
     tranchingModal: false,
     otuModal: false,
-    treeModal: false
+    treeModal: false,
+    cloudFile: false,
+    groupingInfo: false,
+    sampleInfo: false
   };
   async componentDidMount() {
+    handleFetchGet(api.get_yun_seq)
+      .then(res => {})
+      .catch(err => {});
+
     $(document).mouseup(e => {
       let sequenceIn = $(".ascu-li2-sequence-in");
       let packetIn = $(".ascu-li3-group-in");
@@ -249,8 +258,16 @@ class AnalysisSet extends Component {
   render() {
     return (
       <div className="analysis-set">
-        <SampleInfo edit={this.state.editTable} editFn={this.setStateFn} />
-        {this.state.grouping ? (
+        {/* 云端文件 */}
+        {this.state.cloudFile ? <CloudFile /> : ""}
+        {/* 样品信息 */}
+        {this.state.sampleInfo ? (
+          <SampleInfo edit={this.state.editTable} editFn={this.setStateFn} />
+        ) : (
+          ""
+        )}
+        {/* 分组信息 */}
+        {this.state.groupingInfo ? (
           <GroupingInfo groupingFn={this.setStateFn} />
         ) : (
           ""
@@ -270,27 +287,40 @@ class AnalysisSet extends Component {
             </div>
             <div style={{ display: "flex" }}>
               <img
-                src={require("../../image/banner_two_bottom.png")}
+                src={
+                  this.props.location.state &&
+                  this.props.location.state.app_image
+                }
                 className="as-intro-img"
               />
               <ul className="as-intro-ul">
                 <li className="asi-ul-li1">
-                  <span className="asi-ul-li1-title">微生物多样性平台</span>
+                  <span className="asi-ul-li1-title">
+                    {this.props.location.state &&
+                      this.props.location.state.app_name}
+                  </span>
                   <img
                     src={require("../../image/new.png")}
                     className="asi-ul-li1-new"
                   />
                 </li>
                 <li className="asi-ul-li2">
-                  对样品中的微生物群落进行整体研究，分析微生物群落的多样性和分布规律……
+                  {this.props.location.state &&
+                    this.props.location.state.app_description}
                 </li>
                 <li className="asi-ul-li3">
                   <span className="asi-ul-li3-time">发布时间：</span>
-                  <span className="asi-ul-li3-txt">2019/8/27</span>
+                  <span className="asi-ul-li3-txt">
+                    {this.props.location.state &&
+                      this.props.location.state.app_createtime}
+                  </span>
                 </li>
                 <li className="asi-ul-li4">
                   <span className="asi-ul-li4-version">最新版本：</span>
-                  <span className="asi-ul-li4-txt">2.0</span>
+                  <span className="asi-ul-li4-txt">
+                    {this.props.location.state &&
+                      this.props.location.state.app_version}
+                  </span>
                 </li>
               </ul>
             </div>
@@ -433,13 +463,35 @@ class AnalysisSet extends Component {
                         <div className="ascu-li4-inwrap analysis-set-marginleft">
                           <div className="ascul-inwrap-positive analysis-set-flex analysis-set-flex-align">
                             <Input
+                              value={this.state.positive}
                               name="positive"
                               addonBefore="正向"
                               placeholder="示例：GGATGGGACTACCCAGAGAAT"
                               className="ascul-inwrap-positive-in"
                               onChange={this.projectNameFn}
                             />
-                            <Tooltip placement="right" title="正向">
+                            <Tooltip
+                              placement="right"
+                              title={
+                                <div>
+                                  <div>1、长度不超过5-30个字符；</div>
+                                  <div>
+                                    2、引物序列包含正向（Fprimer）、反向（Rprimer）两条序列，两个值必须都输入；
+                                  </div>
+                                  <div>
+                                    <div>
+                                      3、序列要求必须全部为大写字母、只能含有A、T、C、G、R、Y、M、K、S、W、H、B、V、D、N，不能含有其它字母。示例
+                                    </div>
+                                    <div>正向: GTGCCTGCMGCCGCGGTAA</div>
+                                    <div>反向: CCGTGAATTCCTTTGAGTTT</div>
+                                  </div>
+                                  <div>
+                                    4、若为本公司平台测序数据,
+                                    默认值：default;若数据中不包含任何引物请删除默认引物，保持引物填写窗口为空。
+                                  </div>
+                                </div>
+                              }
+                            >
                               <Icon
                                 type="question-circle"
                                 className="ascul-inwrap-positive-icon"
@@ -448,6 +500,7 @@ class AnalysisSet extends Component {
                           </div>
                           <div className="ascul-inwrap-reverse">
                             <Input
+                              value={this.state.reverse}
                               name="reverse"
                               addonBefore="反向"
                               placeholder="示例：GGATGGGACTACCCAGAGAAT"

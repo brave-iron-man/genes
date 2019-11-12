@@ -1,7 +1,8 @@
 import React, { Component } from "react";
 import { Upload } from "antd";
+import SelectModalHOC from "./HOC/SelectModalHOC";
 import "../../style/selectModal";
-export default class SelectModal extends Component {
+class SelectModal extends Component {
   state = {
     tab: -1
   };
@@ -23,7 +24,7 @@ export default class SelectModal extends Component {
               // onChange={this.fileChange}
               showUploadList={false}
               action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-              accept=".txt, .csv, .tsv"
+              accept=".gz, .fq, .fastq"
             >
               <div
                 className={`smt-local-img${
@@ -72,9 +73,10 @@ export default class SelectModal extends Component {
         </div>
         <div className="sm-bottom">
           <div className="sm-bottom-item1">支持文件类型：</div>
-          <div className="sm-bottom-item2">txt、tsv、csv</div>
+          <div className="sm-bottom-item2">gz、fastq/fq</div>
         </div>
       </div>
     );
   }
 }
+export default SelectModalHOC(SelectModal);

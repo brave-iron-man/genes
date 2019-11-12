@@ -86,7 +86,7 @@ export default class GroupingInfo extends Component {
 
   // 删除分类
   deleteType = (e, index) => {
-    // e.stopPropagation();
+    e.stopPropagation();
     if (this.state.typeArr.length <= 1) return;
     let { tab, radio, type, sample, grouping } = this.copyState();
     radio.splice(index, 1);
@@ -100,13 +100,13 @@ export default class GroupingInfo extends Component {
     if (tab === type.length) {
       tab = tab - 1;
     }
-    this.setState({
+    this.setState(() => ({
       tab: tab,
       radio: radio,
       typeArr: type,
       sampleArrAll: sample,
       groupingArr: grouping
-    });
+    }));
   };
 
   // 添加分组

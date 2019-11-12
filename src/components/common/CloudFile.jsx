@@ -1,11 +1,17 @@
 // 云端文件弹出框
 import React, { Component } from "react";
-import { Input, Breadcrumb, Table } from "antd";
+import { Table, Tabs } from "antd";
+import CloudFileHOC from "./HOC/CloudFileHOC";
+import BreadcrumbCloud from "./BreadcrumbCloud";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import { fileType } from "../../utils/utils";
 import api from "../../fetch/fetch";
 import "../../style/cloudFile";
-
+const { TabPane } = Tabs;
+// 接口数组
+const arrApi = [api.person_data, api.public_data];
+// 可选文件
+const selectFiles = ["txt", "tsv", "csv"];
 // 公共表头
 const pubColumns = [
   {
@@ -29,18 +35,44 @@ const perColumns = [
     dataIndex: "user"
   }
 ];
-export default class CloudFile extends Component {
+
+// 满足tsv、csv、txt文件加手形
+const cursorFn = suffix => {
+  return selectFiles.indexOf(suffix) === -1 ? "" : " cursor";
+};
+// 表格数据
+const TableDataCloud = props => {
+  return (
+    <Table
+      pagination={false}
+      loading={props.loading}
+      columns={props.columns}
+      dataSource={props.dataSource}
+      rowClassName={record => {
+        return record.key === props.active
+          ? `row-active${cursorFn(record.suffix)}`
+          : cursorFn(record.suffix);
+      }}
+      onRow={record => {
+        return {
+          onClick: () => props.rowFn(record)
+        };
+      }}
+    />
+  );
+};
+class CloudFile extends Component {
   state = {
     tab: 0, //tab切换
     active: "", //选中当前文件
     path: "", //文件路径
-    pubBreadcrumb: [
+    pubBread: [
       {
         fname: "Home",
         path: ""
       }
     ], //公共面包屑
-    perBreadcrumb: [
+    perBread: [
       {
         fname: "Home",
         path: ""
@@ -53,12 +85,26 @@ export default class CloudFile extends Component {
   };
 
   componentDidMount() {
-    this.personData();
-    this.publicData();
+    this.perPubData(0);
+    this.perPubData(1);
   }
 
+  //个人数据和公共数据
+  cloudTab = key => {
+    this.setState(() => ({
+      tab: key
+    }));
+  };
+
+  // setState
+  stateFn = obj => {
+    this.setState(() => ({
+      ...obj
+    }));
+  };
+
   //处理data数据
-  dataFn = (data, name, loading, bread) => {
+  dataFn = (data, tab) => {
     let dataArr = [];
     data.forEach((val, index) => {
       dataArr.push({
@@ -71,13 +117,16 @@ export default class CloudFile extends Component {
                   ? "directory-icon"
                   : val.suffix
                   ? fileType[val.suffix]
+                    ? fileType[val.suffix]
+                    : "unknown-icon"
                   : "unknown-icon"
-                // fileType[val.type] ? fileType[val.type] : " unknown-icon"
               }`}
             ></span>
             <span
-              onClick={e => this.rowCell(e, val, name, loading, bread)}
-              className="file-txt"
+              onClick={e => this.rowCell(e, val, tab)}
+              className={`${
+                val.type === "directory" ? "file-txt" : "file-font"
+              }`}
             >
               {val.fname}
             </span>
@@ -90,65 +139,46 @@ export default class CloudFile extends Component {
         suffix: val.suffix
       });
     });
-    this.setState({
-      [loading]: false,
-      [name]: dataArr
+    this.stateFn({
+      [tab ? "pubLoading" : "perLoading"]: false,
+      [tab ? "publicData" : "personData"]: dataArr
     });
   };
+
   // 单元格事件
-  rowCell = (e, val, name, loading, bread) => {
-    e.stopPropagation();
-    if (val.type != "directory") return;
-    let data = [...this.state[bread]];
+  rowCell = (e, val, index) => {
+    if (selectFiles.indexOf(val.suffix) === -1) {
+      e.stopPropagation();
+    }
+    if (val.type !== "directory") return;
+    let data = [...this.state[index ? "pubBread" : "perBread"]];
     data.push({
       fname: val.fname,
       path: val.path
     });
-    this.setState({
-      [bread]: data
+    this.stateFn({
+      [index ? "pubBread" : "perBread"]: data
     });
-    this.getFileinfo(val, name, loading, bread);
+    this.getFileinfo(val, index);
   };
-  // 个人云端数据
-  personData = () => {
-    this.setState({
-      perLoading: true
+
+  // 个人、公共数据
+  perPubData = index => {
+    this.stateFn({
+      [index ? "pubLoading" : "perLoading"]: true
     });
-    handleFetchGet(api.person_data)
+    handleFetchGet(arrApi[index])
       .then(res => {
-        this.dataFn(
-          res.data.result_list,
-          "personData",
-          "perLoading",
-          "perBreadcrumb"
-        );
-      })
-      .catch(err => {});
-  };
-  // 个人云端数据
-  publicData = () => {
-    this.setState({
-      pubLoading: true
-    });
-    handleFetchGet(api.public_data)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.dataFn(
-            res.data.result_list,
-            "publicData",
-            "pubLoading",
-            "pubBreadcrumb"
-          );
-        }
+        this.dataFn(res.data.result_list, index);
       })
       .catch(err => {});
   };
 
   // 根据路径获取文件信息
-  getFileinfo = (val, name, loading, bread) => {
+  getFileinfo = (val, index) => {
     if (val.type !== "directory") return;
-    this.setState({
-      [loading]: true
+    this.stateFn({
+      [index ? "pubLoading" : "perLoading"]: true
     });
     let params = {
       file_path: val.path
@@ -156,11 +186,11 @@ export default class CloudFile extends Component {
     handleFetchPostJson(api.get_fileinfo, params)
       .then(res => {
         if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list, name, loading, bread);
+          this.dataFn(res.data.result_list, index);
         } else {
-          this.setState({
-            [name]: [],
-            [loading]: false
+          this.stateFn({
+            [index ? "publicData" : "personData"]: [],
+            [index ? "pubLoading" : "perLoading"]: false
           });
         }
       })
@@ -169,12 +199,7 @@ export default class CloudFile extends Component {
 
   //选中txt、tsv、csv当前行
   rowFn = record => {
-    if (
-      record.type === "file" &&
-      (record.suffix === "txt" ||
-        record.suffix === "csv" ||
-        record.suffix === "tsv")
-    ) {
+    if (record.type === "file" && selectFiles.indexOf(record.suffix) !== -1) {
       this.setState({
         path: this.state.active === record.key ? "" : record.key,
         active: this.state.active === record.key ? "" : record.key
@@ -183,40 +208,29 @@ export default class CloudFile extends Component {
   };
 
   // 面包屑
-  breadcrumbFn = (name, loading, bread, index) => {
-    if (this.state[bread].length == 1 || this.state[bread].length - 1 == index)
+  breadcrumbFn = (tab, index) => {
+    if (
+      this.state[tab ? "pubBread" : "perBread"].length == 1 ||
+      this.state[tab ? "pubBread" : "perBread"].length - 1 == index ||
+      this.state[tab ? "pubLoading" : "perLoading"]
+    )
       return;
-    let data = [...this.state[bread]];
+
+    let data = [...this.state[tab ? "pubBread" : "perBread"]];
     data = data.slice(0, index + 1);
     this.setState(
       {
         path: "",
-        [bread]: data
+        [tab ? "pubBread" : "perBread"]: data
       },
       () => {
         if (index) {
-          this.getFileinfo(
-            { path: data[index].path, type: "directory" },
-            name,
-            loading,
-            bread
-          );
+          this.getFileinfo({ path: data[index].path, type: "directory" }, tab);
         } else {
-          if (bread === "perBreadcrumb") {
-            this.personData();
-          } else {
-            this.publicData();
-          }
+          this.perPubData(tab);
         }
       }
     );
-  };
-
-  //个人数据和公共数据
-  cloudTab = index => {
-    this.setState(() => ({
-      tab: index
-    }));
   };
 
   // 确定
@@ -230,126 +244,61 @@ export default class CloudFile extends Component {
         <div className="file">
           <div className="title">文件选择</div>
           <div className="tab">
-            <div className="tab-item1">
-              <div className="tab-personal">
-                <div
-                  onClick={() => this.cloudTab(0)}
-                  className={`tab-personal-item1${
-                    !this.state.tab ? " tab-active" : ""
-                  }`}
-                >
-                  个人数据
+            <Tabs
+              defaultActiveKey="0"
+              tabBarGutter={46}
+              onChange={this.cloudTab}
+            >
+              <TabPane tab="个人数据" key="0">
+                <div className="bread-crumb">
+                  <BreadcrumbCloud
+                    {...{
+                      index: 0,
+                      data: this.state.perBread,
+                      breadcrumbFn: this.breadcrumbFn
+                    }}
+                  />
                 </div>
-              </div>
-              <div className="tab-common">
-                <div
-                  onClick={() => this.cloudTab(1)}
-                  className={`tab-common-item1${
-                    this.state.tab ? " tab-active" : ""
-                  }`}
-                >
-                  公共数据
+                <div className="table-file">
+                  <TableDataCloud
+                    {...{
+                      rowFn: this.rowFn,
+                      columns: perColumns,
+                      active: this.state.active,
+                      loading: this.state.perLoading,
+                      dataSource: this.state.personData
+                    }}
+                  />
                 </div>
-              </div>
-            </div>
-            <div className="tab-item2">
-              <img
-                src={require("../../image/search_icon.png")}
-                className="tab-img"
-              />
-              <Input placeholder="搜索" className="tab-in" />
-            </div>
-          </div>
-          <div className={`bread-crumb${!this.state.tab ? " show" : " hide"}`}>
-            <Breadcrumb separator=">">
-              {this.state.perBreadcrumb.map((item, index) => (
-                <Breadcrumb.Item
-                  key={item}
-                  onClick={() =>
-                    this.breadcrumbFn(
-                      "personData",
-                      "perLoading",
-                      "perBreadcrumb",
-                      index
-                    )
-                  }
-                  className={`${
-                    this.state.perBreadcrumb.length == 1 ||
-                    this.state.perBreadcrumb.length - 1 == index
-                      ? ""
-                      : "breadcrumb-hover"
-                  }`}
-                >
-                  {item.fname}
-                  {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
-                </Breadcrumb.Item>
-              ))}
-            </Breadcrumb>
-          </div>
-          <div className={`bread-crumb${this.state.tab ? " show" : " hide"}`}>
-            <Breadcrumb separator=">">
-              {this.state.pubBreadcrumb.map((item, index) => (
-                <Breadcrumb.Item
-                  key={item}
-                  onClick={() =>
-                    this.breadcrumbFn(
-                      "publicData",
-                      "pubLoading",
-                      "pubBreadcrumb",
-                      index
-                    )
-                  }
-                  className={`${
-                    this.state.pubBreadcrumb.length == 1 ||
-                    this.state.pubBreadcrumb.length - 1 == index
-                      ? ""
-                      : "breadcrumb-hover"
-                  }`}
-                >
-                  {item.fname}
-                  {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
-                </Breadcrumb.Item>
-              ))}
-            </Breadcrumb>
-          </div>
-          <div className="table-file">
-            <Table
-              pagination={false}
-              loading={this.state.perLoading}
-              columns={perColumns}
-              dataSource={this.state.personData}
-              className={`${!this.state.tab ? " show" : " hide"}`}
-              rowClassName={record => {
-                // console.log(record);
-                return record.key == this.state.active ? "row-active" : "";
-              }}
-              onRow={record => {
-                return {
-                  onClick: () => this.rowFn(record)
-                };
-              }}
-            />
-            <Table
-              pagination={false}
-              loading={this.state.pubLoading}
-              columns={pubColumns}
-              dataSource={this.state.publicData}
-              className={`${this.state.tab ? " show" : " hide"}`}
-              rowClassName={record => {
-                // console.log(record);
-                return record.key == this.state.active ? "row-active" : "";
-              }}
-              onRow={record => {
-                return {
-                  onClick: () => this.rowFn(record)
-                };
-              }}
-            />
+              </TabPane>
+              <TabPane tab="公共数据" key="1">
+                <div className="bread-crumb">
+                  <BreadcrumbCloud
+                    {...{
+                      index: 1,
+                      data: this.state.pubBread,
+                      breadcrumbFn: this.breadcrumbFn
+                    }}
+                  />
+                </div>
+                <div className="table-file">
+                  <TableDataCloud
+                    {...{
+                      rowFn: this.rowFn,
+                      columns: pubColumns,
+                      active: this.state.active,
+                      loading: this.state.pubLoading,
+                      dataSource: this.state.publicData
+                    }}
+                  />
+                </div>
+              </TabPane>
+            </Tabs>
           </div>
           <div className="sure clear">
             <div
-              onClick={() => this.props.cloudFile(0)}
               className="sure-item1 fr"
+              onClick={() => this.props.cloudFile(0)}
             >
               取消
             </div>
@@ -369,3 +318,4 @@ export default class CloudFile extends Component {
     );
   }
 }
+export default CloudFileHOC(CloudFile);

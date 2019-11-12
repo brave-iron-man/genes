@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-10-18 14:36:13
+ * @Last Modified time: 2019-11-11 15:48:45
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -97,6 +97,10 @@ export default {
   mutubox_yun: "plot/mutubox_yun/", //交互盒形图使用云端数据绘图
   storage: "plot/storage/", //用户存储空间统计
   rename_file: "plot/rename_file/", //文件重命名
-  preview: "plot/preview/", //文件预览
-  preview_js: "plot/preview_js/" //文件预览js
+  preview: "plot/preview/", // 文件预览
+  preview_js: "plot/preview_js/", // 文件预览js
+  mivdiv_index: "micdiv/mivdiv_index/", // 微生物多样性分析平台介绍信息
+  upload_sequence: "micdiv/upload_sequence/", // 用户上传序列文件
+  upload_group: "micdiv/upload_group/", // 用户上传分组文件
+  get_yun_seq: "micdiv/get_yun_seq/" // 获取云端序列文件目录
 };
