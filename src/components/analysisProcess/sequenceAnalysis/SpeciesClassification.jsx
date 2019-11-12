@@ -8,7 +8,8 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import {
   customPanelStyle,
   pagingMethods,
-  checkBoxChangeMethod
+  checkBoxChangeMethod,
+  searchMethod
 } from "../../../utils/utils";
 import { data } from "./data";
 
@@ -100,18 +101,33 @@ class SpeciesClassification extends Component {
         }
       ],
       data: [],
-      columns_backend: []
+      columns_backend: [],
+      columns_filter: []
     };
   }
 
   componentDidMount() {
+    const { columns_filter, columns } = this.state;
+    for (let i = 0; i < columns.length - 1; i++) {
+      columns_filter.push(columns[i]["dataIndex"]);
+    }
+    this.getData(data, this.state.current, this.state.pageSize);
     this.setState({
       data: data,
       total: data.length,
-      columns_backend: this.state.columns
+      columns_backend: this.state.columns,
+      columns_filter: columns_filter
     });
-    this.getData(data, this.state.current, this.state.pageSize);
   }
+
+  inputChange = value => {
+    const arr = [];
+    searchMethod(data, this.state.columns_filter, value, arr);
+    console.log(arr);
+    this.setState({
+      searchValue: value
+    });
+  };
 
   getData = (data, current, pageSize) => {
     let response = pagingMethods(data, current, pageSize);
@@ -141,6 +157,7 @@ class SpeciesClassification extends Component {
     this.setState({
       columns: new_columns
     });
+    console.log(new_columns);
   };
 
   downloadClick = value => {};
@@ -199,6 +216,7 @@ class SpeciesClassification extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    inputChange={this.inputChange}
                   />
                   <TableComponent
                     dataSource={dataSource}

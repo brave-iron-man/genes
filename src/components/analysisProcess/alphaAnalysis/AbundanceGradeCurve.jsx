@@ -150,37 +150,55 @@ class AbundanceGradeCurve extends Component {
                         <Option value="Simpson">Simpson</Option>
                       </Select>
                     </div>
-                    <div className="element-detail checkbox-element">
+                    <div className="element-detail">
                       <span className="form-content-label">样品间分析</span>
-                      <Checkbox
-                        indeterminate={indeterminate1}
-                        onChange={e => this.onCheckAllChange(e, 1)}
-                        checked={checkAll1}
-                        className="checkbox-all-container1"
+                      <div
+                        style={{
+                          display: "flex",
+                          paddingLeft: "110px",
+                          position: "relative",
+                          top: "-20px"
+                        }}
                       >
-                        全选
-                      </Checkbox>
-                      <Checkbox.Group
-                        options={options1}
-                        value={checkedList1}
-                        onChange={value => this.onChange(value, 1)}
-                      />
+                        <Checkbox
+                          indeterminate={indeterminate1}
+                          onChange={e => this.onCheckAllChange(e, 1)}
+                          checked={checkAll1}
+                          className="checkbox-all-container1"
+                        >
+                          全选
+                        </Checkbox>
+                        <Checkbox.Group
+                          options={options1}
+                          value={checkedList1}
+                          onChange={value => this.onChange(value, 1)}
+                        />
+                      </div>
                     </div>
-                    <div className="element-detail checkbox-element">
+                    <div className="element-detail">
                       <span className="form-content-label">组间分析</span>
-                      <Checkbox
-                        indeterminate={indeterminate2}
-                        onChange={e => this.onCheckAllChange(e, 2)}
-                        checked={checkAll2}
-                        className="checkbox-all-container1"
+                      <div
+                        style={{
+                          display: "flex",
+                          paddingLeft: "110px",
+                          position: "relative",
+                          top: "-20px"
+                        }}
                       >
-                        全选
-                      </Checkbox>
-                      <Checkbox.Group
-                        options={options2}
-                        value={checkedList2}
-                        onChange={value => this.onChange(value, 2)}
-                      />
+                        <Checkbox
+                          indeterminate={indeterminate2}
+                          onChange={e => this.onCheckAllChange(e, 2)}
+                          checked={checkAll2}
+                          className="checkbox-all-container1"
+                        >
+                          全选
+                        </Checkbox>
+                        <Checkbox.Group
+                          options={options2}
+                          value={checkedList2}
+                          onChange={value => this.onChange(value, 2)}
+                        />
+                      </div>
                     </div>
                   </div>
                   <div className="button-container">

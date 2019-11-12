@@ -1,3 +1,5 @@
+import DataFrame from "dataframe-js";
+
 // 空字符串
 export const sRe = /\s/g;
 
@@ -293,10 +295,10 @@ export const fileType = {
 export const customPanelStyle = {
   border: 0,
   overflow: "hidden",
-  fontSize: "16px",
+  fontSize: "14px",
   fontFamily: "PingFang-SC-Bold,PingFang-SC",
   fontWeight: "bold",
-  color: "rgba(0,0,0,0.8)",
+  color: "rgba(0,0,0,0.6)",
   width: "99%"
 };
 
@@ -322,6 +324,19 @@ export const checkBoxChangeMethod = function(value, columns, new_columns) {
     }
   }
   return new_columns;
+};
+
+export const searchMethod = function(dataSource, columns, value, filterData) {
+  const df = new DataFrame(dataSource, columns);
+  df.filter(row => {
+    return (
+      row.toArray().reduce((t, c) => {
+        return t + c.indexOf(value) + 1;
+      }, 0) > 0
+    );
+  }).map(item => {
+    filterData.push(item.toDict());
+  });
 };
 
 // 数组排序

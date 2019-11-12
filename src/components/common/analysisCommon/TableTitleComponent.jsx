@@ -42,6 +42,10 @@ class TableTitleComponent extends Component {
     );
   };
 
+  inputChange = e => {
+    this.props.inputChange(e.target.value);
+  };
+
   downloadButton = value => {
     this.props.downloadClick(value);
   };
@@ -86,7 +90,11 @@ class TableTitleComponent extends Component {
       <div className="table-titles-container">
         <div className="title-text">样本表格</div>
         <div className="search-content">
-          <Input placeholder="搜索具体列表" prefix={<Icon type="search" />} />
+          <Input
+            placeholder="搜索具体列表"
+            prefix={<Icon type="search" />}
+            onChange={this.inputChange}
+          />
           <Dropdown overlay={menu} placement="bottomCenter">
             <div className="drop-tips">
               <Icon type="unordered-list" />

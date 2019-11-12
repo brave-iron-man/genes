@@ -16,11 +16,15 @@
     margin-top: 20px;
     height: calc(~"100% - 90px");
     width: 100%;
+    .ant-tabs-nav {
+      font-size: 16px;
+      font-family: PingFang-SC-Bold, PingFang-SC;
+    }
     .left-process-content {
       background: #fff;
       margin-right: 1%;
       padding: 0 20px;
-      width: 64%;
+      width: 67%;
       float: left;
       height: 100%;
       // .left-process-overview {
@@ -30,13 +34,22 @@
     }
     .right-process-content {
       background: #fff;
-      width: 35%;
+      width: 32%;
       padding: 0 20px;
       float: left;
       height: 100%;
+      .ant-tabs-nav {
+        .ant-tabs-tab {
+          margin: 0 16px 0 0;
+          padding: 12px 10px;
+        }
+      }
       .right-process-overview {
         height: 400px;
         overflow-y: auto;
+        .ant-collapse-header {
+          color: rgba(0, 0, 0, 0.6) !important;
+        }
         .button-container {
           width: 99%;
           display: flex;
@@ -115,17 +128,17 @@
             width: 80px;
           }
           .ant-select {
-            width: 200px !important;
+            width: 170px !important;
             height: 34px !important;
             border-radius: 2px !important;
           }
           .default-input {
-            width: 200px;
+            width: 170px;
             height: 34px;
             border-radius: 2px;
           }
           .ant-input-group-wrapper {
-            width: 200px;
+            width: 170px;
             height: 34px;
             border-radius: 2px;
           }

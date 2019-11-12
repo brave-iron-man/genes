@@ -6,6 +6,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
+import "../../../utils/fontClass/iconfont.css";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -143,6 +144,7 @@ class SequentialDenoising extends Component {
                 tab={
                   <span>
                     <Icon type="table" />
+                    {/* <i className="iconfont icon-form"></i> */}
                     序列去噪/聚类统计
                   </span>
                 }
