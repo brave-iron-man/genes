@@ -5,7 +5,13 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
+import { customPanelStyle } from "../../../utils/utils";
+import { IconFont } from "../../common/IconFontComponent";
+import {
+  checkBoxChangeMethod,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -17,7 +23,7 @@ class ClassifiedStatistics extends Component {
     this.state = {
       current: 1,
       pageSize: 10,
-      total: 100,
+      total: 0,
       classificationLevel: "phylum",
       topData: "",
       collapseData: [
@@ -151,7 +157,10 @@ class ClassifiedStatistics extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="picture" />
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
                     结果统计图
                   </span>
                 }
@@ -167,7 +176,7 @@ class ClassifiedStatistics extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="table" />
+                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
                     结果统计表
                   </span>
                 }

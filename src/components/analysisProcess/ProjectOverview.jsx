@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import HeaderComponent from "../common/analysisCommon/HeaderComponent";
 import { Tabs, Table } from "antd";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
-import { checkBoxChangeMethod } from "../../utils/utils";
+import { checkBoxChangeMethod } from "../../utils/tableMethods";
 
 const { TabPane } = Tabs;
 

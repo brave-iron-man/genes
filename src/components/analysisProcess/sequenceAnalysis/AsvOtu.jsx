@@ -2,9 +2,18 @@ import React, { Component } from "react";
 import { Tabs, Icon, Select, Collapse, Input } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
+import { customPanelStyle } from "../../../utils/utils";
+import {
+  dataReorganization,
+  checkBoxChangeMethod,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import { asvOtuData } from "../data";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -16,7 +25,7 @@ class AsvOtu extends Component {
     this.state = {
       current: 1,
       pageSize: 10,
-      total: 100,
+      total: 0,
       dataFile: "ASV",
       levelingDepth: "",
       collapseData: [
@@ -35,60 +44,56 @@ class AsvOtu extends Component {
           }
         }
       ],
-      plainOptions: [
-        "columns1",
-        "columns2",
-        "columns3",
-        "columns4",
-        "columns5"
-      ],
-      columns: [
-        {
-          title: "columns1",
-          dataIndex: "columns1",
-          align: "center"
-        },
-        {
-          title: "columns2",
-          dataIndex: "columns2",
-          align: "center"
-        },
-        {
-          title: "columns3",
-          dataIndex: "columns3",
-          align: "center"
-        },
-        {
-          title: "columns4",
-          dataIndex: "columns4",
-          align: "center"
-        },
-        {
-          title: "columns5",
-          dataIndex: "columns5",
-          align: "center"
-        }
-      ],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       columns_backend: [],
+      originalData: [],
+      searchOriginalData: [],
       dataSource: []
     };
   }
 
   componentDidMount() {
+    let originalResponse = dataReorganization(asvOtuData);
     this.setState({
-      columns_backend: this.state.columns
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
     });
+    this.getData(
+      originalResponse.data,
+      this.state.current,
+      this.state.pageSize
+    );
   }
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr
+    });
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
+  };
 
   selectChange = value => {
     this.setState({
       dataFile: value
-    });
-  };
-
-  inputChange = e => {
-    this.setState({
-      levelingDepth: e.target.value
     });
   };
 
@@ -97,16 +102,30 @@ class AsvOtu extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
+  };
+
+  inputChange = e => {
+    this.setState({
+      levelingDepth: e.target.value
+    });
   };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
+
+  downloadImage = value => {};
 
   downloadClick = value => {};
 
@@ -135,18 +154,24 @@ class AsvOtu extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="picture" />
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
                     结果统计图
                   </span>
                 }
                 key="1"
               >
-                <div className="project-overview">此处为图片</div>
+                <div className="project-overview">
+                  <DownloadComponent downloadImage={this.downloadImage} />
+                  <div className="image-container">此处为图片</div>
+                </div>
               </TabPane>
               <TabPane
                 tab={
                   <span>
-                    <Icon type="table" />
+                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
                     结果统计表
                   </span>
                 }
@@ -157,6 +182,7 @@ class AsvOtu extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
                   />
                   <TableComponent
                     onTableChange={this.onTableChange}

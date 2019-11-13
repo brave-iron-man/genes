@@ -5,8 +5,8 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
-
+import { customPanelStyle } from "../../../utils/utils";
+import { checkBoxChangeMethod } from "../../../utils/tableMethods";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
@@ -130,7 +130,7 @@ class MetagenomeSeq extends Component {
           phylum: "121",
           class: "121",
           order: "21",
-          family: "12121231232131231",
+          family: "123",
           genus: "122",
           species: "12",
           ASV_id_used_only_in_this_analysis: "1221"

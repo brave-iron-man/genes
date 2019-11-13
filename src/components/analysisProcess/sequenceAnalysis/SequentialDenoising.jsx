@@ -5,8 +5,14 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
-import "../../../utils/fontClass/iconfont.css";
+import { customPanelStyle } from "../../../utils/utils";
+import { IconFont } from "../../common/IconFontComponent";
+import {
+  pagingMethod,
+  checkBoxChangeMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import { sequentialDenoisingData } from "../data";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -17,9 +23,10 @@ class SequentialDenoising extends Component {
     super(props);
     this.state = {
       current: 1,
-      total: 100,
+      total: 0,
       pageSize: 10,
       tableFile: "table1",
+      searchValue: "",
       plainOptions: [
         "SampleID",
         "Input",
@@ -82,15 +89,45 @@ class SequentialDenoising extends Component {
         }
       ],
       columns_backend: [],
-      dataSource: []
+      dataSource: [],
+      originalData: [],
+      searchOriginalData: []
     };
   }
 
   componentDidMount() {
+    this.getData(
+      sequentialDenoisingData,
+      this.state.current,
+      this.state.pageSize
+    );
     this.setState({
-      columns_backend: this.state.columns
+      columns_backend: this.state.columns,
+      originalData: sequentialDenoisingData,
+      total: sequentialDenoisingData.length,
+      searchOriginalData: sequentialDenoisingData
     });
   }
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr
+    });
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
+  };
 
   selectChange = value => {
     this.setState({
@@ -103,15 +140,21 @@ class SequentialDenoising extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
@@ -143,8 +186,7 @@ class SequentialDenoising extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="table" />
-                    {/* <i className="iconfont icon-form"></i> */}
+                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
                     序列去噪/聚类统计
                   </span>
                 }
@@ -155,6 +197,7 @@ class SequentialDenoising extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
                   />
                   <TableComponent
                     current={current}
@@ -169,7 +212,10 @@ class SequentialDenoising extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="picture" />
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
                     序列分布与统计图
                   </span>
                 }

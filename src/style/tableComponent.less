@@ -5,9 +5,11 @@
 }
 
 .table-paginaion-container {
-  width: 100%;
-  .ant-table-body {
-    overflow: auto !important;
+  display: -moz-grid;
+  display: -ms-grid;
+  display: grid;
+  .table-container {
+    overflow-x: auto;
   }
   table {
     tr td {

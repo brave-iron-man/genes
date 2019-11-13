@@ -302,43 +302,6 @@ export const customPanelStyle = {
   width: "99%"
 };
 
-export const pagingMethods = function(dataSource, current, pageSize) {
-  let dataArr = dataSource.slice(
-    current * pageSize - pageSize,
-    current * pageSize
-  );
-
-  return {
-    dataSource: dataArr,
-    current: current,
-    pageSize: pageSize
-  };
-};
-
-export const checkBoxChangeMethod = function(value, columns, new_columns) {
-  for (let i = 0; i < value.length; i++) {
-    for (let j = 0; j < columns.length; j++) {
-      if (value[i] === columns[j]["title"]) {
-        new_columns.push(columns[j]);
-      }
-    }
-  }
-  return new_columns;
-};
-
-export const searchMethod = function(dataSource, columns, value, filterData) {
-  const df = new DataFrame(dataSource, columns);
-  df.filter(row => {
-    return (
-      row.toArray().reduce((t, c) => {
-        return t + c.indexOf(value) + 1;
-      }, 0) > 0
-    );
-  }).map(item => {
-    filterData.push(item.toDict());
-  });
-};
-
 // 数组排序
 export const sort = array => {
   if (Object.prototype.toString.call(array) !== "[object Array]") return array;

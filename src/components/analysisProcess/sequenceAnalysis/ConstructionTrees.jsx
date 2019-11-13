@@ -1,8 +1,10 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Select, Collapse, Input } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import { IconFont } from "../../common/IconFontComponent";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -43,6 +45,7 @@ class ConstructionTrees extends Component {
     });
   };
 
+  downloadImage = value => {};
   submitClick = () => {};
 
   render() {
@@ -59,18 +62,24 @@ class ConstructionTrees extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="picture" />
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
                     结果统计图
                   </span>
                 }
                 key="1"
               >
-                <div className="project-overview"></div>
+                <div className="project-overview">
+                  <DownloadComponent downloadImage={this.downloadImage} />
+                  <div className="image-container">此处为图片</div>
+                </div>
               </TabPane>
               <TabPane
                 tab={
                   <span>
-                    <Icon type="table" />
+                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
                     结果统计表
                   </span>
                 }

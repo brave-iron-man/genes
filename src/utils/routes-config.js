@@ -114,6 +114,7 @@ const AnalysisRoutes = [
     path: "/microbiologicalAnalysis",
     name: "微生物基因组分析",
     key: "microbiologicalAnalysis",
+    icon: "icon-other",
     childRoutes: [
       {
         path: "/diversityAnalysis",
@@ -130,12 +131,14 @@ const AnalysisProcessRoutes = [
     path: "/projectOverview",
     name: "项目概况",
     key: "projectOverview",
+    icon: "icon-overview",
     selected: false
   },
   {
     path: "/sequenceAnalysis",
     name: "序列处理分析",
     key: "sequenceAnalysis",
+    icon: "icon-dna",
     childRoutes: [
       {
         path: "/sequenceIntroduce",
@@ -173,6 +176,7 @@ const AnalysisProcessRoutes = [
     path: "/compositionAnalysis",
     name: "物种组成分析",
     key: "compositionAnalysis",
+    icon: "icon-composition",
     childRoutes: [
       {
         path: "/compositionIntroduce",
@@ -216,6 +220,7 @@ const AnalysisProcessRoutes = [
     path: "/alphaAnalysis",
     name: "Alpha多样性分析",
     key: "alphaAnalysis",
+    icon: "icon-alpha",
     childRoutes: [
       {
         path: "/alphaAnalysisIntroduce",
@@ -253,6 +258,7 @@ const AnalysisProcessRoutes = [
     path: "/BetaAnalysis",
     name: "Beta多样性分析",
     key: "BetaAnalysis",
+    icon: "icon-beta",
     childRoutes: [
       {
         path: "/BetaAnalysisIntroduce",
@@ -296,6 +302,7 @@ const AnalysisProcessRoutes = [
     path: "/differenceAnalysis",
     name: "物种差异与标志物种分析",
     key: "differenceAnalysis",
+    icon: "icon-difference",
     childRoutes: [
       {
         path: "/analysisIntroduce",

@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Input, Icon, Menu, Dropdown, Checkbox } from "antd";
+import { IconFont } from "../IconFontComponent";
 
 const CheckboxGroup = Checkbox.Group;
 
@@ -42,8 +43,8 @@ class TableTitleComponent extends Component {
     );
   };
 
-  inputChange = e => {
-    this.props.inputChange(e.target.value);
+  searchChange = e => {
+    this.props.searchChange(e.target.value);
   };
 
   downloadButton = value => {
@@ -93,17 +94,20 @@ class TableTitleComponent extends Component {
           <Input
             placeholder="搜索具体列表"
             prefix={<Icon type="search" />}
-            onChange={this.inputChange}
+            onChange={this.searchChange}
           />
           <Dropdown overlay={menu} placement="bottomCenter">
             <div className="drop-tips">
-              <Icon type="unordered-list" />
+              <IconFont
+                icon="icon-select"
+                style={{ marginRight: "3px", fontSize: "10px" }}
+              />
               <Icon type="down" />
             </div>
           </Dropdown>
           <Dropdown overlay={menu1} placement="bottomCenter">
             <div className="drop-tips">
-              <Icon type="vertical-align-bottom" />
+              <IconFont icon="icon-download" style={{ fontSize: "10px" }} />
               <Icon type="down" />
             </div>
           </Dropdown>

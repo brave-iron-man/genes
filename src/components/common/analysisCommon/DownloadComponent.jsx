@@ -1,5 +1,6 @@
 import React, { Component } from "react";
-import { Icon, Menu, Dropdown } from "antd";
+import { Menu, Dropdown } from "antd";
+import { IconFont } from "../IconFontComponent";
 
 class DownloadComponent extends Component {
   constructor(props) {
@@ -29,7 +30,7 @@ class DownloadComponent extends Component {
       <div className="download-container">
         <Dropdown overlay={menu} placement="bottomCenter">
           <div className="drop-tips" style={{ cursor: "pointer" }}>
-            <Icon type="download" />
+            <IconFont icon="icon-download" />
           </div>
         </Dropdown>
       </div>

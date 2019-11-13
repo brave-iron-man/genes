@@ -30,6 +30,7 @@ class TableComponent extends React.Component {
               pagination={false}
               columns={this.props.columns}
               dataSource={this.props.dataSource}
+              rowKey={(record, index) => `tableKey${index}`}
             />
           </ConfigProvider>
         </div>

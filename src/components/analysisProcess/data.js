@@ -1,6 +1,5 @@
-export const data = [
+export const speciesClassificationData = [
   {
-    key: 1,
     sample: "A01",
     kingdom: "l23322e",
     phylum: "3321",
@@ -12,7 +11,6 @@ export const data = [
     Unclassified: "4545"
   },
   {
-    key: 2,
     sample: "A02",
     kingdom: "233e4",
     phylum: "311e",
@@ -24,7 +22,6 @@ export const data = [
     Unclassified: "123123e"
   },
   {
-    key: 3,
     sample: "A03",
     kingdom: "3234232",
     phylum: "121233",
@@ -36,7 +33,6 @@ export const data = [
     Unclassified: "1230"
   },
   {
-    key: 4,
     sample: "A04",
     kingdom: "213212",
     phylum: "3234",
@@ -48,7 +44,6 @@ export const data = [
     Unclassified: "76554"
   },
   {
-    key: 5,
     sample: "A05",
     kingdom: "232342",
     phylum: "323423",
@@ -60,7 +55,6 @@ export const data = [
     Unclassified: "56765"
   },
   {
-    key: 6,
     sample: "A06",
     kingdom: "2354642",
     phylum: "34323",
@@ -72,7 +66,6 @@ export const data = [
     Unclassified: "45645"
   },
   {
-    key: 7,
     sample: "A07",
     kingdom: "422",
     phylum: "3234",
@@ -84,7 +77,6 @@ export const data = [
     Unclassified: "546754"
   },
   {
-    key: 8,
     sample: "A08",
     kingdom: "5342",
     phylum: "33534",
@@ -96,7 +88,6 @@ export const data = [
     Unclassified: "56756"
   },
   {
-    key: 9,
     sample: "A09",
     kingdom: "6652",
     phylum: "334543",
@@ -108,7 +99,6 @@ export const data = [
     Unclassified: "879879"
   },
   {
-    key: 10,
     sample: "A10",
     kingdom: "352",
     phylum: "6453",
@@ -120,7 +110,6 @@ export const data = [
     Unclassified: "534345"
   },
   {
-    key: 11,
     sample: "A11",
     kingdom: "782",
     phylum: "3687",
@@ -132,7 +121,6 @@ export const data = [
     Unclassified: "9789"
   },
   {
-    key: 12,
     sample: "A12",
     kingdom: "662",
     phylum: "37878",
@@ -144,7 +132,6 @@ export const data = [
     Unclassified: "678678"
   },
   {
-    key: 13,
     sample: "A13",
     kingdom: "7682",
     phylum: "376",
@@ -156,7 +143,6 @@ export const data = [
     Unclassified: "23423"
   },
   {
-    key: 14,
     sample: "A14",
     kingdom: "276",
     phylum: "763",
@@ -168,7 +154,6 @@ export const data = [
     Unclassified: "234234"
   },
   {
-    key: 15,
     sample: "A15",
     kingdom: "2768",
     phylum: "3786",
@@ -180,7 +165,6 @@ export const data = [
     Unclassified: "5464"
   },
   {
-    key: 16,
     sample: "A16",
     kingdom: "672",
     phylum: "3768",
@@ -192,7 +176,6 @@ export const data = [
     Unclassified: "6788690"
   },
   {
-    key: 17,
     sample: "A17",
     kingdom: "6542",
     phylum: "783",
@@ -204,7 +187,6 @@ export const data = [
     Unclassified: "5675670"
   },
   {
-    key: 18,
     sample: "A18",
     kingdom: "6782",
     phylum: "7683",
@@ -216,7 +198,6 @@ export const data = [
     Unclassified: "34534"
   },
   {
-    key: 19,
     sample: "A19",
     kingdom: "7682",
     phylum: "763",
@@ -228,7 +209,6 @@ export const data = [
     Unclassified: "789"
   },
   {
-    key: 20,
     sample: "A20",
     kingdom: "7862",
     phylum: "453",
@@ -240,7 +220,6 @@ export const data = [
     Unclassified: "234"
   },
   {
-    key: 21,
     sample: "A21",
     kingdom: "7862",
     phylum: "336",
@@ -252,7 +231,6 @@ export const data = [
     Unclassified: "7677"
   },
   {
-    key: 22,
     sample: "A22",
     kingdom: "2786",
     phylum: "376",
@@ -264,7 +242,6 @@ export const data = [
     Unclassified: "78789"
   },
   {
-    key: 23,
     sample: "A23",
     kingdom: "782",
     phylum: "378",
@@ -276,7 +253,6 @@ export const data = [
     Unclassified: "45645"
   },
   {
-    key: 24,
     sample: "A24",
     kingdom: "278",
     phylum: "378",
@@ -288,7 +264,6 @@ export const data = [
     Unclassified: "456456"
   },
   {
-    key: 25,
     sample: "A25",
     kingdom: "7862",
     phylum: "3786",
@@ -300,7 +275,6 @@ export const data = [
     Unclassified: "4789"
   },
   {
-    key: 26,
     sample: "A26",
     kingdom: "6542",
     phylum: "3654",
@@ -312,7 +286,6 @@ export const data = [
     Unclassified: "324324"
   },
   {
-    key: 27,
     sample: "A27",
     kingdom: "92",
     phylum: "3789",
@@ -324,7 +297,6 @@ export const data = [
     Unclassified: "465456"
   },
   {
-    key: 28,
     sample: "A28",
     kingdom: "2879",
     phylum: "7893",
@@ -335,4 +307,178 @@ export const data = [
     Species: "456",
     Unclassified: "456456"
   }
+];
+
+export const sequentialDenoisingData = [
+  {
+    SampleID: "A01",
+    Input: "123",
+    Filtered: "68453",
+    Denoised: "12312",
+    Merged: "32423",
+    Non_chimeric: "865775",
+    Non_singleton: "564"
+  },
+  {
+    SampleID: "A02",
+    Input: "5464",
+    Filtered: "897956",
+    Denoised: "7511",
+    Merged: "6765",
+    Non_chimeric: "98756",
+    Non_singleton: "54300"
+  },
+  {
+    SampleID: "A03",
+    Input: "87686",
+    Filtered: "76435",
+    Denoised: "8092384",
+    Merged: "23479824",
+    Non_chimeric: "2342",
+    Non_singleton: "76556"
+  },
+  {
+    SampleID: "A04",
+    Input: "5464",
+    Filtered: "345",
+    Denoised: "7656",
+    Merged: "2342",
+    Non_chimeric: "300340",
+    Non_singleton: "5802"
+  },
+  {
+    SampleID: "A05",
+    Input: "234234",
+    Filtered: "5670765",
+    Denoised: "34230",
+    Merged: "234",
+    Non_chimeric: "4323",
+    Non_singleton: "345054"
+  },
+  {
+    SampleID: "A06",
+    Input: "2342",
+    Filtered: "5675",
+    Denoised: "892437",
+    Merged: "234287",
+    Non_chimeric: "23482",
+    Non_singleton: "23487"
+  },
+  {
+    SampleID: "A07",
+    Input: "234",
+    Filtered: "2342",
+    Denoised: "234",
+    Merged: "54543",
+    Non_chimeric: "243",
+    Non_singleton: "65765"
+  },
+  {
+    SampleID: "A08",
+    Input: "2342",
+    Filtered: "64556",
+    Denoised: "234",
+    Merged: "76556",
+    Non_chimeric: "2342",
+    Non_singleton: "4564"
+  },
+  {
+    SampleID: "A09",
+    Input: "2342",
+    Filtered: "456",
+    Denoised: "6445",
+    Merged: "29803",
+    Non_chimeric: "23",
+    Non_singleton: "23525"
+  },
+  {
+    SampleID: "A10",
+    Input: "234",
+    Filtered: "23423",
+    Denoised: "3453",
+    Merged: "465654",
+    Non_chimeric: "34505",
+    Non_singleton: "50405"
+  },
+  {
+    SampleID: "A11",
+    Input: "234030",
+    Filtered: "403",
+    Denoised: "34598",
+    Merged: "234",
+    Non_chimeric: "84320",
+    Non_singleton: "23423"
+  },
+  {
+    SampleID: "A12",
+    Input: "320032",
+    Filtered: "7956",
+    Denoised: "2354",
+    Merged: "564651",
+    Non_chimeric: "37898",
+    Non_singleton: "4564"
+  }
+];
+
+export const asvOtuData = [
+  [
+    "#OTU ID",
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "taxonomy"
+  ],
+  [
+    "bcac48f64d75125e3cc2b6bb8cf8a59f",
+    "12",
+    "13",
+    "14",
+    "15",
+    "23",
+    "12",
+    "21",
+    "43",
+    "76",
+    "55",
+    "43",
+    "33",
+    "90",
+    "33",
+    "12",
+    "54",
+    "k__Bacteria;p__Proteobacteria;"
+  ],
+  [
+    "0766a7a0c945339b3f5289a23811c2fe",
+    "33",
+    "78",
+    "32",
+    "87",
+    "112",
+    "32",
+    "65",
+    "36",
+    "72",
+    "81",
+    "40",
+    "20",
+    "40",
+    "20",
+    "10",
+    "40",
+    "k__Bacteria;p__Proteobacteria;"
+  ]
 ];

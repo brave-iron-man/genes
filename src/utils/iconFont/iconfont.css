@@ -1,0 +1,105 @@
+@font-face {font-family: "iconfont";
+  src: url('iconfont.eot?t=1573636946472'); /* IE9 */
+  src: url('iconfont.eot?t=1573636946472#iefix') format('embedded-opentype'), /* IE6-IE8 */
+  url('data:application/x-font-woff2;charset=utf-8;base64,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') format('woff2'),
+  url('iconfont.woff?t=1573636946472') format('woff'),
+  url('iconfont.ttf?t=1573636946472') format('truetype'), /* chrome, firefox, opera, Safari, Android, iOS 4.2+ */
+  url('iconfont.svg?t=1573636946472#iconfont') format('svg'); /* iOS 4.1- */
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-composition:before {
+  content: "\e614";
+}
+
+.icon-form:before {
+  content: "\e615";
+}
+
+.icon-alpha:before {
+  content: "\e616";
+}
+
+.icon-beta:before {
+  content: "\e617";
+}
+
+.icon-difference:before {
+  content: "\e618";
+}
+
+.icon-overview:before {
+  content: "\e619";
+}
+
+.icon-image:before {
+  content: "\e61a";
+}
+
+.icon-download:before {
+  content: "\e61b";
+}
+
+.icon-select:before {
+  content: "\e61c";
+}
+
+.icon-dna:before {
+  content: "\e61d";
+}
+
+.icon-overview1:before {
+  content: "\e61e";
+}
+
+.icon-other:before {
+  content: "\e61f";
+}
+
+.icon-analysis:before {
+  content: "\e620";
+}
+
+.icon-cloud:before {
+  content: "\e621";
+}
+
+.icon-doc:before {
+  content: "\e622";
+}
+
+.icon-microorganism:before {
+  content: "\e623";
+}
+
+.icon-local:before {
+  content: "\e624";
+}
+
+.icon-platform:before {
+  content: "\e625";
+}
+
+.icon-result:before {
+  content: "\e626";
+}
+
+.icon-tutorial:before {
+  content: "\e627";
+}
+
+.icon-transcription:before {
+  content: "\e628";
+}
+
+.icon-version:before {
+  content: "\e629";
+}
+

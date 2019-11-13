@@ -5,8 +5,8 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle, checkBoxChangeMethod } from "../../../utils/utils";
-
+import { customPanelStyle } from "../../../utils/utils";
+import { checkBoxChangeMethod } from "../../../utils/tableMethods";
 const { TabPane } = Tabs;
 const { Option } = Select;
 const { Panel } = Collapse;

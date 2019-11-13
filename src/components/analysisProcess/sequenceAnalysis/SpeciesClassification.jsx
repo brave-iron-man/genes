@@ -5,13 +5,14 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import { IconFont } from "../../common/IconFontComponent";
+import { customPanelStyle } from "../../../utils/utils";
 import {
-  customPanelStyle,
-  pagingMethods,
+  pagingMethod,
   checkBoxChangeMethod,
   searchMethod
-} from "../../../utils/utils";
-import { data } from "./data";
+} from "../../../utils/tableMethods";
+import { speciesClassificationData } from "../data";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -26,6 +27,7 @@ class SpeciesClassification extends Component {
       total: 0,
       otuData: "table1",
       dataSource: [],
+      searchValue: "",
       collapseData: [
         {
           title: "功能简介",
@@ -100,39 +102,44 @@ class SpeciesClassification extends Component {
           align: "center"
         }
       ],
-      data: [],
+      originalData: [],
       columns_backend: [],
-      columns_filter: []
+      searchOriginalData: []
     };
   }
 
   componentDidMount() {
-    const { columns_filter, columns } = this.state;
-    for (let i = 0; i < columns.length - 1; i++) {
-      columns_filter.push(columns[i]["dataIndex"]);
-    }
-    this.getData(data, this.state.current, this.state.pageSize);
+    //此处的data是接口返回的所有的数据
+    this.getData(
+      speciesClassificationData,
+      this.state.current,
+      this.state.pageSize
+    );
     this.setState({
-      data: data,
-      total: data.length,
-      columns_backend: this.state.columns,
-      columns_filter: columns_filter
+      originalData: speciesClassificationData,
+      searchOriginalData: speciesClassificationData,
+      total: speciesClassificationData.length,
+      columns_backend: this.state.columns
     });
   }
 
-  inputChange = value => {
+  searchChange = value => {
     const arr = [];
-    searchMethod(data, this.state.columns_filter, value, arr);
-    console.log(arr);
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
     this.setState({
-      searchValue: value
+      searchValue: value,
+      searchOriginalData: arr
     });
   };
 
   getData = (data, current, pageSize) => {
-    let response = pagingMethods(data, current, pageSize);
+    let response = pagingMethod(data, current, pageSize);
     this.setState({
-      dataSource: response.dataSource
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
     });
   };
 
@@ -147,17 +154,21 @@ class SpeciesClassification extends Component {
       current: current,
       pageSize: pageSize
     });
-    this.getData(data, current, pageSize);
+    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
-    console.log(new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
@@ -189,7 +200,10 @@ class SpeciesClassification extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="picture" />
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
                     注释统计图
                   </span>
                 }
@@ -205,7 +219,7 @@ class SpeciesClassification extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="table" />
+                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
                     注释统计表
                   </span>
                 }
@@ -216,7 +230,7 @@ class SpeciesClassification extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
-                    inputChange={this.inputChange}
+                    searchChange={this.searchChange}
                   />
                   <TableComponent
                     dataSource={dataSource}

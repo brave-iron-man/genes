@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { Menu } from "antd";
 import { storageFn, storageDel } from "../../utils/utils";
 import { history } from "../../App";
+import { IconFont } from "./IconFontComponent";
 import "../../style/leftNav";
 
 const { SubMenu } = Menu;
@@ -78,8 +79,18 @@ export default class LeftNav extends Component {
             !val.childRoutes ? (
               <Menu.Item key={val.key}>
                 <div className="">
-                  <div className={`left-img ${val.key}`}></div>
-                  <span>{val.name}</span>
+                  {this.props.navType === "backend" && (
+                    <div className={`left-img ${val.key}`}></div>
+                  )}
+                  <span>
+                    {this.props.navType !== "backend" && (
+                      <IconFont
+                        icon={val.icon}
+                        style={{ marginRight: "7px" }}
+                      />
+                    )}
+                    {val.name}
+                  </span>
                 </div>
               </Menu.Item>
             ) : (
@@ -87,8 +98,18 @@ export default class LeftNav extends Component {
                 key={val.key}
                 title={
                   <span>
-                    <div className={`left-img ${val.key}`}></div>
-                    <span>{val.name}</span>
+                    {this.props.navType === "backend" && (
+                      <div className={`left-img ${val.key}`}></div>
+                    )}
+                    <span>
+                      {this.props.navType !== "backend" && (
+                        <IconFont
+                          icon={val.icon}
+                          style={{ marginRight: "7px" }}
+                        />
+                      )}
+                      {val.name}
+                    </span>
                   </span>
                 }
                 inlineCollapsed={true}
