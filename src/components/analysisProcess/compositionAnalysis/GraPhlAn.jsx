@@ -3,6 +3,7 @@ import { Tabs, Icon, Radio, Collapse } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 
 const { TabPane } = Tabs;
@@ -55,7 +56,10 @@ class GraPhlAn extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="picture" />
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
                     结果统计图
                   </span>
                 }
@@ -71,7 +75,7 @@ class GraPhlAn extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="table" />
+                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
                     结果统计表
                   </span>
                 }

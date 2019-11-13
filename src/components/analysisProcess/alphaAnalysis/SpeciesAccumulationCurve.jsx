@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -48,7 +49,10 @@ class SpeciesAccumulationCurve extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="picture" />
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
                     结果统计图
                   </span>
                 }
@@ -64,7 +68,7 @@ class SpeciesAccumulationCurve extends Component {
               <TabPane
                 tab={
                   <span>
-                    <Icon type="table" />
+                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
                     结果统计表
                   </span>
                 }

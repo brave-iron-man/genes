@@ -2,7 +2,8 @@ import React, { Component } from "react";
 import HeaderComponent from "../common/analysisCommon/HeaderComponent";
 import { Tabs, Table } from "antd";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
-import { checkBoxChangeMethod } from "../../utils/tableMethods";
+import { checkBoxChangeMethod, searchMethod } from "../../utils/tableMethods";
+import { projectOverviewData } from "./data";
 
 const { TabPane } = Tabs;
 
@@ -10,16 +11,15 @@ class ProjectOverview extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      dataSource: [],
       projectColumns: [
         {
           title: "Name",
-          dataIndex: "name",
-          width: 200
+          dataIndex: "name"
         },
         {
           title: "detail",
           dataIndex: "detail",
-          width: 640,
           render: (text, record) => {
             if (record.other) {
               return (
@@ -41,19 +41,16 @@ class ProjectOverview extends Component {
         {
           title: "sample-id",
           dataIndex: "sampleId",
-          width: 260,
           align: "center"
         },
         {
           title: "Treat1",
           dataIndex: "Treat1",
-          width: 260,
           align: "center"
         },
         {
           title: "Description",
           dataIndex: "Description",
-          width: 250,
           align: "center"
         }
       ],
@@ -144,23 +141,50 @@ class ProjectOverview extends Component {
           detail: "V1"
         }
       ],
-      columns_backend: []
+      columns_backend: [],
+      originalData: [],
+      searchValue: "",
+      searchOriginalData: []
     };
   }
 
   componentDidMount() {
     this.setState({
-      columns_backend: this.state.projectColumns2
+      columns_backend: this.state.projectColumns2,
+      originalData: projectOverviewData,
+      total: projectOverviewData.length,
+      searchOriginalData: projectOverviewData,
+      dataSource: projectOverviewData
     });
   }
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(
+      this.state.originalData,
+      this.state.projectColumns2,
+      value,
+      arr
+    );
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr,
+      dataSource: arr
+    });
+  };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      projectColumns2: new_columns
-    });
+    this.setState(
+      {
+        projectColumns2: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
@@ -170,7 +194,7 @@ class ProjectOverview extends Component {
   render() {
     const {
       data1,
-      data2,
+      dataSource,
       data3,
       projectColumns,
       projectColumns2,
@@ -200,13 +224,15 @@ class ProjectOverview extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
                   />
                 </div>
 
                 <Table
                   columns={projectColumns2}
-                  dataSource={data2}
+                  dataSource={dataSource}
                   pagination={false}
+                  rowKey={(record, index) => `tableKey${index}`}
                 />
               </div>
             </TabPane>
