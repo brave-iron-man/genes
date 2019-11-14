@@ -27,6 +27,28 @@ class SequentialDenoising extends Component {
       pageSize: 10,
       tableFile: "table1",
       searchValue: "",
+      tableOptions: [
+        {
+          name: "table1",
+          value: "table1"
+        },
+        {
+          name: "table2",
+          value: "table2"
+        },
+        {
+          name: "table3",
+          value: "table3"
+        },
+        {
+          name: "table4",
+          value: "table4"
+        },
+        {
+          name: "table5",
+          value: "table5"
+        }
+      ],
       plainOptions: [
         "SampleID",
         "Input",
@@ -165,6 +187,7 @@ class SequentialDenoising extends Component {
 
   render() {
     const {
+      tableOptions,
       collapseData,
       tableFile,
       current,
@@ -246,11 +269,13 @@ class SequentialDenoising extends Component {
                         defaultValue={tableFile}
                         onChange={this.selectChange}
                       >
-                        <Option value="table1">table1</Option>
-                        <Option value="table2">table2</Option>
-                        <Option value="table3">table3</Option>
-                        <Option value="table4">table4</Option>
-                        <Option value="table5">table5</Option>
+                        {tableOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                   </div>

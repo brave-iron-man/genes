@@ -7,7 +7,16 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { checkBoxChangeMethod } from "../../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  dataReorganization,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import {
+  classificationAnalysisGroup,
+  classificationAnalysisUngroup
+} from "../data";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -19,10 +28,18 @@ class ClassificationAnalysis extends Component {
     this.state = {
       current: 1,
       pageSize: 10,
-      total: 100,
+      total: 0,
       radioValue: 1,
       groupLevel: "grouped",
       classificationLevel: "phylum",
+      classificationLevelOption: [
+        { name: "phylum", value: "phylum" },
+        { name: "class", value: "class" },
+        { name: "order", value: "order" },
+        { name: "family", value: "family" },
+        { name: "genus", value: "genus" },
+        { name: "species", value: "species" }
+      ],
       topData: "",
       collapseData: [
         {
@@ -39,50 +56,59 @@ class ClassificationAnalysis extends Component {
           }
         }
       ],
-      plainOptions: [
-        "columns1",
-        "columns2",
-        "columns3",
-        "columns4",
-        "columns5"
-      ],
-      columns: [
-        {
-          title: "columns1",
-          dataIndex: "columns1",
-          align: "center"
-        },
-        {
-          title: "columns2",
-          dataIndex: "columns2",
-          align: "center"
-        },
-        {
-          title: "columns3",
-          dataIndex: "columns3",
-          align: "center"
-        },
-        {
-          title: "columns4",
-          dataIndex: "columns4",
-          align: "center"
-        },
-        {
-          title: "columns5",
-          dataIndex: "columns5",
-          align: "center"
-        }
-      ],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       dataSource: [],
-      columns_backend: []
+      columns_backend: [],
+      originalData: [],
+      searchOriginalData: [],
+      reSet: false
     };
   }
 
   componentDidMount() {
-    this.setState({
-      columns_backend: this.state.columns
-    });
+    this.changeData(this.state.groupLevel);
   }
+
+  //切换数据源的方法
+  changeData = value => {
+    let originalResponse;
+    if (value === "grouped") {
+      originalResponse = dataReorganization(classificationAnalysisGroup);
+    } else {
+      originalResponse = dataReorganization(classificationAnalysisUngroup);
+    }
+    this.setState({
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
+    });
+    this.getData(originalResponse.data, 1, 10);
+  };
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr
+    });
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
+  };
 
   radioChange = e => {
     this.setState({
@@ -107,6 +133,7 @@ class ClassificationAnalysis extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   downloadImage = value => {};
@@ -115,17 +142,35 @@ class ClassificationAnalysis extends Component {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
 
-  submitClick = () => {};
+  submitClick = () => {
+    this.changeData(this.state.groupLevel);
+    this.setState(
+      {
+        reSet: true
+      },
+      () => {
+        this.setState({
+          reSet: false
+        });
+      }
+    );
+  };
 
   render() {
     const {
+      classificationLevelOption,
       collapseData,
       radioValue,
       classificationLevel,
@@ -135,7 +180,8 @@ class ClassificationAnalysis extends Component {
       total,
       plainOptions,
       dataSource,
-      columns
+      columns,
+      reSet
     } = this.state;
 
     return (
@@ -180,6 +226,8 @@ class ClassificationAnalysis extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
+                    reSet={reSet}
                   />
                   <TableComponent
                     current={current}
@@ -211,12 +259,13 @@ class ClassificationAnalysis extends Component {
                           this.selectChange("classificationLevel", value);
                         }}
                       >
-                        <Option value="phylum">phylum</Option>
-                        <Option value="class">class</Option>
-                        <Option value="order">order</Option>
-                        <Option value="family">family</Option>
-                        <Option value="genus">genus</Option>
-                        <Option value="species">species</Option>
+                        {classificationLevelOption.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                     <div className="element-detail">

@@ -12,7 +12,7 @@ import {
   pagingMethod,
   searchMethod
 } from "../../../utils/tableMethods";
-
+import { classifiedStatisticsData } from "../data";
 const { TabPane } = Tabs;
 const { Option } = Select;
 const { Panel } = Collapse;
@@ -54,7 +54,7 @@ class ClassifiedStatistics extends Component {
       columns: [
         {
           title: "Sample",
-          dataIndex: "sample",
+          dataIndex: "Sample",
           align: "center"
         },
         {
@@ -89,15 +89,36 @@ class ClassifiedStatistics extends Component {
         }
       ],
       columns_backend: [],
-      dataSource: []
+      dataSource: [],
+      originalData: [],
+      searchOriginalData: [],
+      searchValue: ""
     };
   }
 
   componentDidMount() {
+    this.getData(
+      classifiedStatisticsData,
+      this.state.current,
+      this.state.pageSize
+    );
     this.setState({
-      columns_backend: this.state.columns
+      columns_backend: this.state.columns,
+      originalData: classifiedStatisticsData,
+      total: classifiedStatisticsData.length,
+      searchOriginalData: classifiedStatisticsData
     });
   }
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr
+    });
+  };
 
   selectChange = value => {
     this.setState({
@@ -116,15 +137,31 @@ class ClassifiedStatistics extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
   };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
@@ -187,6 +224,7 @@ class ClassifiedStatistics extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
                   />
                   <TableComponent
                     current={current}
@@ -209,7 +247,7 @@ class ClassifiedStatistics extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container">
+                  {/* <div className="form-container">
                     <div className="element-detail">
                       <span className="form-content-label">分类水平</span>
                       <Select defaultValue={classificationLevel}>
@@ -225,7 +263,11 @@ class ClassifiedStatistics extends Component {
                       <span className="form-content-label input-label">
                         微生物丰度TOP
                       </span>
-                      <Input addonBefore="TOP" defaultValue="" />
+                      <Input
+                        addonBefore="TOP"
+                        defaultValue=""
+                        inputChange={this.inputChange}
+                      />
                     </div>
                   </div>
                   <div className="button-container">
@@ -235,7 +277,7 @@ class ClassifiedStatistics extends Component {
                     >
                       运行
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

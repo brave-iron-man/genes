@@ -7,7 +7,19 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { checkBoxChangeMethod } from "../../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  dataReorganization,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import {
+  pcoaAnalysisBray,
+  pcoaAnalysisJaccard,
+  pcoaAnalysisUnweighted,
+  pcoaAnalysisWeighted
+} from "../data";
+
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
@@ -18,9 +30,41 @@ class PcoaAnalysis extends Component {
     this.state = {
       current: 1,
       pageSize: 10,
-      total: 100,
+      total: 0,
       analysisMethod: "Jaccard",
+      analysisMethodOptions: [
+        {
+          name: "Jaccard",
+          value: "Jaccard"
+        },
+        {
+          name: "Bray-Curtis",
+          value: "Bray-Curtis"
+        },
+        {
+          name: "unweighted UniFrac",
+          value: "unweighted UniFrac"
+        },
+        {
+          name: "weighted UniFrac",
+          value: "weighted UniFrac"
+        }
+      ],
       graphicStyle: "common",
+      graphicStyleOptions: [
+        {
+          name: "common",
+          value: "common"
+        },
+        {
+          name: "ellipse",
+          value: "ellipse"
+        },
+        {
+          name: "hull",
+          value: "hull"
+        }
+      ],
       collapseData: [
         {
           title: "功能简介",
@@ -36,50 +80,63 @@ class PcoaAnalysis extends Component {
           }
         }
       ],
-      plainOptions: [
-        "columns1",
-        "columns2",
-        "columns3",
-        "columns4",
-        "columns5"
-      ],
-      columns: [
-        {
-          title: "columns1",
-          dataIndex: "columns1",
-          align: "center"
-        },
-        {
-          title: "columns2",
-          dataIndex: "columns2",
-          align: "center"
-        },
-        {
-          title: "columns3",
-          dataIndex: "columns3",
-          align: "center"
-        },
-        {
-          title: "columns4",
-          dataIndex: "columns4",
-          align: "center"
-        },
-        {
-          title: "columns5",
-          dataIndex: "columns5",
-          align: "center"
-        }
-      ],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       dataSource: [],
-      columns_backend: []
+      columns_backend: [],
+      originalData: [],
+      searchOriginalData: [],
+      reSet: false
     };
   }
 
   componentDidMount() {
-    this.setState({
-      columns_backend: this.state.columns
-    });
+    this.changeData(this.state.analysisMethod);
   }
+
+  //切换数据源的方法
+  changeData = value => {
+    let originalResponse;
+    if (value === "Jaccard") {
+      originalResponse = dataReorganization(pcoaAnalysisJaccard);
+    } else if (value === "Bray-Curtis") {
+      originalResponse = dataReorganization(pcoaAnalysisBray);
+    } else if (value === "unweighted UniFrac") {
+      originalResponse = dataReorganization(pcoaAnalysisUnweighted);
+    } else {
+      originalResponse = dataReorganization(pcoaAnalysisWeighted);
+    }
+    this.setState({
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
+    });
+    this.getData(originalResponse.data, 1, 10);
+  };
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr
+    });
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
+  };
 
   selectChange = (name, value) => {
     this.setState({
@@ -92,6 +149,7 @@ class PcoaAnalysis extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   downloadImage = value => {};
@@ -100,17 +158,36 @@ class PcoaAnalysis extends Component {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
 
-  submitClick = () => {};
+  submitClick = () => {
+    this.changeData(this.state.analysisMethod);
+    this.setState(
+      {
+        reSet: true
+      },
+      () => {
+        this.setState({
+          reSet: false
+        });
+      }
+    );
+  };
 
   render() {
     const {
+      analysisMethodOptions,
+      graphicStyleOptions,
       collapseData,
       analysisMethod,
       graphicStyle,
@@ -119,7 +196,8 @@ class PcoaAnalysis extends Component {
       pageSize,
       plainOptions,
       dataSource,
-      columns
+      columns,
+      reSet
     } = this.state;
     return (
       <div className="analysis-container">
@@ -163,6 +241,8 @@ class PcoaAnalysis extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
+                    reSet={reSet}
                   />
                   <TableComponent
                     current={current}
@@ -194,14 +274,13 @@ class PcoaAnalysis extends Component {
                           this.selectChange("analysisMethod", value)
                         }
                       >
-                        <Option value="Jaccard">Jaccard</Option>
-                        <Option value="Bray-Curtis">Bray-Curtis</Option>
-                        <Option value="unweighted UniFrac">
-                          unweighted UniFrac
-                        </Option>
-                        <Option value="weighted UniFrac">
-                          weighted UniFrac
-                        </Option>
+                        {analysisMethodOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -212,9 +291,13 @@ class PcoaAnalysis extends Component {
                           this.selectChange("graphicStyle", value)
                         }
                       >
-                        <Option value="common">common</Option>
-                        <Option value="ellipse">ellipse</Option>
-                        <Option value="hull">hull</Option>
+                        {graphicStyleOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                   </div>

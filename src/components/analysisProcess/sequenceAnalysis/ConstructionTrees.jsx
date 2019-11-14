@@ -100,7 +100,7 @@ class ConstructionTrees extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container">
+                  {/* <div className="form-container">
                     <div className="element-detail">
                       <span className="form-content-label">分类水平</span>
                       <Select
@@ -150,7 +150,7 @@ class ConstructionTrees extends Component {
                     >
                       运行
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

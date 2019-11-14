@@ -7,7 +7,12 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { checkBoxChangeMethod } from "../../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import { LEfSeData } from "../data";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
@@ -17,7 +22,7 @@ class LEfSe extends Component {
     this.state = {
       current: 1,
       pageSize: 10,
-      total: 100,
+      total: 0,
       radioValue: "1",
       collapseData: [
         {
@@ -63,18 +68,32 @@ class LEfSe extends Component {
           align: "center"
         }
       ],
-      columns_backend: []
+      columns_backend: [],
+      dataSource: [],
+      originalData: [],
+      searchOriginalData: [],
+      searchValue: ""
     };
   }
 
   componentDidMount() {
+    this.getData(LEfSeData, this.state.current, this.state.pageSize);
     this.setState({
-      columns_backend: this.state.columns
+      columns_backend: this.state.columns,
+      originalData: LEfSeData,
+      total: LEfSeData.length,
+      searchOriginalData: LEfSeData
     });
   }
 
-  radioChange = e => {
-    this.setState({ radioValue: e.target.value });
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr
+    });
   };
 
   onTableChange = (current, pageSize) => {
@@ -82,15 +101,35 @@ class LEfSe extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
+  };
+
+  radioChange = e => {
+    this.setState({ radioValue: e.target.value });
   };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
@@ -107,7 +146,8 @@ class LEfSe extends Component {
       total,
       pageSize,
       columns,
-      plainOptions
+      plainOptions,
+      dataSource
     } = this.state;
 
     return (
@@ -152,6 +192,7 @@ class LEfSe extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
                   />
                   <TableComponent
                     current={current}
@@ -159,6 +200,7 @@ class LEfSe extends Component {
                     pageSize={pageSize}
                     onTableChange={this.onTableChange}
                     columns={columns}
+                    dataSource={dataSource}
                   />
                 </div>
               </TabPane>

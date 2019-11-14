@@ -15,6 +15,24 @@ class UPGMA extends Component {
     super(props);
     this.state = {
       analysisMethod: "Jaccard",
+      analysisMethodOptions: [
+        {
+          name: "Jaccard",
+          value: "Jaccard"
+        },
+        {
+          name: "Bray-Curtis",
+          value: "Bray-Curtis"
+        },
+        {
+          name: "unweighted UniFrac",
+          value: "unweighted UniFrac"
+        },
+        {
+          name: "weighted UniFrac",
+          value: "weighted UniFrac"
+        }
+      ],
       collapseData: [
         {
           title: "功能简介",
@@ -44,7 +62,7 @@ class UPGMA extends Component {
   submitClick = () => {};
 
   render() {
-    const { collapseData, analysisMethod } = this.state;
+    const { collapseData, analysisMethod, analysisMethodOptions } = this.state;
 
     return (
       <div className="analysis-container">
@@ -156,14 +174,13 @@ class UPGMA extends Component {
                         defaultValue={analysisMethod}
                         onChange={this.selectChange}
                       >
-                        <Option value="Jaccard">Jaccard</Option>
-                        <Option value="Bray-Curtis">Bray-Curtis</Option>
-                        <Option value="unweighted UniFrac">
-                          unweighted UniFrac
-                        </Option>
-                        <Option value="weighted UniFrac">
-                          weighted UniFrac
-                        </Option>
+                        {analysisMethodOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                   </div>

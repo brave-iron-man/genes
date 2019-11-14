@@ -6,7 +6,12 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { checkBoxChangeMethod } from "../../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import { adonisAnalysisData } from "../data";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -18,8 +23,26 @@ class AdonisAnalysis extends Component {
     this.state = {
       current: 1,
       pageSize: 10,
-      total: 100,
+      total: 0,
       analysisMethod: "Jaccard",
+      analysisMethodOptions: [
+        {
+          name: "Jaccard",
+          value: "Jaccard"
+        },
+        {
+          name: "Bray-Curtis",
+          value: "Bray-Curtis"
+        },
+        {
+          name: "unweighted UniFrac",
+          value: "unweighted UniFrac"
+        },
+        {
+          name: "weighted UniFrac",
+          value: "weighted UniFrac"
+        }
+      ],
       collapseData: [
         {
           title: "功能简介",
@@ -36,49 +59,78 @@ class AdonisAnalysis extends Component {
         }
       ],
       plainOptions: [
-        "columns1",
-        "columns2",
-        "columns3",
-        "columns4",
-        "columns5"
+        "Df",
+        "SumsOfSqs",
+        "MeanSqs",
+        "F.Model",
+        "R2",
+        "Pr(>F)",
+        "#"
       ],
       columns: [
         {
-          title: "columns1",
-          dataIndex: "columns1",
+          title: "Df",
+          dataIndex: "Df",
           align: "center"
         },
         {
-          title: "columns2",
-          dataIndex: "columns2",
+          title: "SumsOfSqs",
+          dataIndex: "SumsOfSqs",
           align: "center"
         },
         {
-          title: "columns3",
-          dataIndex: "columns3",
+          title: "MeanSqs",
+          dataIndex: "MeanSqs",
           align: "center"
         },
         {
-          title: "columns4",
-          dataIndex: "columns4",
+          title: "F.Model",
+          dataIndex: "F_Model",
           align: "center"
         },
         {
-          title: "columns5",
-          dataIndex: "columns5",
+          title: "R2",
+          dataIndex: "R2",
+          align: "center"
+        },
+        {
+          title: "Pr(>F)",
+          dataIndex: "Pr",
+          align: "center"
+        },
+        {
+          title: "#",
+          dataIndex: "L",
           align: "center"
         }
       ],
+      dcolumns_backend: [],
       dataSource: [],
-      columns_backend: []
+      originalData: [],
+      searchOriginalData: [],
+      searchValue: ""
     };
   }
 
   componentDidMount() {
+    this.getData(adonisAnalysisData, this.state.current, this.state.pageSize);
     this.setState({
-      columns_backend: this.state.columns
+      columns_backend: this.state.columns,
+      originalData: adonisAnalysisData,
+      total: adonisAnalysisData.length,
+      searchOriginalData: adonisAnalysisData
     });
   }
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr
+    });
+  };
 
   selectChange = value => {
     this.setState({
@@ -91,18 +143,34 @@ class AdonisAnalysis extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
-  downloadImage = value => {};
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
+  };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
+
+  downloadImage = value => {};
 
   downloadClick = value => {};
 
@@ -110,6 +178,7 @@ class AdonisAnalysis extends Component {
 
   render() {
     const {
+      analysisMethodOptions,
       collapseData,
       analysisMethod,
       current,
@@ -157,6 +226,7 @@ class AdonisAnalysis extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
                   />
                   <TableComponent
                     current={current}
@@ -186,14 +256,13 @@ class AdonisAnalysis extends Component {
                         defaultValue={analysisMethod}
                         onChange={this.selectChange}
                       >
-                        <Option value="Jaccard">Jaccard</Option>
-                        <Option value="Bray-Curtis">Bray-Curtis</Option>
-                        <Option value="unweighted UniFrac">
-                          unweighted UniFrac
-                        </Option>
-                        <Option value="weighted UniFrac">
-                          weighted UniFrac
-                        </Option>
+                        {analysisMethodOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                   </div>

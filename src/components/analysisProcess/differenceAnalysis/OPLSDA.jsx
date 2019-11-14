@@ -7,7 +7,13 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { checkBoxChangeMethod } from "../../../utils/tableMethods";
+import {
+  dataReorganization,
+  checkBoxChangeMethod,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import { OPLSDALoading, OPLSDAScore } from "../data";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -17,10 +23,27 @@ class OPLSDA extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      current: 1,
-      pageSize: 10,
-      total: 100,
+      current1: 1,
+      pageSize1: 10,
+      total1: 0,
+      current2: 1,
+      pageSize2: 10,
+      total2: 0,
       graphicStyle: "common",
+      graphicStyleOptions: [
+        {
+          name: "common",
+          value: "common"
+        },
+        {
+          name: "ellipse",
+          value: "ellipse"
+        },
+        {
+          name: "hull",
+          value: "hull"
+        }
+      ],
       collapseData: [
         {
           title: "功能简介",
@@ -37,50 +60,94 @@ class OPLSDA extends Component {
           }
         }
       ],
-      plainOptions: [
-        "columns1",
-        "columns2",
-        "columns3",
-        "columns4",
-        "columns5"
-      ],
-      columns: [
-        {
-          title: "columns1",
-          dataIndex: "columns1",
-          align: "center"
-        },
-        {
-          title: "columns2",
-          dataIndex: "columns2",
-          align: "center"
-        },
-        {
-          title: "columns3",
-          dataIndex: "columns3",
-          align: "center"
-        },
-        {
-          title: "columns4",
-          dataIndex: "columns4",
-          align: "center"
-        },
-        {
-          title: "columns5",
-          dataIndex: "columns5",
-          align: "center"
-        }
-      ],
-      dataSource: [],
-      columns_backend: []
+      searchValue1: "",
+      plainOptions1: [],
+      columns1: [],
+      columns_backend1: [],
+      originalData1: [],
+      searchOriginalData1: [],
+      dataSource1: [],
+      searchValue2: "",
+      plainOptions2: [],
+      columns2: [],
+      columns_backend2: [],
+      originalData2: [],
+      searchOriginalData2: [],
+      dataSource2: []
     };
   }
 
   componentDidMount() {
+    let originalResponse1 = dataReorganization(OPLSDALoading);
+    let originalResponse2 = dataReorganization(OPLSDAScore);
+
     this.setState({
-      columns_backend: this.state.columns
+      columns1: originalResponse1.columns,
+      searchOriginalData1: originalResponse1.data,
+      originalData1: originalResponse1.data,
+      columns_backend1: originalResponse1.columns,
+      plainOptions1: originalResponse1.plainOptions,
+      total1: originalResponse1.data.length,
+
+      columns2: originalResponse2.columns,
+      searchOriginalData2: originalResponse2.data,
+      originalData2: originalResponse2.data,
+      columns_backend2: originalResponse2.columns,
+      plainOptions2: originalResponse2.plainOptions,
+      total2: originalResponse2.data.length
     });
+    this.getData(
+      originalResponse1.data,
+      this.state.current1,
+      this.state.pageSize1,
+      "loading"
+    );
+    this.getData(
+      originalResponse2.data,
+      this.state.current2,
+      this.state.pageSize2,
+      "score"
+    );
   }
+
+  searchChange = (value, type) => {
+    const arr1 = [],
+      arr2 = [];
+    if (type === "loading") {
+      searchMethod(this.state.originalData1, this.state.columns1, value, arr1);
+      this.getData(arr1, 1, this.state.pageSize1, type);
+      this.setState({
+        searchValue1: value,
+        searchOriginalData1: arr1
+      });
+    } else {
+      searchMethod(this.state.originalData2, this.state.columns2, value, arr2);
+      this.getData(arr2, 1, this.state.pageSize2, type);
+      this.setState({
+        searchValue2: value,
+        searchOriginalData2: arr2
+      });
+    }
+  };
+
+  getData = (data, current, pageSize, type) => {
+    let response = pagingMethod(data, current, pageSize);
+    if (type === "loading") {
+      this.setState({
+        dataSource1: response.dataSource,
+        total1: data.length,
+        current1: response.current,
+        pageSize1: response.pageSize
+      });
+    } else {
+      this.setState({
+        dataSource2: response.dataSource,
+        total2: data.length,
+        current2: response.current,
+        pageSize2: response.pageSize
+      });
+    }
+  };
 
   selectChange = value => {
     this.setState({
@@ -88,22 +155,50 @@ class OPLSDA extends Component {
     });
   };
 
-  onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
+  onTableChange = (current, pageSize, type) => {
+    if (type === "loading") {
+      this.setState({
+        current1: current,
+        pageSize1: pageSize
+      });
+      this.getData(this.state.searchOriginalData1, current, pageSize, type);
+    } else {
+      this.setState({
+        current2: current,
+        pageSiz2: pageSize
+      });
+      this.getData(this.state.searchOriginalData2, current, pageSize, type);
+    }
   };
 
   downloadImage = value => {};
 
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+  checkBoxChange = (value, type) => {
+    const new_columns1 = [],
+      new_columns2 = [];
+    const columns_backend1 = this.state.columns_backend1,
+      columns_backend2 = this.state.columns_backend2;
+    if (type === "loading") {
+      checkBoxChangeMethod(value, columns_backend1, new_columns1);
+      this.setState(
+        {
+          columns1: new_columns1
+        },
+        () => {
+          this.searchChange(this.state.searchValue1, type);
+        }
+      );
+    } else {
+      checkBoxChangeMethod(value, columns_backend2, new_columns2);
+      this.setState(
+        {
+          columns2: new_columns2
+        },
+        () => {
+          this.searchChange(this.state.searchValue2, type);
+        }
+      );
+    }
   };
 
   downloadClick = value => {};
@@ -112,14 +207,21 @@ class OPLSDA extends Component {
 
   render() {
     const {
+      graphicStyleOptions,
       collapseData,
       graphicStyle,
-      current,
-      pageSize,
-      total,
-      plainOptions,
-      dataSource,
-      columns
+      current1,
+      total1,
+      pageSize1,
+      plainOptions1,
+      dataSource1,
+      columns1,
+      current2,
+      total2,
+      pageSize2,
+      plainOptions2,
+      dataSource2,
+      columns2
     } = this.state;
 
     return (
@@ -160,19 +262,52 @@ class OPLSDA extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
-                  />
-                  <TableComponent
-                    current={current}
-                    total={total}
-                    pageSize={pageSize}
-                    columns={columns}
-                    onTableChange={this.onTableChange}
-                    dataSource={dataSource}
-                  />
+                  <div>
+                    <TableTitleComponent
+                      plainOptions={plainOptions1}
+                      checkBoxChange={value =>
+                        this.checkBoxChange(value, "loading")
+                      }
+                      downloadClick={this.downloadClick}
+                      searchChange={value =>
+                        this.searchChange(value, "loading")
+                      }
+                      title="OPLS-DA 负荷矩阵表"
+                    />
+                    <TableComponent
+                      current={current1}
+                      total={total1}
+                      pageSize={pageSize1}
+                      columns={columns1}
+                      onTableChange={(current, pageSize) =>
+                        this.onTableChange(current, pageSize, "loading")
+                      }
+                      dataSource={dataSource1}
+                    />
+                  </div>
+                  <div>
+                    <TableTitleComponent
+                      plainOptions={plainOptions2}
+                      checkBoxChange={value =>
+                        this.checkBoxChange(value, "score")
+                      }
+                      downloadClick={this.downloadClick}
+                      searchChange={value => {
+                        this.searchChange(value, "score");
+                      }}
+                      title="OPLS-DA 得分矩阵表"
+                    />
+                    <TableComponent
+                      current={current2}
+                      total={total2}
+                      pageSize={pageSize2}
+                      columns={columns2}
+                      onTableChange={(current, pageSize) =>
+                        this.onTableChange(current, pageSize, "score")
+                      }
+                      dataSource={dataSource2}
+                    />
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
@@ -193,9 +328,13 @@ class OPLSDA extends Component {
                         defaultValue={graphicStyle}
                         onChange={this.selectChange}
                       >
-                        <Option value="common">common</Option>
-                        <Option value="ellipse">ellipse</Option>
-                        <Option value="hull">hull</Option>
+                        {graphicStyleOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                   </div>

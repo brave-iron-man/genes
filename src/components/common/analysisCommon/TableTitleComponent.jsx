@@ -15,6 +15,18 @@ class TableTitleComponent extends Component {
     };
   }
 
+  static getDerivedStateFromProps(nextProps) {
+    if (nextProps.reSet) {
+      return {
+        indeterminate: false,
+        checkAll: true,
+        checkedList: nextProps.plainOptions,
+        plainOptions: nextProps.plainOptions
+      };
+    }
+    return null;
+  }
+
   onChange = checkedList => {
     this.setState(
       {
@@ -89,7 +101,9 @@ class TableTitleComponent extends Component {
     );
     return (
       <div className="table-titles-container">
-        <div className="title-text">样本表格</div>
+        <div className="title-text">
+          {this.props.title ? this.props.title : "样本表格"}
+        </div>
         <div className="search-content">
           <Input
             placeholder="搜索具体列表"

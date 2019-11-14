@@ -7,7 +7,12 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { checkBoxChangeMethod } from "../../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import { alphaIndexData } from "../data";
 const { TabPane } = Tabs;
 const { Option } = Select;
 const { Panel } = Collapse;
@@ -18,7 +23,7 @@ class AlphaIndex extends Component {
     this.state = {
       current: 1,
       pageSize: 10,
-      total: 100,
+      total: 0,
       collapseData: [
         {
           title: "功能简介",
@@ -48,7 +53,7 @@ class AlphaIndex extends Component {
       columns: [
         {
           title: "Sample",
-          dataIndex: "sample",
+          dataIndex: "Sample",
           align: "center"
         },
         {
@@ -88,7 +93,10 @@ class AlphaIndex extends Component {
         }
       ],
       columns_backend: [],
-      dataSource: []
+      dataSource: [],
+      originalData: [],
+      searchOriginalData: [],
+      searchValue: ""
     };
   }
 
@@ -97,21 +105,51 @@ class AlphaIndex extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   componentDidMount() {
+    this.getData(alphaIndexData, this.state.current, this.state.pageSize);
     this.setState({
-      columns_backend: this.state.columns
+      columns_backend: this.state.columns,
+      originalData: alphaIndexData,
+      total: alphaIndexData.length,
+      searchOriginalData: alphaIndexData
     });
   }
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr
+    });
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
+  };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
@@ -171,6 +209,7 @@ class AlphaIndex extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
                   />
                   <TableComponent
                     current={current}

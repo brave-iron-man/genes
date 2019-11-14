@@ -7,8 +7,12 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { checkBoxChangeMethod } from "../../../utils/tableMethods";
-
+import {
+  checkBoxChangeMethod,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import { stochasticAnalysisData } from "../data";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
@@ -19,8 +23,34 @@ class StochasticAnalysis extends Component {
     this.state = {
       current: 1,
       pageSize: 10,
-      total: 100,
+      total: 0,
       classificationLevel: "ASV_or_OTU",
+      classificationLevelOptions: [
+        {
+          name: "ASV_or_OTU",
+          value: "ASV_or_OTU"
+        },
+        {
+          name: "phylum",
+          value: "phylum"
+        },
+        {
+          name: "class",
+          value: "class"
+        },
+        {
+          name: "order",
+          value: "order"
+        },
+        {
+          name: "family",
+          value: "family"
+        },
+        {
+          name: "genus",
+          value: "genus"
+        }
+      ],
       collapseData: [
         {
           title: "功能简介",
@@ -36,7 +66,12 @@ class StochasticAnalysis extends Component {
           }
         }
       ],
-      plainOptions: ["feature", "importance"],
+      plainOptions: [
+        "feature",
+        "importance",
+        "ASV_id_used_only_in_this_analysis",
+        "taxonomy"
+      ],
       columns: [
         {
           title: "feature",
@@ -47,22 +82,47 @@ class StochasticAnalysis extends Component {
           title: "importance",
           dataIndex: "importance",
           align: "center"
+        },
+        {
+          title: "ASV_id_used_only_in_this_analysis",
+          dataIndex: "ASV_id_used_only_in_this_analysis",
+          align: "center"
+        },
+        {
+          title: "taxonomy",
+          dataIndex: "taxonomy",
+          align: "center"
         }
       ],
       columns_backend: [],
-      dataSource: []
+      dataSource: [],
+      originalData: [],
+      searchOriginalData: [],
+      searchValue: ""
     };
   }
 
   componentDidMount() {
+    this.getData(
+      stochasticAnalysisData,
+      this.state.current,
+      this.state.pageSize
+    );
     this.setState({
-      columns_backend: this.state.columns
+      columns_backend: this.state.columns,
+      originalData: stochasticAnalysisData,
+      total: stochasticAnalysisData.length,
+      searchOriginalData: stochasticAnalysisData
     });
   }
 
-  selectChange = value => {
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
     this.setState({
-      classificationLevel: value
+      searchValue: value,
+      searchOriginalData: arr
     });
   };
 
@@ -71,15 +131,37 @@ class StochasticAnalysis extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
+  };
+
+  selectChange = value => {
+    this.setState({
+      classificationLevel: value
+    });
   };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
@@ -90,6 +172,7 @@ class StochasticAnalysis extends Component {
 
   render() {
     const {
+      classificationLevelOptions,
       collapseData,
       classificationLevel,
       total,
@@ -142,6 +225,7 @@ class StochasticAnalysis extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
                   />
                   <TableComponent
                     current={current}
@@ -171,12 +255,13 @@ class StochasticAnalysis extends Component {
                         defaultValue={classificationLevel}
                         onChange={this.selectChange}
                       >
-                        <Option value="ASV_or_OTU">ASV_or_OTU</Option>
-                        <Option value="phylum">phylum</Option>
-                        <Option value="class">class</Option>
-                        <Option value="order">order</Option>
-                        <Option value="family">family</Option>
-                        <Option value="genus">genus</Option>
+                        {classificationLevelOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                   </div>

@@ -1,13 +1,10 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Radio } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { checkBoxChangeMethod } from "../../../utils/tableMethods";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -16,9 +13,6 @@ class VeenComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      current: 1,
-      pageSize: 10,
-      total: 100,
       radioValue: 1,
       radioStyle: 1,
       selected: [true, false],
@@ -36,50 +30,8 @@ class VeenComponent extends Component {
             table_notes: "无"
           }
         }
-      ],
-      plainOptions: [
-        "columns1",
-        "columns2",
-        "columns3",
-        "columns4",
-        "columns5"
-      ],
-      columns: [
-        {
-          title: "columns1",
-          dataIndex: "columns1",
-          align: "center"
-        },
-        {
-          title: "columns2",
-          dataIndex: "columns2",
-          align: "center"
-        },
-        {
-          title: "columns3",
-          dataIndex: "columns3",
-          align: "center"
-        },
-        {
-          title: "columns4",
-          dataIndex: "columns4",
-          align: "center"
-        },
-        {
-          title: "columns5",
-          dataIndex: "columns5",
-          align: "center"
-        }
-      ],
-      dataSource: [],
-      columns_backend: []
+      ]
     };
-  }
-
-  componentDidMount() {
-    this.setState({
-      columns_backend: this.state.columns
-    });
   }
 
   radioChange = (name, e) => {
@@ -102,41 +54,12 @@ class VeenComponent extends Component {
     });
   };
 
-  onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
-  };
-
   downloadImage = value => {};
-
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
-  };
-
-  downloadClick = value => {};
 
   submitClick = () => {};
 
   render() {
-    const {
-      collapseData,
-      radioValue,
-      radioStyle,
-      selected,
-      current,
-      pageSize,
-      total,
-      plainOptions,
-      dataSource,
-      columns
-    } = this.state;
+    const { collapseData, radioValue, radioStyle, selected } = this.state;
 
     return (
       <div className="analysis-container">
@@ -176,19 +99,7 @@ class VeenComponent extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
-                  />
-                  <TableComponent
-                    current={current}
-                    pageSize={pageSize}
-                    total={total}
-                    columns={columns}
-                    onTableChange={this.onTableChange}
-                    dataSource={dataSource}
-                  />
+                  暂无表格数据
                 </div>
               </TabPane>
             </Tabs>

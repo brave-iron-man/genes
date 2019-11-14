@@ -7,7 +7,12 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { checkBoxChangeMethod } from "../../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  pagingMethod,
+  searchMethod
+} from "../../../utils/tableMethods";
+import { differenceAnalysisData } from "../data";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -19,10 +24,60 @@ class DifferenceAnalysis extends Component {
     this.state = {
       current: 1,
       pageSize: 10,
-      total: 100,
+      total: 0,
       analysisMethod: "Jaccard",
+      analysisMethodOptions: [
+        {
+          name: "Jaccard",
+          value: "Jaccard"
+        },
+        {
+          name: "Bray-Curtis",
+          value: "Bray-Curtis"
+        },
+        {
+          name: "unweighted UniFrac",
+          value: "unweighted UniFrac"
+        },
+        {
+          name: "weighted UniFrac",
+          value: "weighted UniFrac"
+        }
+      ],
       checkMethod: "permanova",
+      checkMethodOptions: [
+        {
+          name: "permanova",
+          value: "permanova"
+        },
+        {
+          name: "anosim",
+          value: "anosim"
+        },
+        {
+          name: "permdisp",
+          value: "permdisp"
+        }
+      ],
       sampleSelection: "A",
+      sampleSelectionOptions: [
+        {
+          name: "A",
+          value: "A"
+        },
+        {
+          name: "B",
+          value: "B"
+        },
+        {
+          name: "C",
+          value: "C"
+        },
+        {
+          name: "D",
+          value: "D"
+        }
+      ],
       collapseData: [
         {
           title: "功能简介",
@@ -85,15 +140,36 @@ class DifferenceAnalysis extends Component {
         }
       ],
       columns_backend: [],
-      dataSource: []
+      dataSource: [],
+      originalData: [],
+      searchOriginalData: [],
+      searchValue: ""
     };
   }
 
   componentDidMount() {
+    this.getData(
+      differenceAnalysisData,
+      this.state.current,
+      this.state.pageSize
+    );
     this.setState({
-      columns_backend: this.state.columns
+      columns_backend: this.state.columns,
+      originalData: differenceAnalysisData,
+      total: differenceAnalysisData.length,
+      searchOriginalData: differenceAnalysisData
     });
   }
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.getData(arr, 1, this.state.pageSize);
+    this.setState({
+      searchValue: value,
+      searchOriginalData: arr
+    });
+  };
 
   selectChange = (name, value) => {
     this.setState({
@@ -106,15 +182,31 @@ class DifferenceAnalysis extends Component {
       current: current,
       pageSize: pageSize
     });
+    this.getData(this.state.searchOriginalData, current, pageSize);
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
   };
 
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState({
-      columns: new_columns
-    });
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   downloadClick = value => {};
@@ -125,6 +217,9 @@ class DifferenceAnalysis extends Component {
 
   render() {
     const {
+      analysisMethodOptions,
+      checkMethodOptions,
+      sampleSelectionOptions,
       collapseData,
       analysisMethod,
       checkMethod,
@@ -179,6 +274,7 @@ class DifferenceAnalysis extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
+                    searchChange={this.searchChange}
                   />
                   <TableComponent
                     current={current}
@@ -208,14 +304,13 @@ class DifferenceAnalysis extends Component {
                         defaultValue={analysisMethod}
                         onChange={this.selectChange}
                       >
-                        <Option value="Jaccard">Jaccard</Option>
-                        <Option value="Bray-Curtis">Bray-Curtis</Option>
-                        <Option value="unweighted UniFrac">
-                          unweighted UniFrac
-                        </Option>
-                        <Option value="weighted UniFrac">
-                          weighted UniFrac
-                        </Option>
+                        {analysisMethodOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -226,9 +321,13 @@ class DifferenceAnalysis extends Component {
                           this.selectChange("checkMethod", value)
                         }
                       >
-                        <Option value="permanova">permanova</Option>
-                        <Option value="anosim">anosim</Option>
-                        <Option value="permdisp">permdisp</Option>
+                        {checkMethodOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -239,10 +338,13 @@ class DifferenceAnalysis extends Component {
                           this.selectChange("sampleSelection", value)
                         }
                       >
-                        <Option value="A">A</Option>
-                        <Option value="B">B</Option>
-                        <Option value="C">C</Option>
-                        <Option value="D">D</Option>
+                        {sampleSelectionOptions.map(item => {
+                          return (
+                            <Option value={item.value} key={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
                       </Select>
                     </div>
                   </div>
