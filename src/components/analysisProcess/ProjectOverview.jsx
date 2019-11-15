@@ -1,8 +1,13 @@
 import React, { Component } from "react";
 import HeaderComponent from "../common/analysisCommon/HeaderComponent";
-import { Tabs, Table } from "antd";
+import { Tabs, Table, ConfigProvider } from "antd";
+import locale from "antd/lib/locale-provider/zh_CN";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
-import { checkBoxChangeMethod, searchMethod } from "../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  pagingMethod,
+  searchMethod
+} from "../../utils/tableMethods";
 import { projectOverviewData } from "./data";
 
 const { TabPane } = Tabs;
@@ -12,6 +17,9 @@ class ProjectOverview extends Component {
     super(props);
     this.state = {
       dataSource: [],
+      current: 1,
+      pageSize: 10,
+      total: 0,
       projectColumns: [
         {
           title: "Name",
@@ -142,19 +150,20 @@ class ProjectOverview extends Component {
         }
       ],
       columns_backend: [],
+      dataSource: [],
       originalData: [],
-      searchValue: "",
-      searchOriginalData: []
+      searchOriginalData: [],
+      searchValue: ""
     };
   }
 
   componentDidMount() {
+    this.getData(projectOverviewData, this.state.current, this.state.pageSize);
     this.setState({
       columns_backend: this.state.projectColumns2,
       originalData: projectOverviewData,
       total: projectOverviewData.length,
-      searchOriginalData: projectOverviewData,
-      dataSource: projectOverviewData
+      searchOriginalData: projectOverviewData
     });
   }
 
@@ -166,11 +175,29 @@ class ProjectOverview extends Component {
       value,
       arr
     );
+    this.getData(arr, 1, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr,
-      dataSource: arr
+      searchOriginalData: arr
     });
+  };
+
+  getData = (data, current, pageSize) => {
+    let response = pagingMethod(data, current, pageSize);
+    this.setState({
+      dataSource: response.dataSource,
+      total: data.length,
+      current: response.current,
+      pageSize: response.pageSize
+    });
+  };
+
+  handleTableChange = (current, pageSize) => {
+    this.setState({
+      current: current,
+      pageSize: pageSize
+    });
+    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   checkBoxChange = value => {
@@ -218,7 +245,10 @@ class ProjectOverview extends Component {
               </div>
             </TabPane>
             <TabPane tab="样本信息" key="2">
-              <div className="project-overview other-table-container">
+              <div
+                className="project-overview other-table-container"
+                style={{ paddingBottom: "140px" }}
+              >
                 <div style={{ width: "60%" }}>
                   <TableTitleComponent
                     plainOptions={plainOptions}
@@ -227,13 +257,24 @@ class ProjectOverview extends Component {
                     searchChange={this.searchChange}
                   />
                 </div>
-
-                <Table
-                  columns={projectColumns2}
-                  dataSource={dataSource}
-                  pagination={false}
-                  rowKey={(record, index) => `tableKey${index}`}
-                />
+                <ConfigProvider locale={locale}>
+                  <Table
+                    columns={projectColumns2}
+                    dataSource={dataSource}
+                    onChange={this.handleTableChange}
+                    pagination={{
+                      total: this.state.total,
+                      current: this.state.current,
+                      pageSize: this.state.pageSize,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: total => {
+                        return "共 " + total + " 条";
+                      }
+                    }}
+                    rowKey={(record, index) => `tableKey${index}`}
+                  />
+                </ConfigProvider>
               </div>
             </TabPane>
             <TabPane tab="分析参数" key="3">

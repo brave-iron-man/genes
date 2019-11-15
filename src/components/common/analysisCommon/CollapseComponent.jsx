@@ -40,10 +40,12 @@ class CollapseComponent extends Component {
                       className="collapse-content-details"
                       style={{ marginBottom: "10px" }}
                     >
-                      图注：{items.content.graphic_annotation}
+                      <span className="text-tips">i</span>图注：
+                      {items.content.graphic_annotation}
                     </div>
                     <div className="collapse-content-details">
-                      表注：{items.content.table_notes}
+                      <span className="text-tips">i</span>表注：
+                      {items.content.table_notes}
                     </div>
                   </div>
                 ) : (

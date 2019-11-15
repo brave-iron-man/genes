@@ -39,7 +39,8 @@ class Krona extends Component {
           secondTitle="Krona物种组成图"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div className="iframe-container"></div>
+          {/* <div className="left-process-content">
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane
                 tab={
@@ -89,7 +90,7 @@ class Krona extends Component {
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview">
-                  {/* <Collapse
+                  <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
                     expandIcon={({ isActive }) => (
@@ -116,11 +117,11 @@ class Krona extends Component {
                       key="4"
                       style={customPanelStyle}
                     ></Panel>
-                  </Collapse> */}
+                  </Collapse>
                 </div>
               </TabPane>
             </Tabs>
-          </div>
+          </div> */}
         </div>
       </div>
     );

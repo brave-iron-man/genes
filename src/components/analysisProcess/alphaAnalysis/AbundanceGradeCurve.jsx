@@ -37,7 +37,8 @@ class AbundanceGradeCurve extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      isImage: true
     };
   }
 
@@ -83,7 +84,8 @@ class AbundanceGradeCurve extends Component {
       checkAll1,
       checkedList2,
       indeterminate2,
-      checkAll2
+      checkAll2,
+      isImage
     } = this.state;
     return (
       <div className="analysis-container">
@@ -109,11 +111,23 @@ class AbundanceGradeCurve extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img
-                      style={{ width: "70%" }}
-                      src={require("../chartImages/u2828.png")}
-                      alt=""
-                    />
+                    {isImage ? (
+                      <div className="image">
+                        <img
+                          src={require("../chartImages/u2828.png")}
+                          alt=""
+                          style={{ width: "65%" }}
+                        />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>
@@ -127,7 +141,10 @@ class AbundanceGradeCurve extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  暂无表格数据
+                  <div className="no-table">
+                    <img src={require("../../../image/no_data.png")} />
+                    <div className="bottom-text">暂无表格数据</div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

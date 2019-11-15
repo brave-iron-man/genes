@@ -50,7 +50,8 @@ class AsvOtu extends Component {
       columns_backend: [],
       originalData: [],
       searchOriginalData: [],
-      dataSource: []
+      dataSource: [],
+      isImage: false
     };
   }
 
@@ -140,7 +141,8 @@ class AsvOtu extends Component {
       pageSize,
       dataSource,
       columns,
-      plainOptions
+      plainOptions,
+      isImage
     } = this.state;
     return (
       <div className="analysis-container">
@@ -165,7 +167,21 @@ class AsvOtu extends Component {
               >
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
-                  <div className="image-container">此处为图片</div>
+                  <div className="image-container">
+                    {isImage ? (
+                      <div className="image">
+                        <img src="" alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </TabPane>
               <TabPane

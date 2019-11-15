@@ -87,7 +87,8 @@ class PcoaAnalysis extends Component {
       columns_backend: [],
       originalData: [],
       searchOriginalData: [],
-      reSet: false
+      reSet: false,
+      isImage: true
     };
   }
 
@@ -197,7 +198,8 @@ class PcoaAnalysis extends Component {
       plainOptions,
       dataSource,
       columns,
-      reSet
+      reSet,
+      isImage
     } = this.state;
     return (
       <div className="analysis-container">
@@ -223,7 +225,19 @@ class PcoaAnalysis extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u176.png")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <img src={require("../chartImages/u176.png")} alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>

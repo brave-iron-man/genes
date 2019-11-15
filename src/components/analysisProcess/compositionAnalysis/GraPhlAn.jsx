@@ -82,7 +82,10 @@ class GraPhlAn extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  无表格展示
+                  <div className="no-table">
+                    <img src={require("../../../image/no_data.png")} />
+                    <div className="bottom-text">暂无表格数据</div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
