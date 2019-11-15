@@ -192,12 +192,12 @@ class ProjectOverview extends Component {
     });
   };
 
-  handleTableChange = (current, pageSize) => {
+  handleTableChange = value => {
     this.setState({
-      current: current,
-      pageSize: pageSize
+      current: value.current,
+      pageSize: value.pageSize
     });
-    this.getData(this.state.searchOriginalData, current, pageSize);
+    this.getData(this.state.searchOriginalData, value.current, value.pageSize);
   };
 
   checkBoxChange = value => {
@@ -225,7 +225,10 @@ class ProjectOverview extends Component {
       data3,
       projectColumns,
       projectColumns2,
-      plainOptions
+      plainOptions,
+      total,
+      current,
+      pageSize
     } = this.state;
 
     return (
@@ -263,13 +266,14 @@ class ProjectOverview extends Component {
                     dataSource={dataSource}
                     onChange={this.handleTableChange}
                     pagination={{
-                      total: this.state.total,
-                      current: this.state.current,
-                      pageSize: this.state.pageSize,
+                      total: total,
+                      current: current,
+                      pageSize: pageSize,
+                      pageSizeOptions: ["10", "20", "30", "40"],
                       showSizeChanger: true,
                       showQuickJumper: true,
-                      showTotal: total => {
-                        return "共 " + total + " 条";
+                      showTotal: count => {
+                        return "共 " + count + " 条";
                       }
                     }}
                     rowKey={(record, index) => `tableKey${index}`}
