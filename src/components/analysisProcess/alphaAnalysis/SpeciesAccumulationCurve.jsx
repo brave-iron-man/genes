@@ -28,14 +28,15 @@ class SpeciesAccumulationCurve extends Component {
               "表中第一列为样本名，之后各列分别对应每个样本在相同测序深度下的alpha多样性指数计算结果。"
           }
         }
-      ]
+      ],
+      isImage: true
     };
   }
 
   downloadImage = value => {};
 
   render() {
-    const { collapseData } = this.state;
+    const { collapseData, isImage } = this.state;
 
     return (
       <div className="analysis-container">
@@ -61,7 +62,19 @@ class SpeciesAccumulationCurve extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u2699.png")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <img src={require("../chartImages/u2699.png")} alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>
@@ -75,7 +88,10 @@ class SpeciesAccumulationCurve extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  暂无表格数据
+                  <div className="no-table">
+                    <img src={require("../../../image/no_data.png")} />
+                    <div className="bottom-text">暂无表格数据</div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

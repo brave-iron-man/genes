@@ -168,29 +168,12 @@ class MetagenomeSeq extends Component {
           align: "center"
         }
       ],
-      dataSource: [
-        {
-          key: 0,
-          id: "1",
-          logFC: "1212",
-          se: "121",
-          pvalues: "1221",
-          adjPvalues: "1221",
-          kingdom: "121",
-          phylum: "121",
-          class: "121",
-          order: "21",
-          family: "123",
-          genus: "122",
-          species: "12",
-          ASV_id_used_only_in_this_analysis: "1221"
-        }
-      ],
       columns_backend: [],
       dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: ""
+      searchValue: "",
+      isImage: true
     };
   }
 
@@ -270,7 +253,8 @@ class MetagenomeSeq extends Component {
       pageSize,
       columns,
       dataSource,
-      plainOptions
+      plainOptions,
+      isImage
     } = this.state;
 
     return (
@@ -297,7 +281,19 @@ class MetagenomeSeq extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u4495.png")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <img src={require("../chartImages/u4495.png")} alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>

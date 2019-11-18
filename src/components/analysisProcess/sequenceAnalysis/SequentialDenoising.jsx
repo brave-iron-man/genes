@@ -10,7 +10,8 @@ import { IconFont } from "../../common/IconFontComponent";
 import {
   pagingMethod,
   checkBoxChangeMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import { sequentialDenoisingData } from "../data";
 
@@ -26,7 +27,6 @@ class SequentialDenoising extends Component {
       total: 0,
       pageSize: 10,
       tableFile: "table1",
-      searchValue: "",
       tableOptions: [
         {
           name: "table1",
@@ -49,15 +49,6 @@ class SequentialDenoising extends Component {
           value: "table5"
         }
       ],
-      plainOptions: [
-        "SampleID",
-        "Input",
-        "Filtered",
-        "Denoised",
-        "Merged",
-        "Non-chimeric",
-        "Non-singleton"
-      ],
       collapseData: [
         {
           title: "功能简介",
@@ -73,62 +64,41 @@ class SequentialDenoising extends Component {
           }
         }
       ],
-      columns: [
-        {
-          title: "SampleID",
-          dataIndex: "SampleID",
-          align: "center"
-        },
-        {
-          title: "Input",
-          dataIndex: "Input",
-          align: "center"
-        },
-        {
-          title: "Filtered",
-          dataIndex: "Filtered",
-          align: "center"
-        },
-        {
-          title: "Denoised",
-          dataIndex: "Denoised",
-          align: "center"
-        },
-        {
-          title: "Merged",
-          dataIndex: "Merged",
-          align: "center"
-        },
-        {
-          title: "Non-chimeric",
-          dataIndex: "Non_chimeric",
-          align: "center"
-        },
-        {
-          title: "Non-singleton",
-          dataIndex: "Non_singleton",
-          align: "center"
-        }
-      ],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       columns_backend: [],
-      dataSource: [],
       originalData: [],
-      searchOriginalData: []
+      searchOriginalData: [],
+      dataSource: [],
+      isImage: true,
+      reSet: false
     };
   }
 
   componentDidMount() {
+    let originalResponse = dataReorganization(sequentialDenoisingData);
+    this.setState(
+      {
+        columns: originalResponse.columns,
+        searchOriginalData: originalResponse.data,
+        originalData: originalResponse.data,
+        columns_backend: originalResponse.columns,
+        plainOptions: originalResponse.plainOptions,
+        total: originalResponse.data.length,
+        reSet: true
+      },
+      () => {
+        this.setState({
+          reSet: false
+        });
+      }
+    );
     this.getData(
-      sequentialDenoisingData,
+      originalResponse.data,
       this.state.current,
       this.state.pageSize
     );
-    this.setState({
-      columns_backend: this.state.columns,
-      originalData: sequentialDenoisingData,
-      total: sequentialDenoisingData.length,
-      searchOriginalData: sequentialDenoisingData
-    });
   }
 
   searchChange = value => {
@@ -195,7 +165,9 @@ class SequentialDenoising extends Component {
       total,
       columns,
       plainOptions,
-      dataSource
+      dataSource,
+      isImage,
+      reSet
     } = this.state;
     return (
       <div className="analysis-container">
@@ -221,6 +193,7 @@ class SequentialDenoising extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    reSet={reSet}
                   />
                   <TableComponent
                     current={current}
@@ -247,7 +220,19 @@ class SequentialDenoising extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u891.png")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <img src={require("../chartImages/u891.png")} alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>

@@ -31,7 +31,8 @@ class SparseCurve extends Component {
               "表中第一列为样本名，之后各列分别对应每个样本在相同测序深度下的alpha多样性指数计算结果。"
           }
         }
-      ]
+      ],
+      isImage: true
     };
   }
 
@@ -46,13 +47,16 @@ class SparseCurve extends Component {
   submitClick = () => {};
 
   render() {
-    const { collapseData, indexType, displayCategory } = this.state;
+    const { collapseData, indexType, displayCategory, isImage } = this.state;
 
     return (
       <div className="analysis-container">
         <HeaderComponent firstTitle="Alpha多样性分析" secondTitle="稀疏曲线" />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div className="iframe-container">
+           
+          </div>
+          {/* <div className="left-process-content">
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane
                 tab={
@@ -69,7 +73,19 @@ class SparseCurve extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u2567.png")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <img src={require("../chartImages/u2567.png")} alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>
@@ -107,8 +123,8 @@ class SparseCurve extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview">
-                  {/* <div className="form-container">
+                <div className="right-process-overview"> */}
+          {/* <div className="form-container">
                     <div className="element-detail">
                       <span className="form-content-label">指数类型</span>
                       <Select
@@ -155,7 +171,7 @@ class SparseCurve extends Component {
                       运行
                     </div>
                   </div> */}
-                </div>
+          {/* </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview">
@@ -190,7 +206,7 @@ class SparseCurve extends Component {
                 </div>
               </TabPane>
             </Tabs>
-          </div>
+          </div> */}
         </div>
       </div>
     );

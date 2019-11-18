@@ -30,7 +30,8 @@ class VeenComponent extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      isImage: true
     };
   }
 
@@ -59,7 +60,13 @@ class VeenComponent extends Component {
   submitClick = () => {};
 
   render() {
-    const { collapseData, radioValue, radioStyle, selected } = this.state;
+    const {
+      collapseData,
+      radioValue,
+      radioStyle,
+      selected,
+      isImage
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -85,7 +92,19 @@ class VeenComponent extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u4013.png")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <img src={require("../chartImages/u4013.png")} alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>
@@ -99,7 +118,10 @@ class VeenComponent extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  暂无表格数据
+                  <div className="no-table">
+                    <img src={require("../../../image/no_data.png")} />
+                    <div className="bottom-text">暂无表格数据</div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

@@ -92,7 +92,8 @@ class ClassifiedStatistics extends Component {
       dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: ""
+      searchValue: "",
+      isImage: true
     };
   }
 
@@ -179,7 +180,8 @@ class ClassifiedStatistics extends Component {
       pageSize,
       columns,
       plainOptions,
-      dataSource
+      dataSource,
+      isImage
     } = this.state;
 
     return (
@@ -206,7 +208,19 @@ class ClassifiedStatistics extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u174.png")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <img src={require("../chartImages/u174.png")} alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>

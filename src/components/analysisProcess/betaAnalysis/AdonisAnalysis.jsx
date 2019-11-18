@@ -108,7 +108,8 @@ class AdonisAnalysis extends Component {
       dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: ""
+      searchValue: "",
+      isImage: false
     };
   }
 
@@ -186,7 +187,8 @@ class AdonisAnalysis extends Component {
       total,
       plainOptions,
       dataSource,
-      columns
+      columns,
+      isImage
     } = this.state;
 
     return (
@@ -210,7 +212,23 @@ class AdonisAnalysis extends Component {
                 }
                 key="1"
               >
-                <div className="project-overview">此处为图片</div>
+                <div className="project-overview">
+                  <div className="image-container">
+                    {isImage ? (
+                      <div className="image">
+                        <img src="" alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </TabPane>
               <TabPane
                 tab={

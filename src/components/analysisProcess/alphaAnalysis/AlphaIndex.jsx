@@ -96,7 +96,8 @@ class AlphaIndex extends Component {
       dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: ""
+      searchValue: "",
+      isImage: true
     };
   }
 
@@ -164,7 +165,8 @@ class AlphaIndex extends Component {
       total,
       columns,
       plainOptions,
-      dataSource
+      dataSource,
+      isImage
     } = this.state;
 
     return (
@@ -191,7 +193,19 @@ class AlphaIndex extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u2399.jpg")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <img src={require("../chartImages/u2399.jpg")} alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>

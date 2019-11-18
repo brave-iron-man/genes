@@ -47,7 +47,8 @@ class UPGMA extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      isImage: true
     };
   }
 
@@ -62,7 +63,12 @@ class UPGMA extends Component {
   submitClick = () => {};
 
   render() {
-    const { collapseData, analysisMethod, analysisMethodOptions } = this.state;
+    const {
+      collapseData,
+      analysisMethod,
+      analysisMethodOptions,
+      isImage
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -88,7 +94,19 @@ class UPGMA extends Component {
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
                   <div className="image-container">
-                    <img src={require("../chartImages/u3423.png")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <img src={require("../chartImages/u3423.png")} alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>

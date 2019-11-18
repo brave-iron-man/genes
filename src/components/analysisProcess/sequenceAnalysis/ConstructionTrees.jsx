@@ -31,7 +31,8 @@ class ConstructionTrees extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      isImage: false
     };
   }
 
@@ -49,7 +50,12 @@ class ConstructionTrees extends Component {
   submitClick = () => {};
 
   render() {
-    const { collapseData, classificationLevel, abundanceRatio } = this.state;
+    const {
+      collapseData,
+      classificationLevel,
+      abundanceRatio,
+      isImage
+    } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -73,7 +79,21 @@ class ConstructionTrees extends Component {
               >
                 <div className="project-overview">
                   <DownloadComponent downloadImage={this.downloadImage} />
-                  <div className="image-container">此处为图片</div>
+                  <div className="image-container">
+                    {isImage ? (
+                      <div className="image">
+                        <img src="" alt="" />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </TabPane>
               <TabPane
@@ -87,6 +107,57 @@ class ConstructionTrees extends Component {
               >
                 <div className="project-overview">
                   <a>点击下载树文件</a>
+                  <div style={{ marginTop: "20px" }}>
+                    <p>
+                      树文件以Newick格式保存(
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https://en.wikipedia.org/wiki/Newick_format"
+                      >
+                        https://en.wikipedia.org/wiki/Newick_format
+                      </a>
+                      )
+                    </p>
+                    <div>
+                      可使用如下等软件打开
+                      <div style={{ marginLeft: "10px" }}>
+                        <p>
+                          MEGA (
+                          <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="http://www.megasoftware.net/"
+                          >
+                            http://www.megasoftware.net/
+                          </a>
+                          )
+                        </p>
+                        <p>
+                          FigTree (
+                          <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="http://tree.bio.ed.ac.uk/software/figtree/"
+                          >
+                            http://tree.bio.ed.ac.uk/software/figtree/
+                          </a>
+                          )
+                        </p>
+                        <p>
+                          TopiaryExplorer (
+                          <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="http://topiaryexplorer.sourceforge.net/"
+                          >
+                            http://topiaryexplorer.sourceforge.net/
+                          </a>
+                          )
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

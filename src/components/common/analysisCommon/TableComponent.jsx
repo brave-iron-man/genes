@@ -45,7 +45,7 @@ class TableComponent extends React.Component {
               pageSizeOptions={["10", "20", "30", "40"]}
               size="small"
               total={total}
-              showTotal={total => `共 ${total} 条`}
+              showTotal={count => `共 ${count} 条`}
               showSizeChanger
               showQuickJumper
             />
