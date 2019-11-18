@@ -10,7 +10,8 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import { LEfSeData } from "../data";
 const { TabPane } = Tabs;
@@ -24,6 +25,7 @@ class LEfSe extends Component {
       pageSize: 10,
       total: 0,
       radioValue: "1",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       collapseData: [
         {
           title: "功能简介",
@@ -40,51 +42,34 @@ class LEfSe extends Component {
           }
         }
       ],
-      plainOptions: ["Taxa", "Abundace", "Group", "LDA_score", "Pvalue"],
-      columns: [
-        {
-          title: "Taxa",
-          dataIndex: "Taxa",
-          align: "center"
-        },
-        {
-          title: "Abundace",
-          dataIndex: "Abundace",
-          align: "center"
-        },
-        {
-          title: "Group",
-          dataIndex: "Group",
-          align: "center"
-        },
-        {
-          title: "LDA_score",
-          dataIndex: "LDA_score",
-          align: "center"
-        },
-        {
-          title: "Pvalue",
-          dataIndex: "Pvalue",
-          align: "center"
-        }
-      ],
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       columns_backend: [],
-      dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: "",
+      dataSource: [],
       isImage: true
     };
   }
 
   componentDidMount() {
-    this.getData(LEfSeData, this.state.current, this.state.pageSize);
+    let originalResponse = dataReorganization(LEfSeData);
     this.setState({
-      columns_backend: this.state.columns,
-      originalData: LEfSeData,
-      total: LEfSeData.length,
-      searchOriginalData: LEfSeData
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
     });
+
+    this.getData(
+      originalResponse.data,
+      this.state.current,
+      this.state.pageSize
+    );
   }
 
   searchChange = value => {
@@ -149,7 +134,8 @@ class LEfSe extends Component {
       columns,
       plainOptions,
       dataSource,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -207,6 +193,7 @@ class LEfSe extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     current={current}

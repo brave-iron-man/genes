@@ -10,7 +10,8 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   pagingMethod,
   checkBoxChangeMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import { speciesClassificationData } from "../data";
 
@@ -26,8 +27,7 @@ class SpeciesClassification extends Component {
       pageSize: 10,
       total: 0,
       otuData: "table1",
-      dataSource: [],
-      searchValue: "",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       tableOptions: [
         {
           name: "table1",
@@ -66,84 +66,34 @@ class SpeciesClassification extends Component {
           }
         }
       ],
-      plainOptions: [
-        "Sample",
-        "Kingdom",
-        "Phylum",
-        "Class",
-        "Order",
-        "Family",
-        "Genus",
-        "Species",
-        "Unclassified"
-      ],
-      columns: [
-        {
-          title: "Sample",
-          dataIndex: "sample",
-          align: "center"
-        },
-        {
-          title: "Kingdom",
-          dataIndex: "kingdom",
-          align: "center"
-        },
-        {
-          title: "Phylum",
-          dataIndex: "phylum",
-          align: "center"
-        },
-        {
-          title: "Class",
-          dataIndex: "class",
-          align: "center"
-        },
-        {
-          title: "Order",
-          dataIndex: "order",
-          align: "center"
-        },
-        {
-          title: "Family",
-          dataIndex: "family",
-          align: "center"
-        },
-        {
-          title: "Genus",
-          dataIndex: "Genus",
-          align: "center"
-        },
-        {
-          title: "Species",
-          dataIndex: "Species",
-          align: "center"
-        },
-        {
-          title: "Unclassified",
-          dataIndex: "Unclassified",
-          align: "center"
-        }
-      ],
-      originalData: [],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       columns_backend: [],
+      originalData: [],
       searchOriginalData: [],
+      dataSource: [],
       isImage: true
     };
   }
 
   componentDidMount() {
     //此处的data是接口返回的所有的数据
+    let originalResponse = dataReorganization(speciesClassificationData);
+    this.setState({
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
+    });
+
     this.getData(
-      speciesClassificationData,
+      originalResponse.data,
       this.state.current,
       this.state.pageSize
     );
-    this.setState({
-      originalData: speciesClassificationData,
-      searchOriginalData: speciesClassificationData,
-      total: speciesClassificationData.length,
-      columns_backend: this.state.columns
-    });
   }
 
   searchChange = value => {
@@ -211,7 +161,8 @@ class SpeciesClassification extends Component {
       total,
       dataSource,
       plainOptions,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -268,6 +219,7 @@ class SpeciesClassification extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     dataSource={dataSource}

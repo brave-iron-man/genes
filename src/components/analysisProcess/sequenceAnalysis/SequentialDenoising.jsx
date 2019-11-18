@@ -27,6 +27,7 @@ class SequentialDenoising extends Component {
       total: 0,
       pageSize: 10,
       tableFile: "table1",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       tableOptions: [
         {
           name: "table1",
@@ -167,6 +168,7 @@ class SequentialDenoising extends Component {
       plainOptions,
       dataSource,
       isImage,
+      downloadOptions,
       reSet
     } = this.state;
     return (
@@ -193,6 +195,7 @@ class SequentialDenoising extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                     reSet={reSet}
                   />
                   <TableComponent

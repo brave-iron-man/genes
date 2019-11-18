@@ -10,7 +10,8 @@ import { IconFont } from "../../common/IconFontComponent";
 import {
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import { classifiedStatisticsData } from "../data";
 const { TabPane } = Tabs;
@@ -26,6 +27,7 @@ class ClassifiedStatistics extends Component {
       total: 0,
       classificationLevel: "phylum",
       topData: "",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       collapseData: [
         {
           title: "功能简介",
@@ -41,74 +43,33 @@ class ClassifiedStatistics extends Component {
           }
         }
       ],
-      plainOptions: [
-        "Sample",
-        "Phylum",
-        "Class",
-        "Order",
-        "Family",
-        "Genus",
-        "Species",
-        "Unclassified"
-      ],
-      columns: [
-        {
-          title: "Sample",
-          dataIndex: "Sample",
-          align: "center"
-        },
-        {
-          title: "Phylum",
-          dataIndex: "Phylum",
-          align: "center"
-        },
-        {
-          title: "Class",
-          dataIndex: "Class",
-          align: "center"
-        },
-        {
-          title: "Order",
-          dataIndex: "Order",
-          align: "center"
-        },
-        {
-          title: "Family",
-          dataIndex: "Family",
-          align: "center"
-        },
-        {
-          title: "Genus",
-          dataIndex: "Genus",
-          align: "center"
-        },
-        {
-          title: "Species",
-          dataIndex: "Species",
-          align: "center"
-        }
-      ],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       columns_backend: [],
-      dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: "",
+      dataSource: [],
       isImage: true
     };
   }
 
   componentDidMount() {
+    let originalResponse = dataReorganization(classifiedStatisticsData);
+    this.setState({
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
+    });
+
     this.getData(
-      classifiedStatisticsData,
+      originalResponse.data,
       this.state.current,
       this.state.pageSize
     );
-    this.setState({
-      columns_backend: this.state.columns,
-      originalData: classifiedStatisticsData,
-      total: classifiedStatisticsData.length,
-      searchOriginalData: classifiedStatisticsData
-    });
   }
 
   searchChange = value => {
@@ -181,7 +142,8 @@ class ClassifiedStatistics extends Component {
       columns,
       plainOptions,
       dataSource,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -239,6 +201,7 @@ class ClassifiedStatistics extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     current={current}

@@ -6,8 +6,10 @@ import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../utils/tableMethods";
+import { handleFetchPostJson } from "../../request/request";
 import { projectOverviewData } from "./data";
 
 const { TabPane } = Tabs;
@@ -44,49 +46,37 @@ class ProjectOverview extends Component {
           }
         }
       ],
-      plainOptions: ["sample-id", "Treat1", "Description"],
-      projectColumns2: [
+
+      first_data: [
         {
-          title: "sample-id",
-          dataIndex: "sampleId",
-          align: "center"
+          key: 0,
+          name: "项目编号",
+          detail: ""
         },
-        {
-          title: "Treat1",
-          dataIndex: "Treat1",
-          align: "center"
-        },
-        {
-          title: "Description",
-          dataIndex: "Description",
-          align: "center"
-        }
-      ],
-      data1: [
         {
           key: 1,
-          name: "项目编号",
-          detail: "PJXXXXXX"
+          name: "项目名称",
+          detail: ""
         },
         {
           key: 2,
           name: "项目类别",
-          detail: "微生物群落多样性组成谱研究"
+          detail: ""
         },
         {
           key: 3,
           name: "项目描述",
-          detail: "土壤微生物多样性分析"
+          detail: ""
         },
         {
           key: 4,
           name: "项目类型",
-          detail: "标准生物信息分析"
+          detail: ""
         },
         {
           key: 5,
           name: "完成日期",
-          detail: "2019-01-05"
+          detail: ""
         }
       ],
       data2: [
@@ -121,7 +111,7 @@ class ProjectOverview extends Component {
           Description: "Microbial analysis"
         }
       ],
-      data3: [
+      third_data: [
         {
           key: 1,
           name: "测序引物",
@@ -149,6 +139,8 @@ class ProjectOverview extends Component {
           detail: "V1"
         }
       ],
+      plainOptions: [],
+      projectColumns2: [],
       columns_backend: [],
       dataSource: [],
       originalData: [],
@@ -158,12 +150,49 @@ class ProjectOverview extends Component {
   }
 
   componentDidMount() {
-    this.getData(projectOverviewData, this.state.current, this.state.pageSize);
-    this.setState({
-      columns_backend: this.state.projectColumns2,
-      originalData: projectOverviewData,
-      total: projectOverviewData.length,
-      searchOriginalData: projectOverviewData
+    handleFetchPostJson("/micdiv/project_info/", {
+      project_id: "MD2019111617O1PY",
+      sample_info_file:
+        "data/user/psnbiao/project_data/2019/6/Mg201901011/MgPL201901251/1_rawdata/sampleInfo.tsv",
+      data_source: "raw"
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let first_data = this.state.first_data;
+        let third_data = this.state.third_data;
+        let para_info = res.data.para_info,
+          project_info = res.data.project_info,
+          sample_file_content = res.data.sample_data.sample_file_content;
+        first_data[0]["detail"] = project_info.project_id;
+        first_data[1]["detail"] = project_info.project_name;
+        first_data[2]["detail"] = project_info.project_class;
+        first_data[3]["detail"] = project_info.project_description;
+        first_data[4]["detail"] = project_info.project_type;
+        first_data[5]["detail"] = project_info.project_endtime;
+        third_data[0][
+          "detail"
+        ] = `F:${para_info.forward_primer} R:${para_info.reverse_primer}`;
+        third_data[1]["detail"] = para_info.sequencing_region;
+        third_data[2]["detail"] = para_info.database;
+        third_data[4]["detail"] = para_info.app_version;
+
+        let originalResponse = dataReorganization(sample_file_content);
+        this.setState({
+          projectColumns2: originalResponse.columns,
+          searchOriginalData: originalResponse.data,
+          originalData: originalResponse.data,
+          columns_backend: originalResponse.columns,
+          plainOptions: originalResponse.plainOptions,
+          total: originalResponse.data.length,
+          first_data: first_data,
+          third_data: third_data
+        });
+
+        this.getData(
+          originalResponse.data,
+          this.state.current,
+          this.state.pageSize
+        );
+      }
     });
   }
 
@@ -220,9 +249,9 @@ class ProjectOverview extends Component {
 
   render() {
     const {
-      data1,
+      first_data,
       dataSource,
-      data3,
+      third_data,
       projectColumns,
       projectColumns2,
       plainOptions,
@@ -236,11 +265,11 @@ class ProjectOverview extends Component {
         <HeaderComponent firstTitle="项目概况" />
         <div className="analysis-content tabs-modify">
           <Tabs defaultActiveKey="1" onChange={this.callback}>
-            <TabPane tab="样本信息" key="1">
+            <TabPane tab="项目信息" key="1">
               <div className="project-overview other-table-container">
                 <Table
                   columns={projectColumns}
-                  dataSource={data1}
+                  dataSource={first_data}
                   bordered
                   pagination={false}
                   showHeader={false}
@@ -258,6 +287,7 @@ class ProjectOverview extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={["TSV"]}
                   />
                 </div>
                 <ConfigProvider locale={locale}>
@@ -265,6 +295,7 @@ class ProjectOverview extends Component {
                     columns={projectColumns2}
                     dataSource={dataSource}
                     onChange={this.handleTableChange}
+                    bordered
                     pagination={{
                       total: total,
                       current: current,
@@ -285,7 +316,7 @@ class ProjectOverview extends Component {
               <div className="project-overview other-table-container">
                 <Table
                   columns={projectColumns}
-                  dataSource={data3}
+                  dataSource={third_data}
                   bordered
                   pagination={false}
                   showHeader={false}

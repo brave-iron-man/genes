@@ -15,9 +15,9 @@ class DownloadComponent extends Component {
   render() {
     const menu = (
       <Menu>
-        <Menu.Item>
+        {/* <Menu.Item>
           <a onClick={() => this.downloadImage("jpg")}>下载jpg</a>
-        </Menu.Item>
+        </Menu.Item> */}
         <Menu.Item>
           <a onClick={() => this.downloadImage("png")}>下载png</a>
         </Menu.Item>

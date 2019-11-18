@@ -30,6 +30,7 @@ class PCAComponent extends Component {
       pageSize2: 10,
       total2: 0,
       graphicStyle: "common",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       graphicStyleOptions: [
         {
           name: "common",
@@ -222,7 +223,8 @@ class PCAComponent extends Component {
       plainOptions2,
       dataSource2,
       columns2,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -284,6 +286,7 @@ class PCAComponent extends Component {
                       downloadClick={this.downloadClick}
                       title="PCA Sample Score"
                       searchChange={value => this.searchChange(value, "sample")}
+                      downloadOptions={downloadOptions}
                     />
                     <TableComponent
                       current={current1}
@@ -305,6 +308,7 @@ class PCAComponent extends Component {
                       downloadClick={this.downloadClick}
                       title="PCA Taxa Score"
                       searchChange={value => this.searchChange(value, "taxa")}
+                      downloadOptions={downloadOptions}
                     />
                     <TableComponent
                       current={current2}

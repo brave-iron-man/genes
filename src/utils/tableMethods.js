@@ -25,13 +25,11 @@ const checkBoxChangeMethod = function(value, columns, new_columns) {
 };
 
 const searchMethod = function(dataSource, columns, value, filterData) {
-  const columns_filter = [];
-
+  let columns_filter = [];
   for (let i = 0; i < columns.length; i++) {
     columns_filter.push(columns[i]["dataIndex"]);
   }
-
-  const df = new DataFrame(dataSource, columns_filter);
+  let df = new DataFrame(dataSource, columns_filter);
   df.filter(row => {
     return (
       row.toArray().reduce((t, c) => {
@@ -50,7 +48,7 @@ const dataReorganization = asvOtuData => {
   columnsData.forEach(item => {
     columns.push({
       title: item,
-      dataIndex: item.replace(/[&\|\\\*^%$#@\-]/g, ""),
+      dataIndex: item.replace(/[&\|\\\*^%$@\-\s*]/g, ""),
       align: "center"
     });
   });
@@ -58,10 +56,11 @@ const dataReorganization = asvOtuData => {
   asvOtuData.slice(1).forEach(item => {
     let obj = {};
     item.forEach((items, index) => {
-      obj[columnsData[index].replace(/[&\|\\\*^%$#@\-]/g, "")] = items;
+      obj[columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "")] = items;
     });
     newData.push(obj);
   });
+
   return {
     columns: columns,
     data: newData,
