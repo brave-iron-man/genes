@@ -8,10 +8,31 @@ import {
   Popconfirm,
   Form,
   message,
-  Upload
+  Upload,
+  Tooltip
 } from "antd";
-import { sampleRe } from "../../utils/utils";
+import axios from "axios";
+import api from "../../fetch/fetch";
+import { handleFetchGet, handleFetchPost } from "../../request/request";
+import { sampleRe, storageFn, baseUrlJson } from "../../utils/utils";
 import "../../style/sampleInfo";
+
+// 表格数据格式转换
+const data = data => {
+  let dataArr = [];
+  data.forEach((item, index) => {
+    dataArr.push({
+      key: index.toString(),
+      R1: item.R1,
+      R2: item.R2,
+      No: item.num,
+      LibID: item.lib_name,
+      SampleID: item.sample_name
+    });
+  });
+  return dataArr;
+};
+
 const EditableContext = React.createContext();
 const EditableRow = ({ form, index, ...props }) => (
   <EditableContext.Provider value={form}>
@@ -20,27 +41,14 @@ const EditableRow = ({ form, index, ...props }) => (
 );
 const EditableFormRow = Form.create()(EditableRow);
 class SampleInfo extends Component {
+  form = {};
   state = {
+    url: "",
+    count: 0, // 记录下载次数，没有下载过是不可点击上传文件
     selectKey: [], // 选中的元素key
     editingKey: "", // 编辑的元素
-    dataSource: [
-      {
-        key: "0",
-        No: "Edward King 0",
-        SampleID: "32",
-        LibID: "London, Park Lane no. 0",
-        R1: "12",
-        R2: "12"
-      },
-      {
-        key: "1",
-        No: "Edward King 0",
-        SampleID: "32",
-        LibID: "London, Park Lane no. 0",
-        R1: "12",
-        R2: "12"
-      }
-    ]
+    dataSource: [],
+    len: false // 记录数组的删除变化
   };
   columns = [
     {
@@ -89,6 +97,57 @@ class SampleInfo extends Component {
     }
   ];
 
+  async componentDidMount() {
+    this.setState({
+      originData: [...this.props.data],
+      dataSource: [...data(this.props.data)]
+    });
+  }
+
+  // 数据转换
+  dataTransform = () => {
+    const source = [...this.state.dataSource];
+    const data = [...this.state.originData];
+    return {
+      source,
+      data
+    };
+  };
+  // 下载
+  download = type => {
+    this.setState(state => ({
+      count: ++state.count
+    }));
+    if (!this.state.dataSource.length) {
+      message.warning("暂无数据！");
+    } else {
+      this.seqTsvlink(type);
+    }
+  };
+  // 保存、下载接口
+  seqTsvlink = type => {
+    handleFetchPost(api.seq_tsvlink, {
+      seq_data_path: this.props.path,
+      seq_json_data: JSON.stringify(this.state.originData)
+    })
+      .then(res => {
+        if (!res.data.code) {
+          if (type === "download") {
+            location.href = res.data.tsv_link;
+          } else {
+            message.success("保存成功！");
+          }
+        } else {
+          if (type === "download") {
+            message.error("下载失败！");
+          } else {
+            message.error("保存失败！");
+          }
+        }
+      })
+      .catch(err => {});
+  };
+
   // 判读是否可编辑
   isEditing = record => {
     return record.key === this.state.editingKey ? "editable" : "";
@@ -97,57 +156,94 @@ class SampleInfo extends Component {
   // 编辑
   toggleEdit = record => {
     this.setState({
+      len: true,
       editingKey: record.key
     });
   };
 
   // 单个删除
   handleDelete = key => {
-    const dataSource = [...this.state.dataSource];
-    this.setState({
-      selectKey: [],
-      dataSource: dataSource.filter(item => item.key !== key)
-    });
+    let { data, source } = this.dataTransform();
+    const index = source.findIndex(item => key === item.key);
+    data.splice(index, 1);
+    source.splice(index, 1);
+    this.setState(state => ({
+      len: true,
+      editingKey: "",
+      selectKey: state.selectKey.filter(item => item !== key),
+      originData: data,
+      dataSource: source
+    }));
   };
 
   // 单个或多个删除
   delete = () => {
     if (!this.state.dataSource.length) return;
-    let data = [...this.state.dataSource];
+    let { data, source } = this.dataTransform();
     for (let i = 0; i < this.state.selectKey.length; i++) {
-      data.forEach((item, index) => {
-        if (data[index].key == this.state.selectKey[i]) {
+      source.forEach((item, index) => {
+        if (item.key == this.state.selectKey[i]) {
+          source.splice(index, 1);
           data.splice(index, 1);
         }
       });
     }
-    this.setState({
-      editingKey: "",
+    this.setState(state => ({
+      len: true,
+      editingKey: state.selectKey.includes(state.editingKey)
+        ? ""
+        : state.editingKey,
       selectKey: [],
-      dataSource: data
-    });
+      originData: data,
+      dataSource: source
+    }));
   };
 
   // 保存
   handleSave = e => {
-    if (!this.state.editingKey) return;
-    const newData = [...this.state.dataSource];
-    const index = newData.findIndex(item => this.state.editingKey === item.key);
-    const item = newData[index];
-    this.form.validateFields((error, values) => {
-      if (error) {
-        return;
-      }
-      let newVal = { ...item, ...values };
-      newData.splice(index, 1, {
-        ...newVal
-      });
+    if (!this.state.editingKey && this.state.len) {
       this.setState({
-        editingKey: "",
-        dataSource: newData
+        len: false
       });
-    });
+      this.seqTsvlink();
+    } else if (this.state.editingKey) {
+      let { data, source } = this.dataTransform();
+      const index = source.findIndex(
+        item => this.state.editingKey === item.key
+      );
+      const item = source[index];
+      const originItem = data[index];
+      this.form[this.state.editingKey].validateFields((error, values) => {
+        if (error) {
+          return;
+        }
+        let newVal = { ...item, ...values };
+        let newOriginVal = {
+          ...originItem,
+          ...{ sample_name: values.SampleID }
+        };
+        source.splice(index, 1, {
+          ...newVal
+        });
+        data.splice(index, 1, {
+          ...newOriginVal
+        });
+
+        this.setState(
+          {
+            len: false,
+            editingKey: "",
+            originData: data,
+            dataSource: source
+          },
+          () => {
+            this.seqTsvlink();
+          }
+        );
+      });
+    }
   };
+
   // 取消
   handleCancel = () => {
     this.setState({
@@ -158,9 +254,8 @@ class SampleInfo extends Component {
   // 生成input或children
   renderCell = (form, props) => {
     // console.log(form);
-    // console.log(props);
-    this.form = form;
     const { children, dataIndex, record, title, editing } = props;
+    this.form[record.key] = form;
     return editing ? (
       <Form.Item style={{ margin: 0 }}>
         {form.getFieldDecorator(dataIndex, {
@@ -170,9 +265,9 @@ class SampleInfo extends Component {
               validator: (rule, value, callback) => {
                 let { key } = record;
                 let same = false;
-                key = Number(key);
                 let data = [...this.state.dataSource];
-                data.splice(key, 1);
+                const index = data.findIndex(item => key === item.key);
+                data.splice(index, 1);
                 for (let i = 0; i < data.length; i++) {
                   for (let j in data[i]) {
                     if (data[i][j] === value) {
@@ -190,7 +285,6 @@ class SampleInfo extends Component {
               message: () => {
                 return (
                   <div style={{ fontSize: 12 }}>
-                    {/* <div>{title} is required.</div> */}
                     <div>*&nbsp;由字母、数字、下划线</div>
                     <div>*&nbsp;必须以字母开头</div>
                     <div>*&nbsp;同一分组下组名不同</div>
@@ -237,6 +331,45 @@ class SampleInfo extends Component {
     });
   };
 
+  // 上传前
+  beforeUpload = file => {
+    if (!file.name.endsWith(".tsv")) {
+      message.error("请上传tsv格式文件！");
+      return false;
+    } else if (file.size / 1024 / 1024 > 2) {
+      message.error("上传的文件不能大于2M！");
+      return false;
+    }
+  };
+  // 文件变化
+  onChange = file => {
+    if (file.file.status === "done") {
+      this.uploadSeqtsv(file.file.originFileObj);
+    }
+  };
+
+  // 上传文件接口
+  uploadSeqtsv = file => {
+    let data = new FormData();
+    data.append("seq_tsv_file", file);
+    data.append("seq_data_path", this.props.path);
+    axios({
+      method: "POST",
+      headers: { Authorization: "Bearer " + storageFn("token") },
+      data: data,
+      url: baseUrlJson[process.env.NODE_ENV] + api.upload_seqtsv
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            dataSource: [...data(res.data.res_list)]
+          });
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {});
+  };
   render() {
     // 显示checkbox
     const rowSelection = {
@@ -292,13 +425,41 @@ class SampleInfo extends Component {
             <div></div>
             <div className="si-c-header-txt">样品对应信息表</div>
             <div className="si-c-header-icon">
-              <Upload>
-                <Icon type="to-top" className="si-c-header-icon-item1" />
+              <Upload
+                accept=".tsv"
+                showUploadList={false}
+                action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                beforeUpload={this.beforeUpload}
+                onChange={this.onChange}
+                disabled={this.state.count ? false : true}
+                className={`${this.state.count ? "cursor" : ""}`}
+              >
+                <Tooltip
+                  placement="top"
+                  title={
+                    this.state.count ? (
+                      ""
+                    ) : (
+                      <div style={{ fontSize: 12 }}>
+                        <div>请先下载后再上传</div>
+                        <div>且目前支持tsv文件</div>
+                      </div>
+                    )
+                  }
+                >
+                  <Icon type="to-top" className="si-c-header-icon-item1" />
+                </Tooltip>
               </Upload>
-              <Icon
-                type="vertical-align-bottom"
-                className="si-c-header-icon-item2"
-              />
+              <Tooltip
+                placement="top"
+                title={<div style={{ fontSize: 12 }}>下载全部数据</div>}
+              >
+                <Icon
+                  onClick={() => this.download("download")}
+                  type="vertical-align-bottom"
+                  className="si-c-header-icon-item2"
+                />
+              </Tooltip>
             </div>
           </div>
           <div className="si-content-section">
@@ -342,7 +503,7 @@ class SampleInfo extends Component {
             <div className="sic-footer-right">
               <div
                 className={`sic-footer-right-item1${
-                  this.state.editingKey ? " sic-footer-right-save" : ""
+                  this.state.len ? " sic-footer-right-save" : ""
                 }`}
                 onClick={this.handleSave}
               >

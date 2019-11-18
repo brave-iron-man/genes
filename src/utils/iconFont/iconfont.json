@@ -158,6 +158,76 @@
       "font_class": "version",
       "unicode": "e629",
       "unicode_decimal": 58921
+    },
+    {
+      "icon_id": "11769150",
+      "name": "doubt",
+      "font_class": "doubt",
+      "unicode": "e62a",
+      "unicode_decimal": 58922
+    },
+    {
+      "icon_id": "11769152",
+      "name": "excel",
+      "font_class": "excel",
+      "unicode": "e62c",
+      "unicode_decimal": 58924
+    },
+    {
+      "icon_id": "11778891",
+      "name": "doc",
+      "font_class": "doc1",
+      "unicode": "e62b",
+      "unicode_decimal": 58923
+    },
+    {
+      "icon_id": "11778996",
+      "name": "hot_map",
+      "font_class": "hot_map",
+      "unicode": "e62d",
+      "unicode_decimal": 58925
+    },
+    {
+      "icon_id": "11779167",
+      "name": "analysis",
+      "font_class": "analysis1",
+      "unicode": "e62e",
+      "unicode_decimal": 58926
+    },
+    {
+      "icon_id": "11779982",
+      "name": "abundance_map",
+      "font_class": "abundance_map",
+      "unicode": "e62f",
+      "unicode_decimal": 58927
+    },
+    {
+      "icon_id": "11779983",
+      "name": "chart",
+      "font_class": "chart",
+      "unicode": "e630",
+      "unicode_decimal": 58928
+    },
+    {
+      "icon_id": "11779984",
+      "name": "NMDS",
+      "font_class": "NMDS",
+      "unicode": "e631",
+      "unicode_decimal": 58929
+    },
+    {
+      "icon_id": "11779985",
+      "name": "flower_petals",
+      "font_class": "flower_petals",
+      "unicode": "e632",
+      "unicode_decimal": 58930
+    },
+    {
+      "icon_id": "11779986",
+      "name": "box_diagram",
+      "font_class": "box_diagram",
+      "unicode": "e633",
+      "unicode_decimal": 58931
     }
   ]
 }

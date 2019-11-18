@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-11 15:48:45
+ * @Last Modified time: 2019-11-16 18:00:07
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -102,5 +102,14 @@ export default {
   mivdiv_index: "micdiv/mivdiv_index/", // 微生物多样性分析平台介绍信息
   upload_sequence: "micdiv/upload_sequence/", // 用户上传序列文件
   upload_group: "micdiv/upload_group/", // 用户上传分组文件
-  get_yun_seq: "micdiv/get_yun_seq/" // 获取云端序列文件目录
+  get_yun_seq: "micdiv/get_yun_seq/", // 获取云端序列文件目录
+  sample_seq: "/micdiv/sample_seq/", //用户选择示例文件目录
+  seq_table: "micdiv/seq_table/", // 生成序列文件编辑表
+  seq_tsvlink: "micdiv/seq_tsvlink/", // 生成编辑表的下载链接
+  upload_seqtsv: "micdiv/upload_seqtsv/", // 用户上传编辑后的tsv文件
+  sample_group: "micdiv/sample_group/", //用户选择示例文件目录
+  group_table: "micdiv/group_table/", //生成分组文件编辑页面
+  save_group: "micdiv/save_group/", // 用户编辑分组信息并保存
+  save_flow: "micdiv/save_flow/", //保存流程
+  operate_flow: "micdiv/operate_flow/" //运行流程
 };

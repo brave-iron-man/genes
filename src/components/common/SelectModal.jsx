@@ -9,6 +9,27 @@ class SelectModal extends Component {
 
   // 文件选择切换
   tab = index => {
+    switch (index) {
+      case 0:
+        this.tabFn(index);
+        break;
+      case 1:
+        this.tabFn(index);
+        console.log(this.props);
+        this.props.cloudFile({
+          bool: true,
+          name: this.props.name
+        });
+        break;
+      case 2:
+        this.tabFn(index);
+        this.props.sampleFile({
+          sample: this.props.sample
+        });
+        break;
+    }
+  };
+  tabFn = index => {
     this.setState(() => ({
       tab: index
     }));

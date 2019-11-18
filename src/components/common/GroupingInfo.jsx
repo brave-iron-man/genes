@@ -18,10 +18,70 @@ export default class GroupingInfo extends Component {
         err: [true]
       }
     ],
-    sampleArr: ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"], // 原始样品
-    sampleArrAll: [["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"]] // 所有样品
+    sampleArr: [],
+    sampleArrAll: [[]]
+    // sampleArr: ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"], // 原始样品
+    // sampleArrAll: [["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"]] // 所有样品
   };
+  async componentDidMount() {
+    this.dataFn();
+  }
+  // 数据处理
+  dataFn = () => {
+    let err = [];
+    let header = [];
+    let content = [];
+    let radio = [];
+    let typeArr = [];
+    let groupingArr = [];
+    let sampleArrAll = [];
+    this.props.data.res &&
+      this.props.data.res.forEach((item, index) => {
+        sampleArrAll.push([...this.props.data.sample_id_list]);
+        for (let i in item) {
+          err = [];
+          header = [];
+          content = [];
+          for (let j in item[i]) {
+            err.push(true);
+            header.push(j);
+            content.push([...item[i][j]]);
+            for (let k = 0; k < sampleArrAll[index].length; k++) {
+              if (item[i][j].indexOf(sampleArrAll[index][k]) !== -1) {
+                sampleArrAll[index].splice(k, 1);
+                --k;
+              }
+            }
+          }
+          typeArr.push(i);
+          radio.push(`radio${index}radio0`);
+          groupingArr.push({
+            header: [...header],
+            content: [...content],
+            err: [...err]
+          });
+        }
+      });
 
+    this.setState(state => ({
+      radio:
+        this.props.data.res && this.props.data.res.length ? radio : state.radio,
+      typeArr:
+        this.props.data.res && this.props.data.res.length
+          ? typeArr
+          : state.typeArr,
+      groupingArr:
+        this.props.data.res && this.props.data.res.length
+          ? groupingArr
+          : state.groupingArr,
+      sampleArrAll:
+        this.props.data.res && this.props.data.res.length ? sampleArrAll : [[]],
+      sampleArr:
+        this.props.data.res && this.props.data.res.length
+          ? [...this.props.data.sample_id_list]
+          : []
+    }));
+  };
   // 分组头部切换
   tabFn = index => {
     this.setState(() => ({
@@ -232,10 +292,37 @@ export default class GroupingInfo extends Component {
     });
   };
 
+  // 保存
+  save = () => {
+    if (!this.state.namespace) {
+      message.warning("分组池中的组名命名不符合规范！");
+    } else {
+      let groupingData = [];
+      this.state.typeArr.forEach((item, index) => {
+        groupingData.push({
+          [item]: {}
+        });
+        this.state.groupingArr[index].header.forEach((val, key) => {
+          groupingData[index][item][val] = [
+            ...this.state.groupingArr[index].content[key]
+          ];
+        });
+      });
+      this.props.cloudFile({
+        bool: false,
+        name: this.props.name,
+        tag: this.props.tag,
+        data: groupingData
+      });
+    }
+  };
+
   render() {
     return (
       <div
-        className="grouping-info-container"
+        className={`grouping-info-container${
+          this.props.visible ? " show" : " hide"
+        }`}
         // onClick={() => this.props.groupingFn(false)}
       >
         <div className="grouping-info">
@@ -245,7 +332,12 @@ export default class GroupingInfo extends Component {
             <Icon
               type="close"
               className="gi-header-item2"
-              onClick={() => this.props.groupingFn(false, "grouping")}
+              onClick={() =>
+                this.props.cloudFile({
+                  bool: false,
+                  name: this.props.name
+                })
+              }
             />
           </header>
           {/* section */}
@@ -343,7 +435,12 @@ export default class GroupingInfo extends Component {
                                   onChange={e => this.inputChange(e, key)}
                                   onClick={() => this.inputClick(key)}
                                   className={`gisl-content-radio-in${
-                                    item.err[key] ? "" : " fail-border"
+                                    item.err[key]
+                                      ? this.state.radio[this.state.tab] ===
+                                        `radio${index}radio${key}`
+                                        ? " gisl-content-radio-active"
+                                        : ""
+                                      : " fail-border"
                                   }`}
                                 />
                               </Radio>
@@ -420,7 +517,10 @@ export default class GroupingInfo extends Component {
               <br />
               *&nbsp;同一分组下组名不同（长度不超过12个字符）
             </div>
-            <div className="gi-footer-item2 linear-gradient-btn-hover">
+            <div
+              onClick={this.save}
+              className="gi-footer-item2 linear-gradient-btn-hover"
+            >
               保存
             </div>
           </footer>

@@ -53,6 +53,15 @@
     font-weight: 500;
     color: rgba(0, 0, 0, 0.8);
   }
+  .others {
+    width: 41px;
+    height: 28px;
+    padding: 0;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+  }
   .analysis-set-input(@width: 344px, @height: 36px) {
     width: @width;
     height: @height;
@@ -151,8 +160,7 @@
     margin-top: 24px;
     padding-bottom: 32px;
     border-bottom: 1px solid rgba(204, 204, 204, 0.6);
-    .as-info-title,
-    .asi-project-box {
+    .as-info-title {
       .margin-bottom();
     }
     .as-info-title-item2 {
@@ -221,16 +229,16 @@
     .asc-table {
       margin-bottom: 82px;
     }
-    .asc-ul-li1,
-    .asc-ul-li4 {
+    .asc-ul-li1 {
       .margin-bottom(26px);
+    }
+    .asc-ul-li4 {
+      .margin-bottom(8px);
     }
     .asc-ul-li5,
     .asc-ul-li6 {
       .margin-bottom(8px);
     }
-    .asc-ul-li2,
-    .asc-ul-li3,
     .asc-ul-li7 {
       .margin-bottom();
     }
@@ -280,6 +288,17 @@
       }
       .ant-input {
         .analysis-set-input(293px);
+      }
+    }
+    .ascul-inwrap-active {
+      [name="positive"],
+      [name="reverse"] {
+        border-color: #ff5050;
+        border-top-right-radius: 2px;
+        border-bottom-right-radius: 2px;
+      }
+      .ant-input-group-addon {
+        border-color: #ff5050;
       }
     }
     .ascul-inwrap-positive {
@@ -353,15 +372,15 @@
     }
     .asc-table-li1 {
       .margin-left(26px);
-      .margin-bottom();
+      // .margin-bottom();
     }
     .asc-table-li2 {
       .margin-left(28px);
-      .margin-bottom(36px);
+      // .margin-bottom(36px);
     }
     .asc-table-li3 {
       .margin-left(42px);
-      .margin-bottom();
+      // .margin-bottom();
     }
     .asc-table-li4 {
       .margin-bottom(38px);

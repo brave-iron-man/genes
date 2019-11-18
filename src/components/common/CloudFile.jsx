@@ -3,64 +3,19 @@ import React, { Component } from "react";
 import { Table, Tabs } from "antd";
 import CloudFileHOC from "./HOC/CloudFileHOC";
 import BreadcrumbCloud from "./BreadcrumbCloud";
+import TableCloud from "./TableCloud";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import { fileType } from "../../utils/utils";
 import api from "../../fetch/fetch";
 import "../../style/cloudFile";
 const { TabPane } = Tabs;
-// 接口数组
-const arrApi = [api.person_data, api.public_data];
+// 接口
+const apiJson = {
+  0: api.person_data,
+  1: api.public_data
+};
 // 可选文件
 const selectFiles = ["txt", "tsv", "csv"];
-// 公共表头
-const pubColumns = [
-  {
-    title: "文件名称",
-    dataIndex: "fname"
-  },
-  {
-    title: "大小",
-    dataIndex: "fsize"
-  },
-  {
-    title: "日期",
-    dataIndex: "ftime"
-  }
-];
-// 个人表格头
-const perColumns = [
-  ...pubColumns,
-  {
-    title: "创建者",
-    dataIndex: "user"
-  }
-];
-
-// 满足tsv、csv、txt文件加手形
-const cursorFn = suffix => {
-  return selectFiles.indexOf(suffix) === -1 ? "" : " cursor";
-};
-// 表格数据
-const TableDataCloud = props => {
-  return (
-    <Table
-      pagination={false}
-      loading={props.loading}
-      columns={props.columns}
-      dataSource={props.dataSource}
-      rowClassName={record => {
-        return record.key === props.active
-          ? `row-active${cursorFn(record.suffix)}`
-          : cursorFn(record.suffix);
-      }}
-      onRow={record => {
-        return {
-          onClick: () => props.rowFn(record)
-        };
-      }}
-    />
-  );
-};
 class CloudFile extends Component {
   state = {
     tab: 0, //tab切换
@@ -83,10 +38,11 @@ class CloudFile extends Component {
     personData: [], //个人数据
     publicData: [] //公共数据
   };
-
+  apiJson = this.props.api ? this.props.api : apiJson;
+  selectFiles = this.props.fileFormat ? this.props.fileFormat : selectFiles;
   componentDidMount() {
-    this.perPubData(0);
-    this.perPubData(1);
+    this.apiJson[0] && this.perPubData(0);
+    this.apiJson[1] && this.perPubData(1);
   }
 
   //个人数据和公共数据
@@ -167,7 +123,7 @@ class CloudFile extends Component {
     this.stateFn({
       [index ? "pubLoading" : "perLoading"]: true
     });
-    handleFetchGet(arrApi[index])
+    handleFetchGet(this.apiJson[index])
       .then(res => {
         this.dataFn(res.data.result_list, index);
       })
@@ -221,6 +177,7 @@ class CloudFile extends Component {
     this.setState(
       {
         path: "",
+        active: "",
         [tab ? "pubBread" : "perBread"]: data
       },
       () => {
@@ -260,11 +217,12 @@ class CloudFile extends Component {
                   />
                 </div>
                 <div className="table-file">
-                  <TableDataCloud
+                  <TableCloud
                     {...{
                       rowFn: this.rowFn,
-                      columns: perColumns,
                       active: this.state.active,
+                      selectFiles: this.selectFiles,
+                      columns: this.props.perColumns,
                       loading: this.state.perLoading,
                       dataSource: this.state.personData
                     }}
@@ -282,11 +240,12 @@ class CloudFile extends Component {
                   />
                 </div>
                 <div className="table-file">
-                  <TableDataCloud
+                  <TableCloud
                     {...{
                       rowFn: this.rowFn,
-                      columns: pubColumns,
                       active: this.state.active,
+                      selectFiles: this.selectFiles,
+                      columns: this.props.pubColumns,
                       loading: this.state.pubLoading,
                       dataSource: this.state.publicData
                     }}

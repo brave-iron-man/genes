@@ -7,16 +7,18 @@ import {
   Radio,
   Icon,
   Tooltip,
-  InputNumber
+  InputNumber,
+  message
 } from "antd";
 import $ from "jquery";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import GroupingInfo from "../common/GroupingInfo";
 import SampleInfo from "../common/SampleInfo";
 import SelectModal from "../common/SelectModal";
-import CloudFile from "../common/CloudFile";
 import api from "../../fetch/fetch";
-import { handleFetchGet } from "../../request/request";
+import AnalysisCloudFile from "../common/AnalysisCloudFile";
+import OtherCloudFile from "../common/OtherCloudFile";
+import { handleFetchGet, handleFetchPost } from "../../request/request";
 import "../../style/analysisSet";
 const breadcrumb = ["微生物基因组分析", "微生物多样化分析", "分析设置"];
 const { Option } = Select;
@@ -29,6 +31,8 @@ const dot = /^[0-9]{1,2}$/;
 const chimera = /^[1-9]([0-6]?)(\.([0-9]?))?$/;
 // 相似性
 const similar = /^[0-1](\.[0-9]{0,2})?$/;
+// 正方向正则
+const posRev = /^([ATCGRYMKSWHBVDN]{5,30}|default)$/;
 // 流程版本
 const versions = ["v1"];
 // 序列类型
@@ -52,8 +56,7 @@ const testZones = [
   "16S_V4V5_bacteria",
   "16S_V4V5_archaea",
   "18S_V4_fungi",
-  "ITS_V1_fungi",
-  "others"
+  "ITS_V1_fungi"
 ];
 
 // 数据库
@@ -71,6 +74,52 @@ const databases = [
   "nt_18S",
   "nt_ITS"
 ];
+
+// 数据库选择
+const databaseSelect = {
+  "16S_V3V4_bacteria": [
+    "greengenes",
+    "silva",
+    "nt_16S",
+    "nt",
+    "nt_bacteria",
+    "nt_archaea"
+  ],
+  "16S_V4_bacteria": [
+    "greengenes",
+    "silva",
+    "nt_16S",
+    "nt",
+    "nt_bacteria",
+    "nt_archaea"
+  ],
+  "16S_V4V5_bacteria": [
+    "greengenes",
+    "silva",
+    "nt_16S",
+    "nt",
+    "nt_bacteria",
+    "nt_archaea"
+  ],
+  "16S_V4V5_archaea": ["greengenes", "silva", "nt_16S", "nt_archaea", "nt"],
+  "18S_V4_fungi": [
+    "silva",
+    "nt_18S",
+    "nt_fungi",
+    "nt",
+    "nt_protists",
+    "nt_plants"
+  ],
+  ITS_V1_fungi: ["unite", "nt_ITS", "nt_fungi", "nt", "nt_plants"],
+  Others_: [
+    "nt_bacteria",
+    "nt_archaea",
+    "nt_fungi",
+    "nt_protists",
+    "nt_plants",
+    "nt"
+  ]
+};
 // 主要方法
 const mainWays = [
   {
@@ -97,20 +146,45 @@ const Title = props => {
   );
 };
 
+// 错误组件
+const ErrorComponent = props => {
+  return (
+    <div
+      style={props.style}
+      className={`fail-color ${props.class ? props.class : ""}`}
+    >
+      {props.children}
+    </div>
+  );
+};
+
 class AnalysisSet extends Component {
   state = {
+    collapse: [], // 判断表格数据是否展开
+    data_source: "raw", // 原始数据、otu表格
+    clouding: false, // 云端文件
+    otherCloud: false, // 其他云端文件
     grouping: false, //分组信息
     editTable: false, //编辑序列文件和分组文件
-    projectName: "", //项目名称
+    project_name: "", //项目名称
+    project_nameErr: "", // 项目名称是否填写
     version: "v1", //版本号
-    projectDes: "", //项目描述
+    project_description: "", //项目描述
+    sequenceUrl: "", // 生成序列文件url
     sequenceType: "single", //序列类型
     sequenceFile: "", //序列文件
+    sequenceFileErr: "", // 序列文件报错
+    sequenceData: [], // 序列数据
+    groupingData: {}, // 保存分组数据
     groupFile: "", //分组文件
+    groupFileErr: "", // 分组错误
     positive: "default", //正向
+    positiveErr: false, // 正向错误
     reverse: "default", //方向
+    reverseErr: false, // 方向错误
     testZone: "16S_V3V4_bacteria", //测试区域
-    database: "greengenes", //数据库
+    others: "480", // 数据库others字段
+    database: "", //数据库
     mainWay: "dada2", //主要方法
     mainPositive: 2, //主要方法的正向
     mainReverse: 4, //主要方法的方向
@@ -122,21 +196,20 @@ class AnalysisSet extends Component {
     otuTable: "", //OTU表格
     otuFile: "", //OTU分组文件
     otuTreeFile: "", //OTU树文件
+    otuTableErr: "",
+    otuFileErr: "",
+    otuTreeFileErr: "",
     otuSingleton: true, //OTU去除singleton
     sequenceModal: false,
     packetModal: false,
     tranchingModal: false,
     otuModal: false,
     treeModal: false,
-    cloudFile: false,
-    groupingInfo: false,
-    sampleInfo: false
+    groupingInfo: false, // 分组组件
+    sampleInfo: false // 样品信息组件
   };
-  async componentDidMount() {
-    handleFetchGet(api.get_yun_seq)
-      .then(res => {})
-      .catch(err => {});
 
+  async componentDidMount() {
     $(document).mouseup(e => {
       let sequenceIn = $(".ascu-li2-sequence-in");
       let packetIn = $(".ascu-li3-group-in");
@@ -165,18 +238,32 @@ class AnalysisSet extends Component {
     let name = e.target.name;
     let value = e.target.value;
     switch (name) {
-      case "projectName":
+      case "project_name":
+        this.setStateFn("", "project_nameErr");
         this.setStateFn(value, name);
         break;
-      case "projectDes":
+      case "project_description":
         if (value.length <= 50) {
           this.setStateFn(value, name);
         }
         break;
       case "positive":
+        if (!value.length || posRev.test(value)) {
+          this.setStateFn(false, "positiveErr");
+        } else {
+          this.setStateFn(true, "positiveErr");
+        }
         this.setStateFn(value, name);
         break;
       case "reverse":
+        if (!value.length || posRev.test(value)) {
+          this.setStateFn(false, "reverseErr");
+        } else {
+          this.setStateFn(true, "reverseErr");
+        }
+        this.setStateFn(value, name);
+        break;
+      case "others":
         this.setStateFn(value, name);
         break;
     }
@@ -189,11 +276,151 @@ class AnalysisSet extends Component {
     });
   };
 
+  // 显示云端文件
+  cloudFile = obj => {
+    let { bool, path, name, tag, data } = obj;
+    this.setState(() => ({
+      [name]: bool
+    }));
+
+    if (path && tag === "sequence") {
+      // 样品信息
+      this.setTabl(path);
+    } else if (path && tag === "grouping") {
+      // 选择分组文件
+      this.groupTable(path);
+    } else if (tag === "groupingInfo") {
+      // 保存分组信息
+      this.saveGroup(data);
+    }
+  };
+
+  // 调取示例
+  sampleFn = obj => {
+    let { sample } = obj;
+    switch (sample) {
+      case "sequence":
+        this.sampleSeq();
+        break;
+      case "grouping":
+        this.sampleGroup();
+        break;
+    }
+  };
+  // 序列文件接口
+  sampleSeq = () => {
+    handleFetchGet(api.sample_seq)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            sequenceFileErr: "",
+            sequenceFile: res.data.seq_sample_file
+          });
+          this.setTabl(res.data.seq_sample_file);
+        } else {
+          this.setState({
+            sequenceFileErr: "获取示例文件失败"
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 原始数据的分组序列
+  sampleGroup = () => {
+    handleFetchGet(api.sample_group)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            groupFileErr: "",
+            groupFile: res.data.group_sample_file
+          });
+          this.groupTable(res.data.group_sample_file);
+        } else {
+          this.setState({
+            groupFileErr: "获取示例文件失败！"
+          });
+        }
+      })
+      .catch(err => {});
+  };
+  // 样品信息
+  setTabl = path => {
+    handleFetchPost(api.seq_table, {
+      seq_data_path: path
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            sequenceUrl: res.data.tsv_path,
+            sequenceData: res.data.res_list,
+            sequenceFile: path,
+            sequenceFileErr: ""
+          });
+        } else {
+          this.setState({
+            sequenceFile: path,
+            sequenceFileErr: "选择的文件有误，请重新选择！"
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 分组信息
+  groupTable = path => {
+    handleFetchPost(api.group_table, {
+      group_data_path: path
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState(
+            {
+              groupFileErr: "",
+              groupFile: path,
+              groupingData: res.data.res_list
+            },
+            () => {
+              this.saveGroup(res.data.res_list.res);
+            }
+          );
+        } else {
+          this.setState({
+            groupFile: path,
+            groupFileErr: "分组文件选择有误，请重新选择！"
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 保存分组信息
+  saveGroup = data => {
+    handleFetchPost(api.save_group, {
+      group_edit_data: JSON.stringify(data),
+      seq_data_path: this.state.sequenceFile
+    })
+      .then(res => {
+        // if (res.data.code === 2000) {
+        //   message.success("保存成功！");
+        // } else {
+        //   message.error("保存失败！");
+        // }
+      })
+      .catch(err => {});
+  };
   // 单选框
   radioFn = e => {
-    this.setState({
-      [e.target.name]: e.target.value
-    });
+    let name = e.target.name;
+    switch (name) {
+      case "testZone":
+        this.setStateFn("", "database");
+        this.setStateFn(e.target.value, e.target.name);
+        break;
+      default:
+        this.setStateFn(e.target.value, e.target.name);
+        break;
+    }
   };
 
   // 正反向
@@ -253,22 +480,120 @@ class AnalysisSet extends Component {
   };
 
   // 运行、保存
-  runSave = () => {};
+  runSave = () => {
+    if (!this.state.project_name) {
+      this.setStateFn("项目名称不能为空！", "project_nameErr");
+      return;
+    } else {
+      if (this.state.data_source === "raw") {
+        if (!this.state.sequenceFile) {
+          if (this.state.collapse.indexOf("table") === -1) {
+            message.error("您还没选择序列文件！");
+          }
+          this.setState({
+            sequenceFileErr: "您还没选择序列文件！"
+          });
+          return;
+        } else if (this.state.sequenceFile) {
+          if (this.state.collapse.indexOf("table") === -1) {
+            message.error("序列文件选择有误，请重新选择！");
+            return;
+          }
+        } else if (!this.state.groupFile) {
+          if (this.state.collapse.indexOf("table") === -1) {
+            message.error("您还没选择分组文件！");
+          }
+          this.setState({
+            groupFileErr: "您还没选择分组文件！"
+          });
+          return;
+        } else if (this.state.groupFileErr) {
+          if (this.state.collapse.indexOf("table") === -1) {
+            message.error("分组文件选择有误，请重新选择！");
+            return;
+          }
+        } else if (
+          this.state.positive.length &&
+          !posRev.test(this.state.positive)
+        ) {
+          this.setState({
+            positiveErr: "请输入正确的格式"
+          });
+          return;
+        } else if (
+          this.state.reverse.length &&
+          !posRev.test(this.state.reverse)
+        ) {
+          this.setState({
+            reverseErr: "请输入正确的格式"
+          });
+          return;
+        } else if (!this.state.database) {
+          message.error("请选择数据库！");
+          return;
+        } else {
+          console.log(11);
+        }
+      } else {
+        message.warning("OTU表格暂时不可以用！");
+      }
+    }
+  };
 
   render() {
     return (
       <div className="analysis-set">
-        {/* 云端文件 */}
-        {this.state.cloudFile ? <CloudFile /> : ""}
+        {/* 序列云端文件 */}
+        {this.state.clouding ? (
+          <AnalysisCloudFile
+            {...{
+              cloudFile: this.cloudFile,
+              api: {
+                0: api.get_yun_seq
+              },
+              name: "clouding",
+              tag: "sequence",
+              folders: ["1_rawdata"],
+              files: []
+            }}
+          />
+        ) : (
+          ""
+        )}
+        {/* 其他云端文件 */}
+        {this.state.otherCloud ? (
+          <OtherCloudFile
+            {...{
+              name: "otherCloud",
+              tag: "grouping",
+              cloudFile: this.cloudFile
+            }}
+          />
+        ) : (
+          ""
+        )}
         {/* 样品信息 */}
         {this.state.sampleInfo ? (
-          <SampleInfo edit={this.state.editTable} editFn={this.setStateFn} />
+          <SampleInfo
+            {...{
+              editFn: this.setStateFn,
+              edit: this.state.editTable,
+              data: this.state.sequenceData,
+              path: this.state.sequenceFile
+            }}
+          />
         ) : (
           ""
         )}
         {/* 分组信息 */}
         {this.state.groupingInfo ? (
-          <GroupingInfo groupingFn={this.setStateFn} />
+          <GroupingInfo
+            name="grouping"
+            tag="groupingInfo"
+            data={this.state.groupingData}
+            visible={this.state.grouping}
+            cloudFile={this.cloudFile}
+          />
         ) : (
           ""
         )}
@@ -339,13 +664,20 @@ class AnalysisSet extends Component {
                 <div className="asi-project-box analysis-set-flex analysis-set-flex-align">
                   <Title required={true} txt={"项目名称"} />
                   <Input
-                    value={this.state.projectName}
-                    name="projectName"
+                    value={this.state.project_name}
+                    name="project_name"
                     placeholder="请输入项目名称"
-                    className="asi-project"
+                    className={`asi-project${
+                      this.state.project_nameErr ? " fail-border" : ""
+                    }`}
                     onChange={this.projectNameFn}
                   />
                 </div>
+                <ErrorComponent
+                  style={{ height: 24, lineHeight: "24px", marginLeft: 77 }}
+                >
+                  {this.state.project_nameErr}
+                </ErrorComponent>
                 <div className="analysis-set-flex analysis-set-flex-align">
                   <Title required={false} txt={"流程版本"} />
                   <Select
@@ -366,22 +698,27 @@ class AnalysisSet extends Component {
                 <Title required={false} txt={"项目描述"} />
                 <div style={{ position: "relative" }}>
                   <TextArea
-                    name="projectDes"
+                    name="project_description"
                     autosize={false}
                     placeholder="请简单的描述你的项目"
                     className="asi-describe"
-                    value={this.state.projectDes}
+                    value={this.state.project_description}
                     onChange={this.projectNameFn}
                   />
                   <div className="asi-describe-astrict">
-                    {this.state.projectDes.length}/50
+                    {this.state.project_description.length}/50
                   </div>
                 </div>
               </div>
             </div>
           </div>
           {/* 表格数据 */}
-          <Collapse bordered={false} className="as-collapse-wrap">
+          <Collapse
+            bordered={false}
+            // defaultActiveKey="table"
+            onChange={key => this.setStateFn(key, "collapse")}
+            className="as-collapse-wrap"
+          >
             <Panel
               header={
                 <span className="as-collapse-panel">
@@ -392,11 +729,14 @@ class AnalysisSet extends Component {
                   <span className="as-collapse-panel-txt">表格数据</span>
                 </span>
               }
-              key="1"
+              key="table"
             >
               <div className="as-collapse">
-                <Tabs defaultActiveKey="1">
-                  <TabPane tab="原始数据" key="1">
+                <Tabs
+                  defaultActiveKey="raw"
+                  onChange={key => this.setStateFn(key, "data_source")}
+                >
+                  <TabPane tab="原始数据" key="raw">
                     <ul className="asc-ul">
                       <li className="asc-ul-li1">
                         <Title required={true} txt="序列类型" />
@@ -427,15 +767,39 @@ class AnalysisSet extends Component {
                                 this.setStateFn(true, "sequenceModal")
                               }
                               placeholder="点击上传分析文件"
-                              className="ascu-li2-sequence-in"
+                              className={`ascu-li2-sequence-in${
+                                this.state.sequenceFileErr ? " fail-border" : ""
+                              }`}
                             />
-                            <SelectModal visible={this.state.sequenceModal} />
+                            <SelectModal
+                              name="clouding"
+                              sample="sequence"
+                              visible={this.state.sequenceModal}
+                              sampleFile={this.sampleFn}
+                              cloudFile={this.cloudFile}
+                            />
                           </div>
                           <div
-                            className="ascu-li2-sequence-edit"
-                            onClick={() => this.setStateFn(true, "editTable")}
+                            className={`ascu-li2-sequence-edit${
+                              this.state.sequenceFile ? " show-flex" : " hide"
+                            }`}
+                            onClick={() => {
+                              this.setStateFn(true, "editTable");
+                              if (!this.state.sampleInfo) {
+                                this.setStateFn(true, "sampleInfo");
+                              }
+                            }}
                           ></div>
                         </div>
+                        <ErrorComponent
+                          style={{
+                            height: 24,
+                            lineHeight: "24px",
+                            marginLeft: 77
+                          }}
+                        >
+                          {this.state.sequenceFileErr}
+                        </ErrorComponent>
                       </li>
                       <li className="asc-ul-li3">
                         <div className="analysis-set-flex analysis-set-flex-align ascu-li3-group">
@@ -444,30 +808,60 @@ class AnalysisSet extends Component {
                             <Input
                               value={this.state.groupFile}
                               readOnly
-                              onClick={() =>
-                                this.setStateFn(true, "packetModal")
-                              }
+                              disabled={this.state.sequenceFile ? false : true}
+                              onClick={() => {
+                                if (!this.state.sequenceFile) return;
+                                this.setStateFn(true, "packetModal");
+                              }}
                               placeholder="点击上传分析文件"
-                              className="ascu-li3-group-in"
+                              className={`ascu-li3-group-in${
+                                this.state.groupFileErr ? " fail-border" : ""
+                              }`}
                             />
-                            <SelectModal visible={this.state.packetModal} />
+                            <SelectModal
+                              name="otherCloud"
+                              sample="grouping"
+                              visible={this.state.packetModal}
+                              sampleFile={this.sampleFn}
+                              cloudFile={this.cloudFile}
+                            />
                           </div>
                           <div
-                            className="ascu-li3-group-edit"
-                            onClick={() => this.setStateFn(true, "grouping")}
+                            className={`ascu-li3-group-edit${
+                              this.state.groupFile ? " show-flex" : " hide"
+                            }`}
+                            onClick={() => {
+                              this.setStateFn(true, "grouping");
+                              if (!this.state.groupingInfo) {
+                                this.setStateFn(true, "groupingInfo");
+                              }
+                            }}
                           ></div>
                         </div>
+                        <ErrorComponent
+                          style={{
+                            height: 24,
+                            marginLeft: "24px",
+                            marginLeft: 77
+                          }}
+                        >
+                          {this.state.groupFileErr}
+                        </ErrorComponent>
                       </li>
                       <li className="asc-ul-li4 analysis-set-flex">
                         <Title required={false} txt="测序引物" />
                         <div className="ascu-li4-inwrap analysis-set-marginleft">
-                          <div className="ascul-inwrap-positive analysis-set-flex analysis-set-flex-align">
+                          <div className="analysis-set-flex analysis-set-flex-align">
                             <Input
                               value={this.state.positive}
                               name="positive"
                               addonBefore="正向"
                               placeholder="示例：GGATGGGACTACCCAGAGAAT"
-                              className="ascul-inwrap-positive-in"
+                              className={`ascul-inwrap-positive-in${
+                                this.state.positiveErr
+                                  ? " ascul-inwrap-active"
+                                  : ""
+                              }`}
                               onChange={this.projectNameFn}
                             />
                             <Tooltip
@@ -498,16 +892,30 @@ class AnalysisSet extends Component {
                               />
                             </Tooltip>
                           </div>
+                          <ErrorComponent
+                            style={{ height: 18, lineHeight: "18px" }}
+                          >
+                            {this.state.positiveErr ? "请输入正确的格式" : ""}
+                          </ErrorComponent>
                           <div className="ascul-inwrap-reverse">
                             <Input
                               value={this.state.reverse}
                               name="reverse"
                               addonBefore="反向"
                               placeholder="示例：GGATGGGACTACCCAGAGAAT"
-                              className="ascul-inwrap-reverse-in"
+                              className={`ascul-inwrap-reverse-in${
+                                this.state.reverseErr
+                                  ? " ascul-inwrap-active"
+                                  : ""
+                              }`}
                               onChange={this.projectNameFn}
                             />
                           </div>
+                          <ErrorComponent
+                            style={{ height: 18, lineHeight: "18px" }}
+                          >
+                            {this.state.reverseErr ? "请输入正确的格式" : ""}
+                          </ErrorComponent>
                         </div>
                       </li>
                       <li className="asc-ul-li5 analysis-set-flex">
@@ -527,6 +935,30 @@ class AnalysisSet extends Component {
                                 {item}
                               </Radio>
                             ))}
+                            <Radio
+                              key="Others_"
+                              value="Others_"
+                              disabled={true}
+                            >
+                              Others_
+                              <Tooltip
+                                placement="right"
+                                title={
+                                  <div style={{ textAlign: "center" }}>
+                                    <div>功能基因长度值</div>
+                                    <div>PE250的数据，不要超过480</div>
+                                    <div>PE300的数据，不要超过520</div>
+                                  </div>
+                                }
+                              >
+                                <Input
+                                  name="others"
+                                  value={this.state.others}
+                                  onChange={this.projectNameFn}
+                                  className="others"
+                                />
+                              </Tooltip>
+                            </Radio>
                           </Radio.Group>
                         </div>
                       </li>
@@ -542,6 +974,13 @@ class AnalysisSet extends Component {
                               <Radio
                                 key={item}
                                 value={item}
+                                disabled={
+                                  databaseSelect[this.state.testZone].indexOf(
+                                    item
+                                  ) !== -1
+                                    ? true
+                                    : false
+                                }
                                 className="analysis-set-radio analysis-set-radio-bottom analysis-set-radio-width"
                               >
                                 {item}
@@ -752,7 +1191,7 @@ class AnalysisSet extends Component {
                     </ul>
                   </TabPane>
                   {/* OTU表格 */}
-                  <TabPane tab="OTU表格" key="2">
+                  <TabPane tab="OTU表格" key="otu">
                     <ul className="asc-table">
                       <li className="asc-table-li1">
                         <div className="analysis-set-flex analysis-set-flex-align">
@@ -760,14 +1199,28 @@ class AnalysisSet extends Component {
                           <div className="asct-li1-input">
                             <Input
                               readOnly
-                              onClick={() => this.setStateFn(true, "otuModal")}
+                              // onClick={() => this.setStateFn(true, "otuModal")}
                               value={this.state.otuTable}
                               placeholder="请上传tab分割符文件"
-                              className="asct-li1-in"
+                              className={`asct-li1-in${
+                                this.state.otuTableErr ? " fail-border" : ""
+                              }`}
                             />
-                            <SelectModal visible={this.state.otuModal} />
+                            <SelectModal
+                              visible={this.state.otuModal}
+                              cloudFile={this.cloudFile}
+                            />
                           </div>
                         </div>
+                        <ErrorComponent
+                          style={{
+                            height: 24,
+                            lineHeight: "24px",
+                            marginLeft: 77
+                          }}
+                        >
+                          {this.state.otuTableErr}
+                        </ErrorComponent>
                       </li>
                       <li className="asc-table-li2">
                         <div className="analysis-set-flex analysis-set-flex-align">
@@ -775,35 +1228,65 @@ class AnalysisSet extends Component {
                           <div className="asct-li2-input">
                             <Input
                               readOnly
-                              onClick={() =>
-                                this.setStateFn(true, "tranchingModal")
-                              }
+                              // onClick={() =>
+                              //   this.setStateFn(true, "tranchingModal")
+                              // }
                               value={this.state.otuFile}
                               placeholder="请上传分组文件"
-                              className="asct-li2-in"
+                              className={`asct-li2-in${
+                                this.state.otuFileErr ? " fail-border" : ""
+                              }`}
                             />
-                            <SelectModal visible={this.state.tranchingModal} />
+                            <SelectModal
+                              visible={this.state.tranchingModal}
+                              cloudFile={this.cloudFile}
+                            />
                           </div>
                           <div
-                            className="asct-li2-edit"
+                            className={`asct-li2-edit${
+                              this.state.otuFile ? " show-flex" : " hide"
+                            }`}
                             onClick={() => this.setStateFn(true, "grouping")}
                           ></div>
                         </div>
+                        <ErrorComponent
+                          style={{
+                            height: 36,
+                            lineHeight: "36px",
+                            marginLeft: 77
+                          }}
+                        >
+                          {this.state.otuFileErr}
+                        </ErrorComponent>
                       </li>
-                      <li className="asc-table-li3 analysis-set-flex analysis-set-flex-align">
-                        {/* <div> */}
-                        <Title required={false} txt="树文件" />
-                        <div className="asct-li3-input">
-                          <Input
-                            readOnly
-                            onClick={() => this.setStateFn(true, "treeModal")}
-                            value={this.state.otuTreeFile}
-                            placeholder="请上传树形文件"
-                            className="asct-li3-in"
-                          />
-                          <SelectModal visible={this.state.treeModal} />
+                      <li className="asc-table-li3">
+                        <div className="analysis-set-flex analysis-set-flex-align">
+                          <Title required={false} txt="树文件" />
+                          <div className="asct-li3-input">
+                            <Input
+                              readOnly
+                              // onClick={() => this.setStateFn(true, "treeModal")}
+                              value={this.state.otuTreeFile}
+                              placeholder="请上传树形文件"
+                              className={`asct-li3-in${
+                                this.state.otuTreeFileErr ? " fail-border" : ""
+                              }`}
+                            />
+                            <SelectModal
+                              visible={this.state.treeModal}
+                              cloudFile={this.cloudFile}
+                            />
+                          </div>
                         </div>
-                        {/* </div> */}
+                        <ErrorComponent
+                          style={{
+                            height: 24,
+                            lineHeight: "24px",
+                            marginLeft: 64
+                          }}
+                        >
+                          {this.state.otuTreeFileErr}
+                        </ErrorComponent>
                       </li>
                       <li className="asc-table-li4">
                         <span className="analysis-set-txt">去除singleton</span>
