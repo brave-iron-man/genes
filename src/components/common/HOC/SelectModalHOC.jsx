@@ -6,7 +6,9 @@ const SelectModalHOC = WrappedComponent => {
     // 添加displayname
     static displayName = `SelectModalHOC(${getDisplayName(WrappedComponent)})`;
     render() {
-      return <WrappedComponent {...this.props} />;
+      let { filesType, ...otherProps } = this.props;
+      filesType = filesType || "txt、tsv、csv";
+      return <WrappedComponent {...otherProps} {...{ filesType }} />;
     }
   }
 

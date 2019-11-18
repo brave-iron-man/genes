@@ -41,7 +41,7 @@
     margin-bottom: 18px;
   }
   .first-title() {
-    .margin-left(3px);
+    .margin-left(5px);
     .font-size(16px);
     .margin-bottom();
     font-weight: 600;
@@ -79,7 +79,7 @@
   .as-intro {
     padding: 24px 0;
     border-top: 1px solid rgba(204, 204, 204, 0.6);
-    border-bottom: 1px solid rgba(204, 204, 204, 0.6);
+    // border-bottom: 1px solid rgba(204, 204, 204, 0.6);
     .as-intro-title {
       .margin-bottom();
     }
@@ -88,9 +88,13 @@
     }
     .as-intro-img {
       display: block;
-      .analysis-set-input(160px, 120px);
-      margin-right: 21px;
-      box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.16);
+      width: 128px;
+      // .analysis-set-input(160px, 120px);
+      margin-right: 12px;
+      // box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.16);
+    }
+    .asi-ul-li1 {
+      .margin-bottom(5px);
     }
     .asi-ul-li1-title {
       .color666;
@@ -125,14 +129,16 @@
     }
     .asi-ul-li4-txt {
       display: inline-block;
-      padding: 3px 6px;
+      padding: 3px 0;
+      // padding: 3px 6px;
       .font-size(12px);
       margin-right: 328px;
       font-family: DIN;
       text-align: center;
-      color: #fff;
-      border-radius: 2px;
-      background: rgba(83, 169, 255, 0.6);
+      color: rgba(131, 132, 134, 0.8);
+      // color: #fff;
+      // border-radius: 2px;
+      // background: rgba(83, 169, 255, 0.6);
     }
     .asi-ul-li4-btn1,
     .asi-ul-li4-btn2 {
@@ -291,8 +297,7 @@
       }
     }
     .ascul-inwrap-active {
-      [name="positive"],
-      [name="reverse"] {
+      .ant-input {
         border-color: #ff5050;
         border-top-right-radius: 2px;
         border-bottom-right-radius: 2px;
@@ -391,6 +396,46 @@
     padding-left: 67.5%;
     margin-top: 30px;
     .margin-bottom(75px);
+    .as-footer-save-wrap {
+      position: relative;
+    }
+    .popover-container {
+      position: absolute;
+      top: -82px;
+      margin-left: -47px;
+      border-radius: 4px;
+      background: #fff;
+    }
+    .popover {
+      .analysis-set-flex;
+      padding: 10px 15px;
+      white-space: nowrap;
+      background-color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    .popover-success {
+      font-size: 16px;
+      margin-right: 8px;
+    }
+    .popover-close {
+      cursor: pointer;
+    }
+    .popover-arrow {
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      border-top-color: transparent;
+      border-right-color: #fff;
+      border-bottom-color: #fff;
+      border-left-color: transparent;
+      box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.07);
+      width: 8px;
+      height: 8px;
+      background: transparent;
+      border-style: solid;
+      border-width: 4px;
+      transform: translateX(-50%) rotate(45deg);
+    }
     .as-footer-run,
     .as-footer-save {
       .analysis-set-input(108px);

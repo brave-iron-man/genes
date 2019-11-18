@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Router, Route, Switch, Redirect } from "react-router-dom";
+import { message } from "antd";
 import { createBrowserHistory } from "history";
 import HomePage from "./containers/HomePage";
 import LoginContainer from "./containers/LoginContainer";
@@ -16,7 +17,9 @@ import { Provider } from "react-redux";
 import store from "./redux/config/Store";
 
 export const history = createBrowserHistory();
-
+message.config({
+  top: 100
+});
 // 页面刷新操作，防止store 数据丢失
 window.onbeforeunload = function() {
   if (window.event === undefined) {

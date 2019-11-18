@@ -325,3 +325,43 @@ export const baseUrlJson = {
   development: "http://47.103.176.40:9999/",
   production: "https://www.genescloud.cn/"
 };
+
+// 替换个人、公共路径头
+/**
+ * @param {String|Object} obj
+ */
+export const perPubPath = obj => {
+  if (!obj) {
+    return;
+  }
+  // 返回路径
+  let path;
+  // 默认判断的头部
+  let starts = "data/public";
+  if (Object.prototype.toString.call(obj) === "[object String]") {
+    let bool = obj.startsWith(starts);
+    path = bool ? "公共数据" : "个人数据";
+    let i = bool ? 2 : 3;
+    let arr = obj.split("/");
+    for (i; i < arr.length; i++) {
+      path += "/" + arr[i];
+    }
+  } else if (Object.prototype.toString.call(obj) === "[object Object]") {
+    // url: 路径
+    // starts：判断头部
+    // separator：分隔符
+    // type: 个人数据、公共数据
+    let { url, starts, separator } = obj;
+    separator = separator || "/";
+    if (!url) {
+      return;
+    } else if (starts && type) {
+      let arr = url.split(starts);
+      return type + arr[1];
+    } else {
+    }
+  } else {
+    path = obj;
+  }
+  return path;
+};

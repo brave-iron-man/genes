@@ -15,7 +15,6 @@ class SelectModal extends Component {
         break;
       case 1:
         this.tabFn(index);
-        console.log(this.props);
         this.props.cloudFile({
           bool: true,
           name: this.props.name
@@ -94,7 +93,7 @@ class SelectModal extends Component {
         </div>
         <div className="sm-bottom">
           <div className="sm-bottom-item1">支持文件类型：</div>
-          <div className="sm-bottom-item2">gz、fastq/fq</div>
+          <div className="sm-bottom-item2">{this.props.filesType}</div>
         </div>
       </div>
     );

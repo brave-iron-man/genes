@@ -115,9 +115,6 @@ class SampleInfo extends Component {
   };
   // 下载
   download = type => {
-    this.setState(state => ({
-      count: ++state.count
-    }));
     if (!this.state.dataSource.length) {
       message.warning("暂无数据！");
     } else {
@@ -133,6 +130,9 @@ class SampleInfo extends Component {
       .then(res => {
         if (!res.data.code) {
           if (type === "download") {
+            this.setState(state => ({
+              count: ++state.count
+            }));
             location.href = res.data.tsv_link;
           } else {
             message.success("保存成功！");
@@ -350,13 +350,13 @@ class SampleInfo extends Component {
 
   // 上传文件接口
   uploadSeqtsv = file => {
-    let data = new FormData();
-    data.append("seq_tsv_file", file);
-    data.append("seq_data_path", this.props.path);
+    let forData = new FormData();
+    forData.append("seq_tsv_file", file);
+    forData.append("seq_data_path", this.props.path);
     axios({
       method: "POST",
       headers: { Authorization: "Bearer " + storageFn("token") },
-      data: data,
+      data: forData,
       url: baseUrlJson[process.env.NODE_ENV] + api.upload_seqtsv
     })
       .then(res => {
@@ -364,6 +364,7 @@ class SampleInfo extends Component {
           this.setState({
             dataSource: [...data(res.data.res_list)]
           });
+          message.success("上传成功！");
         } else {
           message.error(res.data.message);
         }
