@@ -25,6 +25,7 @@ class StochasticAnalysis extends Component {
       pageSize: 10,
       total: 0,
       classificationLevel: "ASV_or_OTU",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       classificationLevelOptions: [
         {
           name: "ASV_or_OTU",
@@ -182,7 +183,8 @@ class StochasticAnalysis extends Component {
       columns,
       plainOptions,
       dataSource,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -240,6 +242,7 @@ class StochasticAnalysis extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     current={current}

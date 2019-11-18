@@ -10,7 +10,8 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import { alphaIndexData } from "../data";
 const { TabPane } = Tabs;
@@ -24,6 +25,7 @@ class AlphaIndex extends Component {
       current: 1,
       pageSize: 10,
       total: 0,
+      downloadOptions: ["CSV", "TXT", "XLS"],
       collapseData: [
         {
           title: "功能简介",
@@ -40,83 +42,33 @@ class AlphaIndex extends Component {
           }
         }
       ],
-      plainOptions: [
-        "Sample",
-        "Chao1",
-        "Simpson",
-        "Shannon",
-        "Pielou_e",
-        "Observed_species",
-        "Faith_pd",
-        "Goods_coverage"
-      ],
-      columns: [
-        {
-          title: "Sample",
-          dataIndex: "Sample",
-          align: "center"
-        },
-        {
-          title: "Chao1",
-          dataIndex: "Chao1",
-          align: "center"
-        },
-        {
-          title: "Simpson",
-          dataIndex: "Simpson",
-          align: "center"
-        },
-        {
-          title: "Shannon",
-          dataIndex: "Shannon",
-          align: "center"
-        },
-        {
-          title: "Pielou_e",
-          dataIndex: "Pielou_e",
-          align: "center"
-        },
-        {
-          title: "Observed_species",
-          dataIndex: "Observed_species",
-          align: "center"
-        },
-        {
-          title: "Faith_pd",
-          dataIndex: "Faith_pd",
-          align: "center"
-        },
-        {
-          title: "Goods_coverage",
-          dataIndex: "Goods_coverage",
-          align: "center"
-        }
-      ],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       columns_backend: [],
-      dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: "",
+      dataSource: [],
       isImage: true
     };
   }
 
-  onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
-    this.getData(this.state.searchOriginalData, current, pageSize);
-  };
-
   componentDidMount() {
-    this.getData(alphaIndexData, this.state.current, this.state.pageSize);
+    let originalResponse = dataReorganization(alphaIndexData);
     this.setState({
-      columns_backend: this.state.columns,
-      originalData: alphaIndexData,
-      total: alphaIndexData.length,
-      searchOriginalData: alphaIndexData
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
     });
+
+    this.getData(
+      originalResponse.data,
+      this.state.current,
+      this.state.pageSize
+    );
   }
 
   searchChange = value => {
@@ -127,6 +79,14 @@ class AlphaIndex extends Component {
       searchValue: value,
       searchOriginalData: arr
     });
+  };
+
+  onTableChange = (current, pageSize) => {
+    this.setState({
+      current: current,
+      pageSize: pageSize
+    });
+    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   getData = (data, current, pageSize) => {
@@ -166,7 +126,8 @@ class AlphaIndex extends Component {
       columns,
       plainOptions,
       dataSource,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -224,6 +185,7 @@ class AlphaIndex extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     current={current}

@@ -9,7 +9,8 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import { adonisAnalysisData } from "../data";
 
@@ -25,6 +26,7 @@ class AdonisAnalysis extends Component {
       pageSize: 10,
       total: 0,
       analysisMethod: "Jaccard",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       analysisMethodOptions: [
         {
           name: "Jaccard",
@@ -58,69 +60,33 @@ class AdonisAnalysis extends Component {
           }
         }
       ],
-      plainOptions: [
-        "Df",
-        "SumsOfSqs",
-        "MeanSqs",
-        "F.Model",
-        "R2",
-        "Pr(>F)",
-        "#"
-      ],
-      columns: [
-        {
-          title: "Df",
-          dataIndex: "Df",
-          align: "center"
-        },
-        {
-          title: "SumsOfSqs",
-          dataIndex: "SumsOfSqs",
-          align: "center"
-        },
-        {
-          title: "MeanSqs",
-          dataIndex: "MeanSqs",
-          align: "center"
-        },
-        {
-          title: "F.Model",
-          dataIndex: "F_Model",
-          align: "center"
-        },
-        {
-          title: "R2",
-          dataIndex: "R2",
-          align: "center"
-        },
-        {
-          title: "Pr(>F)",
-          dataIndex: "Pr",
-          align: "center"
-        },
-        {
-          title: "#",
-          dataIndex: "L",
-          align: "center"
-        }
-      ],
-      dcolumns_backend: [],
-      dataSource: [],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      columns_backend: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: "",
+      dataSource: [],
       isImage: false
     };
   }
 
   componentDidMount() {
-    this.getData(adonisAnalysisData, this.state.current, this.state.pageSize);
+    let originalResponse = dataReorganization(adonisAnalysisData);
     this.setState({
-      columns_backend: this.state.columns,
-      originalData: adonisAnalysisData,
-      total: adonisAnalysisData.length,
-      searchOriginalData: adonisAnalysisData
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
     });
+
+    this.getData(
+      originalResponse.data,
+      this.state.current,
+      this.state.pageSize
+    );
   }
 
   searchChange = value => {
@@ -130,12 +96,6 @@ class AdonisAnalysis extends Component {
     this.setState({
       searchValue: value,
       searchOriginalData: arr
-    });
-  };
-
-  selectChange = value => {
-    this.setState({
-      analysisMethod: value
     });
   };
 
@@ -171,6 +131,12 @@ class AdonisAnalysis extends Component {
     );
   };
 
+  selectChange = value => {
+    this.setState({
+      analysisMethod: value
+    });
+  };
+
   downloadImage = value => {};
 
   downloadClick = value => {};
@@ -188,7 +154,8 @@ class AdonisAnalysis extends Component {
       plainOptions,
       dataSource,
       columns,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -245,6 +212,7 @@ class AdonisAnalysis extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     current={current}

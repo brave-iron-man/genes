@@ -10,7 +10,8 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import { differenceAnalysisData } from "../data";
 
@@ -26,6 +27,7 @@ class DifferenceAnalysis extends Component {
       pageSize: 10,
       total: 0,
       analysisMethod: "Jaccard",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       analysisMethodOptions: [
         {
           name: "Jaccard",
@@ -93,73 +95,35 @@ class DifferenceAnalysis extends Component {
           }
         }
       ],
-      plainOptions: [
-        "Group 1",
-        "Group 2",
-        "Sample size",
-        "Permutations",
-        "R",
-        "p-value",
-        "q-value"
-      ],
-      columns: [
-        {
-          title: "Group 1",
-          dataIndex: "Group1",
-          align: "center"
-        },
-        {
-          title: "Group 2",
-          dataIndex: "Group2",
-          align: "center"
-        },
-        {
-          title: "Sample size",
-          dataIndex: "Sample_size",
-          align: "center"
-        },
-        {
-          title: "Permutations",
-          dataIndex: "Permutations",
-          align: "center"
-        },
-        {
-          title: "R",
-          dataIndex: "R",
-          align: "center"
-        },
-        {
-          title: "p-value",
-          dataIndex: "p_value",
-          align: "center"
-        },
-        {
-          title: "q-value",
-          dataIndex: "q_value",
-          align: "center"
-        }
-      ],
+      plainOptions: [],
+      columns: [],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       columns_backend: [],
-      dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: "",
+      dataSource: [],
       isImage: true
     };
   }
 
   componentDidMount() {
+    let originalResponse = dataReorganization(differenceAnalysisData);
+    this.setState({
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
+    });
+
     this.getData(
-      differenceAnalysisData,
+      originalResponse.data,
       this.state.current,
       this.state.pageSize
     );
-    this.setState({
-      columns_backend: this.state.columns,
-      originalData: differenceAnalysisData,
-      total: differenceAnalysisData.length,
-      searchOriginalData: differenceAnalysisData
-    });
   }
 
   searchChange = value => {
@@ -169,12 +133,6 @@ class DifferenceAnalysis extends Component {
     this.setState({
       searchValue: value,
       searchOriginalData: arr
-    });
-  };
-
-  selectChange = (name, value) => {
-    this.setState({
-      [name]: value
     });
   };
 
@@ -210,6 +168,12 @@ class DifferenceAnalysis extends Component {
     );
   };
 
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
   downloadClick = value => {};
 
   downloadImage = value => {};
@@ -231,7 +195,8 @@ class DifferenceAnalysis extends Component {
       columns,
       plainOptions,
       dataSource,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -289,6 +254,7 @@ class DifferenceAnalysis extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     current={current}

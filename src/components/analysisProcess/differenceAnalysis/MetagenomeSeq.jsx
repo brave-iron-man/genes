@@ -10,7 +10,8 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import { metagenomeSeqData } from "../data";
 const { TabPane } = Tabs;
@@ -25,6 +26,7 @@ class MetagenomeSeq extends Component {
       pageSize: 10,
       total: 0,
       dataType: "A_vs_B",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       dataTypeOptions: [
         {
           name: "A_vs_B",
@@ -86,105 +88,33 @@ class MetagenomeSeq extends Component {
           }
         }
       ],
-      plainOptions: [
-        "ID",
-        "logFC",
-        "se",
-        "pvalues",
-        "adjPvalues",
-        "kingdom",
-        "phylum",
-        "class",
-        "order",
-        "family",
-        "genus",
-        "species",
-        "ASV_id_used_only_in_this_analysis"
-      ],
-      columns: [
-        {
-          title: "ID",
-          dataIndex: "id",
-          align: "center"
-        },
-        {
-          title: "logFC",
-          dataIndex: "logFC",
-          align: "center"
-        },
-        {
-          title: "se",
-          dataIndex: "se",
-          align: "center"
-        },
-        {
-          title: "pvalues",
-          dataIndex: "pvalues",
-          align: "center"
-        },
-        {
-          title: "adjPvalues",
-          dataIndex: "adjPvalues",
-          align: "center"
-        },
-        {
-          title: "kingdom",
-          dataIndex: "kingdom",
-          align: "center"
-        },
-        {
-          title: "phylum",
-          dataIndex: "phylum",
-          align: "center"
-        },
-        {
-          title: "class",
-          dataIndex: "class",
-          align: "center"
-        },
-        {
-          title: "order",
-          dataIndex: "order",
-          align: "center"
-        },
-        {
-          title: "family",
-          dataIndex: "family",
-          align: "center"
-        },
-        {
-          title: "genus",
-          dataIndex: "genus",
-          align: "center"
-        },
-        {
-          title: "species",
-          dataIndex: "species",
-          align: "center"
-        },
-        {
-          title: "ASV_id_used_only_in_this_analysis",
-          dataIndex: "ASV_id_used_only_in_this_analysis",
-          align: "center"
-        }
-      ],
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
       columns_backend: [],
-      dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: "",
+      dataSource: [],
       isImage: true
     };
   }
 
   componentDidMount() {
-    this.getData(metagenomeSeqData, this.state.current, this.state.pageSize);
+    let originalResponse = dataReorganization(metagenomeSeqData);
     this.setState({
-      columns_backend: this.state.columns,
-      originalData: metagenomeSeqData,
-      total: metagenomeSeqData.length,
-      searchOriginalData: metagenomeSeqData
+      columns: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
     });
+
+    this.getData(
+      originalResponse.data,
+      this.state.current,
+      this.state.pageSize
+    );
   }
 
   searchChange = value => {
@@ -254,7 +184,8 @@ class MetagenomeSeq extends Component {
       columns,
       dataSource,
       plainOptions,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -312,6 +243,7 @@ class MetagenomeSeq extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     current={current}

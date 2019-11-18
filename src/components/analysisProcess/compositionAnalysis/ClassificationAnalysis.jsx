@@ -32,6 +32,7 @@ class ClassificationAnalysis extends Component {
       radioValue: 1,
       groupLevel: "grouped",
       classificationLevel: "phylum",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       classificationLevelOption: [
         { name: "phylum", value: "phylum" },
         { name: "class", value: "class" },
@@ -183,7 +184,8 @@ class ClassificationAnalysis extends Component {
       dataSource,
       columns,
       reSet,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -242,6 +244,7 @@ class ClassificationAnalysis extends Component {
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     reSet={reSet}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     current={current}

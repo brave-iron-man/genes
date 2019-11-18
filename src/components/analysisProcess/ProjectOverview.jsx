@@ -6,7 +6,8 @@ import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../utils/tableMethods";
 import { projectOverviewData } from "./data";
 
@@ -44,29 +45,17 @@ class ProjectOverview extends Component {
           }
         }
       ],
-      plainOptions: ["sample-id", "Treat1", "Description"],
-      projectColumns2: [
-        {
-          title: "sample-id",
-          dataIndex: "sampleId",
-          align: "center"
-        },
-        {
-          title: "Treat1",
-          dataIndex: "Treat1",
-          align: "center"
-        },
-        {
-          title: "Description",
-          dataIndex: "Description",
-          align: "center"
-        }
-      ],
+
       data1: [
         {
-          key: 1,
+          key: 0,
           name: "项目编号",
           detail: "PJXXXXXX"
+        },
+        {
+          key: 1,
+          name: "项目名称",
+          detail: "hello world"
         },
         {
           key: 2,
@@ -149,6 +138,8 @@ class ProjectOverview extends Component {
           detail: "V1"
         }
       ],
+      plainOptions: [],
+      projectColumns2: [],
       columns_backend: [],
       dataSource: [],
       originalData: [],
@@ -158,13 +149,21 @@ class ProjectOverview extends Component {
   }
 
   componentDidMount() {
-    this.getData(projectOverviewData, this.state.current, this.state.pageSize);
+    let originalResponse = dataReorganization(projectOverviewData);
     this.setState({
-      columns_backend: this.state.projectColumns2,
-      originalData: projectOverviewData,
-      total: projectOverviewData.length,
-      searchOriginalData: projectOverviewData
+      projectColumns2: originalResponse.columns,
+      searchOriginalData: originalResponse.data,
+      originalData: originalResponse.data,
+      columns_backend: originalResponse.columns,
+      plainOptions: originalResponse.plainOptions,
+      total: originalResponse.data.length
     });
+
+    this.getData(
+      originalResponse.data,
+      this.state.current,
+      this.state.pageSize
+    );
   }
 
   searchChange = value => {
@@ -236,7 +235,7 @@ class ProjectOverview extends Component {
         <HeaderComponent firstTitle="项目概况" />
         <div className="analysis-content tabs-modify">
           <Tabs defaultActiveKey="1" onChange={this.callback}>
-            <TabPane tab="样本信息" key="1">
+            <TabPane tab="项目信息" key="1">
               <div className="project-overview other-table-container">
                 <Table
                   columns={projectColumns}
@@ -258,6 +257,7 @@ class ProjectOverview extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={["TSV"]}
                   />
                 </div>
                 <ConfigProvider locale={locale}>
@@ -265,6 +265,7 @@ class ProjectOverview extends Component {
                     columns={projectColumns2}
                     dataSource={dataSource}
                     onChange={this.handleTableChange}
+                    bordered
                     pagination={{
                       total: total,
                       current: current,

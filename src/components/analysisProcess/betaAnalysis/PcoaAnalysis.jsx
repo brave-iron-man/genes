@@ -32,6 +32,7 @@ class PcoaAnalysis extends Component {
       pageSize: 10,
       total: 0,
       analysisMethod: "Jaccard",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       analysisMethodOptions: [
         {
           name: "Jaccard",
@@ -199,7 +200,8 @@ class PcoaAnalysis extends Component {
       dataSource,
       columns,
       reSet,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -257,6 +259,7 @@ class PcoaAnalysis extends Component {
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     reSet={reSet}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     current={current}

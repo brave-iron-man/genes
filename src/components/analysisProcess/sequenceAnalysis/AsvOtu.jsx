@@ -28,6 +28,7 @@ class AsvOtu extends Component {
       total: 0,
       dataFile: "ASV",
       levelingDepth: "",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       collapseData: [
         {
           title: "功能简介",
@@ -142,7 +143,8 @@ class AsvOtu extends Component {
       dataSource,
       columns,
       plainOptions,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -199,6 +201,7 @@ class AsvOtu extends Component {
                     checkBoxChange={this.checkBoxChange}
                     downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     onTableChange={this.onTableChange}

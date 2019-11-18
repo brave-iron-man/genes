@@ -30,6 +30,7 @@ class OPLSDA extends Component {
       pageSize2: 10,
       total2: 0,
       graphicStyle: "common",
+      downloadOptions: ["CSV", "TXT", "XLS"],
       graphicStyleOptions: [
         {
           name: "common",
@@ -223,7 +224,8 @@ class OPLSDA extends Component {
       plainOptions2,
       dataSource2,
       columns2,
-      isImage
+      isImage,
+      downloadOptions
     } = this.state;
 
     return (
@@ -287,6 +289,7 @@ class OPLSDA extends Component {
                         this.searchChange(value, "loading")
                       }
                       title="OPLS-DA 负荷矩阵表"
+                      downloadOptions={downloadOptions}
                     />
                     <TableComponent
                       current={current1}
@@ -310,6 +313,7 @@ class OPLSDA extends Component {
                         this.searchChange(value, "score");
                       }}
                       title="OPLS-DA 得分矩阵表"
+                      downloadOptions={downloadOptions}
                     />
                     <TableComponent
                       current={current2}

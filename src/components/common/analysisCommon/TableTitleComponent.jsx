@@ -11,7 +11,8 @@ class TableTitleComponent extends Component {
       checkedList: props.plainOptions,
       indeterminate: false,
       checkAll: true,
-      plainOptions: props.plainOptions
+      plainOptions: props.plainOptions,
+      downloadOptions: props.downloadOptions
     };
   }
 
@@ -88,15 +89,15 @@ class TableTitleComponent extends Component {
     );
     const menu1 = (
       <Menu>
-        <Menu.Item>
-          <a onClick={() => this.downloadButton("CSV")}>下载CSV文件</a>
-        </Menu.Item>
-        <Menu.Item>
-          <a onClick={() => this.downloadButton("TXT")}>下载TXT文件</a>
-        </Menu.Item>
-        <Menu.Item>
-          <a onClick={() => this.downloadButton("XLS")}>下载XLS文件</a>
-        </Menu.Item>
+        {this.state.downloadOptions.map(item => {
+          return (
+            <Menu.Item key={item}>
+              <a onClick={() => this.downloadButton({ item })}>
+                下载{item}文件
+              </a>
+            </Menu.Item>
+          );
+        })}
       </Menu>
     );
     return (
