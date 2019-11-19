@@ -8,12 +8,20 @@ class TableTitleComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      checkedList: props.plainOptions,
+      checkedList: [],
       indeterminate: false,
       checkAll: true,
-      plainOptions: props.plainOptions,
-      downloadOptions: props.downloadOptions
+      plainOptions: [],
+      downloadOptions: []
     };
+  }
+
+  componentDidMount() {
+    this.setState({
+      checkedList: this.props.plainOptions,
+      plainOptions: this.props.plainOptions,
+      downloadOptions: this.props.downloadOptions
+    });
   }
 
   static getDerivedStateFromProps(nextProps) {
@@ -22,7 +30,8 @@ class TableTitleComponent extends Component {
         indeterminate: false,
         checkAll: true,
         checkedList: nextProps.plainOptions,
-        plainOptions: nextProps.plainOptions
+        plainOptions: nextProps.plainOptions,
+        downloadOptions: nextProps.downloadOptions
       };
     }
     return null;
@@ -61,7 +70,7 @@ class TableTitleComponent extends Component {
   };
 
   downloadButton = value => {
-    this.props.downloadClick(value);
+    window.location.href = value;
   };
 
   render() {
@@ -91,9 +100,9 @@ class TableTitleComponent extends Component {
       <Menu>
         {this.state.downloadOptions.map(item => {
           return (
-            <Menu.Item key={item}>
-              <a onClick={() => this.downloadButton({ item })}>
-                下载{item}文件
+            <Menu.Item key={item.down_format}>
+              <a onClick={() => this.downloadButton(item.down_url)}>
+                下载 {item.down_format} 文件
               </a>
             </Menu.Item>
           );

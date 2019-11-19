@@ -5,6 +5,8 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -32,9 +34,29 @@ class ConstructionTrees extends Component {
           }
         }
       ],
-      isImage: false
+      isImage: false,
+      tree_file_url: ""
     };
   }
+
+  componentDidMount() {
+    let param = { project_id: "MD2019111817281MQ0" };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.constructionTreesApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          tree_file_url: res.data.tree_file_url
+        });
+      }
+    });
+  };
+
+  downLoadTreeFile = () => {
+    window.location.href = this.state.tree_file_url;
+  };
 
   selectChange = (name, value) => {
     this.setState({ [name]: value });
@@ -46,7 +68,6 @@ class ConstructionTrees extends Component {
     });
   };
 
-  downloadImage = value => {};
   submitClick = () => {};
 
   render() {
@@ -78,7 +99,7 @@ class ConstructionTrees extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {isImage && <DownloadComponent />}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
@@ -106,7 +127,7 @@ class ConstructionTrees extends Component {
                 key="2"
               >
                 <div className="project-overview">
-                  <a>点击下载树文件</a>
+                  <a onClick={this.downLoadTreeFile}>点击下载树文件</a>
                   <div style={{ marginTop: "20px" }}>
                     <p>
                       树文件以Newick格式保存(

@@ -1,11 +1,12 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, Button } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
+import Zmage from "react-zmage";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   pagingMethod,
@@ -13,7 +14,8 @@ import {
   searchMethod,
   dataReorganization
 } from "../../../utils/tableMethods";
-import { speciesClassificationData } from "../data";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -26,30 +28,9 @@ class SpeciesClassification extends Component {
       current: 1,
       pageSize: 10,
       total: 0,
-      otuData: "table1",
-      downloadOptions: ["CSV", "TXT", "XLS"],
-      tableOptions: [
-        {
-          name: "table1",
-          value: "table1"
-        },
-        {
-          name: "table2",
-          value: "table2"
-        },
-        {
-          name: "table3",
-          value: "table3"
-        },
-        {
-          name: "table4",
-          value: "table4"
-        },
-        {
-          name: "table5",
-          value: "table5"
-        }
-      ],
+      otuData: "",
+      downloadOptions: [],
+      tableOptions: [],
       collapseData: [
         {
           title: "功能简介",
@@ -73,28 +54,47 @@ class SpeciesClassification extends Component {
       originalData: [],
       searchOriginalData: [],
       dataSource: [],
+      img_data: "",
+      png_url: "",
+      pdf_url: "",
       isImage: true
     };
   }
 
   componentDidMount() {
-    //此处的data是接口返回的所有的数据
-    let originalResponse = dataReorganization(speciesClassificationData);
-    this.setState({
-      columns: originalResponse.columns,
-      searchOriginalData: originalResponse.data,
-      originalData: originalResponse.data,
-      columns_backend: originalResponse.columns,
-      plainOptions: originalResponse.plainOptions,
-      total: originalResponse.data.length
-    });
-
-    this.getData(
-      originalResponse.data,
-      this.state.current,
-      this.state.pageSize
-    );
+    let param = { project_id: "MD2019111817281MQ0" };
+    this.dataFromRequest(param);
   }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.speciesClassificationApi, param).then(
+      res => {
+        if (res.data && res.data.code === 2000) {
+          let table_data = res.data.table.table_data || [];
+          let originalResponse = dataReorganization(table_data);
+          this.setState({
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            downloadOptions: res.data.table.down_table,
+            tableOptions: res.data.select_content,
+            otuData: res.data.select_content[0]
+          });
+          this.getData(
+            originalResponse.data,
+            this.state.current,
+            this.state.pageSize
+          );
+        }
+      }
+    );
+  };
 
   searchChange = value => {
     const arr = [];
@@ -144,10 +144,6 @@ class SpeciesClassification extends Component {
     );
   };
 
-  downloadClick = value => {};
-
-  downloadImage = value => {};
-
   submitClick = () => {};
 
   render() {
@@ -162,7 +158,10 @@ class SpeciesClassification extends Component {
       dataSource,
       plainOptions,
       isImage,
-      downloadOptions
+      downloadOptions,
+      img_data,
+      png_url,
+      pdf_url
     } = this.state;
     return (
       <div className="analysis-container">
@@ -186,11 +185,11 @@ class SpeciesClassification extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u1017.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -217,7 +216,6 @@ class SpeciesClassification extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
                   />
@@ -251,8 +249,8 @@ class SpeciesClassification extends Component {
                       >
                         {tableOptions.map(item => {
                           return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
+                            <Option value={item} key={item}>
+                              {item}
                             </Option>
                           );
                         })}
@@ -260,12 +258,16 @@ class SpeciesClassification extends Component {
                     </div>
                   </div>
                   <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
+                    {tableOptions.length === 1 || tableOptions.length === 0 ? (
+                      <Button disabled>运行</Button>
+                    ) : (
+                      <Button
+                        className="form-content-button"
+                        onClick={this.submitClick}
+                      >
+                        运行
+                      </Button>
+                    )}
                   </div>
                 </div>
               </TabPane>

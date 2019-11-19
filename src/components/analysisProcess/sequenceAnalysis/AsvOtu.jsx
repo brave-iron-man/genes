@@ -13,6 +13,8 @@ import {
   pagingMethod,
   searchMethod
 } from "../../../utils/tableMethods";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 import { asvOtuData } from "../data";
 
 const { TabPane } = Tabs;
@@ -57,21 +59,30 @@ class AsvOtu extends Component {
   }
 
   componentDidMount() {
-    let originalResponse = dataReorganization(asvOtuData);
-    this.setState({
-      columns: originalResponse.columns,
-      searchOriginalData: originalResponse.data,
-      originalData: originalResponse.data,
-      columns_backend: originalResponse.columns,
-      plainOptions: originalResponse.plainOptions,
-      total: originalResponse.data.length
-    });
-    this.getData(
-      originalResponse.data,
-      this.state.current,
-      this.state.pageSize
-    );
+    let param = { project_id: "MD2019111817281MQ0" };
+    this.dataFromRequest(param);
   }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.constructionTreesApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let originalResponse = dataReorganization(asvOtuData);
+        this.setState({
+          columns: originalResponse.columns,
+          searchOriginalData: originalResponse.data,
+          originalData: originalResponse.data,
+          columns_backend: originalResponse.columns,
+          plainOptions: originalResponse.plainOptions,
+          total: originalResponse.data.length
+        });
+        this.getData(
+          originalResponse.data,
+          this.state.current,
+          this.state.pageSize
+        );
+      }
+    });
+  };
 
   searchChange = value => {
     const arr = [];
@@ -127,10 +138,6 @@ class AsvOtu extends Component {
     );
   };
 
-  downloadImage = value => {};
-
-  downloadClick = value => {};
-
   submitClick = () => {};
 
   render() {
@@ -168,7 +175,7 @@ class AsvOtu extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {isImage && <DownloadComponent />}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
@@ -199,7 +206,6 @@ class AsvOtu extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
                   />

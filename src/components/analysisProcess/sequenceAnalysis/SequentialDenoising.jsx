@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, Button } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -7,13 +7,15 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
+import Zmage from "react-zmage";
 import {
   pagingMethod,
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization
 } from "../../../utils/tableMethods";
-import { sequentialDenoisingData } from "../data";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -26,30 +28,9 @@ class SequentialDenoising extends Component {
       current: 1,
       total: 0,
       pageSize: 10,
-      tableFile: "table1",
-      downloadOptions: ["CSV", "TXT", "XLS"],
-      tableOptions: [
-        {
-          name: "table1",
-          value: "table1"
-        },
-        {
-          name: "table2",
-          value: "table2"
-        },
-        {
-          name: "table3",
-          value: "table3"
-        },
-        {
-          name: "table4",
-          value: "table4"
-        },
-        {
-          name: "table5",
-          value: "table5"
-        }
-      ],
+      tableFile: "",
+      downloadOptions: [],
+      tableOptions: [],
       collapseData: [
         {
           title: "功能简介",
@@ -73,37 +54,56 @@ class SequentialDenoising extends Component {
       searchOriginalData: [],
       dataSource: [],
       isImage: true,
+      img_data: "",
+      png_url: "",
+      pdf_url: "",
       reSet: false
     };
   }
 
   componentDidMount() {
-    let originalResponse = dataReorganization(sequentialDenoisingData);
-    this.setState(
-      {
-        columns: originalResponse.columns,
-        searchOriginalData: originalResponse.data,
-        originalData: originalResponse.data,
-        columns_backend: originalResponse.columns,
-        plainOptions: originalResponse.plainOptions,
-        total: originalResponse.data.length,
-        reSet: true
-      },
-      () => {
-        this.setState({
-          reSet: false
-        });
-      }
-    );
-    this.getData(
-      originalResponse.data,
-      this.state.current,
-      this.state.pageSize
-    );
+    let param = { project_id: "MD2019111817281MQ0" };
+    this.dataFromRequest(param);
   }
 
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.sequentialDenoisingApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            reSet: true,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            downloadOptions: res.data.table.down_table,
+            tableOptions: res.data.select_content,
+            tableFile: res.data.select_content[0]
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        this.getData(
+          originalResponse.data,
+          this.state.current,
+          this.state.pageSize
+        );
+      }
+    });
+  };
+
   searchChange = value => {
-    const arr = [];
+    let arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
     this.getData(arr, 1, this.state.pageSize);
     this.setState({
@@ -150,10 +150,6 @@ class SequentialDenoising extends Component {
     );
   };
 
-  downloadClick = value => {};
-
-  downloadImage = value => {};
-
   submitClick = () => {};
 
   render() {
@@ -169,7 +165,10 @@ class SequentialDenoising extends Component {
       dataSource,
       isImage,
       downloadOptions,
-      reSet
+      reSet,
+      img_data,
+      png_url,
+      pdf_url
     } = this.state;
     return (
       <div className="analysis-container">
@@ -193,7 +192,6 @@ class SequentialDenoising extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
                     reSet={reSet}
@@ -221,11 +219,11 @@ class SequentialDenoising extends Component {
                 key="2"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u891.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -259,8 +257,8 @@ class SequentialDenoising extends Component {
                       >
                         {tableOptions.map(item => {
                           return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
+                            <Option value={item} key={item}>
+                              {item}
                             </Option>
                           );
                         })}
@@ -268,12 +266,16 @@ class SequentialDenoising extends Component {
                     </div>
                   </div>
                   <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
+                    {tableOptions.length === 1 || tableOptions.length === 0 ? (
+                      <Button disabled>运行</Button>
+                    ) : (
+                      <Button
+                        className="form-content-button"
+                        onClick={this.submitClick}
+                      >
+                        运行
+                      </Button>
+                    )}
                   </div>
                 </div>
               </TabPane>

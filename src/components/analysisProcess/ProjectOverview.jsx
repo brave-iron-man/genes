@@ -9,8 +9,8 @@ import {
   searchMethod,
   dataReorganization
 } from "../../utils/tableMethods";
+import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
-import { projectOverviewData } from "./data";
 
 const { TabPane } = Tabs;
 
@@ -24,7 +24,7 @@ class ProjectOverview extends Component {
       total: 0,
       projectColumns: [
         {
-          title: "Name",
+          title: "name",
           dataIndex: "name"
         },
         {
@@ -32,14 +32,27 @@ class ProjectOverview extends Component {
           dataIndex: "detail",
           render: (text, record) => {
             if (record.other) {
-              return (
-                <div className="render-tip">
-                  <div>DATA2</div>
-                  <div>最大预期错误碱基数：正向 2，反向 4</div>
-                  <div>嵌合体子序列与父母序列比例阈值：8</div>
-                  <div>去除singleton ：是</div>
-                </div>
-              );
+              if (record.detail.methods) {
+                return (
+                  <div className="render-tip" style={{ width: "100px" }}>
+                    <div>{record.detail.methods}</div>
+                    <div>
+                      最大预期错误碱基数：正向{" "}
+                      {record.detail.maxerrorbase.split(".")[0]}，反向{" "}
+                      {record.detail.maxerrorbase.split(".")[1]}
+                    </div>
+                    <div>
+                      嵌合体子序列与父母序列比例阈值：{record.detail.ratio}
+                    </div>
+                    <div>
+                      去除singleton ：
+                      {record.detail.rmsingleton === "1" ? "是" : "否"}
+                    </div>
+                  </div>
+                );
+              } else {
+                return <span></span>;
+              }
             } else {
               return <span>{text}</span>;
             }
@@ -49,94 +62,52 @@ class ProjectOverview extends Component {
 
       first_data: [
         {
-          key: 0,
           name: "项目编号",
           detail: ""
         },
         {
-          key: 1,
           name: "项目名称",
           detail: ""
         },
         {
-          key: 2,
           name: "项目类别",
           detail: ""
         },
         {
-          key: 3,
           name: "项目描述",
           detail: ""
         },
         {
-          key: 4,
           name: "项目类型",
           detail: ""
         },
         {
-          key: 5,
           name: "完成日期",
           detail: ""
         }
       ],
-      data2: [
-        {
-          key: 1,
-          sampleId: "L1S105",
-          Treat1: "8571",
-          Description: "Microbial analysis"
-        },
-        {
-          key: 2,
-          sampleId: "L1S105",
-          Treat1: "8571",
-          Description: "Microbial analysis"
-        },
-        {
-          key: 3,
-          sampleId: "L1S105",
-          Treat1: "8571",
-          Description: "Microbial analysis"
-        },
-        {
-          key: 4,
-          sampleId: "L1S105",
-          Treat1: "8571",
-          Description: "Microbial analysis"
-        },
-        {
-          key: 5,
-          sampleId: "L1S105",
-          Treat1: "8571",
-          Description: "Microbial analysis"
-        }
-      ],
+
       third_data: [
         {
-          key: 1,
           name: "测序引物",
-          detail: "F:ATCGGACCCC R:ATTTC"
+          detail: ""
         },
         {
-          key: 2,
           name: "测序区域",
-          detail: "16S_V3V4_bacteria"
+          detail: ""
         },
         {
-          key: 3,
           name: "数据库",
-          detail: "nt_bacteria"
+          detail: ""
         },
         {
-          key: 4,
           name: "主要方法",
-          detail: "",
+          detail: {},
           other: true
         },
         {
-          key: 5,
           name: "流程版本",
-          detail: "V1"
+          detail: ""
         }
       ],
       plainOptions: [],
@@ -150,31 +121,37 @@ class ProjectOverview extends Component {
   }
 
   componentDidMount() {
-    handleFetchPostJson("/micdiv/project_info/", {
+    let param = {
       project_id: "MD2019111617O1PY",
       sample_info_file:
         "data/user/psnbiao/project_data/2019/6/Mg201901011/MgPL201901251/1_rawdata/sampleInfo.tsv",
       data_source: "raw"
-    }).then(res => {
-      if (res.data.code === 2000) {
-        let first_data = this.state.first_data;
-        let third_data = this.state.third_data;
-        let para_info = res.data.para_info,
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.projectOverviewApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let first_data = this.state.first_data,
+          third_data = this.state.third_data,
+          para_info = res.data.para_info,
           project_info = res.data.project_info,
-          sample_file_content = res.data.sample_data.sample_file_content;
+          sample_file_content = res.data.sample_data.sample_file_content || [];
         first_data[0]["detail"] = project_info.project_id;
         first_data[1]["detail"] = project_info.project_name;
         first_data[2]["detail"] = project_info.project_class;
         first_data[3]["detail"] = project_info.project_description;
         first_data[4]["detail"] = project_info.project_type;
         first_data[5]["detail"] = project_info.project_endtime;
-        third_data[0][
-          "detail"
-        ] = `F:${para_info.forward_primer} R:${para_info.reverse_primer}`;
+        third_data[0]["detail"] =
+          para_info.forward_primer !== ""
+            ? `F:${para_info.forward_primer} R:${para_info.reverse_primer}`
+            : "";
         third_data[1]["detail"] = para_info.sequencing_region;
         third_data[2]["detail"] = para_info.database;
+        third_data[3]["detail"] = para_info.primary_methods;
         third_data[4]["detail"] = para_info.app_version;
-
         let originalResponse = dataReorganization(sample_file_content);
         this.setState({
           projectColumns2: originalResponse.columns,
@@ -184,7 +161,8 @@ class ProjectOverview extends Component {
           plainOptions: originalResponse.plainOptions,
           total: originalResponse.data.length,
           first_data: first_data,
-          third_data: third_data
+          third_data: third_data,
+          return_url: res.data.sample_data.return_url
         });
 
         this.getData(
@@ -194,10 +172,10 @@ class ProjectOverview extends Component {
         );
       }
     });
-  }
+  };
 
   searchChange = value => {
-    const arr = [];
+    let arr = [];
     searchMethod(
       this.state.originalData,
       this.state.projectColumns2,
@@ -243,8 +221,6 @@ class ProjectOverview extends Component {
     );
   };
 
-  downloadClick = value => {};
-
   callback = () => {};
 
   render() {
@@ -257,7 +233,8 @@ class ProjectOverview extends Component {
       plainOptions,
       total,
       current,
-      pageSize
+      pageSize,
+      return_url
     } = this.state;
 
     return (
@@ -273,6 +250,7 @@ class ProjectOverview extends Component {
                   bordered
                   pagination={false}
                   showHeader={false}
+                  rowKey={(record, index) => `tableKey${index}`}
                 />
               </div>
             </TabPane>
@@ -281,13 +259,14 @@ class ProjectOverview extends Component {
                 className="project-overview other-table-container"
                 style={{ paddingBottom: "140px" }}
               >
-                <div style={{ width: "60%" }}>
+                <div>
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
-                    downloadOptions={["TSV"]}
+                    downloadOptions={[
+                      { down_format: "tsv", down_url: return_url }
+                    ]}
                   />
                 </div>
                 <ConfigProvider locale={locale}>
@@ -320,6 +299,7 @@ class ProjectOverview extends Component {
                   bordered
                   pagination={false}
                   showHeader={false}
+                  rowKey={(record, index) => `tableKey${index}`}
                 />
               </div>
             </TabPane>

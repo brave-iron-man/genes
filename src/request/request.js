@@ -10,11 +10,13 @@ function handleFetchGet(url, dataParams) {
     axios
       .get(url, dataParams)
       .then(response => {
-        if (response.status === 200) {
-          resolve(response);
-        } else {
-          response.data.code = response.status;
-          resolve(response);
+        if (response) {
+          if (response.status === 200) {
+            resolve(response);
+          } else {
+            response.data.code = response.status;
+            resolve(response);
+          }
         }
       })
       .catch(error => {
@@ -28,11 +30,13 @@ function handleFetchPut(url, dataParams) {
     axios
       .put(url, dataParams)
       .then(response => {
-        if (response.status === 200) {
-          resolve(response);
-        } else {
-          response.data.code = response.status;
-          resolve(response);
+        if (response) {
+          if (response.status === 200) {
+            resolve(response);
+          } else {
+            response.data.code = response.status;
+            resolve(response);
+          }
         }
       })
       .catch(error => {
@@ -46,11 +50,13 @@ function handleFetchPatch(url, dataParams) {
     axios
       .patch(url, dataParams)
       .then(response => {
-        if (response.status === 200) {
-          resolve(response);
-        } else {
-          response.data.code = response.status;
-          resolve(response);
+        if (response) {
+          if (response.status === 200) {
+            resolve(response);
+          } else {
+            response.data.code = response.status;
+            resolve(response);
+          }
         }
       })
       .catch(error => {
@@ -73,11 +79,13 @@ function handleFetchPost(url, dataParams) {
         }
       })
       .then(response => {
-        if (response.status === 200) {
-          resolve(response);
-        } else {
-          response.data.code = response.status;
-          resolve(response);
+        if (response) {
+          if (response.status === 200) {
+            resolve(response);
+          } else {
+            response.data.code = response.status;
+            resolve(response);
+          }
         }
       })
       .catch(err => {
@@ -100,11 +108,13 @@ function handleFetchPostJson(url, dataParams) {
         }
       })
       .then(response => {
-        if (response.status === 200) {
-          resolve(response);
-        } else {
-          response.data.code = response.status;
-          resolve(response);
+        if (response) {
+          if (response.status === 200) {
+            resolve(response);
+          } else {
+            response.data.code = response.status;
+            resolve(response);
+          }
         }
       })
       .catch(err => {
@@ -118,11 +128,13 @@ function GETSERIALIZE(url, param) {
     axios
       .get(url + (param ? param : ""))
       .then(response => {
-        if (response.status === 200) {
-          resolve(response);
-        } else {
-          response.data.code = response.status;
-          resolve(response);
+        if (response) {
+          if (response.status === 200) {
+            resolve(response);
+          } else {
+            response.data.code = response.status;
+            resolve(response);
+          }
         }
       })
       .catch(err => {

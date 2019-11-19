@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-globals */
 import React from "react";
 import { Table, Pagination, ConfigProvider } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";

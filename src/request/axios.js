@@ -2,7 +2,6 @@ import axios from "axios";
 import settle from "axios/lib/core/settle";
 import { storageFn, storageDel } from "../utils/utils";
 import { history } from "../App";
-import { message } from "antd";
 
 const querystring = require("querystring");
 const REQUEST_TIMEOUT = 15000;
