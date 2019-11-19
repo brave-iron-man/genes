@@ -114,7 +114,7 @@ const AnalysisRoutes = [
     path: "/microbiologicalAnalysis",
     name: "微生物基因组分析",
     key: "microbiologicalAnalysis",
-    icon: "icon-other",
+    icon: "icon-microorganism",
     childRoutes: [
       {
         path: "/diversityAnalysis",

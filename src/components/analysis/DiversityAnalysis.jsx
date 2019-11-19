@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Modal, Menu, message } from "antd";
+import { IconFont } from "../common/IconFontComponent";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
@@ -7,6 +8,8 @@ import { handleFetchGet } from "../../request/request";
 import "../../style/diversityAnalysis";
 const breadcrumb = ["微生物基因组分析", "微生物多样化分析"];
 const { TabPane } = Tabs;
+// 定时器
+let timer = null;
 // 结果示例
 const result = [
   {
@@ -38,6 +41,9 @@ class DiversityAnalysis extends Component {
     this.mivdivIndex();
   }
 
+  componentWillUnmount() {
+    clearTimeout(timer);
+  }
   // 微生物多样化分析
   mivdivIndex = () => {
     handleFetchGet(api.mivdiv_index)
@@ -70,18 +76,33 @@ class DiversityAnalysis extends Component {
       }
     );
   };
-
   // 获取案例
   getCase = () => {
-    history.push("/analysisProcess/projectOverview");
+    this.setState(
+      {
+        visible: true
+      },
+      () => {
+        timer = setTimeout(() => {
+          history.push({
+            pathname: "/analysisProcess/projectOverview",
+            state: {
+              project_id: "EMD201911181826Exam",
+              sample_info_file:
+                "data/public/sample_data/analysis_app/microDiv/demo_1/Mg201901011/MgPL201900001/1_rawdata/sampleInfo.tsv",
+              data_source: "raw"
+            }
+          });
+        }, 5000);
+      }
+    );
   };
 
   // 关闭
   handleCancel = e => {
+    clearTimeout(timer);
     this.setState({
-      visible: false,
-      title: result[0].title, // 图片title
-      img: result[0].img // 图片
+      visible: false
     });
   };
 
@@ -153,7 +174,15 @@ class DiversityAnalysis extends Component {
         </section>
         <footer className="da-footer">
           <Tabs defaultActiveKey="1">
-            <TabPane tab="平台特点" key="1">
+            <TabPane
+              tab={
+                <span>
+                  <IconFont icon="icon-platform" style={{ marginRight: 5 }} />
+                  平台特点
+                </span>
+              }
+              key="1"
+            >
               <div className="da-footer-feature">
                 <ul className="daf-feature-ul">
                   <li className="daf-feature-ul-title">1. 分析流程全面完整</li>
@@ -185,7 +214,15 @@ class DiversityAnalysis extends Component {
                 </ul>
               </div>
             </TabPane>
-            <TabPane tab="分析流程" key="2">
+            <TabPane
+              tab={
+                <span>
+                  <IconFont icon="icon-analysis1" style={{ marginRight: 5 }} />
+                  分析流程
+                </span>
+              }
+              key="2"
+            >
               <div className="da-footer-process">
                 <ul className="daf-process-ul">
                   <li>
@@ -239,7 +276,15 @@ class DiversityAnalysis extends Component {
                 </div>
               </div>
             </TabPane>
-            <TabPane tab="结果示例" key="3">
+            <TabPane
+              tab={
+                <span>
+                  <IconFont icon="icon-result" style={{ marginRight: 5 }} />
+                  结果示例
+                </span>
+              }
+              key="3"
+            >
               <div className="da-footer-example">
                 <Menu
                   onSelect={this.onSelect}
@@ -259,7 +304,15 @@ class DiversityAnalysis extends Component {
                 </div>
               </div>
             </TabPane>
-            <TabPane tab="版本记录" key="4">
+            <TabPane
+              tab={
+                <span>
+                  <IconFont icon="icon-version" style={{ marginRight: 5 }} />
+                  版本记录
+                </span>
+              }
+              key="4"
+            >
               <div className="da-footer-record">
                 <div className="daf-record-item1">版本V1</div>
                 <div className="daf-record-item2">

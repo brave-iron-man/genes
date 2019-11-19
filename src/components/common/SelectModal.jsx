@@ -22,8 +22,8 @@ class SelectModal extends Component {
         break;
       case 2:
         this.tabFn(index);
-        this.props.sampleFile({
-          sample: this.props.sample
+        this.props.cloudFile({
+          tag: this.props.sample
         });
         break;
     }
@@ -42,6 +42,7 @@ class SelectModal extends Component {
             <Upload
               // beforeUpload={this.beforeUpload}
               // onChange={this.fileChange}
+              disabled={this.props.disabled}
               showUploadList={false}
               action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
               accept=".gz, .fq, .fastq"

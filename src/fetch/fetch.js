@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-16 18:00:07
+ * @Last Modified time: 2019-11-19 10:45:48
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一

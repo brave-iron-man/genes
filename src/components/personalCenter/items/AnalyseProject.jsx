@@ -1,6 +1,9 @@
 import React, { Component } from "react";
-import { Input, Table, Icon } from "antd";
-import { handleFetchGet } from "../../../request/request";
+import { Input, Table, Checkbox, ConfigProvider, message } from "antd";
+import locale from "antd/lib/locale-provider/zh_CN";
+import "moment/locale/zh-cn";
+import { handleFetchGet, handleFetchPatch } from "../../../request/request";
+import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import "../../../style/itemWrapCommon";
 import "../../../style/analyseProject";
@@ -10,6 +13,10 @@ const columns = [
     title: "项目编号",
     dataIndex: "plot_project_id",
     sorter: true
+  },
+  {
+    title: "项目名称",
+    dataIndex: "project_name"
   },
   {
     title: "应用名称",
@@ -35,7 +42,7 @@ const columns = [
     title: (
       <span>
         状态
-        <Icon type="filter" />
+        {/* <Icon type="filter" /> */}
       </span>
     ),
     dataIndex: "plot_project_state"
@@ -50,7 +57,7 @@ export default class AnalyseProject extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      selectedRowKeys: "", //keys
+      selectedRowKeys: [], //keys
       pageSize: 10, //每页10
       page: 1, //第几页
       total: 0, //总数
@@ -64,60 +71,59 @@ export default class AnalyseProject extends Component {
   }
 
   componentDidMount() {
-    // this.plotprojectFn();
+    // this.plotprojectFn({
+    //   page: 1,
+    //   pageSize: 10
+    // });
   }
 
   // 绘图项目
-  plotprojectFn = () => {
+  plotprojectFn = params => {
     this.setState({
       loading: true
     });
-
-    var params = {
-      page_size: this.state.pageSize,
-      page: this.state.page
-    };
-    if (this.state.order) {
-      params.order_regulation = this.state.order;
-    }
-    if (this.state.filed) {
-      params.order_fileds = this.state.filed;
-    }
-    handleFetchGet(
-      `${api.plotproject}?page=${params.page}&page_size=${params.page_size}`,
-      params
-    )
+    let query;
+    let { page, pageSize, sort, order, field } = params;
+    query = sort ? `&order_regulation=${order}&order_fields=${field}` : "";
+    query = `page=${page}&page_size=${pageSize}${query}`;
+    handleFetchGet(`${api.plotproject}?${query}`)
       .then(res => {
-        var data = [];
-        res.data.results.forEach((val, index) => {
-          data.push({
-            key: val.plot_project_id,
-            plot_project_id: val.plot_project_id,
-            plot_name: val.plot_type.plot_name,
-            plot_class: val.plot_type.plot_class,
-            plot_project_starttime: val.plot_project_starttime,
-            plot_project_endtime: val.plot_project_endtime,
-            plot_project_state: status[val.plot_project_state]
+        if (res.status === 200) {
+          let data = [];
+          res.data.results.forEach((val, index) => {
+            data.push({
+              key: val.plot_project_id,
+              plot_project_id: (
+                <span
+                  onClick={() => this.rowCell(val, index)}
+                  className="plot-project-id"
+                >
+                  {val.plot_project_id}
+                </span>
+              ),
+              project_name: "项目名称",
+              plot_name: val.plot_type.plot_name,
+              plot_class: val.plot_type.plot_class,
+              plot_project_endtime: val.plot_project_endtime,
+              plot_project_state: status[val.plot_project_state],
+              plot_project_starttime: val.plot_project_starttime
+            });
           });
-        });
-        this.setState({
-          loading: false,
-          total: res.data.count,
-          data: data,
-          nodata: data.length ? false : true
-        });
+
+          this.setState({
+            data: data,
+            checked: false,
+            loading: false,
+            selectedRowKeys: [],
+            total: res.data.count,
+            selectData: res.data.results,
+            nodata: data.length ? false : true
+          });
+        } else {
+          message.error("获取数据失败");
+        }
       })
       .catch(err => {});
-  };
-
-  // 删除checkbox
-  checkedFn = e => {
-    this.setState({
-      checked: e.target.checked,
-      selectedRowKeys: e.target.checked
-        ? this.state.data.map((item, index) => item.key)
-        : ""
-    });
   };
 
   // selectedRowKeys
@@ -128,44 +134,67 @@ export default class AnalyseProject extends Component {
     });
   };
 
-  //翻页
-  pageNumChange = (page, pageSize) => {
+  // 排序
+  handleTableChange = (pagination, filters, sorter) => {
     this.setState({
-      page: page,
-      pageSize: pageSize
+      order: sorter.order,
+      field: sorter.field,
+      page: pagination.current,
+      pageSize: pagination.pageSize
+    });
+    let params = {
+      sort: sorter.order ? true : false,
+      order: sorter.order,
+      field: sorter.field,
+      page: pagination.current,
+      pageSize: pagination.pageSize
+    };
+    this.plotprojectFn(params);
+  };
+
+  // 选中checkbox
+  checkedFn = e => {
+    this.setState({
+      checked: e.target.checked,
+      selectedRowKeys: e.target.checked
+        ? this.state.data.map(item => item.key)
+        : []
     });
   };
 
-  // 改变每页数据条数
-  pageSizeFn = (current, size) => {
+  // 删除项目
+  delete = () => {
+    if (!this.state.selectedRowKeys.length) return;
     this.setState({
-      page: current,
-      pageSize: size
+      loading: true
     });
+    let params = {
+      del_project_id_list: this.state.selectedRowKeys
+    };
+    handleFetchPatch(api.delplotproject, params)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.plotprojectFn({
+            order: this.state.order,
+            field: this.state.field,
+            page: this.state.page,
+            pageSize: this.state.pageSize
+          });
+        } else {
+          message.error("删除失败");
+        }
+      })
+      .catch(err => {});
   };
-  //排序
-  handleTableChange = (pagination, filters, sorter) => {
-    if (sorter.field) {
-      this.setState(
-        {
-          filed: sorter.field,
-          order: sorter.order === "descend" ? "desc" : "asc "
-        },
-        () => {
-          this.plotprojectFn();
-        }
-      );
-    } else {
-      this.setState(
-        {
-          filed: null,
-          order: null
-        },
-        () => {
-          this.plotprojectFn();
-        }
-      );
-    }
+
+  // 单元格事件
+  rowCell = (val, index) => {
+    history.push({
+      pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
+      state: {
+        record: val
+      }
+    });
   };
 
   render() {
@@ -193,44 +222,53 @@ export default class AnalyseProject extends Component {
           </div>
         </div>
         <div className="content">
-          <Table
-            onRow={(record, index) => {
-              return {
-                onClick: e => {}
-              };
-            }}
-            rowSelection={rowSelection}
-            columns={columns}
-            dataSource={this.state.data}
-            loading={this.state.loading}
-            onChange={this.handleTableChange}
-            pagination={{
-              simple: false,
-              total: this.state.total,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              showTotal: count => {
-                return (
-                  "共有 " + count + " 条，每页 " + this.state.pageSize + " 条"
-                );
-              },
-              onChange: this.pageNumChange,
-              onShowSizeChange: this.pageSizeFn
-            }}
-            className="hide"
-            // className={`${this.state.data.length ? ' show': ' hide'}`}
-          />
-          {/* <div className={`delete${this.state.data.length ? ' show-flex': ' hide'}`}>
-                        <Checkbox 
-                        className="delete-item1"
-                        indeterminate={this.state.data.length !== this.state.selectedRowKeys.length && this.state.selectedRowKeys.length !== 0}
-                        checked={this.state.data.length === this.state.selectedRowKeys.length} 
-                        onChange={this.checkedFn} />
-                        <div className={`delete-item2${this.state.checked ? ' delete-item2--acitve': ' delete-item2--gray'}`}>删除</div>
-                    </div> */}
+          <ConfigProvider locale={locale}>
+            <Table
+              rowSelection={rowSelection}
+              columns={columns}
+              dataSource={this.state.data}
+              loading={this.state.loading}
+              onChange={this.handleTableChange}
+              pagination={{
+                total: this.state.total,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: (total, range) => {
+                  return "共有 " + total + " 条，每页 " + range[1] + " 条";
+                }
+              }}
+              // className={`${this.state.data.length ? " show" : " hide"}`}
+            />
+          </ConfigProvider>
           <div
-            className="nodata show-flex"
-            // className={`nodata${this.state.nodata ? " show-flex" : " hide"}`}
+            className={`delete${
+              this.state.data.length ? " show-flex" : " hide"
+            }`}
+          >
+            <Checkbox
+              className="delete-item1"
+              indeterminate={
+                this.state.data.length !== this.state.selectedRowKeys.length &&
+                this.state.selectedRowKeys.length !== 0
+              }
+              checked={
+                this.state.data.length === this.state.selectedRowKeys.length
+              }
+              onChange={this.checkedFn}
+            />
+            <div
+              className={`delete-item2${
+                this.state.checked
+                  ? " delete-item2--acitve"
+                  : " delete-item2--gray"
+              }`}
+              onClick={this.delete}
+            >
+              删除
+            </div>
+          </div>
+          {/* <div
+            className={`nodata${this.state.nodata ? " show-flex" : " hide"}`}
           >
             <div className="nodata-item">
               <img
@@ -240,7 +278,7 @@ export default class AnalyseProject extends Component {
               />
               <div className="nodata-item-txt">暂无记录</div>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     );

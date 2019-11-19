@@ -241,6 +241,7 @@ class AnalysisSet extends Component {
       }
     });
   }
+
   // 项目名称
   projectNameFn = e => {
     let name = e.target.name;
@@ -274,6 +275,15 @@ class AnalysisSet extends Component {
       case "others":
         this.setStateFn(value, name);
         break;
+      case "sequencing_region":
+        // 测序区域
+        this.setStateFn("", "database");
+        this.setStateFn(value, name);
+        break;
+      default:
+        // ***这款是针对除测序区域外的所有radio的
+        this.setStateFn(value, name);
+        break;
     }
   };
 
@@ -287,10 +297,7 @@ class AnalysisSet extends Component {
   // 显示云端文件
   cloudFile = obj => {
     let { bool, path, name, tag, data } = obj;
-    this.setState(() => ({
-      [name]: bool
-    }));
-
+    this.setStateFn(bool, name);
     if (path && tag === "sequence") {
       // 样品信息
       this.setTabl(path);
@@ -300,6 +307,10 @@ class AnalysisSet extends Component {
     } else if (tag === "groupingInfo") {
       // 保存分组信息
       this.saveGroup(data);
+    } else if (tag === "sequenceSample") {
+      this.sampleSeq();
+    } else if (tag === "groupingSample") {
+      this.sampleGroup();
     }
   };
 
@@ -414,26 +425,8 @@ class AnalysisSet extends Component {
             group_file: res.data.group_file
           });
         }
-        // if (res.data.code === 2000) {
-        //   message.success("保存成功！");
-        // } else {
-        //   message.error("保存失败！");
-        // }
       })
       .catch(err => {});
-  };
-  // 单选框
-  radioFn = e => {
-    let name = e.target.name;
-    switch (name) {
-      case "sequencing_region":
-        this.setStateFn("", "database");
-        this.setStateFn(e.target.value, e.target.name);
-        break;
-      default:
-        this.setStateFn(e.target.value, e.target.name);
-        break;
-    }
   };
 
   // 正反向
@@ -839,7 +832,7 @@ class AnalysisSet extends Component {
                         <Radio.Group
                           name="sequence_type"
                           value={this.state.sequence_type}
-                          onChange={e => this.radioFn(e)}
+                          onChange={this.projectNameFn}
                         >
                           {sequenceTypes.map(item => (
                             <Radio
@@ -872,10 +865,11 @@ class AnalysisSet extends Component {
                             />
                             <SelectModal
                               name="clouding"
-                              sample="sequence"
+                              sample="sequenceSample"
+                              disabled={true}
                               filesType={sequenceFormat}
                               visible={this.state.sequenceModal}
-                              sampleFile={this.sampleFn}
+                              // sampleFile={this.sampleFn}
                               cloudFile={this.cloudFile}
                             />
                           </div>
@@ -922,9 +916,10 @@ class AnalysisSet extends Component {
                             />
                             <SelectModal
                               name="otherCloud"
-                              sample="grouping"
+                              sample="groupingSample"
+                              disabled={true}
                               visible={this.state.packetModal}
-                              sampleFile={this.sampleFn}
+                              // sampleFile={this.sampleFn}
                               cloudFile={this.cloudFile}
                             />
                           </div>
@@ -1032,7 +1027,7 @@ class AnalysisSet extends Component {
                           <Radio.Group
                             name="sequencing_region"
                             value={this.state.sequencing_region}
-                            onChange={this.radioFn}
+                            onChange={this.projectNameFn}
                           >
                             {testZones.map((item, index) => (
                               <Radio
@@ -1076,7 +1071,7 @@ class AnalysisSet extends Component {
                           <Radio.Group
                             name="database"
                             value={this.state.database}
-                            onChange={this.radioFn}
+                            onChange={this.projectNameFn}
                           >
                             {databases.map((item, index) => (
                               <Radio
@@ -1104,7 +1099,7 @@ class AnalysisSet extends Component {
                             name="methods"
                             value={this.state.methods}
                             className="ascu-li7-radio analysis-set-radio-bottom"
-                            onChange={this.radioFn}
+                            onChange={this.projectNameFn}
                           >
                             {mainWays.map((item, index) => (
                               <Radio
@@ -1193,7 +1188,7 @@ class AnalysisSet extends Component {
                               <Radio.Group
                                 name="rmsingleton"
                                 value={this.state.rmsingleton}
-                                onChange={this.radioFn}
+                                onChange={this.projectNameFn}
                                 className="ascu-li7-radio"
                               >
                                 <Radio
@@ -1272,7 +1267,7 @@ class AnalysisSet extends Component {
                               <Radio.Group
                                 name="vesearchSingleton"
                                 value={this.state.vesearchSingleton}
-                                onChange={this.radioFn}
+                                onChange={this.projectNameFn}
                                 className="ascu-li7-radio"
                               >
                                 <Radio
@@ -1399,7 +1394,7 @@ class AnalysisSet extends Component {
                         <Radio.Group
                           name="otuSingleton"
                           value={this.state.otuSingleton}
-                          onChange={this.radioFn}
+                          onChange={this.projectNameFn}
                           className="analysis-set-marginleft"
                         >
                           <Radio

@@ -6,9 +6,10 @@ const SelectModalHOC = WrappedComponent => {
     // 添加displayname
     static displayName = `SelectModalHOC(${getDisplayName(WrappedComponent)})`;
     render() {
-      let { filesType, ...otherProps } = this.props;
+      let { disabled, filesType, ...otherProps } = this.props;
       filesType = filesType || "txt、tsv、csv";
-      return <WrappedComponent {...otherProps} {...{ filesType }} />;
+      disabled = disabled || false; // 是否禁止upload
+      return <WrappedComponent {...otherProps} {...{ filesType, disabled }} />;
     }
   }
 
