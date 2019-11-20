@@ -93,7 +93,7 @@ class DiversityAnalysis extends Component {
               data_source: "raw"
             }
           });
-        }, 5000);
+        }, 2000);
       }
     );
   };
