@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Input } from "antd";
+import { Tabs, Icon, Select, Collapse, Input, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -7,13 +7,16 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
+import Zmage from "react-zmage";
 import {
   checkBoxChangeMethod,
   pagingMethod,
   searchMethod,
   dataReorganization
 } from "../../../utils/tableMethods";
-import { classifiedStatisticsData } from "../data";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
+
 const { TabPane } = Tabs;
 const { Option } = Select;
 const { Panel } = Collapse;
@@ -27,7 +30,7 @@ class ClassifiedStatistics extends Component {
       total: 0,
       classificationLevel: "phylum",
       topData: "",
-      downloadOptions: ["CSV", "TXT", "XLS"],
+      downloadOptions: [],
       collapseData: [
         {
           title: "功能简介",
@@ -50,27 +53,45 @@ class ClassifiedStatistics extends Component {
       originalData: [],
       searchOriginalData: [],
       dataSource: [],
+      img_data: "",
+      png_url: "",
+      pdf_url: "",
       isImage: true
     };
   }
 
   componentDidMount() {
-    let originalResponse = dataReorganization(classifiedStatisticsData);
-    this.setState({
-      columns: originalResponse.columns,
-      searchOriginalData: originalResponse.data,
-      originalData: originalResponse.data,
-      columns_backend: originalResponse.columns,
-      plainOptions: originalResponse.plainOptions,
-      total: originalResponse.data.length
-    });
-
-    this.getData(
-      originalResponse.data,
-      this.state.current,
-      this.state.pageSize
-    );
+    let param = { project_id: "MD2019111817281MQ0" };
+    this.dataFromRequest(param);
   }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.classifiedStatisticsApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState({
+          columns: originalResponse.columns,
+          searchOriginalData: originalResponse.data,
+          originalData: originalResponse.data,
+          columns_backend: originalResponse.columns,
+          plainOptions: originalResponse.plainOptions,
+          total: originalResponse.data.length,
+          img_data: res.data.img_data,
+          png_url: res.data.png_url,
+          pdf_url: res.data.pdf_url,
+          downloadOptions: res.data.table.down_table
+        });
+        this.getData(
+          originalResponse.data,
+          this.state.current,
+          this.state.pageSize
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   searchChange = value => {
     const arr = [];
@@ -126,9 +147,15 @@ class ClassifiedStatistics extends Component {
     );
   };
 
-  downloadClick = value => {};
-
-  downloadImage = value => {};
+  downloadMoreFile = () => {
+    handleFetchPostJson(processApi.downTaxa, {
+      project_id: "MD2019111817281MQ0"
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        window.location.href = res.data.down_link;
+      }
+    });
+  };
 
   submitClick = () => {};
 
@@ -143,7 +170,10 @@ class ClassifiedStatistics extends Component {
       plainOptions,
       dataSource,
       isImage,
-      downloadOptions
+      downloadOptions,
+      img_data,
+      png_url,
+      pdf_url
     } = this.state;
 
     return (
@@ -168,11 +198,13 @@ class ClassifiedStatistics extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u174.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -199,7 +231,6 @@ class ClassifiedStatistics extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
                   />
@@ -211,6 +242,12 @@ class ClassifiedStatistics extends Component {
                     columns={columns}
                     dataSource={dataSource}
                   />
+                  <a
+                    onClick={this.downloadMoreFile}
+                    style={{ position: "relative", top: "-100px" }}
+                  >
+                    点击下载更多表格
+                  </a>
                 </div>
               </TabPane>
             </Tabs>

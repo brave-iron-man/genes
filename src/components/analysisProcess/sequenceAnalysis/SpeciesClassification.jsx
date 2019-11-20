@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Button } from "antd";
+import { Tabs, Icon, Select, Collapse, Button, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -91,6 +91,8 @@ class SpeciesClassification extends Component {
             this.state.current,
             this.state.pageSize
           );
+        } else {
+          message.error(res.data.message);
         }
       }
     );
@@ -116,12 +118,6 @@ class SpeciesClassification extends Component {
     });
   };
 
-  selectChange = value => {
-    this.setState({
-      otuData: value
-    });
-  };
-
   onTableChange = (current, pageSize) => {
     this.setState({
       current: current,
@@ -142,6 +138,12 @@ class SpeciesClassification extends Component {
         this.searchChange(this.state.searchValue);
       }
     );
+  };
+
+  selectChange = value => {
+    this.setState({
+      otuData: value
+    });
   };
 
   submitClick = () => {};
@@ -185,7 +187,9 @@ class SpeciesClassification extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">

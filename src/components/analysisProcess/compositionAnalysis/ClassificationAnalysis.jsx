@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Input, Radio } from "antd";
+import { Tabs, Icon, Select, Collapse, Input, Radio, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -13,10 +13,9 @@ import {
   pagingMethod,
   searchMethod
 } from "../../../utils/tableMethods";
-import {
-  classificationAnalysisGroup,
-  classificationAnalysisUngroup
-} from "../data";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -29,17 +28,16 @@ class ClassificationAnalysis extends Component {
       current: 1,
       pageSize: 10,
       total: 0,
-      radioValue: 1,
+      radioValue: true,
       groupLevel: "grouped",
       classificationLevel: "phylum",
-      downloadOptions: ["CSV", "TXT", "XLS"],
+      downloadOptions: [],
       classificationLevelOption: [
         { name: "phylum", value: "phylum" },
         { name: "class", value: "class" },
         { name: "order", value: "order" },
         { name: "family", value: "family" },
-        { name: "genus", value: "genus" },
-        { name: "species", value: "species" }
+        { name: "genus", value: "genus" }
       ],
       topData: "",
       collapseData: [
@@ -65,31 +63,58 @@ class ClassificationAnalysis extends Component {
       originalData: [],
       searchOriginalData: [],
       reSet: false,
-      isImage: true
+      isImage: true,
+      img_data: "",
+      png_url: "",
+      pdf_url: ""
     };
   }
 
   componentDidMount() {
-    this.changeData(this.state.groupLevel);
+    let param = {
+      project_id: "MD2019111817281MQ0",
+      group_level: this.state.groupLevel,
+      class_level: this.state.classificationLevel,
+      trend: "_without_trend"
+    };
+    let url = processApi.taxaSummarySet;
+    this.dataFromRequest(url, param);
   }
 
-  //切换数据源的方法
-  changeData = value => {
-    let originalResponse;
-    if (value === "grouped") {
-      originalResponse = dataReorganization(classificationAnalysisGroup);
-    } else {
-      originalResponse = dataReorganization(classificationAnalysisUngroup);
-    }
-    this.setState({
-      columns: originalResponse.columns,
-      searchOriginalData: originalResponse.data,
-      originalData: originalResponse.data,
-      columns_backend: originalResponse.columns,
-      plainOptions: originalResponse.plainOptions,
-      total: originalResponse.data.length
+  dataFromRequest = (url, param) => {
+    handleFetchPostJson(url, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            downloadOptions: res.data.table.down_table,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        this.getData(
+          originalResponse.data,
+          this.state.current,
+          this.state.pageSize
+        );
+      } else {
+        message.error(res.data.message);
+      }
     });
-    this.getData(originalResponse.data, 1, 10);
   };
 
   searchChange = value => {
@@ -112,6 +137,28 @@ class ClassificationAnalysis extends Component {
     });
   };
 
+  onTableChange = (current, pageSize) => {
+    this.setState({
+      current: current,
+      pageSize: pageSize
+    });
+    this.getData(this.state.searchOriginalData, current, pageSize);
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
   radioChange = e => {
     this.setState({
       radioValue: e.target.value
@@ -130,44 +177,16 @@ class ClassificationAnalysis extends Component {
     });
   };
 
-  onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
-    this.getData(this.state.searchOriginalData, current, pageSize);
-  };
-
-  downloadImage = value => {};
-
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
-      },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
-  };
-
-  downloadClick = value => {};
-
   submitClick = () => {
-    this.changeData(this.state.groupLevel);
-    this.setState(
-      {
-        reSet: true
-      },
-      () => {
-        this.setState({
-          reSet: false
-        });
-      }
-    );
+    let trend = this.state.radioValue ? "_without_trend" : "";
+    let param = {
+      project_id: "MD2019111817281MQ0",
+      group_level: this.state.groupLevel,
+      class_level: this.state.classificationLevel,
+      trend: trend
+    };
+    let url = processApi.taxaSummarySet;
+    this.dataFromRequest(url, param);
   };
 
   render() {
@@ -185,7 +204,10 @@ class ClassificationAnalysis extends Component {
       columns,
       reSet,
       isImage,
-      downloadOptions
+      downloadOptions,
+      img_data,
+      png_url,
+      pdf_url
     } = this.state;
 
     return (
@@ -210,11 +232,13 @@ class ClassificationAnalysis extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u1750.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -241,7 +265,6 @@ class ClassificationAnalysis extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     reSet={reSet}
                     downloadOptions={downloadOptions}
@@ -297,7 +320,7 @@ class ClassificationAnalysis extends Component {
                         <Option value="ungrouped">ungrouped</Option>
                       </Select>
                     </div>
-                    <div className="element-detail">
+                    {/* <div className="element-detail">
                       <span className="form-content-label input-label">
                         微生物丰度TOP
                       </span>
@@ -306,15 +329,15 @@ class ClassificationAnalysis extends Component {
                         defaultValue=""
                         onChange={this.inputChange}
                       />
-                    </div>
+                    </div> */}
                     <div className="element-detail">
                       <span className="form-content-label">添加趋势线</span>
                       <Radio.Group
                         value={radioValue}
                         onChange={this.radioChange}
                       >
-                        <Radio value={1}>是</Radio>
-                        <Radio value={2}>否</Radio>
+                        <Radio value={true}>是</Radio>
+                        <Radio value={false}>否</Radio>
                       </Radio.Group>
                     </div>
                   </div>

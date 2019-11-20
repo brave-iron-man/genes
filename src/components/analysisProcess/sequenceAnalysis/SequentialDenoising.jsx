@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Button } from "antd";
+import { Tabs, Icon, Select, Collapse, Button, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -98,6 +98,8 @@ class SequentialDenoising extends Component {
           this.state.current,
           this.state.pageSize
         );
+      } else {
+        message.error(res.data.message);
       }
     });
   };
@@ -122,12 +124,6 @@ class SequentialDenoising extends Component {
     });
   };
 
-  selectChange = value => {
-    this.setState({
-      tableFile: value
-    });
-  };
-
   onTableChange = (current, pageSize) => {
     this.setState({
       current: current,
@@ -148,6 +144,12 @@ class SequentialDenoising extends Component {
         this.searchChange(this.state.searchValue);
       }
     );
+  };
+
+  selectChange = value => {
+    this.setState({
+      tableFile: value
+    });
   };
 
   submitClick = () => {};
@@ -219,7 +221,9 @@ class SequentialDenoising extends Component {
                 key="2"
               >
                 <div className="project-overview">
-                  <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
