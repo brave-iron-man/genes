@@ -3,6 +3,7 @@ import { Tabs, Icon, Select, Collapse, Input, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -24,6 +25,7 @@ class AsvOtu extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
@@ -58,7 +60,12 @@ class AsvOtu extends Component {
   }
 
   componentDidMount() {
-    let param = { project_id: "MD2019111817281MQ0" };
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id
+    };
     this.dataFromRequest(param);
   }
 
@@ -131,7 +138,7 @@ class AsvOtu extends Component {
 
   downloadMoreFile = () => {
     handleFetchPostJson(processApi.downOtu, {
-      project_id: "MD2019111817281MQ0"
+      project_id: this.state.project_id
     }).then(res => {
       if (res.data && res.data.code === 2000) {
         window.location.href = res.data.down_link;

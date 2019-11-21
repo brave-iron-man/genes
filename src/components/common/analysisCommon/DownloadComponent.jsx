@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Menu, Dropdown } from "antd";
+import { Menu, Dropdown, message } from "antd";
 import { IconFont } from "../IconFontComponent";
 
 class DownloadComponent extends Component {
@@ -13,23 +13,36 @@ class DownloadComponent extends Component {
 
   componentDidMount() {
     this.setState({
-      png_url: this.props.png_url,
-      pdf_url: this.props.pdf_url
+      png_url: this.props.png_url || "",
+      pdf_url: this.props.pdf_url || ""
     });
   }
 
   static getDerivedStateFromProps(nextProps) {
     return {
-      png_url: nextProps.png_url,
-      pdf_url: nextProps.pdf_url
+      png_url: nextProps.png_url || "",
+      pdf_url: nextProps.pdf_url || ""
     };
   }
 
   downloadImage = value => {
+    if (this.state.pdf_url === "" && value === "pdf") {
+      message.info("暂不提供pdf下载");
+      return false;
+    }
+    if (this.state.png_url === "" && value === "png") {
+      message.info("暂不提供png下载");
+      return false;
+    }
+
     if (value === "png") {
-      window.location.href = this.state.png_url;
+      if (this.state.png_url !== "") {
+        window.location.href = this.state.png_url;
+      }
     } else {
-      window.location.href = this.state.pdf_url;
+      if (this.state.pdf_url !== "") {
+        window.location.href = this.state.pdf_url;
+      }
     }
   };
 

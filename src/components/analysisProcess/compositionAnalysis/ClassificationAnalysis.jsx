@@ -4,6 +4,7 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import store from "../../../redux/config/Store";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -25,6 +26,7 @@ class ClassificationAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
@@ -71,18 +73,20 @@ class ClassificationAnalysis extends Component {
   }
 
   componentDidMount() {
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
     let param = {
-      project_id: "MD2019111817281MQ0",
+      project_id: store.getState().paramData.param_data.project_id,
       group_level: this.state.groupLevel,
       class_level: this.state.classificationLevel,
       trend: "_without_trend"
     };
-    let url = processApi.taxaSummarySet;
-    this.dataFromRequest(url, param);
+    this.dataFromRequest(param, this.state.current, this.state.pageSize);
   }
 
-  dataFromRequest = (url, param) => {
-    handleFetchPostJson(url, param).then(res => {
+  dataFromRequest = (param, current, pageSize) => {
+    handleFetchPostJson(processApi.taxaSummarySet, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
         let originalResponse = dataReorganization(table_data);
@@ -106,11 +110,7 @@ class ClassificationAnalysis extends Component {
             });
           }
         );
-        this.getData(
-          originalResponse.data,
-          this.state.current,
-          this.state.pageSize
-        );
+        this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
       }
@@ -180,13 +180,12 @@ class ClassificationAnalysis extends Component {
   submitClick = () => {
     let trend = this.state.radioValue ? "_without_trend" : "";
     let param = {
-      project_id: "MD2019111817281MQ0",
+      project_id: this.state.project_id,
       group_level: this.state.groupLevel,
       class_level: this.state.classificationLevel,
       trend: trend
     };
-    let url = processApi.taxaSummarySet;
-    this.dataFromRequest(url, param);
+    this.dataFromRequest(param, 1, this.state.pageSize);
   };
 
   render() {

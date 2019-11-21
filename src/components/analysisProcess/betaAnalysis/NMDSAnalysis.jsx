@@ -1,10 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { IconFont } from "../../common/IconFontComponent";
+import store from "../../../redux/config/Store";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -14,23 +18,24 @@ class NMDSAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      analysisMethod: "Jaccard",
+      project_id: "",
+      analysisMethod: "jaccard",
       analysisMethodOptions: [
         {
-          name: "Jaccard",
-          value: "Jaccard"
+          name: "jaccard",
+          value: "jaccard"
         },
         {
-          name: "Bray-Curtis",
-          value: "Bray-Curtis"
+          name: "bray_curtis",
+          value: "bray_curtis"
         },
         {
-          name: "unweighted UniFrac",
-          value: "unweighted UniFrac"
+          name: "unweighted_unifrac",
+          value: "unweighted_unifrac"
         },
         {
-          name: "weighted UniFrac",
-          value: "weighted UniFrac"
+          name: "weighted_unifrac",
+          value: "weighted_unifrac"
         }
       ],
       graphicStyle: "common",
@@ -63,9 +68,47 @@ class NMDSAnalysis extends Component {
           }
         }
       ],
-      isImage: true
+      isImage: true,
+      img_data: "",
+      png_url: "",
+      pdf_url: "",
+      reSet: false
     };
   }
+
+  componentDidMount() {
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      method: this.state.analysisMethod,
+      style: this.state.graphicStyle
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.nmdsApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState(
+          {
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   selectChange = (name, value) => {
     this.setState({
@@ -73,9 +116,14 @@ class NMDSAnalysis extends Component {
     });
   };
 
-  downloadImage = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      method: this.state.analysisMethod,
+      style: this.state.graphicStyle
+    };
+    this.dataFromRequest(param);
+  };
 
   render() {
     const {
@@ -84,7 +132,11 @@ class NMDSAnalysis extends Component {
       graphicStyle,
       analysisMethodOptions,
       graphicStyleOptions,
-      isImage
+      isImage,
+      img_data,
+      png_url,
+      pdf_url,
+      reSet
     } = this.state;
 
     return (
@@ -106,11 +158,13 @@ class NMDSAnalysis extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u3294.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>

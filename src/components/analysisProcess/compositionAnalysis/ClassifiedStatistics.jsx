@@ -4,6 +4,7 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import store from "../../../redux/config/Store";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
@@ -25,6 +26,7 @@ class ClassifiedStatistics extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
@@ -61,7 +63,12 @@ class ClassifiedStatistics extends Component {
   }
 
   componentDidMount() {
-    let param = { project_id: "MD2019111817281MQ0" };
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id
+    };
     this.dataFromRequest(param);
   }
 
@@ -149,7 +156,7 @@ class ClassifiedStatistics extends Component {
 
   downloadMoreFile = () => {
     handleFetchPostJson(processApi.downTaxa, {
-      project_id: "MD2019111817281MQ0"
+      project_id: this.state.project_id
     }).then(res => {
       if (res.data && res.data.code === 2000) {
         window.location.href = res.data.down_link;

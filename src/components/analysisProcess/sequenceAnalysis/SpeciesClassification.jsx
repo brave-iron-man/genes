@@ -6,6 +6,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
+import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -25,6 +26,7 @@ class SpeciesClassification extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
@@ -62,7 +64,12 @@ class SpeciesClassification extends Component {
   }
 
   componentDidMount() {
-    let param = { project_id: "MD2019111817281MQ0" };
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id
+    };
     this.dataFromRequest(param);
   }
 

@@ -1,6 +1,9 @@
 import React, { Component } from "react";
 import HeaderComponent from "../common/analysisCommon/HeaderComponent";
 import { Tabs, Table, ConfigProvider } from "antd";
+import { connect } from "react-redux";
+import { bindActionCreators } from "redux";
+import { storageParam } from "../../redux/actions/storageParams";
 import locale from "antd/lib/locale-provider/zh_CN";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
@@ -121,12 +124,13 @@ class ProjectOverview extends Component {
   }
 
   componentDidMount() {
-    let param = {
-      project_id: "MD2019111617O1PY",
-      sample_info_file:
-        "data/user/psnbiao/project_data/2019/6/Mg201901011/MgPL201901251/1_rawdata/sampleInfo.tsv",
-      data_source: "raw"
-    };
+    let param;
+    if (this.props.location.state) {
+      this.props.storageParamAction(this.props.location.state);
+      param = this.props.location.state;
+    } else {
+      param = this.props.param_data;
+    }
     this.dataFromRequest(param);
   }
 
@@ -309,4 +313,17 @@ class ProjectOverview extends Component {
     );
   }
 }
-export default ProjectOverview;
+
+const mapStateToProps = state => {
+  return {
+    param_data: state.paramData.param_data
+  };
+};
+
+const mapDispatchToProps = dispatch => {
+  return {
+    storageParamAction: bindActionCreators(storageParam, dispatch)
+  };
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(ProjectOverview);

@@ -1,10 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -13,6 +17,7 @@ class SpeciesAccumulationCurve extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       collapseData: [
         {
           title: "功能简介",
@@ -29,14 +34,39 @@ class SpeciesAccumulationCurve extends Component {
           }
         }
       ],
-      isImage: true
+      isImage: true,
+      img_data: "",
+      png_url: "",
+      pdf_url: ""
     };
   }
 
-  downloadImage = value => {};
+  componentDidMount() {
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.specaccumApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          img_data: res.data.img_data,
+          png_url: res.data.png_url,
+          pdf_url: res.data.pdf_url
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   render() {
-    const { collapseData, isImage } = this.state;
+    const { collapseData, isImage, png_url, pdf_url, img_data } = this.state;
 
     return (
       <div className="analysis-container">
@@ -60,11 +90,13 @@ class SpeciesAccumulationCurve extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u2699.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>

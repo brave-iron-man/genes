@@ -1,10 +1,11 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
+import store from "../../../redux/config/Store";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -13,12 +14,9 @@ import {
   pagingMethod,
   searchMethod
 } from "../../../utils/tableMethods";
-import {
-  pcoaAnalysisBray,
-  pcoaAnalysisJaccard,
-  pcoaAnalysisUnweighted,
-  pcoaAnalysisWeighted
-} from "../data";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -28,27 +26,28 @@ class PcoaAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
-      analysisMethod: "Jaccard",
-      downloadOptions: ["CSV", "TXT", "XLS"],
+      analysisMethod: "jaccard",
+      downloadOptions: [],
       analysisMethodOptions: [
         {
-          name: "Jaccard",
-          value: "Jaccard"
+          name: "jaccard",
+          value: "jaccard"
         },
         {
-          name: "Bray-Curtis",
-          value: "Bray-Curtis"
+          name: "bray_curtis",
+          value: "bray_curtis"
         },
         {
-          name: "unweighted UniFrac",
-          value: "unweighted UniFrac"
+          name: "unweighted_unifrac",
+          value: "unweighted_unifrac"
         },
         {
-          name: "weighted UniFrac",
-          value: "weighted UniFrac"
+          name: "weighted_unifrac",
+          value: "weighted_unifrac"
         }
       ],
       graphicStyle: "common",
@@ -89,35 +88,55 @@ class PcoaAnalysis extends Component {
       originalData: [],
       searchOriginalData: [],
       reSet: false,
-      isImage: true
+      isImage: true,
+      img_data: "",
+      png_url: "",
+      pdf_url: ""
     };
   }
 
   componentDidMount() {
-    this.changeData(this.state.analysisMethod);
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      method: this.state.analysisMethod,
+      style: this.state.graphicStyle
+    };
+    this.dataFromRequest(param, this.state.current, this.state.pageSize);
   }
 
-  //切换数据源的方法
-  changeData = value => {
-    let originalResponse;
-    if (value === "Jaccard") {
-      originalResponse = dataReorganization(pcoaAnalysisJaccard);
-    } else if (value === "Bray-Curtis") {
-      originalResponse = dataReorganization(pcoaAnalysisBray);
-    } else if (value === "unweighted UniFrac") {
-      originalResponse = dataReorganization(pcoaAnalysisUnweighted);
-    } else {
-      originalResponse = dataReorganization(pcoaAnalysisWeighted);
-    }
-    this.setState({
-      columns: originalResponse.columns,
-      searchOriginalData: originalResponse.data,
-      originalData: originalResponse.data,
-      columns_backend: originalResponse.columns,
-      plainOptions: originalResponse.plainOptions,
-      total: originalResponse.data.length
+  dataFromRequest = (param, current, pageSize) => {
+    handleFetchPostJson(processApi.bdivApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            downloadOptions: res.data.table.down_table,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        this.getData(originalResponse.data, current, pageSize);
+      } else {
+        message.error(res.data.message);
+      }
     });
-    this.getData(originalResponse.data, 1, 10);
   };
 
   searchChange = value => {
@@ -154,8 +173,6 @@ class PcoaAnalysis extends Component {
     this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
-  downloadImage = value => {};
-
   checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
@@ -170,20 +187,13 @@ class PcoaAnalysis extends Component {
     );
   };
 
-  downloadClick = value => {};
-
   submitClick = () => {
-    this.changeData(this.state.analysisMethod);
-    this.setState(
-      {
-        reSet: true
-      },
-      () => {
-        this.setState({
-          reSet: false
-        });
-      }
-    );
+    let param = {
+      project_id: this.state.project_id,
+      method: this.state.analysisMethod,
+      style: this.state.graphicStyle
+    };
+    this.dataFromRequest(param, 1, this.state.pageSize);
   };
 
   render() {
@@ -201,7 +211,10 @@ class PcoaAnalysis extends Component {
       columns,
       reSet,
       isImage,
-      downloadOptions
+      downloadOptions,
+      img_data,
+      png_url,
+      pdf_url
     } = this.state;
     return (
       <div className="analysis-container">
@@ -225,11 +238,13 @@ class PcoaAnalysis extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u176.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -256,7 +271,6 @@ class PcoaAnalysis extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     reSet={reSet}
                     downloadOptions={downloadOptions}
