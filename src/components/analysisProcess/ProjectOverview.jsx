@@ -10,7 +10,8 @@ import {
   checkBoxChangeMethod,
   pagingMethod,
   searchMethod,
-  dataReorganization
+  dataReorganization,
+  formatDate
 } from "../../utils/tableMethods";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
@@ -147,7 +148,9 @@ class ProjectOverview extends Component {
         first_data[2]["detail"] = project_info.project_class;
         first_data[3]["detail"] = project_info.project_description;
         first_data[4]["detail"] = project_info.project_type;
-        first_data[5]["detail"] = project_info.project_endtime;
+        first_data[5]["detail"] = formatDate(
+          new Date(project_info.project_endtime)
+        );
         third_data[0]["detail"] =
           para_info.forward_primer !== ""
             ? `F:${para_info.forward_primer} R:${para_info.reverse_primer}`

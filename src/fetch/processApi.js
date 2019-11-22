@@ -17,5 +17,16 @@ export default {
   bdivApi: "/micdiv/bdiv/", //距离矩阵与PCoA分析
   nmdsApi: "/micdiv/nmds/", //nmdsApi
   upgmaApi: "/micdiv/upgma/", //upgmaApi
-  arareApi: "/micdiv/arare/" //稀疏曲线
+  arareApi: "/micdiv/arare/", //稀疏曲线
+  group_significanceApi: "/micdiv/group_significance/", // 组件差异显著性分析
+  sampleList: "/micdiv/sample_list/", //获取样本列表
+  adonisApi: "/micdiv/adonis/", ///micdiv/adonis/接口
+  vennApi: "/micdiv/venn/", //veenapi
+  heatmapApi: "/micdiv/heatmap/", //heatMapApi
+  pcaApi: "/micdiv/pca/", //pcaApi
+  vslistApi: "/micdiv/vs_list/", //vs_list
+  metaSeqApi: "/micdiv/meta_seq/", ///micdiv/meta_seq/
+  LEfSeApi: "/micdiv/lefse/", //LEfSe的api
+  OPLSDAApi: "/micdiv/oplsda/", //OPLS-DA api
+  stochasticAnalysisApi: "/micdiv/random_forest/" //stochasticAnalysis api
 };

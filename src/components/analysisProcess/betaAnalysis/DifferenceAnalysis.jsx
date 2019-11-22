@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -13,7 +13,10 @@ import {
   searchMethod,
   dataReorganization
 } from "../../../utils/tableMethods";
-import { differenceAnalysisData } from "../data";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -23,63 +26,47 @@ class DifferenceAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
-      analysisMethod: "Jaccard",
-      downloadOptions: ["CSV", "TXT", "XLS"],
+      analysisMethod: "jaccard",
+      downloadOptions: [],
       analysisMethodOptions: [
         {
-          name: "Jaccard",
-          value: "Jaccard"
+          name: "jaccard",
+          value: "jaccard"
         },
         {
-          name: "Bray-Curtis",
-          value: "Bray-Curtis"
+          name: "bray_curtis",
+          value: "bray_curtis"
         },
         {
-          name: "unweighted UniFrac",
-          value: "unweighted UniFrac"
+          name: "unweighted_unifrac",
+          value: "unweighted_unifrac"
         },
         {
-          name: "weighted UniFrac",
-          value: "weighted UniFrac"
+          name: "weighted_unifrac",
+          value: "weighted_unifrac"
         }
       ],
-      checkMethod: "permanova",
+      checkMethod: "anosim",
       checkMethodOptions: [
-        {
-          name: "permanova",
-          value: "permanova"
-        },
         {
           name: "anosim",
           value: "anosim"
+        },
+        {
+          name: "permanova",
+          value: "permanova"
         },
         {
           name: "permdisp",
           value: "permdisp"
         }
       ],
-      sampleSelection: "A",
-      sampleSelectionOptions: [
-        {
-          name: "A",
-          value: "A"
-        },
-        {
-          name: "B",
-          value: "B"
-        },
-        {
-          name: "C",
-          value: "C"
-        },
-        {
-          name: "D",
-          value: "D"
-        }
-      ],
+      sampleSelection: "",
+      sampleSelectionOptions: [],
       collapseData: [
         {
           title: "功能简介",
@@ -104,27 +91,91 @@ class DifferenceAnalysis extends Component {
       originalData: [],
       searchOriginalData: [],
       dataSource: [],
-      isImage: true
+      isImage: true,
+      reSet: false,
+      png_url: "",
+      pdf_url: "",
+      img_data: ""
     };
   }
 
   componentDidMount() {
-    let originalResponse = dataReorganization(differenceAnalysisData);
+    //获取样本的列表
     this.setState({
-      columns: originalResponse.columns,
-      searchOriginalData: originalResponse.data,
-      originalData: originalResponse.data,
-      columns_backend: originalResponse.columns,
-      plainOptions: originalResponse.plainOptions,
-      total: originalResponse.data.length
+      project_id: store.getState().paramData.param_data.project_id
     });
-
-    this.getData(
-      originalResponse.data,
-      this.state.current,
-      this.state.pageSize
-    );
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      method: this.state.analysisMethod,
+      checkout: this.state.checkMethod
+    };
+    this.getSampleList(param, true);
   }
+
+  getSampleList = (param, type) => {
+    let sampleSelectionOptions = [];
+    handleFetchPostJson(processApi.sampleList, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        res.data.sample_list.map(item => {
+          const obj = {};
+          obj["name"] = item;
+          obj["value"] = item;
+          sampleSelectionOptions.push(obj);
+        });
+        this.setState({
+          sampleSelectionOptions: sampleSelectionOptions,
+          sampleSelection: res.data.sample_list[0]
+        });
+        let param_data = {
+          project_id: param.project_id,
+          method: param.method,
+          checkout: param.checkout,
+          sample: res.data.sample_list[0]
+        };
+        if (type) {
+          this.dataFromRequest(
+            param_data,
+            this.state.current,
+            this.state.pageSize
+          );
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  dataFromRequest = (param, current, pageSize) => {
+    handleFetchPostJson(processApi.group_significanceApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            downloadOptions: res.data.table.down_table,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        this.getData(originalResponse.data, current, pageSize);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   searchChange = value => {
     const arr = [];
@@ -169,16 +220,32 @@ class DifferenceAnalysis extends Component {
   };
 
   selectChange = (name, value) => {
-    this.setState({
-      [name]: value
-    });
+    this.setState(
+      {
+        [name]: value
+      },
+      () => {
+        if (name !== "sampleSelection") {
+          let param = {
+            project_id: this.state.project_id,
+            method: this.state.analysisMethod,
+            checkout: this.state.checkMethod
+          };
+          this.getSampleList(param, false);
+        }
+      }
+    );
   };
 
-  downloadClick = value => {};
-
-  downloadImage = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param_data = {
+      project_id: this.state.project_id,
+      method: this.state.analysisMethod,
+      checkout: this.state.checkMethod,
+      sample: this.state.sampleSelection
+    };
+    this.dataFromRequest(param_data, 1, this.state.pageSize);
+  };
 
   render() {
     const {
@@ -196,7 +263,11 @@ class DifferenceAnalysis extends Component {
       plainOptions,
       dataSource,
       isImage,
-      downloadOptions
+      downloadOptions,
+      img_data,
+      png_url,
+      pdf_url,
+      reSet
     } = this.state;
 
     return (
@@ -221,11 +292,13 @@ class DifferenceAnalysis extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u3557.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -252,9 +325,9 @@ class DifferenceAnalysis extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
+                    reSet={reSet}
                   />
                   <TableComponent
                     current={current}
@@ -313,7 +386,7 @@ class DifferenceAnalysis extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">样本选择</span>
                       <Select
-                        defaultValue={sampleSelection}
+                        value={sampleSelection}
                         onChange={value =>
                           this.selectChange("sampleSelection", value)
                         }

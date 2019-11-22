@@ -1,21 +1,27 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Radio } from "antd";
+import { Tabs, Icon, Collapse, Radio, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const fonteSize = { fontSize: "35px" };
 
 class VeenComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
       radioValue: 1,
-      radioStyle: 1,
-      selected: [true, false],
+      radioStyle: "occur",
+      selected: [true, false, false],
+      selectedArr: ["venn", "barplot", "flower"],
       collapseData: [
         {
           title: "功能简介",
@@ -31,9 +37,45 @@ class VeenComponent extends Component {
           }
         }
       ],
-      isImage: true
+      isImage: true,
+      reSet: false,
+      png_url: "",
+      pdf_url: "",
+      img_data: "",
+      radioDisabled: true
     };
   }
+
+  componentDidMount() {
+    //获取样本的列表
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      table_type: this.state.selectedArr[this.state.selected.indexOf(true)]
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.vennApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          img_data: res.data.img_data,
+          png_url: res.data.png_url,
+          pdf_url: res.data.pdf_url
+        });
+      } else {
+        this.setState({
+          img_data: "",
+          png_url: "",
+          pdf_url: ""
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
 
   radioChange = (name, e) => {
     this.setState({
@@ -51,13 +93,28 @@ class VeenComponent extends Component {
       }
     }
     this.setState({
-      selected: selected
+      selected: selected,
+      radioDisabled: index === 1 ? false : true
     });
   };
 
-  downloadImage = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param;
+    const { selectedArr, selected } = this.state;
+    if (selectedArr[selected.indexOf(true)] === "barplot") {
+      param = {
+        project_id: this.state.project_id,
+        table_type: selectedArr[selected.indexOf(true)],
+        show_type: this.state.radioStyle
+      };
+    } else {
+      param = {
+        project_id: this.state.project_id,
+        table_type: selectedArr[selected.indexOf(true)]
+      };
+    }
+    this.dataFromRequest(param);
+  };
 
   render() {
     const {
@@ -65,7 +122,11 @@ class VeenComponent extends Component {
       radioValue,
       radioStyle,
       selected,
-      isImage
+      isImage,
+      png_url,
+      img_data,
+      pdf_url,
+      radioDisabled
     } = this.state;
 
     return (
@@ -90,11 +151,13 @@ class VeenComponent extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u4013.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -143,25 +206,53 @@ class VeenComponent extends Component {
                           className="image-details"
                           onClick={() => this.selectClick(0)}
                         >
-                          <img
-                            src={require(selected[0]
-                              ? "../../../image/venn-classiced.png"
-                              : "../../../image/venn-classic.png")}
-                          />
+                          {selected[0] ? (
+                            <IconFontSymbol
+                              icon="icon-wayne1"
+                              style={fonteSize}
+                            />
+                          ) : (
+                            <IconFontSymbol
+                              icon="icon-g_wayne"
+                              style={fonteSize}
+                            />
+                          )}
                         </div>
                         <div
                           className="image-details"
                           onClick={() => this.selectClick(1)}
                         >
-                          <img
-                            src={require(selected[1]
-                              ? "../../../image/venn-sawtoothed.png"
-                              : "../../../image/venn-sawtooth.png")}
-                          />
+                          {selected[1] ? (
+                            <IconFontSymbol
+                              icon="icon-histogram"
+                              style={fonteSize}
+                            />
+                          ) : (
+                            <IconFontSymbol
+                              icon="icon-g_histogram"
+                              style={fonteSize}
+                            />
+                          )}
+                        </div>
+                        <div
+                          className="image-details"
+                          onClick={() => this.selectClick(2)}
+                        >
+                          {selected[2] ? (
+                            <IconFontSymbol
+                              icon="icon-flowerplot1"
+                              style={fonteSize}
+                            />
+                          ) : (
+                            <IconFontSymbol
+                              icon="icon-g_flowerplot"
+                              style={fonteSize}
+                            />
+                          )}
                         </div>
                       </div>
                     </div>
-                    <div className="element-detail">
+                    {/* <div className="element-detail">
                       <span className="form-content-label">分类水平</span>
                       <Radio.Group
                         value={radioValue}
@@ -170,7 +261,7 @@ class VeenComponent extends Component {
                         <Radio value={1}>门</Radio>
                         <Radio value={2}>科</Radio>
                       </Radio.Group>
-                    </div>
+                    </div> */}
                     <div className="element-detail">
                       <span className="form-content-label radio-label1">
                         显示类型
@@ -179,9 +270,10 @@ class VeenComponent extends Component {
                         value={radioStyle}
                         onChange={e => this.radioChange("radioStyle", e)}
                         className="radio-container"
+                        disabled={radioDisabled}
                       >
-                        <Radio value={1}>ASV/OTU数量</Radio>
-                        <Radio value={2}>ASV/OTU丰度</Radio>
+                        <Radio value={"occur"}>ASV/OTU数量</Radio>
+                        <Radio value={"abund"}>ASV/OTU丰度</Radio>
                       </Radio.Group>
                     </div>
                   </div>

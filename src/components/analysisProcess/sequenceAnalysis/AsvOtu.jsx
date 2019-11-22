@@ -55,7 +55,8 @@ class AsvOtu extends Component {
       originalData: [],
       searchOriginalData: [],
       dataSource: [],
-      isImage: false
+      isImage: false,
+      reSet: false
     };
   }
 
@@ -74,15 +75,23 @@ class AsvOtu extends Component {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table_data || [];
         let originalResponse = dataReorganization(table_data);
-        this.setState({
-          columns: originalResponse.columns,
-          searchOriginalData: originalResponse.data,
-          originalData: originalResponse.data,
-          columns_backend: originalResponse.columns,
-          plainOptions: originalResponse.plainOptions,
-          total: originalResponse.data.length,
-          downloadOptions: res.data.down_table
-        });
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            downloadOptions: res.data.down_table,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
         this.getData(
           originalResponse.data,
           this.state.current,
@@ -171,7 +180,8 @@ class AsvOtu extends Component {
       columns,
       plainOptions,
       isImage,
-      downloadOptions
+      downloadOptions,
+      reSet
     } = this.state;
     return (
       <div className="analysis-container">
@@ -228,6 +238,7 @@ class AsvOtu extends Component {
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
+                    reSet={reSet}
                   />
                   <TableComponent
                     onTableChange={this.onTableChange}

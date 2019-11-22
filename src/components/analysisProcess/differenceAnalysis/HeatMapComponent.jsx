@@ -1,10 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -14,8 +18,9 @@ class HeatMapComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      clusteringMethod: "按样本聚类",
-      clusteringType: "行聚类",
+      project_id: "",
+      clusteringMethod: "taxa",
+      clusteringType: "",
       collapseData: [
         {
           title: "功能简介",
@@ -31,9 +36,43 @@ class HeatMapComponent extends Component {
           }
         }
       ],
-      isImage: true
+      isImage: true,
+      png_url: "",
+      pdf_url: "",
+      img_data: ""
     };
   }
+
+  componentDidMount() {
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      data_type: this.state.clusteringType,
+      cluster: this.state.clusteringMethod
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.heatmapApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          img_data: res.data.img_data,
+          png_url: res.data.png_url,
+          pdf_url: res.data.pdf_url
+        });
+      } else {
+        this.setState({
+          img_data: "",
+          png_url: "",
+          pdf_url: ""
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
 
   selectChange = (name, value) => {
     this.setState({
@@ -41,16 +80,24 @@ class HeatMapComponent extends Component {
     });
   };
 
-  downloadImage = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      data_type: this.state.clusteringType,
+      cluster: this.state.clusteringMethod
+    };
+    this.dataFromRequest(param);
+  };
 
   render() {
     const {
       collapseData,
       clusteringType,
       clusteringMethod,
-      isImage
+      isImage,
+      png_url,
+      pdf_url,
+      img_data
     } = this.state;
 
     return (
@@ -75,11 +122,13 @@ class HeatMapComponent extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u4168.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -122,15 +171,15 @@ class HeatMapComponent extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <div className="element-detail">
-                      <span className="form-content-label">聚类类型</span>
+                      <span className="form-content-label">数据类型</span>
                       <Select
                         defaultValue={clusteringType}
                         onChange={value =>
                           this.selectChange("clusteringType", value)
                         }
                       >
-                        <Option value="按样本聚类">按样本聚类</Option>
-                        <Option value="按组聚类">按组聚类</Option>
+                        <Option value="">样品数据</Option>
+                        <Option value="_g">组数据</Option>
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -141,9 +190,8 @@ class HeatMapComponent extends Component {
                           this.selectChange("clusteringMethod", value)
                         }
                       >
-                        <Option value="行聚类">行聚类</Option>
-                        <Option value="列聚类">列聚类</Option>
-                        <Option value="行列聚类">行列聚类</Option>
+                        <Option value="taxa">行聚类</Option>
+                        <Option value="both">行列聚类</Option>
                       </Select>
                     </div>
                   </div>

@@ -167,25 +167,11 @@
       "unicode_decimal": 58922
     },
     {
-      "icon_id": "11769152",
-      "name": "excel",
-      "font_class": "excel",
-      "unicode": "e62c",
-      "unicode_decimal": 58924
-    },
-    {
       "icon_id": "11778891",
       "name": "doc",
       "font_class": "doc1",
       "unicode": "e62b",
       "unicode_decimal": 58923
-    },
-    {
-      "icon_id": "11778996",
-      "name": "hot_map",
-      "font_class": "hot_map",
-      "unicode": "e62d",
-      "unicode_decimal": 58925
     },
     {
       "icon_id": "11779167",
@@ -195,39 +181,158 @@
       "unicode_decimal": 58926
     },
     {
-      "icon_id": "11779982",
+      "icon_id": "11781216",
       "name": "abundance_map",
       "font_class": "abundance_map",
       "unicode": "e62f",
       "unicode_decimal": 58927
     },
     {
-      "icon_id": "11779983",
-      "name": "chart",
-      "font_class": "chart",
-      "unicode": "e630",
-      "unicode_decimal": 58928
-    },
-    {
-      "icon_id": "11779984",
-      "name": "NMDS",
-      "font_class": "NMDS",
+      "icon_id": "11781218",
+      "name": "chord",
+      "font_class": "chord",
       "unicode": "e631",
       "unicode_decimal": 58929
     },
     {
-      "icon_id": "11779985",
-      "name": "flower_petals",
-      "font_class": "flower_petals",
+      "icon_id": "11781219",
+      "name": "chart",
+      "font_class": "chart",
       "unicode": "e632",
       "unicode_decimal": 58930
     },
     {
-      "icon_id": "11779986",
-      "name": "box_diagram",
-      "font_class": "box_diagram",
+      "icon_id": "11781220",
+      "name": "histogram-1",
+      "font_class": "histogram-1",
       "unicode": "e633",
       "unicode_decimal": 58931
+    },
+    {
+      "icon_id": "11781221",
+      "name": "flower_petals",
+      "font_class": "flowerplot",
+      "unicode": "e634",
+      "unicode_decimal": 58932
+    },
+    {
+      "icon_id": "11781222",
+      "name": "histogram",
+      "font_class": "pieplot",
+      "unicode": "e635",
+      "unicode_decimal": 58933
+    },
+    {
+      "icon_id": "11781226",
+      "name": "network",
+      "font_class": "network",
+      "unicode": "e639",
+      "unicode_decimal": 58937
+    },
+    {
+      "icon_id": "11781227",
+      "name": "NMDS",
+      "font_class": "NMDS",
+      "unicode": "e63a",
+      "unicode_decimal": 58938
+    },
+    {
+      "icon_id": "11781228",
+      "name": "tree",
+      "font_class": "tree",
+      "unicode": "e63b",
+      "unicode_decimal": 58939
+    },
+    {
+      "icon_id": "11781229",
+      "name": "wayne",
+      "font_class": "wayne",
+      "unicode": "e63c",
+      "unicode_decimal": 58940
+    },
+    {
+      "icon_id": "11781314",
+      "name": "main_ingredient",
+      "font_class": "main_ingredient",
+      "unicode": "e63e",
+      "unicode_decimal": 58942
+    },
+    {
+      "icon_id": "11781412",
+      "name": "hot_map",
+      "font_class": "hot_map",
+      "unicode": "e63d",
+      "unicode_decimal": 58941
+    },
+    {
+      "icon_id": "11786244",
+      "name": "3D主成分",
+      "font_class": "Dzhuchengfen",
+      "unicode": "e63f",
+      "unicode_decimal": 58943
+    },
+    {
+      "icon_id": "11786245",
+      "name": "network",
+      "font_class": "network1",
+      "unicode": "e640",
+      "unicode_decimal": 58944
+    },
+    {
+      "icon_id": "11786722",
+      "name": "box_diagram",
+      "font_class": "box_diagram1",
+      "unicode": "e641",
+      "unicode_decimal": 58945
+    },
+    {
+      "icon_id": "11809640",
+      "name": "content",
+      "font_class": "content",
+      "unicode": "e642",
+      "unicode_decimal": 58946
+    },
+    {
+      "icon_id": "11915518",
+      "name": "g_histogram",
+      "font_class": "g_histogram",
+      "unicode": "e643",
+      "unicode_decimal": 58947
+    },
+    {
+      "icon_id": "11915519",
+      "name": "flowerplot",
+      "font_class": "flowerplot1",
+      "unicode": "e644",
+      "unicode_decimal": 58948
+    },
+    {
+      "icon_id": "11915520",
+      "name": "g_flowerplot",
+      "font_class": "g_flowerplot",
+      "unicode": "e645",
+      "unicode_decimal": 58949
+    },
+    {
+      "icon_id": "11915521",
+      "name": "histogram",
+      "font_class": "histogram",
+      "unicode": "e646",
+      "unicode_decimal": 58950
+    },
+    {
+      "icon_id": "11915522",
+      "name": "wayne",
+      "font_class": "wayne1",
+      "unicode": "e647",
+      "unicode_decimal": 58951
+    },
+    {
+      "icon_id": "11915523",
+      "name": "g_wayne",
+      "font_class": "g_wayne",
+      "unicode": "e648",
+      "unicode_decimal": 58952
     }
   ]
 }

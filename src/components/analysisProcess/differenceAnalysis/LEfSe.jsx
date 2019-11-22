@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Radio } from "antd";
+import { Tabs, Icon, Collapse, Radio, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -13,7 +13,11 @@ import {
   searchMethod,
   dataReorganization
 } from "../../../utils/tableMethods";
-import { LEfSeData } from "../data";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
+
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
@@ -21,11 +25,12 @@ class LEfSe extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
-      radioValue: "1",
-      downloadOptions: ["CSV", "TXT", "XLS"],
+      radioValue: "effect_size_rank",
+      downloadOptions: [],
       collapseData: [
         {
           title: "功能简介",
@@ -50,27 +55,60 @@ class LEfSe extends Component {
       originalData: [],
       searchOriginalData: [],
       dataSource: [],
-      isImage: true
+      isImage: true,
+      png_url: "",
+      pdf_url: "",
+      img_data: "",
+      more_download: "",
+      reSet: false
     };
   }
 
   componentDidMount() {
-    let originalResponse = dataReorganization(LEfSeData);
     this.setState({
-      columns: originalResponse.columns,
-      searchOriginalData: originalResponse.data,
-      originalData: originalResponse.data,
-      columns_backend: originalResponse.columns,
-      plainOptions: originalResponse.plainOptions,
-      total: originalResponse.data.length
+      project_id: store.getState().paramData.param_data.project_id
     });
 
-    this.getData(
-      originalResponse.data,
-      this.state.current,
-      this.state.pageSize
-    );
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      plot_type: this.state.radioValue
+    };
+
+    this.dataFromRequest(param, this.state.current, this.state.pageSize);
   }
+
+  dataFromRequest = (param, current, pageSize) => {
+    handleFetchPostJson(processApi.LEfSeApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            downloadOptions: res.data.table.down_table,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url ? res.data.pdf_url : "",
+            more_download: res.data.more_download ? res.data.more_download : "",
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        this.getData(originalResponse.data, current, pageSize);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   searchChange = value => {
     const arr = [];
@@ -118,11 +156,17 @@ class LEfSe extends Component {
     );
   };
 
-  downloadClick = value => {};
+  downloadMoreFile = () => {
+    window.location.href = this.state.more_download;
+  };
 
-  downloadImage = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      plot_type: this.state.radioValue
+    };
+    this.dataFromRequest(param, 1, this.state.pageSize);
+  };
 
   render() {
     const {
@@ -135,7 +179,12 @@ class LEfSe extends Component {
       plainOptions,
       dataSource,
       isImage,
-      downloadOptions
+      downloadOptions,
+      png_url,
+      pdf_url,
+      img_data,
+      reSet,
+      more_download
     } = this.state;
 
     return (
@@ -160,11 +209,21 @@ class LEfSe extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u4682.png")} alt="" />
+                        <Zmage src={img_data} />
+
+                        {more_download !== "" && (
+                          <div style={{ textAlign: "left" }}>
+                            <a onClick={this.downloadMoreFile}>
+                              点击下载更多图片
+                            </a>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div>
@@ -191,9 +250,9 @@ class LEfSe extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
+                    reSet={reSet}
                   />
                   <TableComponent
                     current={current}
@@ -226,9 +285,11 @@ class LEfSe extends Component {
                         onChange={this.radioChange}
                         className="radio-container"
                       >
-                        <Radio value={1}>LDA效应值柱状图</Radio>
-                        <Radio value={2}>差类分析单元展示图</Radio>
-                        <Radio value={3}>相对丰度分布</Radio>
+                        <Radio value={"effect_size_rank"}>
+                          LDA效应值柱状图
+                        </Radio>
+                        <Radio value={"cladogram"}>差类分析单元展示图</Radio>
+                        <Radio value={"diff_taxa"}>相对丰度分布</Radio>
                       </Radio.Group>
                     </div>
                   </div>
