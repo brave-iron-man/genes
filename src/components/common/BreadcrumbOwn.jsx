@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-10-23 11:44:29
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-10-24 19:31:39
+ * @Last Modified time: 2019-11-22 13:30:30
  */
 import React from "react";
 import { Breadcrumb } from "antd";
@@ -17,8 +17,8 @@ const style = {
     cursor: "pointer"
   },
   active: {
-    fontWeight: 500,
-    color: "#292423"
+    fontWeight: "bold",
+    color: "#333"
   }
 };
 

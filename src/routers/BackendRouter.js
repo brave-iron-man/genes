@@ -47,6 +47,9 @@ const AsyncGenecollege = asyncBackendComponent(() =>
 const AsyncMail = asyncBackendComponent(() =>
   import("../components/personalCenter/mails/Mail")
 );
+const AsyncMailDetail = asyncBackendComponent(() =>
+  import("../components/personalCenter/mails/MailDetail")
+);
 const AsyncFeedback = asyncBackendComponent(() =>
   import("../components/personalCenter/mails/Feedback")
 );
@@ -126,6 +129,11 @@ class BackendRouter extends React.Component {
           component={AsyncGenecollege}
         />
         <Route path="/backend/mailWrap/mail" exact component={AsyncMail} />
+        <Route
+          path="/backend/mailWrap/mailDetail"
+          exact
+          component={AsyncMailDetail}
+        />
         <Route
           path="/backend/mailWrap/feedback"
           exact

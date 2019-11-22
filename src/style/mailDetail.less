@@ -1,0 +1,81 @@
+.mail-detail {
+  padding: 30px 20px;
+  .flex() {
+    display: flex;
+  }
+  .align(@align: center) {
+    align-items: @align;
+  }
+  .justify(@justify: center) {
+    justify-content: @justify;
+    justify-content: sp;
+  }
+  // header
+  .mail-detail-header {
+    .flex();
+    .align();
+    .justify(space-between);
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ccc;
+    .mdh-pagination {
+      .flex();
+      .align();
+    }
+    .mdh-pagination {
+      color: #666;
+      font-size: 14px;
+    }
+    .mdh-pagination-left,
+    .mdh-pagination-right {
+      cursor: pointer;
+    }
+    .mdh-pagination-left {
+      padding-right: 16px;
+      border-right: 1px solid #ccc;
+    }
+    .mdh-pagination-right {
+      padding-left: 16px;
+    }
+    .mdh-pagination-left-icon,
+    .mdh-pagination-right-icon {
+      vertical-align: -3px;
+      font-size: 16px;
+      color: #999;
+    }
+    .mdh-pagination-left-icon {
+      margin-right: 5px;
+    }
+    .mdh-pagination-right-icon {
+      margin-left: 5px;
+    }
+    .mdh-pagination-active {
+      color: #999;
+    }
+  }
+  // 内容
+  .mail-detail-section {
+    margin-top: 30px;
+    .mds-title {
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 25px;
+      color: rgba(0, 0, 0, 0.8);
+    }
+    .mds-time {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 17px;
+      margin: 15px 0;
+      color: rgba(153, 153, 153, 1);
+    }
+    .mds-paragraph {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      margin-bottom: 15px;
+    }
+    .mds-img {
+      width: 80%;
+    }
+  }
+}

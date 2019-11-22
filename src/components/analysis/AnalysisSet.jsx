@@ -1055,6 +1055,7 @@ class AnalysisSet extends Component {
                                 }
                               >
                                 <Input
+                                  disabled
                                   name="others"
                                   value={this.state.others}
                                   onChange={this.projectNameFn}
