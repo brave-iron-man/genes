@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -13,7 +13,11 @@ import {
   searchMethod,
   dataReorganization
 } from "../../../utils/tableMethods";
-import { metagenomeSeqData } from "../data";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
+
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
@@ -22,56 +26,15 @@ class MetagenomeSeq extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
-      dataType: "A_vs_B",
-      downloadOptions: ["CSV", "TXT", "XLS"],
-      dataTypeOptions: [
-        {
-          name: "A_vs_B",
-          value: "A_vs_B"
-        },
-        {
-          name: "A_vs_C",
-          value: "A_vs_C"
-        },
-        {
-          name: "A_vs_D",
-          value: "A_vs_D"
-        },
-        {
-          name: "B_vs_C",
-          value: "B_vs_C"
-        },
-        {
-          name: "B_vs_D",
-          value: "B_vs_D"
-        },
-        {
-          name: "C_vs_D",
-          value: "C_vs_D"
-        }
-      ],
-      upType: "A",
-      upTypeOptionds: [
-        {
-          name: "A",
-          value: "A"
-        },
-        {
-          name: "B",
-          value: "B"
-        },
-        {
-          name: "C",
-          value: "C"
-        },
-        {
-          name: "D",
-          value: "D"
-        }
-      ],
+      dataType: "",
+      downloadOptions: [],
+      dataTypeOptions: [],
+      upType: "",
+      upTypeOptionds: [],
       collapseData: [
         {
           title: "功能简介",
@@ -95,27 +58,99 @@ class MetagenomeSeq extends Component {
       originalData: [],
       searchOriginalData: [],
       dataSource: [],
-      isImage: true
+      isImage: true,
+      png_url: "",
+      pdf_url: "",
+      img_data: "",
+      reSet: false
     };
   }
 
   componentDidMount() {
-    let originalResponse = dataReorganization(metagenomeSeqData);
     this.setState({
-      columns: originalResponse.columns,
-      searchOriginalData: originalResponse.data,
-      originalData: originalResponse.data,
-      columns_backend: originalResponse.columns,
-      plainOptions: originalResponse.plainOptions,
-      total: originalResponse.data.length
+      project_id: store.getState().paramData.param_data.project_id
     });
-
-    this.getData(
-      originalResponse.data,
-      this.state.current,
-      this.state.pageSize
-    );
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id
+    };
+    this.getVsListData(param);
   }
+
+  getVsListData = param => {
+    let dataTypeOptions = [],
+      upTypeOptionds = [
+        { name: "", value: "" },
+        { name: "", value: "" }
+      ];
+    handleFetchPostJson(processApi.vslistApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        res.data.vs_list.map(item => {
+          let obj = {};
+          obj["name"] = item;
+          obj["value"] = item;
+          dataTypeOptions.push(obj);
+        });
+
+        upTypeOptionds[0]["name"] = res.data.vs_list[0].split("_")[0];
+        upTypeOptionds[0]["value"] = res.data.vs_list[0].split("_")[0];
+        upTypeOptionds[1]["name"] = res.data.vs_list[0].split("_")[2];
+        upTypeOptionds[1]["value"] = res.data.vs_list[0].split("_")[2];
+
+        this.setState({
+          dataTypeOptions: dataTypeOptions,
+          dataType: res.data.vs_list[0],
+          upTypeOptionds: upTypeOptionds,
+          upType: upTypeOptionds[0]["value"]
+        });
+
+        let param_data = {
+          project_id: store.getState().paramData.param_data.project_id,
+          compare_type: res.data.vs_list[0],
+          sample: upTypeOptionds[0]["value"]
+        };
+
+        this.dataFromRequest(
+          param_data,
+          this.state.current,
+          this.state.pageSize
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  dataFromRequest = (param, current, pageSize) => {
+    handleFetchPostJson(processApi.metaSeqApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            downloadOptions: res.data.table.down_table,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            img_data: res.data.img_data,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        this.getData(originalResponse.data, current, pageSize);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   searchChange = value => {
     const arr = [];
@@ -146,6 +181,21 @@ class MetagenomeSeq extends Component {
   };
 
   selectChange = (name, value) => {
+    if (name === "dataType") {
+      let upTypeOptionds = [
+        { name: "", value: "" },
+        { name: "", value: "" }
+      ];
+      upTypeOptionds[0]["name"] = value.split("_")[0];
+      upTypeOptionds[0]["value"] = value.split("_")[0];
+      upTypeOptionds[1]["name"] = value.split("_")[2];
+      upTypeOptionds[1]["value"] = value.split("_")[2];
+      this.setState({
+        [name]: value,
+        upType: upTypeOptionds[0].value,
+        upTypeOptionds: upTypeOptionds
+      });
+    }
     this.setState({
       [name]: value
     });
@@ -165,11 +215,14 @@ class MetagenomeSeq extends Component {
     );
   };
 
-  downloadClick = value => {};
-
-  downloadImage = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param_data = {
+      project_id: this.state.project_id,
+      compare_type: this.state.dataType,
+      sample: this.state.upType
+    };
+    this.dataFromRequest(param_data, 1, this.state.pageSize);
+  };
 
   render() {
     const {
@@ -185,7 +238,11 @@ class MetagenomeSeq extends Component {
       dataSource,
       plainOptions,
       isImage,
-      downloadOptions
+      downloadOptions,
+      png_url,
+      pdf_url,
+      img_data,
+      reSet
     } = this.state;
 
     return (
@@ -210,11 +267,13 @@ class MetagenomeSeq extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u4495.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -241,9 +300,9 @@ class MetagenomeSeq extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
+                    reSet={reSet}
                   />
                   <TableComponent
                     current={current}
@@ -270,7 +329,7 @@ class MetagenomeSeq extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">比较类型</span>
                       <Select
-                        defaultValue={dataType}
+                        value={dataType}
                         onChange={value => this.selectChange("dataType", value)}
                       >
                         {dataTypeOptions.map(item => {
@@ -285,7 +344,7 @@ class MetagenomeSeq extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">上调样本</span>
                       <Select
-                        defaultValue={upType}
+                        value={upType}
                         onChange={value => this.selectChange("upType", value)}
                       >
                         {upTypeOptionds.map(item => {

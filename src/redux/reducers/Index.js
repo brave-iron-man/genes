@@ -1,2 +1,3 @@
 import menuData from "./menuData";
-export default { menuData };
+import paramData from "./paramData";
+export default { menuData, paramData };

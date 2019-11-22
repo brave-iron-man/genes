@@ -3,8 +3,12 @@ import { Tabs, Icon, Radio, Collapse } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -13,7 +17,8 @@ class GraPhlAn extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      differenceAnalysis: 1,
+      project_id: "",
+      differenceAnalysis: "_willcoxon",
       collapseData: [
         {
           title: "功能简介",
@@ -28,9 +33,37 @@ class GraPhlAn extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      img_data: "",
+      png_url: "",
+      pdf_url: "",
+      isImage: true
     };
   }
+
+  componentDidMount() {
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      difference: this.state.differenceAnalysis
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.graphlanApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          img_data: res.data.img_data,
+          png_url: res.data.png_url
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   radioChange = e => {
     this.setState({
@@ -38,12 +71,23 @@ class GraPhlAn extends Component {
     });
   };
 
-  downloadImage = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      difference: this.state.differenceAnalysis
+    };
+    this.dataFromRequest(param);
+  };
 
   render() {
-    const { collapseData, differenceAnalysis } = this.state;
+    const {
+      collapseData,
+      differenceAnalysis,
+      isImage,
+      png_url,
+      pdf_url,
+      img_data
+    } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -66,9 +110,23 @@ class GraPhlAn extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
-                    <img src={require("../chartImages/u2054.png")} alt="" />
+                    {isImage ? (
+                      <div className="image">
+                        <Zmage src={img_data} />
+                      </div>
+                    ) : (
+                      <div>
+                        <img
+                          className="no-image"
+                          src={require("../../../image/no_image.png")}
+                        />
+                        <div className="bottom-text">暂无图片</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </TabPane>
@@ -106,8 +164,8 @@ class GraPhlAn extends Component {
                         value={differenceAnalysis}
                         onChange={this.radioChange}
                       >
-                        <Radio value={1}>是</Radio>
-                        <Radio value={2}>否</Radio>
+                        <Radio value={"_willcoxon"}>是</Radio>
+                        <Radio value={""}>否</Radio>
                       </Radio.Group>
                     </div>
                   </div>

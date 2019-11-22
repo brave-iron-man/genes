@@ -1,17 +1,23 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import { Tabs, Icon, Collapse, message, Select } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import store from "../../../redux/config/Store";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const { Option } = Select;
 
 class Krona extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
+      samlple: "All",
       collapseData: [
         {
           title: "功能简介",
@@ -26,11 +32,49 @@ class Krona extends Component {
             table_notes: "无"
           }
         }
-      ]
+      ],
+      html_file: "",
+      select_list: []
     };
   }
+
+  componentDidMount() {
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      samlple: this.state.samlple
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.kronaApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          select_list: res.data.select_list,
+          html_file: res.data.html_file
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  selectChange = value => {
+    this.setState({
+      samlple: value
+    });
+    let param = {
+      project_id: this.state.project_id,
+      samlple: value
+    };
+    this.dataFromRequest(param);
+  };
+
   render() {
-    const { collapseData } = this.state;
+    const { collapseData, html_file, samlple, select_list } = this.state;
 
     return (
       <div className="analysis-container">
@@ -39,7 +83,31 @@ class Krona extends Component {
           secondTitle="Krona物种组成图"
         />
         <div className="analysis-process-content">
-          <div className="iframe-container"></div>
+          <div className="project-overview">
+            <span style={{ marginRight: "20px" }}>选择页面</span>
+            <Select
+              defaultValue={samlple}
+              onChange={this.selectChange}
+              style={{ width: "80px" }}
+            >
+              {select_list.map(item => {
+                return (
+                  <Option value={item} key={item}>
+                    {item}
+                  </Option>
+                );
+              })}
+            </Select>
+          </div>
+
+          <div className="iframe-container">
+            <iframe
+              src={html_file}
+              width="100%"
+              height="100%"
+              frameBorder="0"
+            ></iframe>
+          </div>
           {/* <div className="left-process-content">
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane

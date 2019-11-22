@@ -48,7 +48,7 @@ const dataReorganization = asvOtuData => {
   columnsData.forEach(item => {
     columns.push({
       title: item,
-      dataIndex: item.replace(/[&\|\\\*^%$@\-\s*]/g, ""),
+      dataIndex: item !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "####",
       align: "center"
     });
   });
@@ -56,7 +56,11 @@ const dataReorganization = asvOtuData => {
   asvOtuData.slice(1).forEach(item => {
     let obj = {};
     item.forEach((items, index) => {
-      obj[columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "")] = items;
+      obj[
+        columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "") !== ""
+          ? columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "")
+          : "####"
+      ] = items;
     });
     newData.push(obj);
   });
@@ -68,4 +72,22 @@ const dataReorganization = asvOtuData => {
   };
 };
 
-export { pagingMethod, checkBoxChangeMethod, searchMethod, dataReorganization };
+function formatDate(now) {
+  var year = now.getFullYear();
+  var month = now.getMonth() + 1;
+  var date = now.getDate();
+  var hour = now.getHours();
+  var minute = now.getMinutes();
+  var second = now.getSeconds();
+  return (
+    year + "-" + month + "-" + date + " " + hour + ":" + minute + ":" + second
+  );
+}
+
+export {
+  pagingMethod,
+  checkBoxChangeMethod,
+  searchMethod,
+  dataReorganization,
+  formatDate
+};

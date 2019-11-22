@@ -1,13 +1,17 @@
 import React, { Component } from "react";
 import HeaderComponent from "../common/analysisCommon/HeaderComponent";
 import { Tabs, Table, ConfigProvider } from "antd";
+import { connect } from "react-redux";
+import { bindActionCreators } from "redux";
+import { storageParam } from "../../redux/actions/storageParams";
 import locale from "antd/lib/locale-provider/zh_CN";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
   checkBoxChangeMethod,
   pagingMethod,
   searchMethod,
-  dataReorganization
+  dataReorganization,
+  formatDate
 } from "../../utils/tableMethods";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
@@ -121,12 +125,13 @@ class ProjectOverview extends Component {
   }
 
   componentDidMount() {
-    let param = {
-      project_id: "MD2019111617O1PY",
-      sample_info_file:
-        "data/user/psnbiao/project_data/2019/6/Mg201901011/MgPL201901251/1_rawdata/sampleInfo.tsv",
-      data_source: "raw"
-    };
+    let param;
+    if (this.props.location.state) {
+      this.props.storageParamAction(this.props.location.state);
+      param = this.props.location.state;
+    } else {
+      param = this.props.param_data;
+    }
     this.dataFromRequest(param);
   }
 
@@ -143,7 +148,9 @@ class ProjectOverview extends Component {
         first_data[2]["detail"] = project_info.project_class;
         first_data[3]["detail"] = project_info.project_description;
         first_data[4]["detail"] = project_info.project_type;
-        first_data[5]["detail"] = project_info.project_endtime;
+        first_data[5]["detail"] = formatDate(
+          new Date(project_info.project_endtime)
+        );
         third_data[0]["detail"] =
           para_info.forward_primer !== ""
             ? `F:${para_info.forward_primer} R:${para_info.reverse_primer}`
@@ -309,4 +316,17 @@ class ProjectOverview extends Component {
     );
   }
 }
-export default ProjectOverview;
+
+const mapStateToProps = state => {
+  return {
+    param_data: state.paramData.param_data
+  };
+};
+
+const mapDispatchToProps = dispatch => {
+  return {
+    storageParamAction: bindActionCreators(storageParam, dispatch)
+  };
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(ProjectOverview);

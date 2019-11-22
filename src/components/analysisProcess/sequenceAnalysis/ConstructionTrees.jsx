@@ -4,6 +4,7 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -16,6 +17,7 @@ class ConstructionTrees extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       classificationLevel: "phylum",
       abundanceRatio: ">1%",
       topData: "",
@@ -40,7 +42,12 @@ class ConstructionTrees extends Component {
   }
 
   componentDidMount() {
-    let param = { project_id: "MD2019111817281MQ0" };
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id
+    };
     this.dataFromRequest(param);
   }
 

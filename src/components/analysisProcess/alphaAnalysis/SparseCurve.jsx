@@ -5,6 +5,9 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import store from "../../../redux/config/Store";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -14,6 +17,7 @@ class SparseCurve extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       indexType: "Chao1",
       displayCategory: "GroupA",
       collapseData: [
@@ -32,9 +36,38 @@ class SparseCurve extends Component {
           }
         }
       ],
-      isImage: true
+      isImage: true,
+      html_file: "",
+      qzv_url: ""
     };
   }
+
+  componentDidMount() {
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.arareApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          html_file: res.data.html_file,
+          qzv_url: res.data.qzv_url
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  downloadMoreFile = () => {
+    window.location.href = this.state.qzv_url;
+  };
 
   selectChange = (name, value) => {
     this.setState({
@@ -42,19 +75,29 @@ class SparseCurve extends Component {
     });
   };
 
-  downloadImage = value => {};
-
   submitClick = () => {};
 
   render() {
-    const { collapseData, indexType, displayCategory, isImage } = this.state;
+    const {
+      collapseData,
+      indexType,
+      displayCategory,
+      isImage,
+      html_file
+    } = this.state;
 
     return (
       <div className="analysis-container">
         <HeaderComponent firstTitle="Alpha多样性分析" secondTitle="稀疏曲线" />
         <div className="analysis-process-content">
           <div className="iframe-container">
-           
+            <iframe
+              src={html_file}
+              width="100%"
+              height="100%"
+              frameBorder="0"
+            ></iframe>
+            <a onClick={this.downloadMoreFile}>点击下载更多抽平表</a>
           </div>
           {/* <div className="left-process-content">
             <Tabs defaultActiveKey="1" onChange={this.callback}>

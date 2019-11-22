@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -10,9 +10,14 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
-import { stochasticAnalysisData } from "../data";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
+
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
@@ -21,15 +26,16 @@ class StochasticAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
-      classificationLevel: "ASV_or_OTU",
-      downloadOptions: ["CSV", "TXT", "XLS"],
+      classificationLevel: "ASV_OTU",
+      downloadOptions: [],
       classificationLevelOptions: [
         {
-          name: "ASV_or_OTU",
-          value: "ASV_or_OTU"
+          name: "ASV_OTU",
+          value: "ASV_OTU"
         },
         {
           name: "phylum",
@@ -67,56 +73,65 @@ class StochasticAnalysis extends Component {
           }
         }
       ],
-      plainOptions: [
-        "feature",
-        "importance",
-        "ASV_id_used_only_in_this_analysis",
-        "taxonomy"
-      ],
-      columns: [
-        {
-          title: "feature",
-          dataIndex: "feature",
-          align: "center"
-        },
-        {
-          title: "importance",
-          dataIndex: "importance",
-          align: "center"
-        },
-        {
-          title: "ASV_id_used_only_in_this_analysis",
-          dataIndex: "ASV_id_used_only_in_this_analysis",
-          align: "center"
-        },
-        {
-          title: "taxonomy",
-          dataIndex: "taxonomy",
-          align: "center"
-        }
-      ],
+      plainOptions: [],
+      columns: [],
       columns_backend: [],
       dataSource: [],
       originalData: [],
       searchOriginalData: [],
       searchValue: "",
-      isImage: true
+      isImage: true,
+      png_url: "",
+      pdf_url: "",
+      img_data: "",
+      reSet: ""
     };
   }
 
   componentDidMount() {
-    this.getData(
-      stochasticAnalysisData,
-      this.state.current,
-      this.state.pageSize
-    );
     this.setState({
-      columns_backend: this.state.columns,
-      originalData: stochasticAnalysisData,
-      total: stochasticAnalysisData.length,
-      searchOriginalData: stochasticAnalysisData
+      project_id: store.getState().paramData.param_data.project_id
     });
+
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      class_level: this.state.classificationLevel
+    };
+
+    this.dataFromRequest(param, this.state.current, this.state.pageSize);
   }
+
+  dataFromRequest = (param, current, pageSize) => {
+    handleFetchPostJson(processApi.stochasticAnalysisApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            downloadOptions: res.data.table.down_table,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url ? res.data.pdf_url : "",
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        this.getData(originalResponse.data, current, pageSize);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   searchChange = value => {
     const arr = [];
@@ -166,11 +181,13 @@ class StochasticAnalysis extends Component {
     );
   };
 
-  downloadClick = value => {};
-
-  downloadImage = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      class_level: this.state.classificationLevel
+    };
+    this.dataFromRequest(param, 1, this.state.pageSize);
+  };
 
   render() {
     const {
@@ -184,7 +201,11 @@ class StochasticAnalysis extends Component {
       plainOptions,
       dataSource,
       isImage,
-      downloadOptions
+      downloadOptions,
+      png_url,
+      pdf_url,
+      img_data,
+      reSet
     } = this.state;
 
     return (
@@ -209,11 +230,13 @@ class StochasticAnalysis extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u5083.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -240,9 +263,9 @@ class StochasticAnalysis extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
+                    reSet={reSet}
                   />
                   <TableComponent
                     current={current}

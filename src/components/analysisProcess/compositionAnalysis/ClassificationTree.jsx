@@ -1,10 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -14,7 +18,8 @@ class ClassificationTree extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      abundanceThreshold: ">0.05%",
+      project_id: "",
+      abundanceThreshold: "0.0005",
       collapseData: [
         {
           title: "功能简介",
@@ -30,9 +35,37 @@ class ClassificationTree extends Component {
           }
         }
       ],
-      isImage: true
+      isImage: true,
+      img_data: "",
+      png_url: "",
+      pdf_url: ""
     };
   }
+
+  componentDidMount() {
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      abundance_value: this.state.abundanceThreshold
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.taxTree, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          img_data: res.data.img_data,
+          png_url: res.data.png_url,
+          pdf_url: res.data.pdf_url
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   selectChange = value => {
     this.setState({
@@ -40,12 +73,23 @@ class ClassificationTree extends Component {
     });
   };
 
-  downloadImage = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      abundance_value: this.state.abundanceThreshold
+    };
+    this.dataFromRequest(param);
+  };
 
   render() {
-    const { collapseData, abundanceThreshold, isImage } = this.state;
+    const {
+      collapseData,
+      abundanceThreshold,
+      isImage,
+      png_url,
+      pdf_url,
+      img_data
+    } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent firstTitle="物种组成分析" secondTitle="分类等级树图" />
@@ -65,11 +109,13 @@ class ClassificationTree extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u1925.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -117,9 +163,9 @@ class ClassificationTree extends Component {
                         defaultValue={abundanceThreshold}
                         onChange={this.selectChange}
                       >
-                        <Option value=">0.05%">>0.05%</Option>
-                        <Option value=">0.1%">>0.1%</Option>
-                        <Option value=">0.5%">>0.5%</Option>
+                        <Option value="0.0005">0.0005</Option>
+                        <Option value="0.001">0.001</Option>
+                        <Option value="0.005">0.005</Option>
                       </Select>
                     </div>
                   </div>

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -13,7 +13,10 @@ import {
   pagingMethod,
   searchMethod
 } from "../../../utils/tableMethods";
-import { OPLSDALoading, OPLSDAScore } from "../data";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -23,6 +26,7 @@ class OPLSDA extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current1: 1,
       pageSize1: 10,
       total1: 0,
@@ -30,7 +34,8 @@ class OPLSDA extends Component {
       pageSize2: 10,
       total2: 0,
       graphicStyle: "common",
-      downloadOptions: ["CSV", "TXT", "XLS"],
+      downloadOptions1: [],
+      downloadOptions2: [],
       graphicStyleOptions: [
         {
           name: "common",
@@ -75,42 +80,76 @@ class OPLSDA extends Component {
       originalData2: [],
       searchOriginalData2: [],
       dataSource2: [],
-      isImage: true
+      isImage: true,
+      png_url: "",
+      pdf_url: "",
+      img_data: ""
     };
   }
 
   componentDidMount() {
-    let originalResponse1 = dataReorganization(OPLSDALoading);
-    let originalResponse2 = dataReorganization(OPLSDAScore);
-
     this.setState({
-      columns1: originalResponse1.columns,
-      searchOriginalData1: originalResponse1.data,
-      originalData1: originalResponse1.data,
-      columns_backend1: originalResponse1.columns,
-      plainOptions1: originalResponse1.plainOptions,
-      total1: originalResponse1.data.length,
-
-      columns2: originalResponse2.columns,
-      searchOriginalData2: originalResponse2.data,
-      originalData2: originalResponse2.data,
-      columns_backend2: originalResponse2.columns,
-      plainOptions2: originalResponse2.plainOptions,
-      total2: originalResponse2.data.length
+      project_id: store.getState().paramData.param_data.project_id
     });
-    this.getData(
-      originalResponse1.data,
-      this.state.current1,
-      this.state.pageSize1,
-      "loading"
-    );
-    this.getData(
-      originalResponse2.data,
-      this.state.current2,
-      this.state.pageSize2,
-      "score"
-    );
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      plot_type: this.state.graphicStyle
+    };
+
+    this.dataFromRequest(param, 1);
   }
+
+  dataFromRequest = (param, current) => {
+    handleFetchPostJson(processApi.OPLSDAApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data1 = res.data.table.loadings_table || [];
+        let table_data2 = res.data.table.score_table || [];
+        let originalResponse1 = dataReorganization(table_data1);
+        let originalResponse2 = dataReorganization(table_data2);
+        this.setState(
+          {
+            columns1: originalResponse1.columns,
+            searchOriginalData1: originalResponse1.data,
+            originalData1: originalResponse1.data,
+            columns_backend1: originalResponse1.columns,
+            plainOptions1: originalResponse1.plainOptions,
+            total1: originalResponse1.data.length,
+            downloadOptions1: res.data.table.loadings_down_table,
+            reSet: true,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            columns2: originalResponse2.columns,
+            searchOriginalData2: originalResponse2.data,
+            originalData2: originalResponse2.data,
+            columns_backend2: originalResponse2.columns,
+            plainOptions2: originalResponse2.plainOptions,
+            total2: originalResponse2.data.length,
+            downloadOptions2: res.data.table.score_down_table
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        this.getData(
+          originalResponse1.data,
+          current,
+          this.state.pageSize1,
+          "loading"
+        );
+        this.getData(
+          originalResponse2.data,
+          current,
+          this.state.pageSize2,
+          "score"
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   searchChange = (value, type) => {
     const arr1 = [],
@@ -173,8 +212,6 @@ class OPLSDA extends Component {
     }
   };
 
-  downloadImage = value => {};
-
   checkBoxChange = (value, type) => {
     const new_columns1 = [],
       new_columns2 = [];
@@ -203,9 +240,13 @@ class OPLSDA extends Component {
     }
   };
 
-  downloadClick = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      plot_type: this.state.graphicStyle
+    };
+    this.dataFromRequest(param, 1);
+  };
 
   render() {
     const {
@@ -225,7 +266,12 @@ class OPLSDA extends Component {
       dataSource2,
       columns2,
       isImage,
-      downloadOptions
+      downloadOptions1,
+      downloadOptions2,
+      png_url,
+      pdf_url,
+      img_data,
+      reSet
     } = this.state;
 
     return (
@@ -250,11 +296,13 @@ class OPLSDA extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u4894.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -284,12 +332,12 @@ class OPLSDA extends Component {
                       checkBoxChange={value =>
                         this.checkBoxChange(value, "loading")
                       }
-                      downloadClick={this.downloadClick}
                       searchChange={value =>
                         this.searchChange(value, "loading")
                       }
                       title="OPLS-DA 负荷矩阵表"
-                      downloadOptions={downloadOptions}
+                      downloadOptions={downloadOptions1}
+                      reSet={reSet}
                     />
                     <TableComponent
                       current={current1}
@@ -308,12 +356,12 @@ class OPLSDA extends Component {
                       checkBoxChange={value =>
                         this.checkBoxChange(value, "score")
                       }
-                      downloadClick={this.downloadClick}
                       searchChange={value => {
                         this.searchChange(value, "score");
                       }}
                       title="OPLS-DA 得分矩阵表"
-                      downloadOptions={downloadOptions}
+                      downloadOptions={downloadOptions2}
+                      reSet={reSet}
                     />
                     <TableComponent
                       current={current2}

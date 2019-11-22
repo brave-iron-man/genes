@@ -1,10 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -14,23 +18,24 @@ class UPGMA extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      analysisMethod: "Jaccard",
+      project_id: "",
+      analysisMethod: "jaccard",
       analysisMethodOptions: [
         {
-          name: "Jaccard",
-          value: "Jaccard"
+          name: "jaccard",
+          value: "jaccard"
         },
         {
-          name: "Bray-Curtis",
-          value: "Bray-Curtis"
+          name: "bray_curtis",
+          value: "bray_curtis"
         },
         {
-          name: "unweighted UniFrac",
-          value: "unweighted UniFrac"
+          name: "unweighted_unifrac",
+          value: "unweighted_unifrac"
         },
         {
-          name: "weighted UniFrac",
-          value: "weighted UniFrac"
+          name: "weighted_unifrac",
+          value: "weighted_unifrac"
         }
       ],
       collapseData: [
@@ -48,9 +53,48 @@ class UPGMA extends Component {
           }
         }
       ],
-      isImage: true
+      isImage: true,
+      img_data: "",
+      png_url: "",
+      pdf_url: "",
+      tre_down_link: "",
+      reSet: false
     };
   }
+
+  componentDidMount() {
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      method: this.state.analysisMethod
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.upgmaApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState(
+          {
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            tre_down_link: res.data.tre_down_link,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   selectChange = value => {
     this.setState({
@@ -58,16 +102,28 @@ class UPGMA extends Component {
     });
   };
 
-  downloadImage = value => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      method: this.state.analysisMethod
+    };
+    this.dataFromRequest(param);
+  };
 
-  submitClick = () => {};
+  downloadTables = () => {
+    window.location.href = this.state.tre_down_link;
+  };
 
   render() {
     const {
       collapseData,
       analysisMethod,
       analysisMethodOptions,
-      isImage
+      isImage,
+      img_data,
+      png_url,
+      pdf_url,
+      reSet
     } = this.state;
 
     return (
@@ -92,11 +148,13 @@ class UPGMA extends Component {
                 key="1"
               >
                 <div className="project-overview">
-                  <DownloadComponent downloadImage={this.downloadImage} />
+                  {img_data !== "" && (
+                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                  )}
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <img src={require("../chartImages/u3423.png")} alt="" />
+                        <Zmage src={img_data} />
                       </div>
                     ) : (
                       <div>
@@ -120,7 +178,7 @@ class UPGMA extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <a>点击下载树文件</a>
+                  <a onClick={this.downloadTables}>点击下载树文件</a>
                   <div style={{ marginTop: "20px" }}>
                     <p>
                       树文件以Newick格式保存(

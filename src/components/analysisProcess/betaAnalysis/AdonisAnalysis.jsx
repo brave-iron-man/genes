@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Select, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -12,7 +12,10 @@ import {
   searchMethod,
   dataReorganization
 } from "../../../utils/tableMethods";
-import { adonisAnalysisData } from "../data";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import processApi from "../../../fetch/processApi";
+import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -22,27 +25,28 @@ class AdonisAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
-      analysisMethod: "Jaccard",
-      downloadOptions: ["CSV", "TXT", "XLS"],
+      analysisMethod: "jaccard",
+      downloadOptions: [],
       analysisMethodOptions: [
         {
-          name: "Jaccard",
-          value: "Jaccard"
+          name: "jaccard",
+          value: "jaccard"
         },
         {
-          name: "Bray-Curtis",
-          value: "Bray-Curtis"
+          name: "bray_curtis",
+          value: "bray_curtis"
         },
         {
-          name: "unweighted UniFrac",
-          value: "unweighted UniFrac"
+          name: "unweighted_unifrac",
+          value: "unweighted_unifrac"
         },
         {
-          name: "weighted UniFrac",
-          value: "weighted UniFrac"
+          name: "weighted_unifrac",
+          value: "weighted_unifrac"
         }
       ],
       collapseData: [
@@ -67,27 +71,50 @@ class AdonisAnalysis extends Component {
       originalData: [],
       searchOriginalData: [],
       dataSource: [],
-      isImage: false
+      isImage: false,
+      reSet: false
     };
   }
 
   componentDidMount() {
-    let originalResponse = dataReorganization(adonisAnalysisData);
     this.setState({
-      columns: originalResponse.columns,
-      searchOriginalData: originalResponse.data,
-      originalData: originalResponse.data,
-      columns_backend: originalResponse.columns,
-      plainOptions: originalResponse.plainOptions,
-      total: originalResponse.data.length
+      project_id: store.getState().paramData.param_data.project_id
     });
-
-    this.getData(
-      originalResponse.data,
-      this.state.current,
-      this.state.pageSize
-    );
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id,
+      method: this.state.analysisMethod
+    };
+    this.dataFromRequest(param, this.state.current, this.state.pageSize);
   }
+
+  dataFromRequest = (param, current, pageSize) => {
+    handleFetchPostJson(processApi.adonisApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            downloadOptions: res.data.down_table,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        this.getData(originalResponse.data, current, pageSize);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   searchChange = value => {
     const arr = [];
@@ -137,11 +164,13 @@ class AdonisAnalysis extends Component {
     });
   };
 
-  downloadImage = value => {};
-
-  downloadClick = value => {};
-
-  submitClick = () => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      method: this.state.analysisMethod
+    };
+    this.dataFromRequest(param, 1, this.state.pageSize);
+  };
 
   render() {
     const {
@@ -155,7 +184,8 @@ class AdonisAnalysis extends Component {
       dataSource,
       columns,
       isImage,
-      downloadOptions
+      downloadOptions,
+      reSet
     } = this.state;
 
     return (
@@ -210,9 +240,9 @@ class AdonisAnalysis extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    downloadClick={this.downloadClick}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
+                    reSet={reSet}
                   />
                   <TableComponent
                     current={current}

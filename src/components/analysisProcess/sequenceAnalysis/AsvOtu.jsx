@@ -1,8 +1,9 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Input } from "antd";
+import { Tabs, Icon, Select, Collapse, Input, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -15,7 +16,6 @@ import {
 } from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import { asvOtuData } from "../data";
 
 const { TabPane } = Tabs;
 const { Option } = Select;
@@ -25,12 +25,13 @@ class AsvOtu extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
       dataFile: "ASV",
       levelingDepth: "",
-      downloadOptions: ["CSV", "TXT", "XLS"],
+      downloadOptions: [],
       collapseData: [
         {
           title: "功能简介",
@@ -54,32 +55,50 @@ class AsvOtu extends Component {
       originalData: [],
       searchOriginalData: [],
       dataSource: [],
-      isImage: false
+      isImage: false,
+      reSet: false
     };
   }
 
   componentDidMount() {
-    let param = { project_id: "MD2019111817281MQ0" };
+    this.setState({
+      project_id: store.getState().paramData.param_data.project_id
+    });
+    let param = {
+      project_id: store.getState().paramData.param_data.project_id
+    };
     this.dataFromRequest(param);
   }
 
   dataFromRequest = param => {
-    handleFetchPostJson(processApi.constructionTreesApi, param).then(res => {
+    handleFetchPostJson(processApi.asvOtuApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
-        let originalResponse = dataReorganization(asvOtuData);
-        this.setState({
-          columns: originalResponse.columns,
-          searchOriginalData: originalResponse.data,
-          originalData: originalResponse.data,
-          columns_backend: originalResponse.columns,
-          plainOptions: originalResponse.plainOptions,
-          total: originalResponse.data.length
-        });
+        let table_data = res.data.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            downloadOptions: res.data.down_table,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
         this.getData(
           originalResponse.data,
           this.state.current,
           this.state.pageSize
         );
+      } else {
+        message.error(res.data.message);
       }
     });
   };
@@ -104,24 +123,12 @@ class AsvOtu extends Component {
     });
   };
 
-  selectChange = value => {
-    this.setState({
-      dataFile: value
-    });
-  };
-
   onTableChange = (current, pageSize) => {
     this.setState({
       current: current,
       pageSize: pageSize
     });
     this.getData(this.state.searchOriginalData, current, pageSize);
-  };
-
-  inputChange = e => {
-    this.setState({
-      levelingDepth: e.target.value
-    });
   };
 
   checkBoxChange = value => {
@@ -138,6 +145,28 @@ class AsvOtu extends Component {
     );
   };
 
+  downloadMoreFile = () => {
+    handleFetchPostJson(processApi.downOtu, {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        window.location.href = res.data.down_link;
+      }
+    });
+  };
+
+  selectChange = value => {
+    this.setState({
+      dataFile: value
+    });
+  };
+
+  inputChange = e => {
+    this.setState({
+      levelingDepth: e.target.value
+    });
+  };
+
   submitClick = () => {};
 
   render() {
@@ -151,7 +180,8 @@ class AsvOtu extends Component {
       columns,
       plainOptions,
       isImage,
-      downloadOptions
+      downloadOptions,
+      reSet
     } = this.state;
     return (
       <div className="analysis-container">
@@ -208,6 +238,7 @@ class AsvOtu extends Component {
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChange}
                     downloadOptions={downloadOptions}
+                    reSet={reSet}
                   />
                   <TableComponent
                     onTableChange={this.onTableChange}
@@ -217,7 +248,12 @@ class AsvOtu extends Component {
                     columns={columns}
                     dataSource={dataSource}
                   />
-                  <a>点击下载更多抽平表</a>
+                  <a
+                    onClick={this.downloadMoreFile}
+                    style={{ position: "relative", top: "-100px" }}
+                  >
+                    点击下载更多抽平表
+                  </a>
                 </div>
               </TabPane>
             </Tabs>
