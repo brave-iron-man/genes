@@ -13,7 +13,6 @@ import {
   dataReorganization
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
-import Zmage from "react-zmage";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -72,7 +71,8 @@ class AdonisAnalysis extends Component {
       searchOriginalData: [],
       dataSource: [],
       isImage: false,
-      reSet: false
+      reSet: false,
+      loading: false
     };
   }
 
@@ -88,6 +88,9 @@ class AdonisAnalysis extends Component {
   }
 
   dataFromRequest = (param, current, pageSize) => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.adonisApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table_data || [];
@@ -101,7 +104,8 @@ class AdonisAnalysis extends Component {
             plainOptions: originalResponse.plainOptions,
             total: originalResponse.data.length,
             downloadOptions: res.data.down_table,
-            reSet: true
+            reSet: true,
+            loading: false
           },
           () => {
             this.setState({
@@ -112,6 +116,9 @@ class AdonisAnalysis extends Component {
         this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -185,7 +192,8 @@ class AdonisAnalysis extends Component {
       columns,
       isImage,
       downloadOptions,
-      reSet
+      reSet,
+      loading
     } = this.state;
 
     return (
@@ -251,6 +259,7 @@ class AdonisAnalysis extends Component {
                     onTableChange={this.onTableChange}
                     dataSource={dataSource}
                     columns={columns}
+                    loading={loading}
                   />
                 </div>
               </TabPane>

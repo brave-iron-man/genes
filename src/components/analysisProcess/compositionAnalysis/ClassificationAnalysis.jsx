@@ -68,7 +68,8 @@ class ClassificationAnalysis extends Component {
       isImage: true,
       img_data: "",
       png_url: "",
-      pdf_url: ""
+      pdf_url: "",
+      loading: false
     };
   }
 
@@ -86,6 +87,9 @@ class ClassificationAnalysis extends Component {
   }
 
   dataFromRequest = (param, current, pageSize) => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.taxaSummarySet, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -102,7 +106,8 @@ class ClassificationAnalysis extends Component {
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
             downloadOptions: res.data.table.down_table,
-            reSet: true
+            reSet: true,
+            loading: false
           },
           () => {
             this.setState({
@@ -113,6 +118,9 @@ class ClassificationAnalysis extends Component {
         this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -206,7 +214,8 @@ class ClassificationAnalysis extends Component {
       downloadOptions,
       img_data,
       png_url,
-      pdf_url
+      pdf_url,
+      loading
     } = this.state;
 
     return (
@@ -275,6 +284,7 @@ class ClassificationAnalysis extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     onTableChange={this.onTableChange}
+                    loading={loading}
                   />
                 </div>
               </TabPane>

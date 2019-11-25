@@ -1,10 +1,10 @@
 import React, { Component } from "react";
 import HeaderComponent from "../common/analysisCommon/HeaderComponent";
-import { Tabs, Table, ConfigProvider } from "antd";
+import { Tabs, Table } from "antd";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { storageParam } from "../../redux/actions/storageParams";
-import locale from "antd/lib/locale-provider/zh_CN";
+import TableComponent from "../common/analysisCommon/TableComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
   checkBoxChangeMethod,
@@ -41,9 +41,12 @@ class ProjectOverview extends Component {
                   <div className="render-tip" style={{ width: "100px" }}>
                     <div>{record.detail.methods}</div>
                     <div>
-                      最大预期错误碱基数：正向{" "}
-                      {record.detail.maxerrorbase.split(".")[0]}，反向{" "}
-                      {record.detail.maxerrorbase.split(".")[1]}
+                      {record.detail.methods === "dada2" &&
+                        `最大预期错误碱基数：正向 ${
+                          record.detail.maxerrorbase.split(".")[0]
+                        }，反向 ${record.detail.maxerrorbase.split(".")[1]}`}
+                      {record.detail.methods === "vesearch" &&
+                        `最大预期错误碱基数：${record.detail.maxerrorbase}`}
                     </div>
                     <div>
                       嵌合体子序列与父母序列比例阈值：{record.detail.ratio}
@@ -177,6 +180,7 @@ class ProjectOverview extends Component {
           this.state.current,
           this.state.pageSize
         );
+      } else {
       }
     });
   };
@@ -206,12 +210,12 @@ class ProjectOverview extends Component {
     });
   };
 
-  handleTableChange = value => {
+  handleTableChange = (current, pageSize) => {
     this.setState({
-      current: value.current,
-      pageSize: value.pageSize
+      current: current,
+      pageSize: pageSize
     });
-    this.getData(this.state.searchOriginalData, value.current, value.pageSize);
+    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   checkBoxChange = value => {
@@ -227,8 +231,6 @@ class ProjectOverview extends Component {
       }
     );
   };
-
-  callback = () => {};
 
   render() {
     const {
@@ -276,26 +278,14 @@ class ProjectOverview extends Component {
                     ]}
                   />
                 </div>
-                <ConfigProvider locale={locale}>
-                  <Table
-                    columns={projectColumns2}
-                    dataSource={dataSource}
-                    onChange={this.handleTableChange}
-                    bordered
-                    pagination={{
-                      total: total,
-                      current: current,
-                      pageSize: pageSize,
-                      pageSizeOptions: ["10", "20", "30", "40"],
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: count => {
-                        return "共 " + count + " 条";
-                      }
-                    }}
-                    rowKey={(record, index) => `tableKey${index}`}
-                  />
-                </ConfigProvider>
+                <TableComponent
+                  current={current}
+                  total={total}
+                  pageSize={pageSize}
+                  onTableChange={this.handleTableChange}
+                  columns={projectColumns2}
+                  dataSource={dataSource}
+                />
               </div>
             </TabPane>
             <TabPane tab="分析参数" key="3">

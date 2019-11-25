@@ -59,7 +59,8 @@ class SequentialDenoising extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      reSet: false
+      reSet: false,
+      loading: false
     };
   }
 
@@ -74,6 +75,9 @@ class SequentialDenoising extends Component {
   }
 
   dataFromRequest = param => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.sequentialDenoisingApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -92,7 +96,8 @@ class SequentialDenoising extends Component {
             pdf_url: res.data.pdf_url,
             downloadOptions: res.data.table.down_table,
             tableOptions: res.data.select_content,
-            tableFile: res.data.select_content[0]
+            tableFile: res.data.select_content[0],
+            loading: false
           },
           () => {
             this.setState({
@@ -107,6 +112,9 @@ class SequentialDenoising extends Component {
         );
       } else {
         message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -177,7 +185,8 @@ class SequentialDenoising extends Component {
       reSet,
       img_data,
       png_url,
-      pdf_url
+      pdf_url,
+      loading
     } = this.state;
     return (
       <div className="analysis-container">
@@ -212,6 +221,7 @@ class SequentialDenoising extends Component {
                     onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
+                    loading={loading}
                   />
                 </div>
               </TabPane>

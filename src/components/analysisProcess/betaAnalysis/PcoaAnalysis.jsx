@@ -91,7 +91,8 @@ class PcoaAnalysis extends Component {
       isImage: true,
       img_data: "",
       png_url: "",
-      pdf_url: ""
+      pdf_url: "",
+      loading: false
     };
   }
 
@@ -108,6 +109,9 @@ class PcoaAnalysis extends Component {
   }
 
   dataFromRequest = (param, current, pageSize) => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.bdivApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -124,7 +128,8 @@ class PcoaAnalysis extends Component {
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
             downloadOptions: res.data.table.down_table,
-            reSet: true
+            reSet: true,
+            loading: false
           },
           () => {
             this.setState({
@@ -135,6 +140,9 @@ class PcoaAnalysis extends Component {
         this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -214,7 +222,8 @@ class PcoaAnalysis extends Component {
       downloadOptions,
       img_data,
       png_url,
-      pdf_url
+      pdf_url,
+      loading
     } = this.state;
     return (
       <div className="analysis-container">
@@ -282,6 +291,7 @@ class PcoaAnalysis extends Component {
                     onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
+                    loading={loading}
                   />
                 </div>
               </TabPane>

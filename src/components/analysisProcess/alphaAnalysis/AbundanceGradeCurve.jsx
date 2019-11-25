@@ -147,7 +147,7 @@ class AbundanceGradeCurve extends Component {
                   )}
                   <div className="image-container">
                     {isImage ? (
-                      <div className="image">
+                      <div className="image" style={{ width: "99%" }}>
                         <Zmage src={img_data} />
                       </div>
                     ) : (

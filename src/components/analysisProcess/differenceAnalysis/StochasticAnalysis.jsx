@@ -84,7 +84,8 @@ class StochasticAnalysis extends Component {
       png_url: "",
       pdf_url: "",
       img_data: "",
-      reSet: ""
+      reSet: "",
+      loadinig: false
     };
   }
 
@@ -102,6 +103,9 @@ class StochasticAnalysis extends Component {
   }
 
   dataFromRequest = (param, current, pageSize) => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.stochasticAnalysisApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -118,7 +122,8 @@ class StochasticAnalysis extends Component {
             img_data: res.data.img_data,
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url ? res.data.pdf_url : "",
-            reSet: true
+            reSet: true,
+            loading: false
           },
           () => {
             this.setState({
@@ -129,6 +134,9 @@ class StochasticAnalysis extends Component {
         this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -205,7 +213,8 @@ class StochasticAnalysis extends Component {
       png_url,
       pdf_url,
       img_data,
-      reSet
+      reSet,
+      loading
     } = this.state;
 
     return (
@@ -274,6 +283,7 @@ class StochasticAnalysis extends Component {
                     onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
+                    loading={loading}
                   />
                 </div>
               </TabPane>

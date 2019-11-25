@@ -10,10 +10,18 @@
   display: grid;
   .table-container {
     overflow-x: auto;
-    max-height: 500px;
+    max-height: 460px;
     overflow-y: auto;
+    thead {
+      tr {
+        th {
+          border-top: 1px solid #e8e8e8 !important;
+        }
+      }
+    }
   }
   table {
+    border-top: none !important;
     tr td {
       padding: 8px 16px;
     }

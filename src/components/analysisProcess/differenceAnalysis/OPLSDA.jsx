@@ -83,7 +83,8 @@ class OPLSDA extends Component {
       isImage: true,
       png_url: "",
       pdf_url: "",
-      img_data: ""
+      img_data: "",
+      loading: false
     };
   }
 
@@ -100,6 +101,9 @@ class OPLSDA extends Component {
   }
 
   dataFromRequest = (param, current) => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.OPLSDAApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data1 = res.data.table.loadings_table || [];
@@ -125,7 +129,8 @@ class OPLSDA extends Component {
             columns_backend2: originalResponse2.columns,
             plainOptions2: originalResponse2.plainOptions,
             total2: originalResponse2.data.length,
-            downloadOptions2: res.data.table.score_down_table
+            downloadOptions2: res.data.table.score_down_table,
+            loading: false
           },
           () => {
             this.setState({
@@ -147,6 +152,9 @@ class OPLSDA extends Component {
         );
       } else {
         message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -271,7 +279,8 @@ class OPLSDA extends Component {
       png_url,
       pdf_url,
       img_data,
-      reSet
+      reSet,
+      loading
     } = this.state;
 
     return (
@@ -348,6 +357,8 @@ class OPLSDA extends Component {
                         this.onTableChange(current, pageSize, "loading")
                       }
                       dataSource={dataSource1}
+                      querySelector="first"
+                      loading={loading}
                     />
                   </div>
                   <div>
@@ -372,6 +383,8 @@ class OPLSDA extends Component {
                         this.onTableChange(current, pageSize, "score")
                       }
                       dataSource={dataSource2}
+                      querySelector="second"
+                      loading={loading}
                     />
                   </div>
                 </div>

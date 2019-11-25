@@ -95,7 +95,8 @@ class DifferenceAnalysis extends Component {
       reSet: false,
       png_url: "",
       pdf_url: "",
-      img_data: ""
+      img_data: "",
+      loading: false
     };
   }
 
@@ -146,6 +147,9 @@ class DifferenceAnalysis extends Component {
   };
 
   dataFromRequest = (param, current, pageSize) => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.group_significanceApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -162,7 +166,8 @@ class DifferenceAnalysis extends Component {
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
             downloadOptions: res.data.table.down_table,
-            reSet: true
+            reSet: true,
+            loading: false
           },
           () => {
             this.setState({
@@ -173,6 +178,9 @@ class DifferenceAnalysis extends Component {
         this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -267,7 +275,8 @@ class DifferenceAnalysis extends Component {
       img_data,
       png_url,
       pdf_url,
-      reSet
+      reSet,
+      loading
     } = this.state;
 
     return (
@@ -336,6 +345,7 @@ class DifferenceAnalysis extends Component {
                     onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
+                    loading={loading}
                   />
                 </div>
               </TabPane>
