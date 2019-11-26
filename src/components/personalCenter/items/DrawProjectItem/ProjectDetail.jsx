@@ -2,14 +2,16 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-12 11:55:54
+ * @Last Modified time: 2019-11-25 20:24:43
  */
 
 import React, { Component } from "react";
 import { Breadcrumb, Table, message } from "antd";
+import BreadcrumbOwn from "../../../common/BreadcrumbOwn";
 import PreviewInfo from "../../../common/PreviewInfo";
 import { history } from "../../../../App";
 import api from "../../../../fetch/fetch";
+import processApi from "../../../../fetch/processApi";
 import {
   handleFetchGet,
   handleFetchPostJson
@@ -17,10 +19,37 @@ import {
 import { fileType, interacteRouter } from "../../../../utils/utils";
 import "../../../../style/projectDetail";
 
+// 面包屑内容
+const breadcrumbType = {
+  plot: ["项目中心", "绘图项目", "项目详情"],
+  analysis: ["项目中心", "分析项目", "分析详情"]
+};
 // 状态
 const status = {
-  successed: "完成",
-  failed: <span className="fail-color">失败</span>
+  successed: {
+    txt: "完成",
+    class: "",
+    resultClass: "",
+    result: "结果预览"
+  },
+  waiting: {
+    txt: "待运行",
+    class: " waiting",
+    resultClass: "",
+    result: "待运行"
+  },
+  onging: {
+    txt: "进行中",
+    class: " ongoing",
+    resultClass: "",
+    result: "进行中"
+  },
+  failed: {
+    txt: "失败",
+    class: " fail-color",
+    resultClass: " center-fail",
+    result: "失败"
+  }
 };
 
 // 表格头
@@ -42,6 +71,7 @@ const columns = [
     dataIndex: "user"
   }
 ];
+
 export default class ProjectDetail extends Component {
   state = {
     tab: 0, //tab切换'
@@ -59,19 +89,124 @@ export default class ProjectDetail extends Component {
         path: ""
       }
     ],
-    selectedRowKeys: [] // 选中keys
+    selectedRowKeys: [], // 选中keys
+    sample_info_file: "",
+    analysisColumns: [], // 云分析表格columns
+    analysisData: [] // 云分析表格data
   };
 
   componentDidMount() {
-    this.projectFile();
-    this.showplotparaFn();
+    if (this.props.location.state.type === "plot") {
+      this.projectFile();
+      this.showplotparaFn();
+    } else {
+      this.projectAnalysisFile();
+      this.getSampleinfo();
+    }
   }
 
-  //返回绘图项目
-  goBack = () => {
-    history.goBack();
+  // 获取云分析sample_info
+  getSampleinfo = () => {
+    handleFetchPostJson(api.get_sampleinfo, {
+      project_id: this.props.location.state.project_id,
+      data_source: this.props.location.state.dataSource
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            sample_info_file: res.data.sample_file_info
+          });
+          this.projectInfo(res.data.sample_file_info);
+        }
+      })
+      .catch(err => {});
   };
 
+  // 云分析参数
+  projectInfo = info => {
+    handleFetchPostJson(processApi.projectOverviewApi, {
+      project_id: this.props.location.state.project_id,
+      data_source: this.props.location.state.dataSource,
+      sample_info_file: info
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          let columns = [
+            {
+              title: "测序引物",
+              dataIndex: "name"
+            },
+            {
+              title: `${
+                res.data.para_info.forward_primer
+                  ? "正向：" + res.data.para_info.forward_primer
+                  : ""
+              }${
+                res.data.para_info.forward_primer
+                  ? "正向：" + res.data.para_info.reverse_primer
+                  : ""
+              }`,
+              dataIndex: "detail"
+            }
+          ];
+          let data = [
+            {
+              key: "1",
+              name: "测序区域",
+              detail: res.data.para_info.sequencing_region
+            },
+            {
+              key: "2",
+              name: "数据库",
+              detail: res.data.para_info.database
+            },
+            {
+              key: "3",
+              name: "主要方法",
+              detail: (
+                <div>
+                  <div>{res.data.para_info.primary_methods.methods}</div>
+                  <div>
+                    {res.data.para_info.primary_methods.methods === "dada2"
+                      ? `最大预期错误碱基数：正向 ${
+                          res.data.para_info.primary_methods.maxerrorbase.split(
+                            "."
+                          )[0]
+                        } 
+                       反向 ${
+                         res.data.para_info.primary_methods.maxerrorbase.split(
+                           "."
+                         )[1]
+                       }`
+                      : `序列相似性阈值 ${res.data.para_info.primary_methods.maxerrorbase}`}
+                  </div>
+                  <div>
+                    嵌合体子序列与父母序列比例阈值{" "}
+                    {res.data.para_info.primary_methods.ratio}
+                  </div>
+                  <div>
+                    去除singleton
+                    {res.data.para_info.primary_methods.rmsingleton === "1"
+                      ? " 是"
+                      : " 否"}
+                  </div>
+                </div>
+              )
+            },
+            {
+              key: "4",
+              name: "流程版本",
+              detail: res.data.para_info.app_version
+            }
+          ];
+          this.setState({
+            analysisData: data,
+            analysisColumns: columns
+          });
+        }
+      })
+      .catch(err => {});
+  };
   // 处理文件夹最后一个反斜杠(不去掉下载会失败)
   deleteSprit = sprit => {
     if (sprit.charAt(sprit.length - 1) === "/") {
@@ -82,12 +217,10 @@ export default class ProjectDetail extends Component {
 
   //处理data数据
   dataFn = data => {
-    // if (!data.length) return;
     let dataArr = [];
     data.forEach((val, index) => {
       dataArr.push({
         key: this.deleteSprit(val.path),
-        // key: val.path,
         fname: (
           <span type={`${val.type}`}>
             <span
@@ -99,7 +232,6 @@ export default class ProjectDetail extends Component {
                     ? fileType[val.suffix]
                     : "unknown-icon"
                   : "unknown-icon"
-                // fileType[val.type] ? fileType[val.type] : " unknown-icon"
               }`}
             ></span>
             <span
@@ -123,13 +255,34 @@ export default class ProjectDetail extends Component {
       selectedRowKeys: []
     });
   };
-  // 获取项目文件
+
+  // 获取绘图项目文件
   projectFile = () => {
     this.setState({
       loading: true
     });
-    let id = this.props.location.state.record.plot_project_id;
-    handleFetchGet(api.project_file + "?project_id=" + id)
+    let { project_id } = this.props.location.state;
+    handleFetchGet(api.project_file + "?project_id=" + project_id)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.dataFn(res.data.result_list);
+        } else {
+          this.setState({
+            loading: false
+          });
+        }
+      })
+      .catch(err => {});
+  };
+  // 获取云分析项目文件
+  projectAnalysisFile = () => {
+    this.setState({
+      loading: true
+    });
+    let { project_id } = this.props.location.state;
+    handleFetchPostJson(api.mdpro_datafile, {
+      project_id: project_id
+    })
       .then(res => {
         if (res.data.code === 2000) {
           this.dataFn(res.data.result_list);
@@ -179,7 +332,11 @@ export default class ProjectDetail extends Component {
           if (this.state.type) {
             this.getFileinfo();
           } else {
-            this.projectFile();
+            if (this.props.location.state.type === "plot") {
+              this.projectFile();
+            } else {
+              this.projectAnalysisFile();
+            }
           }
         } else {
           message.error("项目删除失败！");
@@ -207,18 +364,14 @@ export default class ProjectDetail extends Component {
   // 参数
   showplotparaFn = () => {
     let params = {
-      project_id: this.props.location.state.record.plot_project_id,
-      plot_type: this.props.location.state.record.plot_type.plot_en_name
+      project_id: this.props.location.state.project_id,
+      plot_type: this.props.location.state.en_name
     };
     handleFetchPostJson(api.showplotpara, params)
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
             argArr: res.data.dict_list
-          });
-        } else {
-          this.setState({
-            argArr: []
           });
         }
       })
@@ -240,8 +393,10 @@ export default class ProjectDetail extends Component {
       this.state.breadcrumb.length == 1 ||
       this.state.breadcrumb.length - 1 == index ||
       this.state.loading
-    )
+    ) {
       return;
+    }
+
     let data = [...this.state.breadcrumb];
     data = data.slice(0, index + 1);
     this.setState(
@@ -254,7 +409,11 @@ export default class ProjectDetail extends Component {
         if (index) {
           this.getFileinfo();
         } else {
-          this.projectFile();
+          if (this.props.location.state.type === "plot") {
+            this.projectFile();
+          } else {
+            this.projectAnalysisFile();
+          }
         }
       }
     );
@@ -262,7 +421,6 @@ export default class ProjectDetail extends Component {
 
   // 单元格事件
   rowCell = (val, index) => {
-    // console.log(index);
     if (val.type !== "directory") {
       this.setState({
         preview: true,
@@ -271,7 +429,6 @@ export default class ProjectDetail extends Component {
       return;
     }
     let data = [...this.state.breadcrumb];
-    // data.push(val.path);
     data.push({
       fname: val.fname,
       path: val.path
@@ -314,26 +471,53 @@ export default class ProjectDetail extends Component {
 
   // 结果预览
   resultPreview = () => {
-    let routeName = this.props.location.state.record.plot_type.plot_en_name;
-    if (interacteRouter.indexOf(routeName) !== -1) {
-      this.previewjsFn();
+    let {
+      project_state,
+      en_name,
+      type,
+      project_id,
+      dataSource
+    } = this.props.location.state;
+    if (project_state === "failed" || project_state === "ongoing") {
+      return;
     } else {
-      this.preveiwFn();
+      if (type === "plot") {
+        if (interacteRouter.indexOf(en_name) !== -1) {
+          this.previewjsFn();
+        } else {
+          this.preveiwFn();
+        }
+      } else {
+        if (project_state === "successed") {
+          if (!this.state.sample_info_file) {
+            message.error("暂无样本信息文件！");
+            return;
+          }
+          history.push({
+            pathname: "/analysisProcess/projectOverview",
+            state: {
+              project_id: project_id,
+              sample_info_file: this.state.sample_info_file,
+              data_source: dataSource
+            }
+          });
+        } else {
+          message.warning("待运行！");
+        }
+      }
     }
   };
 
   //文件预览(调用脚本的)
   preveiwFn = () => {
     handleFetchPostJson(api.previewplot, {
-      plot_type: this.props.location.state.record.plot_type.plot_en_name,
-      project_id: this.props.location.state.record.plot_project_id
+      plot_type: this.props.location.state.en_name,
+      project_id: this.props.location.state.project_id
     })
       .then(res => {
         if (res.data.code === 2000) {
           history.push({
-            pathname:
-              "/chart/" +
-              this.props.location.state.record.plot_type.plot_en_name,
+            pathname: "/chart/" + this.props.location.state.en_name,
             state: {
               img: res.data.result_list[0].png_file_path,
               path: res.data.result_list[1].return_data_path,
@@ -350,15 +534,13 @@ export default class ProjectDetail extends Component {
   //文件预览js
   previewjsFn = () => {
     handleFetchPostJson(api.preview_js, {
-      plot_type: this.props.location.state.record.plot_type.plot_en_name,
-      project_id: this.props.location.state.record.plot_project_id
+      plot_type: this.props.location.state.en_name,
+      project_id: this.props.location.state.project_id
     })
       .then(res => {
         if (res.data.code === 2000) {
           history.push({
-            pathname:
-              "/chart/" +
-              this.props.location.state.record.plot_type.plot_en_name,
+            pathname: "/chart/" + this.props.location.state.en_name,
             state: {
               path: res.data.result_list[0].return_data_path,
               params: res.data.result_list[1].para_list
@@ -372,6 +554,7 @@ export default class ProjectDetail extends Component {
   };
 
   render() {
+    let { analysisColumns, analysisData } = this.state;
     // 监听checkbox变化
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
@@ -395,32 +578,45 @@ export default class ProjectDetail extends Component {
         )}
         {/* title */}
         <div className="title">
-          <span className="title-item1">项目中心</span>
-          <span className="title-item2">/</span>
-          <span onClick={this.goBack} className="title-item3">
-            绘图项目
-          </span>
-          <span className="title-item4">/</span>
-          <span className="title-item5">项目详情</span>
+          <BreadcrumbOwn
+            breadcrumb={breadcrumbType[this.props.location.state.type]}
+          />
         </div>
         {/* 项目详情img和id */}
         <div className="center">
           <div
-            className={`center-item1 ${this.props.location.state.record.plot_type.plot_en_name}`}
+            className={`center-item1 ${
+              this.props.location.state.en_name
+                ? this.props.location.state.en_name + " show"
+                : " hide"
+            }`}
           ></div>
+          <img
+            src={this.props.location.state.img}
+            className={`center-img${
+              this.props.location.state.img ? " show" : " hide"
+            }`}
+          />
           <div className="center-item2">
-            <div className="id">
-              {this.props.location.state.record.plot_project_id}
-            </div>
+            <div className="id">{this.props.location.state.project_id}</div>
             <div className="status">
               <span className="status-item1">状态:</span>
-              <span className="status-item2">
-                {status[this.props.location.state.record.plot_project_state]}
+              <span
+                className={`status-item2${
+                  status[this.props.location.state.project_state].class
+                }`}
+              >
+                {status[this.props.location.state.project_state].txt}
               </span>
             </div>
           </div>
-          <div onClick={this.resultPreview} className="center-item3">
-            结果预览
+          <div
+            onClick={this.resultPreview}
+            className={`center-item3${
+              status[this.props.location.state.project_state].resultClass
+            }`}
+          >
+            {status[this.props.location.state.project_state].result}
           </div>
         </div>
         {/* 项目数据、参数、励志 */}
@@ -503,18 +699,16 @@ export default class ProjectDetail extends Component {
               rowSelection={rowSelection}
               columns={columns}
               dataSource={this.state.data}
-              // onRow={(record, index) => {
-              //   return {
-              //     onClick: () => this.rowFn(event, record, index)
-              //   };
-              // }}
             />
           </div>
         </div>
         {/* 参数设置 */}
         <div className={`set${this.state.tab == 1 ? " show" : " hide"}`}>
-          <div className="set-item">
-            {/* <div className="set-title">图表设置</div> */}
+          <div
+            className={`set-item${
+              this.props.location.state.type === "plot" ? " show" : " hide"
+            }`}
+          >
             {this.state.argArr.length != 0 ? (
               this.state.argArr.map(item => (
                 <div className="set-subtitle" key={item.en_name}>
@@ -525,22 +719,22 @@ export default class ProjectDetail extends Component {
             ) : (
               <div>暂无数据</div>
             )}
-            {/* <div className="set-subtitle">
-              <div className="set-subtitle-item1">图表样式:</div>
-              <div className="set-subtitle-item2">显示数值</div>
-            </div>
-            <div className="set-subtitle">
-              <div className="set-subtitle-item1">归一化:</div>
-              <div className="set-subtitle-item2">按归一化行</div>
-            </div>
-            <div className="set-subtitle">
-              <div className="set-subtitle-item1">聚类方式:</div>
-              <div className="set-subtitle-item2">按行列聚类</div>
-            </div>
-            <div className="set-subtitle">
-              <div className="set-subtitle-item1">图注位置:</div>
-              <div className="set-subtitle-item2">右</div>
-            </div> */}
+          </div>
+          <div
+            className={`set-item${
+              this.props.location.state.type === "analysis" ? " show" : " hide"
+            }`}
+          >
+            {analysisData.length ? (
+              <Table
+                bordered
+                pagination={false}
+                columns={analysisColumns}
+                dataSource={analysisData}
+              />
+            ) : (
+              "暂无数据"
+            )}
           </div>
         </div>
         {/* 日志信息 */}

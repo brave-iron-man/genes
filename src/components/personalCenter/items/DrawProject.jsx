@@ -182,7 +182,10 @@ export default class DrawProject extends Component {
     history.push({
       pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
       state: {
-        record: val
+        type: "plot",
+        project_id: val.plot_project_id,
+        project_state: val.plot_project_state,
+        en_name: val.plot_type.plot_en_name
       }
     });
   };

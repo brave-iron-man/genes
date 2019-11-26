@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-19 10:45:48
+ * @Last Modified time: 2019-11-25 19:58:44
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -111,5 +111,9 @@ export default {
   group_table: "micdiv/group_table/", //生成分组文件编辑页面
   save_group: "micdiv/save_group/", // 用户编辑分组信息并保存
   save_flow: "micdiv/save_flow/", //保存流程
-  operate_flow: "micdiv/operate_flow/" //运行流程
+  operate_flow: "micdiv/operate_flow/", //运行流程
+  analysis_project: "micdiv/analysis_project/", //获取用户分析项目
+  mdpro_datafile: "micdiv/mdpro_datafile/", // 获取用户分析项目结果文件
+  get_sampleinfo: "micdiv/get_sampleinfo/", // 根据项目ID和datasource来获取sample_info信息
+  delanalyproject: "micdiv/delanalyproject/" // 删除用户分析项目
 };

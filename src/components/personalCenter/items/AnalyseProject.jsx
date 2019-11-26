@@ -8,10 +8,44 @@ import api from "../../../fetch/fetch";
 import "../../../style/itemWrapCommon";
 import "../../../style/analyseProject";
 
+// 排序参数
+const sorterObj = {
+  ascend: "asc",
+  descend: "desc",
+  project_id: "analysis_project_id",
+  project_createtime: "analysis_project_createtime"
+};
+// 状态
+const status = state => {
+  let result;
+  if (state === "待运行") {
+    result = {
+      class: "waiting",
+      alias: "waiting"
+    };
+  } else if (state === "失败") {
+    result = {
+      class: "fail-color",
+      alias: "failed"
+    };
+  } else if (state === "运行中") {
+    result = {
+      class: "ongoing",
+      alias: "ongoing"
+    };
+  } else if (state === "完成") {
+    result = {
+      class: "",
+      alias: "successed"
+    };
+  }
+  return result;
+};
+
 const columns = [
   {
     title: "项目编号",
-    dataIndex: "plot_project_id",
+    dataIndex: "project_id",
     sorter: true
   },
   {
@@ -20,23 +54,23 @@ const columns = [
   },
   {
     title: "应用名称",
-    dataIndex: "plot_name"
+    dataIndex: "apply_name"
     // sorter: true,
   },
   {
     title: "所属类别",
-    dataIndex: "plot_class"
+    dataIndex: "apply_category"
     // sorter: true,
   },
   {
     title: "创建时间",
-    dataIndex: "plot_project_starttime",
+    dataIndex: "project_createtime",
     sorter: true
   },
   {
     title: "结束时间",
-    dataIndex: "plot_project_endtime",
-    sorter: true
+    dataIndex: "project_endtime"
+    // sorter: true
   },
   {
     title: (
@@ -45,13 +79,9 @@ const columns = [
         {/* <Icon type="filter" /> */}
       </span>
     ),
-    dataIndex: "plot_project_state"
+    dataIndex: "project_state"
   }
 ];
-const status = {
-  failed: <span className="fail-color">失败</span>,
-  successed: "完成"
-};
 
 export default class AnalyseProject extends Component {
   constructor(props) {
@@ -64,17 +94,17 @@ export default class AnalyseProject extends Component {
       checked: false, //删除
       loading: false, //加载
       data: [], //表格数据
-      order: null, //排序
-      filed: null, //哪个字段排序
+      order: "", //排序
+      filed: "", //哪个字段排序
       nodata: false //无数据状态
     };
   }
 
   componentDidMount() {
-    // this.plotprojectFn({
-    //   page: 1,
-    //   pageSize: 10
-    // });
+    this.plotprojectFn({
+      page: 1,
+      pageSize: 10
+    });
   }
 
   // 绘图项目
@@ -82,31 +112,39 @@ export default class AnalyseProject extends Component {
     this.setState({
       loading: true
     });
-    let query;
     let { page, pageSize, sort, order, field } = params;
-    query = sort ? `&order_regulation=${order}&order_fields=${field}` : "";
+    let query = sort
+      ? `&order_regulation=${sorterObj[order]}&order_fileds=${sorterObj[field]}`
+      : "";
     query = `page=${page}&page_size=${pageSize}${query}`;
-    handleFetchGet(`${api.plotproject}?${query}`)
+    handleFetchGet(`${api.analysis_project}?${query}`)
       .then(res => {
         if (res.status === 200) {
           let data = [];
           res.data.results.forEach((val, index) => {
             data.push({
-              key: val.plot_project_id,
-              plot_project_id: (
+              key: val.analysis_project_id,
+              project_id: (
                 <span
                   onClick={() => this.rowCell(val, index)}
                   className="plot-project-id"
                 >
-                  {val.plot_project_id}
+                  {val.analysis_project_id}
                 </span>
               ),
-              project_name: "项目名称",
-              plot_name: val.plot_type.plot_name,
-              plot_class: val.plot_type.plot_class,
-              plot_project_endtime: val.plot_project_endtime,
-              plot_project_state: status[val.plot_project_state],
-              plot_project_starttime: val.plot_project_starttime
+              project_name: val.analysis_project_name,
+              apply_name: val.analysis_project_class.analysis_apply_name,
+              apply_category:
+                val.analysis_project_class.analysis_apply_category,
+              project_endtime: val.analysis_project_endtime
+                ? val.analysis_project_endtime
+                : "--",
+              project_state: (
+                <span className={`${status(val.analysis_project_state).class}`}>
+                  {val.analysis_project_state}
+                </span>
+              ),
+              project_createtime: val.analysis_project_createtime
             });
           });
 
@@ -116,7 +154,6 @@ export default class AnalyseProject extends Component {
             loading: false,
             selectedRowKeys: [],
             total: res.data.count,
-            selectData: res.data.results,
             nodata: data.length ? false : true
           });
         } else {
@@ -136,19 +173,21 @@ export default class AnalyseProject extends Component {
 
   // 排序
   handleTableChange = (pagination, filters, sorter) => {
-    this.setState({
-      order: sorter.order,
-      field: sorter.field,
-      page: pagination.current,
-      pageSize: pagination.pageSize
-    });
+    let obj = sorter.order
+      ? {
+          order: sorter.order,
+          field: sorter.field
+        }
+      : {};
     let params = {
       sort: sorter.order ? true : false,
-      order: sorter.order,
-      field: sorter.field,
+      ...obj,
       page: pagination.current,
       pageSize: pagination.pageSize
     };
+    this.setState({
+      ...params
+    });
     this.plotprojectFn(params);
   };
 
@@ -171,7 +210,7 @@ export default class AnalyseProject extends Component {
     let params = {
       del_project_id_list: this.state.selectedRowKeys
     };
-    handleFetchPatch(api.delplotproject, params)
+    handleFetchPatch(api.delanalyproject, params)
       .then(res => {
         if (res.data.code === 2000) {
           this.plotprojectFn({
@@ -192,7 +231,11 @@ export default class AnalyseProject extends Component {
     history.push({
       pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
       state: {
-        record: val
+        type: "analysis",
+        project_id: val.analysis_project_id,
+        dataSource: val.analysis_project_datasource,
+        project_state: status(val.analysis_project_state).alias,
+        img: val.analysis_project_class.applysis_apply_pngpath
       }
     });
   };

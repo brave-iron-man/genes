@@ -1082,8 +1082,8 @@ class AnalysisSet extends Component {
                                   databaseSelect[
                                     this.state.sequencing_region
                                   ].indexOf(item) !== -1
-                                    ? true
-                                    : false
+                                    ? false
+                                    : true
                                 }
                                 className="analysis-set-radio analysis-set-radio-bottom analysis-set-radio-width"
                               >
