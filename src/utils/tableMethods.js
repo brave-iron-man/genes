@@ -48,7 +48,8 @@ const dataReorganization = asvOtuData => {
   columnsData.forEach(item => {
     columns.push({
       title: item,
-      dataIndex: item !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "####",
+      dataIndex:
+        item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "####",
       align: "center"
     });
   });
@@ -57,7 +58,7 @@ const dataReorganization = asvOtuData => {
     let obj = {};
     item.forEach((items, index) => {
       obj[
-        columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "") !== ""
+        columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "").trim() !== ""
           ? columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "")
           : "####"
       ] = items;

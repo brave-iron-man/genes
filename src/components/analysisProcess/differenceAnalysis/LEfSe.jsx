@@ -60,7 +60,8 @@ class LEfSe extends Component {
       pdf_url: "",
       img_data: "",
       more_download: "",
-      reSet: false
+      reSet: false,
+      loading: false
     };
   }
 
@@ -78,6 +79,9 @@ class LEfSe extends Component {
   }
 
   dataFromRequest = (param, current, pageSize) => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.LEfSeApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -95,7 +99,8 @@ class LEfSe extends Component {
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url ? res.data.pdf_url : "",
             more_download: res.data.more_download ? res.data.more_download : "",
-            reSet: true
+            reSet: true,
+            loading: false
           },
           () => {
             this.setState({
@@ -106,6 +111,9 @@ class LEfSe extends Component {
         this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -184,7 +192,8 @@ class LEfSe extends Component {
       pdf_url,
       img_data,
       reSet,
-      more_download
+      more_download,
+      loading
     } = this.state;
 
     return (
@@ -261,6 +270,7 @@ class LEfSe extends Component {
                     onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
+                    loading={loading}
                   />
                 </div>
               </TabPane>

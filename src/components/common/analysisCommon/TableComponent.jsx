@@ -1,13 +1,53 @@
 import React from "react";
 import { Table, Pagination, ConfigProvider } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
-import "moment/locale/zh-cn";
 import "../../../style/tableComponent";
 
 class TableComponent extends React.Component {
   constructor(props) {
     super(props);
     this.state = {};
+  }
+
+  componentDidMount() {
+    var tableContainer = document.querySelector("#table-container");
+    if (tableContainer !== null) {
+      tableContainer.addEventListener("scroll", this.scrollHandle);
+    }
+    var tableContainerfirst = document.querySelector("#table-containerfirst");
+    if (tableContainerfirst !== null) {
+      tableContainerfirst.addEventListener("scroll", this.scrollHandle);
+    }
+    var tableContainersecond = document.querySelector("#table-containersecond");
+    if (tableContainersecond !== null) {
+      tableContainersecond.addEventListener("scroll", this.scrollHandle);
+    }
+  }
+
+  scrollHandle() {
+    var scrollTop = this.scrollTop;
+    this.querySelector("thead").style.transform = `translateY(${scrollTop}px)`;
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    var tableContainer = document.querySelector("#table-container");
+    var tableContainerfirst = document.querySelector("#table-containerfirst");
+    var tableContainersecond = document.querySelector("#table-containersecond");
+    if (tableContainer !== null) {
+      tableContainer.querySelector("thead").style.transform = "translateY(0px)";
+      tableContainer.scrollTop = "0px";
+    }
+    if (tableContainerfirst !== null) {
+      tableContainerfirst.querySelector("thead").style.transform =
+        "translateY(0px)";
+      tableContainerfirst.scrollTop = "0px";
+    }
+    if (tableContainersecond !== null) {
+      tableContainersecond.querySelector("thead").style.transform =
+        "translateY(0px)";
+      tableContainersecond.scrollTop = "0px";
+    }
+    return null;
   }
 
   onPaginationChange = (current, pageSize) => {
@@ -19,23 +59,33 @@ class TableComponent extends React.Component {
   };
 
   render() {
-    const { current, pageSize, total } = this.props;
+    const {
+      current,
+      pageSize,
+      total,
+      columns,
+      dataSource,
+      querySelector,
+      loading
+    } = this.props;
     return (
       <div className="table-paginaion-container">
-        <div className="table-container">
-          <ConfigProvider locale={locale}>
+        <ConfigProvider locale={locale}>
+          <div
+            className="table-container"
+            id={`table-container${querySelector ? querySelector : ""}`}
+          >
             <Table
               bordered={true}
               pagination={false}
-              columns={this.props.columns}
-              dataSource={this.props.dataSource}
+              columns={columns}
+              dataSource={dataSource}
               rowKey={(record, index) => `tableKey${index}`}
+              loading={loading}
             />
-          </ConfigProvider>
-        </div>
+          </div>
 
-        <div className="pagination-content">
-          <ConfigProvider locale={locale}>
+          <div className="pagination-content">
             <Pagination
               onChange={this.onPaginationChange}
               current={current}
@@ -48,8 +98,8 @@ class TableComponent extends React.Component {
               showSizeChanger
               showQuickJumper
             />
-          </ConfigProvider>
-        </div>
+          </div>
+        </ConfigProvider>
       </div>
     );
   }

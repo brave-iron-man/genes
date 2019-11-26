@@ -82,7 +82,8 @@ class PCAComponent extends Component {
       isImage: true,
       png_url: "",
       pdf_url: "",
-      img_data: ""
+      img_data: "",
+      loading: false
     };
   }
 
@@ -99,6 +100,9 @@ class PCAComponent extends Component {
   }
 
   dataFromRequest = (param, current) => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.pcaApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data1 = res.data.table.sample_table || [];
@@ -119,6 +123,7 @@ class PCAComponent extends Component {
             img_data: res.data.img_data,
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
+            loading: false,
 
             columns2: originalResponse2.columns,
             searchOriginalData2: originalResponse2.data,
@@ -148,6 +153,9 @@ class PCAComponent extends Component {
         );
       } else {
         message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -272,7 +280,8 @@ class PCAComponent extends Component {
       png_url,
       pdf_url,
       img_data,
-      reSet
+      reSet,
+      loading
     } = this.state;
 
     return (
@@ -347,6 +356,8 @@ class PCAComponent extends Component {
                         this.onTableChange(current, pageSize, "sample")
                       }
                       dataSource={dataSource1}
+                      querySelector="first"
+                      loading={loading}
                     />
                   </div>
                   <div>
@@ -369,6 +380,8 @@ class PCAComponent extends Component {
                         this.onTableChange(current, pageSize, "taxa")
                       }
                       dataSource={dataSource2}
+                      querySelector="second"
+                      loading={loading}
                     />
                   </div>
                 </div>
