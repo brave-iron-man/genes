@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-25 20:24:43
+ * @Last Modified time: 2019-11-26 11:51:47
  */
 
 import React, { Component } from "react";
@@ -36,19 +36,19 @@ const status = {
     txt: "待运行",
     class: " waiting",
     resultClass: "",
-    result: "待运行"
+    result: "启动分析"
   },
-  onging: {
-    txt: "进行中",
+  ongoing: {
+    txt: "运行中",
     class: " ongoing",
-    resultClass: "",
-    result: "进行中"
+    resultClass: " center-fail",
+    result: "结果预览"
   },
   failed: {
     txt: "失败",
     class: " fail-color",
     resultClass: " center-fail",
-    result: "失败"
+    result: "结果预览"
   }
 };
 
@@ -92,10 +92,14 @@ export default class ProjectDetail extends Component {
     selectedRowKeys: [], // 选中keys
     sample_info_file: "",
     analysisColumns: [], // 云分析表格columns
-    analysisData: [] // 云分析表格data
+    analysisData: [], // 云分析表格data
+    project_state: "successed" // 绘图、云分析状态
   };
 
   componentDidMount() {
+    this.setState({
+      project_state: this.props.location.state.project_state
+    });
     if (this.props.location.state.type === "plot") {
       this.projectFile();
       this.showplotparaFn();
@@ -471,14 +475,11 @@ export default class ProjectDetail extends Component {
 
   // 结果预览
   resultPreview = () => {
-    let {
-      project_state,
-      en_name,
-      type,
-      project_id,
-      dataSource
-    } = this.props.location.state;
-    if (project_state === "failed" || project_state === "ongoing") {
+    let { en_name, type, project_id, dataSource } = this.props.location.state;
+    if (
+      this.state.project_state === "failed" ||
+      this.state.project_state === "ongoing"
+    ) {
       return;
     } else {
       if (type === "plot") {
@@ -488,7 +489,7 @@ export default class ProjectDetail extends Component {
           this.preveiwFn();
         }
       } else {
-        if (project_state === "successed") {
+        if (this.state.project_state === "successed") {
           if (!this.state.sample_info_file) {
             message.error("暂无样本信息文件！");
             return;
@@ -502,10 +503,27 @@ export default class ProjectDetail extends Component {
             }
           });
         } else {
-          message.warning("待运行！");
+          this.startFlow();
         }
       }
     }
+  };
+
+  // 启动云分析
+  startFlow = () => {
+    handleFetchPostJson(api.start_flow, {
+      project_id: this.props.location.state.project_id
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            project_state: "ongoing"
+          });
+        } else {
+          message.error("启动分析失败！");
+        }
+      })
+      .catch(err => {});
   };
 
   //文件预览(调用脚本的)
@@ -603,20 +621,20 @@ export default class ProjectDetail extends Component {
               <span className="status-item1">状态:</span>
               <span
                 className={`status-item2${
-                  status[this.props.location.state.project_state].class
+                  status[this.state.project_state].class
                 }`}
               >
-                {status[this.props.location.state.project_state].txt}
+                {status[this.state.project_state].txt}
               </span>
             </div>
           </div>
           <div
             onClick={this.resultPreview}
             className={`center-item3${
-              status[this.props.location.state.project_state].resultClass
+              status[this.state.project_state].resultClass
             }`}
           >
-            {status[this.props.location.state.project_state].result}
+            {status[this.state.project_state].result}
           </div>
         </div>
         {/* 项目数据、参数、励志 */}

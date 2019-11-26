@@ -1,4 +1,6 @@
 import React, { Component } from "react";
+// import FroalaEditor from "froala-editor";
+// import "froala-editor/js/plugins/align.min.js";
 import { sRe } from "../../../utils/utils";
 import "../../../style/feedback";
 // 过滤所有标签及属性
@@ -7,8 +9,7 @@ let reHtml = /(&lt;|<(?!img|p|\/p|h1|h2|h3|h4|h5|h6|\/h1|\/h2|\/h3|\/h4|\/h5|\/h
 // let reHtml = /(&lt;|<(?!img|p|\/p|(h[123456])|\/(h[123456])|span|\/span|br).*?>|&gt;)$/gi;
 export default class Feedback extends Component {
   async componentDidMount() {
-    // var editor = $("#wangeditor").wangEditor();
-    // let editor = new E("#wangeditor");
+    // let editor = new FroalaEditor("#editor");
     // editor.customConfig.menus = [
     //   "undo", // 撤销
     //   "redo", // 重复
@@ -26,10 +27,9 @@ export default class Feedback extends Component {
     //   "emoticon", // 表情
     //   "image" // 插入图片
     // ];
-    // editor.customConfig.pasteFilterStyle = true;
-    // // 去掉插入网络图片
+    // 去掉插入网络图片
     // editor.customConfig.showLinkImg = false;
-    // // 配置服务器端地址 上传图片
+    // 配置服务器端地址 上传图片
     // editor.customConfig.uploadImgServer = "/upload";
     // 监听文本框
     // editor.customConfig.onchange = html => {
@@ -92,10 +92,7 @@ export default class Feedback extends Component {
           </div>
         </div>
         <div className="feedback-content">
-          {/* <div
-            id="wangeditor"
-            style={{ width: "90%", textAlign: "initial" }}
-          ></div> */}
+          <div id="editor" style={{ width: "90%", textAlign: "initial" }}></div>
           <div className="nodata-wrap">
             <div className="nodata">
               <img

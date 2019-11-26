@@ -8,7 +8,8 @@ import {
   Icon,
   Tooltip,
   InputNumber,
-  message
+  message,
+  Modal
 } from "antd";
 import $ from "jquery";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
@@ -214,7 +215,8 @@ class AnalysisSet extends Component {
     treeModal: false,
     groupingInfo: false, // 分组组件
     sampleInfo: false, // 样品信息组件
-    saveVisible: false
+    saveVisible: false,
+    modalVisible: false // 运行时的Modal
   };
 
   async componentDidMount() {
@@ -248,8 +250,12 @@ class AnalysisSet extends Component {
     let value = e.target.value;
     switch (name) {
       case "project_name":
-        this.setStateFn("", "project_nameErr");
-        this.setStateFn(value, name);
+        if (value.length <= 32) {
+          this.setStateFn("", "project_nameErr");
+          this.setStateFn(value, name);
+        } else {
+          this.setStateFn("项目名称不能超过32个字符！", "project_nameErr");
+        }
         break;
       case "project_description":
         if (value.length <= 50) {
@@ -439,8 +445,8 @@ class AnalysisSet extends Component {
   };
 
   // 嵌合体比例
-  ratio = (value, name) => {
-    if (value >= 1 && value <= 16 && chimera.test(value)) {
+  ratio = (value, name, max) => {
+    if (value >= 1 && value <= max && chimera.test(value)) {
       return value;
     } else {
       return this.state[name];
@@ -478,7 +484,7 @@ class AnalysisSet extends Component {
         }
         break;
       case "vesearchThreshold":
-        if (value >= 1 && value <= 16 && chimera.test(value)) {
+        if (value >= 1 && value <= 8 && chimera.test(value)) {
           this.setStateFn(value, name);
         }
         break;
@@ -555,17 +561,33 @@ class AnalysisSet extends Component {
       })
       .catch(err => {});
   };
+
+  // 运行时给跳转提示
+  runSetTimout = () => {
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+      history.push("/backend/itemWrap/analyseProject");
+    }, 3000);
+  };
   // 运行接口
   runApi = () => {
+    this.setState(
+      {
+        modalVisible: true
+      },
+      () => {
+        this.runSetTimout();
+      }
+    );
     handleFetchPost(api.operate_flow, this.saveParams())
       .then(res => {})
       .catch(err => {});
-    history.push("/backend/itemWrap/analyseProject");
   };
   // 运行、保存
   runSave = type => {
     if (!this.state.project_name) {
       this.setStateFn("项目名称不能为空！", "project_nameErr");
+      message.error("项目名称不能为空！");
       return;
     } else {
       if (this.state.data_source === "raw") {
@@ -967,20 +989,20 @@ class AnalysisSet extends Component {
                               placement="right"
                               title={
                                 <div>
-                                  <div>1、长度不超过5-30个字符；</div>
-                                  <div>
-                                    2、引物序列包含正向（Fprimer）、反向（Rprimer）两条序列，两个值必须都输入；
-                                  </div>
+                                  <div>引物序列提示语：</div>
+                                  <div>① 长度不超过5-30个字符；</div>
+                                  <div>② 需要输入两条序列；</div>
                                   <div>
                                     <div>
-                                      3、序列要求必须全部为大写字母、只能含有A、T、C、G、R、Y、M、K、S、W、H、B、V、D、N，不能含有其它字母。示例
+                                      ③
+                                      序列要求为大写字母、只能含有A、T、C、G、R、Y、M、K、S、W、H、B、V、D、N。示例
                                     </div>
                                     <div>正向: GTGCCTGCMGCCGCGGTAA</div>
                                     <div>反向: CCGTGAATTCCTTTGAGTTT</div>
                                   </div>
                                   <div>
-                                    4、若为本公司平台测序数据,
-                                    默认值：default;若数据中不包含任何引物请删除默认引物，保持引物填写窗口为空。
+                                    ④ 若为本公司平台测序数据, 默认值：default;
+                                    若数据中不包含任何引物请删除默认引物，保持引物填写框为空。
                                   </div>
                                 </div>
                               }
@@ -1162,7 +1184,9 @@ class AnalysisSet extends Component {
                               </span>
                               <InputNumber
                                 value={this.state.ratio}
-                                formatter={value => this.ratio(value, "ratio")}
+                                formatter={value =>
+                                  this.ratio(value, "ratio", 16)
+                                }
                                 onChange={value =>
                                   this.inputNumberFn(value, "ratio")
                                 }
@@ -1243,18 +1267,15 @@ class AnalysisSet extends Component {
                                   this.inputNumberFn(value, "vesearchThreshold")
                                 }
                                 formatter={value =>
-                                  this.ratio(value, "vesearchThreshold")
+                                  this.ratio(value, "vesearchThreshold", 8)
                                 }
-                                max={16}
+                                max={8}
                                 min={1}
                                 precision={1}
                                 step="0.1"
                                 className="ascul-radio-threshold-in"
                               />
-                              <Tooltip
-                                placement="right"
-                                title="取值范围(1, 16]"
-                              >
+                              <Tooltip placement="right" title="取值范围(1, 8]">
                                 <Icon
                                   type="question-circle"
                                   className="ascul-radio-threshold-icon"
@@ -1423,6 +1444,13 @@ class AnalysisSet extends Component {
         </section>
         {/* footer */}
         <footer className="as-footer analysis-set-flex">
+          <Modal
+            visible={this.state.modalVisible}
+            closable={false}
+            footer={null}
+          >
+            作业提交中...，即将跳转至项目中心
+          </Modal>
           <div
             onClick={() => this.runSave("run")}
             className="as-footer-run linear-gradient-btn-hover"
