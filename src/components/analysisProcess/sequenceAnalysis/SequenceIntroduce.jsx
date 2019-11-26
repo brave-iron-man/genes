@@ -49,8 +49,11 @@ class SequenceIntroduce extends Component {
                 AA-AAAFAFAJ&lt;JAJJJJJJJJJJJJJJJJJJJJFFJ-&lt;7FA7-A#-&lt;FJ#JJJ#JJ&lt;&lt;#&lt;-&lt;7I
               </div>
             </div>
-            <div style={{ height: "312px", background: "rgba(247,247,247,1)" }}>
-              此处为图片的占位符
+            <div>
+              <img
+                src={require("../../../image/fastq.png")}
+                style={{ width: "100%" }}
+              />
             </div>
           </div>
 

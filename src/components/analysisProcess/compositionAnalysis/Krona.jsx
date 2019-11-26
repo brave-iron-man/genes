@@ -82,13 +82,16 @@ class Krona extends Component {
           firstTitle="物种组成分析"
           secondTitle="Krona物种组成图"
         />
-        <div className="analysis-process-content">
-          <div className="project-overview">
-            <span style={{ marginRight: "20px" }}>选择页面</span>
+        <div
+          className="analysis-process-content"
+          style={{ position: "relative" }}
+        >
+          <div className="project-overview select-krona-container">
+            <span style={{ marginRight: "10px" }}>选择页面</span>
             <Select
               defaultValue={samlple}
               onChange={this.selectChange}
-              style={{ width: "80px" }}
+              style={{ width: "80px", height: "40px" }}
             >
               {select_list.map(item => {
                 return (
