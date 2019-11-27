@@ -11,7 +11,8 @@ import {
   dataReorganization,
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  debounce
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -21,6 +22,10 @@ import { handleFetchPostJson } from "../../../request/request";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
+const tabletype = {
+  firstTable: "loading",
+  secondTable: "score"
+};
 
 class OPLSDA extends Component {
   constructor(props) {
@@ -84,14 +89,13 @@ class OPLSDA extends Component {
       png_url: "",
       pdf_url: "",
       img_data: "",
-      loading: false
+      loading: false,
+      reSet: false
     };
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
     let param = {
       project_id: store.getState().paramData.param_data.project_id,
       plot_type: this.state.graphicStyle
@@ -133,22 +137,20 @@ class OPLSDA extends Component {
             loading: false
           },
           () => {
-            this.setState({
-              reSet: false
-            });
+            this.state.reSet = false;
           }
         );
         this.getData(
           originalResponse1.data,
           current,
           this.state.pageSize1,
-          "loading"
+          tabletype.firstTable
         );
         this.getData(
           originalResponse2.data,
           current,
           this.state.pageSize2,
-          "score"
+          tabletype.secondTable
         );
       } else {
         message.error(res.data.message);
@@ -159,10 +161,14 @@ class OPLSDA extends Component {
     });
   };
 
+  searchChangeDebounce = debounce(args => {
+    this.searchChange(args.value, args.type);
+  });
+
   searchChange = (value, type) => {
     const arr1 = [],
       arr2 = [];
-    if (type === "loading") {
+    if (type === tabletype.firstTable) {
       searchMethod(this.state.originalData1, this.state.columns1, value, arr1);
       this.getData(arr1, 1, this.state.pageSize1, type);
       this.setState({
@@ -181,7 +187,7 @@ class OPLSDA extends Component {
 
   getData = (data, current, pageSize, type) => {
     let response = pagingMethod(data, current, pageSize);
-    if (type === "loading") {
+    if (type === tabletype.firstTable) {
       this.setState({
         dataSource1: response.dataSource,
         total1: data.length,
@@ -205,17 +211,9 @@ class OPLSDA extends Component {
   };
 
   onTableChange = (current, pageSize, type) => {
-    if (type === "loading") {
-      this.setState({
-        current1: current,
-        pageSize1: pageSize
-      });
+    if (type === tabletype.firstTable) {
       this.getData(this.state.searchOriginalData1, current, pageSize, type);
     } else {
-      this.setState({
-        current2: current,
-        pageSiz2: pageSize
-      });
       this.getData(this.state.searchOriginalData2, current, pageSize, type);
     }
   };
@@ -225,7 +223,7 @@ class OPLSDA extends Component {
       new_columns2 = [];
     const columns_backend1 = this.state.columns_backend1,
       columns_backend2 = this.state.columns_backend2;
-    if (type === "loading") {
+    if (type === tabletype.firstTable) {
       checkBoxChangeMethod(value, columns_backend1, new_columns1);
       this.setState(
         {
@@ -306,7 +304,11 @@ class OPLSDA extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (
@@ -339,10 +341,13 @@ class OPLSDA extends Component {
                     <TableTitleComponent
                       plainOptions={plainOptions1}
                       checkBoxChange={value =>
-                        this.checkBoxChange(value, "loading")
+                        this.checkBoxChange(value, tabletype.firstTable)
                       }
                       searchChange={value =>
-                        this.searchChange(value, "loading")
+                        this.searchChangeDebounce({
+                          value: value,
+                          type: tabletype.firstTable
+                        })
                       }
                       title="OPLS-DA 负荷矩阵表"
                       downloadOptions={downloadOptions1}
@@ -354,7 +359,11 @@ class OPLSDA extends Component {
                       pageSize={pageSize1}
                       columns={columns1}
                       onTableChange={(current, pageSize) =>
-                        this.onTableChange(current, pageSize, "loading")
+                        this.onTableChange(
+                          current,
+                          pageSize,
+                          tabletype.firstTable
+                        )
                       }
                       dataSource={dataSource1}
                       querySelector="first"
@@ -365,10 +374,13 @@ class OPLSDA extends Component {
                     <TableTitleComponent
                       plainOptions={plainOptions2}
                       checkBoxChange={value =>
-                        this.checkBoxChange(value, "score")
+                        this.checkBoxChange(value, tabletype.secondTable)
                       }
                       searchChange={value => {
-                        this.searchChange(value, "score");
+                        this.searchChangeDebounce({
+                          value: value,
+                          type: tabletype.secondTable
+                        });
                       }}
                       title="OPLS-DA 得分矩阵表"
                       downloadOptions={downloadOptions2}
@@ -380,7 +392,11 @@ class OPLSDA extends Component {
                       pageSize={pageSize2}
                       columns={columns2}
                       onTableChange={(current, pageSize) =>
-                        this.onTableChange(current, pageSize, "score")
+                        this.onTableChange(
+                          current,
+                          pageSize,
+                          tabletype.secondTable
+                        )
                       }
                       dataSource={dataSource2}
                       querySelector="second"

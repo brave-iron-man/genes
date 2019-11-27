@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import HeaderComponent from "../common/analysisCommon/HeaderComponent";
-import { Tabs, Table } from "antd";
+import { Tabs, Table, message } from "antd";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { storageParam } from "../../redux/actions/storageParams";
@@ -11,7 +11,8 @@ import {
   pagingMethod,
   searchMethod,
   dataReorganization,
-  formatDate
+  formatDate,
+  debounce
 } from "../../utils/tableMethods";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
@@ -181,9 +182,14 @@ class ProjectOverview extends Component {
           this.state.pageSize
         );
       } else {
+        message.error(res.data.message);
       }
     });
   };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
 
   searchChange = value => {
     let arr = [];
@@ -211,10 +217,6 @@ class ProjectOverview extends Component {
   };
 
   handleTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
     this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
@@ -272,7 +274,7 @@ class ProjectOverview extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChange}
+                    searchChange={this.searchChangeDebounce}
                     downloadOptions={[
                       { down_format: "tsv", down_url: return_url }
                     ]}

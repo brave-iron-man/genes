@@ -39,14 +39,13 @@ class HeatMapComponent extends Component {
       isImage: true,
       png_url: "",
       pdf_url: "",
-      img_data: ""
+      img_data: "",
+      reSet: false
     };
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
     let param = {
       project_id: store.getState().paramData.param_data.project_id,
       data_type: this.state.clusteringType,
@@ -58,11 +57,17 @@ class HeatMapComponent extends Component {
   dataFromRequest = param => {
     handleFetchPostJson(processApi.heatmapApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({
-          img_data: res.data.img_data,
-          png_url: res.data.png_url,
-          pdf_url: res.data.pdf_url
-        });
+        this.setState(
+          {
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            reSet: true
+          },
+          () => {
+            this.state.reSet = false;
+          }
+        );
       } else {
         this.setState({
           img_data: "",
@@ -97,7 +102,8 @@ class HeatMapComponent extends Component {
       isImage,
       png_url,
       pdf_url,
-      img_data
+      img_data,
+      reSet
     } = this.state;
 
     return (
@@ -123,7 +129,11 @@ class HeatMapComponent extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (

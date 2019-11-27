@@ -17,7 +17,6 @@ class SparseCurve extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
       indexType: "Chao1",
       displayCategory: "GroupA",
       collapseData: [
@@ -42,9 +41,6 @@ class SparseCurve extends Component {
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
     let param = {
       project_id: store.getState().paramData.param_data.project_id
     };

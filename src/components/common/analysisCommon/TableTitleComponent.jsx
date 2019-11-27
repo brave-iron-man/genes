@@ -74,7 +74,7 @@ class TableTitleComponent extends Component {
   };
 
   render() {
-    const menu = (
+    const firstMenu = (
       <Menu>
         <div className="checkbox-container-table-title">
           <div className="checkbox-all-content">
@@ -96,7 +96,7 @@ class TableTitleComponent extends Component {
         </div>
       </Menu>
     );
-    const menu1 = (
+    const secondMenu = (
       <Menu>
         {this.state.downloadOptions.map(item => {
           return (
@@ -120,7 +120,7 @@ class TableTitleComponent extends Component {
             prefix={<Icon type="search" />}
             onChange={this.searchChange}
           />
-          <Dropdown overlay={menu} placement="bottomCenter">
+          <Dropdown overlay={firstMenu} placement="bottomCenter">
             <div className="drop-tips">
               <IconFont
                 icon="icon-select"
@@ -129,7 +129,7 @@ class TableTitleComponent extends Component {
               <Icon type="down" />
             </div>
           </Dropdown>
-          <Dropdown overlay={menu1} placement="bottomCenter">
+          <Dropdown overlay={secondMenu} placement="bottomCenter">
             <div className="drop-tips">
               <IconFont icon="icon-download" style={{ fontSize: "10px" }} />
               <Icon type="down" />

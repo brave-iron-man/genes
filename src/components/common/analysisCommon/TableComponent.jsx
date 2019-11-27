@@ -10,29 +10,33 @@ class TableComponent extends React.Component {
   }
 
   componentDidMount() {
-    var tableContainer = document.querySelector("#table-container");
+    const tableContainer = document.querySelector("#table-container");
     if (tableContainer !== null) {
       tableContainer.addEventListener("scroll", this.scrollHandle);
     }
-    var tableContainerfirst = document.querySelector("#table-containerfirst");
+    const tableContainerfirst = document.querySelector("#table-containerfirst");
     if (tableContainerfirst !== null) {
       tableContainerfirst.addEventListener("scroll", this.scrollHandle);
     }
-    var tableContainersecond = document.querySelector("#table-containersecond");
+    const tableContainersecond = document.querySelector(
+      "#table-containersecond"
+    );
     if (tableContainersecond !== null) {
       tableContainersecond.addEventListener("scroll", this.scrollHandle);
     }
   }
 
   scrollHandle() {
-    var scrollTop = this.scrollTop;
+    const scrollTop = this.scrollTop;
     this.querySelector("thead").style.transform = `translateY(${scrollTop}px)`;
   }
 
   static getDerivedStateFromProps(nextProps) {
-    var tableContainer = document.querySelector("#table-container");
-    var tableContainerfirst = document.querySelector("#table-containerfirst");
-    var tableContainersecond = document.querySelector("#table-containersecond");
+    const tableContainer = document.querySelector("#table-container");
+    const tableContainerfirst = document.querySelector("#table-containerfirst");
+    const tableContainersecond = document.querySelector(
+      "#table-containersecond"
+    );
     if (tableContainer !== null) {
       tableContainer.querySelector("thead").style.transform = "translateY(0px)";
       tableContainer.scrollTop = "0px";

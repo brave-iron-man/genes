@@ -12,7 +12,8 @@ import {
   checkBoxChangeMethod,
   dataReorganization,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  debounce
 } from "../../../utils/tableMethods";
 import Zmage from "react-zmage";
 import processApi from "../../../fetch/processApi";
@@ -74,9 +75,7 @@ class ClassificationAnalysis extends Component {
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
     let param = {
       project_id: store.getState().paramData.param_data.project_id,
       group_level: this.state.groupLevel,
@@ -110,9 +109,7 @@ class ClassificationAnalysis extends Component {
             loading: false
           },
           () => {
-            this.setState({
-              reSet: false
-            });
+            this.state.reSet = false;
           }
         );
         this.getData(originalResponse.data, current, pageSize);
@@ -124,6 +121,10 @@ class ClassificationAnalysis extends Component {
       }
     });
   };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
 
   searchChange = value => {
     const arr = [];
@@ -146,10 +147,6 @@ class ClassificationAnalysis extends Component {
   };
 
   onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
     this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
@@ -241,7 +238,11 @@ class ClassificationAnalysis extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (
@@ -273,7 +274,7 @@ class ClassificationAnalysis extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChange}
+                    searchChange={this.searchChangeDebounce}
                     reSet={reSet}
                     downloadOptions={downloadOptions}
                   />
@@ -303,7 +304,7 @@ class ClassificationAnalysis extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">分类水平</span>
                       <Select
-                        defaultValue={classificationLevel}
+                        value={classificationLevel}
                         onChange={value => {
                           this.selectChange("classificationLevel", value);
                         }}
@@ -320,7 +321,7 @@ class ClassificationAnalysis extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">分组水平</span>
                       <Select
-                        defaultValue={groupLevel}
+                        value={groupLevel}
                         onChange={value =>
                           this.selectChange("groupLevel", value)
                         }

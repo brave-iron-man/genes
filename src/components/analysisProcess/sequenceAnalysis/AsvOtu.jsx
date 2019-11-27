@@ -12,7 +12,8 @@ import {
   dataReorganization,
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  debounce
 } from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -61,9 +62,7 @@ class AsvOtu extends Component {
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
     let param = {
       project_id: store.getState().paramData.param_data.project_id
     };
@@ -87,9 +86,7 @@ class AsvOtu extends Component {
             reSet: true
           },
           () => {
-            this.setState({
-              reSet: false
-            });
+            this.state.reSet = false;
           }
         );
         this.getData(
@@ -102,6 +99,10 @@ class AsvOtu extends Component {
       }
     });
   };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
 
   searchChange = value => {
     const arr = [];
@@ -124,10 +125,6 @@ class AsvOtu extends Component {
   };
 
   onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
     this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
@@ -236,7 +233,7 @@ class AsvOtu extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChange}
+                    searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
                     reSet={reSet}
                   />

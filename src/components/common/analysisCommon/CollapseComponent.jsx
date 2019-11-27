@@ -13,10 +13,6 @@ const customPanelStyle = {
 };
 
 class CollapseComponent extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {};
-  }
   render() {
     return (
       <Collapse

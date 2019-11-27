@@ -13,7 +13,8 @@ import {
   checkBoxChangeMethod,
   pagingMethod,
   searchMethod,
-  dataReorganization
+  dataReorganization,
+  debounce
 } from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -58,14 +59,13 @@ class ClassifiedStatistics extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      isImage: true
+      isImage: true,
+      reSet: false
     };
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
     let param = {
       project_id: store.getState().paramData.param_data.project_id
     };
@@ -77,18 +77,24 @@ class ClassifiedStatistics extends Component {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
         let originalResponse = dataReorganization(table_data);
-        this.setState({
-          columns: originalResponse.columns,
-          searchOriginalData: originalResponse.data,
-          originalData: originalResponse.data,
-          columns_backend: originalResponse.columns,
-          plainOptions: originalResponse.plainOptions,
-          total: originalResponse.data.length,
-          img_data: res.data.img_data,
-          png_url: res.data.png_url,
-          pdf_url: res.data.pdf_url,
-          downloadOptions: res.data.table.down_table
-        });
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            downloadOptions: res.data.table.down_table,
+            reSet: true
+          },
+          () => {
+            this.state.reSet = false;
+          }
+        );
         this.getData(
           originalResponse.data,
           this.state.current,
@@ -99,6 +105,10 @@ class ClassifiedStatistics extends Component {
       }
     });
   };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
 
   searchChange = value => {
     const arr = [];
@@ -123,10 +133,6 @@ class ClassifiedStatistics extends Component {
   };
 
   onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
     this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
@@ -180,7 +186,8 @@ class ClassifiedStatistics extends Component {
       downloadOptions,
       img_data,
       png_url,
-      pdf_url
+      pdf_url,
+      reSet
     } = this.state;
 
     return (
@@ -206,7 +213,11 @@ class ClassifiedStatistics extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (
@@ -238,7 +249,7 @@ class ClassifiedStatistics extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChange}
+                    searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
                   />
                   <TableComponent

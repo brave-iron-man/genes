@@ -37,14 +37,14 @@ class GraPhlAn extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      isImage: true
+      isImage: true,
+      reSet: false
     };
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
+
     let param = {
       project_id: store.getState().paramData.param_data.project_id,
       difference: this.state.differenceAnalysis
@@ -55,10 +55,16 @@ class GraPhlAn extends Component {
   dataFromRequest = param => {
     handleFetchPostJson(processApi.graphlanApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({
-          img_data: res.data.img_data,
-          png_url: res.data.png_url
-        });
+        this.setState(
+          {
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            reSet: true
+          },
+          () => {
+            this.state.reSet = false;
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -86,7 +92,8 @@ class GraPhlAn extends Component {
       isImage,
       png_url,
       pdf_url,
-      img_data
+      img_data,
+      reSet
     } = this.state;
     return (
       <div className="analysis-container">
@@ -111,7 +118,11 @@ class GraPhlAn extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (

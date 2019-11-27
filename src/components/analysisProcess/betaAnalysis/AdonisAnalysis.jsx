@@ -10,7 +10,8 @@ import {
   checkBoxChangeMethod,
   pagingMethod,
   searchMethod,
-  dataReorganization
+  dataReorganization,
+  debounce
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import processApi from "../../../fetch/processApi";
@@ -77,9 +78,7 @@ class AdonisAnalysis extends Component {
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
     let param = {
       project_id: store.getState().paramData.param_data.project_id,
       method: this.state.analysisMethod
@@ -108,9 +107,7 @@ class AdonisAnalysis extends Component {
             loading: false
           },
           () => {
-            this.setState({
-              reSet: false
-            });
+            this.state.reSet = false;
           }
         );
         this.getData(originalResponse.data, current, pageSize);
@@ -123,6 +120,10 @@ class AdonisAnalysis extends Component {
     });
   };
 
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
@@ -134,10 +135,6 @@ class AdonisAnalysis extends Component {
   };
 
   onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
     this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
@@ -248,7 +245,7 @@ class AdonisAnalysis extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChange}
+                    searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
                     reSet={reSet}
                   />

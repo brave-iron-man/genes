@@ -17,7 +17,6 @@ class ConstructionTrees extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
       classificationLevel: "phylum",
       abundanceRatio: ">1%",
       topData: "",
@@ -42,9 +41,6 @@ class ConstructionTrees extends Component {
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
     let param = {
       project_id: store.getState().paramData.param_data.project_id
     };

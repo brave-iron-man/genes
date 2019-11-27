@@ -19,10 +19,13 @@ class DownloadComponent extends Component {
   }
 
   static getDerivedStateFromProps(nextProps) {
-    return {
-      png_url: nextProps.png_url || "",
-      pdf_url: nextProps.pdf_url || ""
-    };
+    if (nextProps.reSet) {
+      return {
+        png_url: nextProps.png_url || "",
+        pdf_url: nextProps.pdf_url || ""
+      };
+    }
+    return null;
   }
 
   downloadImage = value => {

@@ -12,7 +12,8 @@ import {
   checkBoxChangeMethod,
   pagingMethod,
   searchMethod,
-  dataReorganization
+  dataReorganization,
+  debounce
 } from "../../../utils/tableMethods";
 import Zmage from "react-zmage";
 import processApi from "../../../fetch/processApi";
@@ -26,7 +27,6 @@ class AlphaIndex extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
       current: 1,
       pageSize: 10,
       total: 0,
@@ -57,14 +57,12 @@ class AlphaIndex extends Component {
       isImage: true,
       img_data: "",
       png_url: "",
-      pdf_url: ""
+      pdf_url: "",
+      reSet: false
     };
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
     let param = {
       project_id: store.getState().paramData.param_data.project_id
     };
@@ -76,18 +74,24 @@ class AlphaIndex extends Component {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
         let originalResponse = dataReorganization(table_data);
-        this.setState({
-          columns: originalResponse.columns,
-          searchOriginalData: originalResponse.data,
-          originalData: originalResponse.data,
-          columns_backend: originalResponse.columns,
-          plainOptions: originalResponse.plainOptions,
-          total: originalResponse.data.length,
-          img_data: res.data.img_data,
-          png_url: res.data.png_url,
-          pdf_url: res.data.pdf_url,
-          downloadOptions: res.data.table.down_table
-        });
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            searchOriginalData: originalResponse.data,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            total: originalResponse.data.length,
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            downloadOptions: res.data.table.down_table,
+            reSet: true
+          },
+          () => {
+            this.state.reSet = false;
+          }
+        );
         this.getData(
           originalResponse.data,
           this.state.current,
@@ -98,6 +102,10 @@ class AlphaIndex extends Component {
       }
     });
   };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
 
   searchChange = value => {
     const arr = [];
@@ -110,10 +118,6 @@ class AlphaIndex extends Component {
   };
 
   onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
     this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
@@ -154,7 +158,8 @@ class AlphaIndex extends Component {
       downloadOptions,
       img_data,
       png_url,
-      pdf_url
+      pdf_url,
+      reSet
     } = this.state;
 
     return (
@@ -180,7 +185,11 @@ class AlphaIndex extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (
@@ -212,7 +221,7 @@ class AlphaIndex extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChange}
+                    searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
                   />
                   <TableComponent

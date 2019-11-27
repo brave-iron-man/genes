@@ -63,9 +63,7 @@ class UPGMA extends Component {
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
     let param = {
       project_id: store.getState().paramData.param_data.project_id,
       method: this.state.analysisMethod
@@ -85,9 +83,7 @@ class UPGMA extends Component {
             reSet: true
           },
           () => {
-            this.setState({
-              reSet: false
-            });
+            this.state.reSet = false;
           }
         );
       } else {
@@ -149,7 +145,11 @@ class UPGMA extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (

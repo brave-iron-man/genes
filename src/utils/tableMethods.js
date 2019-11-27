@@ -24,6 +24,19 @@ const checkBoxChangeMethod = function(value, columns, new_columns) {
   return new_columns;
 };
 
+//防抖的方法
+const debounce = function(func, wait = 300) {
+  let timeout; // 定时器变量
+  return function(event) {
+    clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
+    event.persist && event.persist(); //保留对事件的引用
+    //const event = e && {...e}   //深拷贝事件对象
+    timeout = setTimeout(() => {
+      func(event);
+    }, wait); // 指定 xx ms 后触发真正想进行的操作 handler
+  };
+};
+
 const searchMethod = function(dataSource, columns, value, filterData) {
   let columns_filter = [];
   for (let i = 0; i < columns.length; i++) {
@@ -90,5 +103,6 @@ export {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  formatDate
+  formatDate,
+  debounce
 };

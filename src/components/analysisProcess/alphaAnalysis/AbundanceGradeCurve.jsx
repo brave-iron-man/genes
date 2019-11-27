@@ -18,7 +18,6 @@ class AbundanceGradeCurve extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
       indexType: "Chao1",
       indeterminate1: false,
       indeterminate2: false,
@@ -46,14 +45,12 @@ class AbundanceGradeCurve extends Component {
       isImage: true,
       img_data: "",
       png_url: "",
-      pdf_url: ""
+      pdf_url: "",
+      reSet: false
     };
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
     let param = {
       project_id: store.getState().paramData.param_data.project_id
     };
@@ -63,11 +60,17 @@ class AbundanceGradeCurve extends Component {
   dataFromRequest = param => {
     handleFetchPostJson(processApi.rabundApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({
-          img_data: res.data.img_data,
-          png_url: res.data.png_url,
-          pdf_url: res.data.pdf_url
-        });
+        this.setState(
+          {
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            reSet: true
+          },
+          () => {
+            this.state.reSet = false;
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -118,7 +121,8 @@ class AbundanceGradeCurve extends Component {
       isImage,
       png_url,
       pdf_url,
-      img_data
+      img_data,
+      reSet
     } = this.state;
     return (
       <div className="analysis-container">
@@ -143,7 +147,11 @@ class AbundanceGradeCurve extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (

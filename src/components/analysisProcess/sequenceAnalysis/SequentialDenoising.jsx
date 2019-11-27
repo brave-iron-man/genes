@@ -13,7 +13,8 @@ import {
   pagingMethod,
   checkBoxChangeMethod,
   searchMethod,
-  dataReorganization
+  dataReorganization,
+  debounce
 } from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -26,7 +27,6 @@ class SequentialDenoising extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
       current: 1,
       total: 0,
       pageSize: 10,
@@ -65,9 +65,6 @@ class SequentialDenoising extends Component {
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
     let param = {
       project_id: store.getState().paramData.param_data.project_id
     };
@@ -100,9 +97,7 @@ class SequentialDenoising extends Component {
             loading: false
           },
           () => {
-            this.setState({
-              reSet: false
-            });
+            this.state.reSet = false;
           }
         );
         this.getData(
@@ -118,6 +113,10 @@ class SequentialDenoising extends Component {
       }
     });
   };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
 
   searchChange = value => {
     let arr = [];
@@ -140,10 +139,6 @@ class SequentialDenoising extends Component {
   };
 
   onTableChange = (current, pageSize) => {
-    this.setState({
-      current: current,
-      pageSize: pageSize
-    });
     this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
@@ -210,7 +205,7 @@ class SequentialDenoising extends Component {
                   <TableTitleComponent
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChange}
+                    searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
                     reSet={reSet}
                   />
@@ -239,7 +234,11 @@ class SequentialDenoising extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (
@@ -272,10 +271,7 @@ class SequentialDenoising extends Component {
                   <div className="form-container">
                     <div className="element-detail">
                       <span className="form-content-label">表格文件</span>
-                      <Select
-                        defaultValue={tableFile}
-                        onChange={this.selectChange}
-                      >
+                      <Select value={tableFile} onChange={this.selectChange}>
                         {tableOptions.map(item => {
                           return (
                             <Option value={item} key={item}>

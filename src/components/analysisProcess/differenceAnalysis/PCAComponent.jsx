@@ -11,7 +11,8 @@ import {
   dataReorganization,
   checkBoxChangeMethod,
   pagingMethod,
-  searchMethod
+  searchMethod,
+  debounce
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -21,6 +22,11 @@ import { handleFetchPostJson } from "../../../request/request";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
+
+const tabletype = {
+  firstTable: "sample",
+  secondTable: "taxa"
+};
 
 class PCAComponent extends Component {
   constructor(props) {
@@ -83,14 +89,13 @@ class PCAComponent extends Component {
       png_url: "",
       pdf_url: "",
       img_data: "",
-      loading: false
+      loading: false,
+      reSet: false
     };
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
     let param = {
       project_id: store.getState().paramData.param_data.project_id,
       plot_type: this.state.graphicStyle
@@ -134,22 +139,20 @@ class PCAComponent extends Component {
             downloadOptions2: res.data.table.taxa_down_table
           },
           () => {
-            this.setState({
-              reSet: false
-            });
+            this.state.reSet = false;
           }
         );
         this.getData(
           originalResponse1.data,
           current,
           this.state.pageSize1,
-          "sample"
+          tabletype.firstTable
         );
         this.getData(
           originalResponse2.data,
           current,
           this.state.pageSize2,
-          "taxa"
+          tabletype.secondTable
         );
       } else {
         message.error(res.data.message);
@@ -160,10 +163,14 @@ class PCAComponent extends Component {
     });
   };
 
+  searchChangeDebounce = debounce(args => {
+    this.searchChange(args.value, args.type);
+  });
+
   searchChange = (value, type) => {
     const arr1 = [],
       arr2 = [];
-    if (type === "sample") {
+    if (type === tabletype.firstTable) {
       searchMethod(this.state.originalData1, this.state.columns1, value, arr1);
       this.getData(arr1, 1, this.state.pageSize1, type);
       this.setState({
@@ -182,7 +189,7 @@ class PCAComponent extends Component {
 
   getData = (data, current, pageSize, type) => {
     let response = pagingMethod(data, current, pageSize);
-    if (type === "sample") {
+    if (type === tabletype.firstTable) {
       this.setState({
         dataSource1: response.dataSource,
         total1: data.length,
@@ -206,17 +213,9 @@ class PCAComponent extends Component {
   };
 
   onTableChange = (current, pageSize, type) => {
-    if (type === "sample") {
-      this.setState({
-        current1: current,
-        pageSize1: pageSize
-      });
+    if (type === tabletype.firstTable) {
       this.getData(this.state.searchOriginalData1, current, pageSize, type);
     } else {
-      this.setState({
-        current2: current,
-        pageSiz2: pageSize
-      });
       this.getData(this.state.searchOriginalData2, current, pageSize, type);
     }
   };
@@ -226,7 +225,7 @@ class PCAComponent extends Component {
       new_columns2 = [];
     const columns_backend1 = this.state.columns_backend1,
       columns_backend2 = this.state.columns_backend2;
-    if (type === "sample") {
+    if (type === tabletype.firstTable) {
       checkBoxChangeMethod(value, columns_backend1, new_columns1);
       this.setState(
         {
@@ -307,7 +306,11 @@ class PCAComponent extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (
@@ -340,10 +343,15 @@ class PCAComponent extends Component {
                     <TableTitleComponent
                       plainOptions={plainOptions1}
                       checkBoxChange={value =>
-                        this.checkBoxChange(value, "sample")
+                        this.checkBoxChange(value, tabletype.firstTable)
                       }
                       title="PCA Sample Score"
-                      searchChange={value => this.searchChange(value, "sample")}
+                      searchChange={value =>
+                        this.searchChangeDebounce({
+                          value: value,
+                          type: tabletype.firstTable
+                        })
+                      }
                       downloadOptions={downloadOptions1}
                       reSet={reSet}
                     />
@@ -353,7 +361,11 @@ class PCAComponent extends Component {
                       total={total1}
                       columns={columns1}
                       onTableChange={(current, pageSize) =>
-                        this.onTableChange(current, pageSize, "sample")
+                        this.onTableChange(
+                          current,
+                          pageSize,
+                          tabletype.firstTable
+                        )
                       }
                       dataSource={dataSource1}
                       querySelector="first"
@@ -364,10 +376,15 @@ class PCAComponent extends Component {
                     <TableTitleComponent
                       plainOptions={plainOptions2}
                       checkBoxChange={value =>
-                        this.checkBoxChange(value, "taxa")
+                        this.checkBoxChange(value, tabletype.secondTable)
                       }
                       title="PCA Taxa Score"
-                      searchChange={value => this.searchChange(value, "taxa")}
+                      searchChange={value =>
+                        this.searchChangeDebounce({
+                          value: value,
+                          type: tabletype.secondTable
+                        })
+                      }
                       downloadOptions={downloadOptions2}
                       reSet={reSet}
                     />
@@ -377,7 +394,11 @@ class PCAComponent extends Component {
                       total={total2}
                       columns={columns2}
                       onTableChange={(current, pageSize) =>
-                        this.onTableChange(current, pageSize, "taxa")
+                        this.onTableChange(
+                          current,
+                          pageSize,
+                          tabletype.secondTable
+                        )
                       }
                       dataSource={dataSource2}
                       querySelector="second"

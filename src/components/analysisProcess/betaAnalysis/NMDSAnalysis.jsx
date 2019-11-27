@@ -77,9 +77,7 @@ class NMDSAnalysis extends Component {
   }
 
   componentDidMount() {
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+    this.state.project_id = store.getState().paramData.param_data.project_id;
     let param = {
       project_id: store.getState().paramData.param_data.project_id,
       method: this.state.analysisMethod,
@@ -99,9 +97,7 @@ class NMDSAnalysis extends Component {
             reSet: true
           },
           () => {
-            this.setState({
-              reSet: false
-            });
+            this.state.reSet = false;
           }
         );
       } else {
@@ -159,7 +155,11 @@ class NMDSAnalysis extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (
@@ -209,7 +209,7 @@ class NMDSAnalysis extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">分析方法</span>
                       <Select
-                        defaultValue={analysisMethod}
+                        value={analysisMethod}
                         onChange={value =>
                           this.selectChange("analysisMethod", value)
                         }
@@ -226,7 +226,7 @@ class NMDSAnalysis extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">图形样式</span>
                       <Select
-                        defaultValue={graphicStyle}
+                        value={graphicStyle}
                         onChange={value =>
                           this.selectChange("graphicStyle", value)
                         }

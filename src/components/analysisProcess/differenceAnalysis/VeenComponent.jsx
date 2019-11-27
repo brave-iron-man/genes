@@ -48,9 +48,9 @@ class VeenComponent extends Component {
 
   componentDidMount() {
     //获取样本的列表
-    this.setState({
-      project_id: store.getState().paramData.param_data.project_id
-    });
+
+    this.state.project_id = store.getState().paramData.param_data.project_id;
+
     let param = {
       project_id: store.getState().paramData.param_data.project_id,
       table_type: this.state.selectedArr[this.state.selected.indexOf(true)]
@@ -61,11 +61,17 @@ class VeenComponent extends Component {
   dataFromRequest = param => {
     handleFetchPostJson(processApi.vennApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({
-          img_data: res.data.img_data,
-          png_url: res.data.png_url,
-          pdf_url: res.data.pdf_url
-        });
+        this.setState(
+          {
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url,
+            reSet: true
+          },
+          () => {
+            this.state.reSet = false;
+          }
+        );
       } else {
         this.setState({
           img_data: "",
@@ -126,7 +132,8 @@ class VeenComponent extends Component {
       png_url,
       img_data,
       pdf_url,
-      radioDisabled
+      radioDisabled,
+      reSet
     } = this.state;
 
     return (
@@ -152,7 +159,11 @@ class VeenComponent extends Component {
               >
                 <div className="project-overview">
                   {img_data !== "" && (
-                    <DownloadComponent png_url={png_url} pdf_url={pdf_url} />
+                    <DownloadComponent
+                      png_url={png_url}
+                      pdf_url={pdf_url}
+                      reSet={reSet}
+                    />
                   )}
                   <div className="image-container">
                     {isImage ? (
