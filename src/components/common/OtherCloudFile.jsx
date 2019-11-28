@@ -103,7 +103,7 @@ class CloudFile extends Component {
 
   // 单元格事件
   rowCell = (e, val, index) => {
-    if (selectFiles.indexOf(val.suffix) === -1) {
+    if (this.selectFiles.indexOf(val.suffix) === -1) {
       e.stopPropagation();
     }
     if (val.type !== "directory") return;
@@ -155,7 +155,10 @@ class CloudFile extends Component {
 
   //选中txt、tsv、csv当前行
   rowFn = record => {
-    if (record.type === "file" && selectFiles.indexOf(record.suffix) !== -1) {
+    if (
+      record.type === "file" &&
+      this.selectFiles.indexOf(record.suffix) !== -1
+    ) {
       this.setState({
         path: this.state.active === record.key ? "" : record.key,
         active: this.state.active === record.key ? "" : record.key

@@ -2,10 +2,12 @@ import React, { Component } from "react";
 import { Upload } from "antd";
 import SelectModalHOC from "./HOC/SelectModalHOC";
 import "../../style/selectModal";
+const accept = ".txt, .csv, .tsv";
 class SelectModal extends Component {
   state = {
     tab: -1
   };
+  accept = this.props.accept || accept;
 
   // 文件选择切换
   tab = index => {
@@ -33,6 +35,7 @@ class SelectModal extends Component {
       tab: index
     }));
   };
+
   render() {
     return (
       <div className={`select-modal${this.props.visible ? " show" : " hide"}`}>
@@ -43,9 +46,11 @@ class SelectModal extends Component {
               // beforeUpload={this.beforeUpload}
               // onChange={this.fileChange}
               disabled={this.props.disabled}
-              showUploadList={false}
-              action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-              accept=".gz, .fq, .fastq"
+              {...this.props.upload}
+              // showUploadList={false}
+              // action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+              // accept=".gz, .fq, .fastq"
+              // accept={this.accept}
             >
               <div
                 className={`smt-local-img${

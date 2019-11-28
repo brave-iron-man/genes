@@ -322,8 +322,8 @@ export const sampleRe = /^[a-zA-Z]+([a-zA-Z_0-9]+)?$/;
 
 // 开发、正式域名
 export const baseUrlJson = {
-  development: "http://47.103.176.40:9999/",
-  production: "https://www.genescloud.cn/"
+  development: "http://47.103.176.40:9999/api/v1/",
+  production: "https://www.genescloud.cn/api/v2/"
 };
 
 // 替换个人、公共路径头

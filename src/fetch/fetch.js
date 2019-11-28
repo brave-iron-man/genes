@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-26 11:39:49
+ * @Last Modified time: 2019-11-27 16:26:50
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -116,5 +116,9 @@ export default {
   mdpro_datafile: "micdiv/mdpro_datafile/", // 获取用户分析项目结果文件
   get_sampleinfo: "micdiv/get_sampleinfo/", // 根据项目ID和datasource来获取sample_info信息
   delanalyproject: "micdiv/delanalyproject/", // 删除用户分析项目
-  start_flow: "micdiv/start_flow/" //启动分析项目
+  start_flow: "micdiv/start_flow/", //启动分析项目
+  upload_otu: "micdiv/upload_otu/", // 上传本地OTU表格
+  upload_group_table: "micdiv/upload_group_table/", // 上传本地分组文件
+  upload_tree: "micdiv/upload_tree/", // 上传本地树形文件
+  out_sample: "micdiv/out_sample/" // 选择示例OTU数据
 };

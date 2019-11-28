@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+// import E from "wangeditor";
 // import FroalaEditor from "froala-editor";
 // import "froala-editor/js/plugins/align.min.js";
 import { sRe } from "../../../utils/utils";
@@ -9,7 +10,7 @@ let reHtml = /(&lt;|<(?!img|p|\/p|h1|h2|h3|h4|h5|h6|\/h1|\/h2|\/h3|\/h4|\/h5|\/h
 // let reHtml = /(&lt;|<(?!img|p|\/p|(h[123456])|\/(h[123456])|span|\/span|br).*?>|&gt;)$/gi;
 export default class Feedback extends Component {
   async componentDidMount() {
-    // let editor = new FroalaEditor("#editor");
+    // let editor = new E("#wangEditor");
     // editor.customConfig.menus = [
     //   "undo", // 撤销
     //   "redo", // 重复
@@ -79,6 +80,13 @@ export default class Feedback extends Component {
     // // 去掉所有标签及属性
     // content = content.replace(reEle, "");
     // };
+    // editor.customConfig.onchange = html => {
+    //   console.log(html);
+    // };
+    // editor.customConfig.pasteTextHandle = content => {
+    //   console.log(content);
+    //   return content;
+    // };
     // editor.create();
   }
   render() {
@@ -92,7 +100,7 @@ export default class Feedback extends Component {
           </div>
         </div>
         <div className="feedback-content">
-          <div id="editor" style={{ width: "90%", textAlign: "initial" }}></div>
+          <div id="wangEditor" style={{ width: "90%" }}></div>
           <div className="nodata-wrap">
             <div className="nodata">
               <img
