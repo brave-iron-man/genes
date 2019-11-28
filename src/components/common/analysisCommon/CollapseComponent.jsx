@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React from "react";
 import { Icon, Collapse } from "antd";
 const { Panel } = Collapse;
 
@@ -12,49 +12,45 @@ const customPanelStyle = {
   width: "98%"
 };
 
-class CollapseComponent extends Component {
-  render() {
-    return (
-      <Collapse
-        bordered={false}
-        defaultActiveKey={[]}
-        expandIcon={({ isActive }) => (
-          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-        )}
-      >
-        {this.props.collapseData &&
-          this.props.collapseData.map((items, index) => {
-            return (
-              <Panel
-                header={items.title}
-                key={index + 1}
-                style={customPanelStyle}
-              >
-                {items.content.graphic_annotation ? (
-                  <div>
-                    <div
-                      className="collapse-content-details"
-                      style={{ marginBottom: "10px" }}
-                    >
-                      <span className="text-tips">i</span>图注：
-                      {items.content.graphic_annotation}
-                    </div>
-                    <div className="collapse-content-details">
-                      <span className="text-tips">i</span>表注：
-                      {items.content.table_notes}
-                    </div>
+const CollapseComponent = props => {
+  return (
+    <Collapse
+      bordered={false}
+      defaultActiveKey={[]}
+      expandIcon={({ isActive }) => (
+        <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+      )}
+    >
+      {props.collapseData &&
+        props.collapseData.map((items, index) => {
+          return (
+            <Panel
+              header={items.title}
+              key={index + 1}
+              style={customPanelStyle}
+            >
+              {items.content.graphic_annotation ? (
+                <div>
+                  <div
+                    className="collapse-content-details"
+                    style={{ marginBottom: "10px" }}
+                  >
+                    <span className="text-tips">i</span>图注：
+                    {items.content.graphic_annotation}
                   </div>
-                ) : (
                   <div className="collapse-content-details">
-                    {items.content}
+                    <span className="text-tips">i</span>表注：
+                    {items.content.table_notes}
                   </div>
-                )}
-              </Panel>
-            );
-          })}
-      </Collapse>
-    );
-  }
-}
+                </div>
+              ) : (
+                <div className="collapse-content-details">{items.content}</div>
+              )}
+            </Panel>
+          );
+        })}
+    </Collapse>
+  );
+};
 
 export default CollapseComponent;

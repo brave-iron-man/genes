@@ -272,6 +272,7 @@ class ProjectOverview extends Component {
               >
                 <div>
                   <TableTitleComponent
+                    title="样本信息表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

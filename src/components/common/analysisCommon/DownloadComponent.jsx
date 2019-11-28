@@ -11,13 +11,6 @@ class DownloadComponent extends Component {
     };
   }
 
-  componentDidMount() {
-    this.setState({
-      png_url: this.props.png_url || "",
-      pdf_url: this.props.pdf_url || ""
-    });
-  }
-
   static getDerivedStateFromProps(nextProps) {
     if (nextProps.reSet) {
       return {

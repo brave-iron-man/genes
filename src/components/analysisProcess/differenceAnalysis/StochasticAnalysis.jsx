@@ -28,6 +28,7 @@ class StochasticAnalysis extends Component {
     super(props);
     this.state = {
       project_id: "",
+      defaultCurrent: 1,
       current: 1,
       pageSize: 10,
       total: 0,
@@ -144,7 +145,7 @@ class StochasticAnalysis extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, 1, this.state.pageSize);
+    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
       searchOriginalData: arr
@@ -190,7 +191,7 @@ class StochasticAnalysis extends Component {
       project_id: this.state.project_id,
       class_level: this.state.classificationLevel
     };
-    this.dataFromRequest(param, 1, this.state.pageSize);
+    this.dataFromRequest(param, this.state.defaultCurrent, this.state.pageSize);
   };
 
   render() {
@@ -221,7 +222,7 @@ class StochasticAnalysis extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
                   <span>
@@ -232,7 +233,7 @@ class StochasticAnalysis extends Component {
                     结果统计图
                   </span>
                 }
-                key="1"
+                key="firstTab"
               >
                 <div className="project-overview">
                   {img_data !== "" && (
@@ -266,10 +267,11 @@ class StochasticAnalysis extends Component {
                     结果统计表
                   </span>
                 }
-                key="2"
+                key="secondTab"
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
+                    title="随机森林分析特征重要性表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

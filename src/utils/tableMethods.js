@@ -55,7 +55,7 @@ const searchMethod = function(dataSource, columns, value, filterData) {
 };
 
 const dataReorganization = asvOtuData => {
-  let columnsData = asvOtuData[0];
+  let columnsData = asvOtuData[0] !== undefined ? asvOtuData[0] : [];
   let columns = [];
   let newData = [];
   columnsData.forEach(item => {

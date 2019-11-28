@@ -27,6 +27,7 @@ class SpeciesClassification extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      defaultCurrent: 1,
       current: 1,
       pageSize: 10,
       total: 0,
@@ -116,7 +117,7 @@ class SpeciesClassification extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, 1, this.state.pageSize);
+    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
       searchOriginalData: arr
@@ -185,7 +186,7 @@ class SpeciesClassification extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
                   <span>
@@ -196,7 +197,7 @@ class SpeciesClassification extends Component {
                     注释统计图
                   </span>
                 }
-                key="1"
+                key="firstTab"
               >
                 <div className="project-overview">
                   {img_data !== "" && (
@@ -230,10 +231,11 @@ class SpeciesClassification extends Component {
                     注释统计表
                   </span>
                 }
-                key="2"
+                key="secondTab"
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
+                    title="物种分类学注释结果统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

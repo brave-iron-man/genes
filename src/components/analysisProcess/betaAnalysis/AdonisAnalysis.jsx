@@ -26,6 +26,7 @@ class AdonisAnalysis extends Component {
     super(props);
     this.state = {
       project_id: "",
+      defaultCurrent: 1,
       current: 1,
       pageSize: 10,
       total: 0,
@@ -127,7 +128,7 @@ class AdonisAnalysis extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, 1, this.state.pageSize);
+    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
       searchOriginalData: arr
@@ -173,7 +174,7 @@ class AdonisAnalysis extends Component {
       project_id: this.state.project_id,
       method: this.state.analysisMethod
     };
-    this.dataFromRequest(param, 1, this.state.pageSize);
+    this.dataFromRequest(param, this.state.defaultCurrent, this.state.pageSize);
   };
 
   render() {
@@ -201,7 +202,7 @@ class AdonisAnalysis extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
                   <span>
@@ -212,7 +213,7 @@ class AdonisAnalysis extends Component {
                     结果统计图
                   </span>
                 }
-                key="1"
+                key="firstTab"
               >
                 <div className="project-overview">
                   <div className="image-container">
@@ -239,10 +240,11 @@ class AdonisAnalysis extends Component {
                     结果统计表
                   </span>
                 }
-                key="2"
+                key="secondTab"
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
+                    title="基于样本距离矩阵的Adonis分析结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

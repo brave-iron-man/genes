@@ -76,7 +76,9 @@ class TableComponent extends React.Component {
       <div className="table-paginaion-container">
         <ConfigProvider locale={locale}>
           <div
-            className="table-container"
+            className={`table-container ${
+              columns.length !== 0 ? "table-container-border-false" : ""
+            }`}
             id={`table-container${querySelector ? querySelector : ""}`}
           >
             <Table
@@ -89,20 +91,22 @@ class TableComponent extends React.Component {
             />
           </div>
 
-          <div className="pagination-content">
-            <Pagination
-              onChange={this.onPaginationChange}
-              current={current}
-              pageSize={pageSize}
-              onShowSizeChange={this.onShowSizeChange}
-              pageSizeOptions={["10", "20", "30", "40"]}
-              size="small"
-              total={total}
-              showTotal={count => `共 ${count} 条`}
-              showSizeChanger
-              showQuickJumper
-            />
-          </div>
+          {dataSource.length !== 0 ? (
+            <div className="pagination-content">
+              <Pagination
+                onChange={this.onPaginationChange}
+                current={current}
+                pageSize={pageSize}
+                onShowSizeChange={this.onShowSizeChange}
+                pageSizeOptions={["10", "20", "30", "40"]}
+                size="small"
+                total={total}
+                showTotal={count => `共 ${count} 条`}
+                showSizeChanger
+                showQuickJumper
+              />
+            </div>
+          ) : null}
         </ConfigProvider>
       </div>
     );
