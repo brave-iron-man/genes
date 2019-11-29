@@ -142,7 +142,7 @@ const AnalysisProcessRoutes = [
     childRoutes: [
       {
         path: "/sequenceIntroduce",
-        name: "序列处理分析介绍",
+        name: "分析介绍",
         key: "sequenceIntroduce",
         selected: false
       },
@@ -180,7 +180,7 @@ const AnalysisProcessRoutes = [
     childRoutes: [
       {
         path: "/compositionIntroduce",
-        name: "物种组成分析介绍",
+        name: "分析介绍",
         key: "compositionIntroduce",
         selected: false
       },
@@ -224,7 +224,7 @@ const AnalysisProcessRoutes = [
     childRoutes: [
       {
         path: "/alphaAnalysisIntroduce",
-        name: "Alpha多样性分析介绍",
+        name: "分析介绍",
         key: "alphaAnalysisIntroduce",
         selected: false
       },
@@ -262,7 +262,7 @@ const AnalysisProcessRoutes = [
     childRoutes: [
       {
         path: "/BetaAnalysisIntroduce",
-        name: "Beta多样性分析介绍",
+        name: "分析介绍",
         key: "BetaAnalysisIntroduce",
         selected: false
       },

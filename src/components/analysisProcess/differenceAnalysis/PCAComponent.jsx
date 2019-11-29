@@ -33,6 +33,7 @@ class PCAComponent extends Component {
     super(props);
     this.state = {
       project_id: "",
+      defaultCurrent: 1,
       current1: 1,
       pageSize1: 10,
       total1: 0,
@@ -172,14 +173,14 @@ class PCAComponent extends Component {
       arr2 = [];
     if (type === tabletype.firstTable) {
       searchMethod(this.state.originalData1, this.state.columns1, value, arr1);
-      this.getData(arr1, 1, this.state.pageSize1, type);
+      this.getData(arr1, this.state.defaultCurrent, this.state.pageSize1, type);
       this.setState({
         searchValue1: value,
         searchOriginalData1: arr1
       });
     } else {
       searchMethod(this.state.originalData2, this.state.columns2, value, arr2);
-      this.getData(arr2, 1, this.state.pageSize2, type);
+      this.getData(arr2, this.state.defaultCurrent, this.state.pageSize2, type);
       this.setState({
         searchValue2: value,
         searchOriginalData2: arr2
@@ -291,7 +292,7 @@ class PCAComponent extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
                   <span>
@@ -302,7 +303,7 @@ class PCAComponent extends Component {
                     结果统计图
                   </span>
                 }
-                key="1"
+                key="firstTab"
               >
                 <div className="project-overview">
                   {img_data !== "" && (
@@ -336,7 +337,7 @@ class PCAComponent extends Component {
                     结果统计表
                   </span>
                 }
-                key="2"
+                key="secondTab"
               >
                 <div className="project-overview left-process-overview">
                   <div>

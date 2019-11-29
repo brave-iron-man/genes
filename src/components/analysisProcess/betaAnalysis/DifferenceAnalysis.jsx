@@ -28,6 +28,7 @@ class DifferenceAnalysis extends Component {
     super(props);
     this.state = {
       project_id: "",
+      defaultCurrent: 1,
       current: 1,
       pageSize: 10,
       total: 0,
@@ -189,7 +190,7 @@ class DifferenceAnalysis extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, 1, this.state.pageSize);
+    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
       searchOriginalData: arr
@@ -249,7 +250,11 @@ class DifferenceAnalysis extends Component {
       checkout: this.state.checkMethod,
       sample: this.state.sampleSelection
     };
-    this.dataFromRequest(param_data, 1, this.state.pageSize);
+    this.dataFromRequest(
+      param_data,
+      this.state.defaultCurrent,
+      this.state.pageSize
+    );
   };
 
   render() {
@@ -284,7 +289,7 @@ class DifferenceAnalysis extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
                   <span>
@@ -295,7 +300,7 @@ class DifferenceAnalysis extends Component {
                     结果统计图
                   </span>
                 }
-                key="1"
+                key="firstTab"
               >
                 <div className="project-overview">
                   {img_data !== "" && (
@@ -329,10 +334,11 @@ class DifferenceAnalysis extends Component {
                     结果统计表
                   </span>
                 }
-                key="2"
+                key="secondTab"
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
+                    title="差异检验统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

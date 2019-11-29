@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Icon, Menu, Dropdown, Checkbox } from "antd";
+import { Input, Icon, Menu, Dropdown, Checkbox, message } from "antd";
 import { IconFont } from "../IconFontComponent";
 
 const CheckboxGroup = Checkbox.Group;
@@ -73,18 +73,36 @@ class TableTitleComponent extends Component {
     window.location.href = value;
   };
 
+  handleVisibleChange1 = value => {
+    if (value) {
+      if (this.state.plainOptions.length === 0) {
+        message.info("无数据不可使用！", 1);
+      }
+    }
+  };
+
+  handleVisibleChange2 = value => {
+    if (value) {
+      if (this.state.downloadOptions.length === 0) {
+        message.info("无数据不可使用！", 1);
+      }
+    }
+  };
+
   render() {
     const firstMenu = (
       <Menu>
         <div className="checkbox-container-table-title">
           <div className="checkbox-all-content">
-            <Checkbox
-              indeterminate={this.state.indeterminate}
-              onChange={this.onCheckAllChange}
-              checked={this.state.checkAll}
-            >
-              全选
-            </Checkbox>
+            {this.state.plainOptions.length !== 0 ? (
+              <Checkbox
+                indeterminate={this.state.indeterminate}
+                onChange={this.onCheckAllChange}
+                checked={this.state.checkAll}
+              >
+                全选
+              </Checkbox>
+            ) : null}
           </div>
           <div className="checkbox-all-details">
             <CheckboxGroup
@@ -120,7 +138,11 @@ class TableTitleComponent extends Component {
             prefix={<Icon type="search" />}
             onChange={this.searchChange}
           />
-          <Dropdown overlay={firstMenu} placement="bottomCenter">
+          <Dropdown
+            overlay={firstMenu}
+            placement="bottomCenter"
+            onVisibleChange={this.handleVisibleChange1}
+          >
             <div className="drop-tips">
               <IconFont
                 icon="icon-select"
@@ -129,7 +151,11 @@ class TableTitleComponent extends Component {
               <Icon type="down" />
             </div>
           </Dropdown>
-          <Dropdown overlay={secondMenu} placement="bottomCenter">
+          <Dropdown
+            overlay={secondMenu}
+            placement="bottomCenter"
+            onVisibleChange={this.handleVisibleChange2}
+          >
             <div className="drop-tips">
               <IconFont icon="icon-download" style={{ fontSize: "10px" }} />
               <Icon type="down" />

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Input, message } from "antd";
+import { Tabs, Icon, Select, Collapse, Input, message, Spin } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -28,6 +28,7 @@ class ClassifiedStatistics extends Component {
     super(props);
     this.state = {
       project_id: "",
+      defaultCurrent: 1,
       current: 1,
       pageSize: 10,
       total: 0,
@@ -60,7 +61,8 @@ class ClassifiedStatistics extends Component {
       png_url: "",
       pdf_url: "",
       isImage: true,
-      reSet: false
+      reSet: false,
+      isSpin: false
     };
   }
 
@@ -113,7 +115,7 @@ class ClassifiedStatistics extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, 1, this.state.pageSize);
+    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
       searchOriginalData: arr
@@ -161,11 +163,21 @@ class ClassifiedStatistics extends Component {
   };
 
   downloadMoreFile = () => {
+    this.setState({
+      isSpin: true
+    });
     handleFetchPostJson(processApi.downTaxa, {
       project_id: this.state.project_id
     }).then(res => {
       if (res.data && res.data.code === 2000) {
+        this.setState({
+          isSpin: false
+        });
         window.location.href = res.data.down_link;
+      } else {
+        this.setState({
+          isSpin: false
+        });
       }
     });
   };
@@ -187,7 +199,8 @@ class ClassifiedStatistics extends Component {
       img_data,
       png_url,
       pdf_url,
-      reSet
+      reSet,
+      isSpin
     } = this.state;
 
     return (
@@ -198,7 +211,7 @@ class ClassifiedStatistics extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
                   <span>
@@ -209,7 +222,7 @@ class ClassifiedStatistics extends Component {
                     结果统计图
                   </span>
                 }
-                key="1"
+                key="firstTab"
               >
                 <div className="project-overview">
                   {img_data !== "" && (
@@ -243,10 +256,11 @@ class ClassifiedStatistics extends Component {
                     结果统计表
                   </span>
                 }
-                key="2"
+                key="secondTab"
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
+                    title="各水平微生物分类单元数统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -260,12 +274,24 @@ class ClassifiedStatistics extends Component {
                     columns={columns}
                     dataSource={dataSource}
                   />
-                  <a
-                    onClick={this.downloadMoreFile}
-                    style={{ position: "relative", top: "-100px" }}
-                  >
-                    点击下载更多表格
-                  </a>
+                  <div style={{ position: "relative", top: "-100px" }}>
+                    {!isSpin ? (
+                      <a onClick={this.downloadMoreFile}>点击下载更多表格</a>
+                    ) : (
+                      <div>
+                        <Spin />
+                        <span
+                          style={{
+                            marginLeft: "10px",
+                            color: "#1890ff",
+                            fontSize: "12px"
+                          }}
+                        >
+                          正在下载...
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

@@ -101,7 +101,7 @@ class ClassificationTree extends Component {
         <HeaderComponent firstTitle="物种组成分析" secondTitle="分类等级树图" />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
                   <span>
@@ -112,7 +112,7 @@ class ClassificationTree extends Component {
                     结果统计图
                   </span>
                 }
-                key="1"
+                key="firstTab"
               >
                 <div className="project-overview">
                   {img_data !== "" && (
@@ -146,7 +146,7 @@ class ClassificationTree extends Component {
                     结果统计表
                   </span>
                 }
-                key="2"
+                key="secondTab"
               >
                 <div className="project-overview left-process-overview">
                   <div className="no-table">
