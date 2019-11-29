@@ -12,7 +12,8 @@ import {
   pagingMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -21,7 +22,6 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class StochasticAnalysis extends Component {
   constructor(props) {
@@ -307,13 +307,7 @@ class StochasticAnalysis extends Component {
                         defaultValue={classificationLevel}
                         onChange={this.selectChange}
                       >
-                        {classificationLevelOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(classificationLevelOptions)}
                       </Select>
                     </div>
                   </div>

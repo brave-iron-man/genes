@@ -12,7 +12,6 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class AbundanceGradeCurve extends Component {
   constructor(props) {

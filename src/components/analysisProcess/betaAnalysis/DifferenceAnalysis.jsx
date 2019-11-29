@@ -12,7 +12,8 @@ import {
   pagingMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -21,7 +22,6 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class DifferenceAnalysis extends Component {
   constructor(props) {
@@ -374,13 +374,7 @@ class DifferenceAnalysis extends Component {
                         defaultValue={analysisMethod}
                         onChange={this.selectChange}
                       >
-                        {analysisMethodOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(analysisMethodOptions)}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -391,13 +385,7 @@ class DifferenceAnalysis extends Component {
                           this.selectChange("checkMethod", value)
                         }
                       >
-                        {checkMethodOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(checkMethodOptions)}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -408,13 +396,7 @@ class DifferenceAnalysis extends Component {
                           this.selectChange("sampleSelection", value)
                         }
                       >
-                        {sampleSelectionOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(sampleSelectionOptions)}
                       </Select>
                     </div>
                   </div>

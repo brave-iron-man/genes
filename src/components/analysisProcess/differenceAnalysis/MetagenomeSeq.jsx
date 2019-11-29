@@ -12,7 +12,8 @@ import {
   pagingMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -21,7 +22,6 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class MetagenomeSeq extends Component {
   constructor(props) {
@@ -349,13 +349,7 @@ class MetagenomeSeq extends Component {
                         value={dataType}
                         onChange={value => this.selectChange("dataType", value)}
                       >
-                        {dataTypeOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(dataTypeOptions)}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -364,13 +358,7 @@ class MetagenomeSeq extends Component {
                         value={upType}
                         onChange={value => this.selectChange("upType", value)}
                       >
-                        {upTypeOptionds.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(upTypeOptionds)}
                       </Select>
                     </div>
                   </div>

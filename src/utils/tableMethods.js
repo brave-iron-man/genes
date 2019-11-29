@@ -1,6 +1,10 @@
 import DataFrame from "dataframe-js";
+import React from "react";
+import { Select } from "antd";
 
-const pagingMethod = function(dataSource, current, pageSize) {
+const { Option } = Select;
+
+const pagingMethod = (dataSource, current, pageSize) => {
   let dataArr = dataSource.slice(
     current * pageSize - pageSize,
     current * pageSize
@@ -13,7 +17,7 @@ const pagingMethod = function(dataSource, current, pageSize) {
   };
 };
 
-const checkBoxChangeMethod = function(value, columns, new_columns) {
+const checkBoxChangeMethod = (value, columns, new_columns) => {
   for (let i = 0; i < value.length; i++) {
     for (let j = 0; j < columns.length; j++) {
       if (value[i] === columns[j]["title"]) {
@@ -25,7 +29,7 @@ const checkBoxChangeMethod = function(value, columns, new_columns) {
 };
 
 //防抖的方法
-const debounce = function(func, wait = 300) {
+const debounce = (func, wait = 300) => {
   let timeout; // 定时器变量
   return function(event) {
     clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
@@ -37,7 +41,7 @@ const debounce = function(func, wait = 300) {
   };
 };
 
-const searchMethod = function(dataSource, columns, value, filterData) {
+const searchMethod = (dataSource, columns, value, filterData) => {
   let columns_filter = [];
   for (let i = 0; i < columns.length; i++) {
     columns_filter.push(columns[i]["dataIndex"]);
@@ -86,7 +90,7 @@ const dataReorganization = asvOtuData => {
   };
 };
 
-function formatDate(now) {
+const formatDate = now => {
   var year = now.getFullYear();
   var month = now.getMonth() + 1;
   var date = now.getDate();
@@ -96,7 +100,20 @@ function formatDate(now) {
   return (
     year + "-" + month + "-" + date + " " + hour + ":" + minute + ":" + second
   );
-}
+};
+
+const renderOptionMethod = tableOptions => {
+  return tableOptions.map(item => {
+    return (
+      <Option
+        key={item.value ? item.value : item}
+        value={item.value ? item.value : item}
+      >
+        {item.name ? item.name : item}
+      </Option>
+    );
+  });
+};
 
 export {
   pagingMethod,
@@ -104,5 +121,6 @@ export {
   searchMethod,
   dataReorganization,
   formatDate,
-  debounce
+  debounce,
+  renderOptionMethod
 };

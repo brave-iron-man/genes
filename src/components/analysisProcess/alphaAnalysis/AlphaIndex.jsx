@@ -20,7 +20,6 @@ import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
-const { Option } = Select;
 const { Panel } = Collapse;
 
 class AlphaIndex extends Component {

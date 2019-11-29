@@ -13,7 +13,8 @@ import {
   dataReorganization,
   pagingMethod,
   searchMethod,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import Zmage from "react-zmage";
 import processApi from "../../../fetch/processApi";
@@ -81,7 +82,7 @@ class ClassificationAnalysis extends Component {
       project_id: store.getState().paramData.param_data.project_id,
       group_level: this.state.groupLevel,
       class_level: this.state.classificationLevel,
-      trend: "_without_trend"
+      trend: ""
     };
     this.dataFromRequest(param, this.state.current, this.state.pageSize);
   }
@@ -184,7 +185,7 @@ class ClassificationAnalysis extends Component {
   };
 
   submitClick = () => {
-    let trend = this.state.radioValue ? "_without_trend" : "";
+    let trend = this.state.radioValue ? "" : "_without_trend";
     let param = {
       project_id: this.state.project_id,
       group_level: this.state.groupLevel,
@@ -311,13 +312,7 @@ class ClassificationAnalysis extends Component {
                           this.selectChange("classificationLevel", value);
                         }}
                       >
-                        {classificationLevelOption.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(classificationLevelOption)}
                       </Select>
                     </div>
                     <div className="element-detail">

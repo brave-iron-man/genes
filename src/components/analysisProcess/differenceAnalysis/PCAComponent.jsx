@@ -12,7 +12,8 @@ import {
   checkBoxChangeMethod,
   pagingMethod,
   searchMethod,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -21,7 +22,6 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 const tabletype = {
   firstTable: "sample",
@@ -426,13 +426,14 @@ class PCAComponent extends Component {
                         defaultValue={graphicStyle}
                         onChange={this.selectChange}
                       >
-                        {graphicStyleOptions.map(item => {
+                        {/* {graphicStyleOptions.map(item => {
                           return (
                             <Option value={item.value} key={item.value}>
                               {item.name}
                             </Option>
                           );
-                        })}
+                        })} */}
+                        {renderOptionMethod(graphicStyleOptions)}
                       </Select>
                     </div>
                   </div>

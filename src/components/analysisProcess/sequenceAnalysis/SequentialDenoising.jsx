@@ -14,13 +14,13 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
-const { Option } = Select;
 const { Panel } = Collapse;
 
 class SequentialDenoising extends Component {
@@ -176,6 +176,16 @@ class SequentialDenoising extends Component {
     }
   };
 
+  // renderOptionMethod = () => {
+  //   return this.state.tableOptions.map(item => {
+  //     return (
+  //       <Option key={item} value={item}>
+  //         {item}
+  //       </Option>
+  //     );
+  //   });
+  // };
+
   submitClick = () => {};
 
   render() {
@@ -287,13 +297,7 @@ class SequentialDenoising extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">表格文件</span>
                       <Select value={tableFile} onChange={this.selectChange}>
-                        {tableOptions.map(item => {
-                          return (
-                            <Option value={item} key={item}>
-                              {item}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(tableOptions)}
                       </Select>
                     </div>
                   </div>

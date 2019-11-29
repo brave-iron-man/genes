@@ -13,7 +13,8 @@ import {
   dataReorganization,
   pagingMethod,
   searchMethod,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import Zmage from "react-zmage";
 import processApi from "../../../fetch/processApi";
@@ -21,7 +22,6 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class PcoaAnalysis extends Component {
   constructor(props) {
@@ -318,13 +318,7 @@ class PcoaAnalysis extends Component {
                           this.selectChange("analysisMethod", value)
                         }
                       >
-                        {analysisMethodOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(analysisMethodOptions)}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -335,13 +329,7 @@ class PcoaAnalysis extends Component {
                           this.selectChange("graphicStyle", value)
                         }
                       >
-                        {graphicStyleOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(graphicStyleOptions)}
                       </Select>
                     </div>
                   </div>

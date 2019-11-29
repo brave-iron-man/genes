@@ -9,10 +9,10 @@ import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import { renderOptionMethod } from "../../../utils/tableMethods";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class NMDSAnalysis extends Component {
   constructor(props) {
@@ -214,13 +214,7 @@ class NMDSAnalysis extends Component {
                           this.selectChange("analysisMethod", value)
                         }
                       >
-                        {analysisMethodOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(analysisMethodOptions)}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -231,13 +225,7 @@ class NMDSAnalysis extends Component {
                           this.selectChange("graphicStyle", value)
                         }
                       >
-                        {graphicStyleOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(graphicStyleOptions)}
                       </Select>
                     </div>
                   </div>

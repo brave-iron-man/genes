@@ -11,7 +11,8 @@ import {
   pagingMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import processApi from "../../../fetch/processApi";
@@ -19,7 +20,6 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class AdonisAnalysis extends Component {
   constructor(props) {
@@ -280,13 +280,7 @@ class AdonisAnalysis extends Component {
                         defaultValue={analysisMethod}
                         onChange={this.selectChange}
                       >
-                        {analysisMethodOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(analysisMethodOptions)}
                       </Select>
                     </div>
                   </div>

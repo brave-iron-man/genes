@@ -14,13 +14,13 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
-const { Option } = Select;
 const { Panel } = Collapse;
 
 class SpeciesClassification extends Component {
@@ -266,13 +266,7 @@ class SpeciesClassification extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">OTU表格</span>
                       <Select value={otuData} onChange={this.selectChange}>
-                        {tableOptions.map(item => {
-                          return (
-                            <Option value={item} key={item}>
-                              {item}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(tableOptions)}
                       </Select>
                     </div>
                   </div>
