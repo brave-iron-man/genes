@@ -43,9 +43,10 @@ class SelectModal extends Component {
           {/* 本地上传 */}
           <div onClick={() => this.tab(0)} className="smt-local">
             <Upload
+              accept={this.props.accept}
+              disabled={this.props.disabled}
               // beforeUpload={this.beforeUpload}
               // onChange={this.fileChange}
-              disabled={this.props.disabled}
               {...this.props.upload}
               // showUploadList={false}
               // action="https://www.mocky.io/v2/5cc8019d300000980a055e76"

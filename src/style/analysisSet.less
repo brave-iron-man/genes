@@ -1,4 +1,8 @@
 .analysis-set {
+  .analysis-set-err {
+    border-color: #ff5050;
+    color: #ff5050;
+  }
   .analysis-set-flex {
     display: flex;
   }
@@ -381,14 +385,43 @@
     }
     .asc-table-li2 {
       .margin-left(28px);
-      // .margin-bottom(36px);
+      .margin-bottom();
     }
     .asc-table-li3 {
       .margin-left(42px);
-      // .margin-bottom();
+      .margin-bottom();
     }
     .asc-table-li4 {
       .margin-bottom(38px);
+    }
+    .asct-li1-progress {
+      position: relative;
+      width: 344px;
+      height: 30px;
+      margin-left: 77px;
+    }
+
+    .asctlp-top {
+      width: 0%;
+      padding-right: 15px;
+      text-align: right;
+      line-height: 1;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .asct-li1-progress:hover {
+      .asctlp-bottom-item2 {
+        display: inline-block;
+      }
+    }
+    .asctlp-bottom-item1 {
+      line-height: 1;
+      width: calc(~"100% - 15px");
+    }
+    .asctlp-bottom-item2 {
+      display: none;
+      cursor: pointer;
+      margin-left: 5px;
     }
   }
   // 底部

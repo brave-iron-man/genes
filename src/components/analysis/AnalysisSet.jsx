@@ -9,7 +9,8 @@ import {
   Tooltip,
   InputNumber,
   message,
-  Modal
+  Modal,
+  Progress
 } from "antd";
 import axios from "axios";
 import $ from "jquery";
@@ -41,10 +42,16 @@ const similar = /^[0-1](\.[0-9]{0,2})?$/;
 const posRev = /^([ATCGRYMKSWHBVDN]{5,30}|default)$/;
 // 流程版本
 const versions = ["V1"];
+const url = baseUrlJson[process.env.NODE_ENV];
+// 文件请求头
+const headers = {
+  "Content-Type": "multipart/form-data",
+  Authorization: "Bearer " + storageFn("token")
+};
 
 // 云端文件类型
 const cloudType = {
-  table: {
+  group_data_path: {
     name: "grouping",
     type: ["txt", "tsv", "csv"]
   },
@@ -52,11 +59,11 @@ const cloudType = {
     name: "otuTable",
     type: ["tsv", "xls", "xlsx"]
   },
-  otuGroup: {
+  otuFile: {
     name: "otuGroup",
     type: ["tsv", "txt"]
   },
-  otuTree: {
+  otuTreeFile: {
     name: "otuTree",
     type: ["tre"]
   }
@@ -206,10 +213,10 @@ const ErrorComponent = props => {
 
 // 判断文件格式是否正确
 const fileFormatFn = (file, arr) => {
-  let isCorrectFormat = true;
+  let isCorrectFormat = false;
   for (let i = 0; i < arr.length; i++) {
-    if (!file.endsWith(arr[i])) {
-      isCorrectFormat = false;
+    if (file.endsWith(arr[i])) {
+      isCorrectFormat = true;
       break;
     }
   }
@@ -221,22 +228,29 @@ const fileFormatObj = {
   otuTable: {
     size: 50,
     format: [".tsv", ".xls", ".xlsx"],
-    accept: ".tsv, .xls, .xlsx"
+    api: api.upload_otu,
+    name: "otu_file",
+    err: "otuTableErr"
   },
-  otuGroup: {
+  otuFile: {
     size: 2,
     format: [".tsv", ".txt"],
-    accept: ".tsv, .txt"
+    api: api.upload_group_table,
+    name: "group_file",
+    err: "otuFileErr"
   },
-  otuTree: {
+  otuTreeFile: {
     size: 10,
     format: [".tre"],
-    accept: ".tre"
+    api: api.upload_tree,
+    name: "tree_file",
+    err: "otuTreeFileErr"
   }
 };
 class AnalysisSet extends Component {
   state = {
-    cloudProps: "table",
+    progress: 0,
+    cloudProps: "group_data_path",
     collapse: [], // 判断表格数据是否展开
     data_source: "raw", // 原始数据、otu表格
     clouding: false, // 云端文件
@@ -274,9 +288,9 @@ class AnalysisSet extends Component {
     otuTable: "", //OTU表格
     otuFile: "", //OTU分组文件
     otuTreeFile: "", //OTU树文件
-    otuTableErr: "",
-    otuFileErr: "",
-    otuTreeFileErr: "",
+    otuTableErr: false,
+    otuFileErr: false,
+    otuTreeFileErr: false,
     otuSingleton: true, //OTU去除singleton
     sequenceModal: false,
     packetModal: false,
@@ -539,39 +553,73 @@ class AnalysisSet extends Component {
       .catch(err => {});
   };
 
-  // otu分组文件本地上传
-  otuGroupLocal = {
-    accept: ".tsv, .txt",
+  // 本地文件上传
+  uploadProps = {
     showUploadList: false,
     beforeUpload: file => {
-      console.log(file);
-      // if (file.size / 1024 / 1024 > size) {
-      //   message.error(`文件最大不超过${size}M！`);
-      //   return false;
-      // } else if (!fileFormatFn(file, )) {
-      //   message.error(`只能上传${format}文件！`);
-      //   return false;
-      // }
-      return false;
+      let { cloudProps } = this.state;
+      if (file.size / 1024 / 1024 > fileFormatObj[cloudProps].size) {
+        message.error(`文件最大不超过${fileFormatObj[cloudProps].size}M！`);
+        return false;
+      } else if (!fileFormatFn(file.name, fileFormatObj[cloudProps].format)) {
+        message.error(`只能上传${fileFormatObj[cloudProps].accept}文件！`);
+        return false;
+      }
     },
     customRequest: obj => {
-      console.log(obj);
+      let { cloudProps } = this.state;
       let data = new FormData();
-      data.append("group_file", obj.file);
+      data.append(fileFormatObj[cloudProps].name, obj.file);
+      const CancelToken = axios.CancelToken;
+      this[cloudProps] = CancelToken.source();
       axios({
         method: "post",
         data: data,
-        // url: baseUrlJson[process.env.NODE_ENV] + api.upload_seqtsv,
-        url: "http://47.103.176.40:9999/api/v1/micdiv/upload_group_table/",
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: "Bearer " + storageFn("token")
-        }
+        url: url + fileFormatObj[cloudProps].api,
+        headers: headers,
+        onUploadProgress: progress => {
+          if (cloudProps === "otuTable") {
+            this.setState(
+              () => ({
+                progress: parseInt((progress.loaded / progress.total) * 100)
+              }),
+              () => {
+                console.log(this.state.progress);
+              }
+            );
+          }
+          console.log(progress);
+        },
+        cancelToken: this[cloudProps].token
       })
         .then(res => {
-          console.log(res);
+          console.log(11);
+          if (res.data.code === 2000) {
+            let path;
+            if (cloudProps === "otutable") {
+              path = res.data.otu_path;
+            } else if (cloudProps === "otuFile") {
+              path = res.data.group_path;
+            } else {
+              path = res.data.tree_path;
+            }
+            this.setState({
+              [cloudProps]: path,
+              [fileFormatObj[cloudProps].err]: false
+            });
+          } else {
+            this.setState({
+              [cloudProps]: "文件上传出错，请重新上传！",
+              [fileFormatObj[cloudProps].err]: true
+            });
+          }
+          this.setState({
+            progress: 0
+          });
         })
-        .catch(err => {});
+        .catch(err => {
+          console.log(11);
+        });
     }
   };
   // 正反向
@@ -790,6 +838,7 @@ class AnalysisSet extends Component {
   projectProgress = () => {
     history.push("/backend/itemWrap/analyseProject");
   };
+
   render() {
     return (
       <div className="analysis-set">
@@ -1015,9 +1064,9 @@ class AnalysisSet extends Component {
                             <Input
                               value={perPubPath(this.state.seq_data_path)}
                               readOnly
-                              onClick={() =>
-                                this.setStateFn(true, "sequenceModal")
-                              }
+                              onClick={() => {
+                                this.setStateFn(true, "sequenceModal");
+                              }}
                               placeholder="点击上传分析文件"
                               className={`ascu-li2-sequence-in${
                                 this.state.seq_data_pathErr
@@ -1031,7 +1080,6 @@ class AnalysisSet extends Component {
                               disabled={true}
                               filesType={sequenceFormat}
                               visible={this.state.sequenceModal}
-                              // sampleFile={this.sampleFn}
                               cloudFile={this.cloudFile}
                             />
                           </div>
@@ -1067,7 +1115,10 @@ class AnalysisSet extends Component {
                               disabled={this.state.seq_data_path ? false : true}
                               onClick={() => {
                                 if (!this.state.seq_data_path) return;
-                                this.setStateFn("table", "cloudProps");
+                                this.setStateFn(
+                                  "group_data_path",
+                                  "cloudProps"
+                                );
                                 this.setStateFn(true, "packetModal");
                               }}
                               placeholder="点击上传分析文件"
@@ -1467,10 +1518,16 @@ class AnalysisSet extends Component {
                                 this.setStateFn("otuTable", "cloudProps");
                                 this.setStateFn(true, "otuModal");
                               }}
-                              value={this.state.otuTable}
+                              value={
+                                this.state.otuTableErr
+                                  ? this.state.otuTableErr
+                                  : perPubPath(this.state.otuTable)
+                              }
                               placeholder="请上传tab分割符文件"
                               className={`asct-li1-in${
-                                this.state.otuTableErr ? " fail-border" : ""
+                                this.state.otuTableErr
+                                  ? " analysis-set-err"
+                                  : ""
                               }`}
                             />
                             <SelectModal
@@ -1478,20 +1535,39 @@ class AnalysisSet extends Component {
                               sample="otuTableSample"
                               accept=".tsv, .xls, .xlsx"
                               filesType="tsv、xls、xlsx"
+                              upload={{
+                                ...this.uploadProps
+                              }}
                               visible={this.state.otuModal}
                               cloudFile={this.cloudFile}
                             />
                           </div>
                         </div>
-                        <ErrorComponent
-                          style={{
-                            height: 24,
-                            lineHeight: "24px",
-                            marginLeft: 77
-                          }}
-                        >
-                          {this.state.otuTableErr}
-                        </ErrorComponent>
+                        <div className="asct-li1-progress">
+                          <div
+                            className={`asctlp-top${
+                              this.state.progress ? "" : " hide"
+                            }`}
+                            style={{ width: this.state.progress + "%" }}
+                          >
+                            {this.state.progress + "%"}
+                          </div>
+                          <div
+                            className={`asctlp-bottom analysis-set-flex analysis-set-flex-align${
+                              this.state.progress ? "" : " hide"
+                            }`}
+                          >
+                            <Progress
+                              className="asctlp-bottom-item1"
+                              percent={this.state.progress}
+                              showInfo={false}
+                            />
+                            <Icon
+                              type="close-circle"
+                              className="asctlp-bottom-item2"
+                            />
+                          </div>
+                        </div>
                       </li>
                       <li className="asc-table-li2">
                         <div className="analysis-set-flex analysis-set-flex-align">
@@ -1500,13 +1576,17 @@ class AnalysisSet extends Component {
                             <Input
                               readOnly
                               onClick={() => {
-                                this.setStateFn("otuGroup", "cloudProps");
+                                this.setStateFn("otuFile", "cloudProps");
                                 this.setStateFn(true, "tranchingModal");
                               }}
-                              value={this.state.otuFile}
+                              value={
+                                this.state.otuFileErr
+                                  ? this.state.otuFileErr
+                                  : perPubPath(this.state.otuFile)
+                              }
                               placeholder="请上传分组文件"
                               className={`asct-li2-in${
-                                this.state.otuFileErr ? " fail-border" : ""
+                                this.state.otuFileErr ? " analysis-set-err" : ""
                               }`}
                             />
                             <SelectModal
@@ -1515,7 +1595,7 @@ class AnalysisSet extends Component {
                               accept=".tsv, .txt"
                               filesType="tsv、txt"
                               upload={{
-                                ...this.otuGroupLocal
+                                ...this.uploadProps
                               }}
                               visible={this.state.tranchingModal}
                               cloudFile={this.cloudFile}
@@ -1528,15 +1608,6 @@ class AnalysisSet extends Component {
                             onClick={() => this.setStateFn(true, "grouping")}
                           ></div> */}
                         </div>
-                        <ErrorComponent
-                          style={{
-                            height: 36,
-                            lineHeight: "36px",
-                            marginLeft: 77
-                          }}
-                        >
-                          {this.state.otuFileErr}
-                        </ErrorComponent>
                       </li>
                       <li className="asc-table-li3">
                         <div className="analysis-set-flex analysis-set-flex-align">
@@ -1545,13 +1616,19 @@ class AnalysisSet extends Component {
                             <Input
                               readOnly
                               onClick={() => {
-                                this.setStateFn("otuTree", "cloudProps");
+                                this.setStateFn("otuTreeFile", "cloudProps");
                                 this.setStateFn(true, "treeModal");
                               }}
-                              value={this.state.otuTreeFile}
+                              value={
+                                this.state.otuTreeFileErr
+                                  ? this.state.otuTreeFileErr
+                                  : perPubPath(this.state.otuTreeFile)
+                              }
                               placeholder="请上传树形文件"
                               className={`asct-li3-in${
-                                this.state.otuTreeFileErr ? " fail-border" : ""
+                                this.state.otuTreeFileErr
+                                  ? " analysis-set-err"
+                                  : ""
                               }`}
                             />
                             <SelectModal
@@ -1560,19 +1637,13 @@ class AnalysisSet extends Component {
                               accept=".tre"
                               filesType="tre"
                               visible={this.state.treeModal}
+                              upload={{
+                                ...this.uploadProps
+                              }}
                               cloudFile={this.cloudFile}
                             />
                           </div>
                         </div>
-                        <ErrorComponent
-                          style={{
-                            height: 24,
-                            lineHeight: "24px",
-                            marginLeft: 64
-                          }}
-                        >
-                          {this.state.otuTreeFileErr}
-                        </ErrorComponent>
                       </li>
                       <li className="asc-table-li4">
                         <span className="analysis-set-txt">去除singleton</span>
