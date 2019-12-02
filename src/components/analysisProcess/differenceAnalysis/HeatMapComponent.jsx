@@ -7,6 +7,7 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { heatMapComponent_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -21,21 +22,6 @@ class HeatMapComponent extends Component {
       project_id: "",
       clusteringMethod: "taxa",
       clusteringType: "",
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "主坐标分析(Principal coordinates analysis，PCoA)便是一种最经典的非约束排序(Classical Multidimensional Scaling，cMDScale)分析方法(Ramette, 2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal  analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "在对样本聚类的图中，样本按照物种组成数据的欧式距离(euclidean distance)进行UPGMA聚类，并根据聚类结果排列；否则则按照样本的分组或默认顺序排列。在对物种聚类的图中，默认物种按照其组成数据的Pearson 相关性系数矩阵进行UPGMA聚类，并根据聚类结果排列；否则则按照物种的在样本中的平均丰度排序。图中，红色色块代表该属在该样本中的丰度较其他样本高，蓝色色块代表该属在该样本中的丰度较其他样本低。",
-            table_notes: "无"
-          }
-        }
-      ],
       isImage: true,
       png_url: "",
       pdf_url: "",
@@ -96,7 +82,6 @@ class HeatMapComponent extends Component {
 
   render() {
     const {
-      collapseData,
       clusteringType,
       clusteringMethod,
       isImage,
@@ -174,7 +159,7 @@ class HeatMapComponent extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={heatMapComponent_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

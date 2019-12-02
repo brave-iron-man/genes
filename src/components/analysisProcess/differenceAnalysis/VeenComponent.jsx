@@ -7,6 +7,7 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { veenComponent_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -22,21 +23,6 @@ class VeenComponent extends Component {
       radioStyle: "occur",
       selected: [true, false, false],
       selectedArr: ["venn", "barplot", "flower"],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "为研究不同的样本(组)间有哪些物种是共有的，哪些是独有的，使用韦恩图来进行群落分析。 使用ASV/OTU丰度表制作韦恩图，根据其在各样本(组)间的有无情况分别统计各个集合的成员数，也就是各个样本(组)独有的，以及样本间共有的ASV/OTU的个数(注意不是丰度值)。当样本(组)数小于等于5时，绘制韦恩图；当样本(组)数大于5时，绘制花瓣图。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "每个椭圆代表一个样本(组)，椭圆间的重叠区域指示样本(组)间的共有ASV/OTU，每个区块的数字指示该区块所包含的ASV/OTU的数目。",
-            table_notes: "无"
-          }
-        }
-      ],
       isImage: true,
       reSet: false,
       png_url: "",
@@ -124,7 +110,6 @@ class VeenComponent extends Component {
 
   render() {
     const {
-      collapseData,
       radioValue,
       radioStyle,
       selected,
@@ -204,7 +189,7 @@ class VeenComponent extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={veenComponent_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

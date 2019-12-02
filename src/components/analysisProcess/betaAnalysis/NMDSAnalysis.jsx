@@ -8,6 +8,7 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
 import processApi from "../../../fetch/processApi";
+import { NMDSAnalysis_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 import { renderOptionMethod } from "../../../utils/tableMethods";
 
@@ -51,21 +52,6 @@ class NMDSAnalysis extends Component {
         {
           name: "hull",
           value: "hull"
-        }
-      ],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "非量度多维尺度分析(NMDS)与上述PCoA分析类似，也是通过对样本距离矩阵作降维分解，简化数据结构，从而在特定距离尺度下描述样本的分布特征。与PCoA分析不同，NMDS分析不依赖于特征根和特征向量的计算，而是通过对样本距离进行等级排序，使样本在低维空间中的排序尽可能符合彼此之间的相似距离的远近关系(而非确切的距离数值)。因此，NMDS分析不受样本距离的数值影响，仅考虑彼此之间的大小关系，对于结构复杂的数据，排序结果可能更稳定。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。为了作图美观，默认设置两个坐标轴的物理单位长度比值为1。由于NMDS采用等级排序，因此可近似认为两点之间的距离越近(远)，表明两个样本中微生物群落的差异越小(大)。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。",
-            table_notes: "无"
-          }
         }
       ],
       isImage: true,
@@ -123,7 +109,6 @@ class NMDSAnalysis extends Component {
 
   render() {
     const {
-      collapseData,
       analysisMethod,
       graphicStyle,
       analysisMethodOptions,
@@ -200,7 +185,7 @@ class NMDSAnalysis extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={NMDSAnalysis_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

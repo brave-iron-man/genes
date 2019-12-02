@@ -11,12 +11,12 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   dataReorganization,
-  pagingMethod,
   searchMethod,
   debounce,
   renderOptionMethod
 } from "../../../utils/tableMethods";
 import Zmage from "react-zmage";
+import { pcoaAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -28,10 +28,6 @@ class PcoaAnalysis extends Component {
     super(props);
     this.state = {
       project_id: "",
-      defaultCurrent: 1,
-      current: 1,
-      pageSize: 10,
-      total: 0,
       analysisMethod: "jaccard",
       downloadOptions: [],
       analysisMethodOptions: [
@@ -67,28 +63,12 @@ class PcoaAnalysis extends Component {
           value: "hull"
         }
       ],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "主坐标分析(Principal coordinates analysis，PCoA)便是一种最经典的非约束排序(Classical Multidimensional Scaling，cMDScale)分析方法(Ramette, 2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。为了作图美观，默认设置两个坐标轴的物理单位长度比值为1(与其解释度比值不同)，此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的群落组成越相似。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。",
-            table_notes: "无"
-          }
-        }
-      ],
       searchValue: "",
       plainOptions: [],
       columns: [],
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      searchOriginalData: [],
       reSet: false,
       isImage: true,
       img_data: "",
@@ -105,10 +85,10 @@ class PcoaAnalysis extends Component {
       method: this.state.analysisMethod,
       style: this.state.graphicStyle
     };
-    this.dataFromRequest(param, this.state.current, this.state.pageSize);
+    this.dataFromRequest(param);
   }
 
-  dataFromRequest = (param, current, pageSize) => {
+  dataFromRequest = param => {
     this.setState({
       loading: true
     });
@@ -119,11 +99,9 @@ class PcoaAnalysis extends Component {
         this.setState(
           {
             columns: originalResponse.columns,
-            searchOriginalData: originalResponse.data,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            total: originalResponse.data.length,
             img_data: res.data.img_data,
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
@@ -132,10 +110,12 @@ class PcoaAnalysis extends Component {
             loading: false
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource: originalResponse.data,
+              reSet: false
+            });
           }
         );
-        this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
         this.setState({
@@ -152,20 +132,9 @@ class PcoaAnalysis extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
-    });
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
+      dataSource: arr
     });
   };
 
@@ -173,10 +142,6 @@ class PcoaAnalysis extends Component {
     this.setState({
       [name]: value
     });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   checkBoxChange = value => {
@@ -206,12 +171,8 @@ class PcoaAnalysis extends Component {
     const {
       analysisMethodOptions,
       graphicStyleOptions,
-      collapseData,
       analysisMethod,
       graphicStyle,
-      total,
-      current,
-      pageSize,
       plainOptions,
       dataSource,
       columns,
@@ -288,10 +249,6 @@ class PcoaAnalysis extends Component {
                     downloadOptions={downloadOptions}
                   />
                   <TableComponent
-                    current={current}
-                    pageSize={pageSize}
-                    total={total}
-                    onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
@@ -304,7 +261,7 @@ class PcoaAnalysis extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={pcoaAnalysis_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

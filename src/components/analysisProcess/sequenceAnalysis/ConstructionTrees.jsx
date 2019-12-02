@@ -7,6 +7,7 @@ import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import processApi from "../../../fetch/processApi";
+import { constructionTrees_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
@@ -19,21 +20,6 @@ class ConstructionTrees extends Component {
       classificationLevel: "phylum",
       abundanceRatio: ">1%",
       topData: "",
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "使用“qiime phylogeny align-to-tree-mafft-fasttree”的分析流程，调用mafft (Katoh, 2002)进行多序列对齐，并mask无系统发育信息的部分，再调用FastTree (Price et al., 2009)构建了系统发育树，生成树文件。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "树文件以Newick格式保存 (https://en.wikipedia.org/wiki/Newick_format)， 可使用MEGA (http://www.megasoftware.net/)， FigTree (http://tree.bio.ed.ac.uk/software/figtree/)或 TopiaryExplorer(http://topiaryexplorer.sourceforge.net/)等软件打开和编辑。",
-            table_notes: "无"
-          }
-        }
-      ],
       isImage: false,
       tree_file_url: ""
     };
@@ -73,12 +59,7 @@ class ConstructionTrees extends Component {
   submitClick = () => {};
 
   render() {
-    const {
-      collapseData,
-      classificationLevel,
-      abundanceRatio,
-      isImage
-    } = this.state;
+    const { classificationLevel, abundanceRatio, isImage } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -189,7 +170,7 @@ class ConstructionTrees extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={constructionTrees_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

@@ -7,6 +7,7 @@ import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
+import { graPhlAn_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -19,21 +20,6 @@ class GraPhlAn extends Component {
     this.state = {
       project_id: "",
       differenceAnalysis: "_willcoxon",
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "使用GraPhlAn工具(Asnicar et al., 2015)，展示样本总体中的各ASV/OTU在进化树中的位置，同时以不同颜色区分各分类单元，并通过热图和柱状图等反映它们的分布与丰度信息。默认只画出所有样本中相对丰度在0.01%以上的ASV/OTU"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "该图的中间圆形区域是该Treat下所有ASV/OTU代表序列的进化树，前10个门以不同颜色圆点指示；内环为热图，展示了每个ASV/OTU在样本中的分布情况，其相对丰度从高到低对应颜色从红到绿；其后几个环指示了各个ASV/OTU对应的相对丰度最高的组，而最后一个环颜色的有无则指示了ASV/OTU的丰度在该组(丰度最高)样本与其余样本之间差异的显著与否(使用wilcoxon秩和检验，取FDR校正的p值<0.05为显著)；外圈为丰度柱状图，柱子长度单位为log2(CPM/n)(CPM: copy per million；n：sample number)。FDR校正即为“BH”多重检验校正。",
-            table_notes: "无"
-          }
-        }
-      ],
       img_data: "",
       png_url: "",
       pdf_url: "",
@@ -87,7 +73,6 @@ class GraPhlAn extends Component {
 
   render() {
     const {
-      collapseData,
       differenceAnalysis,
       isImage,
       png_url,
@@ -163,7 +148,7 @@ class GraPhlAn extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={graPhlAn_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

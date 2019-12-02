@@ -7,6 +7,7 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
+import { classificationTree_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -20,21 +21,6 @@ class ClassificationTree extends Component {
     this.state = {
       project_id: "",
       abundanceThreshold: "0.0005",
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "绘制微生物分类等级树并将每个taxa节点的分组的丰度数据以饼图的形式添加到图中。由于一些样本中的分类单元极多，我们默认设置相对丰度0.1%，0.5%，0.05%为阈值，只展示同分类水平下相对丰度大于这些阈值的taxa节点。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "在分类等级树各分枝节点的饼图(阈值0.05%)，展示了该分类单元在各样本/分组中的组成比例，扇形面积越大，表明该分类单元在对应样本/分组中的丰度越高",
-            table_notes: "无"
-          }
-        }
-      ],
       isImage: true,
       img_data: "",
       png_url: "",
@@ -88,7 +74,6 @@ class ClassificationTree extends Component {
 
   render() {
     const {
-      collapseData,
       abundanceThreshold,
       isImage,
       png_url,
@@ -161,7 +146,7 @@ class ClassificationTree extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={classificationTree_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

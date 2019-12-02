@@ -1,13 +1,14 @@
 .pagination-content {
   margin-top: 20px;
   text-align: right;
-  padding-bottom: 140px;
 }
 
 .table-paginaion-container {
   display: -moz-grid;
   display: -ms-grid;
   display: grid;
+  position: relative;
+  padding-bottom: 200px;
   .table-container {
     overflow-x: auto;
     max-height: 460px;
@@ -20,6 +21,11 @@
           padding: 14px 16px !important;
         }
       }
+    }
+    .ant-pagination {
+      position: absolute;
+      bottom: 140px;
+      right: 0px;
     }
   }
   table {
@@ -40,4 +46,11 @@
   table {
     border-top: none !important;
   }
+}
+
+.ant-spin-nested-loading {
+  position: inherit !important;
+}
+.ant-spin-container {
+  position: inherit !important;
 }

@@ -64,10 +64,22 @@ const dataReorganization = asvOtuData => {
   let newData = [];
   columnsData.forEach(item => {
     columns.push({
-      title: item,
+      title: item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
       dataIndex:
         item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "####",
-      align: "center"
+      align: "center",
+      sorter: (a, b) => {
+        const name =
+          item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "####";
+        if (a[name] !== undefined && b[name] !== undefined) {
+          const condition = Number.isNaN(a[name] - b[name]);
+          if (condition) {
+            return a[name].localeCompare(b[name]);
+          } else {
+            return a[name] - b[name];
+          }
+        }
+      }
     });
   });
 

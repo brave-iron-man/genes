@@ -10,13 +10,13 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   dataReorganization,
   checkBoxChangeMethod,
-  pagingMethod,
   searchMethod,
   debounce,
   renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { OPLSDA_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -32,13 +32,6 @@ class OPLSDA extends Component {
     super(props);
     this.state = {
       project_id: "",
-      defaultCurrent: 1,
-      current1: 1,
-      pageSize1: 10,
-      total1: 0,
-      current2: 1,
-      pageSize2: 10,
-      total2: 0,
       graphicStyle: "common",
       downloadOptions1: [],
       downloadOptions2: [],
@@ -56,35 +49,17 @@ class OPLSDA extends Component {
           value: "hull"
         }
       ],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "主坐标分析(Principal coordinates analysis，PCoA)便是一种最经典的非约束排序(Classical Multidimensional Scaling，cMDScale)分析方法(Ramette, 2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal  analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "在左图每个点代表一个物种(默认为属)，点的横坐标和纵坐标为该物种的VIP值(Variable importance in projection),可分别认为是该物种对样本在这两个维度上差异的贡献大小；两个坐标轴括号中的百分数分别为所有样本在该维度上的组间丰度差异占总的组间差异的比值；设置两个坐标轴的物理单位长度比值与其解释度比值相同，从而物种对于样本组间组成差异的贡献与其到原点的距离呈正比，并以颜色从黄到红指示其数值从小到大。右图每个点代表一个样本，不同颜色的点指示不同样本(组)。为了作图美观，默认设置两个坐标轴的物理单位长度比值为1(与其解释度比值不同)，此时建议做投影分析，即两点在坐标轴上的投影距离越近，表明这两个样本间的物种丰度组成在相应维度中越相似。",
-            table_notes:
-              "每个结果文件将给出相应两个分组间的ASV/OTU的倍数(fold change; FC)的log2值，该值标准误(standard error; se)以及P值(Pvalues)和“FDR”校正后的P值(adjPvalue)"
-          }
-        }
-      ],
       searchValue1: "",
       plainOptions1: [],
       columns1: [],
       columns_backend1: [],
       originalData1: [],
-      searchOriginalData1: [],
       dataSource1: [],
       searchValue2: "",
       plainOptions2: [],
       columns2: [],
       columns_backend2: [],
       originalData2: [],
-      searchOriginalData2: [],
       dataSource2: [],
       isImage: true,
       png_url: "",
@@ -102,10 +77,10 @@ class OPLSDA extends Component {
       plot_type: this.state.graphicStyle
     };
 
-    this.dataFromRequest(param, this.state.defaultCurrent);
+    this.dataFromRequest(param);
   }
 
-  dataFromRequest = (param, current) => {
+  dataFromRequest = param => {
     this.setState({
       loading: true
     });
@@ -118,40 +93,28 @@ class OPLSDA extends Component {
         this.setState(
           {
             columns1: originalResponse1.columns,
-            searchOriginalData1: originalResponse1.data,
             originalData1: originalResponse1.data,
             columns_backend1: originalResponse1.columns,
             plainOptions1: originalResponse1.plainOptions,
-            total1: originalResponse1.data.length,
             downloadOptions1: res.data.table.loadings_down_table,
             reSet: true,
             img_data: res.data.img_data,
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
             columns2: originalResponse2.columns,
-            searchOriginalData2: originalResponse2.data,
             originalData2: originalResponse2.data,
             columns_backend2: originalResponse2.columns,
             plainOptions2: originalResponse2.plainOptions,
-            total2: originalResponse2.data.length,
             downloadOptions2: res.data.table.score_down_table,
             loading: false
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource1: originalResponse1.data,
+              dataSource2: originalResponse2.data,
+              reSet: false
+            });
           }
-        );
-        this.getData(
-          originalResponse1.data,
-          current,
-          this.state.pageSize1,
-          tabletype.firstTable
-        );
-        this.getData(
-          originalResponse2.data,
-          current,
-          this.state.pageSize2,
-          tabletype.secondTable
         );
       } else {
         message.error(res.data.message);
@@ -171,36 +134,15 @@ class OPLSDA extends Component {
       arr2 = [];
     if (type === tabletype.firstTable) {
       searchMethod(this.state.originalData1, this.state.columns1, value, arr1);
-      this.getData(arr1, this.state.defaultCurrent, this.state.pageSize1, type);
       this.setState({
         searchValue1: value,
-        searchOriginalData1: arr1
+        dataSource1: arr1
       });
     } else {
       searchMethod(this.state.originalData2, this.state.columns2, value, arr2);
-      this.getData(arr2, this.state.defaultCurrent, this.state.pageSize2, type);
       this.setState({
         searchValue2: value,
-        searchOriginalData2: arr2
-      });
-    }
-  };
-
-  getData = (data, current, pageSize, type) => {
-    let response = pagingMethod(data, current, pageSize);
-    if (type === tabletype.firstTable) {
-      this.setState({
-        dataSource1: response.dataSource,
-        total1: data.length,
-        current1: response.current,
-        pageSize1: response.pageSize
-      });
-    } else {
-      this.setState({
-        dataSource2: response.dataSource,
-        total2: data.length,
-        current2: response.current,
-        pageSize2: response.pageSize
+        dataSource2: arr2
       });
     }
   };
@@ -209,14 +151,6 @@ class OPLSDA extends Component {
     this.setState({
       graphicStyle: value
     });
-  };
-
-  onTableChange = (current, pageSize, type) => {
-    if (type === tabletype.firstTable) {
-      this.getData(this.state.searchOriginalData1, current, pageSize, type);
-    } else {
-      this.getData(this.state.searchOriginalData2, current, pageSize, type);
-    }
   };
 
   checkBoxChange = (value, type) => {
@@ -252,23 +186,16 @@ class OPLSDA extends Component {
       project_id: this.state.project_id,
       plot_type: this.state.graphicStyle
     };
-    this.dataFromRequest(param, this.state.defaultCurrent);
+    this.dataFromRequest(param);
   };
 
   render() {
     const {
       graphicStyleOptions,
-      collapseData,
       graphicStyle,
-      current1,
-      total1,
-      pageSize1,
       plainOptions1,
       dataSource1,
       columns1,
-      current2,
-      total2,
-      pageSize2,
       plainOptions2,
       dataSource2,
       columns2,
@@ -355,17 +282,7 @@ class OPLSDA extends Component {
                       reSet={reSet}
                     />
                     <TableComponent
-                      current={current1}
-                      total={total1}
-                      pageSize={pageSize1}
                       columns={columns1}
-                      onTableChange={(current, pageSize) =>
-                        this.onTableChange(
-                          current,
-                          pageSize,
-                          tabletype.firstTable
-                        )
-                      }
                       dataSource={dataSource1}
                       querySelector="first"
                       loading={loading}
@@ -388,17 +305,7 @@ class OPLSDA extends Component {
                       reSet={reSet}
                     />
                     <TableComponent
-                      current={current2}
-                      total={total2}
-                      pageSize={pageSize2}
                       columns={columns2}
-                      onTableChange={(current, pageSize) =>
-                        this.onTableChange(
-                          current,
-                          pageSize,
-                          tabletype.secondTable
-                        )
-                      }
                       dataSource={dataSource2}
                       querySelector="second"
                       loading={loading}
@@ -412,7 +319,7 @@ class OPLSDA extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={OPLSDA_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

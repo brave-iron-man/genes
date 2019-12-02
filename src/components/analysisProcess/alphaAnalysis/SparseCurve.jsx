@@ -3,9 +3,9 @@ import { Tabs, Icon, Select, Collapse } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
+import { sparseCurve_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -18,23 +18,6 @@ class SparseCurve extends Component {
     this.state = {
       indexType: "Chao1",
       displayCategory: "GroupA",
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "评估微生物群落的alpha多样，本流程以Chao1 、Observed species指数表征丰富度，以Shannon 、和Simpson指数表征多样性，以Faith’s PD指数表征基于进化的多样性，以Pielou’s evenness指数表征均匀度，以Good’s coverage指数表征覆盖度。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation: "无",
-            // "每个panel对应一种alpha多样性指数,在其顶端灰色区域标识。每个panel中，横坐标为分组标签，纵坐标为相应alpha多样性指数的值。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile range，IQR)；中位线，中位数；上下边缘，最大最小内围值(1.5倍的IQR)；在上下边缘的外部的点，表示异常值。多样性指数标签下的数字为Kruskal-Wallis检验的P值。",
-            table_notes: "无"
-            // "表中第一列为样本名，之后各列分别对应每个样本在相同测序深度下的alpha多样性指数计算结果。"
-          }
-        }
-      ],
-      isImage: false,
       qzv_url: ""
     };
   }
@@ -71,8 +54,6 @@ class SparseCurve extends Component {
   submitClick = () => {};
 
   render() {
-    const { collapseData, indexType, displayCategory, isImage } = this.state;
-
     return (
       <div className="analysis-container">
         <HeaderComponent firstTitle="Alpha多样性分析" secondTitle="稀疏曲线" />
@@ -133,7 +114,7 @@ class SparseCurve extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={sparseCurve_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
