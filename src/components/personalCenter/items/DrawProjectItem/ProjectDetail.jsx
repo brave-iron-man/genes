@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-26 11:51:47
+ * @Last Modified time: 2019-12-02 10:30:54
  */
 
 import React, { Component } from "react";
@@ -23,6 +23,24 @@ import "../../../../style/projectDetail";
 const breadcrumbType = {
   plot: ["项目中心", "绘图项目", "项目详情"],
   analysis: ["项目中心", "分析项目", "分析详情"]
+};
+
+// 绘图、云分析回退
+const goObj = {
+  plot: {
+    goBack: {
+      1: () => {
+        history.push("/backend/itemWrap/drawProjectWrap");
+      }
+    }
+  },
+  analysis: {
+    goBack: {
+      1: () => {
+        history.push("/backend/itemWrap/analyseProject");
+      }
+    }
+  }
 };
 // 状态
 const status = {
@@ -598,6 +616,7 @@ export default class ProjectDetail extends Component {
         <div className="title">
           <BreadcrumbOwn
             breadcrumb={breadcrumbType[this.props.location.state.type]}
+            goBack={goObj[this.props.location.state.type].goBack}
           />
         </div>
         {/* 项目详情img和id */}

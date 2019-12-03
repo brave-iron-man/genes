@@ -2,33 +2,88 @@
  * @Author: wangyao 
  * @Date: 2019-08-05 15:11:57 
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-22 09:29:30
+ * @Last Modified time: 2019-12-02 19:51:36
  */
 .feedback {
   height: 100%;
-  padding: 30px 20px;
+  padding: 29px 30px;
+  .flex() {
+  }
   .title {
     display: flex;
-    justify-content: space-between;
-    font-size: 16px;
-    font-family: PingFang SC;
-    line-height: 22px;
-    margin-left: 30px;
-    margin-right: 20px;
-  }
-  .title-granson1 {
-    color: rgba(102, 102, 102, 1);
-  }
-  .title-granson2,
-  .title-granson3 {
-    font-weight: 800;
-    color: rgba(41, 36, 35, 1);
-  }
-  .title-granson2 {
-    margin: 0 5px;
+    padding-bottom: 19px;
+    border-bottom: 1px solid rgba(204, 204, 204, 1);
   }
   .feedback-content {
     height: 100%;
+    .editor-title {
+      display: flex;
+      align-items: center;
+      margin-top: 25px;
+      margin-bottom: 30px;
+    }
+    .editor-area,
+    .editor-upload,
+    .editor-tag {
+      display: flex;
+    }
+    .editor-title-item1,
+    .editor-area-item1,
+    .editor-tag-item1,
+    .editor-upload-left {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(153, 153, 153, 1);
+    }
+    .editor-title-item2,
+    .editor-area-item2 {
+      width: 70%;
+    }
+    .editor-title-item2 {
+      margin-left: 52px;
+    }
+    .editor-area-item2 {
+      margin-left: 59px;
+    }
+    .editor-tag {
+      align-items: center;
+      margin-top: 30px;
+      margin-bottom: 32px;
+    }
+
+    .editor-upload-right-button {
+      width: 84px;
+      height: 44px;
+      color: rgba(153, 153, 153, 1);
+    }
+    .editor-upload-right {
+      margin-left: 31px;
+    }
+    .editor-tag-item2 {
+      margin-left: 54px;
+    }
+    .editor-upload-right-icon {
+      font-size: 18px;
+      vertical-align: middle;
+    }
+    .editor-upload-right-rule {
+      margin-top: 17px;
+      margin-bottom: 30px;
+      font-size: 14px;
+      line-height: 20px;
+      color: rgba(153, 153, 153, 1);
+    }
+    .editor-upload-right-submit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 124px;
+      height: 40px;
+      font-size: 14px;
+      color: #fff;
+      border-radius: 2px;
+      cursor: pointer;
+    }
     .nodata-wrap {
       display: flex;
       justify-content: center;

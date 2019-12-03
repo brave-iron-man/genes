@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-10-23 11:44:29
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-22 13:30:30
+ * @Last Modified time: 2019-12-02 10:33:44
  */
 import React from "react";
 import { Breadcrumb } from "antd";
@@ -29,11 +29,18 @@ const BreadcrumbOwn = props => {
       !index ||
       props.breadcrumb.length <= 2 ||
       props.breadcrumb.length === index + 1
-    )
+    ) {
       return;
-    // 回退几步
-    let n = props.breadcrumb.length - index - 1;
-    history.go(-n);
+    } else {
+      // 回退几步
+      let n = props.breadcrumb.length - index - 1;
+      // 根据传入的回退函数及回退n步；不包含第一个和最后一个
+      if (props.goBack && typeof props.goBack[n] === "function") {
+        props.goBack[n]();
+        return;
+      }
+      history.go(-n);
+    }
   };
 
   // 添加加粗及手形

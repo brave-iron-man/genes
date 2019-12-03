@@ -91,13 +91,10 @@ export default class OverviewInfo extends Component {
     history.push({
       pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
       state: {
-        record: {
-          plot_project_id: val.project_id,
-          plot_project_state: val.plot_project_state,
-          plot_type: {
-            plot_en_name: val.icon_type
-          }
-        }
+        type: "plot",
+        project_id: val.project_id,
+        project_state: val.plot_project_state,
+        en_name: val.icon_type
       }
     });
   };

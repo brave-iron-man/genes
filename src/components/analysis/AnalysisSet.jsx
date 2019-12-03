@@ -565,6 +565,9 @@ class AnalysisSet extends Component {
         message.error(`只能上传${fileFormatObj[cloudProps].accept}文件！`);
         return false;
       }
+      this.setState({
+        [cloudProps]: file.name
+      });
     },
     customRequest: obj => {
       let { cloudProps } = this.state;
@@ -579,24 +582,17 @@ class AnalysisSet extends Component {
         headers: headers,
         onUploadProgress: progress => {
           if (cloudProps === "otuTable") {
-            this.setState(
-              () => ({
-                progress: parseInt((progress.loaded / progress.total) * 100)
-              }),
-              () => {
-                console.log(this.state.progress);
-              }
-            );
+            this.setState(() => ({
+              progress: parseInt((progress.loaded / progress.total) * 100)
+            }));
           }
-          console.log(progress);
         },
         cancelToken: this[cloudProps].token
       })
         .then(res => {
-          console.log(11);
           if (res.data.code === 2000) {
             let path;
-            if (cloudProps === "otutable") {
+            if (cloudProps === "otuTable") {
               path = res.data.otu_path;
             } else if (cloudProps === "otuFile") {
               path = res.data.group_path;
@@ -618,9 +614,17 @@ class AnalysisSet extends Component {
           });
         })
         .catch(err => {
-          console.log(11);
+          this.setState({
+            progress: 0,
+            otuTable: ""
+          });
         });
     }
+  };
+
+  // 取消otu表格上传
+  otuTableCancel = () => {
+    this.otuTable && this.otuTable.cancel();
   };
   // 正反向
   formatterPR = (value, name) => {
@@ -1520,7 +1524,7 @@ class AnalysisSet extends Component {
                               }}
                               value={
                                 this.state.otuTableErr
-                                  ? this.state.otuTableErr
+                                  ? this.state.otuTable
                                   : perPubPath(this.state.otuTable)
                               }
                               placeholder="请上传tab分割符文件"
@@ -1563,6 +1567,7 @@ class AnalysisSet extends Component {
                               showInfo={false}
                             />
                             <Icon
+                              onClick={this.otuTableCancel}
                               type="close-circle"
                               className="asctlp-bottom-item2"
                             />
@@ -1581,7 +1586,7 @@ class AnalysisSet extends Component {
                               }}
                               value={
                                 this.state.otuFileErr
-                                  ? this.state.otuFileErr
+                                  ? this.state.otuFile
                                   : perPubPath(this.state.otuFile)
                               }
                               placeholder="请上传分组文件"
@@ -1621,7 +1626,7 @@ class AnalysisSet extends Component {
                               }}
                               value={
                                 this.state.otuTreeFileErr
-                                  ? this.state.otuTreeFileErr
+                                  ? this.state.otuTreeFile
                                   : perPubPath(this.state.otuTreeFile)
                               }
                               placeholder="请上传树形文件"
@@ -1637,6 +1642,7 @@ class AnalysisSet extends Component {
                               accept=".tre"
                               filesType="tre"
                               visible={this.state.treeModal}
+                              disabled={false}
                               upload={{
                                 ...this.uploadProps
                               }}
