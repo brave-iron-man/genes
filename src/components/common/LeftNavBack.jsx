@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { Menu } from "antd";
-import { storageFn, storageDel } from "../../utils/utils";
 import { history } from "../../App";
 import { IconFont } from "./IconFontComponent";
 import "../../style/leftNav";
@@ -18,11 +17,9 @@ export default class LeftNav extends Component {
     };
   }
 
-  componentDidMount() {}
-
   componentWillUnmount() {
-    storageDel(this.state.openKeys);
-    storageDel(this.state.openMenus);
+    sessionStorage.removeItem(this.state.openKeys);
+    sessionStorage.removeItem(this.state.openMenus);
   }
 
   //左侧跳转
@@ -38,7 +35,7 @@ export default class LeftNav extends Component {
     }
     // }
 
-    storageFn(this.state.openKeys, JSON.stringify([obj.key]));
+    sessionStorage.setItem(this.state.openKeys, JSON.stringify([obj.key]));
     if (this.props.navType === "backend") {
       history.replace("/backend" + path);
     } else if (this.props.navType === "analysis") {
@@ -52,7 +49,7 @@ export default class LeftNav extends Component {
     this.setState({
       defaultOpenKeys: arr
     });
-    storageFn(this.state.openMenus, JSON.stringify(arr));
+    sessionStorage.setItem(this.state.openMenus, JSON.stringify(arr));
   };
 
   render() {
@@ -68,8 +65,8 @@ export default class LeftNav extends Component {
             ]
           ]}
           defaultOpenKeys={
-            storageFn(this.state.openMenus)
-              ? JSON.parse(storageFn(this.state.openMenus))
+            sessionStorage.getItem(this.state.openMenus)
+              ? JSON.parse(sessionStorage.getItem(this.state.openMenus))
               : []
           }
           onClick={this.menuFn}
