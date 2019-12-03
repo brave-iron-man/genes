@@ -9,56 +9,35 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
-  pagingMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { MetagenomeSeq_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class MetagenomeSeq extends Component {
   constructor(props) {
     super(props);
     this.state = {
       project_id: "",
-      defaultCurrent: 1,
-      current: 1,
-      pageSize: 10,
-      total: 0,
       dataType: "",
       downloadOptions: [],
       dataTypeOptions: [],
       upType: "",
       upTypeOptionds: [],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "主坐标分析(Principal coordinates analysis，PCoA)便是一种最经典的非约束排序(Classical Multidimensional Scaling，cMDScale)分析方法(Ramette, 2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal  analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "在以上两图分别采用ASV/OTU在分组A或B出现频次大于等于0.5(默认值)作为条件，对metagenomeSeq分析结果进行过滤。图中，横坐标为ASV/OTU按照其英文分类学信息名称(从门到种的信息)的排序；纵坐标为-log10(adj-Pvalue)值，差异越显著，Y轴位置越高。坐标系内每个圆点或圈代表1个ASV/OTU，大小代表其相对丰度(以log2(CPM/n)为单位；CPM: copy per million；n：sample number)，虚线分隔了显著差异(以上)与不显著的ASV/OTU，显著差异的点用彩色圆点或圆环标志，不显著的用灰色圆环表示，该分组内显著上调的用彩色实心圆点显示。图中，圆点的颜色标识其门水平名称并标注于图底部(显著上调的点数前10的门)；对显著上调的点数排在前15的目(默认值)，添加灰度背景，且该目的名称标注于图顶部。通过上图，我们可以找出各分组显著上调的ASV/OTU,以及上调较多的门和目。",
-            table_notes:
-              "每个结果文件将给出相应两个分组间的ASV/OTU的倍数(fold change; FC)的log2值，该值标准误(standard error; se)以及P值(Pvalues)和“FDR”校正后的P值(adjPvalue)"
-          }
-        }
-      ],
       searchValue: "",
       plainOptions: [],
       columns: [],
       columns_backend: [],
       originalData: [],
-      searchOriginalData: [],
       dataSource: [],
       isImage: true,
       png_url: "",
@@ -110,18 +89,14 @@ class MetagenomeSeq extends Component {
           sample: upTypeOptionds[0]["value"]
         };
 
-        this.dataFromRequest(
-          param_data,
-          this.state.current,
-          this.state.pageSize
-        );
+        this.dataFromRequest(param_data);
       } else {
         message.error(res.data.message);
       }
     });
   };
 
-  dataFromRequest = (param, current, pageSize) => {
+  dataFromRequest = param => {
     this.setState({
       loading: true
     });
@@ -132,11 +107,9 @@ class MetagenomeSeq extends Component {
         this.setState(
           {
             columns: originalResponse.columns,
-            searchOriginalData: originalResponse.data,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            total: originalResponse.data.length,
             downloadOptions: res.data.table.down_table,
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
@@ -145,10 +118,12 @@ class MetagenomeSeq extends Component {
             loading: false
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource: originalResponse.data,
+              reSet: false
+            });
           }
         );
-        this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
         this.setState({
@@ -165,24 +140,9 @@ class MetagenomeSeq extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
-    });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
+      dataSource: arr
     });
   };
 
@@ -227,23 +187,15 @@ class MetagenomeSeq extends Component {
       compare_type: this.state.dataType,
       sample: this.state.upType
     };
-    this.dataFromRequest(
-      param_data,
-      this.state.defaultCurrent,
-      this.state.pageSize
-    );
+    this.dataFromRequest(param_data);
   };
 
   render() {
     const {
       dataTypeOptions,
       upTypeOptionds,
-      collapseData,
       dataType,
       upType,
-      current,
-      total,
-      pageSize,
       columns,
       dataSource,
       plainOptions,
@@ -321,10 +273,6 @@ class MetagenomeSeq extends Component {
                     reSet={reSet}
                   />
                   <TableComponent
-                    current={current}
-                    total={total}
-                    pageSize={pageSize}
-                    onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
@@ -337,7 +285,7 @@ class MetagenomeSeq extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={MetagenomeSeq_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -349,13 +297,7 @@ class MetagenomeSeq extends Component {
                         value={dataType}
                         onChange={value => this.selectChange("dataType", value)}
                       >
-                        {dataTypeOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(dataTypeOptions)}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -364,13 +306,7 @@ class MetagenomeSeq extends Component {
                         value={upType}
                         onChange={value => this.selectChange("upType", value)}
                       >
-                        {upTypeOptionds.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(upTypeOptionds)}
                       </Select>
                     </div>
                   </div>

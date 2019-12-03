@@ -8,28 +8,24 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
-  pagingMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
+import { adonisAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class AdonisAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
       project_id: "",
-      defaultCurrent: 1,
-      current: 1,
-      pageSize: 10,
-      total: 0,
       analysisMethod: "jaccard",
       downloadOptions: [],
       analysisMethodOptions: [
@@ -50,27 +46,11 @@ class AdonisAnalysis extends Component {
           value: "weighted_unifrac"
         }
       ],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "adnois有专门的模块(qiime diversity adnois)，它可以同时接受多个变量同时进行检验；adonis分析除了可接受分类变量，还可连续变量进行检验，当使用连续变量进行分析时，其同时效果等同于使用非欧式距离的db-rda或capscale分析。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation: "无",
-            table_notes:
-              "表中“Df”表示自由度，“SumsOfSqs”和“Mean Sqs”分别表示离差平方和以及均方差，“F.Model”为F统计量检验值，“R2”表明分组解释的方差以及残差分别占总体方差的比例。“Pr(>F)”为通过置换检验获得的P值。"
-          }
-        }
-      ],
       searchValue: "",
       plainOptions: [],
       columns: [],
       columns_backend: [],
       originalData: [],
-      searchOriginalData: [],
       dataSource: [],
       isImage: false,
       reSet: false,
@@ -84,10 +64,10 @@ class AdonisAnalysis extends Component {
       project_id: store.getState().paramData.param_data.project_id,
       method: this.state.analysisMethod
     };
-    this.dataFromRequest(param, this.state.current, this.state.pageSize);
+    this.dataFromRequest(param);
   }
 
-  dataFromRequest = (param, current, pageSize) => {
+  dataFromRequest = param => {
     this.setState({
       loading: true
     });
@@ -98,20 +78,20 @@ class AdonisAnalysis extends Component {
         this.setState(
           {
             columns: originalResponse.columns,
-            searchOriginalData: originalResponse.data,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            total: originalResponse.data.length,
             downloadOptions: res.data.down_table,
             reSet: true,
             loading: false
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource: originalResponse.data,
+              reSet: false
+            });
           }
         );
-        this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
         this.setState({
@@ -128,24 +108,9 @@ class AdonisAnalysis extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
-    });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
+      dataSource: arr
     });
   };
 
@@ -174,17 +139,13 @@ class AdonisAnalysis extends Component {
       project_id: this.state.project_id,
       method: this.state.analysisMethod
     };
-    this.dataFromRequest(param, this.state.defaultCurrent, this.state.pageSize);
+    this.dataFromRequest(param);
   };
 
   render() {
     const {
       analysisMethodOptions,
-      collapseData,
       analysisMethod,
-      current,
-      pageSize,
-      total,
       plainOptions,
       dataSource,
       columns,
@@ -252,10 +213,6 @@ class AdonisAnalysis extends Component {
                     reSet={reSet}
                   />
                   <TableComponent
-                    current={current}
-                    total={total}
-                    pageSize={pageSize}
-                    onTableChange={this.onTableChange}
                     dataSource={dataSource}
                     columns={columns}
                     loading={loading}
@@ -268,7 +225,7 @@ class AdonisAnalysis extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={adonisAnalysis_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -280,13 +237,7 @@ class AdonisAnalysis extends Component {
                         defaultValue={analysisMethod}
                         onChange={this.selectChange}
                       >
-                        {analysisMethodOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(analysisMethodOptions)}
                       </Select>
                     </div>
                   </div>

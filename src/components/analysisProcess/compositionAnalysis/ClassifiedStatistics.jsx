@@ -11,16 +11,15 @@ import { IconFont } from "../../common/IconFontComponent";
 import Zmage from "react-zmage";
 import {
   checkBoxChangeMethod,
-  pagingMethod,
   searchMethod,
   dataReorganization,
   debounce
 } from "../../../utils/tableMethods";
+import { classifiedStatistics_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
-const { Option } = Select;
 const { Panel } = Collapse;
 
 class ClassifiedStatistics extends Component {
@@ -28,34 +27,14 @@ class ClassifiedStatistics extends Component {
     super(props);
     this.state = {
       project_id: "",
-      defaultCurrent: 1,
-      current: 1,
-      pageSize: 10,
-      total: 0,
       classificationLevel: "phylum",
       topData: "",
       downloadOptions: [],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "通过对抽平后的ASV/OTU表格进行统计，获得每个样本中的微生物群落在各分类水平的具体组成表，并直观地展示不同样本各分类水平的分类单元数量。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "横坐标依据样本名排列，纵坐标为门、纲、目、科、属、种六个水平各自含有的分类单元数。",
-            table_notes: "无"
-          }
-        }
-      ],
       searchValue: "",
       plainOptions: [],
       columns: [],
       columns_backend: [],
       originalData: [],
-      searchOriginalData: [],
       dataSource: [],
       img_data: "",
       png_url: "",
@@ -82,11 +61,9 @@ class ClassifiedStatistics extends Component {
         this.setState(
           {
             columns: originalResponse.columns,
-            searchOriginalData: originalResponse.data,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            total: originalResponse.data.length,
             img_data: res.data.img_data,
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
@@ -94,13 +71,11 @@ class ClassifiedStatistics extends Component {
             reSet: true
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource: originalResponse.data,
+              reSet: false
+            });
           }
-        );
-        this.getData(
-          originalResponse.data,
-          this.state.current,
-          this.state.pageSize
         );
       } else {
         message.error(res.data.message);
@@ -115,10 +90,9 @@ class ClassifiedStatistics extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
+      dataSource: arr
     });
   };
 
@@ -131,20 +105,6 @@ class ClassifiedStatistics extends Component {
   inputChange = e => {
     this.setState({
       topData: e.target.value
-    });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
     });
   };
 
@@ -186,11 +146,7 @@ class ClassifiedStatistics extends Component {
 
   render() {
     const {
-      collapseData,
       classificationLevel,
-      current,
-      total,
-      pageSize,
       columns,
       plainOptions,
       dataSource,
@@ -266,14 +222,7 @@ class ClassifiedStatistics extends Component {
                     searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
                   />
-                  <TableComponent
-                    current={current}
-                    total={total}
-                    pageSize={pageSize}
-                    onTableChange={this.onTableChange}
-                    columns={columns}
-                    dataSource={dataSource}
-                  />
+                  <TableComponent columns={columns} dataSource={dataSource} />
                   <div style={{ position: "relative", top: "-100px" }}>
                     {!isSpin ? (
                       <a onClick={this.downloadMoreFile}>点击下载更多表格</a>
@@ -300,7 +249,7 @@ class ClassifiedStatistics extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={classifiedStatistics_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

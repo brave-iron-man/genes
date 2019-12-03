@@ -7,6 +7,7 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { UPGMA_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -36,21 +37,6 @@ class UPGMA extends Component {
         {
           name: "weighted_unifrac",
           value: "weighted_unifrac"
-        }
-      ],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "Beta多样性聚类分析中多采用层次聚类(Hierarchical clustering)的分析方法，以等级树的形式展示样本间的相似度，通过聚类树的分枝长度衡量聚类效果的好坏。与排序分析相同，聚类分析可以采用任何距离评价样本之间的相似度。常用的聚类分析方法包括非加权组平均法(Unweighted pair-group method with arithmetic means，UPGMA)、单一连接法(Single-linkage clustering)和完全连接法(Complete-linkage clustering)等等"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "样本根据彼此之间的相似度聚类，样本间的分枝长度越短，两样本越相似。该网页分三部分，第一部分“Overview”显示了当前分析使用的方法，相关参数，以及总体显著性(p-value)；第二部分“Group significance plots”展示了所有可能的分组间样本距离的箱线图，图片名及x轴标签标识了计算距离的样本组对；第三部分则展示了每对组间比较的显著性(p-value)。图中的箱形图，其边框代表上下四分位数间距(Interquartile range，IQR)，横线代表中位值，上下触须分别代表上下四分位以外的1.5倍IQR范围，圆点表示超过范围的潜在异常值。",
-            table_notes: "无"
-          }
         }
       ],
       isImage: true,
@@ -112,7 +98,6 @@ class UPGMA extends Component {
 
   render() {
     const {
-      collapseData,
       analysisMethod,
       analysisMethodOptions,
       isImage,
@@ -238,7 +223,7 @@ class UPGMA extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={UPGMA_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

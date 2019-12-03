@@ -7,6 +7,7 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { speciesAccumulationCurve_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -17,22 +18,6 @@ class SpeciesAccumulationCurve extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "物种累积曲线用于衡量和预测群落中物种丰富度随样本量扩大而增加的幅度，被广泛用于判断样本量是否足够并估计群落丰富度。一般而言，在样本量较少时，随着新样本的加入，将有较大可能性发现大量的新物种，此时曲线将呈现急剧上升的形态；当样本量已经较大时，此时群落中的ASV/OTU总数将不再随着新样本的加入而显著增加，曲线也将趋于平缓。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "每个panel对应一种alpha多样性指数,在其顶端灰色区域标识。每个panel中，横坐标为分组标签，纵坐标为相应alpha多样性指数的值。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile range，IQR)；中位线，中位数；上下边缘，最大最小内围值(1.5倍的IQR)；在上下边缘的外部的点，表示异常值。多样性指数标签下的数字为Kruskal-Wallis检验的P值。",
-            table_notes:
-              "表中第一列为样本名，之后各列分别对应每个样本在相同测序深度下的alpha多样性指数计算结果。"
-          }
-        }
-      ],
       isImage: true,
       img_data: "",
       png_url: "",
@@ -69,14 +54,7 @@ class SpeciesAccumulationCurve extends Component {
   };
 
   render() {
-    const {
-      collapseData,
-      isImage,
-      png_url,
-      pdf_url,
-      img_data,
-      reSet
-    } = this.state;
+    const { isImage, png_url, pdf_url, img_data, reSet } = this.state;
 
     return (
       <div className="analysis-container">
@@ -146,7 +124,9 @@ class SpeciesAccumulationCurve extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent
+                    collapseData={speciesAccumulationCurve_data}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

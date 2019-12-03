@@ -11,10 +11,11 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   dataReorganization,
-  pagingMethod,
   searchMethod,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
+import { classificationAnalysis_data } from "../../../utils/collapseData";
 import Zmage from "react-zmage";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -28,10 +29,6 @@ class ClassificationAnalysis extends Component {
     super(props);
     this.state = {
       project_id: "",
-      defaultCurrent: 1,
-      current: 1,
-      pageSize: 10,
-      total: 0,
       radioValue: true,
       groupLevel: "grouped",
       classificationLevel: "phylum",
@@ -44,21 +41,6 @@ class ClassificationAnalysis extends Component {
         { name: "genus", value: "genus" }
       ],
       topData: "",
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "通过对抽平后的ASV/OTU表格进行统计，获得每个样本中的微生物群落在各分类水平的具体组成表，并直观地展示不同样本各分类水平的分类单元数量。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "横坐标依据样本名排列，纵坐标为门、纲、目、科、属、种六个水平各自含有的分类单元数。",
-            table_notes: "无"
-          }
-        }
-      ],
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -81,12 +63,12 @@ class ClassificationAnalysis extends Component {
       project_id: store.getState().paramData.param_data.project_id,
       group_level: this.state.groupLevel,
       class_level: this.state.classificationLevel,
-      trend: "_without_trend"
+      trend: ""
     };
-    this.dataFromRequest(param, this.state.current, this.state.pageSize);
+    this.dataFromRequest(param);
   }
 
-  dataFromRequest = (param, current, pageSize) => {
+  dataFromRequest = param => {
     this.setState({
       loading: true
     });
@@ -97,11 +79,9 @@ class ClassificationAnalysis extends Component {
         this.setState(
           {
             columns: originalResponse.columns,
-            searchOriginalData: originalResponse.data,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            total: originalResponse.data.length,
             img_data: res.data.img_data,
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
@@ -110,10 +90,12 @@ class ClassificationAnalysis extends Component {
             loading: false
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource: originalResponse.data,
+              reSet: false
+            });
           }
         );
-        this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
         this.setState({
@@ -130,25 +112,10 @@ class ClassificationAnalysis extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
+      dataSource: arr
     });
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
-    });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   checkBoxChange = value => {
@@ -184,7 +151,7 @@ class ClassificationAnalysis extends Component {
   };
 
   submitClick = () => {
-    let trend = this.state.radioValue ? "_without_trend" : "";
+    let trend = this.state.radioValue ? "" : "_without_trend";
     let param = {
       project_id: this.state.project_id,
       group_level: this.state.groupLevel,
@@ -197,13 +164,9 @@ class ClassificationAnalysis extends Component {
   render() {
     const {
       classificationLevelOption,
-      collapseData,
       radioValue,
       classificationLevel,
       groupLevel,
-      current,
-      pageSize,
-      total,
       plainOptions,
       dataSource,
       columns,
@@ -281,12 +244,8 @@ class ClassificationAnalysis extends Component {
                     downloadOptions={downloadOptions}
                   />
                   <TableComponent
-                    current={current}
-                    total={total}
-                    pageSize={pageSize}
                     columns={columns}
                     dataSource={dataSource}
-                    onTableChange={this.onTableChange}
                     loading={loading}
                   />
                 </div>
@@ -297,7 +256,9 @@ class ClassificationAnalysis extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent
+                    collapseData={classificationAnalysis_data}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -311,13 +272,7 @@ class ClassificationAnalysis extends Component {
                           this.selectChange("classificationLevel", value);
                         }}
                       >
-                        {classificationLevelOption.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(classificationLevelOption)}
                       </Select>
                     </div>
                     <div className="element-detail">

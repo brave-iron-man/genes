@@ -10,51 +10,31 @@ import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import {
-  pagingMethod,
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
+import { sequentialDenoising_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
-const { Option } = Select;
 const { Panel } = Collapse;
 
 class SequentialDenoising extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      defaultCurrent: 1,
-      current: 1,
-      total: 0,
-      pageSize: 10,
       tableFile: "",
       downloadOptions: [],
       tableOptions: [],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "主要使用DADA2方法或者Vsearch方法对序列进行去引物，质量过滤，去噪，拼接和去嵌合体等步骤。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation: "横坐标为序列的长度，纵坐标为序列的数目。",
-            table_notes:
-              "表中第一列为样本名；第二列为原始数据量；第三列为去除低质量序列后的数据量；第四列为去噪后的序列数据量，即有效序列量；第五列为拼接后的序列量，第六列为去除嵌合体后序列量，即为高质量序列量；第七列为去除singleton后的序列量。"
-          }
-        }
-      ],
       searchValue: "",
       plainOptions: [],
       columns: [],
       columns_backend: [],
       originalData: [],
-      searchOriginalData: [],
       dataSource: [],
       isImage: true,
       img_data: "",
@@ -83,11 +63,9 @@ class SequentialDenoising extends Component {
         this.setState(
           {
             columns: originalResponse.columns,
-            searchOriginalData: originalResponse.data,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            total: originalResponse.data.length,
             reSet: true,
             img_data: res.data.img_data,
             png_url: res.data.png_url,
@@ -98,13 +76,11 @@ class SequentialDenoising extends Component {
             loading: false
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource: originalResponse.data,
+              reSet: false
+            });
           }
-        );
-        this.getData(
-          originalResponse.data,
-          this.state.current,
-          this.state.pageSize
         );
       } else {
         message.error(res.data.message);
@@ -122,25 +98,10 @@ class SequentialDenoising extends Component {
   searchChange = value => {
     let arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
+      dataSource: arr
     });
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
-    });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   checkBoxChange = value => {
@@ -181,11 +142,7 @@ class SequentialDenoising extends Component {
   render() {
     const {
       tableOptions,
-      collapseData,
       tableFile,
-      current,
-      pageSize,
-      total,
       columns,
       plainOptions,
       dataSource,
@@ -225,10 +182,6 @@ class SequentialDenoising extends Component {
                     reSet={reSet}
                   />
                   <TableComponent
-                    current={current}
-                    pageSize={pageSize}
-                    total={total}
-                    onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
@@ -278,7 +231,7 @@ class SequentialDenoising extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={sequentialDenoising_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -287,13 +240,7 @@ class SequentialDenoising extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">表格文件</span>
                       <Select value={tableFile} onChange={this.selectChange}>
-                        {tableOptions.map(item => {
-                          return (
-                            <Option value={item} key={item}>
-                              {item}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(tableOptions)}
                       </Select>
                     </div>
                   </div>

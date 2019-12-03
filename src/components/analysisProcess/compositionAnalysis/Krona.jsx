@@ -7,10 +7,10 @@ import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import { renderOptionMethod } from "../../../utils/tableMethods";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class Krona extends Component {
   constructor(props) {
@@ -91,13 +91,7 @@ class Krona extends Component {
               onChange={this.selectChange}
               style={{ width: "80px", height: "40px" }}
             >
-              {select_list.map(item => {
-                return (
-                  <Option value={item} key={item}>
-                    {item}
-                  </Option>
-                );
-              })}
+              {renderOptionMethod(select_list)}
             </Select>
           </div>
 

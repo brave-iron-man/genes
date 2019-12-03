@@ -9,13 +9,13 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
-  pagingMethod,
   searchMethod,
   dataReorganization,
   debounce
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { LEfSe_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -27,35 +27,13 @@ class LEfSe extends Component {
     super(props);
     this.state = {
       project_id: "",
-      defaultCurrent: 1,
-      current: 1,
-      pageSize: 10,
-      total: 0,
       radioValue: "effect_size_rank",
       downloadOptions: [],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "主坐标分析(Principal coordinates analysis，PCoA)便是一种最经典的非约束排序(Classical Multidimensional Scaling，cMDScale)分析方法(Ramette, 2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal  analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "LDA效应值柱状图：纵坐标为组间具有显著差异的分类单元，横坐标则以条形图直观地展示各分类单元的LDA分析对数得分值。分类单元按照得分值大小进行排序，以此描述它们在样本分组中的特异性。长度越长表明该分类单元的差异越显著，条形图的颜色指示了该分类单元所对应的丰度最高的样本分组。分类学分枝图：展示了样本群落中从门到属(从内圈到外圈)主要分类单元的分类等级关系。节点大小对应于该分类单元的平均相对丰度；空心节点代表组间差异不显著的分类单元，而其它颜色(如绿色和红色)的节点则表明这些分类单元体现出显著的组间差异，且在该色所代表分组样本中丰度较高。字母则标识了组间存在显著差异的分类单元的名称。相对丰度分布: 对于组间具有显著差异的分类单元，LEfSe还能展示其在不同样本分组(以“class”标识)中的相对丰度分布，并分别以实线和虚线标识该分类单元在每一分组中的相对丰度平均值和中位值，从而直观展示组间差异。",
-            table_notes:
-              "第一列为样本群落中从门到属的所有分类单元列表，LEfSe会逐一判断这些分类单元的组间差异是否具有统计学显著性。后四列分别为各分类单元的最高组内相对丰度均值(为对数转换值)，其对应的分组标签名、LDA效应量大小(默认要求> 2)以及P值(默认< 0.05)。然而，如果该分类单元未体现出显著的组间差异"
-          }
-        }
-      ],
-
       searchValue: "",
       plainOptions: [],
       columns: [],
       columns_backend: [],
       originalData: [],
-      searchOriginalData: [],
       dataSource: [],
       isImage: true,
       png_url: "",
@@ -74,10 +52,10 @@ class LEfSe extends Component {
       plot_type: this.state.radioValue
     };
 
-    this.dataFromRequest(param, this.state.current, this.state.pageSize);
+    this.dataFromRequest(param);
   }
 
-  dataFromRequest = (param, current, pageSize) => {
+  dataFromRequest = param => {
     this.setState({
       loading: true
     });
@@ -88,11 +66,9 @@ class LEfSe extends Component {
         this.setState(
           {
             columns: originalResponse.columns,
-            searchOriginalData: originalResponse.data,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            total: originalResponse.data.length,
             downloadOptions: res.data.table.down_table,
             img_data: res.data.img_data,
             png_url: res.data.png_url,
@@ -102,10 +78,12 @@ class LEfSe extends Component {
             loading: false
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource: originalResponse.data,
+              reSet: false
+            });
           }
         );
-        this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
         this.setState({
@@ -122,24 +100,9 @@ class LEfSe extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
-    });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
+      dataSource: arr
     });
   };
 
@@ -170,16 +133,12 @@ class LEfSe extends Component {
       project_id: this.state.project_id,
       plot_type: this.state.radioValue
     };
-    this.dataFromRequest(param, this.state.defaultCurrent, this.state.pageSize);
+    this.dataFromRequest(param);
   };
 
   render() {
     const {
-      collapseData,
       radioValue,
-      current,
-      total,
-      pageSize,
       columns,
       plainOptions,
       dataSource,
@@ -266,10 +225,6 @@ class LEfSe extends Component {
                     reSet={reSet}
                   />
                   <TableComponent
-                    current={current}
-                    total={total}
-                    pageSize={pageSize}
-                    onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
@@ -282,7 +237,7 @@ class LEfSe extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={LEfSe_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

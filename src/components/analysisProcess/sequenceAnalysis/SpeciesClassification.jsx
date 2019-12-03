@@ -10,52 +10,31 @@ import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { customPanelStyle } from "../../../utils/utils";
 import {
-  pagingMethod,
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
+import { speciesClassification_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
-const { Option } = Select;
 const { Panel } = Collapse;
 
 class SpeciesClassification extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      defaultCurrent: 1,
-      current: 1,
-      pageSize: 10,
-      total: 0,
       otuData: "",
       downloadOptions: [],
       tableOptions: [],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "DADA2方法(Benjamin et al., 2016)主要进行去引物，质量过滤，去噪(denoise)，拼接和去嵌合体等步骤。它不再以相似度聚类，只进行去重(dereplication)或者说相当于以100%相似度聚类。使用DADA2质控后产生的每个去重的序列称为ASVs (amplicon sequence variants)，或称为特征序列(对应于OTU代表序列)，而这些序列在样本中的丰度表称为特征表(对应于OTU表)。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "横坐标依据样本名排列，纵坐标为各样本中，只能分类至门、纲、目、科、属、种各分类水平的ASV/OTU数；通过该图可以了解物种注释的分辨率，属、种水平的柱子越长，门水平柱子越短，表明注释的分辨率越高。",
-            table_notes:
-              "“Phylum”、 “Class”、 “Order”、 “Family”、 “Genus”、 “Species” 分别对应各样本中能分类至门、纲、目、科、属、种的OTU数；“Unclassified”指未能归属到任何已知分类单元的ASV/OTU数目。"
-          }
-        }
-      ],
       searchValue: "",
       plainOptions: [],
       columns: [],
       columns_backend: [],
       originalData: [],
-      searchOriginalData: [],
       dataSource: [],
       img_data: "",
       png_url: "",
@@ -81,11 +60,9 @@ class SpeciesClassification extends Component {
           this.setState(
             {
               columns: originalResponse.columns,
-              searchOriginalData: originalResponse.data,
               originalData: originalResponse.data,
               columns_backend: originalResponse.columns,
               plainOptions: originalResponse.plainOptions,
-              total: originalResponse.data.length,
               img_data: res.data.img_data,
               png_url: res.data.png_url,
               pdf_url: res.data.pdf_url,
@@ -95,13 +72,11 @@ class SpeciesClassification extends Component {
               otuData: res.data.select_content[0]
             },
             () => {
-              this.state.reSet = false;
+              this.setState({
+                dataSource: originalResponse.data,
+                reSet: false
+              });
             }
-          );
-          this.getData(
-            originalResponse.data,
-            this.state.current,
-            this.state.pageSize
           );
         } else {
           message.error(res.data.message);
@@ -117,25 +92,10 @@ class SpeciesClassification extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
+      dataSource: arr
     });
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
-    });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   checkBoxChange = value => {
@@ -163,12 +123,8 @@ class SpeciesClassification extends Component {
   render() {
     const {
       tableOptions,
-      collapseData,
       otuData,
       columns,
-      current,
-      pageSize,
-      total,
       dataSource,
       plainOptions,
       isImage,
@@ -241,14 +197,7 @@ class SpeciesClassification extends Component {
                     searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
                   />
-                  <TableComponent
-                    dataSource={dataSource}
-                    columns={columns}
-                    current={current}
-                    pageSize={pageSize}
-                    total={total}
-                    onTableChange={this.onTableChange}
-                  />
+                  <TableComponent dataSource={dataSource} columns={columns} />
                 </div>
               </TabPane>
             </Tabs>
@@ -257,7 +206,9 @@ class SpeciesClassification extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent
+                    collapseData={speciesClassification_data}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -266,13 +217,7 @@ class SpeciesClassification extends Component {
                     <div className="element-detail">
                       <span className="form-content-label">OTU表格</span>
                       <Select value={otuData} onChange={this.selectChange}>
-                        {tableOptions.map(item => {
-                          return (
-                            <Option value={item} key={item}>
-                              {item}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(tableOptions)}
                       </Select>
                     </div>
                   </div>

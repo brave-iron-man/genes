@@ -9,29 +9,25 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
-  pagingMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { differenceAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class DifferenceAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
       project_id: "",
-      defaultCurrent: 1,
-      current: 1,
-      pageSize: 10,
-      total: 0,
       analysisMethod: "jaccard",
       downloadOptions: [],
       analysisMethodOptions: [
@@ -69,21 +65,6 @@ class DifferenceAnalysis extends Component {
       ],
       sampleSelection: "",
       sampleSelectionOptions: [],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "主坐标分析(Principal coordinates analysis，PCoA)便是一种最经典的非约束排序(Classical Multidimensional Scaling，cMDScale)分析方法(Ramette, 2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "该网页分三部分，第一部分“Overview”显示了当前分析使用的方法，相关参数，以及总体显著性(p-value)；第二部分“Group significance plots”展示了所有可能的分组间样本距离的箱线图，图片名及x轴标签标识了计算距离的样本组对；第三部分则展示了每对组间比较的显著性(p-value)。图中的箱形图，其边框代表上下四分位数间距(Interquartile range，IQR)，横线代表中位值，上下触须分别代表上下四分位以外的1.5倍IQR范围，圆点表示超过范围的潜在异常值。",
-            table_notes: "无"
-          }
-        }
-      ],
       plainOptions: [],
       columns: [],
       searchValue: "",
@@ -91,7 +72,6 @@ class DifferenceAnalysis extends Component {
       columns: [],
       columns_backend: [],
       originalData: [],
-      searchOriginalData: [],
       dataSource: [],
       isImage: true,
       reSet: false,
@@ -134,11 +114,7 @@ class DifferenceAnalysis extends Component {
           sample: res.data.sample_list[0]
         };
         if (type) {
-          this.dataFromRequest(
-            param_data,
-            this.state.current,
-            this.state.pageSize
-          );
+          this.dataFromRequest(param_data);
         }
       } else {
         message.error(res.data.message);
@@ -146,7 +122,7 @@ class DifferenceAnalysis extends Component {
     });
   };
 
-  dataFromRequest = (param, current, pageSize) => {
+  dataFromRequest = param => {
     this.setState({
       loading: true
     });
@@ -157,11 +133,9 @@ class DifferenceAnalysis extends Component {
         this.setState(
           {
             columns: originalResponse.columns,
-            searchOriginalData: originalResponse.data,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            total: originalResponse.data.length,
             img_data: res.data.img_data,
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
@@ -170,10 +144,12 @@ class DifferenceAnalysis extends Component {
             loading: false
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource: originalResponse.data,
+              reSet: false
+            });
           }
         );
-        this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
         this.setState({
@@ -190,24 +166,9 @@ class DifferenceAnalysis extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
-    });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
+      dataSource: arr
     });
   };
 
@@ -250,11 +211,7 @@ class DifferenceAnalysis extends Component {
       checkout: this.state.checkMethod,
       sample: this.state.sampleSelection
     };
-    this.dataFromRequest(
-      param_data,
-      this.state.defaultCurrent,
-      this.state.pageSize
-    );
+    this.dataFromRequest(param_data);
   };
 
   render() {
@@ -262,13 +219,9 @@ class DifferenceAnalysis extends Component {
       analysisMethodOptions,
       checkMethodOptions,
       sampleSelectionOptions,
-      collapseData,
       analysisMethod,
       checkMethod,
       sampleSelection,
-      total,
-      current,
-      pageSize,
       columns,
       plainOptions,
       dataSource,
@@ -346,10 +299,6 @@ class DifferenceAnalysis extends Component {
                     reSet={reSet}
                   />
                   <TableComponent
-                    current={current}
-                    total={total}
-                    pageSize={pageSize}
-                    onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
@@ -362,7 +311,7 @@ class DifferenceAnalysis extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={differenceAnalysis_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -374,13 +323,7 @@ class DifferenceAnalysis extends Component {
                         defaultValue={analysisMethod}
                         onChange={this.selectChange}
                       >
-                        {analysisMethodOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(analysisMethodOptions)}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -391,13 +334,7 @@ class DifferenceAnalysis extends Component {
                           this.selectChange("checkMethod", value)
                         }
                       >
-                        {checkMethodOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(checkMethodOptions)}
                       </Select>
                     </div>
                     <div className="element-detail">
@@ -408,13 +345,7 @@ class DifferenceAnalysis extends Component {
                           this.selectChange("sampleSelection", value)
                         }
                       >
-                        {sampleSelectionOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(sampleSelectionOptions)}
                       </Select>
                     </div>
                   </div>

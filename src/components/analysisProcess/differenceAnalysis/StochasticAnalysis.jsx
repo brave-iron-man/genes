@@ -9,29 +9,25 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
-  pagingMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { stochasticAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class StochasticAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
       project_id: "",
-      defaultCurrent: 1,
-      current: 1,
-      pageSize: 10,
-      total: 0,
       classificationLevel: "ASV_OTU",
       downloadOptions: [],
       classificationLevelOptions: [
@@ -60,27 +56,11 @@ class StochasticAnalysis extends Component {
           value: "genus"
         }
       ],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "主坐标分析(Principal coordinates analysis，PCoA)便是一种最经典的非约束排序(Classical Multidimensional Scaling，cMDScale)分析方法(Ramette, 2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal  analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "左图每个点代表一个物种(默认为属)，点的横坐标和纵坐标为该物种的VIP值(Variable importance in projection),可分别认为是该物种对样本在这两个维度上差异的贡献大小；两个坐标轴括号中的百分数分别为所有样本在该维度上的组间丰度差异占总的组间差异的比值；设置两个坐标轴的物理单位长度比值与其解释度比值相同，从而物种对于样本组间组成差异的贡献与其到原点的距离呈正比，并以颜色从黄到红指示其数值从小到大。右图每个点代表一个样本，不同颜色的点指示不同样本(组)。为了作图美观，默认设置两个坐标轴的物理单位长度比值为1(与其解释度比值不同)，此时建议做投影分析，即两点在坐标轴上的投影距离越近，表明这两个样本间的物种丰度组成在相应维度中越相似。然而，对OPLS-DA分析的样本排序图，我们建议主要关注样本组间的分离度，分离度越高则表明分类效果越好，即物种排序图中找到的标志物种越有效。我们提供了三种样本排序图展示方式，其中椭圆形虚线圈为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。",
-            table_notes: "无"
-          }
-        }
-      ],
       plainOptions: [],
       columns: [],
       columns_backend: [],
       dataSource: [],
       originalData: [],
-      searchOriginalData: [],
       searchValue: "",
       isImage: true,
       png_url: "",
@@ -98,10 +78,10 @@ class StochasticAnalysis extends Component {
       class_level: this.state.classificationLevel
     };
 
-    this.dataFromRequest(param, this.state.current, this.state.pageSize);
+    this.dataFromRequest(param);
   }
 
-  dataFromRequest = (param, current, pageSize) => {
+  dataFromRequest = param => {
     this.setState({
       loading: true
     });
@@ -112,11 +92,9 @@ class StochasticAnalysis extends Component {
         this.setState(
           {
             columns: originalResponse.columns,
-            searchOriginalData: originalResponse.data,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            total: originalResponse.data.length,
             downloadOptions: res.data.table.down_table,
             img_data: res.data.img_data,
             png_url: res.data.png_url,
@@ -125,10 +103,12 @@ class StochasticAnalysis extends Component {
             loading: false
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              dataSource: originalResponse.data,
+              reSet: false
+            });
           }
         );
-        this.getData(originalResponse.data, current, pageSize);
       } else {
         message.error(res.data.message);
         this.setState({
@@ -145,24 +125,9 @@ class StochasticAnalysis extends Component {
   searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.getData(arr, this.state.defaultCurrent, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
-    });
-  };
-
-  onTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
+      dataSource: arr
     });
   };
 
@@ -191,17 +156,13 @@ class StochasticAnalysis extends Component {
       project_id: this.state.project_id,
       class_level: this.state.classificationLevel
     };
-    this.dataFromRequest(param, this.state.defaultCurrent, this.state.pageSize);
+    this.dataFromRequest(param);
   };
 
   render() {
     const {
       classificationLevelOptions,
-      collapseData,
       classificationLevel,
-      total,
-      current,
-      pageSize,
       columns,
       plainOptions,
       dataSource,
@@ -279,10 +240,6 @@ class StochasticAnalysis extends Component {
                     reSet={reSet}
                   />
                   <TableComponent
-                    current={current}
-                    pageSize={pageSize}
-                    total={total}
-                    onTableChange={this.onTableChange}
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
@@ -295,7 +252,7 @@ class StochasticAnalysis extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={stochasticAnalysis_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -307,13 +264,7 @@ class StochasticAnalysis extends Component {
                         defaultValue={classificationLevel}
                         onChange={this.selectChange}
                       >
-                        {classificationLevelOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
+                        {renderOptionMethod(classificationLevelOptions)}
                       </Select>
                     </div>
                   </div>

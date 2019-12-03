@@ -54,19 +54,19 @@ class TableComponent extends React.Component {
     return null;
   }
 
-  onPaginationChange = (current, pageSize) => {
-    this.props.onTableChange(current, pageSize);
-  };
+  // onPaginationChange = (current, pageSize) => {
+  //   this.props.onTableChange(current, pageSize);
+  // };
 
-  onShowSizeChange = (current, pageSize) => {
-    this.props.onTableChange(current, pageSize);
-  };
+  // onShowSizeChange = (current, pageSize) => {
+  //   this.props.onTableChange(current, pageSize);
+  // };
 
   render() {
     const {
-      current,
-      pageSize,
-      total,
+      // current,
+      // pageSize,
+      // total,
       columns,
       dataSource,
       querySelector,
@@ -88,10 +88,18 @@ class TableComponent extends React.Component {
               dataSource={dataSource}
               rowKey={(record, index) => `tableKey${index}`}
               loading={loading}
+              pagination={{
+                size: "small",
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: total => {
+                  return `共 ${total} 条`;
+                }
+              }}
             />
           </div>
 
-          {dataSource.length !== 0 ? (
+          {/* {dataSource.length !== 0 ? (
             <div className="pagination-content">
               <Pagination
                 onChange={this.onPaginationChange}
@@ -106,7 +114,7 @@ class TableComponent extends React.Component {
                 showQuickJumper
               />
             </div>
-          ) : null}
+          ) : null} */}
         </ConfigProvider>
       </div>
     );

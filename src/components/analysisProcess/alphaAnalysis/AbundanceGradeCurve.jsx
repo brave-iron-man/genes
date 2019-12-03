@@ -7,12 +7,12 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { abundanceGradeCurve_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class AbundanceGradeCurve extends Component {
   constructor(props) {
@@ -27,21 +27,6 @@ class AbundanceGradeCurve extends Component {
       checkedList2: [],
       options1: ["S1", "S2", "S3", "S4", "S5", "S6", "S7"],
       options2: ["G1", "G2", "G3", "G4", "G5", "G6", "G7"],
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "与稀疏曲线不同，丰度等级曲线(Rank abundance curve)将每个样本中的ASV/OTU按其丰度大小沿横坐标依次排列，并以各自的丰度值为纵坐标，用折线或曲线将各ASV/OTU互相连接，从而反映各样本中ASV/OTU丰度的分布规律。对于微生物群落样本，该曲线可以直观地反映群落中高丰度和稀有ASV/OTU的数量。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "横坐标为按丰度大小排列的ASV/OTU的序号；纵坐标为每个ASV/OTU在该样本(组)中的丰度(均值)的log2对数值；每条折线代表一个样本(组)，折线在横轴上的长度反映了该样本(组)在该丰度中的ASV/OTU数。折线的平缓程度，反映了群落组成的均匀度，折线越平缓，则群落中各ASV/OTU间的丰度差异越小，群落组成的均匀度越高，折线越陡峭，则均匀度越低。",
-            table_notes: "无"
-          }
-        }
-      ],
       isImage: true,
       img_data: "",
       png_url: "",
@@ -108,7 +93,6 @@ class AbundanceGradeCurve extends Component {
 
   render() {
     const {
-      collapseData,
       indexType,
       options1,
       options2,
@@ -192,7 +176,7 @@ class AbundanceGradeCurve extends Component {
             <Tabs defaultActiveKey="1" onChange={this.callback}>
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  <CollapseComponent collapseData={abundanceGradeCurve_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

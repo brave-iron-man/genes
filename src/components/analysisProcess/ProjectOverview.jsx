@@ -8,7 +8,6 @@ import TableComponent from "../common/analysisCommon/TableComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
   checkBoxChangeMethod,
-  pagingMethod,
   searchMethod,
   dataReorganization,
   formatDate,
@@ -24,9 +23,6 @@ class ProjectOverview extends Component {
     super(props);
     this.state = {
       dataSource: [],
-      current: 1,
-      pageSize: 10,
-      total: 0,
       projectColumns: [
         {
           title: "name",
@@ -164,22 +160,21 @@ class ProjectOverview extends Component {
         third_data[3]["detail"] = para_info.primary_methods;
         third_data[4]["detail"] = para_info.app_version;
         let originalResponse = dataReorganization(sample_file_content);
-        this.setState({
-          projectColumns2: originalResponse.columns,
-          searchOriginalData: originalResponse.data,
-          originalData: originalResponse.data,
-          columns_backend: originalResponse.columns,
-          plainOptions: originalResponse.plainOptions,
-          total: originalResponse.data.length,
-          first_data: first_data,
-          third_data: third_data,
-          return_url: res.data.sample_data.return_url
-        });
-
-        this.getData(
-          originalResponse.data,
-          this.state.current,
-          this.state.pageSize
+        this.setState(
+          {
+            projectColumns2: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            first_data: first_data,
+            third_data: third_data,
+            return_url: res.data.sample_data.return_url
+          },
+          () => {
+            this.setState({
+              dataSource: originalResponse.data
+            });
+          }
         );
       } else {
         message.error(res.data.message);
@@ -199,25 +194,10 @@ class ProjectOverview extends Component {
       value,
       arr
     );
-    this.getData(arr, 1, this.state.pageSize);
     this.setState({
       searchValue: value,
-      searchOriginalData: arr
+      dataSource: arr
     });
-  };
-
-  getData = (data, current, pageSize) => {
-    let response = pagingMethod(data, current, pageSize);
-    this.setState({
-      dataSource: response.dataSource,
-      total: data.length,
-      current: response.current,
-      pageSize: response.pageSize
-    });
-  };
-
-  handleTableChange = (current, pageSize) => {
-    this.getData(this.state.searchOriginalData, current, pageSize);
   };
 
   checkBoxChange = value => {
@@ -242,9 +222,6 @@ class ProjectOverview extends Component {
       projectColumns,
       projectColumns2,
       plainOptions,
-      total,
-      current,
-      pageSize,
       return_url
     } = this.state;
 
@@ -282,10 +259,6 @@ class ProjectOverview extends Component {
                   />
                 </div>
                 <TableComponent
-                  current={current}
-                  total={total}
-                  pageSize={pageSize}
-                  onTableChange={this.handleTableChange}
                   columns={projectColumns2}
                   dataSource={dataSource}
                 />
