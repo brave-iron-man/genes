@@ -120,7 +120,6 @@ class DiversityAnalysis extends Component {
         <header className="da-header">
           <BreadcrumbOwn breadcrumb={breadcrumb} />
         </header>
-        {/* //"../../image/result_test.png" */}
         <section className="da-section">
           <img
             src={this.state.analysis && this.state.analysis.app_image}

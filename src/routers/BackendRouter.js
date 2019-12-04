@@ -53,6 +53,9 @@ const AsyncMailDetail = asyncBackendComponent(() =>
 const AsyncFeedback = asyncBackendComponent(() =>
   import("../components/personalCenter/mails/Feedback")
 );
+const AsyncFeedbackList = asyncBackendComponent(() =>
+  import("../components/personalCenter/mails/FeedbackList")
+);
 
 class BackendRouter extends React.Component {
   render() {
@@ -133,6 +136,11 @@ class BackendRouter extends React.Component {
           path="/backend/mailWrap/mailDetail"
           exact
           component={AsyncMailDetail}
+        />
+        <Route
+          path="/backend/mailWrap/feedbackList"
+          exact
+          component={AsyncFeedbackList}
         />
         <Route
           path="/backend/mailWrap/feedback"

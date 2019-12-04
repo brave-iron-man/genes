@@ -94,6 +94,12 @@ const backendRoutes = [
         selected: false
       },
       {
+        path: "/feedbackList",
+        name: "反馈列表",
+        key: "feedbackList",
+        selected: false
+      },
+      {
         path: "/feedback",
         name: "反馈",
         key: "feedback",

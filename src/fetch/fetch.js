@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-27 16:26:50
+ * @Last Modified time: 2019-12-04 11:25:27
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -120,5 +120,6 @@ export default {
   upload_otu: "micdiv/upload_otu/", // 上传本地OTU表格
   upload_group_table: "micdiv/upload_group_table/", // 上传本地分组文件
   upload_tree: "micdiv/upload_tree/", // 上传本地树形文件
-  out_sample: "micdiv/out_sample/" // 选择示例OTU数据
+  out_sample: "micdiv/out_sample/", // 选择示例OTU数据
+  mess_list: "message/mess_list/" // 用户获取反馈信列表
 };

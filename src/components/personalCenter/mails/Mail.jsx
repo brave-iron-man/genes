@@ -147,11 +147,7 @@ export default class Mail extends Component {
           </div>
         </div>
         <div className="message-section">
-          <div
-            className={`message-section-table${
-              data.length ? " show" : " hide"
-            }`}
-          >
+          <div className="message-section-table">
             <ConfigProvider locale={zhCN}>
               <Table
                 pagination={false}

@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-02 10:30:54
+ * @Last Modified time: 2019-12-03 09:30:55
  */
 
 import React, { Component } from "react";
@@ -93,6 +93,7 @@ const columns = [
 export default class ProjectDetail extends Component {
   state = {
     tab: 0, //tab切换'
+    download: true, // 下载
     loading: false, //加载
     data: [], //表格数据
     argArr: [], //参数
@@ -369,7 +370,14 @@ export default class ProjectDetail extends Component {
 
   // 下载
   downloadfileFn = () => {
-    if (!this.state.selectedRowKeys.length) return;
+    if (
+      !this.state.download ||
+      (this.state.download && !this.state.selectedRowKeys.length)
+    )
+      return;
+    this.setState({
+      download: false
+    });
     let params = {
       file_list: this.state.selectedRowKeys
     };
@@ -380,6 +388,9 @@ export default class ProjectDetail extends Component {
         } else {
           message.error("文件下载失败！");
         }
+        this.setState({
+          download: true
+        });
       })
       .catch(err => {});
   };

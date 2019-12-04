@@ -29,6 +29,11 @@ const perPub = {
   0: "perEditKey",
   1: "pubEditKey"
 };
+// 下载
+const download = {
+  0: "perDownload",
+  1: "pubDownload"
+};
 
 const EditableContext = React.createContext();
 class EditableCell extends React.Component {
@@ -132,7 +137,9 @@ class EditableTable extends React.Component {
       upload: false, //显示上传文件
       createUpload: false, //显示上传文件组件
       uploadPath: "", //上传文件路径
-      homeDir: true //判断当前是否在根目录
+      homeDir: true, //判断当前是否在根目录
+      perDownload: true,
+      pubDownloadL: true
     };
     this.columns = [
       {
@@ -663,12 +670,27 @@ class EditableTable extends React.Component {
 
   // 下载
   download = () => {
-    if (!this.state[perPub[this.state.tab]].length) return;
+    let { tab } = this.state;
+    if (
+      !this.state[download[tab]] ||
+      (this.state[download[tab]] && !this.state[perPub[tab]].length)
+    )
+      return;
+    this.setState({
+      [download[tab]]: false
+    });
     handleFetchPostJson(api.downloadfile, {
-      file_list: this.state[perPub[this.state.tab]]
+      file_list: this.state[perPub[tab]]
     })
       .then(res => {
-        location.href = res.data.file_path;
+        if (res.data.code === 2000) {
+          location.href = res.data.file_path;
+        } else {
+          message.error("下载失败，请重新下载！");
+        }
+        this.setState({
+          [download[tab]]: true
+        });
       })
       .catch(err => {});
   };

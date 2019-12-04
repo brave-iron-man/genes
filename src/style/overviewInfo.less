@@ -4,6 +4,23 @@
   width: 100%;
   height: 100%;
   background: #f5f5f5;
+  .width-height(@width: 95%, @height: 1px) {
+    width: @width;
+    height: @height;
+  }
+  .process-border {
+    position: absolute;
+    .width-height();
+    right: 2px;
+    margin-top: -37px;
+    border-bottom: 1px dashed #cccccc;
+  }
+  .overview-flex(@justify: center, @align: center) {
+    display: flex;
+    justify-content: @justify;
+    align-items: @align;
+  }
+
   .title {
     margin-bottom: 20px;
     font-size: 20px;
@@ -16,11 +33,8 @@
   }
   .user,
   .storage {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 49%;
-    height: 179px;
+    .overview-flex(space-between, center);
+    .width-height(49%, 179px);
     background: #fff;
   }
   // 用户信息
@@ -49,8 +63,7 @@
       .center;
     }
     .avatar {
-      width: 102px;
-      height: 102px;
+      .width-height(102px, 102px);
       border-radius: 50%;
     }
     .name {
@@ -60,8 +73,7 @@
       color: rgba(102, 102, 102, 1);
     }
     .unsign {
-      width: 86px;
-      height: 28px;
+      .width-height(86px, 28px);
       line-height: 26px;
       text-align: center;
       font-size: 14px;
@@ -154,14 +166,11 @@
     }
 
     .progress {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      .overview-flex(space-between, center);
     }
     .progress-item1 {
       position: relative;
-      width: calc(~"100% - 45px");
-      height: 5px;
+      .width-height(calc(~"100% - 45px"), 5px);
       border-radius: 100px;
     }
     .progress-bottom,
@@ -176,7 +185,6 @@
       background: rgba(238, 238, 238, 1);
     }
     .progress-start {
-      //   width: 10%;
       background: rgba(0, 185, 255, 1);
       box-shadow: 0px 1px 4px rgba(0, 185, 255, 0.5);
     }
@@ -201,9 +209,8 @@
     .recommend-box,
     .record-box,
     .project-box {
-      display: flex;
+      .overview-flex(inherit, center);
       height: 42px;
-      align-items: center;
       font-size: 14px;
       color: rgba(131, 132, 134, 0.8);
       border-bottom: 2px solid #f5f5f5;
@@ -232,158 +239,139 @@
       line-height: 20px;
     }
     .recommend {
-      width: 15px;
-      height: 18px;
+      .width-height(15px, 18px);
       background: url("../image/recommend.png") no-repeat center;
     }
     .recommend-active {
       background: url("../image/recommended.png") no-repeat center;
     }
     .record {
-      width: 15px;
-      height: 15px;
+      .width-height(15px, 15px);
       background: url(../image/info_application.png) no-repeat center;
     }
     .record-active {
-      width: 15px;
-      height: 15px;
       background: url(../image/info_applicationed.png) no-repeat center;
     }
     .project {
-      width: 15px;
-      height: 16px;
+      .width-height(15px, 16px);
       background: url(../image/info_project.png) no-repeat center;
     }
     .project-active {
-      width: 15px;
-      height: 16px;
       background: url(../image/info_projected.png) no-repeat center;
     }
   }
+  // 应用记录、项目进展
+  .record-process-height {
+    position: relative;
+    height: calc(100% - 329px);
+    background: #fff;
+  }
+  .batch-title {
+    margin-bottom: 19px;
+    font-size: 14px;
+    font-family: PingFang SC;
+    line-height: 20px;
+    color: rgba(102, 102, 102, 1);
+  }
   // 推荐和记录
-  .recommend-ul {
-    .recommend-li {
-      position: relative;
-      width: 23.5%;
-      height: 171px;
-      margin-right: 1.5%;
-      margin-bottom: 2%;
-      padding-top: 40px;
-      background: #fff;
-      border-radius: 2px;
-      box-shadow: 0px 3px 6px rgba(83, 169, 255, 0.1);
-      cursor: pointer;
+  .plot-recommend {
+    .pr-li-block {
+      margin-top: 40px;
     }
-    .recommend-li:nth-child(4n) {
-      margin-right: 0;
-    }
-    @media screen and (max-width: 1700px) {
-      .recommend-li {
-        width: 30%;
-        min-width: 300px;
-      }
-      .recommend-li:nth-child(4n) {
-        margin-right: 1.5%;
-      }
-      .recommend-li:nth-child(3n) {
-        margin-right: 0;
-      }
-    }
-    .recommend-li-item1,
-    .time {
-      display: flex;
-    }
-    .label {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-    }
-    .recommend-icon {
+    .prl-block-img {
       width: 24%;
       min-width: 64px;
     }
-    .recommend-icon-item {
-      width: 51px;
-      height: 58px;
+    .prlb-img-item {
+      .width-height(51px, 58px);
       margin: 0 auto;
     }
-
-    .time {
+    .prl-block-title {
       align-items: center;
     }
-    .time-item1 {
-      font-size: 16px;
-      font-family: PingFang SC;
-      font-weight: bold;
-      line-height: 22px;
-      margin-right: 20px;
-      color: rgba(102, 102, 102, 1);
-    }
-    .time-item2 {
-      font-size: 14px;
-      font-family: PingFang SC;
-      line-height: 20px;
-      color: rgba(102, 102, 102, 1);
-    }
-    .fn {
+
+    .prlb-content-tag {
       margin-top: 15px;
       margin-bottom: 20px;
     }
-    .fn-li {
-      width: 79px;
-      height: 24px;
+    .prlbc-tag-item1,
+    .prlbc-tag-item2 {
+      .width-height(79px, 24px);
       font-size: 12px;
-      font-family: PingFang SC;
-      color: rgba(83, 169, 255, 1);
       line-height: 22px;
       text-align: center;
+      font-family: PingFang SC;
+      color: rgba(83, 169, 255, 1);
       background: rgba(246, 251, 255, 1);
       border: 1px solid rgba(208, 233, 250, 1);
       border-radius: 2px;
     }
-    .fn-item2 {
+    .prlbc-tag-item2 {
       margin-left: 13px;
     }
-    .feature {
+  }
+  .plot-recommend,
+  .analysis-recommend,
+  .plot-project {
+    .pr-li-block,
+    .ar-li-block,
+    .pp-li-block,
+    .pplb-content-time,
+    .ppl-block-progress,
+    .prlb-content-title {
+      display: flex;
+    }
+    .pr-li-label,
+    .ar-li-label {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+    }
+    .arlbc-title-item1,
+    .prlbc-title-item1 {
       font-size: 14px;
-      // margin-bottom: 20px;
+      font-weight: bold;
+      line-height: 22px;
+      margin-right: 20px;
       font-family: PingFang SC;
-      // line-height: 24px;
+      color: rgba(102, 102, 102, 1);
+    }
+    .arlbc-title-item2,
+    .prlbc-title-item2 {
+      font-size: 14px;
       line-height: 20px;
+      font-family: PingFang SC;
+      color: rgba(102, 102, 102, 1);
+    }
+    .arlb-content-feature,
+    .prl-block-feature {
+      font-size: 14px;
+      line-height: 20px;
+      font-family: PingFang SC;
       color: rgba(131, 132, 134, 0.8);
     }
   }
-
+  .analysis-recommend {
+    .ar-li-block {
+      height: 134px;
+      align-items: center;
+    }
+    .arl-block-img {
+      width: 25%;
+      min-width: 66px;
+    }
+    .arlb-img-item {
+      .width-height(60px, 60px);
+      margin: 0 auto;
+      background: url(../image/microbial_diversity.png) no-repeat center;
+    }
+    .arlb-content-feature {
+      margin-top: 8px;
+    }
+  }
   // 项目进展
-  .project-ul {
-    li {
-      width: 23.5%;
-      height: 171px;
-      margin-right: 1.5%;
-      margin-bottom: 2%;
-      cursor: pointer;
-      border-radius: 2px;
-      border: 1px solid #fff;
-      background: rgba(255, 255, 255, 1);
-      box-shadow: 0px 3px 6px rgba(83, 169, 255, 0.1);
-    }
-    li:nth-child(4n) {
-      margin-right: 0;
-    }
-    @media screen and (max-width: 1700px) {
-      li {
-        width: 30%;
-        min-width: 300px;
-      }
-      li:nth-child(4n) {
-        margin-right: 1.5%;
-      }
-      li:nth-child(3n) {
-        margin-right: 0;
-      }
-    }
-
-    .project-ul-li-item1 {
+  .plot-project {
+    .pp-li-number {
       width: 47%;
       min-width: 148px;
       text-align: center;
@@ -396,157 +384,114 @@
         font-family: Helvetica;
       }
     }
-    .project-ul-li-item2 {
-      display: flex;
-    }
     .new-add-box {
       padding-top: 0;
     }
-    .project-icon {
+    .ppl-block-img {
       width: 25%;
       min-width: 66px;
     }
-    .content {
+    .ppl-block-content {
       width: 75%;
     }
-    .project-icon-item {
-      width: 58px;
-      height: 66px;
+    .pplb-img-item {
+      .width-height(58px, 66px);
       margin: 0 auto;
     }
-    .time,
-    .progress {
-      display: flex;
-    }
-    .time {
+
+    .pplb-content-time {
       height: 22px;
       margin-bottom: 18px;
       align-items: center;
     }
-    .time-item1 {
+    .pplbc-time-item1 {
       white-space: nowrap;
       margin-right: 30px;
-      font-size: 16px;
+      font-size: 14px;
       font-family: PingFang SC;
       font-weight: bold;
       line-height: 22px;
       color: rgba(102, 102, 102, 1);
     }
-    .time-item2 {
+    .pplbc-time-item2 {
       font-size: 14px;
       white-space: nowrap;
       font-family: Helvetica;
       line-height: 36px;
       color: rgba(131, 132, 134, 0.8);
     }
-    .progress-item1,
-    .progress-item2,
-    .progress-item3 {
-      position: relative;
-    }
-    .progress-item1 {
-      width: 36.5%;
-    }
-    .progress-item2 {
-      width: 36%;
-    }
-    .progress-item3 {
-      width: 27.5%;
-    }
-    .found-box,
-    .analyze-box,
-    .unsuccess-box {
-      position: absolute;
-    }
-
-    .found,
-    .analyze,
-    .analyzing,
-    .unsuccess,
-    .success,
-    .fail {
+    .pplbp-fund-icon,
+    .pplbp-fund-iconing,
+    .pplbp-analyze-icon,
+    .pplbpa-box-iconing,
+    .pplbpf-box-unsuccess,
+    .pplbp-finish-succes,
+    .pplbp-finish-fail {
       position: relative;
       z-index: 11;
     }
-    .found {
-      width: 20px;
-      height: 20px;
+    .pplbp-fund-icon {
+      .width-height(20px, 20px);
       margin: 0 auto;
       background: url(../image/form.png) no-repeat center;
-      background-color: #fff;
+      background-color: #fff !important;
     }
-    .found-border,
-    .analyze-border {
-      position: absolute;
-      width: 100%;
-      height: 1px;
-      top: 11px;
-      border-bottom: 1px dashed rgba(204, 204, 204, 1);
+    .pplbp-fund-iconing {
+      background: url(../image/create.png) no-repeat center;
     }
-    .found-border {
-      right: -4px;
-    }
-    .analyze-border {
-      right: -6px;
-    }
-    .analyze,
-    .analyzing {
-      width: 21px;
-      height: 20px;
+    .pplbp-analyze-icon,
+    .pplbp-analyze-iconing {
+      .width-height(21px, 20px);
       margin: 0 auto;
     }
-    .analyze {
+    .pplbp-analyze-icon {
       background: url(../image/analysis_completed.png) no-repeat center;
-      background-color: #fff;
+      background-color: #fff !important;
     }
-    .analyzing {
+    .pplbp-analyze-iconing {
       background: url(../image/analyzing.png) no-repeat center;
-      background-color: #fff;
+      // background-color: #fff;
     }
-    .unsuccess,
-    .success,
-    .fail {
-      width: 21px;
-      height: 21px;
+    .pplbp-finish-unsuccess,
+    .pplbp-finish-succes,
+    .pplbp-finish-fail {
+      .width-height(21px, 21px);
       margin: 0 auto;
     }
-    .unsuccess {
+    .pplbp-finish-unsuccess {
       background: url(../image/undone.png) no-repeat center;
       background-color: #fff;
     }
-    .success {
+    .pplbp-finish-succes {
       background: url(../image/carry_out.png) no-repeat center;
-      background-color: #fff;
+      background-color: #fff !important;
     }
-    .fail {
+    .pplbp-finish-fail {
       background: url(../image/failure.png) no-repeat center;
-      background-color: #fff;
+      // background-color: #fff;
     }
-    .found-txt,
-    .analyze-txt,
-    .unsuccess-txt {
+    .pplbp-fund-txt,
+    .pplbp-analyze-txt,
+    .pplbp-finish-txt {
       margin-top: 10px;
       font-size: 12px;
       font-family: PingFang SC;
       line-height: 17px;
       color: rgba(131, 132, 134, 0.8);
     }
-    .analyzing-txt {
+    .applbpa-box-txting {
       color: rgba(246, 175, 63, 1);
     }
-    .success-txt {
+    .pplbpf-txt-success {
       color: rgba(24, 209, 129, 1);
     }
-    .fail-txt {
+    .pplbpf-txt-fail {
       color: rgba(255, 80, 80, 1);
     }
 
     .new-add {
-      display: flex;
-      width: 100%;
-      height: 100%;
-      justify-content: center;
-      align-items: center;
+      .overview-flex();
+      .width-height(100%, 100%);
       div {
         text-align: center;
       }
@@ -560,8 +505,11 @@
     }
   }
 
-  .recommend-ul,
-  .project-ul {
+  .plot-recommend,
+  .plot-project {
+    li {
+      height: 171px;
+    }
     .BoxPlot {
       background: url(../image/chart_box.png) no-repeat center;
       background-size: cover;
@@ -623,28 +571,68 @@
       background-size: cover;
     }
   }
-  // 项目进展无数据
-  .nodata-box {
-    .nodata-box-detail {
-      padding: 50px 0px;
-      text-align: center;
-      .top-image {
-        text-align: center;
+  .plot-project-more {
+    display: flex;
+    justify-content: space-between;
+    width: 98.5%;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: PingFang SC;
+    color: rgba(153, 153, 153, 1);
+  }
+  .plot-project-container,
+  .analysis-recommend,
+  .plot-recommend,
+  .plot-project {
+    li {
+      position: relative;
+      width: 23.5%;
+      margin-right: 1.5%;
+      margin-bottom: 2%;
+      border-radius: 2px;
+      cursor: pointer;
+      background: #fff;
+      box-shadow: 0px 3px 6px rgba(83, 169, 255, 0.1);
+    }
+    li:nth-child(4n) {
+      margin-right: 0;
+    }
+    @media screen and (max-width: 1700px) {
+      .plot-project-more {
+        width: 93%;
       }
-      .bottom-button {
-        text-align: center;
-        .btn {
-          width: 110px;
-          height: 40px;
-          margin: 0 auto;
-          margin-top: 30px;
-          line-height: 40px;
-          text-align: center;
-          border-radius: 2px;
-          font-size: 16px;
-          cursor: pointer;
-          font-family: PingFang SC;
-          color: rgba(208, 233, 250, 1);
+      li {
+        width: 30%;
+        min-width: 300px;
+      }
+      li:nth-child(4n) {
+        margin-right: 1.5%;
+      }
+      li:nth-child(3n) {
+        margin-right: 0;
+      }
+    }
+  }
+  .plot-recommend-nodata {
+    .overview-flex();
+    height: 100%;
+    margin-bottom: 30px;
+    .prn-block-content {
+      display: flex;
+      margin-top: 30px;
+      .prnb-content-item1,
+      .prnb-content-item2 {
+        .overview-flex();
+        .width-height(110px, 40px);
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 2px;
+        font-family: PingFang SC;
+        color: rgba(29, 106, 242, 1);
+        border: 1px solid rgba(29, 106, 242, 1);
+        &:hover {
+          color: #fff;
+          border: none;
           background: linear-gradient(
             90deg,
             rgba(0, 166, 251, 1) 0%,
@@ -652,49 +640,23 @@
           );
           box-shadow: 0px 3px 6px rgba(3, 126, 228, 0.5);
         }
-        .nodata-txt {
-          color: #ccc;
-          font-size: 20px;
-          margin-top: 10px;
-        }
+      }
+      .prnb-content-item1 {
+        margin-right: 30px;
       }
     }
-    //   display: none;
-    //   width: 100%;
-    //   height: ~"calc(100% - 329px)";
-    //   text-align: center;
-    //   background: #fff;
-    //   .nodata {
-    //     display: flex;
-    //     justify-content: center;
-    //     align-items: center;
-    //   }
-    //   .nodata-item {
-    //     display: none;
-    //   }
-    //   .nodata-txt {
-    //     color: #ccc;
-    //     font-size: 20px;
-    //     margin-top: 10px;
-    //   }
-    //   .btn {
-    //     width: 110px;
-    //     height: 40px;
-    //     margin: 0 auto;
-    //     margin-top: 30px;
-    //     line-height: 40px;
-    //     text-align: center;
-    //     border-radius: 2px;
-    //     font-size: 16px;
-    //     cursor: pointer;
-    //     font-family: PingFang SC;
-    //     color: rgba(208, 233, 250, 1);
-    //     background: linear-gradient(
-    //       90deg,
-    //       rgba(0, 166, 251, 1) 0%,
-    //       rgba(68, 129, 235, 1) 100%
-    //     );
-    //     box-shadow: 0px 3px 6px rgba(3, 126, 228, 0.5);
-    //   }
+  }
+  .plot-project-nodata {
+    .overview-flex();
+    height: 100%;
+    margin-bottom: 30px;
+    .pp-nodata-img {
+      text-align: center;
+    }
+    .ppn-img-item2 {
+      margin-top: 20px;
+      color: #ccc;
+      font-size: 14px;
+    }
   }
 }
