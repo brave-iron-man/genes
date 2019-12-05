@@ -54,12 +54,18 @@ class TableComponent extends React.Component {
     return null;
   }
 
+  onChange = () => {
+    this.setState({
+      scrollTop: true
+    });
+  };
+
   // onPaginationChange = (current, pageSize) => {
   //   this.props.onTableChange(current, pageSize);
   // };
 
   // onShowSizeChange = (current, pageSize) => {
-  //   this.props.onTableChange(current, pageSize);
+  //    this.props.onTableChange(current, pageSize);
   // };
 
   render() {
@@ -88,6 +94,7 @@ class TableComponent extends React.Component {
               dataSource={dataSource}
               rowKey={(record, index) => `tableKey${index}`}
               loading={loading}
+              onChange={this.onChange}
               pagination={{
                 size: "small",
                 showSizeChanger: true,
