@@ -34,7 +34,6 @@ export default class Feedback extends Component {
       "backColor", // 背景颜色
       "list", // 列表
       "justify", // 对齐方式
-      "emoticon", // 表情
       "image" // 插入图片
     ];
     // 去掉插入网络图片
@@ -133,7 +132,7 @@ export default class Feedback extends Component {
                 </Button>
               </Upload>
               <div className="editor-upload-right-rule">
-                允许的文件类型：png、 jpg、jpeg 、txt、tsv、csv，且不超过5MB。
+                允许的文件类型：txt、tsv、csv、xls、xlsx、tre、rar、zip，且不超过5MB。
               </div>
               <div
                 onClick={this.submit}
@@ -143,17 +142,6 @@ export default class Feedback extends Component {
               </div>
             </div>
           </div>
-          {/* <div id="wangEditor" style={{ width: "90%" }}></div>
-          <div className="nodata-wrap">
-            <div className="nodata">
-              <img
-                alt=""
-                src={require("../../../image/feedback.png")}
-                className="nodata-img"
-              />
-              <div className="nodata-txt">敬请期待</div>
-            </div>
-          </div> */}
         </div>
       </div>
     );

@@ -206,16 +206,6 @@ export default class Mail extends Component {
               </ConfigProvider>
             </div>
           </div>
-          <div className={`nodata-wrap${data.length ? " hide" : " show-flex"}`}>
-            <div className="nodata">
-              <img
-                alt=""
-                src={require("../../../image/nomail.png")}
-                className="nodata-img"
-              />
-              <div className="nodata-txt">暂无任何消息</div>
-            </div>
-          </div>
         </div>
       </div>
     );
