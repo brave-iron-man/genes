@@ -1,9 +1,27 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useLayoutEffect } from "react";
 import { Icon } from "antd";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
+import { history } from "../../../App";
+import api from "../../../fetch/fetch";
+import { handleFetchGet, handleFetchPost } from "../../../request/request";
 import "../../../style/mailDetail.less";
 const breadcrumb = ["消息中心", "站内信", "详情"];
+// const breadcrumb = ["消息中心", "反馈列表", "反馈详情"];
 const MailDetail = props => {
+  // 用户反馈详情
+  const [mess, setMess] = useState({});
+  const contentFn = () => {
+    handleFetchPost(api.content, {
+      mess_id: props.location.state.id
+    })
+      .then(res => {
+        console.log(res);
+      })
+      .catch(err => {});
+  };
+  useEffect(() => {
+    contentFn();
+  }, [mess]);
   return (
     <div className="mail-detail">
       <div className="mail-detail-header">

@@ -2,12 +2,14 @@
  * @Author: wangyao 
  * @Date: 2019-08-05 15:11:57 
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-04 17:39:03
+ * @Last Modified time: 2019-12-06 09:14:24
  */
 .feedback {
   height: 100%;
   padding: 29px 30px;
   .flex() {
+    display: flex;
+    align-items: center;
   }
   .title {
     display: flex;
@@ -68,21 +70,59 @@
     }
     .editor-upload-right-rule {
       margin-top: 17px;
-      margin-bottom: 30px;
+      // margin-bottom: 30px;
       font-size: 14px;
       line-height: 20px;
       color: rgba(153, 153, 153, 1);
     }
     .editor-upload-right-submit {
-      display: flex;
-      align-items: center;
+      .flex();
       justify-content: center;
       width: 124px;
       height: 40px;
+      margin-top: 30px;
       font-size: 14px;
       color: #fff;
       border-radius: 2px;
       cursor: pointer;
+    }
+    .editor-upload-attach {
+      margin-top: 10px;
+      .eu-attach-li {
+        .flex();
+        justify-content: space-between;
+        width: 247px;
+        height: 50px;
+        padding-left: 10px;
+        padding-right: 20px;
+        border-radius: 2px;
+        border: 1px solid rgba(204, 204, 204, 1);
+      }
+      .eua-li-left,
+      .eua-li-right {
+        .flex();
+      }
+      .eual-left-txt {
+        max-width: 120px;
+        margin-left: 10px;
+        font-size: 14px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: rgba(102, 102, 102, 1);
+      }
+      .eua-li-right {
+        cursor: pointer;
+      }
+      .eual-right-icon {
+        font-size: 16px;
+        margin-right: 5px;
+        color: rgba(153, 153, 153, 1);
+      }
+      .eual-right-txt {
+        font-size: 12px;
+        color: rgba(102, 102, 102, 1);
+      }
     }
   }
 }

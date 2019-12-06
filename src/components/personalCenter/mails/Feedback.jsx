@@ -1,22 +1,52 @@
 import React, { Component } from "react";
-import axios from "axios";
 import E from "wangeditor";
-import { Input, Select, Upload, Icon, Button } from "antd";
+import { Input, Select, Upload, Icon, Button, message } from "antd";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
+import { history } from "../../../App";
+import api from "../../../fetch/fetch";
+import {
+  handleFetchGet,
+  handleFetchPost,
+  handleFetchPostJson
+} from "../../../request/request";
 import { sRe } from "../../../utils/utils";
 import "../../../style/feedback";
+// 上传附件个数
+let count = 0;
 const title = ["消息中心", "反馈"];
+const accept = [
+  ".txt",
+  ".tsv",
+  ".csv",
+  ".xls",
+  ".xlsx",
+  ".tre",
+  ".rar",
+  ".zip"
+];
 // 过滤所有标签及属性
 let reEle = /<.*?>|(&lt;.*?&gt;)/gi;
 let reHtml = /(&lt;|<(?!img|p|\/p|h1|h2|h3|h4|h5|h6|\/h1|\/h2|\/h3|\/h4|\/h5|\/h6|span|\/span|br).*?>|&gt;)/gi;
 // let reHtml = /(&lt;|<(?!img|p|\/p|(h[123456])|\/(h[123456])|span|\/span|br).*?>|&gt;)$/gi;
+// 判断文件格式是否正确
+const fileFormatFn = (file, arr) => {
+  let isCorrectFormat = false;
+  for (let i = 0; i < arr.length; i++) {
+    if (file.endsWith(arr[i])) {
+      isCorrectFormat = true;
+      break;
+    }
+  }
+  return isCorrectFormat;
+};
 export default class Feedback extends Component {
   state = {
     title: "", // 标题
     titleErr: false, // 标题error
     textarea: "", // 编辑器
     tag: "微生物分析入口-上传文件", // 标签
-    upload: "" // 上传
+    upload: "", // 上传
+    attach: [] // 附件
   };
   async componentDidMount() {
     let editor = new E("#wangEditor");
@@ -74,16 +104,53 @@ export default class Feedback extends Component {
     });
   };
 
+  // 删除附件
+  deleteFiles = value => {
+    --count;
+    let arr = [...this.state.attach];
+    this.setState({
+      attach: arr.filter(item => item !== value)
+    });
+  };
+
   // 提交
   submit = () => {};
   render() {
     const uploadProps = {
       showUploadList: false,
-      accept: ".png, .jpg, .jpeg, .txt, .tsv, .csv",
+      accept: ".txt, .tsv, .csv, .xls, .xlsx, .tre, .rar, .zip",
       beforeUpload: file => {
-        console.log(file);
+        if (file.size / 1024 / 1024 > 5) {
+          message.error("文件最大不超过5M!");
+          return false;
+        } else if (!fileFormatFn(file.name, accept)) {
+          message.error("文件格式不正确!");
+          return false;
+        } else if (count >= 6) {
+          message.error("最多只能上传6个文件!");
+          return false;
+        }
       },
-      customRequest: obj => {}
+      customRequest: obj => {
+        if (this.state.attach.indexOf(obj.file.name) === -1) {
+          ++count;
+        }
+        let data = new FormData();
+        data.append("attach", obj.file);
+        handleFetchPostJson(api.mess_attach, data)
+          .then(res => {
+            if (res.data.code === 2000) {
+              if (this.state.attach.indexOf(obj.file.name) === -1) {
+                this.setState(state => ({
+                  attach: [...state.attach, obj.file.name]
+                }));
+              }
+            } else {
+              --count;
+            }
+          })
+          .catch(err => {});
+      }
     };
     return (
       <div className="feedback">
@@ -132,8 +199,25 @@ export default class Feedback extends Component {
                 </Button>
               </Upload>
               <div className="editor-upload-right-rule">
-                允许的文件类型：txt、tsv、csv、xls、xlsx、tre、rar、zip，且不超过5MB。
+                允许的文件类型：txt、tsv、csv、xls、xlsx、tre、rar、zip，且每个不超过5MB。
               </div>
+              <ul className="editor-upload-attach">
+                {this.state.attach.map((val, index) => (
+                  <li className="eu-attach-li" key="val">
+                    <div className="eua-li-left">
+                      <div className="eual-left-icon"></div>
+                      <div className="eual-left-txt">{val}</div>
+                    </div>
+                    <div
+                      onClick={() => this.deleteFiles(val)}
+                      className="eua-li-right"
+                    >
+                      <Icon type="close" className="eual-right-icon" />
+                      <span className="eual-right-txt">删除</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
               <div
                 onClick={this.submit}
                 className="editor-upload-right-submit linear-gradient-btn-hover"

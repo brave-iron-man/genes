@@ -123,6 +123,31 @@ function handleFetchPostJson(url, dataParams) {
   });
 }
 
+/**
+ * delete删除数据
+ * @param {*} url
+ * @param {*} dataParams
+ */
+function handleFetchDelete(url, dataParams) {
+  return new Promise((resolve, reject) => {
+    axios
+      .delete(url, dataParams)
+      .then(response => {
+        if (response) {
+          if (response.status === 200) {
+            resolve(response);
+          } else {
+            response.data.code = response.status;
+            resolve(response);
+          }
+        }
+      })
+      .catch(err => {
+        reject(err);
+      });
+  });
+}
+
 function GETSERIALIZE(url, param) {
   return new Promise((resolve, reject) => {
     axios
@@ -149,5 +174,6 @@ export {
   handleFetchPatch,
   handleFetchPost,
   handleFetchPostJson,
+  handleFetchDelete,
   GETSERIALIZE
 };

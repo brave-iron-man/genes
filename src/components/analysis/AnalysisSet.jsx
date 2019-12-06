@@ -481,6 +481,7 @@ class AnalysisSet extends Component {
           });
         } else {
           this.setState({
+            sequenceData: [],
             seq_data_path: path,
             seq_data_pathErr: "选择的文件有误，请重新选择！"
           });
@@ -508,6 +509,7 @@ class AnalysisSet extends Component {
           );
         } else {
           this.setState({
+            groupingData: [],
             group_data_path: path,
             group_data_pathErr: "分组文件选择有误，请重新选择！"
           });

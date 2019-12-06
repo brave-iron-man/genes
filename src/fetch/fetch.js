@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-04 11:25:27
+ * @Last Modified time: 2019-12-05 09:45:46
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -121,5 +121,10 @@ export default {
   upload_group_table: "micdiv/upload_group_table/", // 上传本地分组文件
   upload_tree: "micdiv/upload_tree/", // 上传本地树形文件
   out_sample: "micdiv/out_sample/", // 选择示例OTU数据
-  mess_list: "message/mess_list/" // 用户获取反馈信列表
+  feedback: "message/feedback/", // 用户提交反馈信
+  mess_list: "message/mess_list/", // 用户获取反馈信列表
+  mess_pic: "message/mess_pic/", //用户反馈信上传、粘贴图片
+  mess_attach: "message/mess_attach/", // 用户反馈信上传附件
+  mess_table: "message/mess_table/", // 用户删除反馈信列表
+  content: "message/content/" // 用户查看反馈信详情
 };

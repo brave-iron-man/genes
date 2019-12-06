@@ -1,78 +1,124 @@
 import React, { Component } from "react";
-import { Table, ConfigProvider, Pagination, Checkbox } from "antd";
+import { Table, ConfigProvider, Pagination, Checkbox, message } from "antd";
 import zhCN from "antd/es/locale/zh_CN";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
-import { handleFetchGet, handleFetchPost } from "../../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPost,
+  handleFetchDelete
+} from "../../../request/request";
 import "../../../style/mail";
 const breadcrumb = ["消息中心", "反馈列表"];
+const columns = [
+  {
+    title: "主题",
+    dataIndex: "theme"
+    // sorter: true
+  },
+  {
+    title: "发布时间",
+    dataIndex: "time"
+    // sorter: true
+  },
+  {
+    title: "类型",
+    dataIndex: "type"
+    // sorter: true
+  }
+];
 
 export default class Mail extends Component {
   state = {
     admin: false, // 管理员
+    loading: false,
     data: [],
     page: 1, // 当前页
-    total: 200,
+    total: 0,
     pageSize: 10, // 每页条数
     selectedRowKeys: [] // 选中的keys
   };
-  columns = [
-    {
-      title: "theme",
-      dataIndex: "theme",
-      sorter: true,
-      onCell: (record, rowIndex) => {
-        console.log(111);
-      }
-    },
-    {
-      title: "time",
-      dataIndex: "time",
-      sorter: true
-    },
-    {
-      title: "type",
-      dataIndex: "type",
-      sorter: true
-    }
-  ];
 
   async componentDidMount() {
-    this.setState({
-      data: [
-        {
-          key: "1",
-          theme: <span className="ms-cell ms-read">table</span>,
-          time: "2019.11.22",
-          type: "广告"
-        },
-        {
-          key: "2",
-          theme: <span className="ms-cell">table2</span>,
-          time: "2019.11.22",
-          type: "工具"
-        }
-      ]
-    });
+    this.messList(1);
   }
+
+  // 处理table数据
+  dataFn = res => {
+    let arr = [];
+    res.res_list.forEach((val, index) => {
+      arr.push({
+        key: val.mess_id,
+        theme: (
+          <span onClick={() => this.goDetail(val)} className="ms-cell ms-read">
+            {val.title}
+          </span>
+        ),
+        time: val.send_time,
+        type: val.type,
+        id: val.mess_id
+      });
+    });
+    this.setState({
+      data: arr,
+      loading: false,
+      total: res.count
+    });
+  };
+  // 反馈列表
+  messList = page => {
+    this.setState({
+      loading: true,
+      page: page
+    });
+    handleFetchPost(api.mess_list, {
+      page: page
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.dataFn(res.data);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 删除反馈
+  messTable = () => {
+    handleFetchDelete(api.mess_table, {
+      feed_list: JSON.stringify(this.state.selectedRowKeys)
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.messList(this.state.page);
+        } else {
+          message.error("删除失败！");
+        }
+      })
+      .catch(err => {});
+  };
 
   // 表格change
   tableChange = (pagination, filters, sorter) => {
     console.log(sorter);
   };
   // 去详情页
-  goDetail = () => {
-    console.log(1);
-    history.push("/backend/mailWrap/mailDetail");
+  goDetail = val => {
+    history.push({
+      pathname: "/backend/mailWrap/mailDetail",
+      state: {
+        id: val.mess_id
+      }
+    });
   };
 
   // 分页
   onPaginationChange = (page, pageSize) => {
-    this.setState({
-      page: page,
-      pageSize: pageSize
-    });
+    this.messList(page);
+    // this.setState({
+    //   page: page,
+    //   pageSize: pageSize
+    // });
   };
 
   // 选择每页的条数
@@ -98,25 +144,28 @@ export default class Mail extends Component {
       selectedRowKeys: e.target.checked ? [...this.checkKeys()] : []
     });
   };
+
   // 删除
   delete = () => {
+    console.log(this.state.selectedRowKeys);
     if (!this.state.selectedRowKeys.length) {
       return;
     }
-    let data = [...this.state.data];
-    let keys = [...this.state.selectedRowKeys];
-    keys.forEach((item, i) => {
-      for (let j = 0; j < data.length; j++) {
-        if (data[j].key === item) {
-          data.splice(j, 1);
-          --j;
-        }
-      }
-    });
-    this.setState({
-      data: data,
-      selectedRowKeys: []
-    });
+    this.messTable();
+    // let data = [...this.state.data];
+    // let keys = [...this.state.selectedRowKeys];
+    // keys.forEach((item, i) => {
+    //   for (let j = 0; j < data.length; j++) {
+    //     if (data[j].key === item) {
+    //       data.splice(j, 1);
+    //       --j;
+    //     }
+    //   }
+    // });
+    // this.setState({
+    //   data: data,
+    //   selectedRowKeys: []
+    // });
   };
   render() {
     const { pageSize, total, selectedRowKeys, data } = this.state;
@@ -148,10 +197,10 @@ export default class Mail extends Component {
             <ConfigProvider locale={zhCN}>
               <Table
                 pagination={false}
-                rowSelection={rowSelection}
-                columns={this.columns}
+                columns={columns}
                 dataSource={data}
-                onChange={this.tableChange}
+                rowSelection={rowSelection}
+                // onChange={this.tableChange}
               />
             </ConfigProvider>
             <div className="mst-pagination">
@@ -178,21 +227,26 @@ export default class Mail extends Component {
                 >
                   删除
                 </div>
-                <div className="mstp-operate-read mstp-operate-active">
-                  {this.state.admin ? "发送信息" : "添加反馈"}
+                <div
+                  onClick={() => {
+                    history.push("/backend/mailWrap/feedback");
+                  }}
+                  className="mstp-operate-read mstp-operate-active"
+                >
+                  添加反馈
                 </div>
               </div>
               <ConfigProvider locale={zhCN}>
                 <Pagination
                   size="small"
                   total={total}
-                  showSizeChanger
+                  // showSizeChanger
                   showQuickJumper
                   pageSize={pageSize}
                   onChange={this.onPaginationChange}
                   showTotal={count => `共 ${count} 条`}
-                  onShowSizeChange={this.onShowSizeChange}
-                  pageSizeOptions={["10", "20", "30", "40"]}
+                  // onShowSizeChange={this.onShowSizeChange}
+                  // pageSizeOptions={["10", "20", "30", "40"]}
                 />
               </ConfigProvider>
             </div>

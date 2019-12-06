@@ -190,6 +190,15 @@ export default class Mail extends Component {
                 >
                   标记已读
                 </div>
+                {/* <div
+                  className={`mstp-operate-read${
+                    this.state.selectedRowKeys.length
+                      ? " mstp-operate-active"
+                      : ""
+                  }`}
+                >
+                  标记未读
+                </div> */}
               </div>
               <ConfigProvider locale={zhCN}>
                 <Pagination

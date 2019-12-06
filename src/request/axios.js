@@ -9,8 +9,8 @@ const REQUEST_HEADERS = {};
 let baseURL = "";
 
 if (process.env.NODE_ENV === "development") {
-  baseURL = "https://www.genescloud.cn:9090/api/v1/";
-  // baseURL = "http://47.103.176.40:9999/api/v1/";
+  // baseURL = "https://www.genescloud.cn:9090/api/v1/";
+  baseURL = "http://47.103.176.40:9999/api/v1/";
 } else if (process.env.NODE_ENV === "production") {
   baseURL = "https://www.genescloud.cn/api/v1/";
 }
@@ -116,5 +116,8 @@ export default {
   },
   patch(...options) {
     return instance.patch(...options);
+  },
+  delete(...options) {
+    return instance.delete(...options);
   }
 };
