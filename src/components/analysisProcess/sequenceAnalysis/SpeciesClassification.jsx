@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Button, message } from "antd";
+import { Tabs, Icon, Collapse, Button, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -13,15 +13,29 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce,
-  renderOptionMethod
+  debounce
 } from "../../../utils/tableMethods";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
+import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
+import {
+  SelectComponent,
+  CheckboxComponent,
+  RadioComponent,
+  SelectAnalysisComponent
+} from "../../common/analysisCommon/FormComponent";
 import { speciesClassification_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
+import $ from "jquery";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const iconSelectedArr = [
+  {
+    icon: "icon-gary_species_accumulation",
+    iconActive: "icon-species_accumulation"
+  }
+];
 
 class SpeciesClassification extends Component {
   constructor(props) {
@@ -40,7 +54,8 @@ class SpeciesClassification extends Component {
       png_url: "",
       pdf_url: "",
       isImage: true,
-      reSet: false
+      reSet: false,
+      selected: [true]
     };
   }
 
@@ -118,6 +133,33 @@ class SpeciesClassification extends Component {
     });
   };
 
+  selectClick = index => {
+    const selected = this.state.selected;
+    for (let i = 0; i < selected.length; i++) {
+      if (i === index) {
+        selected[i] = true;
+      } else {
+        selected[i] = false;
+      }
+    }
+    this.setState({
+      selected: selected,
+      radioDisabled: index === 1 ? false : true
+    });
+  };
+
+  collapseChange = () => {
+    this.setState({}, () => {
+      $("#color-button").colpick({
+        layout: "rgbhex",
+        livePreview: true,
+        onSubmit: (hsb, hex, rgb, el) => {
+          $(el).colpickHide();
+        }
+      });
+    });
+  };
+
   submitClick = () => {};
 
   render() {
@@ -132,7 +174,8 @@ class SpeciesClassification extends Component {
       img_data,
       png_url,
       pdf_url,
-      reSet
+      reSet,
+      selected
     } = this.state;
     return (
       <div className="analysis-container">
@@ -214,12 +257,12 @@ class SpeciesClassification extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">OTU表格</span>
-                      <Select value={otuData} onChange={this.selectChange}>
-                        {renderOptionMethod(tableOptions)}
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={otuData}
+                      selectOptionsArr={tableOptions}
+                      labelName="OTU表格"
+                      selectChange={this.selectChange}
+                    />
                   </div>
                   <div className="button-container">
                     {tableOptions.length === 1 || tableOptions.length === 0 ? (
@@ -236,35 +279,84 @@ class SpeciesClassification extends Component {
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
-                <div className="right-process-overview">
+                <div className="right-process-overview chart-adjustment-conatiner">
                   <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
+                    onChange={this.collapseChange}
                   >
-                    <Panel
-                      header="图表设置"
-                      key="1"
-                      style={customPanelStyle}
-                    ></Panel>
-                    <Panel
-                      header="主标题设置"
-                      key="2"
-                      style={customPanelStyle}
-                    ></Panel>
-                    <Panel
-                      header="Y轴设置"
-                      key="3"
-                      style={customPanelStyle}
-                    ></Panel>
-                    <Panel
-                      header="Z轴设置"
-                      key="4"
-                      style={customPanelStyle}
-                    ></Panel>
+                    <Panel header="图表设置" key="1" style={customPanelStyle}>
+                      <div className="chart-adjustment-detail">
+                        <div className="adjustment-form-container">
+                          <SelectComponent
+                            selectOptionsArr={["Accent"]}
+                            value="Accent"
+                            labelName="图表颜色"
+                          />
+
+                          <div className="form-details">
+                            <span className="form-label">图表类型</span>
+                            <div className="form-element">
+                              <SelectedIcon
+                                selectClick={this.selectClick}
+                                selected={selected}
+                                iconSelectedArr={iconSelectedArr}
+                              />
+                            </div>
+                          </div>
+
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加趋势线"
+                          />
+
+                          <RadioComponent
+                            radioArr={[
+                              { value: 1, name: "上" },
+                              { value: 2, name: "下" },
+                              { value: 3, name: "左" },
+                              { value: 4, name: "右" }
+                            ]}
+                            value={1}
+                            labelName="图注位置"
+                          />
+
+                          <SelectComponent
+                            selectOptionsArr={["0.5"]}
+                            value="0.5"
+                            labelName="条形宽度"
+                          />
+                        </div>
+                      </div>
+                    </Panel>
+                    <Panel header="主标题设置" key="2" style={customPanelStyle}>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent modalTitle="文本样式" />
+                      </div>
+                    </Panel>
+                    <Panel header="X轴设置" key="3" style={customPanelStyle}>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent modalTitle="标题样式" />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          type="tag"
+                          isRotate={true}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel header="Y轴设置" key="4" style={customPanelStyle}>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent modalTitle="标题样式" />
+                        <TitleModalComponent modalTitle="标签样式" type="tag" />
+                      </div>
+                    </Panel>
                   </Collapse>
+                  <div className="update-chart-container">
+                    <div className="button-element">更新绘图</div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

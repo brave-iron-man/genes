@@ -4,6 +4,7 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -14,6 +15,17 @@ import { handleFetchPostJson } from "../../../request/request";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const fonteSize = { fontSize: "35px" };
+const iconSelectedArr = [
+  { icon: "icon-g-report-venn", iconActive: "icon-report-venn" },
+  {
+    icon: "icon-g-barplot",
+    iconActive: "icon-vertical-barplot"
+  },
+  {
+    icon: "icon-g-flowerplot",
+    iconActive: "icon-color-flowerplot"
+  }
+];
 
 class VeenComponent extends Component {
   constructor(props) {
@@ -197,56 +209,11 @@ class VeenComponent extends Component {
                   <div className="form-container">
                     <div className="element-detail venn-select-element">
                       <span className="form-content-label">图表类型</span>
-                      <div className="image-container1">
-                        <div
-                          className="image-details"
-                          onClick={() => this.selectClick(0)}
-                        >
-                          {selected[0] ? (
-                            <IconFontSymbol
-                              icon="icon-wayne1"
-                              style={fonteSize}
-                            />
-                          ) : (
-                            <IconFontSymbol
-                              icon="icon-g_wayne"
-                              style={fonteSize}
-                            />
-                          )}
-                        </div>
-                        <div
-                          className="image-details"
-                          onClick={() => this.selectClick(1)}
-                        >
-                          {selected[1] ? (
-                            <IconFontSymbol
-                              icon="icon-histogram"
-                              style={fonteSize}
-                            />
-                          ) : (
-                            <IconFontSymbol
-                              icon="icon-g_histogram"
-                              style={fonteSize}
-                            />
-                          )}
-                        </div>
-                        <div
-                          className="image-details"
-                          onClick={() => this.selectClick(2)}
-                        >
-                          {selected[2] ? (
-                            <IconFontSymbol
-                              icon="icon-flowerplot1"
-                              style={fonteSize}
-                            />
-                          ) : (
-                            <IconFontSymbol
-                              icon="icon-g_flowerplot"
-                              style={fonteSize}
-                            />
-                          )}
-                        </div>
-                      </div>
+                      <SelectedIcon
+                        selectClick={this.selectClick}
+                        selected={selected}
+                        iconSelectedArr={iconSelectedArr}
+                      />
                     </div>
                     {/* <div className="element-detail">
                       <span className="form-content-label">分类水平</span>

@@ -3,6 +3,8 @@ import BackendNav from "../components/common/BackendNav";
 import LeftNavBack from "../components/common/LeftNavBack";
 import AnalysisProcessRouter from "../routers/AnalysisProcessRouter";
 import { AnalysisProcessRoutes } from "../utils/routes-config.js";
+import "../style/colpick.less";
+import "jquery-colpick";
 import "../style/analysisCommon";
 import "../style/introduceCommon";
 import "../style/projectOverview";

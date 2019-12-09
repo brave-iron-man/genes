@@ -12,10 +12,9 @@
     }
   }
 
-  .analysis-process-content {
+  .analysis-process-content1 {
     margin-top: 20px;
     height: calc(~"100% - 90px");
-    // width: calc(~"100% - 264px");
     .iframe-container {
       height: 200%;
       background: #fff;
@@ -29,6 +28,15 @@
       font: 11px sans-serif;
       color: rgb(0, 0, 0);
     }
+  }
+
+  .analysis-process-content {
+    margin-top: 20px;
+    height: calc(~"100% - 90px");
+    // width: calc(~"100% - 264px");
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
 
     .ant-tabs-nav {
       font-size: 16px;
@@ -36,17 +44,18 @@
     }
     .left-process-content {
       background: #fff;
-      margin-right: 1%;
+      margin-right: 10px;
       padding: 0 20px;
-      width: 67%;
-      float: left;
+      // width: 67%;
+      // float: left;
       height: 100%;
+      width: calc(~"100% - 450px");
     }
     .right-process-content {
       background: #fff;
-      width: 32%;
+      width: 440px;
       padding: 0 20px;
-      float: left;
+      // float: left;
       height: 100%;
       .ant-tabs-nav {
         .ant-tabs-tab {
@@ -55,7 +64,7 @@
         }
       }
       .right-process-overview {
-        height: 400px;
+        height: 450px;
         overflow-y: auto;
         .ant-collapse-header {
           color: rgba(0, 0, 0, 0.6) !important;
@@ -188,4 +197,136 @@
   vertical-align: -0.15em;
   fill: currentColor;
   overflow: hidden;
+}
+
+.chart-adjustment-conatiner {
+  .ant-collapse-content {
+    .ant-collapse-content-box {
+      padding-right: 0px;
+    }
+  }
+
+  .chart-adjustment-detail {
+    width: 100%;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    padding-top: 10px;
+    padding-left: 25px;
+    .modal-container {
+      .modal-title {
+        font-family: PingFang-SC-Bold, PingFang-SC;
+        font-weight: bold;
+        color: rgba(0, 0, 0, 0.6);
+      }
+    }
+    .modal-top-border {
+      margin-top: 20px;
+    }
+
+    .adjustment-form-container {
+      .form-details {
+        padding-top: 15px;
+        padding-bottom: 15px;
+        .form-label {
+          display: inline-block;
+          width: 80px;
+          text-align: left;
+          font-family: PingFang-SC-Medium, PingFang-SC;
+          font-weight: 500;
+          color: rgba(0, 0, 0, 0.6);
+        }
+        .form-element {
+          display: inline-block;
+          .ant-select {
+            font-family: PingFang-SC-Medium, PingFang-SC;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.8);
+            width: 220px;
+          }
+          .ant-input {
+            width: 220px;
+          }
+          .ant-checkbox-wrapper {
+            font-family: PingFang-SC-Medium, PingFang-SC;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.4);
+          }
+          .ant-radio-group {
+            font-family: PingFang-SC-Medium, PingFang-SC;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.4);
+          }
+          .image-container1 {
+            display: flex;
+            .image-details {
+              width: 30px;
+              height: 30px;
+              cursor: pointer;
+              margin-right: 20px;
+              margin-bottom: 10px;
+            }
+          }
+          .form-element-color-container {
+            width: 220px;
+            height: 34px;
+            background: rgba(245, 245, 245, 1);
+            border-radius: 2px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            position: relative;
+            cursor: pointer;
+            .color-sample {
+              height: 15px;
+              width: 15px;
+              background: red;
+              margin-right: 5px;
+            }
+            .color-rgba {
+              border-right: 1px solid rgba(0, 0, 0, 0.1);
+              padding-right: 10px;
+              margin-right: 10px;
+              font-family: Helvetica;
+              color: rgba(0, 0, 0, 0.4);
+              font-weight: normal;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .ant-collapse-item:after {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    height: 1px;
+    width: 100%;
+    display: block;
+    content: "";
+    margin-left: 16px;
+    padding-top: 5px;
+    margin-bottom: 5px;
+  }
+}
+
+.update-chart-container {
+  width: 100%;
+  margin-top: 20px;
+  text-align: right;
+  padding-right: 10px;
+  .button-element {
+    display: inline-block;
+    width: 86px;
+    height: 36px;
+    text-align: center;
+    line-height: 36px;
+    color: #fff;
+    background: linear-gradient(
+      270deg,
+      rgba(0, 92, 255, 1) 0%,
+      rgba(20, 191, 255, 1) 100%
+    );
+    box-shadow: 0px 2px 4px 0px rgba(44, 51, 59, 0.1);
+    border-radius: 2px;
+    cursor: pointer;
+  }
 }

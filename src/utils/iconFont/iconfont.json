@@ -20,20 +20,6 @@
       "unicode_decimal": 58901
     },
     {
-      "icon_id": "11741935",
-      "name": "alpha 3",
-      "font_class": "alpha",
-      "unicode": "e616",
-      "unicode_decimal": 58902
-    },
-    {
-      "icon_id": "11741936",
-      "name": "beta 2",
-      "font_class": "beta",
-      "unicode": "e617",
-      "unicode_decimal": 58903
-    },
-    {
       "icon_id": "11741938",
       "name": "difference 2",
       "font_class": "difference",
@@ -43,7 +29,7 @@
     {
       "icon_id": "11742002",
       "name": "overview",
-      "font_class": "overview",
+      "font_class": "project-overview",
       "unicode": "e619",
       "unicode_decimal": 58905
     },
@@ -78,7 +64,7 @@
     {
       "icon_id": "11765828",
       "name": "overview",
-      "font_class": "overview1",
+      "font_class": "analysis-overview",
       "unicode": "e61e",
       "unicode_decimal": 58910
     },
@@ -90,30 +76,23 @@
       "unicode_decimal": 58911
     },
     {
-      "icon_id": "11766523",
-      "name": "analysis",
-      "font_class": "analysis",
-      "unicode": "e620",
-      "unicode_decimal": 58912
-    },
-    {
       "icon_id": "11766524",
       "name": "cloud",
-      "font_class": "cloud",
+      "font_class": "cloudfile",
       "unicode": "e621",
       "unicode_decimal": 58913
     },
     {
       "icon_id": "11766525",
       "name": "doc",
-      "font_class": "doc",
+      "font_class": "file",
       "unicode": "e622",
       "unicode_decimal": 58914
     },
     {
       "icon_id": "11766527",
       "name": "microorganism",
-      "font_class": "microorganism",
+      "font_class": "microbio",
       "unicode": "e623",
       "unicode_decimal": 58915
     },
@@ -169,7 +148,7 @@
     {
       "icon_id": "11778891",
       "name": "doc",
-      "font_class": "doc1",
+      "font_class": "directory",
       "unicode": "e62b",
       "unicode_decimal": 58923
     },
@@ -183,7 +162,7 @@
     {
       "icon_id": "11781216",
       "name": "abundance_map",
-      "font_class": "abundance_map",
+      "font_class": "abundance",
       "unicode": "e62f",
       "unicode_decimal": 58927
     },
@@ -204,7 +183,7 @@
     {
       "icon_id": "11781220",
       "name": "histogram-1",
-      "font_class": "histogram-1",
+      "font_class": "drawing-pieplot",
       "unicode": "e633",
       "unicode_decimal": 58931
     },
@@ -232,7 +211,7 @@
     {
       "icon_id": "11781227",
       "name": "NMDS",
-      "font_class": "NMDS",
+      "font_class": "nmds",
       "unicode": "e63a",
       "unicode_decimal": 58938
     },
@@ -246,42 +225,35 @@
     {
       "icon_id": "11781229",
       "name": "wayne",
-      "font_class": "wayne",
+      "font_class": "venn",
       "unicode": "e63c",
       "unicode_decimal": 58940
     },
     {
       "icon_id": "11781314",
       "name": "main_ingredient",
-      "font_class": "main_ingredient",
+      "font_class": "pca",
       "unicode": "e63e",
       "unicode_decimal": 58942
     },
     {
       "icon_id": "11781412",
       "name": "hot_map",
-      "font_class": "hot_map",
+      "font_class": "heatmap",
       "unicode": "e63d",
       "unicode_decimal": 58941
     },
     {
       "icon_id": "11786244",
       "name": "3D主成分",
-      "font_class": "Dzhuchengfen",
+      "font_class": "3dpca",
       "unicode": "e63f",
       "unicode_decimal": 58943
     },
     {
-      "icon_id": "11786245",
-      "name": "network",
-      "font_class": "network1",
-      "unicode": "e640",
-      "unicode_decimal": 58944
-    },
-    {
       "icon_id": "11786722",
       "name": "box_diagram",
-      "font_class": "box_diagram1",
+      "font_class": "boxplot",
       "unicode": "e641",
       "unicode_decimal": 58945
     },
@@ -295,44 +267,324 @@
     {
       "icon_id": "11915518",
       "name": "g_histogram",
-      "font_class": "g_histogram",
+      "font_class": "g-barplot",
       "unicode": "e643",
       "unicode_decimal": 58947
     },
     {
       "icon_id": "11915519",
       "name": "flowerplot",
-      "font_class": "flowerplot1",
+      "font_class": "color-flowerplot",
       "unicode": "e644",
       "unicode_decimal": 58948
     },
     {
       "icon_id": "11915520",
       "name": "g_flowerplot",
-      "font_class": "g_flowerplot",
+      "font_class": "g-flowerplot",
       "unicode": "e645",
       "unicode_decimal": 58949
     },
     {
       "icon_id": "11915521",
       "name": "histogram",
-      "font_class": "histogram",
+      "font_class": "vertical-barplot",
       "unicode": "e646",
       "unicode_decimal": 58950
     },
     {
       "icon_id": "11915522",
       "name": "wayne",
-      "font_class": "wayne1",
+      "font_class": "report-venn",
       "unicode": "e647",
       "unicode_decimal": 58951
     },
     {
       "icon_id": "11915523",
       "name": "g_wayne",
-      "font_class": "g_wayne",
+      "font_class": "g-report-venn",
       "unicode": "e648",
       "unicode_decimal": 58952
+    },
+    {
+      "icon_id": "11920399",
+      "name": "project_flow_1.2",
+      "font_class": "project-flow-1-2",
+      "unicode": "e649",
+      "unicode_decimal": 58953
+    },
+    {
+      "icon_id": "11920400",
+      "name": "project_flow_1.3",
+      "font_class": "project-flow-1-3",
+      "unicode": "e64a",
+      "unicode_decimal": 58954
+    },
+    {
+      "icon_id": "11920401",
+      "name": "project_flow_1.1",
+      "font_class": "project-flow1-1",
+      "unicode": "e64b",
+      "unicode_decimal": 58955
+    },
+    {
+      "icon_id": "11920402",
+      "name": "project_flow_1.7",
+      "font_class": "project-flow-1-7",
+      "unicode": "e64c",
+      "unicode_decimal": 58956
+    },
+    {
+      "icon_id": "11920403",
+      "name": "project_flow_1.4",
+      "font_class": "project-flow-1-4",
+      "unicode": "e64d",
+      "unicode_decimal": 58957
+    },
+    {
+      "icon_id": "11920404",
+      "name": "project_flow_1.6",
+      "font_class": "project-flow-1-6",
+      "unicode": "e64e",
+      "unicode_decimal": 58958
+    },
+    {
+      "icon_id": "11920405",
+      "name": "project_reference_3.2",
+      "font_class": "project-reference-3-2",
+      "unicode": "e64f",
+      "unicode_decimal": 58959
+    },
+    {
+      "icon_id": "11920406",
+      "name": "project_flow_1.8",
+      "font_class": "project-flow-1-8",
+      "unicode": "e650",
+      "unicode_decimal": 58960
+    },
+    {
+      "icon_id": "11920407",
+      "name": "project_reference_3.3",
+      "font_class": "project-reference-3-3",
+      "unicode": "e651",
+      "unicode_decimal": 58961
+    },
+    {
+      "icon_id": "11920408",
+      "name": "project_reference_3.4",
+      "font_class": "project-reference-3-4",
+      "unicode": "e652",
+      "unicode_decimal": 58962
+    },
+    {
+      "icon_id": "11920409",
+      "name": "project_reference_3.5",
+      "font_class": "project-reference-3-5",
+      "unicode": "e653",
+      "unicode_decimal": 58963
+    },
+    {
+      "icon_id": "11920410",
+      "name": "project_reference_3.8",
+      "font_class": "project-reference-3-8",
+      "unicode": "e654",
+      "unicode_decimal": 58964
+    },
+    {
+      "icon_id": "11920411",
+      "name": "project_reference_3.1",
+      "font_class": "project-reference-3-1",
+      "unicode": "e655",
+      "unicode_decimal": 58965
+    },
+    {
+      "icon_id": "11920412",
+      "name": "project_reference_3.6",
+      "font_class": "project-reference-3-6",
+      "unicode": "e656",
+      "unicode_decimal": 58966
+    },
+    {
+      "icon_id": "11920413",
+      "name": "project_reference_3.7",
+      "font_class": "project-reference-3-7",
+      "unicode": "e657",
+      "unicode_decimal": 58967
+    },
+    {
+      "icon_id": "11920414",
+      "name": "project_reference_3.9",
+      "font_class": "project-reference-3-9",
+      "unicode": "e658",
+      "unicode_decimal": 58968
+    },
+    {
+      "icon_id": "11920415",
+      "name": "project_result_2.5",
+      "font_class": "project-result-2-5",
+      "unicode": "e659",
+      "unicode_decimal": 58969
+    },
+    {
+      "icon_id": "11920416",
+      "name": "project_result_2.2",
+      "font_class": "project-result-2-2",
+      "unicode": "e65a",
+      "unicode_decimal": 58970
+    },
+    {
+      "icon_id": "11920417",
+      "name": "project_result_2.4",
+      "font_class": "project-result-2-4",
+      "unicode": "e65b",
+      "unicode_decimal": 58971
+    },
+    {
+      "icon_id": "11920418",
+      "name": "project_result_2.6",
+      "font_class": "project-result-2-6",
+      "unicode": "e65c",
+      "unicode_decimal": 58972
+    },
+    {
+      "icon_id": "11920419",
+      "name": "project_result_2.1",
+      "font_class": "project-result-2-1",
+      "unicode": "e65d",
+      "unicode_decimal": 58973
+    },
+    {
+      "icon_id": "11920420",
+      "name": "project_result_2.8",
+      "font_class": "project-result-2-8",
+      "unicode": "e65e",
+      "unicode_decimal": 58974
+    },
+    {
+      "icon_id": "11920421",
+      "name": "project_result_2.3",
+      "font_class": "project-result-2-3",
+      "unicode": "e65f",
+      "unicode_decimal": 58975
+    },
+    {
+      "icon_id": "11920422",
+      "name": "project_result_2.9",
+      "font_class": "project-result-2-9",
+      "unicode": "e660",
+      "unicode_decimal": 58976
+    },
+    {
+      "icon_id": "11920423",
+      "name": "project_result_2.7",
+      "font_class": "project-result-2-7",
+      "unicode": "e661",
+      "unicode_decimal": 58977
+    },
+    {
+      "icon_id": "11920424",
+      "name": "project_flow_1.5",
+      "font_class": "project-flow-1-5",
+      "unicode": "e662",
+      "unicode_decimal": 58978
+    },
+    {
+      "icon_id": "11920425",
+      "name": "project_flow_1.9",
+      "font_class": "project-flow-1-9",
+      "unicode": "e663",
+      "unicode_decimal": 58979
+    },
+    {
+      "icon_id": "11921014",
+      "name": "alpha",
+      "font_class": "alpha",
+      "unicode": "e664",
+      "unicode_decimal": 58980
+    },
+    {
+      "icon_id": "11921015",
+      "name": "beta",
+      "font_class": "beta",
+      "unicode": "e665",
+      "unicode_decimal": 58981
+    },
+    {
+      "icon_id": "11925521",
+      "name": "pienetwork",
+      "font_class": "pienetwork",
+      "unicode": "e666",
+      "unicode_decimal": 58982
+    },
+    {
+      "icon_id": "12185854",
+      "name": "unknown",
+      "font_class": "unknown",
+      "unicode": "e667",
+      "unicode_decimal": 58983
+    },
+    {
+      "icon_id": "12185855",
+      "name": "excl",
+      "font_class": "excl",
+      "unicode": "e668",
+      "unicode_decimal": 58984
+    },
+    {
+      "icon_id": "12185856",
+      "name": "compression",
+      "font_class": "compression",
+      "unicode": "e669",
+      "unicode_decimal": 58985
+    },
+    {
+      "icon_id": "12185857",
+      "name": "zip",
+      "font_class": "zip",
+      "unicode": "e66a",
+      "unicode_decimal": 58986
+    },
+    {
+      "icon_id": "12207861",
+      "name": "gray_sequence_vertical",
+      "font_class": "gray_sequence_vertical",
+      "unicode": "e66b",
+      "unicode_decimal": 58987
+    },
+    {
+      "icon_id": "12207862",
+      "name": "gray_sequence_level",
+      "font_class": "gray_sequence_level",
+      "unicode": "e66c",
+      "unicode_decimal": 58988
+    },
+    {
+      "icon_id": "12207863",
+      "name": "gary_species_accumulation",
+      "font_class": "gary_species_accumulation",
+      "unicode": "e66d",
+      "unicode_decimal": 58989
+    },
+    {
+      "icon_id": "12207864",
+      "name": "sequence_vertical",
+      "font_class": "sequence_vertical",
+      "unicode": "e66e",
+      "unicode_decimal": 58990
+    },
+    {
+      "icon_id": "12207865",
+      "name": "sequence_level",
+      "font_class": "sequence_level",
+      "unicode": "e66f",
+      "unicode_decimal": 58991
+    },
+    {
+      "icon_id": "12207866",
+      "name": "species_accumulation",
+      "font_class": "species_accumulation",
+      "unicode": "e670",
+      "unicode_decimal": 58992
     }
   ]
 }

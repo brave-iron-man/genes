@@ -120,7 +120,7 @@ const AnalysisRoutes = [
     path: "/microbiologicalAnalysis",
     name: "微生物基因组分析",
     key: "microbiologicalAnalysis",
-    icon: "icon-microorganism",
+    icon: "icon-microbio",
     childRoutes: [
       {
         path: "/diversityAnalysis",
@@ -137,7 +137,7 @@ const AnalysisProcessRoutes = [
     path: "/projectOverview",
     name: "项目概况",
     key: "projectOverview",
-    icon: "icon-overview",
+    icon: "icon-project-overview",
     selected: false
   },
   {
