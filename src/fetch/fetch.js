@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-05 09:45:46
+ * @Last Modified time: 2019-12-10 09:13:11
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -126,5 +126,17 @@ export default {
   mess_pic: "message/mess_pic/", //用户反馈信上传、粘贴图片
   mess_attach: "message/mess_attach/", // 用户反馈信上传附件
   mess_table: "message/mess_table/", // 用户删除反馈信列表
-  content: "message/content/" // 用户查看反馈信详情
+  content: "message/content/", // 用户查看反馈信详情
+  admin_inmail: "message/admin_inmail/", // 管理员获取站内信列表
+  inmail: "message/inmail/", // 管理员删除站内信
+  sys_mess: "message/sys_mess/", // 管理员发布站内信
+  reply: "message/reply/", // 管理员回复用户消息
+  user_inmail: "message/user_inmail/", // 用户站内信列表
+  inmail_content: "message/inmail_content/", // 管理员站内信详情
+  admin_feedback: "message/admin_feedback/", // 管理员标记反馈信已读或者未读
+  admin_mark_feedback: "message/admin_mark_feedback/", // 管理员标记反馈信已读或者未读
+  feed_content: "message/feed_content/", // 用户和管理员获取反馈信内容详情
+  del_user_inmail: "message/del_user_inmail/", // 用户删除站内信
+  mark_user_inmail: "message/mark_user_inmail/", // 用户标记站内信已读未读
+  user_inmail_content: "message/user_inmail_content/" // 用户获取站内信详情
 };

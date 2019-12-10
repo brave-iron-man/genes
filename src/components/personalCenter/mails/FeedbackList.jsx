@@ -7,7 +7,8 @@ import api from "../../../fetch/fetch";
 import {
   handleFetchGet,
   handleFetchPost,
-  handleFetchDelete
+  handleFetchDelete,
+  handleFetchPatch
 } from "../../../request/request";
 import "../../../style/mail";
 const breadcrumb = ["消息中心", "反馈列表"];
@@ -28,6 +29,22 @@ const columns = [
     // sorter: true
   }
 ];
+
+// 管理员columns
+const adminColumns = [...columns];
+adminColumns.splice(2, 0, {
+  title: "状态",
+  dataIndex: "state"
+});
+
+// 组件
+const ButtonComponent = props => {
+  return (
+    <div onClick={props.fn} className={props.class}>
+      {props.txt}
+    </div>
+  );
+};
 
 export default class Mail extends Component {
   state = {
@@ -56,6 +73,7 @@ export default class Mail extends Component {
           </span>
         ),
         time: val.send_time,
+        state: val.state,
         type: val.type,
         id: val.mess_id
       });
@@ -66,13 +84,15 @@ export default class Mail extends Component {
       total: res.count
     });
   };
-  // 反馈列表
+  // 用户反馈列表
   messList = page => {
     this.setState({
       loading: true,
       page: page
     });
-    handleFetchPost(api.mess_list, {
+    let feedback;
+    feedback = this.state.admin ? api.admin_feedback : api.mess_list;
+    handleFetchPost(feedback, {
       page: page
     })
       .then(res => {
@@ -82,9 +102,12 @@ export default class Mail extends Component {
       })
       .catch(err => {});
   };
-
   // 删除反馈
-  messTable = () => {
+  delete = () => {
+    // console.log(this.state.selectedRowKeys);
+    if (!this.state.selectedRowKeys.length) {
+      return;
+    }
     handleFetchDelete(api.mess_table, {
       feed_list: JSON.stringify(this.state.selectedRowKeys)
     })
@@ -96,18 +119,63 @@ export default class Mail extends Component {
         }
       })
       .catch(err => {});
+    // let data = [...this.state.data];
+    // let keys = [...this.state.selectedRowKeys];
+    // keys.forEach((item, i) => {
+    //   for (let j = 0; j < data.length; j++) {
+    //     if (data[j].key === item) {
+    //       data.splice(j, 1);
+    //       --j;
+    //     }
+    //   }
+    // });
+    // this.setState({
+    //   data: data,
+    //   selectedRowKeys: []
+    // });
+  };
+
+  // 标记已读未读
+  read = type => {
+    handleFetchPatch(api.admin_mark_feedback, {
+      type: type,
+      mess_id_list: this.state.selectedRowKeys
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.messList();
+          this.setState({
+            selectedRowKeys: []
+          });
+        } else {
+          message.error("标记失败，请重新尝试！");
+        }
+      })
+      .catch(err => {});
   };
 
   // 表格change
   tableChange = (pagination, filters, sorter) => {
     console.log(sorter);
   };
+  // 判断是否显示回复按钮
+  isReply = status => {
+    let bool;
+    if (!this.state.admin || !status) {
+      bool = false;
+    } else {
+      bool = status === "已回复" ? true : false;
+    }
+    return bool;
+  };
   // 去详情页
   goDetail = val => {
     history.push({
       pathname: "/backend/mailWrap/mailDetail",
       state: {
-        id: val.mess_id
+        id: val.mess_id,
+        from: "feedbackList",
+        reply: this.isReply(val.state)
       }
     });
   };
@@ -145,28 +213,6 @@ export default class Mail extends Component {
     });
   };
 
-  // 删除
-  delete = () => {
-    console.log(this.state.selectedRowKeys);
-    if (!this.state.selectedRowKeys.length) {
-      return;
-    }
-    this.messTable();
-    // let data = [...this.state.data];
-    // let keys = [...this.state.selectedRowKeys];
-    // keys.forEach((item, i) => {
-    //   for (let j = 0; j < data.length; j++) {
-    //     if (data[j].key === item) {
-    //       data.splice(j, 1);
-    //       --j;
-    //     }
-    //   }
-    // });
-    // this.setState({
-    //   data: data,
-    //   selectedRowKeys: []
-    // });
-  };
   render() {
     const { pageSize, total, selectedRowKeys, data } = this.state;
     const rowSelection = {
@@ -177,6 +223,9 @@ export default class Mail extends Component {
           selectedRowKeys: selectedRowKeys
         });
       },
+      getCheckboxProps: record => ({
+        disabled: record.state === "已回复"
+      }),
       selectedRowKeys: this.state.selectedRowKeys
     };
     return (
@@ -197,7 +246,7 @@ export default class Mail extends Component {
             <ConfigProvider locale={zhCN}>
               <Table
                 pagination={false}
-                columns={columns}
+                columns={this.state.admin ? adminColumns : columns}
                 dataSource={data}
                 rowSelection={rowSelection}
                 // onChange={this.tableChange}
@@ -217,23 +266,57 @@ export default class Mail extends Component {
                   }
                   onChange={this.checkboxChange}
                 />
-                <div
-                  onClick={this.delete}
-                  className={`mstp-operate-del${
-                    this.state.selectedRowKeys.length
-                      ? " mstp-operate-active"
-                      : ""
-                  }`}
-                >
-                  删除
+                <div className={`${this.state.admin ? " hide" : " show-flex"}`}>
+                  <ButtonComponent
+                    {...{
+                      txt: "删除",
+                      fn: this.delete,
+                      class: `mstp-operate-del${
+                        this.state.selectedRowKeys.length
+                          ? " mstp-operate-active"
+                          : ""
+                      }`
+                    }}
+                  />
+                  <ButtonComponent
+                    {...{
+                      txt: "添加反馈",
+                      fn: () => {
+                        history.push("/backend/mailWrap/feedback");
+                      },
+                      class: `mstp-operate-del mstp-operate-active${
+                        this.state.admin ? " hide" : ""
+                      }`
+                    }}
+                  />
                 </div>
-                <div
-                  onClick={() => {
-                    history.push("/backend/mailWrap/feedback");
-                  }}
-                  className="mstp-operate-read mstp-operate-active"
-                >
-                  添加反馈
+                <div className={`${this.state.admin ? " show-flex" : " hide"}`}>
+                  <ButtonComponent
+                    {...{
+                      txt: "标记已读",
+                      fn: () => {
+                        this.read("read");
+                      },
+                      class: `mstp-operate-del${
+                        this.state.selectedRowKeys.length
+                          ? " mstp-operate-active"
+                          : ""
+                      }`
+                    }}
+                  />
+                  <ButtonComponent
+                    {...{
+                      txt: "标记未读",
+                      fn: () => {
+                        this.read("unread");
+                      },
+                      class: `mstp-operate-del${
+                        this.state.selectedRowKeys.length
+                          ? " mstp-operate-active"
+                          : ""
+                      }`
+                    }}
+                  />
                 </div>
               </div>
               <ConfigProvider locale={zhCN}>

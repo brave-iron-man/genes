@@ -5,7 +5,13 @@ import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import "../../../style/mail";
 const breadcrumb = ["消息中心", "站内信"];
-
+const ButtonComponent = props => {
+  return (
+    <div onClick={props.fn} className={props.class}>
+      {props.txt}
+    </div>
+  );
+};
 export default class Mail extends Component {
   state = {
     data: [],
@@ -65,7 +71,6 @@ export default class Mail extends Component {
   };
   // 去详情页
   goDetail = () => {
-    console.log(1);
     history.push("/backend/mailWrap/mailDetail");
   };
 
@@ -115,12 +120,15 @@ export default class Mail extends Component {
         }
       }
     });
-    console.log(data);
     this.setState({
       data: data,
       selectedRowKeys: []
     });
   };
+  // 标记已读
+  markRead = () => {};
+  // 标记未读
+  markUnread = () => {};
   render() {
     const { pageSize, total, selectedRowKeys, data } = this.state;
     const rowSelection = {
@@ -148,6 +156,28 @@ export default class Mail extends Component {
         </div>
         <div className="message-section">
           <div className="message-section-table">
+            <div class="ms-table-info">
+              <ButtonComponent
+                {...{
+                  fn: () => {
+                    history.push({
+                      pathname: "/backend/mailWrap/feedback"
+                    });
+                  },
+                  txt: "发送信息",
+                  class: "mst-info-item1"
+                }}
+              />
+              <ButtonComponent
+                {...{
+                  txt: "删除",
+                  fn: this.delete,
+                  class: `mst-info-item2${
+                    this.state.selectedRowKeys.length ? " mst-info-active" : ""
+                  }`
+                }}
+              />
+            </div>
             <ConfigProvider locale={zhCN}>
               <Table
                 pagination={false}
@@ -171,46 +201,51 @@ export default class Mail extends Component {
                   }
                   onChange={this.checkboxChange}
                 />
-                <div
-                  onClick={this.delete}
-                  className={`mstp-operate-del${
-                    this.state.selectedRowKeys.length
-                      ? " mstp-operate-active"
-                      : ""
-                  }`}
-                >
-                  删除
-                </div>
-                <div
-                  className={`mstp-operate-read${
-                    this.state.selectedRowKeys.length
-                      ? " mstp-operate-active"
-                      : ""
-                  }`}
-                >
-                  标记已读
-                </div>
-                {/* <div
-                  className={`mstp-operate-read${
-                    this.state.selectedRowKeys.length
-                      ? " mstp-operate-active"
-                      : ""
-                  }`}
-                >
-                  标记未读
-                </div> */}
+                <ButtonComponent
+                  {...{
+                    txt: "删除",
+                    fn: this.delete,
+                    class: `mstp-operate-del${
+                      this.state.selectedRowKeys.length
+                        ? " mstp-operate-active"
+                        : ""
+                    }`
+                  }}
+                />
+                <ButtonComponent
+                  {...{
+                    txt: "标记已读",
+                    fn: this.markRead,
+                    class: `mstp-operate-del${
+                      this.state.selectedRowKeys.length
+                        ? " mstp-operate-active"
+                        : ""
+                    }`
+                  }}
+                />
+                <ButtonComponent
+                  {...{
+                    txt: "标记未读",
+                    fn: this.markUnread,
+                    class: `mstp-operate-del${
+                      this.state.selectedRowKeys.length
+                        ? " mstp-operate-active"
+                        : ""
+                    }`
+                  }}
+                />
               </div>
               <ConfigProvider locale={zhCN}>
                 <Pagination
                   size="small"
                   total={total}
-                  showSizeChanger
+                  // showSizeChanger
                   showQuickJumper
                   pageSize={pageSize}
-                  onChange={this.onPaginationChange}
+                  // onChange={this.onPaginationChange}
                   showTotal={count => `共 ${count} 条`}
                   onShowSizeChange={this.onShowSizeChange}
-                  pageSizeOptions={["10", "20", "30", "40"]}
+                  // pageSizeOptions={["10", "20", "30", "40"]}
                 />
               </ConfigProvider>
             </div>

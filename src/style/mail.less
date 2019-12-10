@@ -64,6 +64,38 @@
   .message-section {
     height: 100%;
     margin-top: 20px;
+    .ms-table-info {
+      .flex();
+      .align();
+      margin-bottom: 20px;
+    }
+    .mst-info-item1,
+    .mst-info-item2 {
+      .flex();
+      .align();
+      .justify();
+      width: 100px;
+      height: 32px;
+      font-size: 14px;
+      border-radius: 2px;
+    }
+    .mst-info-item1 {
+      color: #fff;
+      cursor: pointer;
+      background: rgba(83, 169, 255, 1);
+    }
+    .mst-info-item2 {
+      margin-left: 20px;
+      color: #333;
+      background: #f5f5f5;
+      border: 1px solid #ccc;
+    }
+    .mst-info-active {
+      cursor: pointer;
+      color: #53a9ff;
+      border-color: #53a9ff;
+      background: #fff;
+    }
     .ms-cell {
       cursor: pointer;
       font-size: 14px;
@@ -91,8 +123,7 @@
       .mstp-operate-del {
         margin-left: 20px;
       }
-      .mstp-operate-del,
-      .mstp-operate-read {
+      .mstp-operate-del {
         .flex();
         .align();
         .justify();
@@ -104,9 +135,7 @@
         background: rgba(245, 245, 245, 1);
         border: 1px solid rgba(204, 204, 204, 1);
       }
-      .mstp-operate-read {
-        margin-left: 20px;
-      }
+
       .mstp-operate-active {
         cursor: pointer;
         color: #53a9ff;

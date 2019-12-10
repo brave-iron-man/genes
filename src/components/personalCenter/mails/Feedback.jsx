@@ -9,7 +9,6 @@ import {
   handleFetchPost,
   handleFetchPostJson
 } from "../../../request/request";
-import { sRe } from "../../../utils/utils";
 import "../../../style/feedback";
 // 上传附件个数
 let count = 0;
@@ -39,33 +38,78 @@ const fileFormatFn = (file, arr) => {
   }
   return isCorrectFormat;
 };
+// 编辑器配置
+const editorConfig = [
+  "undo", // 撤销
+  "redo", // 重复
+  "head", // 标题
+  "bold", // 粗体
+  "fontSize", // 字号
+  "fontName", // 字体
+  "italic", // 斜体
+  "underline", // 下划线
+  "strikeThrough", // 删除线
+  "foreColor", // 文字颜色
+  "backColor", // 背景颜色
+  "list", // 列表
+  "justify", // 对齐方式
+  "image" // 插入图片
+];
+// 用户标签
+const userTags = [
+  "首页",
+  "注册登入",
+  "验证码",
+  "短信",
+  "云图汇",
+  "云图汇-数据上传",
+  "云图汇-参数调整",
+  "云分析",
+  "云分析-数据上传",
+  "云分析-分析参数",
+  "云分析-绘图参数",
+  "个人中心",
+  "个人中心-信息总览",
+  "基本信息",
+  "安全设置",
+  "项目中心-绘图项目",
+  "项目中心-分析项目",
+  "项目中心-项目数据",
+  "应用中心-绘图工具",
+  "应用中心-分析流程",
+  "应用中心-基因学院",
+  "消息中心-站内信",
+  "消息中心-反馈"
+];
+// 管理员标签
+const adminTags = ["新品上线", "活动通知", "功能更新", "反馈回复", "系统服务"];
 export default class Feedback extends Component {
   state = {
+    admin: false,
+    recipients: "", // 收件人
+    recipientsErr: false, //
     title: "", // 标题
     titleErr: false, // 标题error
     textarea: "", // 编辑器
-    tag: "微生物分析入口-上传文件", // 标签
+    tag: "", // 标签
     upload: "", // 上传
-    attach: [] // 附件
+    attach: [], // 附件
+    attachUrl: [], // 附件url
+    tagsArr: []
   };
   async componentDidMount() {
+    this.setState({
+      tag: this.state.admin ? adminTags[0] : userTags[0],
+      tagsArr: this.state.admin ? adminTags : userTags
+    });
+    if (this.props.location.state && this.props.location.state.reply) {
+      this.setState({
+        tag: this.props.location.state.tag,
+        title: `回复：${this.props.location.state.title}`
+      });
+    }
     let editor = new E("#wangEditor");
-    editor.customConfig.menus = [
-      "undo", // 撤销
-      "redo", // 重复
-      "head", // 标题
-      "bold", // 粗体
-      "fontSize", // 字号
-      "fontName", // 字体
-      "italic", // 斜体
-      "underline", // 下划线
-      "strikeThrough", // 删除线
-      "foreColor", // 文字颜色
-      "backColor", // 背景颜色
-      "list", // 列表
-      "justify", // 对齐方式
-      "image" // 插入图片
-    ];
+    editor.customConfig.menus = editorConfig;
     // 去掉插入网络图片
     editor.customConfig.showLinkImg = false;
     // 配置服务器端地址 上传图片
@@ -84,6 +128,23 @@ export default class Feedback extends Component {
       return content;
     };
     editor.customConfig.zIndex = 1;
+    editor.customConfig.customUploadImg = function(files, insert) {
+      if (files[0].size / 1024 / 1024 > 2) {
+        message.error("上传图片最大不超过2M！");
+        return;
+      }
+      let formData = new FormData();
+      formData.append("image", files[0]);
+      handleFetchPostJson(api.mess_pic, formData)
+        .then(res => {
+          if (res.data.code === 2000) {
+            insert(res.data.info);
+          } else {
+            message.error("上传失败，请重新上传！");
+          }
+        })
+        .catch(err => {});
+    };
     editor.create();
   }
 
@@ -114,7 +175,73 @@ export default class Feedback extends Component {
   };
 
   // 提交
-  submit = () => {};
+  submit = () => {
+    if (!this.state.title) {
+      message.error("标题不能为空！");
+      return;
+    }
+
+    if (!this.state.tag) {
+      message.error("标签不能为空！");
+      return;
+    }
+
+    let params = {
+      title: this.state.title,
+      type: this.state.tag
+    };
+
+    if (this.state.admin) {
+      if (!this.state.textarea) {
+        message.error("内容不能为空！");
+        return;
+      }
+      params.content = this.state.textarea;
+    } else {
+      if (this.state.textarea) {
+        params.content = this.state.textarea;
+      }
+    }
+
+    if (this.state.attach.length) {
+      params.accessory = JSON.stringify(this.state.attachUrl);
+    }
+
+    if (this.props.location.state && this.props.location.state.reply) {
+      if (!this.state.recipients) {
+        message.error("收件人不能为空！");
+        return;
+      }
+      params.rec_user = this.state.recipients;
+    }
+
+    let submit;
+    if (this.props.location.state && this.props.location.state.reply) {
+      // 管理员回复
+      submit = api.reply;
+    } else if (this.state.admin) {
+      // 管理员发送信息
+      submit = api.sys_mess;
+    } else {
+      // 用户提交
+      submit = api.feedback;
+    }
+    handleFetchPost(submit, params)
+      .then(res => {
+        if (res.data.code === 2000) {
+          if (this.props.location.state && this.props.location.state.reply) {
+            history.push("/backend/mailWrap/feedbackList");
+          } else if (this.state.admin) {
+            history.push("/backend/mailWrap/mail");
+          } else {
+            history.push("/backend/mailWrap/feedbackList");
+          }
+        } else {
+          message.error("提交失败，请重新提交！");
+        }
+      })
+      .catch(err => {});
+  };
   render() {
     const uploadProps = {
       showUploadList: false,
@@ -142,11 +269,13 @@ export default class Feedback extends Component {
             if (res.data.code === 2000) {
               if (this.state.attach.indexOf(obj.file.name) === -1) {
                 this.setState(state => ({
-                  attach: [...state.attach, obj.file.name]
+                  attach: [...state.attach, obj.file.name],
+                  attachUrl: [...state.attachUrl, res.data.info]
                 }));
               }
             } else {
               --count;
+              message.error("上传失败！");
             }
           })
           .catch(err => {});
@@ -158,11 +287,34 @@ export default class Feedback extends Component {
           <BreadcrumbOwn breadcrumb={title} />
         </div>
         <div className="feedback-content">
+          <div
+            className={`editor-recipients${
+              this.props.location.state && this.props.location.state.reply
+                ? " show"
+                : " hide"
+            }`}
+          >
+            <span className="editor-recipients-item1">
+              <span className="fail-color">*</span>收件人
+            </span>
+            <Input
+              value={this.state.recipients}
+              placeholder="收件人"
+              className={`editor-recipients-item2${
+                this.state.recipientsErr ? " fail-border fail-color" : ""
+              }`}
+            />
+          </div>
           <div className="editor-title">
             <span className="editor-title-item1">
               <span className="fail-color">*</span>标题
             </span>
             <Input
+              disabled={
+                this.props.location.state && this.props.location.state.reply
+                  ? true
+                  : false
+              }
               value={this.state.title}
               placeholder="标题限制在16个字以内"
               className={`editor-title-item2${
@@ -172,8 +324,18 @@ export default class Feedback extends Component {
             />
           </div>
           <div className="editor-area">
-            <div className="editor-area-item1">内容</div>
-            <div id="wangEditor" className="editor-area-item2"></div>
+            <div className="editor-area-item1">
+              <span className={`fail-color${this.state.admin ? "" : " hide"}`}>
+                *
+              </span>
+              内容
+            </div>
+            <div
+              id="wangEditor"
+              className={`editor-area-item2${
+                this.state.admin ? " editor-area-admin" : ""
+              }`}
+            ></div>
           </div>
           <div className="editor-tag">
             <div className="editor-tag-item1">
@@ -181,12 +343,19 @@ export default class Feedback extends Component {
             </div>
             <Select
               className="editor-tag-item2"
+              disabled={
+                this.props.location.state && this.props.location.state.reply
+                  ? true
+                  : false
+              }
               value={this.state.tag}
               onChange={this.selectChange}
             >
-              <Select.Option value="lucy">
-                微生物分析入口-上传文件
-              </Select.Option>
+              {this.state.tagsArr.map((val, index) => (
+                <Select.Option value={val} key={val}>
+                  {val}
+                </Select.Option>
+              ))}
             </Select>
           </div>
           <div className="editor-upload">
