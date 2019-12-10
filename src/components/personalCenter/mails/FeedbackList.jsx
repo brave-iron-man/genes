@@ -108,12 +108,15 @@ export default class Mail extends Component {
     if (!this.state.selectedRowKeys.length) {
       return;
     }
-    handleFetchDelete(api.mess_table, {
+    handleFetchPost(api.mess_table, {
       feed_list: JSON.stringify(this.state.selectedRowKeys)
     })
       .then(res => {
         if (res.data.code === 2000) {
           this.messList(this.state.page);
+          this.setState({
+            selectedRowKeys: []
+          });
         } else {
           message.error("删除失败！");
         }
@@ -137,6 +140,9 @@ export default class Mail extends Component {
 
   // 标记已读未读
   read = type => {
+    if (!this.state.selectedRowKeys.length) {
+      return;
+    }
     handleFetchPatch(api.admin_mark_feedback, {
       type: type,
       mess_id_list: this.state.selectedRowKeys
@@ -282,7 +288,12 @@ export default class Mail extends Component {
                     {...{
                       txt: "添加反馈",
                       fn: () => {
-                        history.push("/backend/mailWrap/feedback");
+                        history.push({
+                          pathname: "/backend/mailWrap/feedback",
+                          state: {
+                            status: "feedback"
+                          }
+                        });
                       },
                       class: `mstp-operate-del mstp-operate-active${
                         this.state.admin ? " hide" : ""

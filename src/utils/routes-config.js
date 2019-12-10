@@ -98,13 +98,13 @@ const backendRoutes = [
         name: "反馈列表",
         key: "feedbackList",
         selected: false
-      },
-      {
-        path: "/feedback",
-        name: "反馈",
-        key: "feedback",
-        selected: false
       }
+      // {
+      //   path: "/feedback",
+      //   name: "反馈",
+      //   key: "feedback",
+      //   selected: false
+      // }
     ]
   }
 ];

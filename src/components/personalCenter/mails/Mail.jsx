@@ -1,8 +1,14 @@
 import React, { Component } from "react";
-import { Table, ConfigProvider, Pagination, Checkbox } from "antd";
+import { Table, ConfigProvider, Pagination, Checkbox, message } from "antd";
 import zhCN from "antd/es/locale/zh_CN";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
+import api from "../../../fetch/fetch";
+import {
+  handleFetchGet,
+  handleFetchPost,
+  handleFetchPatch
+} from "../../../request/request";
 import "../../../style/mail";
 const breadcrumb = ["消息中心", "站内信"];
 const ButtonComponent = props => {
@@ -12,57 +18,35 @@ const ButtonComponent = props => {
     </div>
   );
 };
+const columns = [
+  {
+    title: "主题",
+    dataIndex: "theme"
+    // sorter: true
+  },
+  {
+    title: "发布时间",
+    dataIndex: "time"
+    // sorter: true
+  },
+  {
+    title: "类型",
+    dataIndex: "type"
+    // sorter: true
+  }
+];
 export default class Mail extends Component {
   state = {
+    admin: false,
     data: [],
     page: 1, // 当前页
-    total: 200,
+    count: 200,
     pageSize: 10, // 每页条数
     selectedRowKeys: [] // 选中的keys
   };
-  columns = [
-    {
-      title: "theme",
-      dataIndex: "theme",
-      sorter: true
-    },
-    {
-      title: "time",
-      dataIndex: "time",
-      sorter: true
-    },
-    {
-      title: "type",
-      dataIndex: "type",
-      sorter: true
-    }
-  ];
 
   async componentDidMount() {
-    this.setState({
-      data: [
-        {
-          key: "1",
-          theme: (
-            <span onClick={this.goDetail} className="ms-cell ms-read">
-              table
-            </span>
-          ),
-          time: "2019.11.22",
-          type: "广告"
-        },
-        {
-          key: "2",
-          theme: (
-            <span onClick={this.goDetail} className="ms-cell ms-unread ">
-              table2
-            </span>
-          ),
-          time: "2019.11.22",
-          type: "工具"
-        }
-      ]
-    });
+    this.getMail(1);
   }
 
   // 表格change
@@ -70,15 +54,22 @@ export default class Mail extends Component {
     console.log(sorter);
   };
   // 去详情页
-  goDetail = () => {
-    history.push("/backend/mailWrap/mailDetail");
+  goDetail = val => {
+    history.push({
+      pathname: "/backend/mailWrap/mailDetail",
+      state: {
+        id: val.mess_id,
+        from: "mail",
+        reply: false
+      }
+    });
   };
 
   // 分页
   onPaginationChange = (page, pageSize) => {
     this.setState({
-      page: page,
-      pageSize: pageSize
+      page: page
+      // pageSize: pageSize
     });
   };
 
@@ -110,27 +101,103 @@ export default class Mail extends Component {
     if (!this.state.selectedRowKeys.length) {
       return;
     }
-    let data = [...this.state.data];
-    let keys = [...this.state.selectedRowKeys];
-    keys.forEach((item, i) => {
-      for (let j = 0; j < data.length; j++) {
-        if (data[j].key === item) {
-          data.splice(j, 1);
-          --j;
+    let del = this.state.admin ? api.inmail : api.del_user_inmail;
+    handleFetchPost(del, {
+      mess_id_list: JSON.stringify(this.state.selectedRowKeys)
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.getMail(this.state.page);
+          this.setState({
+            selectedRowKeys: []
+          });
+        } else {
+          message.error("删除失败！");
         }
-      }
+      })
+      .catch(err => {});
+
+    // let data = [...this.state.data];
+    // let keys = [...this.state.selectedRowKeys];
+    // keys.forEach((item, i) => {
+    //   for (let j = 0; j < data.length; j++) {
+    //     if (data[j].key === item) {
+    //       data.splice(j, 1);
+    //       --j;
+    //     }
+    //   }
+    // });
+    // this.setState({
+    //   data: data,
+    //   selectedRowKeys: []
+    // });
+  };
+  // 标记已读/标记未读
+  markRead = type => {
+    if (!this.state.selectedRowKeys.length) {
+      return;
+    }
+    handleFetchPost(api.mark_user_inmail, {
+      typ: type,
+      mess_id_list: this.state.selectedRowKeys
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          message.success("标记成功！");
+        } else {
+          message.error("标记失败，请重新标记！");
+        }
+      })
+      .catch(err => {});
+  };
+
+  dataFn = list => {
+    let data = [];
+    list.forEach((val, index) => {
+      data.push({
+        key: val.mess_id,
+        theme: (
+          <span
+            onClick={() => this.goDetail(val)}
+            className={`ms-cell ${
+              this.state.admin
+                ? " ms-read"
+                : !val.state || val.state === "未读"
+                ? " ms-unread"
+                : " ms-read"
+            }`}
+          >
+            {val.title}
+          </span>
+        ),
+        time: val.send_time,
+        type: val.type
+      });
     });
     this.setState({
-      data: data,
-      selectedRowKeys: []
+      data: data
     });
   };
-  // 标记已读
-  markRead = () => {};
-  // 标记未读
-  markUnread = () => {};
+
+  // 获取用户和管理员站内信
+  getMail = page => {
+    let mail = this.state.admin ? api.admin_inmail : api.user_inmail;
+    handleFetchPost(mail, {
+      page: page
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          let list = this.state.admin ? res.data.res_list : res.data.data;
+          this.dataFn(list);
+          this.setState({
+            count: res.data.count
+          });
+        }
+      })
+      .catch(err => {});
+  };
   render() {
-    const { pageSize, total, selectedRowKeys, data } = this.state;
+    const { pageSize, count, selectedRowKeys, data } = this.state;
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
         // console.log(selectedRowKeys);
@@ -156,12 +223,15 @@ export default class Mail extends Component {
         </div>
         <div className="message-section">
           <div className="message-section-table">
-            <div class="ms-table-info">
+            <div className={`ms-table-info${this.state.admin ? "" : " hide"}`}>
               <ButtonComponent
                 {...{
                   fn: () => {
                     history.push({
-                      pathname: "/backend/mailWrap/feedback"
+                      pathname: "/backend/mailWrap/feedback",
+                      state: {
+                        status: "mail"
+                      }
                     });
                   },
                   txt: "发送信息",
@@ -182,13 +252,13 @@ export default class Mail extends Component {
               <Table
                 pagination={false}
                 rowSelection={rowSelection}
-                columns={this.columns}
+                columns={columns}
                 dataSource={data}
                 onChange={this.tableChange}
               />
             </ConfigProvider>
             <div className="mst-pagination">
-              <div className="mstp-operate">
+              <div className={`mstp-operate${this.state.admin ? " hide" : ""}`}>
                 <Checkbox
                   indeterminate={
                     selectedRowKeys.length &&
@@ -215,7 +285,9 @@ export default class Mail extends Component {
                 <ButtonComponent
                   {...{
                     txt: "标记已读",
-                    fn: this.markRead,
+                    fn: () => {
+                      this.markRead("read");
+                    },
                     class: `mstp-operate-del${
                       this.state.selectedRowKeys.length
                         ? " mstp-operate-active"
@@ -226,7 +298,9 @@ export default class Mail extends Component {
                 <ButtonComponent
                   {...{
                     txt: "标记未读",
-                    fn: this.markUnread,
+                    fn: () => {
+                      this.markRead("unread");
+                    },
                     class: `mstp-operate-del${
                       this.state.selectedRowKeys.length
                         ? " mstp-operate-active"
@@ -238,13 +312,13 @@ export default class Mail extends Component {
               <ConfigProvider locale={zhCN}>
                 <Pagination
                   size="small"
-                  total={total}
+                  total={count}
                   // showSizeChanger
                   showQuickJumper
                   pageSize={pageSize}
-                  // onChange={this.onPaginationChange}
+                  onChange={this.onPaginationChange}
                   showTotal={count => `共 ${count} 条`}
-                  onShowSizeChange={this.onShowSizeChange}
+                  // onShowSizeChange={this.onShowSizeChange}
                   // pageSizeOptions={["10", "20", "30", "40"]}
                 />
               </ConfigProvider>

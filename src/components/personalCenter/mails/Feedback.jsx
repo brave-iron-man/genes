@@ -12,7 +12,11 @@ import {
 import "../../../style/feedback";
 // 上传附件个数
 let count = 0;
-const title = ["消息中心", "反馈"];
+const title = {
+  mail: ["消息中心", "发布信息"],
+  reply: ["消息中心", "回复"],
+  feedback: ["消息中心", "反馈"]
+};
 const accept = [
   ".txt",
   ".tsv",
@@ -102,8 +106,9 @@ export default class Feedback extends Component {
       tag: this.state.admin ? adminTags[0] : userTags[0],
       tagsArr: this.state.admin ? adminTags : userTags
     });
-    if (this.props.location.state && this.props.location.state.reply) {
+    if (this.props.location.state.status === "reply") {
       this.setState({
+        recipients: "目前写死",
         tag: this.props.location.state.tag,
         title: `回复：${this.props.location.state.title}`
       });
@@ -207,7 +212,7 @@ export default class Feedback extends Component {
       params.accessory = JSON.stringify(this.state.attachUrl);
     }
 
-    if (this.props.location.state && this.props.location.state.reply) {
+    if (this.props.location.state.status === "reply") {
       if (!this.state.recipients) {
         message.error("收件人不能为空！");
         return;
@@ -216,10 +221,10 @@ export default class Feedback extends Component {
     }
 
     let submit;
-    if (this.props.location.state && this.props.location.state.reply) {
+    if (this.props.location.state.status === "reply") {
       // 管理员回复
       submit = api.reply;
-    } else if (this.state.admin) {
+    } else if (this.props.location.state.status === "mail") {
       // 管理员发送信息
       submit = api.sys_mess;
     } else {
@@ -229,9 +234,9 @@ export default class Feedback extends Component {
     handleFetchPost(submit, params)
       .then(res => {
         if (res.data.code === 2000) {
-          if (this.props.location.state && this.props.location.state.reply) {
+          if (this.props.location.state.status === "reply") {
             history.push("/backend/mailWrap/feedbackList");
-          } else if (this.state.admin) {
+          } else if (this.props.location.state.status === "mail") {
             history.push("/backend/mailWrap/mail");
           } else {
             history.push("/backend/mailWrap/feedbackList");
@@ -284,14 +289,12 @@ export default class Feedback extends Component {
     return (
       <div className="feedback">
         <div className="title">
-          <BreadcrumbOwn breadcrumb={title} />
+          <BreadcrumbOwn breadcrumb={title[this.props.location.state.status]} />
         </div>
         <div className="feedback-content">
           <div
             className={`editor-recipients${
-              this.props.location.state && this.props.location.state.reply
-                ? " show"
-                : " hide"
+              this.props.location.state.status === "reply" ? " show" : " hide"
             }`}
           >
             <span className="editor-recipients-item1">
@@ -311,9 +314,7 @@ export default class Feedback extends Component {
             </span>
             <Input
               disabled={
-                this.props.location.state && this.props.location.state.reply
-                  ? true
-                  : false
+                this.props.location.state.status === "reply" ? true : false
               }
               value={this.state.title}
               placeholder="标题限制在16个字以内"
@@ -344,9 +345,7 @@ export default class Feedback extends Component {
             <Select
               className="editor-tag-item2"
               disabled={
-                this.props.location.state && this.props.location.state.reply
-                  ? true
-                  : false
+                this.props.location.state.status === "reply" ? true : false
               }
               value={this.state.tag}
               onChange={this.selectChange}

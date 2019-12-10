@@ -5,22 +5,33 @@ import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import { handleFetchGet, handleFetchPost } from "../../../request/request";
 import "../../../style/mailDetail.less";
-const breadcrumb = ["消息中心", "站内信", "详情"];
-// const breadcrumb = ["消息中心", "反馈列表", "反馈详情"];
+const breadcrumb = {
+  mail: ["消息中心", "站内信", "详情"],
+  feedbackList: ["消息中心", "反馈列表", "详情"]
+};
 const AttachComponent = props => {
   return (
     <li className="attach-ul-li">
       <div className="au-li-item1"></div>
       <div className="au-li-item2">{props.name}</div>
-      <div className="au-li-item3">{props.txt}</div>
+      <div className="au-li-item3">
+        <a href={props.url}>{props.txt}</a>
+      </div>
     </li>
   );
 };
 const MailDetail = props => {
+  const [admin, setAdmin] = useState(false);
   // 用户反馈详情
   const [feed, setFeed] = useState({});
   const feedContent = () => {
-    handleFetchPost(api.feed_content, {
+    let feedApi;
+    if (props.location.state.from === "mail") {
+      feedApi = admin ? api.inmail_content : api.user_inmail_content;
+    } else {
+      feedApi = api.feed_content;
+    }
+    handleFetchPost(feedApi, {
       mess_id: props.location.state.id
     })
       .then(res => {
@@ -31,15 +42,12 @@ const MailDetail = props => {
       .catch(err => {});
   };
   useEffect(() => {
-    if (props.location.state.from === "feedbackList") {
-      feedContent();
-    } else {
-    }
+    feedContent();
   }, []);
   return (
     <div className="mail-detail">
       <div className="mail-detail-header">
-        <BreadcrumbOwn breadcrumb={breadcrumb} />
+        <BreadcrumbOwn breadcrumb={breadcrumb[props.location.state.from]} />
         {/* <div className="mdh-pagination">
           <div className="mdh-pagination-left">
             <Icon type="left" className="mdh-pagination-left-icon" />
@@ -57,7 +65,10 @@ const MailDetail = props => {
           <div
             onClick={() => {
               history.push({
-                pathname: "/backend/mailWrap/feedback"
+                pathname: "/backend/mailWrap/feedback",
+                state: {
+                  status: "reply"
+                }
               });
             }}
             className={`mds-title-item2 linear-gradient-btn-hover${
@@ -89,12 +100,17 @@ const MailDetail = props => {
             {/* <span className="attach-title-item2">下载全部</span> */}
           </div>
           <ul className="attach-ul">
-            <AttachComponent
-              {...{
-                name: "01.zip",
-                txt: "下载文件"
-              }}
-            />
+            {feed.accessory &&
+              feed.accessory.map((val, index) => (
+                <AttachComponent
+                  key={val.down_url}
+                  {...{
+                    name: val.file,
+                    txt: "下载文件",
+                    url: val.down_url
+                  }}
+                />
+              ))}
           </ul>
         </div>
       </div>
