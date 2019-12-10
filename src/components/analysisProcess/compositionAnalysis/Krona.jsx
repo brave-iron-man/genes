@@ -81,7 +81,7 @@ class Krona extends Component {
           secondTitle="Krona物种组成图"
         />
         <div
-          className="analysis-process-content"
+          className="analysis-process-content1"
           style={{ position: "relative" }}
         >
           <div className="project-overview select-krona-container">
