@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-10 20:21:47
+ * @Last Modified time: 2019-12-11 15:31:24
  */
 
 import React, { Component } from "react";
@@ -87,6 +87,10 @@ const columns = [
   {
     title: "创建者",
     dataIndex: "user"
+  },
+  {
+    title: "操作",
+    dataIndex: "download"
   }
 ];
 
@@ -116,7 +120,6 @@ export default class ProjectDetail extends Component {
   };
 
   componentDidMount() {
-    console.log(this.props);
     this.setState({
       project_state: this.props.location.state.project_state
     });
@@ -270,7 +273,15 @@ export default class ProjectDetail extends Component {
         ),
         fsize: val.fsize,
         ftime: val.ftime,
-        user: val.user
+        user: val.user,
+        download: (
+          <span
+            onClick={e => this.downloadfileFn(e, [this.deleteSprit(val.path)])}
+            className="file-txt"
+          >
+            下载
+          </span>
+        )
       });
     });
     this.setState({
@@ -370,17 +381,20 @@ export default class ProjectDetail extends Component {
   };
 
   // 下载
-  downloadfileFn = () => {
+  downloadfileFn = (e, fileList) => {
     if (
-      !this.state.download ||
-      (this.state.download && !this.state.selectedRowKeys.length)
-    )
+      !fileList &&
+      (!this.state.download ||
+        (this.state.download && !this.state.selectedRowKeys.length))
+    ) {
       return;
+    }
+
     this.setState({
       download: false
     });
     let params = {
-      file_list: this.state.selectedRowKeys
+      file_list: fileList ? fileList : this.state.selectedRowKeys
     };
     handleFetchPostJson(api.downloadfile, params)
       .then(res => {
