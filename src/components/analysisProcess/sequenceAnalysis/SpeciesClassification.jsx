@@ -8,7 +8,7 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, plotColor } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   searchMethod,
@@ -37,6 +37,8 @@ const iconSelectedArr = [
   }
 ];
 
+const barWidthArr = ["0.5", "0.8", "1", "1.2"];
+
 class SpeciesClassification extends Component {
   constructor(props) {
     super(props);
@@ -55,7 +57,40 @@ class SpeciesClassification extends Component {
       pdf_url: "",
       isImage: true,
       reSet: false,
-      selected: [true]
+      selected: [true],
+      selectedValue: ["v"],
+      chartSet: {
+        color_name: "Accent",
+        type: "v",
+        add_grid: true,
+        bar_width: "1",
+        legend_pos: "right"
+      },
+      themeSet: {
+        main_title: "",
+        main_title_font: "sans",
+        main_title_size: "14",
+        main_title_color: "#000000"
+      },
+      xAxisSet: {
+        x_title: "",
+        x_title_font: "sans",
+        x_title_size: "14",
+        x_text_size: "14",
+        x_text_font: "sans",
+        x_text_rotate: "0",
+        x_title_color: "#000000",
+        x_text_color: "#000000"
+      },
+      yAxisSet: {
+        y_title: "",
+        y_title_font: "sans",
+        y_title_size: "14",
+        y_text_size: "14",
+        y_text_font: "sans",
+        y_title_color: "#000000",
+        y_text_color: "#000000"
+      }
     };
   }
 
@@ -135,6 +170,8 @@ class SpeciesClassification extends Component {
 
   selectClick = index => {
     const selected = this.state.selected;
+    const selectedVale = this.state.selectedValue;
+    const chartSet = this.state.chartSet;
     for (let i = 0; i < selected.length; i++) {
       if (i === index) {
         selected[i] = true;
@@ -142,25 +179,180 @@ class SpeciesClassification extends Component {
         selected[i] = false;
       }
     }
+    chartSet["type"] = selectedVale[selected.indexOf(true)];
     this.setState({
       selected: selected,
-      radioDisabled: index === 1 ? false : true
+      chartSet: chartSet
     });
   };
 
-  collapseChange = () => {
-    this.setState({}, () => {
-      $("#color-button").colpick({
-        layout: "rgbhex",
-        livePreview: true,
-        onSubmit: (hsb, hex, rgb, el) => {
-          $(el).colpickHide();
-        }
-      });
+  selectChartChange = (value, obj_name, name) => {
+    const chartSet = this.state.chartSet;
+    const xAxisSet = this.state.xAxisSet;
+
+    if (obj_name === "chartSet") {
+      chartSet[name] = value;
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+    }
+    this.setState({
+      chartSet: chartSet,
+      xAxisSet: xAxisSet
     });
+  };
+
+  checkboxChartChange = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["add_grid"] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+  };
+
+  inputChartChange = (value, obj_name, name) => {
+    const themeSet = this.state.themeSet;
+    const xAxisSet = this.state.xAxisSet;
+    const yAxisSet = this.state.yAxisSet;
+
+    if (obj_name === "themeSet") {
+      themeSet[name] = value;
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+    } else {
+      yAxisSet[name] = value;
+    }
+
+    this.setState({
+      themeSet: themeSet,
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet
+    });
+  };
+
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const themeSet = this.state.themeSet;
+    const xAxisSet = this.state.xAxisSet;
+    const yAxisSet = this.state.yAxisSet;
+
+    if (obj_name === "themeSet") {
+      type === "font"
+        ? (themeSet["main_title_font"] = value)
+        : (themeSet["main_title_size"] = value);
+    } else if (obj_name === "xAxisSet") {
+      style === "title"
+        ? type === "font"
+          ? (xAxisSet["x_title_font"] = value)
+          : (xAxisSet["x_title_size"] = value)
+        : style === "tag"
+        ? type === "font"
+          ? (xAxisSet["x_text_font"] = value)
+          : (xAxisSet["x_text_size"] = value)
+        : "";
+    } else {
+      style === "title"
+        ? type === "font"
+          ? (yAxisSet["y_title_font"] = value)
+          : (yAxisSet["y_title_size"] = value)
+        : style === "tag"
+        ? type === "font"
+          ? (yAxisSet["y_text_font"] = value)
+          : (yAxisSet["y_text_size"] = value)
+        : "";
+    }
+    this.setState({
+      themeSet: themeSet,
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet
+    });
+  };
+
+  radioChartChange = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["legend_pos"] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    const themeSet = this.state.themeSet;
+    const xAxisSet = this.state.xAxisSet;
+    const yAxisSet = this.state.yAxisSet;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          themeSet[name] = `#${hex}`;
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
+        } else {
+          yAxisSet[name] = `#${hex}`;
+        }
+        this.setState({
+          themeSet: themeSet,
+          xAxisSet: xAxisSet,
+          yAxisSet: yAxisSet
+        });
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxis-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxis-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxis-text",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
   };
 
   submitClick = () => {};
+
+  updateChart = () => {
+    const chartParam = {
+      ...this.state.chartSet,
+      ...this.state.themeSet,
+      ...this.state.xAxisSet,
+      ...this.state.yAxisSet
+    };
+
+    console.log(chartParam);
+  };
 
   render() {
     const {
@@ -175,7 +367,11 @@ class SpeciesClassification extends Component {
       png_url,
       pdf_url,
       reSet,
-      selected
+      selected,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet
     } = this.state;
     return (
       <div className="analysis-container">
@@ -288,13 +484,24 @@ class SpeciesClassification extends Component {
                     )}
                     onChange={this.collapseChange}
                   >
-                    <Panel header="图表设置" key="1" style={customPanelStyle}>
+                    <Panel
+                      header="图表设置"
+                      key="chartSet"
+                      style={customPanelStyle}
+                    >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
                           <SelectComponent
-                            selectOptionsArr={["Accent"]}
-                            value="Accent"
+                            selectOptionsArr={plotColor}
+                            value={chartSet.color_name}
                             labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name"
+                              )
+                            }
                           />
 
                           <div className="form-details">
@@ -310,52 +517,164 @@ class SpeciesClassification extends Component {
 
                           <CheckboxComponent
                             labelName="图表样式"
-                            checkboxName="添加趋势线"
+                            checkboxName="添加网络线"
+                            checked={chartSet.add_grid}
+                            checkboxChartChange={this.checkboxChartChange}
                           />
 
                           <RadioComponent
                             radioArr={[
-                              { value: 1, name: "上" },
-                              { value: 2, name: "下" },
-                              { value: 3, name: "左" },
-                              { value: 4, name: "右" }
+                              { value: "top", name: "上" },
+                              { value: "bottom", name: "下" },
+                              { value: "left", name: "左" },
+                              { value: "right", name: "右" }
                             ]}
-                            value={1}
+                            value={chartSet.legend_pos}
                             labelName="图注位置"
+                            radioChartChange={this.radioChartChange}
                           />
 
                           <SelectComponent
-                            selectOptionsArr={["0.5"]}
-                            value="0.5"
+                            selectOptionsArr={barWidthArr}
+                            value={chartSet.bar_width}
                             labelName="条形宽度"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "bar_width"
+                              )
+                            }
                           />
                         </div>
                       </div>
                     </Panel>
-                    <Panel header="主标题设置" key="2" style={customPanelStyle}>
+                    <Panel
+                      header="主标题设置"
+                      key="themeSet"
+                      style={customPanelStyle}
+                    >
                       <div className="chart-adjustment-detail">
-                        <TitleModalComponent modalTitle="文本样式" />
-                      </div>
-                    </Panel>
-                    <Panel header="X轴设置" key="3" style={customPanelStyle}>
-                      <div className="chart-adjustment-detail">
-                        <TitleModalComponent modalTitle="标题样式" />
                         <TitleModalComponent
-                          modalTitle="标签样式"
-                          type="tag"
-                          isRotate={true}
+                          modalTitle="文本样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "themeSet");
+                          }}
                         />
                       </div>
                     </Panel>
-                    <Panel header="Y轴设置" key="4" style={customPanelStyle}>
+                    <Panel
+                      header="X轴设置"
+                      key="xAxisSet"
+                      style={customPanelStyle}
+                    >
                       <div className="chart-adjustment-detail">
-                        <TitleModalComponent modalTitle="标题样式" />
-                        <TitleModalComponent modalTitle="标签样式" type="tag" />
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          }
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxis-text"}
+                          type="tag"
+                          isRotate={true}
+                          rotateValue={xAxisSet.x_text_rotate}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "tag"
+                            );
+                          }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "xAxisSet",
+                              "x_text_rotate"
+                            )
+                          }
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="Y轴设置"
+                      key="yAxisSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          }
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={yAxisSet.y_text_color}
+                          color_button={"color-button-yAxis-text"}
+                          type="tag"
+                          rotateValue={yAxisSet.y_text_rotate}
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
                       </div>
                     </Panel>
                   </Collapse>
                   <div className="update-chart-container">
-                    <div className="button-element">更新绘图</div>
+                    <div className="button-element" onClick={this.updateChart}>
+                      更新绘图
+                    </div>
                   </div>
                 </div>
               </TabPane>
