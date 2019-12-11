@@ -1,10 +1,10 @@
 import React, { Component } from "react";
 import { Select, Checkbox, Radio, Input } from "antd";
-import { renderOptionMethod } from "../../../utils/tableMethods";
+import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 
 class SelectComponent extends Component {
   selectChange = value => {
-    this.props.selectChange(value);
+    this.props.selectChartChange(value);
   };
 
   render() {
@@ -24,18 +24,20 @@ class SelectComponent extends Component {
 }
 
 class CheckboxComponent extends Component {
-  onChange = value => {
-    // this.props.selectChange(value);
+  onChange = e => {
+    this.props.checkboxChartChange(e.target.checked);
   };
 
   render() {
-    const { labelName, checkboxName } = this.props;
+    const { labelName, checkboxName, checked } = this.props;
 
     return (
       <div className="form-details">
         <span className="form-label">{labelName}</span>
         <div className="form-element">
-          <Checkbox onChange={this.onChange}>{checkboxName}</Checkbox>
+          <Checkbox onChange={this.onChange} checked={checked}>
+            {checkboxName}
+          </Checkbox>
         </div>
       </div>
     );
@@ -43,7 +45,9 @@ class CheckboxComponent extends Component {
 }
 
 class RadioComponent extends Component {
-  onChange = () => {};
+  onChange = e => {
+    this.props.radioChartChange(e.target.value);
+  };
 
   render() {
     const { labelName, radioArr, value } = this.props;
@@ -67,7 +71,9 @@ class RadioComponent extends Component {
 }
 
 class InputComponent extends Component {
-  onChange = () => {};
+  onChange = e => {
+    this.props.inputChartChange(e.target.value);
+  };
 
   render() {
     const { labelName, placeholder } = this.props;
@@ -83,7 +89,9 @@ class InputComponent extends Component {
 }
 
 class SelectOtherComponent extends Component {
-  selectChange = () => {};
+  selectChange = (value, type) => {
+    this.props.selecteOtherChange(value, type);
+  };
 
   render() {
     const {
@@ -98,14 +106,14 @@ class SelectOtherComponent extends Component {
         <div className="form-element">
           <Select
             value={fontValue}
-            onChange={this.selectChange}
+            onChange={value => this.selectChange(value, "font")}
             style={{ width: "140px" }}
           >
             {renderOptionMethod(fontSelectOptionsArr)}
           </Select>
           <Select
             value={fontsizeValue}
-            onChange={this.selectChange}
+            onChange={value => this.selectChange(value, "fontSize")}
             style={{ width: "60px", marginLeft: "20px" }}
           >
             {renderOptionMethod(fontsizeSelectOptionsArr)}
@@ -118,14 +126,18 @@ class SelectOtherComponent extends Component {
 
 class ColpickComponent extends Component {
   render() {
+    const { bg_color, color_button } = this.props;
     return (
       <div className="form-details">
         <span className="form-label">颜色</span>
         <div className="form-element">
           <div className="form-element-color-container">
-            <div className="color-sample"></div>
-            <div className="color-rgba">rgba(83,169,25,0.08)</div>
-            <div className="color-button" id="color-button">
+            <div
+              className="color-sample"
+              style={{ background: bg_color }}
+            ></div>
+            <div className="color-rgba">{colorRgb(bg_color)}</div>
+            <div className="color-button" id={color_button}>
               <img src={require("../../../image/color_template.png")} alt="" />
             </div>
           </div>
