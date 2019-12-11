@@ -131,11 +131,33 @@ export default class AnalyseProject extends Component {
                   {val.analysis_project_id}
                 </span>
               ),
-              project_name: val.analysis_project_name,
+              project_name: (
+                <span
+                  style={{
+                    display: "block",
+                    maxWidth: 150,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis"
+                  }}
+                >
+                  {val.analysis_project_name}
+                </span>
+              ),
               apply_name: val.analysis_project_class.analysis_apply_name,
-              analysis_project_description: val.analysis_project_description
-                ? val.analysis_project_description
-                : "--",
+              analysis_project_description: (
+                <span
+                  style={{
+                    display: "block",
+                    maxWidth: 100,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis"
+                  }}
+                >
+                  {val.analysis_project_description
+                    ? val.analysis_project_description
+                    : "--"}
+                </span>
+              ),
               project_endtime: val.analysis_project_endtime
                 ? val.analysis_project_endtime
                 : "--",

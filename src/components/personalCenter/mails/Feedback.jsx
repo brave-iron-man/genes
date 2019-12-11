@@ -132,8 +132,7 @@ export default class Feedback extends Component {
     editor.customConfig.menus = editorConfig;
     // 去掉插入网络图片
     editor.customConfig.showLinkImg = false;
-    // 配置服务器端地址 上传图片
-    editor.customConfig.uploadImgServer = "/upload";
+    editor.customConfig.pasteFilterStyle = true;
     // 监控变化，同步更新到 textarea
     editor.customConfig.onchange = html => {
       this.setState({
@@ -158,7 +157,8 @@ export default class Feedback extends Component {
       handleFetchPostJson(api.mess_pic, formData)
         .then(res => {
           if (res.data.code === 2000) {
-            insert(res.data.info);
+            let time = new Date().getTime();
+            insert(res.data.info + "?time=" + time);
           } else {
             message.error("上传失败，请重新上传！");
           }

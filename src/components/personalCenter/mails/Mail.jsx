@@ -108,10 +108,16 @@ export default class Mail extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          this.getMail(this.state.page);
+          let page = this.state.count;
+          page =
+            page - this.state.selectedRowKeys.length <= 0
+              ? 1
+              : Math.ceil((page - this.state.selectedRowKeys.length) / 10);
           this.setState({
+            page: page,
             selectedRowKeys: []
           });
+          this.getMail(page);
         } else {
           message.error("删除失败！");
         }
@@ -240,7 +246,7 @@ export default class Mail extends Component {
                     });
                   },
                   txt: "发送信息",
-                  class: "mst-info-item1"
+                  class: "mst-info-item1 linear-gradient-btn-hover"
                 }}
               />
               <ButtonComponent
@@ -248,7 +254,7 @@ export default class Mail extends Component {
                   txt: "删除",
                   fn: this.delete,
                   class: `mst-info-item2${
-                    this.state.selectedRowKeys.length ? " mst-info-active" : ""
+                    this.state.selectedRowKeys.length ? " message-active" : ""
                   }`
                 }}
               />
@@ -285,9 +291,7 @@ export default class Mail extends Component {
                     txt: "删除",
                     fn: this.delete,
                     class: `mstp-operate-del${
-                      this.state.selectedRowKeys.length
-                        ? " mstp-operate-active"
-                        : ""
+                      this.state.selectedRowKeys.length ? " message-active" : ""
                     }`
                   }}
                 />
@@ -298,9 +302,7 @@ export default class Mail extends Component {
                       this.markRead("已读");
                     },
                     class: `mstp-operate-del${
-                      this.state.selectedRowKeys.length
-                        ? " mstp-operate-active"
-                        : ""
+                      this.state.selectedRowKeys.length ? " message-active" : ""
                     }`
                   }}
                 />
@@ -311,9 +313,7 @@ export default class Mail extends Component {
                       this.markRead("未读");
                     },
                     class: `mstp-operate-del${
-                      this.state.selectedRowKeys.length
-                        ? " mstp-operate-active"
-                        : ""
+                      this.state.selectedRowKeys.length ? " message-active" : ""
                     }`
                   }}
                 />

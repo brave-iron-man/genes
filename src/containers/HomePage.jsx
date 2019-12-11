@@ -17,7 +17,8 @@ class HomePage extends Component {
     } else if (value === "cloudClassroom") {
       history.push("cloudClassroom");
     } else {
-      history.push("/analysis/microbioAnalysis/diversityAnalysis");
+      history.push("/analysis/diversityAnalysis");
+      // history.push("/analysis/microbioAnalysis/diversityAnalysis");
     }
   };
 

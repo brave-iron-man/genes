@@ -121,10 +121,17 @@ export default class Mail extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          this.messList(this.state.page);
+          let page = this.state.total;
+          page =
+            page - this.state.selectedRowKeys.length <= 0
+              ? 1
+              : Math.ceil((page - this.state.selectedRowKeys.length) / 10);
+
           this.setState({
+            page: page,
             selectedRowKeys: []
           });
+          this.messList(page);
         } else {
           message.error("删除失败！");
         }
@@ -291,7 +298,7 @@ export default class Mail extends Component {
                       fn: this.delete,
                       class: `mstp-operate-del${
                         this.state.selectedRowKeys.length
-                          ? " mstp-operate-active"
+                          ? " message-active"
                           : ""
                       }`
                     }}
@@ -307,7 +314,7 @@ export default class Mail extends Component {
                           }
                         });
                       },
-                      class: `mstp-operate-del mstp-operate-active${
+                      class: `mstp-operate-del message-active${
                         this.state.admin ? " hide" : ""
                       }`
                     }}
@@ -322,7 +329,7 @@ export default class Mail extends Component {
                       },
                       class: `mstp-operate-del${
                         this.state.selectedRowKeys.length
-                          ? " mstp-operate-active"
+                          ? " message-active"
                           : ""
                       }`
                     }}
@@ -335,7 +342,7 @@ export default class Mail extends Component {
                       },
                       class: `mstp-operate-del${
                         this.state.selectedRowKeys.length
-                          ? " mstp-operate-active"
+                          ? " message-active"
                           : ""
                       }`
                     }}

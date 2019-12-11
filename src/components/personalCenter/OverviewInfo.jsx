@@ -606,7 +606,7 @@ export default class OverviewInfo extends Component {
                 type: true,
                 title: "云分析推荐",
                 fn: () => {
-                  this.more("/analysis/microbioAnalysis/diversityAnalysis");
+                  this.more("/analysis/diversityAnalysis");
                 },
                 arr: this.state.analysisCommend
               }}
@@ -639,7 +639,7 @@ export default class OverviewInfo extends Component {
                 type: false,
                 title: "云分析记录",
                 fn: () => {
-                  this.more("/analysis/microbioAnalysis/diversityAnalysis");
+                  this.more("/analysis/diversityAnalysis");
                 },
                 arr: this.state.analysisApply
               }}
@@ -665,9 +665,7 @@ export default class OverviewInfo extends Component {
                   前往云图绘
                 </div>
                 <div
-                  onClick={() =>
-                    this.forward("/analysis/microbioAnalysis/diversityAnalysis")
-                  }
+                  onClick={() => this.forward("/analysis/diversityAnalysis")}
                   className="prnb-content-item2"
                 >
                   前往云分析

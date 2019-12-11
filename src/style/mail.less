@@ -10,6 +10,15 @@
   .justify(@justify: center) {
     justify-content: @justify;
   }
+  .message-active {
+    cursor: pointer;
+    color: #53a9ff !important;
+    border-color: #53a9ff !important;
+    background: #fff !important;
+    &:hover {
+      box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2) inset;
+    }
+  }
   .title {
     display: flex;
     justify-content: space-between;
@@ -82,7 +91,7 @@
     .mst-info-item1 {
       color: #fff;
       cursor: pointer;
-      background: rgba(83, 169, 255, 1);
+      // background: rgba(83, 169, 255, 1);
     }
     .mst-info-item2 {
       margin-left: 20px;
@@ -90,12 +99,15 @@
       background: #f5f5f5;
       border: 1px solid #ccc;
     }
-    .mst-info-active {
-      cursor: pointer;
-      color: #53a9ff;
-      border-color: #53a9ff;
-      background: #fff;
-    }
+    // .mst-info-active {
+    //   cursor: pointer;
+    //   color: #53a9ff;
+    //   border-color: #53a9ff;
+    //   background: #fff;
+    //   &:hover {
+    //     box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2) inset;
+    //   }
+    // }
     .ms-cell {
       cursor: pointer;
       font-size: 14px;
@@ -136,12 +148,15 @@
         border: 1px solid rgba(204, 204, 204, 1);
       }
 
-      .mstp-operate-active {
-        cursor: pointer;
-        color: #53a9ff;
-        border-color: #53a9ff;
-        background: #fff;
-      }
+      // .mstp-operate-active {
+      //   cursor: pointer;
+      //   color: #53a9ff;
+      //   border-color: #53a9ff;
+      //   background: #fff;
+      //   &:hover {
+      //     box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2) inset;
+      //   }
+      // }
     }
   }
 }

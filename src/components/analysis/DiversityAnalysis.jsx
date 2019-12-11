@@ -7,7 +7,7 @@ import api from "../../fetch/fetch";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import "../../style/diversityAnalysis";
-const breadcrumb = ["微生物基因组分析", "微生物多样化分析"];
+const breadcrumb = ["微生物多样化分析"];
 const { TabPane } = Tabs;
 // 定时器
 let timer = null;
@@ -73,7 +73,7 @@ class DiversityAnalysis extends Component {
       },
       () => {
         history.push({
-          pathname: "/analysis/microbioAnalysis/AnalysisSet",
+          pathname: "/analysis/diversityAnalysis/analysisSet",
           state: {
             ...this.state.analysis
           }

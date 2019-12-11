@@ -116,19 +116,26 @@ const AnalysisRoutes = [
   //   key: "analysisOverview",
   //   selected: false
   // },
+  // {
+  //   path: "/microbiologicalAnalysis",
+  //   name: "微生物基因组分析",
+  //   key: "microbiologicalAnalysis",
+  //   icon: "icon-microbio",
+  //   childRoutes: [
+  //     {
+  //       path: "/diversityAnalysis",
+  //       name: "微生物多样性分析",
+  //       key: "diversityAnalysis",
+  //       selected: false
+  //     }
+  //   ]
+  // },
   {
-    path: "/microbiologicalAnalysis",
-    name: "微生物基因组分析",
-    key: "microbiologicalAnalysis",
+    path: "/diversityAnalysis",
+    name: "微生物多样性分析",
+    key: "diversityAnalysis",
     icon: "icon-microbio",
-    childRoutes: [
-      {
-        path: "/diversityAnalysis",
-        name: "微生物多样性分析",
-        key: "diversityAnalysis",
-        selected: false
-      }
-    ]
+    selected: false
   }
 ];
 

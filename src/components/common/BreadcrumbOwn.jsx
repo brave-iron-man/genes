@@ -2,14 +2,14 @@
  * @Author: wangyao
  * @Date: 2019-10-23 11:44:29
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-02 10:33:44
+ * @Last Modified time: 2019-12-11 16:13:13
  */
 import React from "react";
 import { Breadcrumb } from "antd";
 import { history } from "./../../App";
 const style = {
   base: {
-    fontSize: 18,
+    fontSize: 16,
     color: "#666",
     fontFamily: "PingFang SC"
   },

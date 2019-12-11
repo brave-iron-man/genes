@@ -25,7 +25,7 @@ import OtherCloudFile from "../common/OtherCloudFile";
 import { handleFetchGet, handleFetchPost } from "../../request/request";
 import { perPubPath, storageFn, baseUrlJson } from "../../utils/utils";
 import "../../style/analysisSet";
-const breadcrumb = ["微生物基因组分析", "微生物多样化分析", "分析设置"];
+const breadcrumb = ["微生物多样化分析", "分析设置"];
 const { Option } = Select;
 const { TextArea } = Input;
 const { Panel } = Collapse;
