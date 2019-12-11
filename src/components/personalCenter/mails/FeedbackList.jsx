@@ -8,8 +8,10 @@ import {
   handleFetchGet,
   handleFetchPost,
   handleFetchDelete,
-  handleFetchPatch
+  handleFetchPatch,
+  handleFetchPostJson
 } from "../../../request/request";
+
 import "../../../style/mail";
 const breadcrumb = ["消息中心", "反馈列表"];
 const columns = [
@@ -48,9 +50,10 @@ const ButtonComponent = props => {
 
 export default class Mail extends Component {
   state = {
-    admin: false, // 管理员
+    admin: JSON.parse(sessionStorage.getItem("admin")), // 管理员
     loading: false,
     data: [],
+    adminChecks: [],
     page: 1, // 当前页
     total: 0,
     pageSize: 10, // 每页条数
@@ -64,6 +67,7 @@ export default class Mail extends Component {
   // 处理table数据
   dataFn = res => {
     let arr = [];
+    let replyArr = [];
     res.res_list.forEach((val, index) => {
       arr.push({
         key: val.mess_id,
@@ -77,14 +81,18 @@ export default class Mail extends Component {
         type: val.type,
         id: val.mess_id
       });
+      if (val.state !== "已回复") {
+        replyArr.push(val);
+      }
     });
     this.setState({
       data: arr,
+      adminChecks: replyArr,
       loading: false,
       total: res.count
     });
   };
-  // 用户反馈列表
+  // 用户、管理员反馈列表
   messList = page => {
     this.setState({
       loading: true,
@@ -149,7 +157,7 @@ export default class Mail extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          this.messList();
+          this.messList(this.state.page);
           this.setState({
             selectedRowKeys: []
           });
@@ -168,7 +176,7 @@ export default class Mail extends Component {
   isReply = status => {
     let bool;
     if (!this.state.admin || !status) {
-      bool = false;
+      bool = true;
     } else {
       bool = status === "已回复" ? true : false;
     }
@@ -206,21 +214,22 @@ export default class Mail extends Component {
   // 手动选中
   checkKeys = () => {
     let keys = [];
-    let data = [...this.state.data];
+    let data = [...this.state.adminChecks];
     data.forEach((item, index) => {
-      keys.push(item.key);
+      keys.push(item.mess_id);
     });
     return keys;
   };
   // 底部checkbox
   checkboxChange = e => {
     this.setState({
+      // adminChecks: e.target.checked ? [...this.checkKeys()] : [],
       selectedRowKeys: e.target.checked ? [...this.checkKeys()] : []
     });
   };
 
   render() {
-    const { pageSize, total, selectedRowKeys, data } = this.state;
+    const { pageSize, total, selectedRowKeys, data, adminChecks } = this.state;
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
         // console.log(selectedRowKeys);
@@ -261,14 +270,17 @@ export default class Mail extends Component {
             <div className="mst-pagination">
               <div className="mstp-operate">
                 <Checkbox
+                  disabled={data.length && !adminChecks.length ? true : false}
                   indeterminate={
                     selectedRowKeys.length &&
-                    selectedRowKeys.length !== data.length
+                    selectedRowKeys.length !== adminChecks.length
                       ? true
                       : false
                   }
                   checked={
-                    data.length && data.length === selectedRowKeys.length
+                    data.length &&
+                    selectedRowKeys.length &&
+                    adminChecks.length === selectedRowKeys.length
                   }
                   onChange={this.checkboxChange}
                 />

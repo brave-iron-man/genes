@@ -1,18 +1,36 @@
-import React, { useState, useEffect, useLayoutEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Icon } from "antd";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
+import { IconFontSymbol } from "../../common/IconFontComponent";
 import { handleFetchGet, handleFetchPost } from "../../../request/request";
+import { getFileSuffix } from "../../../utils/utils";
+import store from "../../../redux/config/Store";
 import "../../../style/mailDetail.less";
 const breadcrumb = {
   mail: ["消息中心", "站内信", "详情"],
   feedbackList: ["消息中心", "反馈列表", "详情"]
 };
+// 附件icon
+const fileIcon = {
+  ".txt": "icon-compression",
+  ".tsv": "icon-compression",
+  ".csv": "icon-compression",
+  ".xls": "icon-excl",
+  ".xlsx": "icon-excl",
+  ".zip": "icon-zip",
+  ".rar": "icon-zip",
+  ".tre": "icon-unknown"
+};
 const AttachComponent = props => {
   return (
     <li className="attach-ul-li">
-      <div className="au-li-item1"></div>
+      {/* <div className="au-li-item1"></div> */}
+      <IconFontSymbol
+        icon={fileIcon[getFileSuffix(props.name)]}
+        style={{ fontSize: 70 }}
+      />
       <div className="au-li-item2">{props.name}</div>
       <div className="au-li-item3">
         <a href={props.url}>{props.txt}</a>
@@ -20,8 +38,11 @@ const AttachComponent = props => {
     </li>
   );
 };
+
 const MailDetail = props => {
-  const [admin, setAdmin] = useState(false);
+  const [admin, setAdmin] = useState(
+    JSON.parse(sessionStorage.getItem("admin"))
+  );
   // 用户反馈详情
   const [feed, setFeed] = useState({});
   const feedContent = () => {
@@ -67,18 +88,24 @@ const MailDetail = props => {
               history.push({
                 pathname: "/backend/mailWrap/feedback",
                 state: {
-                  status: "reply"
+                  id: props.location.state.id,
+                  status: "reply",
+                  tag: feed.type,
+                  title: feed.titie,
+                  recipients: feed.send_user
                 }
               });
             }}
             className={`mds-title-item2 linear-gradient-btn-hover${
-              props.location.state.reply ? " show-flex" : " hide"
+              props.location.state.reply ? " hide" : " show-flex"
             }`}
           >
             回复
           </div>
         </div>
-        <div className="mds-time">发布于{feed.send_time}</div>
+        <div className="mds-time">
+          发布于<span style={{ marginLeft: 5 }}>{feed.send_time}</span>
+        </div>
         <div className="mds-paragraph">
           <div dangerouslySetInnerHTML={{ __html: feed.content }}></div>
         </div>

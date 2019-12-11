@@ -5,6 +5,7 @@ import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import { handleFetchGet } from "../../request/request";
+import { storageFn } from "../../utils/utils";
 import "../../style/diversityAnalysis";
 const breadcrumb = ["微生物基因组分析", "微生物多样化分析"];
 const { TabPane } = Tabs;
@@ -62,13 +63,17 @@ class DiversityAnalysis extends Component {
   };
   // 立即使用
   showModal = () => {
+    if (!storageFn("token")) {
+      message.warning("请先登录！");
+      return;
+    }
     this.setState(
       {
         visible: true
       },
       () => {
         history.push({
-          pathname: "/analysis/microbiologicalAnalysis/AnalysisSet",
+          pathname: "/analysis/microbioAnalysis/AnalysisSet",
           state: {
             ...this.state.analysis
           }
@@ -78,6 +83,10 @@ class DiversityAnalysis extends Component {
   };
   // 获取案例
   getCase = () => {
+    if (!storageFn("token")) {
+      message.warning("请先登录！");
+      return;
+    }
     this.setState(
       {
         visible: true

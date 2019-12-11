@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-10 09:13:11
+ * @Last Modified time: 2019-12-10 15:44:24
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -138,5 +138,8 @@ export default {
   feed_content: "message/feed_content/", // 用户和管理员获取反馈信内容详情
   del_user_inmail: "message/del_user_inmail/", // 用户删除站内信
   mark_user_inmail: "message/mark_user_inmail/", // 用户标记站内信已读未读
-  user_inmail_content: "message/user_inmail_content/" // 用户获取站内信详情
+  user_inmail_content: "message/user_inmail_content/", // 用户获取站内信详情
+  recommon: "micdiv/recommon/", // 云分析推荐
+  process: "micdiv/process/", // 分析项目进展
+  record: "micdiv/record/" //  分析应用记录
 };

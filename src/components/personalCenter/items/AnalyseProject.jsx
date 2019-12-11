@@ -58,9 +58,8 @@ const columns = [
     // sorter: true,
   },
   {
-    title: "所属类别",
-    dataIndex: "apply_category"
-    // sorter: true,
+    title: "描述信息",
+    dataIndex: "analysis_project_description"
   },
   {
     title: "创建时间",
@@ -134,8 +133,9 @@ export default class AnalyseProject extends Component {
               ),
               project_name: val.analysis_project_name,
               apply_name: val.analysis_project_class.analysis_apply_name,
-              apply_category:
-                val.analysis_project_class.analysis_apply_category,
+              analysis_project_description: val.analysis_project_description
+                ? val.analysis_project_description
+                : "--",
               project_endtime: val.analysis_project_endtime
                 ? val.analysis_project_endtime
                 : "--",

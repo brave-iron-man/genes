@@ -4,11 +4,13 @@ import { Input, Select, Upload, Icon, Button, message } from "antd";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
+import { IconFontSymbol } from "../../common/IconFontComponent";
 import {
   handleFetchGet,
   handleFetchPost,
   handleFetchPostJson
 } from "../../../request/request";
+import { getFileSuffix } from "../../../utils/utils";
 import "../../../style/feedback";
 // 上传附件个数
 let count = 0;
@@ -87,9 +89,21 @@ const userTags = [
 ];
 // 管理员标签
 const adminTags = ["新品上线", "活动通知", "功能更新", "反馈回复", "系统服务"];
+
+// 附件icon
+const fileIcon = {
+  ".txt": "icon-compression",
+  ".tsv": "icon-compression",
+  ".csv": "icon-compression",
+  ".xls": "icon-excl",
+  ".xlsx": "icon-excl",
+  ".zip": "icon-zip",
+  ".rar": "icon-zip",
+  ".tre": "icon-unknown"
+};
 export default class Feedback extends Component {
   state = {
-    admin: false,
+    admin: JSON.parse(sessionStorage.getItem("admin")),
     recipients: "", // 收件人
     recipientsErr: false, //
     title: "", // 标题
@@ -110,6 +124,7 @@ export default class Feedback extends Component {
       this.setState({
         recipients: "目前写死",
         tag: this.props.location.state.tag,
+        recipients: this.props.location.state.recipients,
         title: `回复：${this.props.location.state.title}`
       });
     }
@@ -218,6 +233,7 @@ export default class Feedback extends Component {
         return;
       }
       params.rec_user = this.state.recipients;
+      params.feed_id = this.props.location.state.id;
     }
 
     let submit;
@@ -301,6 +317,7 @@ export default class Feedback extends Component {
               <span className="fail-color">*</span>收件人
             </span>
             <Input
+              disabled={true}
               value={this.state.recipients}
               placeholder="收件人"
               className={`editor-recipients-item2${
@@ -373,7 +390,11 @@ export default class Feedback extends Component {
                 {this.state.attach.map((val, index) => (
                   <li className="eu-attach-li" key="val">
                     <div className="eua-li-left">
-                      <div className="eual-left-icon"></div>
+                      <IconFontSymbol
+                        icon={fileIcon[getFileSuffix(val)]}
+                        style={{ fontSize: 25 }}
+                      />
+                      {/* <div className="eual-left-icon"></div> */}
                       <div className="eual-left-txt">{val}</div>
                     </div>
                     <div

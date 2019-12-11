@@ -24,12 +24,12 @@ class AnalysisRouter extends React.Component {
           component={AsyncAnalysisOverview}
         />
         <Route
-          path="/analysis/microbiologicalAnalysis/diversityAnalysis"
+          path="/analysis/microbioAnalysis/diversityAnalysis"
           exact
           component={AnyncDiversityAnalysis}
         />
         <Route
-          path="/analysis/microbiologicalAnalysis/analysisSet"
+          path="/analysis/microbioAnalysis/analysisSet"
           exact
           component={AnyncAnalysisSet}
         />

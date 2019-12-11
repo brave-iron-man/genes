@@ -321,6 +321,9 @@
     .prlb-content-title {
       display: flex;
     }
+    .ppl-block-progress {
+      margin-top: 18px;
+    }
     .pr-li-label,
     .ar-li-label {
       position: absolute;
@@ -329,6 +332,12 @@
     }
     .arlbc-title-item1,
     .prlbc-title-item1 {
+      display: inline-block;
+      white-space: nowrap;
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: bottom;
       font-size: 14px;
       font-weight: bold;
       line-height: 22px;
@@ -346,6 +355,7 @@
     .arlb-content-feature,
     .prl-block-feature {
       font-size: 14px;
+      margin-right: 5px;
       line-height: 20px;
       font-family: PingFang SC;
       color: rgba(131, 132, 134, 0.8);
@@ -361,9 +371,10 @@
       min-width: 66px;
     }
     .arlb-img-item {
+      display: block;
       .width-height(60px, 60px);
       margin: 0 auto;
-      background: url(../image/microbial_diversity.png) no-repeat center;
+      // background: url(../image/microbial_diversity.png) no-repeat center;
     }
     .arlb-content-feature {
       margin-top: 8px;
@@ -384,6 +395,9 @@
         font-family: Helvetica;
       }
     }
+    .pp-li-number-analysis {
+      width: 57%;
+    }
     .new-add-box {
       padding-top: 0;
     }
@@ -398,15 +412,23 @@
       .width-height(58px, 66px);
       margin: 0 auto;
     }
+    .pplb-img-analysis {
+      display: block;
+      width: 60px;
+      margin: 0 auto;
+    }
 
     .pplb-content-time {
       height: 22px;
-      margin-bottom: 18px;
+      // margin-bottom: 18px;
       align-items: center;
     }
     .pplbc-time-item1 {
+      max-width: 100px;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
-      margin-right: 30px;
+      margin-right: 20px;
       font-size: 14px;
       font-family: PingFang SC;
       font-weight: bold;
@@ -423,9 +445,9 @@
     .pplbp-fund-icon,
     .pplbp-fund-iconing,
     .pplbp-analyze-icon,
-    .pplbpa-box-iconing,
-    .pplbpf-box-unsuccess,
+    .pplbp-analyze-iconing,
     .pplbp-finish-succes,
+    .pplbp-finish-unsuccess,
     .pplbp-finish-fail {
       position: relative;
       z-index: 11;
@@ -434,10 +456,11 @@
       .width-height(20px, 20px);
       margin: 0 auto;
       background: url(../image/form.png) no-repeat center;
-      background-color: #fff !important;
+      background-color: #fff;
     }
     .pplbp-fund-iconing {
       background: url(../image/create.png) no-repeat center;
+      background-color: #fff;
     }
     .pplbp-analyze-icon,
     .pplbp-analyze-iconing {
@@ -446,11 +469,11 @@
     }
     .pplbp-analyze-icon {
       background: url(../image/analysis_completed.png) no-repeat center;
-      background-color: #fff !important;
+      background-color: #fff;
     }
     .pplbp-analyze-iconing {
       background: url(../image/analyzing.png) no-repeat center;
-      // background-color: #fff;
+      background-color: #fff;
     }
     .pplbp-finish-unsuccess,
     .pplbp-finish-succes,
@@ -464,11 +487,11 @@
     }
     .pplbp-finish-succes {
       background: url(../image/carry_out.png) no-repeat center;
-      background-color: #fff !important;
+      background-color: #fff;
     }
     .pplbp-finish-fail {
       background: url(../image/failure.png) no-repeat center;
-      // background-color: #fff;
+      background-color: #fff;
     }
     .pplbp-fund-txt,
     .pplbp-analyze-txt,
@@ -487,6 +510,9 @@
     }
     .pplbpf-txt-fail {
       color: rgba(255, 80, 80, 1);
+    }
+    .pplbp-fund-txting {
+      color: rgba(83, 169, 255, 1);
     }
 
     .new-add {

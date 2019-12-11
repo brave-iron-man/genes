@@ -29,6 +29,7 @@ class LoginInfo extends Component {
   userInfo = val => {
     GETSERIALIZE(api.userindex).then(res => {
       if (res.data.code === 2000) {
+        sessionStorage.setItem("admin", res.data.is_admin);
         this.setState({
           sign: val,
           day: res.data.user_sign_count,

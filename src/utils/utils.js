@@ -366,3 +366,10 @@ export const perPubPath = obj => {
   }
   return path;
 };
+
+// 获取文件后缀
+export const getFileSuffix = name => {
+  // name.txt => [".txt", index: 4, input: "name.txt", groups: undefined]
+  let arr = /\.[^\.]+$/.exec(name);
+  return arr[0];
+};

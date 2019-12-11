@@ -1,7 +1,7 @@
 import React, { Component, Fragment } from "react";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
-import { GETSERIALIZE } from "../../request/request";
+import { handleFetchGet } from "../../request/request";
 import "../../style/overviewInfo";
 // 绘图推荐、记录
 const PlotRecommend = props => {
@@ -51,30 +51,301 @@ const AnalysisRecommend = props => {
     <Fragment>
       <div className="batch-title">{props.title}</div>
       <ul className="analysis-recommend clear">
-        <li className="analysis-recommend-li">
-          <div className="ar-li-block">
-            <div className="arl-block-img">
-              <div className="arlb-img-item"></div>
-            </div>
-            <div className="arl-block-content">
-              <div className="arlb-content-title">
-                <span className="arlbc-title-item1">微生物多样性分析</span>
-                <span className="arlbc-title-item2">2019/05/08</span>
+        {props.arr.length !== 0 &&
+          props.arr.map((val, index) => (
+            <li
+              className="analysis-recommend-li"
+              onClick={props.fn}
+              key={val.analysis_apply_name + index}
+            >
+              <div className="ar-li-block">
+                <div className="arl-block-img">
+                  <img
+                    className="arlb-img-item"
+                    src={
+                      val.applysis_apply_pngpath
+                        ? val.applysis_apply_pngpath
+                        : val.pngpath
+                    }
+                  />
+                  {/* <div className="arlb-img-item"></div> */}
+                </div>
+                <div className="arl-block-content">
+                  <div className="arlb-content-title">
+                    <span className="arlbc-title-item1">
+                      {val.analysis_apply_name
+                        ? val.analysis_apply_name
+                        : val.name}
+                    </span>
+                    <span className="arlbc-title-item2">
+                      {val.analysis_apply_createtime
+                        ? val.analysis_apply_createtime
+                        : val.time}
+                    </span>
+                  </div>
+                  <div className="arlb-content-feature">
+                    {val.analysis_apply_description
+                      ? val.analysis_apply_description
+                      : val.description}
+                  </div>
+                </div>
               </div>
-              <div className="arlb-content-feature">
-                用于反映原始数据分布的特征。
-              </div>
-            </div>
-          </div>
-          <img
-            src={require("../../image/label.png")}
-            className={`ar-li-label${props.type ? "" : " hide"}`}
-          />
-        </li>
+              <img
+                src={require("../../image/label.png")}
+                className={`ar-li-label${props.type ? "" : " hide"}`}
+              />
+            </li>
+          ))}
       </ul>
     </Fragment>
   );
 };
+const plotState = {
+  successed: {
+    class: " pplbpf-txt-success",
+    txt: "完成"
+  },
+  failed: {
+    class: " pplbpf-txt-fail",
+    txt: "失败"
+  }
+};
+
+// 状态转换
+const stateTranform = state => {
+  let status;
+  if (state === "待运行") {
+    status = "waiting";
+  } else if (state === "失败") {
+    status = "failed";
+  } else if (state === "运行中") {
+    status = "ongoing";
+  } else if (state === "完成") {
+    status = "successed";
+  } else {
+    status = state;
+  }
+  return status;
+};
+
+const judgeProcess = (type, state) => {
+  let obj;
+  state = stateTranform(state);
+  switch (state) {
+    case "successed":
+      obj = {
+        success: {
+          class: " pplbpf-txt-success",
+          icon: " pplbp-finish-succes",
+          txt: "完成"
+        },
+        analysis: {
+          class: "",
+          icon: " pplbp-analyze-icon",
+          txt: "分析"
+        },
+        fund: {
+          class: "",
+          icon: " pplbp-fund-icon",
+          txt: "创建"
+        }
+      };
+      break;
+    case "failed":
+      obj = {
+        success: {
+          class: " pplbpf-txt-fail",
+          icon: " pplbp-finish-fail",
+          txt: "失败"
+        },
+        analysis: {
+          class: "",
+          icon: " pplbp-analyze-icon",
+          txt: "分析"
+        },
+        fund: {
+          class: " ",
+          icon: " pplbp-fund-icon",
+          txt: "创建"
+        }
+      };
+      break;
+    case "ongoing":
+      obj = {
+        success: {
+          class: "",
+          icon: " pplbp-finish-unsuccess",
+          txt: "完成"
+        },
+        analysis: {
+          class: " applbpa-box-txting",
+          icon: " pplbp-analyze-iconing",
+          txt: "分析"
+        },
+        fund: {
+          class: "",
+          icon: " pplbp-fund-icon",
+          txt: "创建"
+        }
+      };
+      break;
+    case "waiting":
+      obj = {
+        success: {
+          class: "",
+          icon: " pplbp-finish-unsuccess",
+          txt: "完成"
+        },
+        analysis: {
+          class: "",
+          icon: " pplbp-analyze-icon",
+          txt: "分析"
+        },
+        fund: {
+          class: " pplbp-fund-txting",
+          icon: " pplbp-fund-iconing",
+          txt: "创建"
+        }
+      };
+      break;
+  }
+  return obj;
+};
+
+// 项目进展
+const Process = props => {
+  return (
+    <Fragment>
+      <div className="plot-project-more">
+        <div className="batch-title">{props.txt}</div>
+        <div onClick={props.more}>查看更多></div>
+      </div>
+      <ul className="plot-project clear">
+        {props.arr.length &&
+          props.arr.map((val, index) => {
+            let state = val.plot_project_state
+              ? val.plot_project_state
+              : val.analysis_project_state;
+            let result = judgeProcess(props.type, state);
+            return (
+              <li
+                key={val.project_id ? val.project_id : val.analysis_project_id}
+                onClick={() => props.fn(props.type, val)}
+                className="fl plot-project-li"
+              >
+                <div
+                  className={`pp-li-number ${
+                    props.type === "analysis" ? " pp-li-number-analysis" : ""
+                  }`}
+                >
+                  编号：
+                  <span>
+                    {val.project_id ? val.project_id : val.analysis_project_id}
+                  </span>
+                </div>
+                <div className="pp-li-block">
+                  <div className="ppl-block-img">
+                    <div
+                      className={`pplb-img-item ${
+                        val.icon_type ? val.icon_type : " hide"
+                      }`}
+                    ></div>
+                    <img
+                      src={val.icon}
+                      className={`pplb-img-analysis${
+                        val.icon_type ? " hide" : ""
+                      }`}
+                      alt=""
+                    />
+                  </div>
+                  <div className="ppl-block-content">
+                    <div className="pplb-content-time">
+                      <div className="pplbc-time-item1">
+                        {val.tool_name
+                          ? val.tool_name
+                          : val.analysis_project_name}
+                      </div>
+                      <div className="pplbc-time-item2">
+                        {val.plot_project_starttime
+                          ? val.plot_project_starttime
+                          : val.analysis_project_createtime}
+                      </div>
+                    </div>
+                    <div style={{ position: "relative", width: "83%" }}>
+                      <div
+                        className="ppl-block-progress"
+                        style={{ justifyContent: "space-between" }}
+                      >
+                        <div className="pplb-progress-fund">
+                          <div className={`${result.fund.icon}`}></div>
+                          <div
+                            className={`pplbp-fund-txt ${result.fund.class}`}
+                          >
+                            {result.fund.txt}
+                          </div>
+                        </div>
+                        <div className="pplb-progress-analyze">
+                          <div className={`${result.analysis.icon}`}></div>
+                          <div
+                            className={`pplbp-analyze-txt ${result.analysis.class}`}
+                          >
+                            {result.analysis.txt}
+                          </div>
+                        </div>
+                        <div className="pplb-progress-finish">
+                          <div className={`${result.success.icon}`}></div>
+                          <div
+                            className={`pplbp-finish-txt ${result.success.class}`}
+                          >
+                            {result.success.txt}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="process-border"></div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        {/* <li className="fl new-add-box">
+            <div className="new-add">
+                <div>
+                    <img src={require('../../image/new_ project.png')}  className="new-add-item1" alt=""/>
+                    <div className="new-add-item2">新建项目</div>
+                </div>
+            </div>
+        </li> */}
+      </ul>
+    </Fragment>
+  );
+};
+const plotAnalysis = [
+  {
+    name: "plotCommend",
+    api: api.plotrecommon
+  },
+  {
+    name: "plotApply",
+    api: api.plotapply
+  },
+  {
+    name: "plotProcess",
+    api: api.plotprocess
+  },
+  {
+    name: "analysisCommend",
+    api: api.recommon
+  },
+  {
+    name: "analysisApply",
+    api: api.record
+  },
+  {
+    name: "analysisProcess",
+    api: api.process
+  }
+];
 export default class OverviewInfo extends Component {
   constructor(props) {
     super(props);
@@ -91,15 +362,15 @@ export default class OverviewInfo extends Component {
   }
 
   componentDidMount() {
-    this.plotrecommonFn();
-    this.plotapplyFn();
-    this.plotprocessFn();
     this.storageSpace();
+    plotAnalysis.forEach((item, index) => {
+      this.plotrecommonFn(item);
+    });
   }
 
   // 存储空间
   storageSpace = () => {
-    GETSERIALIZE(api.storage)
+    handleFetchGet(api.storage)
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
@@ -118,36 +389,12 @@ export default class OverviewInfo extends Component {
   };
 
   //最新推荐
-  plotrecommonFn = () => {
-    GETSERIALIZE(api.plotrecommon)
+  plotrecommonFn = obj => {
+    handleFetchGet(obj.api)
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
-            plotCommend: res.data.data_list
-          });
-        }
-      })
-      .catch(err => {});
-  };
-
-  //项目记录
-  plotapplyFn = () => {
-    GETSERIALIZE(api.plotapply).then(res => {
-      if (res.data.code === 2000) {
-        this.setState({
-          plotApply: res.data.data_list
-        });
-      }
-    });
-  };
-
-  // 项目进展
-  plotprocessFn = () => {
-    GETSERIALIZE(api.plotprocess)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            plotProcess: res.data.data_list
+            [obj.name]: res.data.data_list
           });
         }
       })
@@ -161,14 +408,28 @@ export default class OverviewInfo extends Component {
     });
   };
   //去項目详情
-  goProjectDetail = val => {
+  goProjectDetail = (type, val) => {
+    let params;
+    if (type === "plot") {
+      params = {
+        en_name: val.icon_type
+      };
+    } else {
+      params = {
+        dataSource: val.datasource,
+        img: val.icon
+      };
+    }
     history.push({
       pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
       state: {
-        type: "plot",
-        project_id: val.project_id,
-        project_state: val.plot_project_state,
-        en_name: val.icon_type
+        type: type,
+        project_id: type === "plot" ? val.project_id : val.analysis_project_id,
+        project_state:
+          type === "plot"
+            ? val.plot_project_state
+            : stateTranform(val.analysis_project_state),
+        ...params
       }
     });
   };
@@ -329,20 +590,28 @@ export default class OverviewInfo extends Component {
         </div>
         {/* 推荐/记录 */}
         <div className={`${this.state.tab === 1 ? "" : "hide"}`}>
-          <PlotRecommend
-            {...{
-              type: true,
-              title: "云图汇推荐",
-              fn: this.plotFn,
-              arr: this.state.plotCommend
-            }}
-          />
-          <AnalysisRecommend
-            {...{
-              type: true,
-              title: "云分析推荐"
-            }}
-          />
+          <div className={`${this.state.plotCommend.length ? "" : "hide"}`}>
+            <PlotRecommend
+              {...{
+                type: true,
+                title: "云图汇推荐",
+                fn: this.plotFn,
+                arr: this.state.plotCommend
+              }}
+            />
+          </div>
+          <div className={`${this.state.analysisCommend.length ? "" : "hide"}`}>
+            <AnalysisRecommend
+              {...{
+                type: true,
+                title: "云分析推荐",
+                fn: () => {
+                  this.more("/analysis/microbioAnalysis/diversityAnalysis");
+                },
+                arr: this.state.analysisCommend
+              }}
+            />
+          </div>
         </div>
         {/* 推荐/记录 */}
         <div
@@ -368,7 +637,11 @@ export default class OverviewInfo extends Component {
             <AnalysisRecommend
               {...{
                 type: false,
-                title: "云分析记录"
+                title: "云分析记录",
+                fn: () => {
+                  this.more("/analysis/microbioAnalysis/diversityAnalysis");
+                },
+                arr: this.state.analysisApply
               }}
             />
           </div>
@@ -393,9 +666,7 @@ export default class OverviewInfo extends Component {
                 </div>
                 <div
                   onClick={() =>
-                    this.forward(
-                      "/analysis/microbiologicalAnalysis/diversityAnalysis"
-                    )
+                    this.forward("/analysis/microbioAnalysis/diversityAnalysis")
                   }
                   className="prnb-content-item2"
                 >
@@ -417,153 +688,30 @@ export default class OverviewInfo extends Component {
           }`}
         >
           <div className={`${this.state.plotProcess.length ? "" : "hide"}`}>
-            <div className="plot-project-more">
-              <div className="batch-title">云图绘项目进展</div>
-              <div
-                onClick={() => this.more("/backend/itemWrap/drawProjectWrap")}
-              >
-                查看更多>
-              </div>
-            </div>
-            <ul className="plot-project clear">
-              {this.state.plotProcess.length !== 0 &&
-                this.state.plotProcess.map((val, index) => (
-                  <li
-                    key={val.project_id}
-                    onClick={() => this.goProjectDetail(val)}
-                    className="fl plot-project-li"
-                  >
-                    <div className="pp-li-number">
-                      编号：<span>{val.project_id}</span>
-                    </div>
-                    <div className="pp-li-block">
-                      <div className="ppl-block-img">
-                        <div className={"pplb-img-item " + val.icon_type}></div>
-                      </div>
-                      <div className="ppl-block-content">
-                        <div className="pplb-content-time">
-                          <div className="pplbc-time-item1">
-                            {val.tool_name}
-                          </div>
-                          <div className="pplbc-time-item2">
-                            {val.plot_project_starttime}
-                          </div>
-                        </div>
-                        <div style={{ position: "relative", width: "83%" }}>
-                          <div
-                            className="ppl-block-progress"
-                            style={{ justifyContent: "space-between" }}
-                          >
-                            <div className="pplb-progress-fund">
-                              <div className="pplbp-fund-icon"></div>
-                              <div className="pplbp-fund-txt">创建</div>
-                            </div>
-                            <div className="pplb-progress-analyze">
-                              <div className="pplbp-analyze-icon"></div>
-                              <div className="pplbp-analyze-txt">分析</div>
-                            </div>
-                            <div className="pplb-progress-finish">
-                              <div
-                                className={`pplbp-finish-succes${
-                                  val.plot_project_state === "failed"
-                                    ? " pplbp-finish-fail"
-                                    : ""
-                                }`}
-                              ></div>
-                              <div
-                                className={` pplbp-finish-txt${
-                                  val.plot_project_state === "successed"
-                                    ? " pplbpf-txt-success"
-                                    : val.plot_project_state === "failed"
-                                    ? " pplbpf-txt-fail"
-                                    : ""
-                                }`}
-                              >
-                                {val.plot_project_state === "successed"
-                                  ? "完成"
-                                  : val.plot_project_state === "failed"
-                                  ? "失败"
-                                  : ""}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="process-border"></div>
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              {/* <li className="fl new-add-box">
-                  <div className="new-add">
-                      <div>
-                          <img src={require('../../image/new_ project.png')}  className="new-add-item1" alt=""/>
-                          <div className="new-add-item2">新建项目</div>
-                      </div>
-                  </div>
-              </li> */}
-            </ul>
+            <Process
+              {...{
+                type: "plot",
+                txt: "云图绘项目进展",
+                more: () => {
+                  this.more("/backend/itemWrap/drawProjectWrap");
+                },
+                fn: this.goProjectDetail,
+                arr: this.state.plotProcess
+              }}
+            />
           </div>
           <div className={`${this.state.analysisProcess.length ? "" : "hide"}`}>
-            <div className="plot-project-more">
-              <div className="batch-title">云分析项目进展</div>
-              <div
-                onClick={() => this.more("/backend/itemWrap/analyseProject")}
-              >
-                查看更多>
-              </div>
-            </div>
-            <ul className="plot-project clear">
-              <li className="fl plot-project-li">
-                <div className="pp-li-number">
-                  编号：<span>2019120411DRMJ</span>
-                </div>
-                <div className="pp-li-block">
-                  <div className="ppl-block-img">
-                    <img
-                      src={require("../../image/microbial_diversity.png")}
-                      style={{ display: "block", margin: "0 auto" }}
-                    />
-                    {/* <div className="pplb-img-item"></div> */}
-                  </div>
-                  <div className="ppl-block-content">
-                    <div className="pplb-content-time">
-                      <div className="pplbc-time-item1">微生物多样性</div>
-                      <div className="pplbc-time-item2">
-                        2019/12/04 14:41:20
-                      </div>
-                    </div>
-                    <div style={{ position: "relative", width: "83%" }}>
-                      <div
-                        className="ppl-block-progress"
-                        style={{ justifyContent: "space-between" }}
-                      >
-                        <div className="pplb-progress-fund">
-                          <div className="pplbp-fund-icon"></div>
-                          <div className="pplbp-fund-txt">创建</div>
-                        </div>
-                        <div className="pplb-progress-analyze">
-                          <div className="pplbp-analyze-icon"></div>
-                          <div className="pplbp-analyze-txt">分析</div>
-                        </div>
-                        <div className="pplb-progress-finish">
-                          <div className="pplbp-finish-succes"></div>
-                          <div className="pplbpf-txt-success">完成</div>
-                        </div>
-                      </div>
-                      <div className="process-border"></div>
-                    </div>
-                  </div>
-                </div>
-              </li>
-              {/* <li className="fl new-add-box">
-                  <div className="new-add">
-                      <div>
-                          <img src={require('../../image/new_ project.png')}  className="new-add-item1" alt=""/>
-                          <div className="new-add-item2">新建项目</div>
-                      </div>
-                  </div>
-              </li> */}
-            </ul>
+            <Process
+              {...{
+                type: "analysis",
+                txt: "云分析项目进展",
+                more: () => {
+                  this.more("/backend/itemWrap/analyseProject");
+                },
+                fn: this.goProjectDetail,
+                arr: this.state.analysisProcess
+              }}
+            />
           </div>
           <div
             className={`plot-project-nodata${

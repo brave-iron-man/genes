@@ -37,10 +37,10 @@ const columns = [
 ];
 export default class Mail extends Component {
   state = {
-    admin: false,
+    admin: JSON.parse(sessionStorage.getItem("admin")),
     data: [],
     page: 1, // 当前页
-    count: 200,
+    count: 0,
     pageSize: 10, // 每页条数
     selectedRowKeys: [] // 选中的keys
   };
@@ -60,7 +60,7 @@ export default class Mail extends Component {
       state: {
         id: val.mess_id,
         from: "mail",
-        reply: false
+        reply: true
       }
     });
   };
@@ -71,6 +71,7 @@ export default class Mail extends Component {
       page: page
       // pageSize: pageSize
     });
+    this.getMail(page);
   };
 
   // 选择每页的条数
@@ -138,12 +139,16 @@ export default class Mail extends Component {
       return;
     }
     handleFetchPost(api.mark_user_inmail, {
-      typ: type,
-      mess_id_list: this.state.selectedRowKeys
+      type: type,
+      mess_id_list: JSON.stringify(this.state.selectedRowKeys)
     })
       .then(res => {
         if (res.data.code === 2000) {
           message.success("标记成功！");
+          this.setState({
+            selectedRowKeys: []
+          });
+          this.getMail(this.state.page);
         } else {
           message.error("标记失败，请重新标记！");
         }
@@ -254,11 +259,15 @@ export default class Mail extends Component {
                 rowSelection={rowSelection}
                 columns={columns}
                 dataSource={data}
-                onChange={this.tableChange}
+                // onChange={this.tableChange}
               />
             </ConfigProvider>
             <div className="mst-pagination">
-              <div className={`mstp-operate${this.state.admin ? " hide" : ""}`}>
+              <div
+                className={`mstp-operate${
+                  this.state.admin ? " visibility" : ""
+                }`}
+              >
                 <Checkbox
                   indeterminate={
                     selectedRowKeys.length &&
@@ -286,7 +295,7 @@ export default class Mail extends Component {
                   {...{
                     txt: "标记已读",
                     fn: () => {
-                      this.markRead("read");
+                      this.markRead("已读");
                     },
                     class: `mstp-operate-del${
                       this.state.selectedRowKeys.length
@@ -299,7 +308,7 @@ export default class Mail extends Component {
                   {...{
                     txt: "标记未读",
                     fn: () => {
-                      this.markRead("unread");
+                      this.markRead("未读");
                     },
                     class: `mstp-operate-del${
                       this.state.selectedRowKeys.length
