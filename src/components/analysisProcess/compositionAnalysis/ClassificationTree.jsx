@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
@@ -7,12 +7,12 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import { classificationTree_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
-const { Option } = Select;
 const { Panel } = Collapse;
 
 class ClassificationTree extends Component {
@@ -59,9 +59,7 @@ class ClassificationTree extends Component {
   };
 
   selectChange = value => {
-    this.setState({
-      abundanceThreshold: value
-    });
+    this.state.abundanceThreshold = value;
   };
 
   submitClick = () => {
@@ -152,17 +150,12 @@ class ClassificationTree extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">丰度阈值</span>
-                      <Select
-                        defaultValue={abundanceThreshold}
-                        onChange={this.selectChange}
-                      >
-                        <Option value="0.0005">0.0005</Option>
-                        <Option value="0.001">0.001</Option>
-                        <Option value="0.005">0.005</Option>
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={abundanceThreshold}
+                      selectOptionsArr={["0.0005", "0.001", "0.005"]}
+                      labelName="丰度阈值"
+                      selectChange={this.selectChange}
+                    />
                   </div>
                   <div className="button-container">
                     <div

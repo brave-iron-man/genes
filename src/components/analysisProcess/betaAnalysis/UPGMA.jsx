@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
@@ -10,10 +10,10 @@ import Zmage from "react-zmage";
 import { UPGMA_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class UPGMA extends Component {
   constructor(props) {
@@ -79,9 +79,7 @@ class UPGMA extends Component {
   };
 
   selectChange = value => {
-    this.setState({
-      analysisMethod: value
-    });
+    this.state.analysisMethod = value;
   };
 
   submitClick = () => {
@@ -229,21 +227,12 @@ class UPGMA extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">分析方法</span>
-                      <Select
-                        defaultValue={analysisMethod}
-                        onChange={this.selectChange}
-                      >
-                        {analysisMethodOptions.map(item => {
-                          return (
-                            <Option value={item.value} key={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={analysisMethod}
+                      selectOptionsArr={analysisMethodOptions}
+                      labelName="分析方法"
+                      selectChange={this.selectChange}
+                    />
                   </div>
                   <div className="button-container">
                     <div

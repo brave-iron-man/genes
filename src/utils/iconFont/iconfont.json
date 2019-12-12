@@ -585,6 +585,20 @@
       "font_class": "species_accumulation",
       "unicode": "e670",
       "unicode_decimal": 58992
+    },
+    {
+      "icon_id": "12294294",
+      "name": "species_accumulation",
+      "font_class": "species_accumulation1",
+      "unicode": "e671",
+      "unicode_decimal": 58993
+    },
+    {
+      "icon_id": "12294295",
+      "name": "gary_species_accumulation",
+      "font_class": "gary_species_accumulation1",
+      "unicode": "e672",
+      "unicode_decimal": 58994
     }
   ]
 }

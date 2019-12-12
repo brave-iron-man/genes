@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Input, Radio, message } from "antd";
+import { Tabs, Icon, Collapse, Input, Radio, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -12,16 +12,18 @@ import {
   checkBoxChangeMethod,
   dataReorganization,
   searchMethod,
-  debounce,
-  renderOptionMethod
+  debounce
 } from "../../../utils/tableMethods";
+import {
+  SelectAnalysisComponent,
+  RadioAnalysisComponent
+} from "../../common/analysisCommon/FormComponent";
 import { classificationAnalysis_data } from "../../../utils/collapseData";
 import Zmage from "react-zmage";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
-const { Option } = Select;
 const { Panel } = Collapse;
 
 class ClassificationAnalysis extends Component {
@@ -132,16 +134,12 @@ class ClassificationAnalysis extends Component {
     );
   };
 
-  radioChange = e => {
-    this.setState({
-      radioValue: e.target.value
-    });
+  radioChange = value => {
+    this.state.radioValue = value;
   };
 
   selectChange = (name, value) => {
-    this.setState({
-      [name]: value
-    });
+    this.state[name] = value;
   };
 
   inputChange = e => {
@@ -264,29 +262,22 @@ class ClassificationAnalysis extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">分类水平</span>
-                      <Select
-                        value={classificationLevel}
-                        onChange={value => {
-                          this.selectChange("classificationLevel", value);
-                        }}
-                      >
-                        {renderOptionMethod(classificationLevelOption)}
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">分组水平</span>
-                      <Select
-                        value={groupLevel}
-                        onChange={value =>
-                          this.selectChange("groupLevel", value)
-                        }
-                      >
-                        <Option value="grouped">grouped</Option>
-                        <Option value="ungrouped">ungrouped</Option>
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={classificationLevel}
+                      selectOptionsArr={classificationLevelOption}
+                      labelName="分类水平"
+                      selectChange={value =>
+                        this.selectChange("classificationLevel", value)
+                      }
+                    />
+                    <SelectAnalysisComponent
+                      value={groupLevel}
+                      selectOptionsArr={["grouped", "ungrouped"]}
+                      labelName="分组水平"
+                      selectChange={value =>
+                        this.selectChange("groupLevel", value)
+                      }
+                    />
                     {/* <div className="element-detail">
                       <span className="form-content-label input-label">
                         微生物丰度TOP
@@ -297,16 +288,18 @@ class ClassificationAnalysis extends Component {
                         onChange={this.inputChange}
                       />
                     </div> */}
-                    <div className="element-detail">
-                      <span className="form-content-label">添加趋势线</span>
-                      <Radio.Group
-                        value={radioValue}
-                        onChange={this.radioChange}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
+                    <RadioAnalysisComponent
+                      labelName="添加趋势线"
+                      radioValue={radioValue}
+                      radioList={[
+                        { value: true, name: "是" },
+                        {
+                          value: false,
+                          name: "否"
+                        }
+                      ]}
+                      radioChange={this.radioChange}
+                    />
                   </div>
                   <div className="button-container">
                     <div

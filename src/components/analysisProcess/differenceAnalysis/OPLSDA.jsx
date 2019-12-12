@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -11,9 +11,9 @@ import {
   dataReorganization,
   checkBoxChangeMethod,
   searchMethod,
-  debounce,
-  renderOptionMethod
+  debounce
 } from "../../../utils/tableMethods";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { OPLSDA_data } from "../../../utils/collapseData";
@@ -148,9 +148,7 @@ class OPLSDA extends Component {
   };
 
   selectChange = value => {
-    this.setState({
-      graphicStyle: value
-    });
+    this.state.graphicStyle = value;
   };
 
   checkBoxChange = (value, type) => {
@@ -325,15 +323,12 @@ class OPLSDA extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">图形样式</span>
-                      <Select
-                        defaultValue={graphicStyle}
-                        onChange={this.selectChange}
-                      >
-                        {renderOptionMethod(graphicStyleOptions)}
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={graphicStyle}
+                      selectOptionsArr={graphicStyleOptions}
+                      labelName="图形样式"
+                      selectChange={this.selectChange}
+                    />
                   </div>
                   <div className="button-container">
                     <div

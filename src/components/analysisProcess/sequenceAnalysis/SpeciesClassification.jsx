@@ -13,7 +13,8 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  removeColPickMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -33,7 +34,13 @@ const { Panel } = Collapse;
 const iconSelectedArr = [
   {
     icon: "icon-gary_species_accumulation",
-    iconActive: "icon-species_accumulation"
+    iconActive: "icon-species_accumulation",
+    name: "垂直堆积柱状图"
+  },
+  {
+    icon: "icon-gary_species_accumulation1",
+    iconActive: "icon-species_accumulation1",
+    name: "水平堆积柱状图"
   }
 ];
 
@@ -57,8 +64,8 @@ class SpeciesClassification extends Component {
       pdf_url: "",
       isImage: true,
       reSet: false,
-      selected: [true],
-      selectedValue: ["v"],
+      selected: [true, false],
+      selectedValue: ["v", "h"],
       chartSet: {
         color_name: "Accent",
         type: "v",
@@ -163,9 +170,7 @@ class SpeciesClassification extends Component {
   };
 
   selectChange = value => {
-    this.setState({
-      otuData: value
-    });
+    this.state.otuData = value;
   };
 
   selectClick = index => {
@@ -195,10 +200,6 @@ class SpeciesClassification extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     }
-    this.setState({
-      chartSet: chartSet,
-      xAxisSet: xAxisSet
-    });
   };
 
   checkboxChartChange = value => {
@@ -221,12 +222,6 @@ class SpeciesClassification extends Component {
     } else {
       yAxisSet[name] = value;
     }
-
-    this.setState({
-      themeSet: themeSet,
-      xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet
-    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -259,11 +254,6 @@ class SpeciesClassification extends Component {
           : (yAxisSet["y_text_size"] = value)
         : "";
     }
-    this.setState({
-      themeSet: themeSet,
-      xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet
-    });
   };
 
   radioChartChange = value => {
@@ -353,6 +343,10 @@ class SpeciesClassification extends Component {
 
     console.log(chartParam);
   };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
 
   render() {
     const {
@@ -671,10 +665,10 @@ class SpeciesClassification extends Component {
                       </div>
                     </Panel>
                   </Collapse>
-                  <div className="update-chart-container">
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
+                </div>
+                <div className="update-chart-container">
+                  <div className="button-element" onClick={this.updateChart}>
+                    更新绘图
                   </div>
                 </div>
               </TabPane>

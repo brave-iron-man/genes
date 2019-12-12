@@ -20,7 +20,8 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  removeColPickMethod
 } from "../../../utils/tableMethods";
 import $ from "jquery";
 import { sequentialDenoising_data } from "../../../utils/collapseData";
@@ -30,10 +31,15 @@ import { handleFetchPostJson } from "../../../request/request";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const iconSelectedArr = [
-  { icon: "icon-gray_sequence_level", iconActive: "icon-sequence_level" },
+  {
+    icon: "icon-gray_sequence_level",
+    iconActive: "icon-sequence_level",
+    name: "垂直柱状图"
+  },
   {
     icon: "icon-gray_sequence_vertical",
-    iconActive: "icon-sequence_vertical"
+    iconActive: "icon-sequence_vertical",
+    name: "水平柱状图"
   }
 ];
 
@@ -168,9 +174,7 @@ class SequentialDenoising extends Component {
   };
 
   selectChange = value => {
-    this.setState({
-      tableFile: value
-    });
+    this.state.tableFile = value;
   };
 
   callback = key => {
@@ -213,10 +217,6 @@ class SequentialDenoising extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     }
-    this.setState({
-      chartSet: chartSet,
-      xAxisSet: xAxisSet
-    });
   };
 
   checkboxChartChange = value => {
@@ -231,7 +231,6 @@ class SequentialDenoising extends Component {
     const themeSet = this.state.themeSet;
     const xAxisSet = this.state.xAxisSet;
     const yAxisSet = this.state.yAxisSet;
-
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
@@ -239,12 +238,6 @@ class SequentialDenoising extends Component {
     } else {
       yAxisSet[name] = value;
     }
-
-    this.setState({
-      themeSet: themeSet,
-      xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet
-    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -277,11 +270,6 @@ class SequentialDenoising extends Component {
           : (yAxisSet["y_text_size"] = value)
         : "";
     }
-    this.setState({
-      themeSet: themeSet,
-      xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet
-    });
   };
 
   bindColpickMethods = (type, obj_name, name) => {
@@ -364,6 +352,10 @@ class SequentialDenoising extends Component {
     console.log(chartParam);
   };
 
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
+
   render() {
     const {
       tableOptions,
@@ -384,6 +376,7 @@ class SequentialDenoising extends Component {
       xAxisSet,
       yAxisSet
     } = this.state;
+
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -672,10 +665,10 @@ class SequentialDenoising extends Component {
                       </div>
                     </Panel>
                   </Collapse>
-                  <div className="update-chart-container">
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
+                </div>
+                <div className="update-chart-container">
+                  <div className="button-element" onClick={this.updateChart}>
+                    更新绘图
                   </div>
                 </div>
               </TabPane>

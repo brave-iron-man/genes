@@ -115,11 +115,11 @@ const formatDate = now => {
 };
 
 const renderOptionMethod = tableOptions => {
-  return tableOptions.map(item => {
+  return tableOptions.map((item, index) => {
     return (
       <Option
-        key={item.value ? item.value : item}
-        value={item.value ? item.value : item}
+        key={index}
+        value={item.value || item.value === "" ? item.value : item}
       >
         {item.name ? item.name : item}
       </Option>
@@ -150,6 +150,16 @@ const colorRgb = sColor => {
   return sColor;
 };
 
+//删除颜色选择器dom方法
+const removeColPickMethod = () => {
+  const element = document.querySelectorAll(".colpick_rgbhex");
+  if (element.length > 0) {
+    for (let item of element) {
+      item.remove();
+    }
+  }
+};
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -158,5 +168,6 @@ export {
   formatDate,
   debounce,
   renderOptionMethod,
-  colorRgb
+  colorRgb,
+  removeColPickMethod
 };

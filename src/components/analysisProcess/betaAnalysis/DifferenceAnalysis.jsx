@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -11,9 +11,9 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce,
-  renderOptionMethod
+  debounce
 } from "../../../utils/tableMethods";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { differenceAnalysis_data } from "../../../utils/collapseData";
@@ -317,37 +317,32 @@ class DifferenceAnalysis extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">分析方法</span>
-                      <Select
-                        defaultValue={analysisMethod}
-                        onChange={this.selectChange}
-                      >
-                        {renderOptionMethod(analysisMethodOptions)}
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">检验方法</span>
-                      <Select
-                        defaultValue={checkMethod}
-                        onChange={value =>
-                          this.selectChange("checkMethod", value)
-                        }
-                      >
-                        {renderOptionMethod(checkMethodOptions)}
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">样本选择</span>
-                      <Select
-                        value={sampleSelection}
-                        onChange={value =>
-                          this.selectChange("sampleSelection", value)
-                        }
-                      >
-                        {renderOptionMethod(sampleSelectionOptions)}
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={analysisMethod}
+                      selectOptionsArr={analysisMethodOptions}
+                      labelName="分析方法"
+                      selectChange={value =>
+                        this.selectChange("analysisMethod", value)
+                      }
+                    />
+
+                    <SelectAnalysisComponent
+                      value={checkMethod}
+                      selectOptionsArr={checkMethodOptions}
+                      labelName="检验方法"
+                      selectChange={value =>
+                        this.selectChange("checkMethod", value)
+                      }
+                    />
+
+                    <SelectAnalysisComponent
+                      value={sampleSelection}
+                      selectOptionsArr={sampleSelectionOptions}
+                      labelName="样本选择"
+                      selectChange={value =>
+                        this.selectChange("sampleSelection", value)
+                      }
+                    />
                   </div>
                   <div className="button-container">
                     <div

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -11,9 +11,9 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce,
-  renderOptionMethod
+  debounce
 } from "../../../utils/tableMethods";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { stochasticAnalysis_data } from "../../../utils/collapseData";
@@ -132,9 +132,7 @@ class StochasticAnalysis extends Component {
   };
 
   selectChange = value => {
-    this.setState({
-      classificationLevel: value
-    });
+    this.state.classificationLevel = value;
   };
 
   checkBoxChange = value => {
@@ -258,15 +256,12 @@ class StochasticAnalysis extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">分类水平</span>
-                      <Select
-                        defaultValue={classificationLevel}
-                        onChange={this.selectChange}
-                      >
-                        {renderOptionMethod(classificationLevelOptions)}
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={classificationLevel}
+                      selectOptionsArr={classificationLevelOptions}
+                      labelName="分类水平"
+                      selectChange={this.selectChange}
+                    />
                   </div>
                   <div className="button-container">
                     <div
