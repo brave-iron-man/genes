@@ -28,5 +28,9 @@ export default {
   metaSeqApi: "micdiv/meta_seq/", ///micdiv/meta_seq/
   LEfSeApi: "micdiv/lefse/", //LEfSe的api
   OPLSDAApi: "micdiv/oplsda/", //OPLS-DA api
-  stochasticAnalysisApi: "micdiv/random_forest/" //stochasticAnalysis api
+  stochasticAnalysisApi: "micdiv/random_forest/", //stochasticAnalysis api
+  sequencesApi: "mdplots/sequences/", //序列去噪更新绘图
+  pollApi: "mdplots/poll/", //轮询接口
+  taxonomyApi: "mdplots/taxonomy/", //物种分类学注释
+  taxaApi: "mdplots/taxa/" //分类单元数统计
 };

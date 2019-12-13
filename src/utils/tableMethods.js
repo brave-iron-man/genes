@@ -1,5 +1,8 @@
 import DataFrame from "dataframe-js";
 import React from "react";
+import { handleFetchPostJson } from "../request/request";
+import processApi from "../fetch/processApi";
+
 import { Select } from "antd";
 
 const { Option } = Select;
@@ -160,6 +163,24 @@ const removeColPickMethod = () => {
   }
 };
 
+const pollMethods = (callBack, code) => {
+  handleFetchPostJson(processApi.pollApi, {
+    poll_code: code
+  }).then(res => {
+    if (res.data.code === 2000) {
+      if (res.data.state === "finish" || res.data.state === null) {
+        if (res.data.state === "finish") {
+          callBack("finish");
+        } else {
+          callBack(null);
+        }
+      }
+    } else {
+      callBack("error");
+    }
+  });
+};
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -169,5 +190,6 @@ export {
   debounce,
   renderOptionMethod,
   colorRgb,
-  removeColPickMethod
+  removeColPickMethod,
+  pollMethods
 };

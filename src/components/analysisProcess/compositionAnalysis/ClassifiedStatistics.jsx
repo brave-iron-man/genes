@@ -14,7 +14,8 @@ import {
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  pollMethods
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -26,6 +27,7 @@ import {
 import { classifiedStatistics_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
+import md5 from "md5";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
@@ -98,19 +100,38 @@ class ClassifiedStatistics extends Component {
         y_text_font: "sans",
         y_title_color: "#000000",
         y_text_color: "#000000"
-      }
+      },
+      updateing: true
     };
+    this.timer = null;
   }
 
   componentDidMount() {
-    this.state.project_id = store.getState().paramData.param_data.project_id;
-    let param = {
-      project_id: store.getState().paramData.param_data.project_id
+    const project_id = store.getState().paramData.param_data.project_id;
+    const param = {
+      project_id: project_id
     };
+    const poll_code = md5(project_id + "_taxa");
+    this.state.project_id = project_id;
     this.dataFromRequest(param);
+
+    this.updateChartMethods(project_id, poll_code);
+    this.timer = setInterval(() => {
+      this.updateChartMethods(project_id, poll_code);
+    }, 3500);
   }
 
-  dataFromRequest = param => {
+  updateChartMethods = (project_id, poll_code) => {
+    pollMethods(callbackValue => {
+      if (callbackValue === "finish") {
+        this.dataFromRequest({ project_id: project_id }, "poll");
+      } else if (callbackValue === "error" || callbackValue === null) {
+        this.pollMethodsCallBack();
+      }
+    }, poll_code);
+  };
+
+  dataFromRequest = (param, poll) => {
     handleFetchPostJson(processApi.classifiedStatisticsApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -134,6 +155,9 @@ class ClassifiedStatistics extends Component {
             });
           }
         );
+        if (poll === "poll") {
+          this.pollMethodsCallBack();
+        }
       } else {
         message.error(res.data.message);
       }
@@ -366,12 +390,33 @@ class ClassifiedStatistics extends Component {
       ...this.state.xAxisSet,
       ...this.state.yAxisSet
     };
+    const poll_code = md5(this.state.project_id + "_taxa");
+    chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
+    chartParam["project_id"] = this.state.project_id;
+    handleFetchPostJson(processApi.taxaApi, chartParam).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          updateing: true
+        });
+        this.timer = setInterval(() => {
+          this.updateChartMethods(this.state.project_id, poll_code);
+        }, 3500);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
-    console.log(chartParam);
+  pollMethodsCallBack = () => {
+    this.setState({
+      updateing: false
+    });
+    clearInterval(this.timer);
   };
 
   componentWillUnmount() {
     removeColPickMethod();
+    clearInterval(this.timer);
   }
 
   render() {
@@ -391,7 +436,8 @@ class ClassifiedStatistics extends Component {
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      updateing
     } = this.state;
 
     return (
@@ -426,7 +472,7 @@ class ClassifiedStatistics extends Component {
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <Zmage src={img_data} />
+                        <Zmage src={img_data + `?s=${new Date().getTime()}`} />
                       </div>
                     ) : (
                       <div>
@@ -721,9 +767,15 @@ class ClassifiedStatistics extends Component {
                   </Collapse>
                 </div>
                 <div className="update-chart-container">
-                  <div className="button-element" onClick={this.updateChart}>
-                    更新绘图
-                  </div>
+                  {updateing ? (
+                    <div className="button-element">
+                      <Icon type="loading" /> 绘图中
+                    </div>
+                  ) : (
+                    <div className="button-element" onClick={this.updateChart}>
+                      更新绘图
+                    </div>
+                  )}
                 </div>
               </TabPane>
             </Tabs>
