@@ -33,7 +33,13 @@ const columns = [
 ];
 
 // 管理员columns
-const adminColumns = [...columns];
+const adminColumns = [
+  ...columns,
+  {
+    title: "发送人",
+    dataIndex: "send"
+  }
+];
 adminColumns.splice(2, 0, {
   title: "状态",
   dataIndex: "state"
@@ -79,7 +85,8 @@ export default class Mail extends Component {
         time: val.send_time,
         state: val.state,
         type: val.type,
-        id: val.mess_id
+        id: val.mess_id,
+        send: val.send_user
       });
       if (val.state !== "已回复") {
         replyArr.push(val);

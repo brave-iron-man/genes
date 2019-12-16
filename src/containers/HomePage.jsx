@@ -1,11 +1,17 @@
 import React, { Component } from "react";
+import ReactDOM from "react-dom";
+import ReactMarkdown, { uriTransformer } from "react-markdown";
 import { history } from "../App";
 import { Carousel } from "antd";
 import HomeNav from "../components/home/HomeNav";
+import readme from "../../src/readme.md";
 import $ from "jquery";
 import "../style/home";
-
+console.log(ReactMarkdown);
 class HomePage extends Component {
+  state = {
+    url: "https://genescloud.cn/tmp/readme.md"
+  };
   componentDidMount() {
     // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
@@ -133,7 +139,15 @@ class HomePage extends Component {
             </div> */}
           </Carousel>
         </div>
-
+        <ReactMarkdown
+          children={this.state.url}
+          // data-sourcepos={true}
+          // rawSourcePos={true}
+          // includeNodeIndex={true}
+          // escapeHtml={false}
+          // unwrapDisallowed={true}
+          transformLinkUri={uriTransformer}
+        />
         <div className="h-modules-box">
           <div className="h-modules-bg"></div>
           <ul className="h-modules">

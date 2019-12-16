@@ -11,7 +11,10 @@ export default class SecuritySet extends Component {
     this.state = {
       tel: "", //电话
       email_state: -1, //邮箱是否绑定
-      levelArr: [{ name: "medium", txt: "中" }, { name: "high", txt: "高" }]
+      levelArr: [
+        { name: "medium", txt: "中" },
+        { name: "high", txt: "高" }
+      ]
     };
   }
 
@@ -148,7 +151,10 @@ export default class SecuritySet extends Component {
                   <div className="email-txt">邮箱绑定</div>
                 </div>
                 <div className="left-item2">
-                  尚未绑定邮箱，请前去验证，便于用户登录、找回密码.
+                  {this.state.email_state === 1
+                    ? "您已绑定邮箱"
+                    : "尚未绑定邮箱，请前去验证"}
+                  ，便于用户登录、找回密码.
                 </div>
               </div>
               <div className="right">

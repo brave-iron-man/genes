@@ -35,6 +35,13 @@ const columns = [
     // sorter: true
   }
 ];
+const adminColumns = [
+  ...columns,
+  {
+    title: "收件人",
+    dataIndex: "recipients"
+  }
+];
 export default class Mail extends Component {
   state = {
     admin: JSON.parse(sessionStorage.getItem("admin")),
@@ -182,7 +189,8 @@ export default class Mail extends Component {
           </span>
         ),
         time: val.send_time,
-        type: val.type
+        type: val.type,
+        recipients: val.rec_user ? val.rec_user : "系统用户"
       });
     });
     this.setState({
@@ -263,7 +271,7 @@ export default class Mail extends Component {
               <Table
                 pagination={false}
                 rowSelection={rowSelection}
-                columns={columns}
+                columns={this.state.admin ? adminColumns : columns}
                 dataSource={data}
                 // onChange={this.tableChange}
               />
