@@ -7,7 +7,7 @@ import HomeNav from "../components/home/HomeNav";
 // import readme from "../../src/readme.md";
 import $ from "jquery";
 import "../style/home";
-console.log(ReactMarkdown);
+// console.log(ReactMarkdown);
 class HomePage extends Component {
   state = {
     url: "https://genescloud.cn/tmp/readme.md"

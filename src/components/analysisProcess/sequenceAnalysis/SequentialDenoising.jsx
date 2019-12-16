@@ -125,7 +125,7 @@ class SequentialDenoising extends Component {
         this.dataFromRequest({ project_id: project_id }, "poll");
       } else if (callbackValue === "error" || callbackValue === null) {
         if (callbackValue === "error") {
-          message.error("绘图失败！");
+          // message.error("绘图失败！");
         }
         this.pollMethodsCallBack();
       }
