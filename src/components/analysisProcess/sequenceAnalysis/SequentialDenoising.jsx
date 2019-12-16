@@ -60,7 +60,7 @@ class SequentialDenoising extends Component {
       columns_backend: [],
       originalData: [],
       dataSource: [],
-      isImage: true,
+      isImage: false,
       img_data: "",
       png_url: "",
       pdf_url: "",
@@ -106,33 +106,40 @@ class SequentialDenoising extends Component {
 
   componentDidMount() {
     const project_id = store.getState().paramData.param_data.project_id;
-    const param = {
-      project_id: project_id
-    };
     const poll_code = md5(project_id + "_sequences");
     this.state.project_id = project_id;
+    const param = { project_id: project_id };
     this.dataFromRequest(param);
 
-    this.updateChartMethods(project_id, poll_code);
+    this.updateChartMethods(poll_code);
     this.timer = setInterval(() => {
-      this.updateChartMethods(project_id, poll_code);
+      this.updateChartMethods(poll_code);
     }, 3500);
   }
 
-  updateChartMethods = (project_id, poll_code) => {
+  updateChartMethods = poll_code => {
     pollMethods(callbackValue => {
       if (callbackValue === "finish") {
-        this.dataFromRequest({ project_id: project_id }, "poll");
+        this.setState({
+          isImage: true
+        });
       } else if (callbackValue === "error" || callbackValue === null) {
         if (callbackValue === "error") {
-          // message.error("绘图失败！");
+          message.error("绘图失败！");
+        } else {
+          this.setState({
+            isImage: true
+          });
         }
-        this.pollMethodsCallBack();
       }
+      this.pollMethodsCallBack();
     }, poll_code);
   };
 
-  dataFromRequest = (param, poll) => {
+  dataFromRequest = param => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.sequentialDenoisingApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -149,7 +156,8 @@ class SequentialDenoising extends Component {
             pdf_url: res.data.pdf_url,
             downloadOptions: res.data.table.down_table,
             tableOptions: res.data.select_content,
-            tableFile: res.data.select_content[0]
+            tableFile: res.data.select_content[0],
+            loading: false
           },
           () => {
             this.setState({
@@ -158,9 +166,6 @@ class SequentialDenoising extends Component {
             });
           }
         );
-        if (poll === "poll") {
-          this.pollMethodsCallBack();
-        }
       } else {
         message.error(res.data.message);
       }
@@ -375,10 +380,11 @@ class SequentialDenoising extends Component {
     handleFetchPostJson(processApi.sequencesApi, chartParam).then(res => {
       if (res.data.code === 2000) {
         this.setState({
-          updateing: true
+          updateing: true,
+          isImage: false
         });
         this.timer = setInterval(() => {
-          this.updateChartMethods(this.state.project_id, poll_code);
+          this.updateChartMethods(poll_code);
         }, 3500);
       } else {
         message.error(res.data.message);
@@ -483,9 +489,9 @@ class SequentialDenoising extends Component {
                       <div>
                         <img
                           className="no-image"
-                          src={require("../../../image/no_image.png")}
+                          src={require("../../../image/updateing_image.png")}
                         />
-                        <div className="bottom-text">暂无图片</div>
+                        <div className="bottom-text">图片正在更新中…</div>
                       </div>
                     )}
                   </div>

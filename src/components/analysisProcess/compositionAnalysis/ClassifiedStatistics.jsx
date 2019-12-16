@@ -64,7 +64,7 @@ class ClassifiedStatistics extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      isImage: true,
+      isImage: false,
       reSet: false,
       isSpin: false,
       selected: [true, false],
@@ -115,26 +115,32 @@ class ClassifiedStatistics extends Component {
     this.state.project_id = project_id;
     this.dataFromRequest(param);
 
-    this.updateChartMethods(project_id, poll_code);
+    this.updateChartMethods(poll_code);
     this.timer = setInterval(() => {
-      this.updateChartMethods(project_id, poll_code);
+      this.updateChartMethods(poll_code);
     }, 3500);
   }
 
-  updateChartMethods = (project_id, poll_code) => {
+  updateChartMethods = poll_code => {
     pollMethods(callbackValue => {
       if (callbackValue === "finish") {
-        this.dataFromRequest({ project_id: project_id }, "poll");
+        this.setState({
+          isImage: true
+        });
       } else if (callbackValue === "error" || callbackValue === null) {
         if (callbackValue === "error") {
-          // message.error("绘图失败！");
+          message.error("绘图失败！");
+        } else {
+          this.setState({
+            isImage: true
+          });
         }
-        this.pollMethodsCallBack();
       }
+      this.pollMethodsCallBack();
     }, poll_code);
   };
 
-  dataFromRequest = (param, poll) => {
+  dataFromRequest = param => {
     handleFetchPostJson(processApi.classifiedStatisticsApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -158,9 +164,6 @@ class ClassifiedStatistics extends Component {
             });
           }
         );
-        if (poll === "poll") {
-          this.pollMethodsCallBack();
-        }
       } else {
         message.error(res.data.message);
       }
@@ -399,10 +402,11 @@ class ClassifiedStatistics extends Component {
     handleFetchPostJson(processApi.taxaApi, chartParam).then(res => {
       if (res.data.code === 2000) {
         this.setState({
-          updateing: true
+          updateing: true,
+          isImage: false
         });
         this.timer = setInterval(() => {
-          this.updateChartMethods(this.state.project_id, poll_code);
+          this.updateChartMethods(poll_code);
         }, 3500);
       } else {
         message.error(res.data.message);
@@ -481,9 +485,9 @@ class ClassifiedStatistics extends Component {
                       <div>
                         <img
                           className="no-image"
-                          src={require("../../../image/no_image.png")}
+                          src={require("../../../image/updateing_image.png")}
                         />
-                        <div className="bottom-text">暂无图片</div>
+                        <div className="bottom-text">图片正在更新中…</div>
                       </div>
                     )}
                   </div>
