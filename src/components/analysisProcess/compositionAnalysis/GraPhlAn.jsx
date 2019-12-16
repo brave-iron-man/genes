@@ -7,6 +7,7 @@ import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
+import { RadioAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import { graPhlAn_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -57,10 +58,8 @@ class GraPhlAn extends Component {
     });
   };
 
-  radioChange = e => {
-    this.setState({
-      differenceAnalysis: e.target.value
-    });
+  radioChange = value => {
+    this.state.differenceAnalysis = value;
   };
 
   submitClick = () => {
@@ -154,16 +153,18 @@ class GraPhlAn extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">差异分析</span>
-                      <Radio.Group
-                        value={differenceAnalysis}
-                        onChange={this.radioChange}
-                      >
-                        <Radio value={"_willcoxon"}>是</Radio>
-                        <Radio value={""}>否</Radio>
-                      </Radio.Group>
-                    </div>
+                    <RadioAnalysisComponent
+                      labelName="差异分析"
+                      radioValue={differenceAnalysis}
+                      radioList={[
+                        { value: "_willcoxon", name: "是" },
+                        {
+                          value: "",
+                          name: "否"
+                        }
+                      ]}
+                      radioChange={this.radioChange}
+                    />
                   </div>
                   <div className="button-container">
                     <div

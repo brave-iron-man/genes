@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -12,9 +12,9 @@ import {
   checkBoxChangeMethod,
   dataReorganization,
   searchMethod,
-  debounce,
-  renderOptionMethod
+  debounce
 } from "../../../utils/tableMethods";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import Zmage from "react-zmage";
 import { pcoaAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -139,9 +139,7 @@ class PcoaAnalysis extends Component {
   };
 
   selectChange = (name, value) => {
-    this.setState({
-      [name]: value
-    });
+    this.state[name] = value;
   };
 
   checkBoxChange = value => {
@@ -267,28 +265,23 @@ class PcoaAnalysis extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">分析方法</span>
-                      <Select
-                        defaultValue={analysisMethod}
-                        onChange={value =>
-                          this.selectChange("analysisMethod", value)
-                        }
-                      >
-                        {renderOptionMethod(analysisMethodOptions)}
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">图形样式</span>
-                      <Select
-                        defaultValue={graphicStyle}
-                        onChange={value =>
-                          this.selectChange("graphicStyle", value)
-                        }
-                      >
-                        {renderOptionMethod(graphicStyleOptions)}
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={analysisMethod}
+                      selectOptionsArr={analysisMethodOptions}
+                      labelName="分析方法"
+                      selectChange={value =>
+                        this.selectChange("analysisMethod", value)
+                      }
+                    />
+
+                    <SelectAnalysisComponent
+                      value={graphicStyle}
+                      selectOptionsArr={graphicStyleOptions}
+                      labelName="图形样式"
+                      selectChange={value =>
+                        this.selectChange("graphicStyle", value)
+                      }
+                    />
                   </div>
                   <div className="button-container">
                     <div

@@ -1,5 +1,8 @@
 import DataFrame from "dataframe-js";
 import React from "react";
+import { handleFetchPostJson } from "../request/request";
+import processApi from "../fetch/processApi";
+
 import { Select } from "antd";
 
 const { Option } = Select;
@@ -115,11 +118,11 @@ const formatDate = now => {
 };
 
 const renderOptionMethod = tableOptions => {
-  return tableOptions.map(item => {
+  return tableOptions.map((item, index) => {
     return (
       <Option
-        key={item.value ? item.value : item}
-        value={item.value ? item.value : item}
+        key={index}
+        value={item.value || item.value === "" ? item.value : item}
       >
         {item.name ? item.name : item}
       </Option>
@@ -150,6 +153,34 @@ const colorRgb = sColor => {
   return sColor;
 };
 
+//删除颜色选择器dom方法
+const removeColPickMethod = () => {
+  const element = document.querySelectorAll(".colpick_rgbhex");
+  if (element.length > 0) {
+    for (let item of element) {
+      item.remove();
+    }
+  }
+};
+
+const pollMethods = (callBack, code) => {
+  handleFetchPostJson(processApi.pollApi, {
+    poll_code: code
+  }).then(res => {
+    if (res.data.code === 2000) {
+      if (res.data.state === "finish" || res.data.state === null) {
+        if (res.data.state === "finish") {
+          callBack("finish");
+        } else {
+          callBack(null);
+        }
+      }
+    } else {
+      callBack("error");
+    }
+  });
+};
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -158,5 +189,7 @@ export {
   formatDate,
   debounce,
   renderOptionMethod,
-  colorRgb
+  colorRgb,
+  removeColPickMethod,
+  pollMethods
 };

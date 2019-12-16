@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
@@ -10,10 +10,10 @@ import Zmage from "react-zmage";
 import { heatMapComponent_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
 
 class HeatMapComponent extends Component {
   constructor(props) {
@@ -66,9 +66,7 @@ class HeatMapComponent extends Component {
   };
 
   selectChange = (name, value) => {
-    this.setState({
-      [name]: value
-    });
+    this.state[name] = value;
   };
 
   submitClick = () => {
@@ -165,30 +163,29 @@ class HeatMapComponent extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">数据类型</span>
-                      <Select
-                        defaultValue={clusteringType}
-                        onChange={value =>
-                          this.selectChange("clusteringType", value)
-                        }
-                      >
-                        <Option value="">样品数据</Option>
-                        <Option value="_g">组数据</Option>
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">聚类方式</span>
-                      <Select
-                        defaultValue={clusteringMethod}
-                        onChange={value =>
-                          this.selectChange("clusteringMethod", value)
-                        }
-                      >
-                        <Option value="taxa">行聚类</Option>
-                        <Option value="both">行列聚类</Option>
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={clusteringType}
+                      selectOptionsArr={[
+                        { value: "", name: "样品数据" },
+                        { value: "_g", name: "组数据" }
+                      ]}
+                      labelName="数据类型"
+                      selectChange={value =>
+                        this.selectChange("clusteringType", value)
+                      }
+                    />
+
+                    <SelectAnalysisComponent
+                      value={clusteringMethod}
+                      selectOptionsArr={[
+                        { value: "taxa", name: "行聚类" },
+                        { value: "both", name: "行列聚类" }
+                      ]}
+                      labelName="聚类方式"
+                      selectChange={value =>
+                        this.selectChange("clusteringMethod", value)
+                      }
+                    />
                   </div>
                   <div className="button-container">
                     <div

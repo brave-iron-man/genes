@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -11,9 +11,9 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce,
-  renderOptionMethod
+  debounce
 } from "../../../utils/tableMethods";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { MetagenomeSeq_data } from "../../../utils/collapseData";
@@ -291,24 +291,21 @@ class MetagenomeSeq extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">比较类型</span>
-                      <Select
-                        value={dataType}
-                        onChange={value => this.selectChange("dataType", value)}
-                      >
-                        {renderOptionMethod(dataTypeOptions)}
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">上调样本</span>
-                      <Select
-                        value={upType}
-                        onChange={value => this.selectChange("upType", value)}
-                      >
-                        {renderOptionMethod(upTypeOptionds)}
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={dataType}
+                      selectOptionsArr={dataTypeOptions}
+                      labelName="比较类型"
+                      selectChange={value =>
+                        this.selectChange("dataType", value)
+                      }
+                    />
+
+                    <SelectAnalysisComponent
+                      value={upType}
+                      selectOptionsArr={upTypeOptionds}
+                      labelName="上调样本"
+                      selectChange={value => this.selectChange("upType", value)}
+                    />
                   </div>
                   <div className="button-container">
                     <div

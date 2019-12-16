@@ -14,7 +14,7 @@ class SelectComponent extends Component {
       <div className="form-details">
         <span className="form-label">{labelName}</span>
         <div className="form-element">
-          <Select value={value} onChange={this.selectChange}>
+          <Select defaultValue={value} onChange={this.selectChange}>
             {renderOptionMethod(selectOptionsArr)}
           </Select>
         </div>
@@ -105,14 +105,14 @@ class SelectOtherComponent extends Component {
         <span className="form-label">字体</span>
         <div className="form-element">
           <Select
-            value={fontValue}
+            defaultValue={fontValue}
             onChange={value => this.selectChange(value, "font")}
             style={{ width: "140px" }}
           >
             {renderOptionMethod(fontSelectOptionsArr)}
           </Select>
           <Select
-            value={fontsizeValue}
+            defaultValue={fontsizeValue}
             onChange={value => this.selectChange(value, "fontSize")}
             style={{ width: "60px", marginLeft: "20px" }}
           >
@@ -129,7 +129,12 @@ class ColpickComponent extends Component {
     const { bg_color, color_button } = this.props;
     return (
       <div className="form-details">
-        <span className="form-label">颜色</span>
+        <span
+          className="form-label"
+          style={{ position: "relative", top: "-11px" }}
+        >
+          颜色
+        </span>
         <div className="form-element">
           <div className="form-element-color-container">
             <div
@@ -156,9 +161,33 @@ class SelectAnalysisComponent extends Component {
     return (
       <div className="element-detail">
         <span className="form-content-label">{labelName}</span>
-        <Select value={value} onChange={this.selectChange}>
+        <Select defaultValue={value} onChange={this.selectChange}>
           {renderOptionMethod(selectOptionsArr)}
         </Select>
+      </div>
+    );
+  }
+}
+
+class RadioAnalysisComponent extends Component {
+  radioChange = e => {
+    this.props.radioChange(e.target.value);
+  };
+
+  render() {
+    const { radioList, radioValue, labelName } = this.props;
+    return (
+      <div className="element-detail">
+        <span className="form-content-label">{labelName}</span>
+        <Radio.Group defaultValue={radioValue} onChange={this.radioChange}>
+          {radioList.map((item, index) => {
+            return (
+              <Radio value={item.value} key={index}>
+                {item.name}
+              </Radio>
+            );
+          })}
+        </Radio.Group>
       </div>
     );
   }
@@ -171,5 +200,6 @@ export {
   InputComponent,
   SelectOtherComponent,
   ColpickComponent,
-  SelectAnalysisComponent
+  SelectAnalysisComponent,
+  RadioAnalysisComponent
 };

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -10,9 +10,9 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce,
-  renderOptionMethod
+  debounce
 } from "../../../utils/tableMethods";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { adonisAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -129,9 +129,7 @@ class AdonisAnalysis extends Component {
   };
 
   selectChange = value => {
-    this.setState({
-      analysisMethod: value
-    });
+    this.state.analysisMethod = value;
   };
 
   submitClick = () => {
@@ -231,15 +229,12 @@ class AdonisAnalysis extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">分析方法</span>
-                      <Select
-                        defaultValue={analysisMethod}
-                        onChange={this.selectChange}
-                      >
-                        {renderOptionMethod(analysisMethodOptions)}
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={analysisMethod}
+                      selectOptionsArr={analysisMethodOptions}
+                      labelName="分析方法"
+                      selectChange={this.selectChange}
+                    />
                   </div>
                   <div className="button-container">
                     <div

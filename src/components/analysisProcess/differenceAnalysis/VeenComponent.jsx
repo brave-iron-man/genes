@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Radio, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
+import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -14,16 +14,21 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const fonteSize = { fontSize: "35px" };
 const iconSelectedArr = [
-  { icon: "icon-g-report-venn", iconActive: "icon-report-venn" },
+  {
+    icon: "icon-g-report-venn",
+    iconActive: "icon-report-venn",
+    name: "Veen图"
+  },
   {
     icon: "icon-g-barplot",
-    iconActive: "icon-vertical-barplot"
+    iconActive: "icon-vertical-barplot",
+    name: "柱形图"
   },
   {
     icon: "icon-g-flowerplot",
-    iconActive: "icon-color-flowerplot"
+    iconActive: "icon-color-flowerplot",
+    name: "花瓣图"
   }
 ];
 

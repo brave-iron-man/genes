@@ -13,7 +13,9 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce
+  debounce,
+  removeColPickMethod,
+  pollMethods
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -26,6 +28,7 @@ import {
 import { speciesClassification_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
+import md5 from "md5";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
@@ -33,7 +36,13 @@ const { Panel } = Collapse;
 const iconSelectedArr = [
   {
     icon: "icon-gary_species_accumulation",
-    iconActive: "icon-species_accumulation"
+    iconActive: "icon-species_accumulation",
+    name: "垂直堆积柱状图"
+  },
+  {
+    icon: "icon-gary_species_accumulation1",
+    iconActive: "icon-species_accumulation1",
+    name: "水平堆积柱状图"
   }
 ];
 
@@ -57,8 +66,8 @@ class SpeciesClassification extends Component {
       pdf_url: "",
       isImage: true,
       reSet: false,
-      selected: [true],
-      selectedValue: ["v"],
+      selected: [true, false],
+      selectedValue: ["v", "h"],
       chartSet: {
         color_name: "Accent",
         type: "v",
@@ -90,18 +99,38 @@ class SpeciesClassification extends Component {
         y_text_font: "sans",
         y_title_color: "#000000",
         y_text_color: "#000000"
-      }
+      },
+      updateing: true
     };
+    this.timer = null;
   }
 
   componentDidMount() {
-    let param = {
-      project_id: store.getState().paramData.param_data.project_id
+    const project_id = store.getState().paramData.param_data.project_id;
+    const param = {
+      project_id: project_id
     };
+    const poll_code = md5(project_id + "_taxonomy");
+    this.state.project_id = project_id;
     this.dataFromRequest(param);
+
+    this.updateChartMethods(project_id, poll_code);
+    this.timer = setInterval(() => {
+      this.updateChartMethods(project_id, poll_code);
+    }, 3500);
   }
 
-  dataFromRequest = param => {
+  updateChartMethods = (project_id, poll_code) => {
+    pollMethods(callbackValue => {
+      if (callbackValue === "finish") {
+        this.dataFromRequest({ project_id: project_id }, "poll");
+      } else if (callbackValue === "error" || callbackValue === null) {
+        this.pollMethodsCallBack();
+      }
+    }, poll_code);
+  };
+
+  dataFromRequest = (param, poll) => {
     handleFetchPostJson(processApi.speciesClassificationApi, param).then(
       res => {
         if (res.data && res.data.code === 2000) {
@@ -128,6 +157,9 @@ class SpeciesClassification extends Component {
               });
             }
           );
+          if (poll === "poll") {
+            this.pollMethodsCallBack();
+          }
         } else {
           message.error(res.data.message);
         }
@@ -163,9 +195,7 @@ class SpeciesClassification extends Component {
   };
 
   selectChange = value => {
-    this.setState({
-      otuData: value
-    });
+    this.state.otuData = value;
   };
 
   selectClick = index => {
@@ -195,10 +225,6 @@ class SpeciesClassification extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     }
-    this.setState({
-      chartSet: chartSet,
-      xAxisSet: xAxisSet
-    });
   };
 
   checkboxChartChange = value => {
@@ -221,12 +247,6 @@ class SpeciesClassification extends Component {
     } else {
       yAxisSet[name] = value;
     }
-
-    this.setState({
-      themeSet: themeSet,
-      xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet
-    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -259,11 +279,6 @@ class SpeciesClassification extends Component {
           : (yAxisSet["y_text_size"] = value)
         : "";
     }
-    this.setState({
-      themeSet: themeSet,
-      xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet
-    });
   };
 
   radioChartChange = value => {
@@ -350,9 +365,34 @@ class SpeciesClassification extends Component {
       ...this.state.xAxisSet,
       ...this.state.yAxisSet
     };
-
-    console.log(chartParam);
+    const poll_code = md5(this.state.project_id + "_taxonomy");
+    chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
+    chartParam["project_id"] = this.state.project_id;
+    handleFetchPostJson(processApi.taxonomyApi, chartParam).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          updateing: true
+        });
+        this.timer = setInterval(() => {
+          this.updateChartMethods(this.state.project_id, poll_code);
+        }, 3500);
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
+
+  pollMethodsCallBack = () => {
+    this.setState({
+      updateing: false
+    });
+    clearInterval(this.timer);
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    clearInterval(this.timer);
+  }
 
   render() {
     const {
@@ -371,7 +411,8 @@ class SpeciesClassification extends Component {
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      updateing
     } = this.state;
     return (
       <div className="analysis-container">
@@ -405,7 +446,7 @@ class SpeciesClassification extends Component {
                   <div className="image-container">
                     {isImage ? (
                       <div className="image">
-                        <Zmage src={img_data} />
+                        <Zmage src={img_data + `?s=${new Date().getTime()}`} />
                       </div>
                     ) : (
                       <div>
@@ -671,11 +712,17 @@ class SpeciesClassification extends Component {
                       </div>
                     </Panel>
                   </Collapse>
-                  <div className="update-chart-container">
+                </div>
+                <div className="update-chart-container">
+                  {updateing ? (
+                    <div className="button-element">
+                      <Icon type="loading" /> 绘图中
+                    </div>
+                  ) : (
                     <div className="button-element" onClick={this.updateChart}>
                       更新绘图
                     </div>
-                  </div>
+                  )}
                 </div>
               </TabPane>
             </Tabs>
