@@ -1,10 +1,10 @@
 import React, { Component } from "react";
 import ReactDOM from "react-dom";
-import ReactMarkdown, { uriTransformer } from "react-markdown";
+// import ReactMarkdown, { uriTransformer } from "react-markdown";
 import { history } from "../App";
 import { Carousel } from "antd";
 import HomeNav from "../components/home/HomeNav";
-import readme from "../../src/readme.md";
+// import readme from "../../src/readme.md";
 import $ from "jquery";
 import "../style/home";
 console.log(ReactMarkdown);
@@ -139,15 +139,10 @@ class HomePage extends Component {
             </div> */}
           </Carousel>
         </div>
-        <ReactMarkdown
-          children={this.state.url}
-          // data-sourcepos={true}
-          // rawSourcePos={true}
-          // includeNodeIndex={true}
-          // escapeHtml={false}
-          // unwrapDisallowed={true}
+        {/* <ReactMarkdown
+          data-sourcepos={true}
           transformLinkUri={uriTransformer}
-        />
+        /> */}
         <div className="h-modules-box">
           <div className="h-modules-bg"></div>
           <ul className="h-modules">
