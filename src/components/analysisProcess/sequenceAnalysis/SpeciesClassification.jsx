@@ -125,6 +125,9 @@ class SpeciesClassification extends Component {
       if (callbackValue === "finish") {
         this.dataFromRequest({ project_id: project_id }, "poll");
       } else if (callbackValue === "error" || callbackValue === null) {
+        if (callbackValue === "error") {
+          message.error("绘图失败！");
+        }
         this.pollMethodsCallBack();
       }
     }, poll_code);
