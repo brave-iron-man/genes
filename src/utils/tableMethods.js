@@ -163,17 +163,14 @@ const removeColPickMethod = () => {
   }
 };
 
-const pollMethods = (callBack, code) => {
+const pollMethods = (callBack, code, image_url) => {
   handleFetchPostJson(processApi.pollApi, {
-    poll_code: code
+    poll_code: code,
+    img_url: image_url
   }).then(res => {
     if (res.data.code === 2000) {
       if (res.data.state === "finish" || res.data.state === null) {
-        if (res.data.state === "finish") {
-          callBack("finish");
-        } else {
-          callBack(null);
-        }
+        callBack(res.data);
       }
     } else {
       callBack("error");

@@ -150,7 +150,7 @@ class NMDSAnalysis extends Component {
                         <Zmage src={img_data} />
                       </div>
                     ) : (
-                      <div>
+                      <div className="no-image-container">
                         <img
                           className="no-image"
                           src={require("../../../image/no_image.png")}

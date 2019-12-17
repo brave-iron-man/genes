@@ -181,7 +181,7 @@ class AdonisAnalysis extends Component {
                         <img src="" alt="" />
                       </div>
                     ) : (
-                      <div>
+                      <div className="no-image-container">
                         <img
                           className="no-image"
                           src={require("../../../image/no_image.png")}

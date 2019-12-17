@@ -72,7 +72,7 @@ class SequentialDenoising extends Component {
         color_name: "Accent",
         type: "v",
         add_grid: true,
-        bar_width: "1"
+        bar_width: "0.8"
       },
       themeSet: {
         main_title: "",
@@ -106,34 +106,42 @@ class SequentialDenoising extends Component {
 
   componentDidMount() {
     const project_id = store.getState().paramData.param_data.project_id;
-    const poll_code = md5(project_id + "_sequences");
     this.state.project_id = project_id;
     const param = { project_id: project_id };
     this.dataFromRequest(param);
-
-    this.updateChartMethods(poll_code);
-    this.timer = setInterval(() => {
-      this.updateChartMethods(poll_code);
-    }, 3500);
   }
 
-  updateChartMethods = poll_code => {
-    pollMethods(callbackValue => {
-      if (callbackValue === "finish") {
-        this.setState({
-          isImage: true
-        });
-      } else if (callbackValue === "error" || callbackValue === null) {
-        if (callbackValue === "error") {
-          message.error("绘图失败！");
-        } else {
-          this.setState({
-            isImage: true
-          });
+  updateChartMethods = (poll_code, image_url) => {
+    pollMethods(
+      callbackValue => {
+        if (callbackValue.state === "finish") {
+          this.setState(
+            {
+              isImage: true,
+              reSet: true,
+              png_url: callbackValue.png_url,
+              pdf_url: callbackValue.pdf_url
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else if (callbackValue === "error" || callbackValue.state === null) {
+          if (callbackValue === "error") {
+            message.error("绘图失败！");
+          } else {
+            this.setState({
+              isImage: true
+            });
+          }
         }
-      }
-      this.pollMethodsCallBack();
-    }, poll_code);
+        this.pollMethodsCallBack();
+      },
+      poll_code,
+      image_url
+    );
   };
 
   dataFromRequest = param => {
@@ -166,6 +174,17 @@ class SequentialDenoising extends Component {
             });
           }
         );
+
+        this.updateChartMethods(
+          md5(this.state.project_id + "_sequences"),
+          res.data.img_data
+        );
+        this.timer = setInterval(() => {
+          this.updateChartMethods(
+            md5(this.state.project_id + "_sequences"),
+            res.data.img_data
+          );
+        }, 3500);
       } else {
         message.error(res.data.message);
       }
@@ -384,7 +403,7 @@ class SequentialDenoising extends Component {
           isImage: false
         });
         this.timer = setInterval(() => {
-          this.updateChartMethods(poll_code);
+          this.updateChartMethods(poll_code, this.state.img_data);
         }, 3500);
       } else {
         message.error(res.data.message);
@@ -486,7 +505,7 @@ class SequentialDenoising extends Component {
                         <Zmage src={img_data + `?s=${new Date().getTime()}`} />
                       </div>
                     ) : (
-                      <div>
+                      <div className="no-image-container">
                         <img
                           className="no-image"
                           src={require("../../../image/updateing_image.png")}

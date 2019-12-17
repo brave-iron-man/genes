@@ -74,7 +74,7 @@ class SparseCurve extends Component {
               >
                 <div className="project-overview">
                   <div className="image-container">
-                    <div>
+                    <div className="no-image-container">
                       <img
                         className="no-image"
                         src={require("../../../image/no_image.png")}

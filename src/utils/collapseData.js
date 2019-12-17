@@ -383,3 +383,67 @@ export const stochasticAnalysis_data = [
     }
   }
 ];
+
+export const constructionNetwork_data = [
+  {
+    title: "功能简介",
+    content:
+      "在微生物生态学的关联网络图中，每个点可称为一个node(或vertex)，它可以代表群落中的一个ASV/OTU,又或是一个分类单元；两个点之间的连接线可称为edge，代表所连接的两个点之间的正相关或负相关的分布趋势。通过关联分析的方法，寻找特定微生物群落在时空变化，环境过程驱动下所呈现的共现(Co-occurrence)或互斥(Co-exclusion)的固有模式"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识前10个节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。客户可使用.gml文件在gephi、Cytoscape软件中打开，通过改变节点颜色来注释该节点的各种拓扑学属性。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const topologicalIndex_data = [
+  {
+    title: "功能简介",
+    content:
+      "微生物生态学研究中，常常会使用到关联网络的拓扑指数，这里我们计算常见的网络水平和节点水平拓扑指数以供此类研究需求。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "网络的度分布：纵坐标为节点的度(degree)，横坐标为具有相应度的节点数。随机网络(Random network)与检验网络具有相同的节点数，通过Erdos-Renyi模型建立。若被检验的网络的度符合幂律分布，即只有少数节点具有大量的连接，而大多数节点则只有少数或没有连接，此时，该网络属于无尺度网络；若被检验的网络与随机网路的度分布相似，则需进一步比较二者的全局集聚系数值(Global clustering coefficient，也称Transitivity，见网络拓扑指数表)。若二者的集聚系数相当(一个数量级内)，则属于随机网路，若二者差异悬殊，则属于小世界网络。Zi-Pi散点图：利用Zi、Pi 值可将network中的节点(ASV/OTU)分成了4部分，分别为peripherals, connectors, module hubs和 network hubs。在生态学研究中，peripherals代表了微生物网络中的一些specialists，module hubs和connectors主要代表一些接近generalists的物种，network hubs则代表微生物网络中的super-generalists。详细说明请见参考文献(Deng et al., 2012)。",
+      table_notes:
+        "表中第一列为拓扑指数，具体解释可参见附表4.4.3；第二列为微生物网络的拓扑指数值，第三列为通过Erdos-Renyi模型建立随机网络，网络节点数与微生物网络相同。"
+    }
+  }
+];
+
+export const dominantSpecies_data = [
+  {
+    title: "功能简介",
+    content:
+      "一部分研究可能只关注网络中的优势物种，因此可以依据节点(ASV/OTU)的丰度，提取平均丰度前50(默认值)的节点构建优势物种子网络，并依据不同的研究目的，对节点使用不同的填充或着色方式。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "网络的度分布：节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，图中只显示了样本平均丰度前50的ASV/OTU，以不同的颜色标识前10个(或以内)节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const PICRUSt2_data = [
+  {
+    title: "功能简介",
+    content:
+      "PICRUSt2是一款基于样本中的标记基因序列丰度来预测样本功能丰度的软件。这里的功能是指基因家族，如KEGG同源基因、EC酶分类号等。"
+  },
+  {
+    title: "图标注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
