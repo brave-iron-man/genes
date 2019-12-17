@@ -64,7 +64,7 @@ class ClassifiedStatistics extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      isImage: false,
+      isImage: true,
       reSet: false,
       isSpin: false,
       selected: [true, false],
@@ -101,7 +101,8 @@ class ClassifiedStatistics extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-      updateing: true
+      updateing: true,
+      isDidMount: true
     };
     this.timer = null;
   }
@@ -121,10 +122,11 @@ class ClassifiedStatistics extends Component {
         if (callbackValue.state === "finish") {
           this.setState(
             {
-              isImage: true,
+              // isImage: true,
               reSet: true,
               png_url: callbackValue.png_url,
-              pdf_url: callbackValue.pdf_url
+              pdf_url: callbackValue.pdf_url,
+              isDidMount: false
             },
             () => {
               this.setState({
@@ -137,7 +139,8 @@ class ClassifiedStatistics extends Component {
             message.error("绘图失败！");
           } else {
             this.setState({
-              isImage: true
+              isImage: true,
+              isDidMount: false
             });
           }
         }
@@ -463,7 +466,8 @@ class ClassifiedStatistics extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      updateing
+      updateing,
+      isDidMount
     } = this.state;
 
     return (
@@ -502,11 +506,15 @@ class ClassifiedStatistics extends Component {
                       </div>
                     ) : (
                       <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/updateing_image.png")}
-                        />
-                        <div className="bottom-text">图片正在更新中…</div>
+                        {!isDidMount && (
+                          <div>
+                            <img
+                              className="no-image"
+                              src={require("../../../image/updateing_image.png")}
+                            />
+                            <div className="bottom-text">图片正在更新中…</div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

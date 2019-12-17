@@ -100,7 +100,8 @@ class SpeciesClassification extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-      updateing: true
+      updateing: true,
+      isDidMount: true
     };
     this.timer = null;
   }
@@ -123,7 +124,8 @@ class SpeciesClassification extends Component {
               isImage: true,
               reSet: true,
               png_url: callbackValue.png_url,
-              pdf_url: callbackValue.pdf_url
+              pdf_url: callbackValue.pdf_url,
+              isDidMount: false
             },
             () => {
               this.setState({
@@ -136,7 +138,8 @@ class SpeciesClassification extends Component {
             message.error("绘图失败！");
           } else {
             this.setState({
-              isImage: true
+              isImage: true,
+              isDidMount: false
             });
           }
         }
@@ -438,7 +441,8 @@ class SpeciesClassification extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      updateing
+      updateing,
+      isDidMount
     } = this.state;
     return (
       <div className="analysis-container">
@@ -476,11 +480,15 @@ class SpeciesClassification extends Component {
                       </div>
                     ) : (
                       <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/updateing_image.png")}
-                        />
-                        <div className="bottom-text">图片正在更新中…</div>
+                        {!isDidMount && (
+                          <div>
+                            <img
+                              className="no-image"
+                              src={require("../../../image/updateing_image.png")}
+                            />
+                            <div className="bottom-text">图片正在更新中…</div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
