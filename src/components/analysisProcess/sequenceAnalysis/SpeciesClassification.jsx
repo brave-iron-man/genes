@@ -468,7 +468,7 @@ class SpeciesClassification extends Component {
                     </div>
                     {updateing && (
                       <div>
-                        {/* <div className="image-mark"></div> */}
+                        <div className="image-mark"></div>
                         <div className="image-mark-spin">
                           <Spin size="large" tip="正在绘图..." />
                         </div>
