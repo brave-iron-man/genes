@@ -52,6 +52,7 @@ class SpeciesClassification extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       otuData: "",
       downloadOptions: [],
       tableOptions: [],
@@ -170,7 +171,7 @@ class SpeciesClassification extends Component {
           );
 
           this.updateChartMethods(
-            md5(this.state.selectedValueproject_id + "_taxonomy"),
+            md5(this.state.project_id + "_taxonomy"),
             res.data.img_data
           );
           this.timer = setInterval(() => {
