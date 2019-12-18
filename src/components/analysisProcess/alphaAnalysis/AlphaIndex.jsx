@@ -42,8 +42,10 @@ class AlphaIndex extends Component {
   }
 
   componentDidMount() {
+    const param_data = store.getState().paramData.param_data;
+    const project_id = param_data ? param_data.project_id : "";
     let param = {
-      project_id: store.getState().paramData.param_data.project_id
+      project_id: project_id
     };
     this.dataFromRequest(param);
   }

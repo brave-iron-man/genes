@@ -63,9 +63,12 @@ class NMDSAnalysis extends Component {
   }
 
   componentDidMount() {
-    this.state.project_id = store.getState().paramData.param_data.project_id;
+    const param_data = store.getState().paramData.param_data;
+    const project_id = param_data ? param_data.project_id : "";
+    this.state.project_id = project_id;
+
     let param = {
-      project_id: store.getState().paramData.param_data.project_id,
+      project_id: project_id,
       method: this.state.analysisMethod,
       style: this.state.graphicStyle
     };

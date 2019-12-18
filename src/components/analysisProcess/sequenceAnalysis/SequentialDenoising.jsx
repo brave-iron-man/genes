@@ -51,6 +51,7 @@ class SequentialDenoising extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       tableFile: "",
       downloadOptions: [],
       tableOptions: [],
@@ -104,8 +105,11 @@ class SequentialDenoising extends Component {
   }
 
   componentDidMount() {
-    const project_id = store.getState().paramData.param_data.project_id;
+    const param_data = store.getState().paramData.param_data;
+    const project_id = param_data ? param_data.project_id : "";
     this.state.project_id = project_id;
+    this.state.poll_code = md5(project_id + "_sequences");
+
     const param = { project_id: project_id };
     this.dataFromRequest(param);
   }
@@ -169,15 +173,9 @@ class SequentialDenoising extends Component {
           }
         );
 
-        this.updateChartMethods(
-          md5(this.state.project_id + "_sequences"),
-          res.data.img_data
-        );
+        this.updateChartMethods(this.state.poll_code, res.data.img_data);
         this.timer = setInterval(() => {
-          this.updateChartMethods(
-            md5(this.state.project_id + "_sequences"),
-            res.data.img_data
-          );
+          this.updateChartMethods(this.state.poll_code, res.data.img_data);
         }, 2000);
       } else {
         message.error(res.data.message);
@@ -387,7 +385,6 @@ class SequentialDenoising extends Component {
       ...this.state.xAxisSet,
       ...this.state.yAxisSet
     };
-    const poll_code = md5(this.state.project_id + "_sequences");
     chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
     chartParam["project_id"] = this.state.project_id;
     handleFetchPostJson(processApi.sequencesApi, chartParam).then(res => {
@@ -396,7 +393,7 @@ class SequentialDenoising extends Component {
           updateing: true
         });
         this.timer = setInterval(() => {
-          this.updateChartMethods(poll_code, this.state.img_data);
+          this.updateChartMethods(this.state.poll_code, this.state.img_data);
         }, 2000);
       } else {
         message.error(res.data.message);
