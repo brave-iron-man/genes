@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Button, message } from "antd";
+import { Tabs, Icon, Collapse, Button, message, Spin } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -60,7 +60,6 @@ class SequentialDenoising extends Component {
       columns_backend: [],
       originalData: [],
       dataSource: [],
-      isImage: false,
       img_data: "",
       png_url: "",
       pdf_url: "",
@@ -114,10 +113,10 @@ class SequentialDenoising extends Component {
   updateChartMethods = (poll_code, image_url) => {
     pollMethods(
       callbackValue => {
+        this.pollMethodsCallBack();
         if (callbackValue.state === "finish") {
           this.setState(
             {
-              isImage: true,
               reSet: true,
               png_url: callbackValue.png_url,
               pdf_url: callbackValue.pdf_url
@@ -128,16 +127,11 @@ class SequentialDenoising extends Component {
               });
             }
           );
-        } else if (callbackValue === "error" || callbackValue.state === null) {
+        } else {
           if (callbackValue === "error") {
             message.error("绘图失败！");
-          } else {
-            this.setState({
-              isImage: true
-            });
           }
         }
-        this.pollMethodsCallBack();
       },
       poll_code,
       image_url
@@ -184,7 +178,7 @@ class SequentialDenoising extends Component {
             md5(this.state.project_id + "_sequences"),
             res.data.img_data
           );
-        }, 3500);
+        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -399,12 +393,11 @@ class SequentialDenoising extends Component {
     handleFetchPostJson(processApi.sequencesApi, chartParam).then(res => {
       if (res.data.code === 2000) {
         this.setState({
-          updateing: true,
-          isImage: false
+          updateing: true
         });
         this.timer = setInterval(() => {
           this.updateChartMethods(poll_code, this.state.img_data);
-        }, 3500);
+        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -430,7 +423,6 @@ class SequentialDenoising extends Component {
       columns,
       plainOptions,
       dataSource,
-      isImage,
       downloadOptions,
       reSet,
       img_data,
@@ -500,17 +492,15 @@ class SequentialDenoising extends Component {
                     />
                   )}
                   <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data + `?s=${new Date().getTime()}`} />
-                      </div>
-                    ) : (
-                      <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/updateing_image.png")}
-                        />
-                        <div className="bottom-text">图片正在更新中…</div>
+                    <div className="image">
+                      <Zmage src={img_data + `?s=${new Date().getTime()}`} />
+                    </div>
+                    {updateing && (
+                      <div>
+                        {/* <div className="image-mark"></div> */}
+                        <div className="image-mark-spin">
+                          <Spin size="large" tip="正在绘图..." />
+                        </div>
                       </div>
                     )}
                   </div>

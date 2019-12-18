@@ -64,7 +64,6 @@ class ClassifiedStatistics extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      isImage: true,
       reSet: false,
       isSpin: false,
       selected: [true, false],
@@ -101,8 +100,7 @@ class ClassifiedStatistics extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-      updateing: true,
-      isDidMount: true
+      updateing: true
     };
     this.timer = null;
   }
@@ -119,14 +117,13 @@ class ClassifiedStatistics extends Component {
   updateChartMethods = (poll_code, image_url) => {
     pollMethods(
       callbackValue => {
+        this.pollMethodsCallBack();
         if (callbackValue.state === "finish") {
           this.setState(
             {
-              // isImage: true,
               reSet: true,
               png_url: callbackValue.png_url,
-              pdf_url: callbackValue.pdf_url,
-              isDidMount: false
+              pdf_url: callbackValue.pdf_url
             },
             () => {
               this.setState({
@@ -134,17 +131,11 @@ class ClassifiedStatistics extends Component {
               });
             }
           );
-        } else if (callbackValue === "error" || callbackValue.state === null) {
+        } else {
           if (callbackValue === "error") {
             message.error("绘图失败！");
-          } else {
-            this.setState({
-              isImage: true,
-              isDidMount: false
-            });
           }
         }
-        this.pollMethodsCallBack();
       },
       poll_code,
       image_url
@@ -185,7 +176,7 @@ class ClassifiedStatistics extends Component {
             md5(this.state.project_id + "_taxa"),
             res.data.img_data
           );
-        }, 3500);
+        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -424,12 +415,11 @@ class ClassifiedStatistics extends Component {
     handleFetchPostJson(processApi.taxaApi, chartParam).then(res => {
       if (res.data.code === 2000) {
         this.setState({
-          updateing: true,
-          isImage: false
+          updateing: true
         });
         this.timer = setInterval(() => {
           this.updateChartMethods(poll_code, this.state.img_data);
-        }, 3500);
+        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -454,7 +444,6 @@ class ClassifiedStatistics extends Component {
       columns,
       plainOptions,
       dataSource,
-      isImage,
       downloadOptions,
       img_data,
       png_url,
@@ -466,8 +455,7 @@ class ClassifiedStatistics extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      updateing,
-      isDidMount
+      updateing
     } = this.state;
 
     return (
@@ -500,21 +488,15 @@ class ClassifiedStatistics extends Component {
                     />
                   )}
                   <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data + `?s=${new Date().getTime()}`} />
-                      </div>
-                    ) : (
-                      <div className="no-image-container">
-                        {!isDidMount && (
-                          <div>
-                            <img
-                              className="no-image"
-                              src={require("../../../image/updateing_image.png")}
-                            />
-                            <div className="bottom-text">图片正在更新中…</div>
-                          </div>
-                        )}
+                    <div className="image">
+                      <Zmage src={img_data + `?s=${new Date().getTime()}`} />
+                    </div>
+                    {updateing && (
+                      <div>
+                        {/* <div className="image-mark"></div> */}
+                        <div className="image-mark-spin">
+                          <Spin size="large" tip="正在绘图..." />
+                        </div>
                       </div>
                     )}
                   </div>
