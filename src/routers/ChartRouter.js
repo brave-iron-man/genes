@@ -61,7 +61,7 @@ class ChartRouter extends React.Component {
         <Route path="/chart/NMDSPlot" exact component={AsyncNMDSPlot} />
         <Route path="/chart/AbundancePlot" exact component={AsyncAbundance} />
         <Route
-          path="/chart/AbundanceComponent"
+          path="/chart/InteAbundancePlot"
           exact
           component={AsyncAbundanceComponent}
         />
