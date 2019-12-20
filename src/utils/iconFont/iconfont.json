@@ -648,7 +648,6 @@
       "font_class": "Interaction",
       "unicode": "e67b",
       "unicode_decimal": 59003
-<<<<<<< HEAD
     },
     {
       "icon_id": "12428727",
@@ -670,8 +669,6 @@
       "font_class": "association",
       "unicode": "e67d",
       "unicode_decimal": 59005
-=======
->>>>>>> 78170356803387959366803b815abbaef36bf3fd
     }
   ]
 }
