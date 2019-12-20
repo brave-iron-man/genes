@@ -64,7 +64,9 @@ export const interacteRouter = [
   "VennPlot",
   "ChordPlot",
   "NetWorkPlot",
-  "MutuBoxPlot"
+  "MutuBoxPlot",
+  "ScatterPlot",
+  "InteAbundancePlot"
 ];
 
 //保留两位小数

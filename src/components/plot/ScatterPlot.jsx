@@ -162,6 +162,7 @@ export default class Barplot extends PureComponent {
     super(props);
     this.state = {
       cloudFile: false,
+      submitTxt: "提交绘图",
       plotTitle: "交互散点图示例", //图形title
       tab: -1, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，2：禁止提交
@@ -181,9 +182,8 @@ export default class Barplot extends PureComponent {
       verticalAlign: "bottom", //legend垂直方向的位置
       layout: "horizontal", //
       plot_file_path: "", //文件路径
-      submitTxt: "提交绘图",
-      classShape: "circle",
       classValue: 5,
+      classShape: "circle",
       classColor: "#7cb5ec",
       legend_pos: "bottom", //图注位置;默认right;
       maintitle: "", //主标题
@@ -565,7 +565,7 @@ export default class Barplot extends PureComponent {
                 otherColor: [...series.color],
                 otherLegend: [...series.legend],
                 otherSeries: [...series.data],
-                plot_file_path: res.data.sample_filepath
+                plot_file_path: res.data.yun_data_path
               },
               () => {
                 timer = setTimeout(() => {
@@ -638,7 +638,7 @@ export default class Barplot extends PureComponent {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
+    storageFn("tab", index);
   };
 
   //选择上传方式
@@ -673,23 +673,23 @@ export default class Barplot extends PureComponent {
     if (!storageFn("token") || !this.chartOpen) return;
     switch (name) {
       case "graph":
-        this.setState(state => ({
-          graphState: state.graphState ? false : true
+        this.setState(({ graphState }) => ({
+          graphState: graphState ? false : true
         }));
         break;
       case "theme":
-        this.setState(state => ({
-          themeState: state.themeState ? false : true
+        this.setState(({ themeState }) => ({
+          themeState: themeState ? false : true
         }));
         break;
       case "xaxis":
-        this.setState(state => ({
-          xaxisState: state.xaxisState ? false : true
+        this.setState(({ xaxisState }) => ({
+          xaxisState: xaxisState ? false : true
         }));
         break;
       case "yaxis":
-        this.setState(state => ({
-          yaxisState: state.yaxisState ? false : true
+        this.setState(({ yaxisState }) => ({
+          yaxisState: yaxisState ? false : true
         }));
         break;
     }
