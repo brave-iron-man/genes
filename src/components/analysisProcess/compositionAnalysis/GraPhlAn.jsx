@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Radio, Collapse } from "antd";
+import { Tabs, Icon, Radio, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
@@ -7,7 +7,10 @@ import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
-import { RadioAnalysisComponent } from "../../common/analysisCommon/FormComponent";
+import {
+  RadioAnalysisComponent,
+  SelectAnalysisComponent
+} from "../../common/analysisCommon/FormComponent";
 import { graPhlAn_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -25,17 +28,26 @@ class GraPhlAn extends Component {
       png_url: "",
       pdf_url: "",
       isImage: true,
-      reSet: false
+      reSet: false,
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
+
     let param = {
       project_id: project_id,
-      difference: this.state.differenceAnalysis
+      difference: this.state.differenceAnalysis,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.dataFromRequest(param);
   }
@@ -63,10 +75,15 @@ class GraPhlAn extends Component {
     this.state.differenceAnalysis = value;
   };
 
+  selectChange = value => {
+    this.state.treat = value;
+  };
+
   submitClick = () => {
     let param = {
       project_id: this.state.project_id,
-      difference: this.state.differenceAnalysis
+      difference: this.state.differenceAnalysis,
+      treat: this.state.treat
     };
     this.dataFromRequest(param);
   };
@@ -78,7 +95,9 @@ class GraPhlAn extends Component {
       png_url,
       pdf_url,
       img_data,
-      reSet
+      reSet,
+      treat_list,
+      treat
     } = this.state;
     return (
       <div className="analysis-container">
@@ -154,6 +173,12 @@ class GraPhlAn extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={this.selectChange}
+                    />
                     <RadioAnalysisComponent
                       labelName="差异分析"
                       radioValue={differenceAnalysis}

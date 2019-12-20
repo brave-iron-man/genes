@@ -34,17 +34,26 @@ class Krona extends Component {
         }
       ],
       html_file: "",
-      select_list: []
+      select_list: [],
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
+
     let param = {
       project_id: project_id,
-      samlple: this.state.samlple
+      samlple: this.state.samlple,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.dataFromRequest(param);
   }
@@ -62,19 +71,25 @@ class Krona extends Component {
     });
   };
 
-  selectChange = value => {
-    this.setState({
-      samlple: value
-    });
+  selectChange = (value, name) => {
+    this.state[name] = value;
     let param = {
       project_id: this.state.project_id,
-      samlple: value
+      samlple: this.state.samlple,
+      treat: this.state.treat
     };
     this.dataFromRequest(param);
   };
 
   render() {
-    const { collapseData, html_file, samlple, select_list } = this.state;
+    const {
+      collapseData,
+      html_file,
+      samlple,
+      select_list,
+      treat,
+      treat_list
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -90,10 +105,21 @@ class Krona extends Component {
             <span style={{ marginRight: "10px" }}>选择页面</span>
             <Select
               defaultValue={samlple}
-              onChange={this.selectChange}
+              onChange={value => this.selectChange(value, "sample")}
               style={{ width: "80px", height: "40px" }}
             >
               {renderOptionMethod(select_list)}
+            </Select>
+          </div>
+
+          <div className="project-overview select-krona-container-other">
+            <span style={{ marginRight: "10px" }}>分组方式</span>
+            <Select
+              value={treat}
+              onChange={value => this.selectChange(value, "treat")}
+              style={{ width: "80px", height: "40px" }}
+            >
+              {renderOptionMethod(treat_list)}
             </Select>
           </div>
 

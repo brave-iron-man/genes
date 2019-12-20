@@ -127,10 +127,13 @@ class ProjectOverview extends Component {
   componentDidMount() {
     let param;
     if (this.props.location.state) {
-      this.props.storageParamAction(this.props.location.state);
+      this.state.param_data = this.props.location.state;
       param = this.props.location.state;
     } else {
-      param = this.props.param_data;
+      const param_data = this.props.param_data;
+      delete param_data.treat_list;
+      this.state.param_data = param_data;
+      param = param_data;
     }
     this.dataFromRequest(param);
   }
@@ -160,6 +163,11 @@ class ProjectOverview extends Component {
         third_data[3]["detail"] = para_info.primary_methods;
         third_data[4]["detail"] = para_info.app_version;
         let originalResponse = dataReorganization(sample_file_content);
+
+        let treat_list = { treat_list: res.data.treat_list };
+        let param_data = Object.assign(treat_list, this.state.param_data);
+        this.props.storageParamAction(param_data);
+
         this.setState(
           {
             projectColumns2: originalResponse.columns,

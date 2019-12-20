@@ -1,9 +1,10 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { sparseCurve_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -18,15 +19,25 @@ class SparseCurve extends Component {
     this.state = {
       indexType: "Chao1",
       displayCategory: "GroupA",
-      qzv_url: ""
+      qzv_url: "",
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
+    this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
+
     let param = {
-      project_id: project_id
+      project_id: project_id,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.dataFromRequest(param);
   }
@@ -47,15 +58,20 @@ class SparseCurve extends Component {
     window.location.href = this.state.qzv_url;
   };
 
-  selectChange = (name, value) => {
-    this.setState({
-      [name]: value
-    });
+  selectChange = value => {
+    this.state.treat = value;
   };
 
-  submitClick = () => {};
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      treat: this.state.treat
+    };
+    this.dataFromRequest(param);
+  };
 
   render() {
+    const { treat, treat_list } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent firstTitle="Alpha多样性分析" secondTitle="稀疏曲线" />
@@ -121,6 +137,22 @@ class SparseCurve extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={this.selectChange}
+                    />
+                  </div>
+                  <div className="button-container">
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  </div>
                   {/* <div className="form-container">
                     <div className="element-detail">
                       <span className="form-content-label">指数类型</span>

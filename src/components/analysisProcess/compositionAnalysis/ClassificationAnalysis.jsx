@@ -55,19 +55,28 @@ class ClassificationAnalysis extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      loading: false
+      loading: false,
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
+
     let param = {
       project_id: project_id,
       group_level: this.state.groupLevel,
       class_level: this.state.classificationLevel,
-      trend: ""
+      trend: "",
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.dataFromRequest(param);
   }
@@ -156,9 +165,10 @@ class ClassificationAnalysis extends Component {
       project_id: this.state.project_id,
       group_level: this.state.groupLevel,
       class_level: this.state.classificationLevel,
-      trend: trend
+      trend: trend,
+      treat: this.state.treat
     };
-    this.dataFromRequest(param, this.state.defaultCurrent, this.state.pageSize);
+    this.dataFromRequest(param);
   };
 
   render() {
@@ -176,7 +186,9 @@ class ClassificationAnalysis extends Component {
       img_data,
       png_url,
       pdf_url,
-      loading
+      loading,
+      treat,
+      treat_list
     } = this.state;
 
     return (
@@ -264,6 +276,12 @@ class ClassificationAnalysis extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={value => this.selectChange("treat", value)}
+                    />
                     <SelectAnalysisComponent
                       value={classificationLevel}
                       selectOptionsArr={classificationLevelOption}

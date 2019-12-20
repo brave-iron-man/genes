@@ -369,7 +369,7 @@ const AnalysisProcessRoutes = [
     path: "/networkAnalysis",
     name: "关联网络分析",
     key: "networkAnalysis",
-    icon: "icon-image",
+    icon: "icon-association",
     childRoutes: [
       {
         path: "/networkIntroduce",
@@ -401,7 +401,7 @@ const AnalysisProcessRoutes = [
     path: "/potentialPrediction",
     name: "功能潜能预测",
     key: "potentialPrediction",
-    icon: "icon-image",
+    icon: "icon-Foresee",
     childRoutes: [
       {
         path: "/potentialIntroduce",

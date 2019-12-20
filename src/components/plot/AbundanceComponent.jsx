@@ -325,7 +325,7 @@ class AbundanceComponent extends Component {
       yaxisParam[name] = value;
       this.updateYaxisMethod(yaxisParam);
     }
-    this.updateFn();
+    this.updateFn(false);
   };
 
   updateThemeMethod = themeParam => {
@@ -372,7 +372,7 @@ class AbundanceComponent extends Component {
     };
     this.Highcharts.yAxis[0].update(obj);
     this.Highcharts.xAxis[0].update(obj);
-    this.updateFn();
+    this.updateFn(false);
   };
 
   colorSelectWrap = () => {
@@ -420,7 +420,7 @@ class AbundanceComponent extends Component {
           });
           this.updateYaxisMethod(yaxisParam);
         }
-        this.updateFn();
+        this.updateFn(false);
         $(el).colpickHide();
       }
     });
@@ -537,10 +537,10 @@ class AbundanceComponent extends Component {
     } else if (this.state.submitState) {
       return false;
     }
-    this.updateFn();
+    this.updateFn(true);
   };
 
-  updateFn = () => {
+  updateFn = isRender => {
     let params;
     if (this.state.project_id) {
       params = Object.assign(this.paramsFn(), {
@@ -561,7 +561,9 @@ class AbundanceComponent extends Component {
           },
           () => {
             this.saveArg();
-            this.drawChartMethod();
+            if (isRender) {
+              this.drawChartMethod();
+            }
           }
         );
       } else {
@@ -663,7 +665,7 @@ class AbundanceComponent extends Component {
                   this.chartOpen = true;
                   this.colorSelectWrap();
                   this.drawChartMethod();
-                  this.updateFn();
+                  this.updateFn(true);
                 }
               }
             );

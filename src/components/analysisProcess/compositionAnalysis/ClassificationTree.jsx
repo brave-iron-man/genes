@@ -25,17 +25,26 @@ class ClassificationTree extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      reSet: false
+      reSet: false,
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
+
     let param = {
       project_id: project_id,
-      abundance_value: this.state.abundanceThreshold
+      abundance_value: this.state.abundanceThreshold,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.dataFromRequest(param);
   }
@@ -60,14 +69,15 @@ class ClassificationTree extends Component {
     });
   };
 
-  selectChange = value => {
-    this.state.abundanceThreshold = value;
+  selectChange = (value, name) => {
+    this.state[name] = value;
   };
 
   submitClick = () => {
     let param = {
       project_id: this.state.project_id,
-      abundance_value: this.state.abundanceThreshold
+      abundance_value: this.state.abundanceThreshold,
+      treat: this.state.treat
     };
     this.dataFromRequest(param);
   };
@@ -79,7 +89,9 @@ class ClassificationTree extends Component {
       png_url,
       pdf_url,
       img_data,
-      reSet
+      reSet,
+      treat,
+      treat_list
     } = this.state;
     return (
       <div className="analysis-container">
@@ -153,10 +165,18 @@ class ClassificationTree extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={value => this.selectChange(value, "treat")}
+                    />
+                    <SelectAnalysisComponent
                       value={abundanceThreshold}
                       selectOptionsArr={["0.0005", "0.001", "0.005"]}
                       labelName="丰度阈值"
-                      selectChange={this.selectChange}
+                      selectChange={value =>
+                        this.selectChange(value, "abundanceThreshold")
+                      }
                     />
                   </div>
                   <div className="button-container">

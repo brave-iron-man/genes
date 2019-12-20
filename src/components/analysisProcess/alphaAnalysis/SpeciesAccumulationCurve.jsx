@@ -4,6 +4,7 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -22,15 +23,25 @@ class SpeciesAccumulationCurve extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      reSet: false
+      reSet: false,
+      treat: "",
+      treat: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
+    this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
+
     let param = {
-      project_id: project_id
+      project_id: project_id,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.dataFromRequest(param);
   }
@@ -55,8 +66,28 @@ class SpeciesAccumulationCurve extends Component {
     });
   };
 
+  selectChange = value => {
+    this.state.treat = value;
+  };
+
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      treat: this.state.treat
+    };
+    this.dataFromRequest(param);
+  };
+
   render() {
-    const { isImage, png_url, pdf_url, img_data, reSet } = this.state;
+    const {
+      isImage,
+      png_url,
+      pdf_url,
+      img_data,
+      reSet,
+      treat,
+      treat_list
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -132,7 +163,24 @@ class SpeciesAccumulationCurve extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={this.selectChange}
+                    />
+                  </div>
+                  <div className="button-container">
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  </div>
+                </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview">

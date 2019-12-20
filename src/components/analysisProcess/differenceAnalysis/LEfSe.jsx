@@ -5,6 +5,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -41,18 +42,26 @@ class LEfSe extends Component {
       img_data: "",
       more_download: "",
       reSet: false,
-      loading: false
+      loading: false,
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
 
     let param = {
       project_id: project_id,
-      plot_type: this.state.radioValue
+      plot_type: this.state.radioValue,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
 
     this.dataFromRequest(param);
@@ -127,6 +136,10 @@ class LEfSe extends Component {
     );
   };
 
+  selectChange = value => {
+    this.state.treat = value;
+  };
+
   downloadMoreFile = () => {
     window.location.href = this.state.more_download;
   };
@@ -134,7 +147,8 @@ class LEfSe extends Component {
   submitClick = () => {
     let param = {
       project_id: this.state.project_id,
-      plot_type: this.state.radioValue
+      plot_type: this.state.radioValue,
+      treat: this.state.treat
     };
     this.dataFromRequest(param);
   };
@@ -152,7 +166,9 @@ class LEfSe extends Component {
       img_data,
       reSet,
       more_download,
-      loading
+      loading,
+      treat,
+      treat_list
     } = this.state;
 
     return (
@@ -246,6 +262,13 @@ class LEfSe extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={this.selectChange}
+                    />
+
                     <div className="element-detail">
                       <span className="form-content-label radio-label">
                         图表类型
