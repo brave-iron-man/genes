@@ -1,6 +1,8 @@
 import React, { Component } from "react";
 import { Menu } from "antd";
 import { history } from "../../App";
+import { IconFont } from "../common/IconFontComponent";
+import { fontTransform } from "../../utils/utils";
 import "../../style/leftNav";
 
 class LeftNav extends Component {
@@ -43,8 +45,12 @@ class LeftNav extends Component {
               key={"/chart/" + (!index ? "" : val.plot_en_name)}
               className="nopadding"
             >
-              <div className="padding">
-                <div className={`chart-img ${val.plot_en_name}`}></div>
+              <div className="padding" style={{ display: "flex" }}>
+                <IconFont
+                  icon={fontTransform[val.plot_en_name]}
+                  style={{ fontSize: 26, marginRight: 10 }}
+                />
+                {/* <div className={`chart-img ${val.plot_en_name}`}></div> */}
                 <span className="chart-txt">{val.plot_name}</span>
               </div>
             </Menu.Item>

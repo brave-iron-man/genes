@@ -13,13 +13,6 @@
       "unicode_decimal": 58900
     },
     {
-      "icon_id": "11738703",
-      "name": "form",
-      "font_class": "form",
-      "unicode": "e615",
-      "unicode_decimal": 58901
-    },
-    {
       "icon_id": "11741938",
       "name": "difference 2",
       "font_class": "difference",
@@ -599,6 +592,69 @@
       "font_class": "gary_species_accumulation1",
       "unicode": "e672",
       "unicode_decimal": 58994
+    },
+    {
+      "icon_id": "12340216",
+      "name": "set_up",
+      "font_class": "set_up",
+      "unicode": "e673",
+      "unicode_decimal": 58995
+    },
+    {
+      "icon_id": "12340279",
+      "name": "form",
+      "font_class": "form",
+      "unicode": "e674",
+      "unicode_decimal": 58996
+    },
+    {
+      "icon_id": "12395693",
+      "name": "round",
+      "font_class": "round",
+      "unicode": "e675",
+      "unicode_decimal": 58997
+    },
+    {
+      "icon_id": "12395694",
+      "name": "square",
+      "font_class": "square",
+      "unicode": "e676",
+      "unicode_decimal": 58998
+    },
+    {
+      "icon_id": "12395695",
+      "name": "Inverted_triangle",
+      "font_class": "Inverted_triangle",
+      "unicode": "e677",
+      "unicode_decimal": 58999
+    },
+    {
+      "icon_id": "12395696",
+      "name": "triangle",
+      "font_class": "triangle",
+      "unicode": "e678",
+      "unicode_decimal": 59000
+    },
+    {
+      "icon_id": "12396294",
+      "name": "diamond",
+      "font_class": "diamond1",
+      "unicode": "e67a",
+      "unicode_decimal": 59002
+    },
+    {
+      "icon_id": "12408275",
+      "name": "scatter_plot",
+      "font_class": "scatter_plot",
+      "unicode": "e679",
+      "unicode_decimal": 59001
+    },
+    {
+      "icon_id": "12417985",
+      "name": "Interaction",
+      "font_class": "Interaction",
+      "unicode": "e67b",
+      "unicode_decimal": 59003
     }
   ]
 }

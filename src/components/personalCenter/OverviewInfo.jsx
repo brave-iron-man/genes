@@ -164,7 +164,7 @@ const judgeProcess = (type, state) => {
           txt: "分析"
         },
         fund: {
-          class: " ",
+          class: "",
           icon: " pplbp-fund-icon",
           txt: "创建"
         }
@@ -209,6 +209,7 @@ const judgeProcess = (type, state) => {
       };
       break;
   }
+  console.log(obj);
   return obj;
 };
 

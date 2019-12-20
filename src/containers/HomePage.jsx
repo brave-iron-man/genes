@@ -1,18 +1,18 @@
 import React, { Component } from "react";
-import ReactDOM from "react-dom";
 // import ReactMarkdown, { uriTransformer } from "react-markdown";
 import { history } from "../App";
 import { Carousel } from "antd";
 import HomeNav from "../components/home/HomeNav";
 // import readme from "../../src/readme.md";
+// import a from "http://genescloud.cn/tmp/readme.md";
 import $ from "jquery";
 import "../style/home";
-console.log(ReactMarkdown);
+
 class HomePage extends Component {
-  state = {
-    url: "https://genescloud.cn/tmp/readme.md"
-  };
   componentDidMount() {
+    // fetch("https://genescloud.cn/tmp/readme.md").then(res => {
+    //   console.log(res);
+    // });
     // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
   }

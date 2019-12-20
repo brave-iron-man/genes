@@ -21,6 +21,6 @@ module.exports = override(
   addWebpackResolve({
     extensions: [".js", ".jsx", ".json", ".less", ".css", ".scss"]
   }),
-  // addWebpackModuleRule({ test: /\.md$/, use: "raw-loader" }),
+  addWebpackModuleRule({ test: /\.md$/, use: "raw-loader" }),
   disableEsLint()
 );

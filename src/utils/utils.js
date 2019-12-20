@@ -228,6 +228,18 @@ export const plotColor = [
 export const fontFamily = ["serif", "sans", "mono"];
 //主标题字体大小
 export const fontSize = ["12", "13", "14", "15", "16"];
+// 交互字体类型
+export const fontFamilyJS = [
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "微软雅黑", value: "Microsoft Yahei" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" }
+];
 // 旋转角度
 export const angle = [
   "10",
@@ -372,4 +384,26 @@ export const getFileSuffix = name => {
   // name.txt => [".txt", index: 4, input: "name.txt", groups: undefined]
   let arr = /\.[^\.]+$/.exec(name);
   return arr[0];
+};
+
+// 字体库名转换
+export const fontTransform = {
+  chartOverview: "icon-chart",
+  BoxPlot: "icon-boxplot",
+  HeatMap: "icon-heatmap",
+  FlowerPlot: "icon-flowerplot",
+  TreePlot: "icon-tree",
+  BarPlot: "icon-drawing-pieplot",
+  PiePlot: "icon-pieplot",
+  VennPlot: "icon-venn",
+  ChordPlot: "icon-chord",
+  NetWorkPlot: "icon-network",
+  PCAPlot: "icon-pca",
+  PCA3DPlot: "icon-3dpca",
+  PieNetWorkPlot: "icon-pienetwork",
+  MutuBoxPlot: "icon-Interaction",
+  NMDSPlot: "icon-nmds",
+  AbundancePlot: "icon-abundance",
+  ScatterPlot: "icon-scatter_plot",
+  InteAbundancePlot: "icon-abundance"
 };

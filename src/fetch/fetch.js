@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-10 15:44:24
+ * @Last Modified time: 2019-12-19 11:03:37
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -141,5 +141,9 @@ export default {
   user_inmail_content: "message/user_inmail_content/", // 用户获取站内信详情
   recommon: "micdiv/recommon/", // 云分析推荐
   process: "micdiv/process/", // 分析项目进展
-  record: "micdiv/record/" //  分析应用记录
+  record: "micdiv/record/", //  分析应用记录
+  scatter_sample: "plot/scatter_sample/", // 交互散点图示例数据获取
+  scatter_local: "plot/scatter_local/", // 交互散点图使用本地数据文件
+  scatter_yun: "plot/scatter_yun/", // 交互散点图使用云端数据（云端个人数据目录）
+  scatter: "plot/scatter/" // 交互散点图绘图
 };

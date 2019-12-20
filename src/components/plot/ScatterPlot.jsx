@@ -1,0 +1,1517 @@
+import React, { PureComponent } from "react";
+import Highcharts from "highcharts";
+import Exporting from "highcharts/modules/exporting";
+import { Input, Icon, Select, Radio } from "antd";
+import {
+  columnsData,
+  storageFn,
+  storageDel,
+  colorPrefix
+} from "../../utils/utils";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import {
+  AdjustmentContainer,
+  ItemListContainer
+} from "../common/plotCommon/AdjustmentContainer";
+import {
+  ChartSet,
+  ThemeSet,
+  XaxisSet,
+  YaxisSet
+} from "../common/plotCommon/SetComponent";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import api from "../../fetch/fetch";
+import $ from "jquery";
+import { IconFont } from "../common/IconFontComponent";
+import { fontSize, fontFamilyJS } from "../../utils/utils";
+import "../../style/barplot";
+
+const { Option } = Select;
+Exporting(Highcharts);
+let timer = null; //定时器
+// 图注位置
+const legendPos = {
+  top: {
+    align: "center",
+    layout: "horizontal",
+    verticalAlign: "top"
+  },
+  right: {
+    align: "right",
+    layout: "vertical",
+    verticalAlign: "middle"
+  },
+  bottom: {
+    align: "center",
+    layout: "horizontal",
+    verticalAlign: "bottom"
+  }
+};
+// 图注形状
+const markerSymbol = [
+  {
+    value: "circle",
+    icon: "icon-round"
+  },
+  {
+    value: "square",
+    icon: "icon-square"
+  },
+  {
+    value: "diamond",
+    icon: "icon-diamond1"
+  },
+  {
+    value: "triangle",
+    icon: "icon-triangle"
+  },
+  {
+    value: "triangledown",
+    icon: "icon-Inverted_triangle"
+  }
+];
+// 图注大小
+const markerRadius = [5, 6, 7, 8, 9, 10];
+
+// 坐标轴的公共参数
+const axisParams = {
+  startOnTick: true,
+  endOnTick: true,
+  gridLineWidth: 1,
+  lineColor: "#999",
+  lineWidth: 1,
+  minorTickInterval: "auto",
+  showFirstLabel: true,
+  showLastLabel: true,
+  tickColor: "#999",
+  // tickPixelInterval: 50,
+  tickWidth: 1
+};
+
+// 绘图颜色
+const colorArr = [
+  "#7cb5ec",
+  "#434348",
+  "#90ed7d",
+  "#f7a35c",
+  "#8085e9",
+  "#f15c80",
+  "#e4d354",
+  "#2b908f",
+  "#f45b5b",
+  "#91e8e1"
+];
+
+// 绘图数据
+const plotData = data => {
+  let plot = {
+    data: [],
+    legend: [],
+    color: []
+  };
+  data.map((item, index) => {
+    plot.data.push({
+      name: item.group,
+      data: item.value,
+      marker: {
+        symbol: "circle",
+        radius: 5
+      }
+    });
+    plot.legend.push({
+      name: item.group,
+      classShape: {
+        index: 0,
+        value: "circle"
+      },
+      classColor: {
+        index: 0,
+        value: colorArr[index % 10]
+      },
+      classValue: {
+        index: 0,
+        value: 5
+      }
+    });
+    plot.color.push(colorArr[index % 10]);
+  });
+  return plot;
+};
+
+// 合并类别形状、颜色、大小
+const legendJoin = data => {
+  let legend = {
+    color: "",
+    shape: "",
+    value: ""
+  };
+  data.forEach((item, index) => {
+    legend.color +=
+      item.classColor.value + (data.length !== index + 1 ? "," : "");
+    legend.shape +=
+      item.classShape.value + (data.length !== index + 1 ? "," : "");
+    legend.value +=
+      item.classValue.value + (data.length !== index + 1 ? "," : "");
+  });
+  return legend;
+};
+
+export default class Barplot extends PureComponent {
+  constructor(props) {
+    super(props);
+    this.state = {
+      cloudFile: false,
+      plotTitle: "交互散点图示例", //图形title
+      tab: -1, //图表切换0：图表数据，1：图表调整
+      submitState: 0, //提交绘图0：提交，2：禁止提交
+      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
+      select: false, //上传文件下拉true：显示，false：隐藏
+      graphState: false, //图表设置
+      themeState: false, //主标题设置
+      xaxisState: false, //X轴设置
+      yaxisState: false, //Y轴设置
+      uploadState: false, //文件上传成功
+      error: "", //文件上传错误
+      columns: [], //表格头部
+      data: [], //表格内容
+      series: [], //
+      otherSeries: [], //
+      align: "center", //legend水平方向位置
+      verticalAlign: "bottom", //legend垂直方向的位置
+      layout: "horizontal", //
+      plot_file_path: "", //文件路径
+      submitTxt: "提交绘图",
+      classShape: "circle",
+      classValue: 5,
+      classColor: "#7cb5ec",
+      legend_pos: "bottom", //图注位置;默认right;
+      maintitle: "", //主标题
+      maintitle_font: "Arial", //主标题字体
+      maintitle_fontsize: "14", //主标题字体大小
+      maintitle_color: "#666666", //主标题字体颜色
+      maintitle_colorrgb: "RGB(102, 102, 102)", //主标题字体颜色rgb
+      x_axis_title: "", //
+      x_axis_font: "Arial", //X轴字体
+      x_axis_fontsize: "14", //X轴字体大小
+      x_axis_rotate: "0", //X轴文字旋转角度
+      x_axis_color: "#666666", //X轴字体颜色
+      x_axis_colorrgb: "RGB(102, 102, 102)", //X轴字体颜色rgb
+      y_axis_title: "", //
+      y_axis_font: "Arial", //Y轴字体
+      y_axis_fontsize: "14", //Y轴字体大小
+      y_axis_color: "#666666", //Y轴字体颜色
+      y_axis_colorrgb: "RGB(102, 102, 102)", //Y轴字体颜色rgb
+      xaxisRotate: ["0", "45", "90"], //X轴文字旋转角度;默认0
+      project_id: "", //项目ID
+      isFontweight: false,
+      legend: [],
+      color: [],
+      otherColor: [],
+      otherColor: []
+    };
+
+    // 防止组件未挂载完就触发setState
+    this.ready = true;
+    this.documentReady = false;
+    this.chartInstance = null; //绘图实例
+    this.project_state = "successed"; //绘图成功
+    this.chartOpen = false; //图表调整
+  }
+
+  componentDidMount() {
+    this.setState({
+      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
+    });
+    // 刷新是调用调用原来的数据
+    if (storageFn("plot")) {
+      var plot = JSON.parse(storageFn("plot"));
+      this.chartOpen = plot.noState.chartOpen;
+      this.setState(
+        {
+          ...plot.submit,
+          ...plot.other
+        },
+        () => {
+          this.highchartsFn();
+          this.colorSelectWrap();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        this.barPlotYun(this.props.location.state.path, true);
+      } else {
+        this.sampleFn();
+        this.colorSelectWrap();
+      }
+    }
+
+    // 判断点击事件发生在区域外的两个条件：
+    // 1.点击事件的对象不是目标区域本身
+    // 2.事件对象不是目标区域的子元素
+    $(document).mouseup(e => {
+      var popSelect = $(".upload-item2"),
+        popBtn = $(".upload-btn");
+      if (
+        !popSelect.is(e.target) &&
+        popSelect.has(e.target).length === 0 &&
+        !popBtn.is(e.target) &&
+        popBtn.has(e.target).length === 0
+      ) {
+        if (this.documentReady) {
+          this.setState({
+            select: false
+          });
+        }
+      }
+    });
+  }
+
+  componentDidUpdate() {
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false
+        },
+        () => {
+          this.barPlotYun(this.props.args.path);
+        }
+      );
+    }
+  }
+
+  componentWillUnmount() {
+    storageDel("tab");
+    storageDel("plot");
+    this.ready = false;
+    this.documentReady = false;
+    this.chartInstance = null;
+    clearTimeout(timer);
+  }
+
+  colorSelectWrap = () => {
+    // 图注颜色
+    this.colorSelect(".shape-color", ".legend-color-colpick");
+    // 主题颜色
+    this.colorSelect(".theme-color", ".theme-color-colpick");
+    // X轴颜色
+    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
+    // Y轴颜色
+    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
+  };
+
+  // 绘图方法
+  highchartsFn = index => {
+    Highcharts.getOptions().colors = this.state.color.map((color, index) => {
+      return {
+        radialGradient: {
+          cx: 0.4,
+          cy: 0.3,
+          r: 0.5
+        },
+        stops: [
+          [0, color],
+          [
+            1,
+            Highcharts.Color(color)
+              .brighten(-0.2)
+              .get("rgb")
+          ]
+        ]
+      };
+    });
+    Highcharts.error = function(code) {
+      this.project_state = "failed";
+      Highcharts.charts[0].renderer
+        .text("绘图失败，请重新绘图！")
+        .attr({
+          fill: "#FF5050",
+          zIndex: 20
+        })
+        .css({
+          fontSize: 20
+        })
+        .add()
+        .align({
+          align: "center",
+          verticalAlign: "middle"
+        });
+    };
+    Highcharts.setOptions({
+      lang: {
+        noData: "暂无数据",
+        downloadJPEG: "下载 JPEG 图片",
+        downloadPDF: "下载 PDF 文件",
+        downloadPNG: "下载 PNG 图片",
+        downloadSVG: "下载 SVG 文件",
+        printChart: "打印图表"
+      }
+    });
+    this.project_state = "successed";
+    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
+      .contextButton.menuItems;
+    this.chartInstance = Highcharts.chart("highcharts-box", {
+      chart: {
+        type: "scatter"
+      },
+      credits: {
+        enabled: false
+      },
+      title: {
+        text: this.state.maintitle,
+        style: {
+          color: this.state.maintitle_color,
+          fontSize: this.state.maintitle_fontsize + "px",
+          fontFamily: this.state.maintitle_font
+        }
+      },
+      legend: {
+        align: this.state.align,
+        verticalAlign: this.state.verticalAlign,
+        layout: this.state.layout
+      },
+      exporting: {
+        filename: "scatter",
+        buttons: {
+          contextButton: {
+            menuItems: [
+              dafaultMenuItem[3],
+              dafaultMenuItem[4],
+              dafaultMenuItem[5],
+              dafaultMenuItem[6],
+              dafaultMenuItem[1]
+            ]
+          }
+        }
+      },
+      xAxis: {
+        title: {
+          text: this.state.x_axis_title,
+          style: {
+            color: this.state.x_axis_color,
+            fontSize: this.state.x_axis_fontsize + "px",
+            fontFamily: this.state.x_axis_font
+          }
+        },
+        labels: {
+          rotation: Number(this.state.x_axis_rotate)
+        },
+        ...axisParams
+      },
+      yAxis: {
+        min: 0,
+        title: {
+          text: this.state.y_axis_title,
+          style: {
+            color: this.state.y_axis_color,
+            fontSize: this.state.y_axis_fontsize + "px",
+            fontFamily: this.state.y_axis_font
+          }
+        },
+        ...axisParams
+      },
+      tooltip: {
+        headerFormat: "<b>{series.name}</b><br>",
+        pointFormat:
+          "{point.x} " +
+          this.state.columns[1].title +
+          ", {point.y} " +
+          this.state.columns[2].title
+      },
+      series: this.state.series,
+      noData: {
+        style: {
+          fontWeight: "bold",
+          fontSize: "15px",
+          color: "#303030"
+        }
+      }
+    });
+  };
+
+  //每次选择后颜色固定
+  fixColor = val => {
+    if (val === ".theme-color") {
+      return colorPrefix(this.state.maintitle_color);
+    } else if (val === ".xaxis-color") {
+      return colorPrefix(this.state.x_axis_color);
+    } else if (val === ".yaxis-color") {
+      return colorPrefix(this.state.y_axis_color);
+    } else {
+      return colorPrefix(this.state.classColor);
+    }
+  };
+
+  // 颜色
+  colorSelect = (val, el) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: this.fixColor(val),
+      livePreview: true,
+      element: el,
+      onSubmit: (hsb, hex, rgb, el) => {
+        // 更新颜色
+        if (val === ".theme-color") {
+          this.setState(
+            {
+              maintitle_color: "#" + hex,
+              maintitle_colorrgb:
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            },
+            () => {
+              this.chartInstance.title.update({
+                style: {
+                  color: this.state.maintitle_color
+                }
+              });
+              this.updateFn();
+            }
+          );
+        } else if (val === ".xaxis-color") {
+          this.setState(
+            {
+              x_axis_color: "#" + hex,
+              x_axis_colorrgb:
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            },
+            () => {
+              this.chartInstance.xAxis[0].setTitle({
+                style: {
+                  color: this.state.x_axis_color
+                }
+              });
+              this.updateFn();
+            }
+          );
+        } else if (val === ".yaxis-color") {
+          this.setState(
+            {
+              y_axis_color: "#" + hex,
+              y_axis_colorrgb:
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            },
+            () => {
+              this.chartInstance.update({
+                yAxis: {
+                  title: {
+                    style: {
+                      color: this.state.y_axis_color
+                    }
+                  }
+                }
+              });
+              this.updateFn();
+            }
+          );
+        } else {
+          let color = [...this.state.color];
+          let legend = [...this.state.legend];
+          color[legend[0].classColor.index] = "#" + hex;
+          legend[legend[0].classColor.index].classColor.value = "#" + hex;
+          this.setState(
+            {
+              color: color,
+              legend: legend,
+              classColor: "#" + hex
+            },
+            () => {
+              this.highchartsFn();
+              this.updateFn();
+            }
+          );
+        }
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  //通过路径获取数据
+  barPlotYun = (path, type) => {
+    handleFetchPostJson(api.scatter_yun, { yun_data_path: path })
+      .then(res => {
+        if (res.data.code === 2000) {
+          if (this.ready) {
+            var data = columnsData(res.data);
+            let series = plotData(res.data.plot_data.out);
+            let params = type
+              ? {
+                  tab: 1,
+                  project_id: "",
+                  submitState: 1,
+                  plotTitle: "交互散点图",
+                  series: [...series.data],
+                  legend: [...series.legend],
+                  color: [...series.color],
+                  classValue: 5,
+                  classShape: "circle",
+                  classColor: "#7cb5ec"
+                }
+              : {
+                  submitState: 0,
+                  error: "文件上传成功"
+                };
+            type &&
+              this.props.location.state &&
+              this.props.location.state.params.forEach(item => {
+                params[item.en_name] = item.value;
+              });
+            this.setState(
+              {
+                ...params,
+                data: data.data,
+                uploadState: true,
+                isFontweight: true,
+                columns: data.columns,
+                otherColor: [...series.color],
+                otherLegend: [...series.legend],
+                otherSeries: [...series.data],
+                plot_file_path: res.data.sample_filepath
+              },
+              () => {
+                timer = setTimeout(() => {
+                  this.setState({
+                    error: "",
+                    uploadState: false
+                  });
+                }, 3000);
+                if (type) {
+                  this.chartOpen = true;
+                  this.colorSelectWrap();
+                  this.highchartsFn();
+                  this.updateFn();
+                }
+              }
+            );
+          }
+        }
+      })
+      .catch(err => {});
+  };
+
+  //示例文件
+  sampleFn = index => {
+    handleFetchGet(api.scatter_sample)
+      .then(res => {
+        if (res.data.code === 2000) {
+          if (this.ready) {
+            let data = columnsData(res.data);
+            let series = plotData(res.data.plot_data.out);
+            this.setState({
+              error: "",
+              submitState: 0,
+              data: data.data,
+              columns: data.columns,
+              otherSeries: [...series.data],
+              otherLegend: [...series.legend],
+              otherColor: [...series.color],
+              plot_file_path: res.data.sample_filepath
+            });
+            if (index === 3) {
+              this.setState({
+                isFontweight: true
+              });
+            } else {
+              this.setState(
+                {
+                  isFontweight: false,
+                  series: [...series.data],
+                  legend: [...series.legend],
+                  color: [...series.color]
+                },
+                () => {
+                  this.highchartsFn();
+                }
+              );
+            }
+          }
+        } else {
+          this.setState({
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 图标数据
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+    storageFn("tab", index.toString());
+  };
+
+  //选择上传方式
+  fileTab = index => {
+    if (!storageFn("token") && index !== 3) {
+      return;
+    } else if (index === 3) {
+      this.sampleFn(index);
+    }
+    if (index === 2) {
+      this.props.args.cloudFile(1);
+      this.setState({
+        cloudFile: true
+      });
+    }
+    this.setState({
+      fileState: index,
+      select: false
+    });
+  };
+
+  // 显示上传文件下拉
+  showUpload = () => {
+    this.setState(state => ({
+      error: "",
+      select: state.state ? false : true
+    }));
+  };
+
+  // 图表调整切换
+  diagramFn = name => {
+    if (!storageFn("token") || !this.chartOpen) return;
+    switch (name) {
+      case "graph":
+        this.setState(state => ({
+          graphState: state.graphState ? false : true
+        }));
+        break;
+      case "theme":
+        this.setState(state => ({
+          themeState: state.themeState ? false : true
+        }));
+        break;
+      case "xaxis":
+        this.setState(state => ({
+          xaxisState: state.xaxisState ? false : true
+        }));
+        break;
+      case "yaxis":
+        this.setState(state => ({
+          yaxisState: state.yaxisState ? false : true
+        }));
+        break;
+    }
+  };
+
+  //选择图表颜色
+  chartColorFn = (value, type) => {
+    let legend = [...this.state.legend];
+    let index = legend.findIndex(val => val.name === value);
+    legend[0][type].index = index;
+    this.setState({
+      legend: legend,
+      [type]: legend[index][type].value
+    });
+  };
+
+  // 选择类别形状、类别大小
+  legendValue = (value, type, marker) => {
+    let legend = [...this.state.legend];
+    let series = [...this.state.series];
+    legend[legend[0][type].index][type].value = value;
+    series[legend[0][type].index].marker[marker] = value;
+    this.setState(
+      {
+        series: series,
+        [type]: value,
+        legend: legend
+      },
+      () => {
+        this.chartInstance.update({
+          series: series
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //图注位置
+  radioPosition = e => {
+    this.setState(
+      {
+        ...legendPos[e.target.value],
+        legend_pos: e.target.value
+      },
+      () => {
+        this.chartInstance.update({
+          legend: {
+            ...legendPos[e.target.value]
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //主题标题
+  themeFn = e => {
+    if (e.target.value.length <= 12) {
+      this.setState(
+        {
+          maintitle: e.target.value
+        },
+        () => {
+          this.chartInstance.title.update({
+            text: this.state.maintitle,
+            style: {
+              color: this.state.maintitle_color,
+              fontFamily: this.state.maintitle_font,
+              fontSize: this.state.maintitle_fontsize + "px"
+            }
+          });
+          this.updateFn();
+        }
+      );
+    }
+  };
+
+  //选择主题字体family
+  themeFontFn = value => {
+    this.setState(
+      {
+        maintitle_font: value
+      },
+      () => {
+        this.chartInstance.title.update({
+          style: {
+            fontFamily: this.state.maintitle_font
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //选择主题字体大小
+  themeFontsizeFn = value => {
+    this.setState(
+      {
+        maintitle_fontsize: value
+      },
+      () => {
+        this.chartInstance.title.update({
+          style: {
+            fontSize: this.state.maintitle_fontsize + "px"
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //X轴标题
+  xaxisFn = e => {
+    if (e.target.value.length <= 12) {
+      this.setState(
+        {
+          x_axis_title: e.target.value
+        },
+        () => {
+          this.chartInstance.xAxis[0].setTitle({
+            text: this.state.x_axis_title,
+            style: {
+              color: this.state.x_axis_color,
+              fontFamily: this.state.x_axis_font,
+              fontSize: this.state.x_axis_fontsize + "px"
+            }
+          });
+          this.updateFn();
+        }
+      );
+    }
+  };
+
+  //X轴字体family
+  xaxisFontFn = value => {
+    this.setState(
+      {
+        x_axis_font: value
+      },
+      () => {
+        this.chartInstance.xAxis[0].setTitle({
+          style: {
+            fontFamily: this.state.x_axis_font
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //X轴字体大小
+  xaxisFontsizeFn = value => {
+    this.setState(
+      {
+        x_axis_fontsize: value
+      },
+      () => {
+        this.chartInstance.xAxis[0].setTitle({
+          style: {
+            fontSize: this.state.x_axis_fontsize + "px"
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //X轴文字旋转角度
+  xaxisRotateFn = value => {
+    this.setState(
+      {
+        x_axis_rotate: value
+      },
+      () => {
+        this.chartInstance.xAxis[0].update({
+          labels: {
+            rotation: Number(this.state.x_axis_rotate)
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //Y轴标题
+  yaxisFn = e => {
+    if (e.target.value.length <= 12) {
+      this.setState(
+        {
+          y_axis_title: e.target.value
+        },
+        () => {
+          this.chartInstance.yAxis[0].setTitle({
+            text: this.state.y_axis_title,
+            style: {
+              color: this.state.y_axis_color,
+              fontFamily: this.state.y_axis_font,
+              fontSize: this.state.y_axis_fontsize + "px"
+            }
+          });
+          this.updateFn();
+        }
+      );
+    }
+  };
+
+  //Y轴字体family
+  yaxisFontFn = value => {
+    this.setState(
+      {
+        y_axis_font: value
+      },
+      () => {
+        this.chartInstance.yAxis[0].setTitle({
+          style: {
+            fontFamily: this.state.y_axis_font
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //Y轴字体大小
+  yaxisFontsizeFn = value => {
+    this.setState(
+      {
+        y_axis_fontsize: value
+      },
+      () => {
+        this.chartInstance.yAxis[0].setTitle({
+          style: {
+            fontSize: this.state.y_axis_fontsize + "px"
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //文件上传前判断文件类型及大小
+  beforeUpload = file => {
+    var arr = [".txt", ".tsv", ".csv"];
+    var name = file.name.substr(file.name.length - 4);
+    if (arr.indexOf(name) === -1) {
+      this.setState({
+        error: "文件格式不正确！"
+      });
+      return false;
+    } else if (file.size / 1024 / 1024 > 2) {
+      this.setState({
+        error: "文件最大不超过2M！"
+      });
+      return false;
+    }
+  };
+
+  //文件上传
+  fileChange = file => {
+    if (file.file.status === "done") {
+      const formData = new FormData();
+      formData.append("localfile", file.file.originFileObj);
+      handleFetchPostJson(api.scatter_local, formData)
+        .then(res => {
+          if (res.data.code === 2000) {
+            if (this.ready) {
+              var data = columnsData(res.data);
+              let series = plotData(res.data.plot_data.out);
+              this.setState(
+                {
+                  submitState: 0,
+                  data: data.data,
+                  uploadState: true,
+                  isFontweight: true,
+                  columns: data.columns,
+                  plot_file_path: res.data.local_filepath,
+                  otherSeries: [...series.data],
+                  otherLegend: [...series.legend],
+                  ohterColor: [...series.color],
+                  error: "文件上传成功"
+                },
+                () => {
+                  timer = setTimeout(() => {
+                    this.setState({
+                      error: "",
+                      uploadState: false
+                    });
+                  }, 3000);
+                }
+              );
+            }
+          } else {
+            this.setState({
+              error:
+                (res && res.data && res.data.message) ||
+                "文件格式有问题，请重新上传！"
+            });
+          }
+        })
+        .catch(err => {});
+    } else if (file.file.status === "error") {
+      this.setState({
+        error: "文件上传失败"
+      });
+    }
+  };
+
+  // 柱状图参数
+  paramsFn = () => {
+    let legend = legendJoin(this.state.legend);
+    var params = {
+      plot_filepath: this.state.plot_file_path,
+      project_state: this.project_state,
+      class_shape: legend.shape,
+      class_value: legend.value,
+      class_color: legend.color,
+      legend_pos: this.state.legend_pos,
+      maintitle: this.state.maintitle,
+      maintitle_font: this.state.maintitle_font,
+      maintitle_fontsize: this.state.maintitle_fontsize,
+      maintitle_color: this.state.maintitle_color,
+      x_axis_title: this.state.x_axis_title,
+      x_axis_rotate: this.state.x_axis_rotate,
+      x_axis_font: this.state.x_axis_font,
+      x_axis_fontsize: this.state.x_axis_fontsize,
+      x_axis_color: this.state.x_axis_color,
+      y_axis_title: this.state.y_axis_title,
+      y_axis_font: this.state.y_axis_font,
+      y_axis_fontsize: this.state.y_axis_fontsize,
+      y_axis_color: this.state.y_axis_color
+    };
+    return params;
+  };
+
+  //保存参数
+  saveArg = () => {
+    var plotparams = {
+      submit: this.paramsFn(),
+      other: {
+        data: this.state.data,
+        align: this.state.align,
+        layout: this.state.layout,
+        series: this.state.series,
+        columns: this.state.columns,
+        color: this.state.color,
+        legend: this.state.legend,
+        otherColor: this.state.otherColor,
+        otherLegend: this.state.otherLegend,
+        plotTitle: this.state.plotTitle,
+        fileState: this.state.fileState,
+        classShape: this.state.classShape,
+        classValue: this.state.classValue,
+        classColor: this.state.classColor,
+        graphState: this.state.graphState,
+        themeState: this.state.themeState,
+        otherSeries: this.state.otherSeries,
+        xaxisState: this.state.xaxisState,
+        yaxisState: this.state.yaxisState,
+        submitState: this.state.submitState,
+        project_id: this.state.project_id,
+        verticalAlign: this.state.verticalAlign,
+        x_axis_colorrgb: this.state.x_axis_colorrgb,
+        y_axis_colorrgb: this.state.y_axis_colorrgb,
+        maintitle_colorrgb: this.state.maintitle_colorrgb
+      },
+      noState: {
+        chartOpen: this.chartOpen
+      }
+    };
+    storageFn("plot", JSON.stringify(plotparams));
+  };
+
+  //提交绘图
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return;
+    } else if (this.state.submitState) {
+      return;
+    }
+    this.chartOpen = true;
+    this.setState(
+      {
+        plotTitle: "交互散点图",
+        submitState: 1,
+        project_id: "",
+        tab: 1,
+        classValue: 5,
+        classShape: "circle",
+        classColor: "#7cb5ec",
+        color: [...this.state.otherColor],
+        series: [...this.state.otherSeries],
+        legend: [...this.state.otherLegend]
+      },
+      () => {
+        this.highchartsFn();
+        this.updateFn();
+      }
+    );
+  };
+
+  //更新绘图
+  updateFn = () => {
+    var params;
+    if (this.state.project_id) {
+      params = Object.assign(this.paramsFn(), {
+        project_id: this.state.project_id
+      });
+    } else {
+      params = this.paramsFn();
+    }
+    handleFetchPostJson(api.scatter, params)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.saveArg();
+          this.setState({
+            project_id: res.data.project_id
+          });
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  render() {
+    this.documentReady = true;
+    const { legend } = this.state;
+    return (
+      <div className="plot bar-plot">
+        <div className="plot-content">
+          {/* 左侧内容  */}
+          <div className="plot-content-item1">
+            <div className="title">{this.state.plotTitle}</div>
+            <div className="plot-content-img-box">
+              {/* 展示绘图 */}
+              <div className="plot-content-img-download">
+                <div id="highcharts-box" className="plot-area"></div>
+              </div>
+            </div>
+          </div>
+
+          {/* 右侧内容 */}
+          <div className="plot-content-item2">
+            {/* 图表头部切换 */}
+            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+
+            {/* 文件上传 */}
+            <UploadfileComponent
+              tab={this.state.tab}
+              plot_file_path={this.state.plot_file_path}
+              showUpload={this.showUpload}
+              select={this.state.select}
+              fileTab={this.fileTab}
+              beforeUpload={this.beforeUpload}
+              fileChange={this.fileChange}
+              fileState={this.state.fileState}
+              uploadState={this.state.uploadState}
+              error={this.state.error}
+              columns={this.state.columns}
+              data={this.state.data}
+              submitState={this.state.submitState}
+              submitTxt={this.state.submitTxt}
+              submitImg={this.submitImg}
+              isElse={true}
+              isFontweight={this.state.isFontweight}
+            />
+
+            {/*分界线*/}
+            <AdjustmentContainer tab={this.state.tab}>
+              <ul className="tab-right-ul">
+                <ChartSet
+                  graphState={this.state.graphState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
+                <ItemListContainer tips={this.state.graphState}>
+                  {/* 图表颜色 */}
+                  <div className="chart-color">
+                    <div className="chart-color-item1">类别形状</div>
+                    <Select
+                      value={
+                        legend.length && legend[legend[0].classShape.index].name
+                      }
+                      onChange={e => this.chartColorFn(e, "classShape")}
+                      className="chart-color-select"
+                      style={{ width: 114 }}
+                    >
+                      {legend.map((val, index) => (
+                        <Option key={val.name} value={val.name}>
+                          {val.name}
+                        </Option>
+                      ))}
+                    </Select>
+                    <Select
+                      style={{ width: 90, marginLeft: 14 }}
+                      value={this.state.classShape}
+                      onChange={e =>
+                        this.legendValue(e, "classShape", "symbol")
+                      }
+                    >
+                      {markerSymbol.map((item, index) => (
+                        <Option key={item.value} value={item.value}>
+                          <IconFont icon={item.icon} />
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 图表颜色 */}
+                  <div className="chart-color">
+                    <div className="chart-color-item1">类别大小</div>
+                    <Select
+                      value={
+                        legend.length && legend[legend[0].classValue.index].name
+                      }
+                      onChange={e => this.chartColorFn(e, "classValue")}
+                      className="chart-color-select"
+                      style={{ width: 114 }}
+                    >
+                      {legend.map((val, index) => (
+                        <Option key={val.name} value={val.name}>
+                          {val.name}
+                        </Option>
+                      ))}
+                    </Select>
+                    <Select
+                      style={{ width: 90, marginLeft: 14 }}
+                      value={this.state.classValue}
+                      onChange={e =>
+                        this.legendValue(e, "classValue", "radius")
+                      }
+                    >
+                      {markerRadius.map((val, index) => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 图表颜色 */}
+                  <div className="color-template-box">
+                    <div className="chart-color">
+                      <div className="chart-color-item1">类别颜色</div>
+                      <Select
+                        value={
+                          legend.length &&
+                          legend[legend[0].classColor.index].name
+                        }
+                        onChange={e => this.chartColorFn(e, "classColor")}
+                        className="chart-color-select"
+                        style={{ width: 114 }}
+                      >
+                        {legend.map((val, index) => (
+                          <Option key={val.name} value={val.name}>
+                            {val.name}
+                          </Option>
+                        ))}
+                      </Select>
+                      <div
+                        style={{
+                          width: 38,
+                          height: 34,
+                          padding: 5,
+                          marginLeft: 14,
+                          cursor: "pointer",
+                          borderRadius: "2px 2px 0px 0px",
+                          border: "1px solid #ccc"
+                        }}
+                        className="shape-color"
+                      >
+                        <div
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            background: `${this.state.classColor}`
+                          }}
+                        ></div>
+                      </div>
+                    </div>
+                    <div className="colpick-move legend-color-colpick"></div>
+                  </div>
+                  {/* 图注位置 */}
+                  <div className="legend">
+                    <div className="legend-item1">图注位置</div>
+                    <div className="legend-item2">
+                      {/* <Radio.Group>  */}
+                      <Radio.Group
+                        onChange={this.radioPosition}
+                        value={this.state.legend_pos}
+                      >
+                        <Radio value={"top"}>
+                          <span className="span-right">上</span>
+                        </Radio>
+                        <Radio value={"bottom"}>
+                          <span className="span-right">下</span>
+                        </Radio>
+                        <Radio value={"right"}>右</Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+                </ItemListContainer>
+                {/* 主标题设置 */}
+                <ThemeSet
+                  themeState={this.state.themeState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
+                <ItemListContainer tips={this.state.themeState}>
+                  <div className="third-title">文本样式</div>
+                  {/* 标题 */}
+                  <div className="caption">
+                    <div className="caption-item1">标题</div>
+                    <Input
+                      value={this.state.maintitle}
+                      onChange={this.themeFn}
+                      placeholder="输入文字不超过12个字符"
+                      className="caption-item2"
+                    />
+                  </div>
+                  <div className="family">
+                    {/* 字体 */}
+                    <div className="family-item1">字体</div>
+                    <Select
+                      value={this.state.maintitle_font}
+                      onChange={this.themeFontFn}
+                      className="family-item2"
+                    >
+                      {fontFamilyJS.map(val => (
+                        <Option key={val.value}>{val.name}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="size">
+                    {/* 字号 */}
+                    <div className="size-item1">字号</div>
+                    <Select
+                      value={this.state.maintitle_fontsize}
+                      onChange={this.themeFontsizeFn}
+                      className="size-item2"
+                    >
+                      {fontSize.map(val => (
+                        <Option key={val}>{val}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      {/* 颜色 */}
+                      <div className="color-template-item1">颜色</div>
+                      <div className="color-template-item2">
+                        <div
+                          style={{ background: this.state.maintitle_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {this.state.maintitle_colorrgb}
+                        </div>
+                        <div className="theme-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move theme-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+
+                {/* X轴设置 */}
+                <XaxisSet
+                  xaxisState={this.state.xaxisState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
+                <ItemListContainer tips={this.state.xaxisState}>
+                  <div className="third-title">文本样式</div>
+                  <div className="caption">
+                    {/* 标题 */}
+                    <div className="caption-item1">标题</div>
+                    <Input
+                      value={this.state.x_axis_title}
+                      onChange={this.xaxisFn}
+                      placeholder="输入文字不超过12个字符"
+                      className="caption-item2"
+                    />
+                  </div>
+                  <div className="family">
+                    {/* 字体 */}
+                    <div className="family-item1">字体</div>
+                    <Select
+                      value={this.state.x_axis_font}
+                      onChange={this.xaxisFontFn}
+                      className="family-item2"
+                    >
+                      {fontFamilyJS.map(val => (
+                        <Option key={val.value}>{val.name}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="size">
+                    {/* 字号 */}
+                    <div className="size-item1">字号</div>
+                    <Select
+                      value={this.state.x_axis_fontsize}
+                      onChange={this.xaxisFontsizeFn}
+                      className="size-item2"
+                    >
+                      {fontSize.map(val => (
+                        <Option key={val}>{val}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 文字旋转角度 */}
+                  <div className="angle">
+                    <div className="angle-item1">文字旋转角度</div>
+                    <Select
+                      value={this.state.x_axis_rotate}
+                      onChange={this.xaxisRotateFn}
+                      className="size-item2"
+                    >
+                      {this.state.xaxisRotate.map(val => (
+                        <Option key={val}>{val}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 颜色 */}
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1">颜色</div>
+                      <div className="color-template-item2">
+                        <div
+                          style={{ background: this.state.x_axis_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {this.state.x_axis_colorrgb}
+                        </div>
+                        <div className="xaxis-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move xaxis-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+
+                {/* Y轴设置 */}
+                <YaxisSet
+                  yaxisState={this.state.yaxisState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
+                <ItemListContainer tips={this.state.yaxisState}>
+                  <div className="third-title">文本样式</div>
+                  {/* 标题 */}
+                  <div className="caption">
+                    <div className="caption-item1">标题</div>
+                    <Input
+                      value={this.state.y_axis_title}
+                      onChange={this.yaxisFn}
+                      placeholder="输入文字不超过12个字符"
+                      className="caption-item2"
+                    />
+                  </div>
+                  {/* 字体 */}
+                  <div className="family">
+                    <div className="family-item1">字体</div>
+                    <Select
+                      value={this.state.y_axis_font}
+                      onChange={this.yaxisFontFn}
+                      className="family-item2"
+                    >
+                      {fontFamilyJS.map(val => (
+                        <Option key={val.value}>{val.name}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 字号 */}
+                  <div className="size">
+                    <div className="size-item1">字号</div>
+                    <Select
+                      value={this.state.y_axis_fontsize}
+                      onChange={this.yaxisFontsizeFn}
+                      className="size-item2"
+                    >
+                      {fontSize.map(val => (
+                        <Option key={val}>{val}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 颜色 */}
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1">颜色</div>
+                      <div className="color-template-item2">
+                        <div
+                          style={{ background: this.state.y_axis_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {this.state.y_axis_colorrgb}
+                        </div>
+                        <div className="yaxis-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+              </ul>
+            </AdjustmentContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
