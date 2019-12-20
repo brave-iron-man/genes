@@ -116,12 +116,12 @@ class ClassifiedStatistics extends Component {
     this.state.poll_code = md5(project_id + "_taxa");
     this.setState({
       treat_list: treat_list,
-      treat: treat_list[0]
+      treat: treat_list[0] ? treat_list[0] : ""
     });
 
     const param = {
       project_id: project_id,
-      treat: treat_list[0]
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.dataFromRequest(param);
   }
