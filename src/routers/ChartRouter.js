@@ -39,6 +39,9 @@ const AsyncAbundance = asyncComponent(() =>
 const AsyncAbundanceComponent = asyncComponent(() =>
   import("../components/plot/AbundanceComponent")
 );
+const AsyncScatterPlot = asyncComponent(() =>
+  import("../components/plot/ScatterPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -60,6 +63,7 @@ class ChartRouter extends React.Component {
         <Route path="/chart/MutuBoxPlot" exact component={AsyncMutualBoxplot} />
         <Route path="/chart/NMDSPlot" exact component={AsyncNMDSPlot} />
         <Route path="/chart/AbundancePlot" exact component={AsyncAbundance} />
+        <Route path="/chart/ScatterPlot" exact component={AsyncScatterPlot} />
         <Route
           path="/chart/InteAbundancePlot"
           exact

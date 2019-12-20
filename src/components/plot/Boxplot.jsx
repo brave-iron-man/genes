@@ -205,7 +205,8 @@ export default class Boxplot extends Component {
         popSelect.has(e.target).length === 0 &&
         !popBtn.is(e.target) &&
         popBtn.has(e.target).length === 0 &&
-        (!downloadBtn.is(e.target) && downloadBtn.has(e.target).length === 0)
+        !downloadBtn.is(e.target) &&
+        downloadBtn.has(e.target).length === 0
       ) {
         if (this.documentReady) {
           this.setState({

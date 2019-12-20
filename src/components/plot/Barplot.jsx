@@ -574,9 +574,9 @@ export default class Barplot extends Component {
                 ...params,
                 data: data.data,
                 uploadState: true,
+                isFontweight: true,
                 columns: data.columns,
                 plot_file_path: res.data.sample_filepath,
-                isFontweight: true,
                 otherCategories: res.data.plot_data.category,
                 otherSeries: res.data.plot_data.serials,
                 error: "文件上传成功"
