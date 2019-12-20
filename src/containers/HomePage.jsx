@@ -7,7 +7,7 @@ import HomeNav from "../components/home/HomeNav";
 // import a from "http://genescloud.cn/tmp/readme.md";
 import $ from "jquery";
 import "../style/home";
-
+// console.log(ReactMarkdown);
 class HomePage extends Component {
   componentDidMount() {
     // fetch("https://genescloud.cn/tmp/readme.md").then(res => {

@@ -64,7 +64,6 @@ class ClassifiedStatistics extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      isImage: true,
       reSet: false,
       isSpin: false,
       selected: [true, false],
@@ -73,7 +72,7 @@ class ClassifiedStatistics extends Component {
         color_name: "Accent",
         type: "v",
         add_grid: true,
-        bar_width: "1",
+        bar_width: "0.8",
         legend_pos: "right"
       },
       themeSet: {
@@ -107,34 +106,46 @@ class ClassifiedStatistics extends Component {
   }
 
   componentDidMount() {
-    const project_id = store.getState().paramData.param_data.project_id;
+    const param_data = store.getState().paramData.param_data;
+    const project_id = param_data ? param_data.project_id : "";
+    this.state.project_id = project_id;
+    this.state.poll_code = md5(project_id + "_taxa");
+
     const param = {
       project_id: project_id
     };
-    const poll_code = md5(project_id + "_taxa");
-    this.state.project_id = project_id;
     this.dataFromRequest(param);
-
-    this.updateChartMethods(project_id, poll_code);
-    this.timer = setInterval(() => {
-      this.updateChartMethods(project_id, poll_code);
-    }, 3500);
   }
 
-  updateChartMethods = (project_id, poll_code) => {
-    pollMethods(callbackValue => {
-      if (callbackValue === "finish") {
-        this.dataFromRequest({ project_id: project_id }, "poll");
-      } else if (callbackValue === "error" || callbackValue === null) {
-        if (callbackValue === "error") {
-          message.error("绘图失败！");
-        }
+  updateChartMethods = (poll_code, image_url) => {
+    pollMethods(
+      callbackValue => {
         this.pollMethodsCallBack();
-      }
-    }, poll_code);
+        if (callbackValue.state === "finish") {
+          this.setState(
+            {
+              reSet: true,
+              png_url: callbackValue.png_url,
+              pdf_url: callbackValue.pdf_url
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          if (callbackValue === "error") {
+            message.error("绘图失败！");
+          }
+        }
+      },
+      poll_code,
+      image_url
+    );
   };
 
-  dataFromRequest = (param, poll) => {
+  dataFromRequest = param => {
     handleFetchPostJson(processApi.classifiedStatisticsApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -158,9 +169,11 @@ class ClassifiedStatistics extends Component {
             });
           }
         );
-        if (poll === "poll") {
-          this.pollMethodsCallBack();
-        }
+
+        this.updateChartMethods(this.state.poll_code, res.data.img_data);
+        this.timer = setInterval(() => {
+          this.updateChartMethods(this.state.poll_code, res.data.img_data);
+        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -393,7 +406,6 @@ class ClassifiedStatistics extends Component {
       ...this.state.xAxisSet,
       ...this.state.yAxisSet
     };
-    const poll_code = md5(this.state.project_id + "_taxa");
     chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
     chartParam["project_id"] = this.state.project_id;
     handleFetchPostJson(processApi.taxaApi, chartParam).then(res => {
@@ -402,8 +414,8 @@ class ClassifiedStatistics extends Component {
           updateing: true
         });
         this.timer = setInterval(() => {
-          this.updateChartMethods(this.state.project_id, poll_code);
-        }, 3500);
+          this.updateChartMethods(this.state.poll_code, this.state.img_data);
+        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -428,7 +440,6 @@ class ClassifiedStatistics extends Component {
       columns,
       plainOptions,
       dataSource,
-      isImage,
       downloadOptions,
       img_data,
       png_url,
@@ -473,17 +484,15 @@ class ClassifiedStatistics extends Component {
                     />
                   )}
                   <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data + `?s=${new Date().getTime()}`} />
-                      </div>
-                    ) : (
+                    <div className="image">
+                      <Zmage src={img_data + `?s=${new Date().getTime()}`} />
+                    </div>
+                    {updateing && (
                       <div>
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
+                        <div className="image-mark"></div>
+                        <div className="image-mark-spin">
+                          <Spin size="large" tip="正在绘图..." />
+                        </div>
                       </div>
                     )}
                   </div>

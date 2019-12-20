@@ -1,16 +1,14 @@
 import React, { Component } from "react";
-import { Input, Select, Checkbox, Radio } from "antd";
+import { Input, Select, Checkbox } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
   columnsData,
   storageFn,
   storageDel,
-  urlPrefix,
-  fontFamily,
-  fontSize,
-  plotColor
+  colorPrefix
 } from "../../utils/utils";
+import { colorRgb, debounce } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -22,17 +20,34 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import { handleFetchPostJson, GETSERIALIZE } from "../../request/request";
-import api from "../../fetch/fetch";
 import $ from "jquery";
+import Highcharts from "highcharts";
+import Exporting from "highcharts/modules/exporting";
 import "../../style/barplot";
 
+Exporting(Highcharts);
+
 const { Option } = Select;
+const maintitleFont = [
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "微软雅黑", value: "Microsoft Yahei" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" }
+];
+const maintitleFontsize = ["12", "13", "14", "15", "16"];
+let timer = null; //定时器
 
 class AbundanceComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      plotTitle: "丰度图示例",
+      project_id: "",
+      plotTitle: "交互丰度图示例",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -45,66 +60,125 @@ class AbundanceComponent extends Component {
       dataSource: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false
+      graphState: false, //图表设置
+      themeState: false, //主标题设置
+      xaxisState: false, //X轴设置
+      yaxisState: false, //Y轴设置
+      abundanceData: [],
+      chartParam: {
+        color: "Accent",
+        style: "1"
+      },
+      themeParam: {
+        maintitle: "",
+        maintitle_font: "Arial",
+        maintitle_fontsize: "14",
+        maintitle_color: "#000000"
+      },
+      xaxisParam: {
+        x_axis_title: "",
+        x_axis_font: "Arial",
+        x_axis_fontsize: "12",
+        x_axis_color: "#000000"
+      },
+      yaxisParam: {
+        y_axis_title: "",
+        y_axis_font: "Arial",
+        y_axis_fontsize: "12",
+        y_axis_color: "#000000"
+      }
     };
+    this.Highcharts = null;
+    this.documentReady = false;
+    this.chartOpen = false;
+    this.ready = true;
   }
 
   componentDidMount() {
+    this.colorSelectWrap();
     this.setState({
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
 
-    // 刷新是调用调用原来的数据
     if (storageFn("AbundancePlot")) {
       var plot = JSON.parse(storageFn("AbundancePlot"));
-      // this.chartOpen = plot.noState.chartOpen;
+      this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
           ...plot.submit,
           ...plot.other
         },
         () => {
-          // this.highchartsFn();
-          // this.colorSelectWrap();
+          this.drawChartMethod();
         }
       );
     } else {
       if (this.props.location.state) {
-        // this.barPlotYun(this.props.location.state.path, true);
+        this.barPlotYun(this.props.location.state.path, true);
       } else {
-        // this.sampleFn();
-        // this.colorSelectWrap();
+        this.sampleFn();
       }
+    }
+
+    $(document).mouseup(e => {
+      var popSelect = $(".upload-item2"),
+        popBtn = $(".upload-btn");
+      if (
+        !popSelect.is(e.target) &&
+        popSelect.has(e.target).length === 0 &&
+        !popBtn.is(e.target) &&
+        popBtn.has(e.target).length === 0
+      ) {
+        if (this.documentReady) {
+          this.setState({
+            select: false
+          });
+        }
+      }
+    });
+  }
+
+  componentDidUpdate() {
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false
+        },
+        () => {
+          this.barPlotYun(this.props.args.path);
+        }
+      );
     }
   }
 
+  componentWillUnmount() {
+    storageDel("tab");
+    storageDel("AbundancePlot");
+    clearTimeout(timer);
+    this.documentReady = false;
+  }
+
   sampleFn = index => {
-    GETSERIALIZE(api.barplotSample).then(res => {
+    GETSERIALIZE("plot/iabun_sample/").then(res => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
+        this.setState({
+          dataSource: data.data,
+          columns: data.columns,
+          plot_file_path: res.data.sample_filepath,
+          submitState: 0,
+          error: "",
+          abundanceData: res.data.plot_data
+        });
         if (index === 3) {
           this.setState({
-            submitState: 0,
-            dataSource: data.data,
-            columns: data.columns,
-            plot_file_path: res.data.sample_filepath,
-            isFontweight: true,
-            error: ""
+            isFontweight: true
           });
         } else {
-          this.setState(
-            {
-              dataSource: data.data,
-              columns: data.columns,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: false,
-              submitState: 0,
-              error: ""
-            },
-            () => {
-              // this.highchartsFn();
-            }
-          );
+          this.setState({
+            isFontweight: false
+          });
+          this.drawChartMethod();
         }
       } else {
         this.setState({
@@ -126,45 +200,43 @@ class AbundanceComponent extends Component {
     if (file.file.status === "done") {
       const formData = new FormData();
       formData.append("localfile", file.file.originFileObj);
-      //   handleFetchPostJson(api.barplotLocal, formData)
-      //     .then(res => {
-      //       if (res.data.code === 2000) {
-      //         if (this.ready) {
-      //           var data = columnsData(res.data);
-      //           this.setState(
-      //             {
-      //               submitState: 0,
-      //               data: data.data,
-      //               uploadState: true,
-      //               columns: data.columns,
-      //               plot_file_path: res.data.local_filepath,
-      //               isFontweight: true,
-      //               otherCategories: res.data.plot_data.category,
-      //               otherSeries: res.data.plot_data.serials,
-      //               error: "文件上传成功"
-      //             },
-      //             () => {
-      //               timer = setTimeout(() => {
-      //                 this.setState({
-      //                   error: "",
-      //                   uploadState: false
-      //                 });
-      //               }, 3000);
-      //             }
-      //           );
-      //         }
-      //       } else {
-      //         this.setState({
-      //           error:
-      //             (res && res.data && res.data.message) ||
-      //             "文件格式有问题，请重新上传！"
-      //         });
-      //       }
-      //     })
-      // } else if (file.file.status === "error") {
-      //   this.setState({
-      //     error: "文件上传失败"
-      //   });
+      handleFetchPostJson("plot/iabun_local/", formData).then(res => {
+        if (res.data.code === 2000) {
+          if (this.ready) {
+            var data = columnsData(res.data);
+            this.setState(
+              {
+                submitState: 0,
+                dataSource: data.data,
+                uploadState: true,
+                columns: data.columns,
+                plot_file_path: res.data.local_filepath,
+                isFontweight: true,
+                abundanceData: res.data.plot_data,
+                error: "文件上传成功"
+              },
+              () => {
+                timer = setTimeout(() => {
+                  this.setState({
+                    error: "",
+                    uploadState: false
+                  });
+                }, 3000);
+              }
+            );
+          }
+        } else {
+          this.setState({
+            error:
+              (res && res.data && res.data.message) ||
+              "文件格式有问题，请重新上传！"
+          });
+        }
+      });
+    } else if (file.file.status === "error") {
+      this.setState({
+        error: "文件上传失败"
+      });
     }
   };
 
@@ -188,7 +260,7 @@ class AbundanceComponent extends Component {
     if (!storageFn("token") && index !== 3) {
       return false;
     } else if (index === 3) {
-      // this.sampleFn(index);
+      this.sampleFn(index);
     }
     if (index === 2) {
       this.props.args.cloudFile(1);
@@ -209,9 +281,8 @@ class AbundanceComponent extends Component {
     storageFn("tab", index.toString());
   };
 
-  // 图表调整切换
   diagramFn = name => {
-    if (!storageFn("token")) return;
+    if (!storageFn("token") || !this.chartOpen) return;
     switch (name) {
       case "graph":
         this.setState(() => ({
@@ -236,31 +307,374 @@ class AbundanceComponent extends Component {
     }
   };
 
+  formValueChange = (value, name, param) => {
+    const chartParam = this.state.chartParam,
+      themeParam = this.state.themeParam,
+      xaxisParam = this.state.xaxisParam,
+      yaxisParam = this.state.yaxisParam;
+
+    if (param === "chartParam") {
+      chartParam[name] = value;
+    } else if (param === "themeParam") {
+      themeParam[name] = value;
+      this.updateThemeMethod(themeParam);
+    } else if (param === "xaxisParam") {
+      xaxisParam[name] = value;
+      this.updateXaxisMethod(xaxisParam);
+    } else {
+      yaxisParam[name] = value;
+      this.updateYaxisMethod(yaxisParam);
+    }
+    this.updateFn();
+  };
+
+  updateThemeMethod = themeParam => {
+    this.Highcharts.title.update({
+      text: themeParam.maintitle,
+      style: {
+        color: themeParam.maintitle_color,
+        fontSize: themeParam.maintitle_fontsize,
+        fontFamily: themeParam.maintitle_font
+      }
+    });
+  };
+
+  updateXaxisMethod = xaxisParam => {
+    this.Highcharts.xAxis[0].setTitle({
+      text: xaxisParam.x_axis_title,
+      style: {
+        color: xaxisParam.x_axis_color,
+        fontSize: xaxisParam.x_axis_fontsize,
+        fontFamily: xaxisParam.x_axis_font
+      }
+    });
+  };
+
+  updateYaxisMethod = yaxisParam => {
+    this.Highcharts.yAxis[0].setTitle({
+      text: yaxisParam.y_axis_title,
+      style: {
+        color: yaxisParam.y_axis_color,
+        fontSize: yaxisParam.y_axis_fontsize,
+        fontFamily: yaxisParam.y_axis_font
+      }
+    });
+  };
+
+  plotStyleFn = e => {
+    const chartParam = this.state.chartParam;
+    chartParam["style"] = e.target.checked ? "1" : "0";
+    this.setState({
+      chartParam: chartParam
+    });
+    const obj = {
+      gridLineWidth: e.target.checked ? 2 : 0
+    };
+    this.Highcharts.yAxis[0].update(obj);
+    this.Highcharts.xAxis[0].update(obj);
+    this.updateFn();
+  };
+
+  colorSelectWrap = () => {
+    this.colorSelect(".theme-color", ".theme-color-colpick");
+    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
+    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
+  };
+
+  fixColor = val => {
+    if (val === ".theme-color") {
+      return colorPrefix(this.state.maintitle_color);
+    } else if (val === ".xaxis-color") {
+      return colorPrefix(this.state.x_axis_color);
+    } else {
+      return colorPrefix(this.state.y_axis_color);
+    }
+  };
+
+  colorSelect = (val, el) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: this.fixColor(val),
+      livePreview: true,
+      element: el,
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (val === ".theme-color") {
+          const themeParam = this.state.themeParam;
+          themeParam.maintitle_color = "#" + hex;
+          this.setState({
+            themeParam: themeParam
+          });
+          this.updateThemeMethod(themeParam);
+        } else if (val === ".xaxis-color") {
+          const xaxisParam = this.state.xaxisParam;
+          xaxisParam.x_axis_color = "#" + hex;
+          this.setState({
+            xaxisParam: xaxisParam
+          });
+          this.updateXaxisMethod(xaxisParam);
+        } else {
+          const yaxisParam = this.state.yaxisParam;
+          yaxisParam.y_axis_color = "#" + hex;
+          this.setState({
+            yaxisParam: yaxisParam
+          });
+          this.updateYaxisMethod(yaxisParam);
+        }
+        this.updateFn();
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  drawChartMethod = () => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      abundanceData
+    } = this.state;
+    Highcharts.setOptions({
+      lang: {
+        downloadJPEG: "下载 JPEG 图片",
+        downloadPDF: "下载 PDF 文件",
+        downloadPNG: "下载 PNG 图片",
+        downloadSVG: "下载 SVG 文件",
+        printChart: "打印图表"
+      }
+    });
+
+    const dafaultMenuItem = Highcharts.getOptions().exporting.buttons
+      .contextButton.menuItems;
+
+    this.Highcharts = Highcharts.chart("highcharts-box", {
+      chart: {
+        plotBorderColor: "#828282",
+        plotBorderWidth: 1
+      },
+      title: {
+        text: themeParam.maintitle,
+        style: {
+          color: themeParam.maintitle_color,
+          fontSize: themeParam.maintitle_fontsize,
+          fontFamily: themeParam.maintitle_font
+        }
+      },
+      xAxis: {
+        lineColor: "#828282",
+        lineWidth: 1,
+        title: {
+          text: xaxisParam.x_axis_title,
+          style: {
+            color: xaxisParam.x_axis_color,
+            fontSize: xaxisParam.x_axis_fontsize,
+            fontFamily: xaxisParam.x_axis_font
+          }
+        },
+        max: abundanceData[0].data.length + abundanceData[0].data.length / 10,
+        min: -10,
+        gridLineWidth: chartParam.style === "1" ? 2 : 0
+      },
+      yAxis: {
+        title: {
+          text: yaxisParam.y_axis_title,
+          style: {
+            color: yaxisParam.y_axis_color,
+            fontSize: yaxisParam.y_axis_fontsize,
+            fontFamily: yaxisParam.y_axis_font
+          }
+        },
+        gridLineWidth: chartParam.style === "1" ? 2 : 0,
+        tickAmount: 5,
+        max: 15,
+        min: 0
+      },
+      legend: {
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "middle"
+      },
+      plotOptions: {
+        series: {
+          marker: {
+            enabled: false,
+            states: {
+              hover: {
+                enabled: false
+              }
+            }
+          }
+        }
+      },
+      series: abundanceData,
+      tooltip: {
+        enabled: false
+      },
+      credits: {
+        enabled: false
+      },
+      exporting: {
+        filename: "abundancePlot",
+        buttons: {
+          contextButton: {
+            menuItems: [
+              dafaultMenuItem[3],
+              dafaultMenuItem[4],
+              dafaultMenuItem[5],
+              dafaultMenuItem[6],
+              dafaultMenuItem[1]
+            ]
+          }
+        }
+      }
+    });
+  };
+
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return;
-    // } else if (this.state.submitState) {
-    //   return;
-    // }
-    // this.chartOpen = true;
-    // this.setState(
-    //   {
-    //     categories: this.state.otherCategories,
-    //     series: this.state.otherSeries,
-    //     plotTitle: "柱状图",
-    //     submitState: 1,
-    //     project_id: "",
-    //     tab: 1
-    //   },
-    //   () => {
-    //     this.highchartsFn();
-    //     this.updateFn();
-    //   }
-    // );
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    } else if (this.state.submitState) {
+      return false;
+    }
+    this.updateFn();
+  };
+
+  updateFn = () => {
+    let params;
+    if (this.state.project_id) {
+      params = Object.assign(this.paramsFn(), {
+        project_id: this.state.project_id
+      });
+    } else {
+      params = this.paramsFn();
+    }
+    handleFetchPostJson("plot/iabun/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.state.project_id = res.data.project_id;
+        this.chartOpen = true;
+        this.setState(
+          {
+            plotTitle: "交互丰度图",
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+            this.drawChartMethod();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  paramsFn = () => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      plot_file_path
+    } = this.state;
+    const params = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam
+    );
+    params["style"] = params.style;
+    params["plot_filepath"] = plot_file_path;
+    params["project_state"] = "successed";
+    return params;
+  };
+
+  saveArg = () => {
+    var plotparams = {
+      submit: {
+        chartParam: this.state.chartParam,
+        themeParam: this.state.themeParam,
+        xaxisParam: this.state.xaxisParam,
+        yaxisParam: this.state.yaxisParam
+      },
+      other: {
+        dataSource: this.state.dataSource,
+        columns: this.state.columns,
+        abundanceData: this.state.abundanceData,
+        plotTitle: this.state.plotTitle,
+        fileState: this.state.fileState,
+        graphState: this.state.graphState,
+        themeState: this.state.themeState,
+        xaxisState: this.state.xaxisState,
+        yaxisState: this.state.yaxisState,
+        submitState: this.state.submitState,
+        project_id: this.state.project_id
+      },
+      noState: {
+        chartOpen: this.chartOpen
+      }
+    };
+    storageFn("AbundancePlot", JSON.stringify(plotparams));
+  };
+
+  barPlotYun = (path, type) => {
+    handleFetchPostJson("plot/iabun_yun/", { yun_data_path: path }).then(
+      res => {
+        if (res.data.code === 2000) {
+          if (this.ready) {
+            var data = columnsData(res.data);
+            let params = type
+              ? {
+                  tab: 1,
+                  project_id: "",
+                  submitState: 1,
+                  plotTitle: "交互丰度图",
+                  abundanceData: res.data.plot_data
+                }
+              : {
+                  submitState: 0
+                };
+            type &&
+              this.props.location.state &&
+              this.props.location.state.params.forEach(item => {
+                params[item.en_name] = item.value;
+              });
+            this.setState(
+              {
+                ...params,
+                dataSource: data.data,
+                uploadState: true,
+                columns: data.columns,
+                plot_file_path: res.data.sample_filepath,
+                isFontweight: true,
+                abundanceData: res.data.plot_data,
+                error: "文件上传成功"
+              },
+              () => {
+                timer = setTimeout(() => {
+                  this.setState({
+                    error: "",
+                    uploadState: false
+                  });
+                }, 3000);
+                if (type) {
+                  this.chartOpen = true;
+                  this.colorSelectWrap();
+                  this.drawChartMethod();
+                  this.updateFn();
+                }
+              }
+            );
+          }
+        }
+      }
+    );
   };
 
   render() {
+    this.documentReady = true;
     const {
       tab,
       plot_file_path,
@@ -274,29 +688,28 @@ class AbundanceComponent extends Component {
       submitTxt,
       isFontweight,
       graphState,
-      plotTitle
+      plotTitle,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam
     } = this.state;
 
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
-          {/* 左侧内容  */}
           <div className="plot-content-item1">
             <div className="title">{plotTitle}</div>
             <div className="plot-content-img-box">
-              {/* 展示绘图 */}
               <div className="plot-content-img-download">
                 <div id="highcharts-box" className="plot-area"></div>
               </div>
             </div>
           </div>
 
-          {/* 右侧内容 */}
           <div className="plot-content-item2">
-            {/* 图表头部切换 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            {/* 文件上传 */}
             <UploadfileComponent
               tab={tab}
               plot_file_path={plot_file_path}
@@ -317,30 +730,31 @@ class AbundanceComponent extends Component {
               isFontweight={isFontweight}
             />
 
-            {/*分界线*/}
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
+                <ChartSet
+                  graphState={graphState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
                 <ItemListContainer tips={graphState}>
-                  {/* 图表颜色 */}
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
-                      value={this.state.color}
-                      onChange={this.chartColorFn}
+                      defaultValue={"暂无颜色"}
                       className="chart-color-select"
                     >
-                      {plotColor.map(val => (
-                        <Option key={val}>{val}</Option>
-                      ))}
+                      <Option key="0" value="0">
+                        暂无颜色
+                      </Option>
                     </Select>
                   </div>
-                  {/* 图表样式 */}
+
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1">图表样式</div>
                     <div className="chart-style-item2">
                       <Checkbox
-                        checked={this.state.style}
+                        checked={chartParam.style === "1" ? true : false}
                         onChange={this.plotStyleFn}
                       >
                         <span className="check-val">添加网格线</span>
@@ -349,60 +763,78 @@ class AbundanceComponent extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* 主标题设置 */}
                 <ThemeSet
                   themeState={this.state.themeState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
-                  {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
-                      onChange={this.themeFn}
+                      value={themeParam.maintitle}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "maintitle",
+                          "themeParam"
+                        )
+                      }
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
                   <div className="family">
-                    {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
-                      onChange={this.themeFontFn}
+                      value={themeParam.maintitle_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "maintitle_font",
+                          "themeParam"
+                        )
+                      }
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
-                        <Option key={val}>{val}</Option>
+                      {maintitleFont.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
                       ))}
                     </Select>
                   </div>
                   <div className="size">
-                    {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
-                      onChange={this.themeFontsizeFn}
+                      value={themeParam.maintitle_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "maintitle_fontsize",
+                          "themeParam"
+                        )
+                      }
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
-                        <Option key={val}>{val}</Option>
+                      {maintitleFontsize.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
                       ))}
                     </Select>
                   </div>
                   <div className="color-template-box">
                     <div className="color-template">
-                      {/* 颜色 */}
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: themeParam.maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {colorRgb(themeParam.maintitle_color)}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
@@ -416,60 +848,74 @@ class AbundanceComponent extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* X轴设置 */}
                 <XaxisSet
                   xaxisState={this.state.xaxisState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    {/* 标题 */}
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.x_axis_title}
-                      onChange={this.xaxisFn}
+                      value={xaxisParam.x_axis_title}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "x_axis_title",
+                          "xaxisParam"
+                        )
+                      }
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
                   <div className="family">
-                    {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.x_axis_font}
-                      onChange={this.xaxisFontFn}
+                      value={xaxisParam.x_axis_font}
+                      onChange={value =>
+                        this.formValueChange(value, "x_axis_font", "xaxisParam")
+                      }
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
-                        <Option key={val}>{val}</Option>
+                      {maintitleFont.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
                       ))}
                     </Select>
                   </div>
                   <div className="size">
-                    {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.x_axis_fontsize}
-                      onChange={this.xaxisFontsizeFn}
+                      value={xaxisParam.x_axis_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_axis_fontsize",
+                          "xaxisParam"
+                        )
+                      }
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
-                        <Option key={val}>{val}</Option>
+                      {maintitleFontsize.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
                       ))}
                     </Select>
                   </div>
-                  {/* 颜色 */}
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.x_axis_color }}
+                          style={{ background: xaxisParam.x_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.x_axis_colorrgb}
+                          {colorRgb(xaxisParam.x_axis_color)}
                         </div>
                         <div className="xaxis-color color-template-icon">
                           <img
@@ -483,75 +929,74 @@ class AbundanceComponent extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* Y轴设置 */}
                 <YaxisSet
                   yaxisState={this.state.yaxisState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.yaxisState}>
-                  <div className="number">
-                    <div className="number-item1">数值转换</div>
-                    <div className="number-item2">
-                      <div className="number-top">
-                        <Radio.Group
-                          onChange={this.yaxisTransformFn}
-                          value={this.state.y_axis_transform}
-                        >
-                          <Radio value={"raw"}>raw</Radio>
-                          <Radio value={"log2"}>log2</Radio>
-                          <Radio value={"log10"}>log10</Radio>
-                        </Radio.Group>
-                      </div>
-                    </div>
-                  </div>
                   <div className="third-title">文本样式</div>
-                  {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.y_axis_title}
-                      onChange={this.yaxisFn}
+                      value={yaxisParam.y_axis_title}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "y_axis_title",
+                          "yaxisParam"
+                        )
+                      }
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
-                  {/* 字体 */}
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.y_axis_font}
-                      onChange={this.yaxisFontFn}
+                      value={yaxisParam.y_axis_font}
+                      onChange={value =>
+                        this.formValueChange(value, "y_axis_font", "yaxisParam")
+                      }
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
-                        <Option key={val}>{val}</Option>
+                      {maintitleFont.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
                       ))}
                     </Select>
                   </div>
-                  {/* 字号 */}
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.y_axis_fontsize}
-                      onChange={this.yaxisFontsizeFn}
+                      value={yaxisParam.y_axis_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_axis_fontsize",
+                          "yaxisParam"
+                        )
+                      }
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
-                        <Option key={val}>{val}</Option>
+                      {maintitleFontsize.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
                       ))}
                     </Select>
                   </div>
-                  {/* 颜色 */}
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.y_axis_color }}
+                          style={{ background: yaxisParam.y_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.y_axis_colorrgb}
+                          {colorRgb(yaxisParam.y_axis_color)}
                         </div>
                         <div className="yaxis-color color-template-icon">
                           <img

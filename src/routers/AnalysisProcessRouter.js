@@ -101,6 +101,43 @@ const AsyncOPLSDA = asyncProcessComponent(() =>
 const AsyncStochasticAnalysis = asyncProcessComponent(() =>
   import("../components/analysisProcess/differenceAnalysis/StochasticAnalysis")
 );
+const AsyncNetworkIntroduce = asyncProcessComponent(() =>
+  import("../components/analysisProcess/networkAnalysis/NetworkIntroduce")
+);
+
+const AsyncConstructionNetwork = asyncProcessComponent(() =>
+  import("../components/analysisProcess/networkAnalysis/ConstructionNetwork")
+);
+const AsyncTopologicalIndex = asyncProcessComponent(() =>
+  import("../components/analysisProcess/networkAnalysis/TopologicalIndex")
+);
+const AsyncDominantSpecies = asyncProcessComponent(() =>
+  import("../components/analysisProcess/networkAnalysis/DominantSpecies")
+);
+
+const AsyncPotentialIntroduce = asyncProcessComponent(() =>
+  import("../components/analysisProcess/potentialPrediction/PotentialIntroduce")
+);
+const AsyncPICRUSt2 = asyncProcessComponent(() =>
+  import("../components/analysisProcess/potentialPrediction/PICRUSt2")
+);
+const AsyncFunctionalUnit = asyncProcessComponent(() =>
+  import("../components/analysisProcess/potentialPrediction/FunctionalUnit")
+);
+
+const AsyncMetabolicPathway = asyncProcessComponent(() =>
+  import("../components/analysisProcess/potentialPrediction/MetabolicPathway")
+);
+const AsyncMetabolicPathwayAnalysis = asyncProcessComponent(() =>
+  import(
+    "../components/analysisProcess/potentialPrediction/MetabolicPathwayAnalysis"
+  )
+);
+const AsyncDifferentialPathway = asyncProcessComponent(() =>
+  import(
+    "../components/analysisProcess/potentialPrediction/DifferentialPathway"
+  )
+);
 
 class AnalysisRouter extends React.Component {
   render() {
@@ -260,6 +297,56 @@ class AnalysisRouter extends React.Component {
           path="/analysisProcess/differenceAnalysis/stochasticAnalysis"
           exact
           component={AsyncStochasticAnalysis}
+        />
+        <Route
+          path="/analysisProcess/networkAnalysis/networkIntroduce"
+          exact
+          component={AsyncNetworkIntroduce}
+        />
+        <Route
+          path="/analysisProcess/networkAnalysis/constructionNetwork"
+          exact
+          component={AsyncConstructionNetwork}
+        />
+        <Route
+          path="/analysisProcess/networkAnalysis/topologicalIndex"
+          exact
+          component={AsyncTopologicalIndex}
+        />
+        <Route
+          path="/analysisProcess/networkAnalysis/dominantSpecies"
+          exact
+          component={AsyncDominantSpecies}
+        />
+        <Route
+          path="/analysisProcess/potentialPrediction/potentialIntroduce"
+          exact
+          component={AsyncPotentialIntroduce}
+        />
+        <Route
+          path="/analysisProcess/potentialPrediction/PICRUSt2"
+          exact
+          component={AsyncPICRUSt2}
+        />
+        <Route
+          path="/analysisProcess/potentialPrediction/functionalUnit"
+          exact
+          component={AsyncFunctionalUnit}
+        />
+        <Route
+          path="/analysisProcess/potentialPrediction/metabolicPathway"
+          exact
+          component={AsyncMetabolicPathway}
+        />
+        <Route
+          path="/analysisProcess/potentialPrediction/metabolicPathwayAnalysis"
+          exact
+          component={AsyncMetabolicPathwayAnalysis}
+        />
+        <Route
+          path="/analysisProcess/potentialPrediction/differentialPathway"
+          exact
+          component={AsyncDifferentialPathway}
         />
       </Switch>
     );

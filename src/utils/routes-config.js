@@ -1,5 +1,3 @@
-import AnalysisRouter from "../routers/AnalysisRouter";
-
 const backendRoutes = [
   {
     path: "/overviewInfo",
@@ -363,6 +361,82 @@ const AnalysisProcessRoutes = [
         path: "/stochasticAnalysis",
         name: "随机森林分析",
         key: "stochasticAnalysis",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/networkAnalysis",
+    name: "关联网络分析",
+    key: "networkAnalysis",
+    icon: "icon-image",
+    childRoutes: [
+      {
+        path: "/networkIntroduce",
+        name: "分析介绍",
+        key: "networkIntroduce",
+        selected: false
+      },
+      {
+        path: "/constructionNetwork",
+        name: "关联网络的构建",
+        key: "constructionNetwork",
+        selected: false
+      },
+      {
+        path: "/topologicalIndex",
+        name: "拓扑指数与hubs物种",
+        key: "topologicalIndex",
+        selected: false
+      },
+      {
+        path: "/dominantSpecies",
+        name: "优势物种子网络展示",
+        key: "dominantSpecies",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/potentialPrediction",
+    name: "功能潜能预测",
+    key: "potentialPrediction",
+    icon: "icon-image",
+    childRoutes: [
+      {
+        path: "/potentialIntroduce",
+        name: "功能介绍",
+        key: "potentialIntroduce",
+        selected: false
+      },
+      {
+        path: "/PICRUSt2",
+        name: "PICRUSt2分析",
+        key: "PICRUSt2",
+        selected: false
+      },
+      {
+        path: "/functionalUnit",
+        name: "功能单元PCoA分析",
+        key: "functionalUnit",
+        selected: false
+      },
+      {
+        path: "/metabolicPathway",
+        name: "代谢通路统计",
+        key: "metabolicPathway",
+        selected: false
+      },
+      {
+        path: "/metabolicPathwayAnalysis",
+        name: "代谢通路差异分析",
+        key: "metabolicPathwayAnalysis",
+        selected: false
+      },
+      {
+        path: "/differentialPathway",
+        name: "差异通路的物种组成",
+        key: "differentialPathway",
         selected: false
       }
     ]

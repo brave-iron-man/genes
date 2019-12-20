@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Button, message } from "antd";
+import { Tabs, Icon, Collapse, Button, message, Spin } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -51,6 +51,7 @@ class SequentialDenoising extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id: "",
       tableFile: "",
       downloadOptions: [],
       tableOptions: [],
@@ -60,7 +61,6 @@ class SequentialDenoising extends Component {
       columns_backend: [],
       originalData: [],
       dataSource: [],
-      isImage: true,
       img_data: "",
       png_url: "",
       pdf_url: "",
@@ -72,7 +72,7 @@ class SequentialDenoising extends Component {
         color_name: "Accent",
         type: "v",
         add_grid: true,
-        bar_width: "1"
+        bar_width: "0.8"
       },
       themeSet: {
         main_title: "",
@@ -105,34 +105,47 @@ class SequentialDenoising extends Component {
   }
 
   componentDidMount() {
-    const project_id = store.getState().paramData.param_data.project_id;
-    const param = {
-      project_id: project_id
-    };
-    const poll_code = md5(project_id + "_sequences");
+    const param_data = store.getState().paramData.param_data;
+    const project_id = param_data ? param_data.project_id : "";
     this.state.project_id = project_id;
-    this.dataFromRequest(param);
+    this.state.poll_code = md5(project_id + "_sequences");
 
-    this.updateChartMethods(project_id, poll_code);
-    this.timer = setInterval(() => {
-      this.updateChartMethods(project_id, poll_code);
-    }, 3500);
+    const param = { project_id: project_id };
+    this.dataFromRequest(param);
   }
 
-  updateChartMethods = (project_id, poll_code) => {
-    pollMethods(callbackValue => {
-      if (callbackValue === "finish") {
-        this.dataFromRequest({ project_id: project_id }, "poll");
-      } else if (callbackValue === "error" || callbackValue === null) {
-        if (callbackValue === "error") {
-          message.error("绘图失败！");
-        }
+  updateChartMethods = (poll_code, image_url) => {
+    pollMethods(
+      callbackValue => {
         this.pollMethodsCallBack();
-      }
-    }, poll_code);
+        if (callbackValue.state === "finish") {
+          this.setState(
+            {
+              reSet: true,
+              png_url: callbackValue.png_url,
+              pdf_url: callbackValue.pdf_url
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          if (callbackValue === "error") {
+            message.error("绘图失败！");
+          }
+        }
+      },
+      poll_code,
+      image_url
+    );
   };
 
-  dataFromRequest = (param, poll) => {
+  dataFromRequest = param => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.sequentialDenoisingApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
@@ -149,7 +162,8 @@ class SequentialDenoising extends Component {
             pdf_url: res.data.pdf_url,
             downloadOptions: res.data.table.down_table,
             tableOptions: res.data.select_content,
-            tableFile: res.data.select_content[0]
+            tableFile: res.data.select_content[0],
+            loading: false
           },
           () => {
             this.setState({
@@ -158,9 +172,11 @@ class SequentialDenoising extends Component {
             });
           }
         );
-        if (poll === "poll") {
-          this.pollMethodsCallBack();
-        }
+
+        this.updateChartMethods(this.state.poll_code, res.data.img_data);
+        this.timer = setInterval(() => {
+          this.updateChartMethods(this.state.poll_code, res.data.img_data);
+        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -369,7 +385,6 @@ class SequentialDenoising extends Component {
       ...this.state.xAxisSet,
       ...this.state.yAxisSet
     };
-    const poll_code = md5(this.state.project_id + "_sequences");
     chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
     chartParam["project_id"] = this.state.project_id;
     handleFetchPostJson(processApi.sequencesApi, chartParam).then(res => {
@@ -378,8 +393,8 @@ class SequentialDenoising extends Component {
           updateing: true
         });
         this.timer = setInterval(() => {
-          this.updateChartMethods(this.state.project_id, poll_code);
-        }, 3500);
+          this.updateChartMethods(this.state.poll_code, this.state.img_data);
+        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -405,7 +420,6 @@ class SequentialDenoising extends Component {
       columns,
       plainOptions,
       dataSource,
-      isImage,
       downloadOptions,
       reSet,
       img_data,
@@ -475,17 +489,15 @@ class SequentialDenoising extends Component {
                     />
                   )}
                   <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data + `?s=${new Date().getTime()}`} />
-                      </div>
-                    ) : (
+                    <div className="image">
+                      <Zmage src={img_data + `?s=${new Date().getTime()}`} />
+                    </div>
+                    {updateing && (
                       <div>
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
+                        <div className="image-mark"></div>
+                        <div className="image-mark-spin">
+                          <Spin size="large" tip="正在绘图..." />
+                        </div>
                       </div>
                     )}
                   </div>

@@ -2,27 +2,62 @@
   position: relative;
   // min-height: 50px;
   width: 100%;
-  // .no-table {
-  //   text-align: center;
-  //   padding-top: 20px;
-  //   img {
-  //     width: 300px;
-  //   }
-  //   .bottom-text {
-  //     // margin-top: 10px;
-  //     // font-size: 12px;
-  //     // font-family: PingFang-SC-Medium, PingFang-SC;
-  //     // font-weight: 500;
-  //     // color: rgba(0, 0, 0, 0.6);
-  //   }
-  // }
+  .no-table {
+    text-align: center;
+    padding-top: 140px;
+    img {
+      width: 200px;
+      display: inline-block;
+    }
+    .bottom-text {
+      margin-top: 10px;
+      font-size: 12px;
+      font-family: PingFang-SC-Medium, PingFang-SC;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+    }
+  }
   .image-container {
     padding-top: 40px;
     text-align: center;
     width: 100%;
+    .image-mark {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 100%;
+      height: 100%;
+      background: #f3f3f3;
+      opacity: 0.7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+    }
+    .image-mark-spin {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .ant-spin-dot {
+        font-size: 45px;
+      }
+      .ant-spin-dot {
+        i {
+          width: 20px;
+          height: 20px;
+        }
+        animation: antRotate 0.1s infinite linear;
+      }
+    }
     .image {
       text-align: center;
-      height: 470px;
+      height: 445px;
       overflow-y: auto;
       img {
         width: 85%;
@@ -30,9 +65,13 @@
         cursor: pointer;
       }
     }
-    .no-image {
-      width: 300px;
+    .no-image-container {
+      padding-top: 100px;
+      .no-image {
+        width: 200px;
+      }
     }
+
     .bottom-text {
       margin-top: 10px;
       font-size: 12px;

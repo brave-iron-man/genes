@@ -383,3 +383,131 @@ export const stochasticAnalysis_data = [
     }
   }
 ];
+
+export const constructionNetwork_data = [
+  {
+    title: "功能简介",
+    content:
+      "在微生物生态学的关联网络图中，每个点可称为一个node(或vertex)，它可以代表群落中的一个ASV/OTU,又或是一个分类单元；两个点之间的连接线可称为edge，代表所连接的两个点之间的正相关或负相关的分布趋势。通过关联分析的方法，寻找特定微生物群落在时空变化，环境过程驱动下所呈现的共现(Co-occurrence)或互斥(Co-exclusion)的固有模式"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识前10个节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。客户可使用.gml文件在gephi、Cytoscape软件中打开，通过改变节点颜色来注释该节点的各种拓扑学属性。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const topologicalIndex_data = [
+  {
+    title: "功能简介",
+    content:
+      "微生物生态学研究中，常常会使用到关联网络的拓扑指数，这里我们计算常见的网络水平和节点水平拓扑指数以供此类研究需求。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "网络的度分布：纵坐标为节点的度(degree)，横坐标为具有相应度的节点数。随机网络(Random network)与检验网络具有相同的节点数，通过Erdos-Renyi模型建立。若被检验的网络的度符合幂律分布，即只有少数节点具有大量的连接，而大多数节点则只有少数或没有连接，此时，该网络属于无尺度网络；若被检验的网络与随机网路的度分布相似，则需进一步比较二者的全局集聚系数值(Global clustering coefficient，也称Transitivity，见网络拓扑指数表)。若二者的集聚系数相当(一个数量级内)，则属于随机网路，若二者差异悬殊，则属于小世界网络。Zi-Pi散点图：利用Zi、Pi 值可将network中的节点(ASV/OTU)分成了4部分，分别为peripherals, connectors, module hubs和 network hubs。在生态学研究中，peripherals代表了微生物网络中的一些specialists，module hubs和connectors主要代表一些接近generalists的物种，network hubs则代表微生物网络中的super-generalists。详细说明请见参考文献(Deng et al., 2012)。",
+      table_notes:
+        "表中第一列为拓扑指数，具体解释可参见附表4.4.3；第二列为微生物网络的拓扑指数值，第三列为通过Erdos-Renyi模型建立随机网络，网络节点数与微生物网络相同。"
+    }
+  }
+];
+
+export const dominantSpecies_data = [
+  {
+    title: "功能简介",
+    content:
+      "一部分研究可能只关注网络中的优势物种，因此可以依据节点(ASV/OTU)的丰度，提取平均丰度前50(默认值)的节点构建优势物种子网络，并依据不同的研究目的，对节点使用不同的填充或着色方式。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "网络的度分布：节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，图中只显示了样本平均丰度前50的ASV/OTU，以不同的颜色标识前10个(或以内)节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const PICRUSt2_data = [
+  {
+    title: "功能简介",
+    content:
+      "PICRUSt2是一款基于样本中的标记基因序列丰度来预测样本功能丰度的软件。这里的功能是指基因家族，如KEGG同源基因、EC酶分类号等。"
+  },
+  {
+    title: "图标注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const functionalUnit_data = [
+  {
+    title: "功能简介",
+    content:
+      "由于功能单元(EC/KO)的数量往往也非常巨大，难以直接比较，我们同样也可以使用样本差异距离矩阵(默认采用Bray-Curtis距离)结合主坐标分析将样本功能差异在低维度展开。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。为了作图美观，默认设置两个坐标轴的物理单位长度比值为1(与其解释度比值不同)，此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的功能组成越相似。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const metabolicPathway_data = [
+  {
+    title: "功能简介",
+    content:
+      "KEGG数据库的核心为生物代谢通路分析数据库其中将代谢通路归为6大类，包括代谢、遗传信息处理、环境信息处理、细胞进程、生物体系统和人类疾病，每一类代谢通路又被进一步划分为多个等级。目前，第二等级一共包括45种代谢通路子功能，第三等级即对应代谢通路图，而第四等级则对应代谢通路上各个KO (KEGG orthologous groups，KEGG直系同源基因簇)的具体注释信息。这里我们统计了KEGG数据库的二级功能通路的丰度。    MetaCyc是生命科学领域内已通过实验数据阐明的最大的代谢参考数据库。目前，它包含了来自3009种不同生物体的2722个途径。MetaCyc包含了参与初级和次级代谢的各种通路以及相关代谢物，生物化学反应，酶和基因等信息，旨在通过存储具有代表性的实验验证的代谢通路，来对所有生命的代谢过程进行分类。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "KEGG二级功能通路丰度图：横坐标为功能通路的丰度(单位为每百万KO)，纵坐标为KEGG第二分类层次的功能通路，最右侧为该通路所属的第一层次通路。这里展示的是所有样本的平均丰度。MetaCyc二级功能通路丰度图：横坐标为功能通路的丰度(单位为每百万KO)，纵坐标为KEGG第二分类层次的功能通路，最右侧为该通路所属的第一层次通路。这里展示的是所有样本的平均丰度。默认不展示MetaCyc的Superpathway。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const metabolicPathwayAnalysis_data = [
+  {
+    title: "功能简介",
+    content:
+      "在获得代谢通路的丰度数据后，我们可以尝试找出组间具有显著差异代谢通路。这里我们使用metagenomeSeq的方法"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横轴logFC的正值代表A组相对B组上调(log2(fold change))，负值为下调；纵坐标为不同的MetaCyc代谢通路标签；以不同颜色展示显著性程度。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const differentialPathway_data = [
+  {
+    title: "功能简介",
+    content:
+      "依据显著差异的代谢通路，使用分层的样本代谢通路丰度表(path_abun_strat.tsv)进行差异通路的物种组成分析。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标为不同的样本标签，以不同颜色标签其分组，分组内样本的排序按照数据的相似性排序；纵坐标为代谢通路的相对丰度；以不同颜色分层展示同一分类水平(默认采用属水平)下不同分类单元物种对该代谢通路的贡献值。",
+      table_notes: "无"
+    }
+  }
+];
