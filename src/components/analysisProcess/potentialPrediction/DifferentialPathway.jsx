@@ -1,18 +1,10 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import {
-  checkBoxChangeMethod,
-  searchMethod,
-  dataReorganization,
-  debounce
-} from "../../../utils/tableMethods";
 import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -27,33 +19,105 @@ class DifferentialPathway extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadOptions: [],
-      plainOptions: [],
-      columns: [],
-      columns_backend: [],
-      dataSource: [],
-      originalData: [],
-      searchValue: "",
-      isImage: true,
       png_url: "",
       pdf_url: "",
       img_data: "",
-      reSet: "",
-      loadinig: false
+      reSet: false,
+      treat: "",
+      treat_list: [],
+      diff_path: "",
+      diff_path_arr: []
     };
   }
+
+  componentDidMount() {
+    const param_data = store.getState().paramData.param_data;
+    const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
+    this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
+
+    let param = {
+      project_id: project_id,
+      treat: treat_list[0] ? treat_list[0] : ""
+    };
+    this.getDifferentList(param, true);
+  }
+
+  getDifferentList = (param, isDidMount) => {
+    handleFetchPostJson(processApi.difference_list, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          diff_path_arr: res.data.vs_list,
+          diff_path: res.data.vs_list[0]
+        });
+        if (isDidMount) {
+          let params = {
+            project_id: param.project_id,
+            treat: param.treat,
+            diff_path: res.data.vs_list[0]
+          };
+          this.dataFromRequest(params);
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.DifferentialPathwayApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState(
+          {
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url ? res.data.pdf_url : "",
+            reSet: true
+          },
+          () => {
+            this.state.reSet = false;
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  selectChange = (value, name) => {
+    this.state[name] = value;
+    if (name === "treat") {
+      let param = {
+        project_id: this.state.project_id,
+        treat: value
+      };
+      this.getDifferentList(param);
+    }
+  };
+
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      treat: this.state.treat,
+      diff_path: this.state.diff_path
+    };
+    this.dataFromRequest(param);
+  };
+
   render() {
     const {
-      columns,
-      plainOptions,
-      dataSource,
-      isImage,
-      downloadOptions,
       png_url,
       pdf_url,
       img_data,
       reSet,
-      loading
+      treat,
+      treat_list,
+      diff_path,
+      diff_path_arr
     } = this.state;
 
     return (
@@ -86,19 +150,9 @@ class DifferentialPathway extends Component {
                     />
                   )}
                   <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data} />
-                      </div>
-                    ) : (
-                      <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
-                      </div>
-                    )}
+                    <div className="image">
+                      <Zmage src={img_data} />
+                    </div>
                   </div>
                 </div>
               </TabPane>
@@ -112,19 +166,10 @@ class DifferentialPathway extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title=""
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
-                    reSet={reSet}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
+                  <div className="no-table">
+                    <img src={require("../../../image/no_data.png")} />
+                    <div className="bottom-text">暂无表格数据</div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
@@ -137,7 +182,33 @@ class DifferentialPathway extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={value => this.selectChange(value, "treat")}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={diff_path}
+                      selectOptionsArr={diff_path_arr}
+                      labelName="差异通路"
+                      selectChange={value =>
+                        this.selectChange(value, "diff_path")
+                      }
+                    />
+                  </div>
+                  <div className="button-container">
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  </div>
+                </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview">

@@ -421,6 +421,7 @@ class ClassifiedStatistics extends Component {
     };
     chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
     chartParam["project_id"] = this.state.project_id;
+    chartParam["treat"] = this.state.treat;
     handleFetchPostJson(processApi.taxaApi, chartParam).then(res => {
       if (res.data.code === 2000) {
         this.setState({

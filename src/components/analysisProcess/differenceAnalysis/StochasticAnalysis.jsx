@@ -67,7 +67,7 @@ class StochasticAnalysis extends Component {
       pdf_url: "",
       img_data: "",
       reSet: "",
-      loadinig: false,
+      loading: false,
       treat: "",
       treat_list: []
     };
