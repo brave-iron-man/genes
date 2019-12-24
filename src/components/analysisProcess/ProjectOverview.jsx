@@ -132,7 +132,7 @@ class ProjectOverview extends Component {
       param = this.props.location.state;
     } else {
       const param_data = this.props.param_data;
-      //param_data["project_id"] = "MD201912101515ERUZ"; //临时调试使用的project_id
+      // param_data["project_id"] = "MD201912101515ERUZ"; //临时调试使用的project_id
       delete param_data.treat_list;
       this.state.param_data = param_data;
       param = param_data;

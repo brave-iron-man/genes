@@ -39,6 +39,7 @@ export default {
   metabolicPathwayAnalysisApi: "micdiv/path_difference/",
   difference_list: "micdiv/difference_list/",
   DifferentialPathwayApi: "micdiv/path2_taxa/",
+  PICRUSt2Api: "micdiv/normal_data/", //PICRUSt2
   /*
 
 
