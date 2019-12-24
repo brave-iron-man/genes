@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Input, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, Input, message, Spin, Button } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -22,7 +22,8 @@ import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import {
   SelectComponent,
   CheckboxComponent,
-  RadioComponent
+  RadioComponent,
+  SelectAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import { classifiedStatistics_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -100,7 +101,9 @@ class ClassifiedStatistics extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-      updateing: true
+      updateing: true,
+      treat_list: [],
+      treat: ""
     };
     this.timer = null;
   }
@@ -108,11 +111,17 @@ class ClassifiedStatistics extends Component {
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : "";
     this.state.project_id = project_id;
     this.state.poll_code = md5(project_id + "_taxa");
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
 
     const param = {
-      project_id: project_id
+      project_id: project_id,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.dataFromRequest(param);
   }
@@ -194,9 +203,7 @@ class ClassifiedStatistics extends Component {
   };
 
   selectChange = value => {
-    this.setState({
-      classificationLevel: value
-    });
+    this.state.treat = value;
   };
 
   inputChange = e => {
@@ -397,7 +404,13 @@ class ClassifiedStatistics extends Component {
     }
   };
 
-  submitClick = () => {};
+  submitClick = () => {
+    const param = {
+      project_id: this.state.project_id,
+      treat: this.state.treat
+    };
+    this.dataFromRequest(param);
+  };
 
   updateChart = () => {
     const chartParam = {
@@ -408,6 +421,7 @@ class ClassifiedStatistics extends Component {
     };
     chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
     chartParam["project_id"] = this.state.project_id;
+    chartParam["treat"] = this.state.treat;
     handleFetchPostJson(processApi.taxaApi, chartParam).then(res => {
       if (res.data.code === 2000) {
         this.setState({
@@ -451,7 +465,9 @@ class ClassifiedStatistics extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      updateing
+      updateing,
+      treat_list,
+      treat
     } = this.state;
 
     return (
@@ -547,6 +563,22 @@ class ClassifiedStatistics extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      selectChange={this.selectChange}
+                      labelName="分组方式"
+                    />
+                  </div>
+                  <div className="button-container">
+                    <Button
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </Button>
+                  </div>
                   {/* <div className="form-container">
                     <div className="element-detail">
                       <span className="form-content-label">分类水平</span>

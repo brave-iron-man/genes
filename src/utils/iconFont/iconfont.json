@@ -503,13 +503,6 @@
       "unicode_decimal": 58981
     },
     {
-      "icon_id": "11925521",
-      "name": "pienetwork",
-      "font_class": "pienetwork",
-      "unicode": "e666",
-      "unicode_decimal": 58982
-    },
-    {
       "icon_id": "12185854",
       "name": "unknown",
       "font_class": "unknown",
@@ -655,6 +648,27 @@
       "font_class": "Interaction",
       "unicode": "e67b",
       "unicode_decimal": 59003
+    },
+    {
+      "icon_id": "12428727",
+      "name": "pie_network",
+      "font_class": "pienetwork",
+      "unicode": "e67c",
+      "unicode_decimal": 59004
+    },
+    {
+      "icon_id": "12448771",
+      "name": "Foresee",
+      "font_class": "Foresee",
+      "unicode": "e666",
+      "unicode_decimal": 58982
+    },
+    {
+      "icon_id": "12448772",
+      "name": "association",
+      "font_class": "association",
+      "unicode": "e67d",
+      "unicode_decimal": 59005
     }
   ]
 }

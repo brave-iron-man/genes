@@ -1,18 +1,10 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Radio } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import {
-  checkBoxChangeMethod,
-  searchMethod,
-  dataReorganization,
-  debounce
-} from "../../../utils/tableMethods";
 import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -27,34 +19,80 @@ class DominantSpecies extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadOptions: [],
-      plainOptions: [],
-      columns: [],
-      columns_backend: [],
-      dataSource: [],
-      originalData: [],
-      searchValue: "",
-      isImage: true,
       png_url: "",
       pdf_url: "",
       img_data: "",
-      reSet: "",
-      loadinig: false
+      reSet: false,
+      treat: "",
+      treat_list: [],
+      plot_type: "module"
     };
   }
 
+  componentDidMount() {
+    const param_data = store.getState().paramData.param_data;
+    const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
+    this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
+
+    let param = {
+      project_id: project_id,
+      plot_type: this.state.plot_type,
+      treat: treat_list[0] ? treat_list[0] : ""
+    };
+    this.dataFromRequest(param);
+  }
+
+  dataFromRequest = param => {
+    handleFetchPostJson(processApi.dominantSpeciesApi, param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState(
+          {
+            img_data: res.data.img_data,
+            png_url: res.data.png_url,
+            pdf_url: res.data.pdf_url ? res.data.pdf_url : "",
+            reSet: true
+          },
+          () => {
+            this.state.reSet = false;
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  radioChange = e => {
+    this.state.plot_type = e.target.value;
+  };
+
+  selectChange = value => {
+    this.state.treat = value;
+  };
+
+  submitClick = () => {
+    let param = {
+      project_id: this.state.project_id,
+      plot_type: this.state.plot_type,
+      treat: this.state.treat
+    };
+    this.dataFromRequest(param);
+  };
+
   render() {
     const {
-      columns,
-      plainOptions,
-      dataSource,
-      isImage,
-      downloadOptions,
       png_url,
       pdf_url,
       img_data,
       reSet,
-      loading
+      treat,
+      treat_list,
+      plot_type
     } = this.state;
 
     return (
@@ -87,19 +125,9 @@ class DominantSpecies extends Component {
                     />
                   )}
                   <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data} />
-                      </div>
-                    ) : (
-                      <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
-                      </div>
-                    )}
+                    <div className="image">
+                      <Zmage src={img_data} />
+                    </div>
                   </div>
                 </div>
               </TabPane>
@@ -113,19 +141,10 @@ class DominantSpecies extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title=""
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
-                    reSet={reSet}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
+                  <div className="no-table">
+                    <img src={require("../../../image/no_data.png")} />
+                    <div className="bottom-text">暂无表格数据</div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
@@ -138,7 +157,41 @@ class DominantSpecies extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={this.selectChange}
+                    />
+
+                    <div className="element-detail">
+                      <span className="form-content-label radio-label">
+                        图表类型
+                      </span>
+                      <Radio.Group
+                        defaultValue={plot_type}
+                        onChange={this.radioChange}
+                        className="radio-container"
+                      >
+                        <Radio value={"module"}>模块化的优势物种子网络图</Radio>
+                        <Radio value={"group"}>饼图优势物种子网络图</Radio>
+                        <Radio value={"phylum"}>
+                          门水平注释的优势物种子网络图
+                        </Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+                  <div className="button-container">
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  </div>
+                </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview">

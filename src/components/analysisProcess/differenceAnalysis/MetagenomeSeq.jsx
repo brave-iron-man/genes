@@ -44,14 +44,21 @@ class MetagenomeSeq extends Component {
       pdf_url: "",
       img_data: "",
       reSet: false,
-      loading: false
+      loading: false,
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
 
     let param = {
       project_id: project_id
@@ -89,7 +96,8 @@ class MetagenomeSeq extends Component {
         let param_data = {
           project_id: store.getState().paramData.param_data.project_id,
           compare_type: res.data.vs_list[0],
-          sample: upTypeOptionds[0]["value"]
+          sample: upTypeOptionds[0]["value"],
+          treat: this.state.treat
         };
 
         this.dataFromRequest(param_data);
@@ -188,7 +196,8 @@ class MetagenomeSeq extends Component {
     let param_data = {
       project_id: this.state.project_id,
       compare_type: this.state.dataType,
-      sample: this.state.upType
+      sample: this.state.upType,
+      treat: this.state.treat
     };
     this.dataFromRequest(param_data);
   };
@@ -208,7 +217,9 @@ class MetagenomeSeq extends Component {
       pdf_url,
       img_data,
       reSet,
-      loading
+      loading,
+      treat,
+      treat_list
     } = this.state;
 
     return (
@@ -294,6 +305,13 @@ class MetagenomeSeq extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={value => this.selectChange("treat", value)}
+                    />
+
                     <SelectAnalysisComponent
                       value={dataType}
                       selectOptionsArr={dataTypeOptions}

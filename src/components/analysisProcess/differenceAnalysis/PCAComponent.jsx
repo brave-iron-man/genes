@@ -67,18 +67,26 @@ class PCAComponent extends Component {
       pdf_url: "",
       img_data: "",
       loading: false,
-      reSet: false
+      reSet: false,
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
 
     let param = {
       project_id: project_id,
-      plot_type: this.state.graphicStyle
+      plot_type: this.state.graphicStyle,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
 
     this.dataFromRequest(param);
@@ -153,8 +161,8 @@ class PCAComponent extends Component {
     }
   };
 
-  selectChange = value => {
-    this.state.graphicStyle = value;
+  selectChange = (value, name) => {
+    this.state[name] = value;
   };
 
   checkBoxChange = (value, type) => {
@@ -188,9 +196,10 @@ class PCAComponent extends Component {
   submitClick = () => {
     let param = {
       project_id: this.state.project_id,
-      plot_type: this.state.graphicStyle
+      plot_type: this.state.graphicStyle,
+      treat: this.state.treat
     };
-    this.dataFromRequest(param, 1);
+    this.dataFromRequest(param);
   };
 
   render() {
@@ -210,7 +219,9 @@ class PCAComponent extends Component {
       pdf_url,
       img_data,
       reSet,
-      loading
+      loading,
+      treat,
+      treat_list
     } = this.state;
 
     return (
@@ -330,10 +341,19 @@ class PCAComponent extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={value => this.selectChange(value, "treat")}
+                    />
+
+                    <SelectAnalysisComponent
                       value={graphicStyle}
                       selectOptionsArr={graphicStyleOptions}
                       labelName="图形样式"
-                      selectChange={this.selectChange}
+                      selectChange={value =>
+                        this.selectChange(value, "graphicStyle")
+                      }
                     />
                   </div>
                   <div className="button-container">

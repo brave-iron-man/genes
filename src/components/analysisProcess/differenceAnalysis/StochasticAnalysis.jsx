@@ -67,18 +67,26 @@ class StochasticAnalysis extends Component {
       pdf_url: "",
       img_data: "",
       reSet: "",
-      loadinig: false
+      loading: false,
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
 
     let param = {
       project_id: project_id,
-      class_level: this.state.classificationLevel
+      class_level: this.state.classificationLevel,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
 
     this.dataFromRequest(param);
@@ -134,8 +142,8 @@ class StochasticAnalysis extends Component {
     });
   };
 
-  selectChange = value => {
-    this.state.classificationLevel = value;
+  selectChange = (value, name) => {
+    this.state[name] = value;
   };
 
   checkBoxChange = value => {
@@ -155,7 +163,8 @@ class StochasticAnalysis extends Component {
   submitClick = () => {
     let param = {
       project_id: this.state.project_id,
-      class_level: this.state.classificationLevel
+      class_level: this.state.classificationLevel,
+      treat: this.state.treat
     };
     this.dataFromRequest(param);
   };
@@ -173,7 +182,9 @@ class StochasticAnalysis extends Component {
       pdf_url,
       img_data,
       reSet,
-      loading
+      loading,
+      treat,
+      treat_list
     } = this.state;
 
     return (
@@ -260,10 +271,19 @@ class StochasticAnalysis extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={value => this.selectChange(value, "treat")}
+                    />
+
+                    <SelectAnalysisComponent
                       value={classificationLevel}
                       selectOptionsArr={classificationLevelOptions}
                       labelName="分类水平"
-                      selectChange={this.selectChange}
+                      selectChange={value =>
+                        this.selectChange(value, "classificationLevel")
+                      }
                     />
                   </div>
                   <div className="button-container">

@@ -5,6 +5,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -45,18 +46,26 @@ class VeenComponent extends Component {
       png_url: "",
       pdf_url: "",
       img_data: "",
-      radioDisabled: true
+      radioDisabled: true,
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
 
     let param = {
       project_id: project_id,
-      table_type: this.state.selectedArr[this.state.selected.indexOf(true)]
+      table_type: this.state.selectedArr[this.state.selected.indexOf(true)],
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.dataFromRequest(param);
   }
@@ -107,6 +116,10 @@ class VeenComponent extends Component {
     });
   };
 
+  selectChange = value => {
+    this.state.treat = value;
+  };
+
   submitClick = () => {
     let param;
     const { selectedArr, selected } = this.state;
@@ -114,12 +127,14 @@ class VeenComponent extends Component {
       param = {
         project_id: this.state.project_id,
         table_type: selectedArr[selected.indexOf(true)],
-        show_type: this.state.radioStyle
+        show_type: this.state.radioStyle,
+        treat: this.state.treat
       };
     } else {
       param = {
         project_id: this.state.project_id,
-        table_type: selectedArr[selected.indexOf(true)]
+        table_type: selectedArr[selected.indexOf(true)],
+        treat: this.state.treat
       };
     }
     this.dataFromRequest(param);
@@ -135,7 +150,9 @@ class VeenComponent extends Component {
       img_data,
       pdf_url,
       radioDisabled,
-      reSet
+      reSet,
+      treat,
+      treat_list
     } = this.state;
 
     return (
@@ -212,6 +229,12 @@ class VeenComponent extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={this.selectChange}
+                    />
                     <div className="element-detail venn-select-element">
                       <span className="form-content-label">图表类型</span>
                       <SelectedIcon

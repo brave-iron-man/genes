@@ -78,14 +78,21 @@ class DifferenceAnalysis extends Component {
       png_url: "",
       pdf_url: "",
       img_data: "",
-      loading: false
+      loading: false,
+      treat: "",
+      treat_list: []
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
+    const treat_list = param_data ? param_data.treat_list : [];
     this.state.project_id = project_id;
+    this.setState({
+      treat_list: treat_list,
+      treat: treat_list[0] ? treat_list[0] : ""
+    });
 
     let param = {
       project_id: project_id,
@@ -113,7 +120,8 @@ class DifferenceAnalysis extends Component {
           project_id: param.project_id,
           method: param.method,
           checkout: param.checkout,
-          sample: res.data.sample_list[0]
+          sample: res.data.sample_list[0],
+          treat: this.state.treat
         };
         if (type) {
           this.dataFromRequest(param_data);
@@ -211,7 +219,8 @@ class DifferenceAnalysis extends Component {
       project_id: this.state.project_id,
       method: this.state.analysisMethod,
       checkout: this.state.checkMethod,
-      sample: this.state.sampleSelection
+      sample: this.state.sampleSelection,
+      treat: this.state.treat
     };
     this.dataFromRequest(param_data);
   };
@@ -233,7 +242,9 @@ class DifferenceAnalysis extends Component {
       png_url,
       pdf_url,
       reSet,
-      loading
+      loading,
+      treat,
+      treat_list
     } = this.state;
 
     return (
@@ -319,6 +330,13 @@ class DifferenceAnalysis extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={treat}
+                      selectOptionsArr={treat_list}
+                      labelName="分组方式"
+                      selectChange={value => this.selectChange("treat", value)}
+                    />
+
                     <SelectAnalysisComponent
                       value={analysisMethod}
                       selectOptionsArr={analysisMethodOptions}

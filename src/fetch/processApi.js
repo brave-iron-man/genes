@@ -29,6 +29,26 @@ export default {
   LEfSeApi: "micdiv/lefse/", //LEfSe的api
   OPLSDAApi: "micdiv/oplsda/", //OPLS-DA api
   stochasticAnalysisApi: "micdiv/random_forest/", //stochasticAnalysis api
+  constructionNetworkApi: "micdiv/network/", //  constructionNetworkApi
+  topologicalIndexApi: "micdiv/topo/", //topologicalIndexApi
+  dominantSpeciesApi: "micdiv/subnetwork/",
+  PICRUSt2Api: "", //暂时没有
+  functionalUnit: "micdiv/funPCoA/", //功能单元PCoA分析
+  metabolicPathwayApi: "micdiv/path_stats/",
+  compare_group: "micdiv/compare_group/",
+  metabolicPathwayAnalysisApi: "micdiv/path_difference/",
+  difference_list: "micdiv/difference_list/",
+  DifferentialPathwayApi: "micdiv/path2_taxa/",
+  /*
+
+
+
+
+  这是分界线
+
+
+
+*/
   sequencesApi: "mdplots/sequences/", //序列去噪更新绘图
   pollApi: "mdplots/poll/", //轮询接口
   taxonomyApi: "mdplots/taxonomy/", //物种分类学注释
