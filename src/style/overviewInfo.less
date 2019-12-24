@@ -269,9 +269,13 @@
   .batch-title {
     margin-bottom: 19px;
     font-size: 14px;
-    font-family: PingFang SC;
+    font-weight: bold;
     line-height: 20px;
+    font-family: PingFang SC;
     color: rgba(102, 102, 102, 1);
+  }
+  .batch-title-margin {
+    margin-top: calc(~"40px - 1.5%");
   }
   // 推荐和记录
   .plot-recommend {
@@ -280,7 +284,10 @@
     }
     .prl-block-img {
       width: 24%;
-      min-width: 64px;
+      min-width: 66px;
+    }
+    .prlb-content {
+      width: 76%;
     }
     .prlb-img-item {
       .width-height(51px, 58px);
@@ -367,8 +374,11 @@
       align-items: center;
     }
     .arl-block-img {
-      width: 25%;
+      width: 24%;
       min-width: 66px;
+    }
+    .arl-block-content {
+      width: 76%;
     }
     .arlb-img-item {
       display: block;
@@ -623,7 +633,7 @@
       position: relative;
       width: 23.5%;
       margin-right: 1.5%;
-      margin-bottom: 2%;
+      margin-bottom: 1.5%;
       border-radius: 2px;
       cursor: pointer;
       background: #fff;

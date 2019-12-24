@@ -37,7 +37,9 @@ const PlotRecommend = props => {
               <img
                 src={require("../../image/label.png")}
                 alt=""
-                className={`pr-li-label${props.type ? "" : " hide"}`}
+                className={`pr-li-label${
+                  props.type && index <= 2 ? "" : " hide"
+                }`}
               />
             </li>
           ))}
@@ -92,7 +94,9 @@ const AnalysisRecommend = props => {
               </div>
               <img
                 src={require("../../image/label.png")}
-                className={`ar-li-label${props.type ? "" : " hide"}`}
+                className={`ar-li-label${
+                  props.type && index <= 2 ? "" : " hide"
+                }`}
               />
             </li>
           ))}
@@ -601,7 +605,11 @@ export default class OverviewInfo extends Component {
               }}
             />
           </div>
-          <div className={`${this.state.analysisCommend.length ? "" : "hide"}`}>
+          <div
+            className={`batch-title-margin ${
+              this.state.analysisCommend.length ? "" : " hide"
+            }`}
+          >
             <AnalysisRecommend
               {...{
                 type: true,
@@ -634,7 +642,11 @@ export default class OverviewInfo extends Component {
               }}
             />
           </div>
-          <div className={`${this.state.analysisApply.length ? "" : "hide"}`}>
+          <div
+            className={`batch-title-margin${
+              this.state.analysisApply.length ? "" : " hide"
+            }`}
+          >
             <AnalysisRecommend
               {...{
                 type: false,
@@ -699,7 +711,11 @@ export default class OverviewInfo extends Component {
               }}
             />
           </div>
-          <div className={`${this.state.analysisProcess.length ? "" : "hide"}`}>
+          <div
+            className={`batch-title-margin${
+              this.state.analysisProcess.length ? "" : " hide"
+            }`}
+          >
             <Process
               {...{
                 type: "analysis",
