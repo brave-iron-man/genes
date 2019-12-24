@@ -300,9 +300,9 @@ export default class Barplot extends PureComponent {
     this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
   };
 
-  // 绘图方法
-  highchartsFn = index => {
-    Highcharts.getOptions().colors = this.state.color.map((color, index) => {
+  // Highcharts的color
+  highchartsColors = () => {
+    let colors = this.state.color.map((color, index) => {
       return {
         radialGradient: {
           cx: 0.4,
@@ -320,6 +320,10 @@ export default class Barplot extends PureComponent {
         ]
       };
     });
+    return colors;
+  };
+  // 绘图方法
+  highchartsFn = index => {
     Highcharts.error = function(code) {
       this.project_state = "failed";
       Highcharts.charts[0].renderer
@@ -357,6 +361,7 @@ export default class Barplot extends PureComponent {
       credits: {
         enabled: false
       },
+      colors: this.highchartsColors(),
       title: {
         text: this.state.maintitle,
         style: {
@@ -515,7 +520,10 @@ export default class Barplot extends PureComponent {
               classColor: "#" + hex
             },
             () => {
-              this.highchartsFn();
+              this.chartInstance.update({
+                colors: this.highchartsColors()
+              });
+              // this.highchartsFn();
               this.updateFn();
             }
           );
@@ -1036,8 +1044,8 @@ export default class Barplot extends PureComponent {
         columns: this.state.columns,
         color: this.state.color,
         legend: this.state.legend,
-        otherColor: this.state.otherColor,
-        otherLegend: this.state.otherLegend,
+        // otherColor: this.state.otherColor,
+        // otherLegend: this.state.otherLegend,
         plotTitle: this.state.plotTitle,
         fileState: this.state.fileState,
         classShape: this.state.classShape,
@@ -1045,7 +1053,7 @@ export default class Barplot extends PureComponent {
         classColor: this.state.classColor,
         graphState: this.state.graphState,
         themeState: this.state.themeState,
-        otherSeries: this.state.otherSeries,
+        // otherSeries: this.state.otherSeries,
         xaxisState: this.state.xaxisState,
         yaxisState: this.state.yaxisState,
         submitState: this.state.submitState,

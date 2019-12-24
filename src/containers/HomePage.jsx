@@ -1,18 +1,28 @@
 import React, { Component } from "react";
-// import ReactMarkdown, { uriTransformer } from "react-markdown";
+// import ReactMarkdown from "react-markdown";
 import { history } from "../App";
 import { Carousel } from "antd";
 import HomeNav from "../components/home/HomeNav";
-// import readme from "../../src/readme.md";
-// import a from "http://genescloud.cn/tmp/readme.md";
+// import axios from "axios";
 import $ from "jquery";
 import "../style/home";
-// console.log(ReactMarkdown);
+// let readmeUrl = "https://genescloud.cn/tmp/readme.md";
+// let readmeUrl =
+//   "https://raw.githubusercontent.com/bennymeg/ReadmeSummarizer/master/README.md";
 class HomePage extends Component {
+  state = {
+    md: ""
+  };
   componentDidMount() {
-    // fetch("https://genescloud.cn/tmp/readme.md").then(res => {
-    //   console.log(res);
-    // });
+    // axios
+    //   .get(readmeUrl)
+    //   .then(res => {
+    //     // console.log(res.data);
+    //     this.setState({
+    //       md: res.data
+    //     });
+    //   })
+    //   .catch(err => {});
     // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
   }
@@ -139,10 +149,7 @@ class HomePage extends Component {
             </div> */}
           </Carousel>
         </div>
-        {/* <ReactMarkdown
-          data-sourcepos={true}
-          transformLinkUri={uriTransformer}
-        /> */}
+        {/* <ReactMarkdown source={this.state.md} /> */}
         <div className="h-modules-box">
           <div className="h-modules-bg"></div>
           <ul className="h-modules">

@@ -2,9 +2,10 @@ import React, { Component, Fragment } from "react";
 import { Icon, Radio, Checkbox, Input, message } from "antd";
 import { sort, sampleRe } from "../../utils/utils";
 import "../../style/groupingInfo";
-// 分类index
-let count = 1;
+
 export default class GroupingInfo extends Component {
+  // 分类index
+  count = 1;
   state = {
     tab: 0,
     namespace: true, // 命名规则
@@ -126,8 +127,8 @@ export default class GroupingInfo extends Component {
   addType = () => {
     if (this.state.typeArr.length > 5 || this.groupingEmpty()) return;
     let { len, type, sample, grouping, radio } = this.copyState();
-    ++count;
-    type.push("treat" + count);
+    ++this.count;
+    type.push("treat" + this.count);
     sample.push([...this.state.sampleArr]);
     grouping.push({
       header: ["Group1"],

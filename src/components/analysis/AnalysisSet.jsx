@@ -1118,9 +1118,9 @@ class AnalysisSet extends Component {
                             <Input
                               value={perPubPath(this.state.group_data_path)}
                               readOnly
-                              disabled={this.state.seq_data_path ? false : true}
+                              // disabled={this.state.seq_data_path ? false : true}
                               onClick={() => {
-                                if (!this.state.seq_data_path) return;
+                                // if (!this.state.seq_data_path) return;
                                 this.setStateFn(
                                   "group_data_path",
                                   "cloudProps"
