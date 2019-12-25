@@ -65,15 +65,21 @@ const dataReorganization = asvOtuData => {
   let columnsData = asvOtuData[0] !== undefined ? asvOtuData[0] : [];
   let columns = [];
   let newData = [];
+  columnsData.map((item, index) => {
+    if (item === "") {
+      columnsData[index] = "#";
+    }
+  });
+
   columnsData.forEach(item => {
     columns.push({
-      title: item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
+      title: item.trim() !== "" ? item : "#",
       dataIndex:
-        item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "####",
+        item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
       align: "center",
       sorter: (a, b) => {
         const name =
-          item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "####";
+          item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#";
         if (a[name] !== undefined && b[name] !== undefined) {
           const condition = Number.isNaN(a[name] - b[name]);
           if (condition) {
@@ -92,7 +98,7 @@ const dataReorganization = asvOtuData => {
       obj[
         columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "").trim() !== ""
           ? columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "")
-          : "####"
+          : "#"
       ] = items;
     });
     newData.push(obj);

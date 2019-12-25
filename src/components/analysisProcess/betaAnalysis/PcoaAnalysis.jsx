@@ -253,7 +253,7 @@ class PcoaAnalysis extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="{分析方法}距离矩阵表"
+                    title="距离矩阵表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

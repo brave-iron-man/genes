@@ -106,7 +106,7 @@ class Krona extends Component {
             <Select
               defaultValue={samlple}
               onChange={value => this.selectChange(value, "sample")}
-              style={{ width: "80px", height: "40px" }}
+              style={{ width: "80px", height: "32px" }}
             >
               {renderOptionMethod(select_list)}
             </Select>
@@ -117,7 +117,7 @@ class Krona extends Component {
             <Select
               value={treat}
               onChange={value => this.selectChange(value, "treat")}
-              style={{ width: "80px", height: "40px" }}
+              style={{ width: "80px", height: "32px" }}
             >
               {renderOptionMethod(treat_list)}
             </Select>
