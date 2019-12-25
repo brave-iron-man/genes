@@ -82,7 +82,7 @@ class HomeNav extends React.Component {
   render() {
     return (
       <div className="home-nav">
-        <div className="h-nav">
+        <div className={`h-nav ${this.props.class ? this.props.class : ""}`}>
           {/* logo */}
           <img
             src={require("../../image/logo.png")}
