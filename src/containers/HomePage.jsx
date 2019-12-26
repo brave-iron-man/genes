@@ -3,10 +3,10 @@ import React, { Component } from "react";
 import { history } from "../App";
 import { Carousel } from "antd";
 import HomeNav from "../components/home/HomeNav";
-// import axios from "axios";
+import axios from "axios";
 import $ from "jquery";
 import "../style/home";
-// let readmeUrl = "https://genescloud.cn/tmp/readme.md";
+let readmeUrl = "https://genescloud.cn/tmp/readme.md";
 // let readmeUrl =
 //   "https://raw.githubusercontent.com/bennymeg/ReadmeSummarizer/master/README.md";
 class HomePage extends Component {
@@ -14,15 +14,15 @@ class HomePage extends Component {
     md: ""
   };
   componentDidMount() {
-    // axios
-    //   .get(readmeUrl)
-    //   .then(res => {
-    //     // console.log(res.data);
-    //     this.setState({
-    //       md: res.data
-    //     });
-    //   })
-    //   .catch(err => {});
+    axios
+      .get(readmeUrl)
+      .then(res => {
+        // console.log(res.data);
+        this.setState({
+          md: res.data
+        });
+      })
+      .catch(err => {});
     // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
   }
