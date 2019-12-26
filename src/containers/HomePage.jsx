@@ -17,7 +17,7 @@ class HomePage extends Component {
     // axios
     //   .get(readmeUrl)
     //   .then(res => {
-    //     // console.log(res.data);
+    //     console.log(res.data);
     //     this.setState({
     //       md: res.data
     //     });
