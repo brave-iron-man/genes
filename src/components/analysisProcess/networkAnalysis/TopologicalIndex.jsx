@@ -41,7 +41,8 @@ class TopologicalIndex extends Component {
       loading: false,
       treat: "",
       treat_list: [],
-      plot_type: "degree"
+      plot_type: "degree",
+      tableTitle: "网络水平的拓扑指数表"
     };
   }
 
@@ -82,7 +83,11 @@ class TopologicalIndex extends Component {
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url ? res.data.pdf_url : "",
             reSet: true,
-            loading: false
+            loading: false,
+            tableTitle:
+              param.plot_type === "degree"
+                ? "网络水平的拓扑指数表"
+                : "节点的Zi值和Pi值表"
           },
           () => {
             this.setState({
@@ -157,7 +162,8 @@ class TopologicalIndex extends Component {
       loading,
       treat,
       treat_list,
-      plot_type
+      plot_type,
+      tableTitle
     } = this.state;
 
     return (
@@ -207,7 +213,8 @@ class TopologicalIndex extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="网络水平的拓扑指数表, 节点的Zi值和Pi值表"
+                    //title="网络水平的拓扑指数表, 节点的Zi值和Pi值表"
+                    title={tableTitle}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
