@@ -123,33 +123,9 @@ class InteStripBarplot extends Component {
         bottom: 80,
         left: 80
       },
-      columns_chart: [
-        // "group1",
-        // "group2",
-        // "group3",
-        // "group4",
-        // "group5",
-        // "group6",
-        // "group7",
-        // "group8",
-        // "group9",
-        // "group10",
-        // "group11",
-        // "group12",
-        // "group13",
-        // "group14"
-      ],
+      columns_chart: [],
       samples: [],
-      // samples: ["first", "second", "third", "fourth", "fifth", "sixth"],
-      dataSource_chart: [
-        // [20, 10, 15, 10, 6, 20, 25, 30, 20, 22, 10, 10, 6, 10],
-        // [14, 21, 23, 20, 30, 30, 20, 14, 10, 19, 15, 20, 3, 10],
-        // [15, 20, 21, 30, 20, 10, 20, 10, 20, 10, 20, 15, 30, 20],
-        // [10, 20, 10, 20, 10, 5, 10, 20, 10, 20, 10, 10, 20, 20],
-        // [15, 15, 15, 10, 7, 7, 3, 8, 20, 10, 10, 20, 20, 20],
-        // [5, 3, 2, 6, 4, 3, 2, 8, 10, 10, 20, 10, 10, 7]
-      ],
-      // eventsArr: ["first", "second", "third", "fourth", "fifth", "sixth"]
+      dataSource_chart: [],
       eventsArr: []
       /*
 
@@ -262,8 +238,30 @@ class InteStripBarplot extends Component {
   sampleFn = index => {
     GETSERIALIZE("plot/strip_sample/").then(res => {
       if (res.data.code === 2000) {
-        console.log(res.data);
         var data = columnsData(res.data);
+        let totalArr = [];
+        let originData = [...res.data.show_data];
+        let dataSource = [...res.data.plot_data.dataSource];
+        originData.splice(0, 1);
+        for (let item of originData) {
+          item.splice(0, 1);
+        }
+
+        for (let i = 0; i < originData.length; i++) {
+          let total = originData[i].reduce((accumulator, curr) => {
+            return accumulator + parseInt(curr);
+          }, 0);
+          totalArr.push(total);
+        }
+
+        for (let i = 0; i < dataSource.length; i++) {
+          for (let j = 0; j < dataSource[i].length; j++) {
+            dataSource[i][j] = Math.floor(
+              (dataSource[i][j] / totalArr[j]) * 100
+            );
+          }
+        }
+
         this.setState(
           {
             dataSource: data.data,
@@ -272,10 +270,10 @@ class InteStripBarplot extends Component {
             submitState: 0,
             error: "",
             abundanceData: res.data.plot_data,
-            dataSource_chart: res.data.plot_data.dataSource,
+            dataSource_chart: dataSource,
             columns_chart: res.data.plot_data.columns,
-            samples: res.data.plot_data.samples,
-            eventsArr: res.data.plot_data.samples
+            samples: [...res.data.plot_data.samples],
+            eventsArr: [...res.data.plot_data.samples]
           },
           () => {
             this.drawChart();
