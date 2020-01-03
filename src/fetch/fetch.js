@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-19 11:03:37
+ * @Last Modified time: 2019-12-31 14:48:01
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -145,5 +145,13 @@ export default {
   scatter_sample: "plot/scatter_sample/", // 交互散点图示例数据获取
   scatter_local: "plot/scatter_local/", // 交互散点图使用本地数据文件
   scatter_yun: "plot/scatter_yun/", // 交互散点图使用云端数据（云端个人数据目录）
-  scatter: "plot/scatter/" // 交互散点图绘图
+  scatter: "plot/scatter/", // 交互散点图绘图
+  new_unique: "doc/new_unique/", // 新建文档——标题唯一性校验
+  sub_class: "doc/sub_class/", // 获取文档子级标签
+  doc_images: "doc/images/", // 文档粘贴图片或者上传图片
+  document: "doc/document/", // 发布文档
+  doc_list: "doc/doc_list/", // 获取文档列表(云图汇、云分析、云学院共用一个接口！)
+  deldoc: "doc/deldoc/", // 删除文档
+  update_unique: "doc/update_unique/", // 更新文档标题唯一性校验
+  update_doc: "doc/update_doc/" // 更新文档
 };

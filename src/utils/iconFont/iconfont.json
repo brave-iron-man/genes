@@ -265,39 +265,11 @@
       "unicode_decimal": 58947
     },
     {
-      "icon_id": "11915519",
-      "name": "flowerplot",
-      "font_class": "color-flowerplot",
-      "unicode": "e644",
-      "unicode_decimal": 58948
-    },
-    {
-      "icon_id": "11915520",
-      "name": "g_flowerplot",
-      "font_class": "g-flowerplot",
-      "unicode": "e645",
-      "unicode_decimal": 58949
-    },
-    {
       "icon_id": "11915521",
       "name": "histogram",
       "font_class": "vertical-barplot",
       "unicode": "e646",
       "unicode_decimal": 58950
-    },
-    {
-      "icon_id": "11915522",
-      "name": "wayne",
-      "font_class": "report-venn",
-      "unicode": "e647",
-      "unicode_decimal": 58951
-    },
-    {
-      "icon_id": "11915523",
-      "name": "g_wayne",
-      "font_class": "g-report-venn",
-      "unicode": "e648",
-      "unicode_decimal": 58952
     },
     {
       "icon_id": "11920399",
@@ -669,6 +641,153 @@
       "font_class": "association",
       "unicode": "e67d",
       "unicode_decimal": 59005
+    },
+    {
+      "icon_id": "12527189",
+      "name": "book",
+      "font_class": "book",
+      "unicode": "e67f",
+      "unicode_decimal": 59007
+    },
+    {
+      "icon_id": "12527190",
+      "name": "g_book",
+      "font_class": "g_book1",
+      "unicode": "e680",
+      "unicode_decimal": 59008
+    },
+    {
+      "icon_id": "12527191",
+      "name": "tv",
+      "font_class": "tv",
+      "unicode": "e681",
+      "unicode_decimal": 59009
+    },
+    {
+      "icon_id": "12527192",
+      "name": "g_file",
+      "font_class": "g_file",
+      "unicode": "e682",
+      "unicode_decimal": 59010
+    },
+    {
+      "icon_id": "12527193",
+      "name": "file",
+      "font_class": "file1",
+      "unicode": "e683",
+      "unicode_decimal": 59011
+    },
+    {
+      "icon_id": "12527775",
+      "name": "drawing",
+      "font_class": "drawing",
+      "unicode": "e685",
+      "unicode_decimal": 59013
+    },
+    {
+      "icon_id": "12537812",
+      "name": "analysis",
+      "font_class": "analysis",
+      "unicode": "e67e",
+      "unicode_decimal": 59006
+    },
+    {
+      "icon_id": "12537813",
+      "name": "classroom",
+      "font_class": "classroom",
+      "unicode": "e684",
+      "unicode_decimal": 59012
+    },
+    {
+      "icon_id": "12566069",
+      "name": "hone",
+      "font_class": "home",
+      "unicode": "e687",
+      "unicode_decimal": 59015
+    },
+    {
+      "icon_id": "12566070",
+      "name": "application",
+      "font_class": "application",
+      "unicode": "e688",
+      "unicode_decimal": 59016
+    },
+    {
+      "icon_id": "12566071",
+      "name": "project",
+      "font_class": "project",
+      "unicode": "e689",
+      "unicode_decimal": 59017
+    },
+    {
+      "icon_id": "12566073",
+      "name": "information",
+      "font_class": "information",
+      "unicode": "e68b",
+      "unicode_decimal": 59019
+    },
+    {
+      "icon_id": "12576731",
+      "name": "quit",
+      "font_class": "quit",
+      "unicode": "e68e",
+      "unicode_decimal": 59022
+    },
+    {
+      "icon_id": "12578289",
+      "name": "latest_recommended",
+      "font_class": "latest_recommended",
+      "unicode": "e68d",
+      "unicode_decimal": 59021
+    },
+    {
+      "icon_id": "12585722",
+      "name": "personal_center",
+      "font_class": "personal_center",
+      "unicode": "e68a",
+      "unicode_decimal": 59018
+    },
+    {
+      "icon_id": "12586013",
+      "name": "personal_centrality1",
+      "font_class": "personal_centrality1",
+      "unicode": "e68f",
+      "unicode_decimal": 59023
+    },
+    {
+      "icon_id": "12586456",
+      "name": "message_linear",
+      "font_class": "message_linear1",
+      "unicode": "e690",
+      "unicode_decimal": 59024
+    },
+    {
+      "icon_id": "12586758",
+      "name": "g_TV",
+      "font_class": "g_TV",
+      "unicode": "e68c",
+      "unicode_decimal": 59020
+    },
+    {
+      "icon_id": "12595140",
+      "name": "documentation",
+      "font_class": "documentation",
+      "unicode": "e691",
+      "unicode_decimal": 59025
+    },
+    {
+      "icon_id": "12615721",
+      "name": "video",
+      "font_class": "video",
+      "unicode": "e686",
+      "unicode_decimal": 59014
+    },
+    {
+      "icon_id": "12623608",
+      "name": "strip_chart",
+      "font_class": "strip_chart",
+      "unicode": "e692",
+      "unicode_decimal": 59026
     }
   ]
 }

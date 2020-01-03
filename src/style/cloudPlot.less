@@ -1,0 +1,57 @@
+.cloud-plot {
+  height: 100%;
+  padding: 30px;
+  .cloud-plot-main {
+    height: calc(100% - 24px);
+    padding-top: 35px;
+  }
+  .cloud-theme {
+    color: #666;
+    cursor: pointer;
+    &:hover {
+      color: #53a9ff;
+    }
+  }
+  .cloud-editor-icon {
+    .cloud-theme;
+    font-size: 14px;
+  }
+  .cpm-table-pagination {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    margin-left: 22px;
+  }
+  .cpmt-pagination-operate {
+    display: flex;
+    align-items: center;
+  }
+  .cpmtp-operate-del {
+    .cpmt-pagination-operate;
+    justify-content: center;
+    width: 100px;
+    height: 32px;
+    border: 1px solid #999;
+    margin: 0 20px;
+  }
+  .cpmtp-operate-del-active {
+    color: #53a9ff;
+    cursor: pointer;
+    border-color: #53a9ff;
+    &:hover {
+      box-shadow: 0 0 5px #53a9ff inset;
+    }
+  }
+  .cpmtp-operate-add {
+    .cpmt-pagination-operate;
+    justify-content: center;
+    width: 100px;
+    height: 32px;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    // .cpmtpo-add-icon {
+    //   margin-right: 5px;
+    // }
+  }
+}

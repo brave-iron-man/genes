@@ -56,6 +56,21 @@ const AsyncFeedback = asyncBackendComponent(() =>
 const AsyncFeedbackList = asyncBackendComponent(() =>
   import("../components/personalCenter/mails/FeedbackList")
 );
+const AsyncCloudPlot = asyncBackendComponent(() =>
+  import("../components/personalCenter/centers/CloudPlot")
+);
+const AsyncCloudAnalysis = asyncBackendComponent(() =>
+  import("../components/personalCenter/centers/CloudAnalysis")
+);
+const AsyncCloudInstitute = asyncBackendComponent(() =>
+  import("../components/personalCenter/centers/CloudInstitute")
+);
+const AsyncCloudEditor = asyncBackendComponent(() =>
+  import("../components/personalCenter/centers/CloudEditor")
+);
+const AsyncCloudDetails = asyncBackendComponent(() =>
+  import("../components/personalCenter/centers/CloudDetails")
+);
 
 class BackendRouter extends React.Component {
   render() {
@@ -146,6 +161,31 @@ class BackendRouter extends React.Component {
           path="/backend/mailWrap/feedback"
           exact
           component={AsyncFeedback}
+        />
+        <Route
+          path="/backend/center/cloudplot"
+          exact
+          component={AsyncCloudPlot}
+        />
+        <Route
+          path="/backend/center/cloudanalysis"
+          exact
+          component={AsyncCloudAnalysis}
+        />
+        <Route
+          path="/backend/center/cloudinstitute"
+          exact
+          component={AsyncCloudInstitute}
+        />
+        <Route
+          path="/backend/center/cloudeditor"
+          exact
+          component={AsyncCloudEditor}
+        />
+        <Route
+          path="/backend/center/clouddetail"
+          exact
+          component={AsyncCloudDetails}
         />
       </Switch>
     );

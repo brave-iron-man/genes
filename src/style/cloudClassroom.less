@@ -45,12 +45,177 @@
     }
   }
   .cloud-classroom-bottom {
+    display: inline-table;
+    position: relative;
+    left: 50%;
+    transform: translate(-50%);
     width: 1200px;
+    height: calc(~"47% + 28px");
     margin: 0 auto;
     margin-top: -45px;
-    .ant-tabs-nav-animated > div {
+    .cl-bottom-render {
+      display: flex;
+      align-items: center;
+      height: 84px;
+      margin-bottom: 7px;
+      background: #fff;
+      box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1);
+    }
+    .clb-render-one,
+    .clb-render-two,
+    .clb-render-three {
+      display: flex;
+      margin-left: 40px;
+      width: calc(~"(100% - 120px) / 3");
+    }
+    .clbt-doc-icon {
+      margin-top: 64px;
+      margin-bottom: 13px;
+      font-size: 18px;
+      font-family: PingFang-SC-Heavy, PingFang-SC;
+      font-weight: 800;
+      color: rgba(0, 0, 0, 0.8);
+    }
+    .clbt-doc-ul {
+      padding: 10px 20px;
+      background: #f2f2f2;
+    }
+    .clbtd-ul-li {
+      margin: 10px 0;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: rgba(0, 0, 0, 0.6);
+      width: calc(~"(100% - 40px) / 6");
+      font-family: PingFang-SC-Medium, PingFang-SC;
+      &:hover {
+        color: #1d6af2;
+      }
+    }
+    .clbt-doc-nodata {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 140px;
+      background: #f2f2f2;
+    }
+    .clbtd-nodata-icon {
+      font-size: 19px;
+      color: #999;
+    }
+    .clbtd-nodata-txt {
+      margin-left: 10px;
+      font-size: 16px;
+      font-family: PingFang-SC-Bold, PingFang-SC;
+      font-weight: bold;
+      color: rgba(0, 0, 0, 0.6);
+    }
+    .clb-tab-nodata {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: calc(~"100% - 91px");
+      min-height: 203px;
+    }
+    .clbt-nodata-txt {
+      margin-top: 20px;
+      font-size: 14px;
+      font-family: PingFang-SC-Medium, PingFang-SC;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+    }
+    .clb-tab-course {
+      padding-left: 12px;
+    }
+    .clbt-course-li {
+      width: 382px;
+      height: 290px;
+      border-radius: 2px;
+      margin-right: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0px 0px 10px 6px rgba(51, 62, 73, 0.1);
+    }
+    .clbt-course-li:nth-child(3n) {
+      margin-right: 0;
+    }
+    .clbtc-li-type {
+      position: relative;
+      cursor: pointer;
+      &:hover .clbtcl-type-gradient {
+        display: block;
+      }
+    }
+    .clbtcl-type-gradient {
+      display: none;
+    }
+    .clbtcl-type-img,
+    .clbtcl-type-gradient {
+      width: 382px;
+      height: 200px;
+    }
+    .clbtcl-type-star,
+    .clbtcl-type-gradient {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    .clbtcl-type-star {
+      padding: 7px 14px;
+      background: rgba(83, 169, 255, 1);
+      border-radius: 2px 0px 0px 0px;
+    }
+    .clbtclt-star-txt {
+      vertical-align: middle;
+      font-size: 14px;
+      font-family: PingFang-SC-Bold, PingFang-SC;
+      font-weight: bold;
+      color: #fff;
+      margin-left: 5px;
+    }
+    .clbtcl-type-gradient {
+      background: linear-gradient(
+        90deg,
+        rgba(41, 187, 239, 0.5) 0%,
+        rgba(29, 86, 242, 0.7) 100%
+      );
+    }
+    .clbtclt-gradient-icon {
+      width: 45px;
+    }
+    .clbtclt-gradient-txt {
+      font-size: 14px;
+      margin-top: 10px;
+      font-family: Helvetica;
+      color: rgba(255, 255, 255, 1);
+    }
+    .clbtc-li-title {
+      margin: 20px 0px 10px 20px;
+      font-size: 14px;
+      font-family: PingFangSC-Medium, PingFang SC;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.8);
+      line-height: 20px;
+    }
+    .clbtc-li-condition {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .clbtcl-condition-item1 {
+      font-size: 14px;
+      font-family: PingFang-SC-Medium, PingFang-SC;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+    }
+    .clbtcl-condition-item2 {
+      font-size: 12px;
+      font-family: PingFang-SC-Medium, PingFang-SC;
+      font-weight: 500;
+      color: rgba(255, 92, 80, 1);
     }
   }
 }

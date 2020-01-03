@@ -1,0 +1,96 @@
+.cloud-editor {
+  height: 100%;
+  padding: 30px;
+  .cloud-editor-bread {
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(204, 204, 204, 0.6);
+  }
+  .cloud-editor-title {
+    margin-right: 24px;
+    white-space: nowrap;
+  }
+  .ce-title-requrie {
+    margin-right: 5px;
+    color: #ff5050;
+  }
+  .ce-title-txt {
+    font-size: 14px;
+    color: rgba(153, 153, 153, 1);
+  }
+  .cloud-editor-main {
+    height: calc(100% - 45px);
+    padding-bottom: 30px;
+  }
+  .ce-main-header,
+  .cem-header-title,
+  .cem-header-tag {
+    display: flex;
+  }
+  .ce-main-header {
+    // margin: 30px 0;
+    margin-top: 30px;
+  }
+  .cem-header-title,
+  .cem-header-tag {
+    align-items: center;
+  }
+  .ce-main-error {
+    margin-left: 62px;
+    line-height: 30px;
+    height: 30px;
+    color: #ff5050;
+  }
+  .cemh-title-input {
+    width: 418px;
+    margin-right: 90px;
+  }
+  .cemh-tag-select {
+    width: 260px !important;
+  }
+  .ce-main-section {
+    display: flex;
+    height: 80%;
+    min-height: 400px;
+    padding-bottom: 30px;
+  }
+  .cem-section-markdown {
+    width: calc(100% - 62px);
+  }
+  .ce-main-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 124px;
+    height: 40px;
+    font-size: 14px;
+    color: #fff;
+    border-radius: 2px;
+    cursor: pointer;
+    margin-left: 62px;
+  }
+
+  #textarea {
+    margin-top: 3px;
+    height: calc(100% - 6px);
+  }
+  #textarea::-webkit-scrollbar {
+    width: 5px; /*对垂直流动条有效*/
+    height: 5px; /*对水平流动条有效*/
+  }
+  /*定义滚动条的轨道颜色、内阴影及圆角*/
+  #textarea::-webkit-scrollbar-track {
+    border-radius: 10px;
+    background-color: #f5f5f5;
+  }
+
+  /*定义滑块颜色、内阴影及圆角*/
+  #textarea::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background-color: #ddd;
+  }
+}
+.cemh-tag-dropdown {
+  .ant-select-tree-title {
+    color: rgba(0, 0, 0, 0.65) !important;
+  }
+}

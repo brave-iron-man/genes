@@ -407,5 +407,6 @@ export const fontTransform = {
   NMDSPlot: "icon-nmds",
   AbundancePlot: "icon-abundance",
   ScatterPlot: "icon-scatter_plot",
-  InteAbundancePlot: "icon-abundance"
+  InteAbundancePlot: "icon-abundance",
+  InteStripBarplot: "icon-strip_chart"
 };

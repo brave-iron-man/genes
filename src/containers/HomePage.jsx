@@ -1,31 +1,15 @@
 import React, { Component } from "react";
-// import ReactMarkdown from "react-markdown";
 import { history } from "../App";
 import { Carousel } from "antd";
 import HomeNav from "../components/home/HomeNav";
-// import axios from "axios";
 import $ from "jquery";
 import "../style/home";
-// let readmeUrl = "https://genescloud.cn/tmp/readme.md";
-// let readmeUrl =
-//   "https://raw.githubusercontent.com/bennymeg/ReadmeSummarizer/master/README.md";
 class HomePage extends Component {
-  state = {
-    md: ""
-  };
   componentDidMount() {
-    // axios
-    //   .get(readmeUrl)
-    //   .then(res => {
-    //     console.log(res.data);
-    //     this.setState({
-    //       md: res.data
-    //     });
-    //   })
-    //   .catch(err => {});
     // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
   }
+
   // 去图表总览
   goChart = value => {
     if (value === "chart") {
@@ -149,7 +133,6 @@ class HomePage extends Component {
             </div> */}
           </Carousel>
         </div>
-        {/* <ReactMarkdown source={this.state.md} /> */}
         <div className="h-modules-box">
           <div className="h-modules-bg"></div>
           <ul className="h-modules">

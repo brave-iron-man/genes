@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { history } from "../../App";
 import { Icon } from "antd";
 import api from "../../fetch/fetch";
+import { IconFont } from "../common/IconFontComponent";
 import { storageDel, storageFn } from "../../utils/utils";
 import { GETSERIALIZE } from "../../request/request";
 import "../../style/loginInfo";
@@ -164,15 +165,39 @@ class LoginInfo extends Component {
               </div>
             </div>
             <div onClick={this.goBackend} className="h-person h-common">
-              <div className="h-person-item1"></div>
+              <IconFont
+                icon="icon-personal_center h-common-icon"
+                style={{
+                  fontSize: 14,
+                  marginRight: 15,
+                  marginBottom: -3
+                }}
+              />
+              {/* <div className="h-person-item1"></div> */}
               <span className="h-person-item2">个人中心</span>
             </div>
             <div onClick={this.goMail} className="h-info h-common">
-              <div className="h-info-item1"></div>
+              <IconFont
+                icon="icon-message_linear1 h-common-icon"
+                style={{
+                  fontSize: 14,
+                  marginRight: 15,
+                  marginBottom: -3
+                }}
+              />
+              {/* <div className="h-info-item1"></div> */}
               <span className="h-info-item2">消息中心</span>
             </div>
             <div onClick={this.goOut} className="h-out h-common">
-              <div className="h-out-item1"></div>
+              <IconFont
+                icon="icon-quit h-common-icon"
+                style={{
+                  fontSize: 14,
+                  marginRight: 15,
+                  marginBottom: -3
+                }}
+              />
+              {/* <div className="h-out-item1"></div> */}
               <span className="h-out-item2">退出登录</span>
             </div>
           </div>

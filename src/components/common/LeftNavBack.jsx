@@ -5,10 +5,55 @@ import { IconFont } from "./IconFontComponent";
 import "../../style/leftNav";
 
 const { SubMenu } = Menu;
-
+const icon = {
+  overviewInfo: {
+    icon: "icon-home",
+    style: {
+      fontSize: 14,
+      marginRight: 10,
+      marginLeft: -3
+    }
+  },
+  personWrap: {
+    icon: "icon-personal_centrality1",
+    style: {
+      fontSize: 14,
+      marginRight: 10
+    }
+  },
+  itemWrap: {
+    icon: "icon-project",
+    style: {
+      fontSize: 14,
+      marginRight: 10
+    }
+  },
+  applyWrap: {
+    icon: "icon-application",
+    style: {
+      fontSize: 14,
+      marginRight: 10
+    }
+  },
+  mailWrap: {
+    icon: "icon-information",
+    style: {
+      fontSize: 14,
+      marginRight: 10
+    }
+  },
+  center: {
+    icon: "icon-documentation",
+    style: {
+      fontSize: 16,
+      marginRight: 8
+    }
+  }
+};
 export default class LeftNav extends Component {
   constructor(props) {
     super(props);
+    console.log(props.backendRoutes);
     this.state = {
       backendRoutes: props.backendRoutes,
       defaultOpenKeys: [],
@@ -77,7 +122,11 @@ export default class LeftNav extends Component {
               <Menu.Item key={val.key}>
                 <div className="">
                   {this.props.navType === "backend" && (
-                    <div className={`left-img ${val.key}`}></div>
+                    <IconFont
+                      icon={icon[val.key].icon}
+                      style={icon[val.key].style}
+                    />
+                    // <div className={`left-img ${val.key}`}></div>
                   )}
                   <span>
                     {this.props.navType !== "backend" && (
@@ -96,7 +145,11 @@ export default class LeftNav extends Component {
                 title={
                   <span>
                     {this.props.navType === "backend" && (
-                      <div className={`left-img ${val.key}`}></div>
+                      <IconFont
+                        icon={icon[val.key].icon}
+                        style={icon[val.key].style}
+                      />
+                      // <div className={`left-img ${val.key}`}></div>
                     )}
                     <span>
                       {this.props.navType !== "backend" && (
