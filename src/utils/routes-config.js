@@ -131,7 +131,7 @@ const center = {
     }
   ]
 };
-if (JSON.parse(sessionStorage.getItem("adnub"))) {
+if (JSON.parse(sessionStorage.getItem("admin"))) {
   backendRoutes.push(center);
 }
 
