@@ -94,7 +94,8 @@ const CloudEditor = props => {
     if (props.location.state.type === "editor") {
       handleFetchGet(props.location.state.url)
         .then(res => {
-          console.log(res);
+          // console.log(res);
+          setMd(res.data);
         })
         .catch(err => {});
     }

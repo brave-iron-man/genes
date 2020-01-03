@@ -3,10 +3,18 @@ import ReactMarkdown from "react-markdown";
 import BreaddcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
+import { handleFetchGet } from "../../../request/request";
 import "../../../style/cloudDetails";
 
 const CloudDetails = props => {
   const [md, setMd] = useState("");
+  useEffect(() => {
+    handleFetchGet(props.location.state.url)
+      .then(res => {
+        setMd(res.data);
+      })
+      .catch(err => {});
+  }, []);
   const goEditor = () => {
     history.push({
       pathname: "/backend/center/cloudeditor",
@@ -28,12 +36,7 @@ const CloudDetails = props => {
       </div>
       <div className="cloud-details-main">
         <div className="cd-main-markdown">
-          <ReactMarkdown
-            source={
-              "# dddd g\ndfadf \n![](https://genescloud.oss-cn-shanghai.aliyuncs.com/web/doc/images/add.png)\n![](https://genescloud.oss-cn-shanghai.aliyuncs.com/web/doc/images/404.png)"
-            }
-            escapeHtml={false}
-          />
+          <ReactMarkdown source={md} escapeHtml={false} />
         </div>
         <div
           onClick={goEditor}

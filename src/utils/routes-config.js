@@ -104,33 +104,36 @@ const backendRoutes = [
       //   selected: false
       // }
     ]
-  },
-  {
-    path: "/center",
-    name: "文档中心",
-    key: "center",
-    childRoutes: [
-      {
-        path: "/cloudplot",
-        name: "云图汇",
-        key: "cloudplot",
-        selected: false
-      },
-      {
-        path: "/cloudanalysis",
-        name: "云分析",
-        key: "cloudanalysis",
-        selected: false
-      },
-      {
-        path: "/cloudInstitute",
-        name: "云学院",
-        key: "cloudInstitute",
-        selected: false
-      }
-    ]
   }
 ];
+const center = {
+  path: "/center",
+  name: "文档中心",
+  key: "center",
+  childRoutes: [
+    {
+      path: "/cloudplot",
+      name: "云图汇",
+      key: "cloudplot",
+      selected: false
+    },
+    {
+      path: "/cloudanalysis",
+      name: "云分析",
+      key: "cloudanalysis",
+      selected: false
+    },
+    {
+      path: "/cloudInstitute",
+      name: "云学院",
+      key: "cloudInstitute",
+      selected: false
+    }
+  ]
+};
+if (JSON.parse(sessionStorage.getItem("adnub"))) {
+  backendRoutes.push(center);
+}
 
 const AnalysisRoutes = [
   // {
