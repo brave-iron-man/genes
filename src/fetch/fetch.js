@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-31 14:48:01
+ * @Last Modified time: 2020-01-03 14:53:47
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -153,5 +153,6 @@ export default {
   doc_list: "doc/doc_list/", // 获取文档列表(云图汇、云分析、云学院共用一个接口！)
   deldoc: "doc/deldoc/", // 删除文档
   update_unique: "doc/update_unique/", // 更新文档标题唯一性校验
-  update_doc: "doc/update_doc/" // 更新文档
+  update_doc: "doc/update_doc/", // 更新文档
+  show_doc: "doc/show_doc/" // 展示列表获取
 };

@@ -1,12 +1,13 @@
 import React, { Component, Fragment } from "react";
-import { history } from "../App";
 import { Tabs, Icon } from "antd";
-import $ from "jquery";
+import { history } from "../App";
+import api from "../fetch/fetch";
 import HomeNav from "../components/home/HomeNav";
 import {
   IconFontSymbol,
   IconFont
 } from "./../components/common/IconFontComponent";
+import { handleFetchPost, handleFetchGet } from "../request/request";
 import "../style/cloudClassroom";
 const { TabPane } = Tabs;
 const tabArr = [
@@ -48,9 +49,9 @@ const DocList = props => {
       </div>
       {props.arr.length ? (
         <ul className="clbt-doc-ul clear">
-          {props.arr.map((val, index) => (
-            <li className="clbtd-ul-li fl" key={val}>
-              {val}
+          {props.arr.map((item, index) => (
+            <li className="clbtd-ul-li fl" key={item.title}>
+              {item.title}
             </li>
           ))}
         </ul>
@@ -128,16 +129,7 @@ class CloudClassroom extends Component {
         {
           icon: "icon-drawing",
           txt: "云图绘",
-          arr: [
-            "盒形图",
-            "热图",
-            "花瓣图",
-            "树状图",
-            "柱状图",
-            "饼状图",
-            "韦恩图",
-            "和弦图"
-          ]
+          arr: []
         },
         {
           icon: "icon-analysis",
@@ -166,7 +158,22 @@ class CloudClassroom extends Component {
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.showList();
+  }
+  showList = () => {
+    handleFetchGet(api.show_doc)
+      .then(res => {
+        let docArr = [...this.state.docArr];
+        docArr[0].arr = res.data.plot_list;
+        docArr[1].arr = res.data.analysis_list;
+        docArr[2].arr = res.data.school_list;
+        this.setState({
+          docArr: docArr
+        });
+      })
+      .catch(err => {});
+  };
   render() {
     return (
       <div className="cloud-classroom-container">
@@ -258,56 +265,19 @@ class CloudClassroom extends Component {
                 </div>
               </TabPane>
               <TabPane key="1">
-                {this.state.courseArr.map((item, idnex) => (
+                {/* {this.state.courseArr.map((item, idnex) => (
                   <CourseList {...item} key={item.title} />
-                ))}
-                {/* <div className="clbt-doc-icon" style={{ marginLeft: 12 }}>
-                  云图汇
+                ))} */}
+                <div className="clb-tab-nodata">
+                  <div style={{ textAlign: "center" }}>
+                    <img
+                      src={require("../image/develop.png")}
+                      className="clbt-nodata-icon"
+                      alt="图片"
+                    />
+                    <div className="clbt-nodata-txt">正在开发中…</div>
+                  </div>
                 </div>
-                <ul className="clb-tab-course clear">
-                  <li className="clbt-course-li fl">
-                    <div className="clbtc-li-type">
-                      <img
-                        src={require("./../image/banner_two_shadow.png")}
-                        alt="图片"
-                        className="clbtcl-type-img"
-                      />
-                      <div className="clbtcl-type-star">
-                        <img
-                          src={require("./../image/celebrity.png")}
-                          className="clbtclt-star-icon"
-                          alt="图片"
-                        />
-                        <span className="clbtclt-star-txt">明星视频</span>
-                      </div>
-                      <div className="clbtcl-type-gradient">
-                        <div
-                          style={{
-                            display: "inline-block",
-                            position: "relative",
-                            left: "50%",
-                            top: "50%",
-                            transform: "translate(-50%, -50%)"
-                          }}
-                        >
-                          <img
-                            src={require("./../image/chart_pie.png")}
-                            alt="图片"
-                            className="clbtclt-gradient-icon"
-                          />
-                          <div className="clbtclt-gradient-txt">30:23:45</div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="clbtc-li-title">箱线图图表使用教程</div>
-                    <div className="clbtc-li-condition">
-                      <div className="clbtcl-condition-item1">
-                        已有141人学习过
-                      </div>
-                      <div className="clbtcl-condition-item2">免费观看</div>
-                    </div>
-                  </li>
-                </ul> */}
               </TabPane>
               <TabPane key="2">
                 <div className="clb-tab-nodata">
