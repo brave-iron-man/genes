@@ -43,6 +43,10 @@ const AsyncScatterPlot = asyncComponent(() =>
   import("../components/plot/ScatterPlot")
 );
 
+const AsyncInteStripBarplot = asyncComponent(() =>
+  import("../components/plot/InteStripBarplot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -68,6 +72,11 @@ class ChartRouter extends React.Component {
           path="/chart/InteAbundancePlot"
           exact
           component={AsyncAbundanceComponent}
+        />
+        <Route
+          path="/chart/InteStripBarplot"
+          exact
+          component={AsyncInteStripBarplot}
         />
       </Switch>
     );

@@ -1,0 +1,60 @@
+.tool-tips {
+  position: absolute;
+  z-index: 10;
+  visibility: hidden;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 10px;
+  border: 2px solid red;
+  background: #fff;
+  opacity: 0.8;
+  box-shadow: 2px 2px 3px 1px #999;
+  .tips-detail {
+    margin-top: 5px;
+    .color-circle {
+      background: #fff;
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      margin-right: 5px;
+    }
+    .tips-name {
+      margin-right: 5px;
+    }
+  }
+}
+
+.left {
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  left: -20px;
+  top: 20px;
+  z-index: 2;
+}
+
+.left-arrow1,
+.left-arrow2 {
+  width: 0;
+  height: 0;
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  border-top: 10px transparent dashed;
+  border-left: 10px transparent dashed;
+  border-bottom: 10px transparent dashed;
+  border-right: 10px white solid;
+  overflow: hidden;
+}
+
+.left-arrow1 {
+  border-right: 10px #fff solid;
+}
+
+.left-arrow2 {
+  left: 3px;
+  border-right: 10px white solid;
+  opacity: 0.8;
+}

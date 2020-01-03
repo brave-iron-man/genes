@@ -9,6 +9,7 @@ import store from "../../../redux/config/Store";
 import { PICRUSt2_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import "../../../style/tableComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -136,14 +137,18 @@ class PICRUSt2 extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  <Table
-                    bordered={true}
-                    pagination={false}
-                    columns={columns}
-                    dataSource={dataSource}
-                    rowKey={(record, index) => `tableKey${index}`}
-                    loading={loading}
-                  />
+                  <div className="table-paginaion-container1">
+                    <div className="table-container1">
+                      <Table
+                        bordered={true}
+                        pagination={false}
+                        columns={columns}
+                        dataSource={dataSource}
+                        rowKey={(record, index) => `tableKey${index}`}
+                        loading={loading}
+                      />
+                    </div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
