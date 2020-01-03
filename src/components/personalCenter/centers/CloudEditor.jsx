@@ -94,7 +94,6 @@ const CloudEditor = props => {
     if (props.location.state.type === "editor") {
       handleFetchGet(props.location.state.url)
         .then(res => {
-          // console.log(res);
           setMd(res.data);
         })
         .catch(err => {});
@@ -103,13 +102,18 @@ const CloudEditor = props => {
 
   const titleChange = e => {
     let value = e.target.value;
+    let params = {};
+    if (props.location.state.type === "editor") {
+      params.id = props.location.state.id;
+    }
     if (value.length <= 30) {
       handleFetchPost(
         props.location.state.type === "add"
           ? api.new_unique
           : api.update_unique,
         {
-          title: value
+          title: value,
+          ...params
         }
       )
         .then(res => {
