@@ -1,5 +1,12 @@
 import React, { PureComponent } from "react";
-import { Table, Pagination, ConfigProvider, Checkbox, Icon } from "antd";
+import {
+  Table,
+  Pagination,
+  ConfigProvider,
+  Checkbox,
+  Icon,
+  message
+} from "antd";
 import zhCN from "antd/es/locale/zh_CN";
 import BreaddcrumbOwn from "../../common/BreadcrumbOwn";
 import DocCenterEmpty from "../../common/DocCenterEmpty";
@@ -85,6 +92,7 @@ export default class CloudCenter extends PureComponent {
     });
     this.setState({
       total: data.count,
+      selectedRowKeys: [],
       dataSource: dataSource,
       show: data.results.length ? false : true
     });
@@ -154,7 +162,11 @@ export default class CloudCenter extends PureComponent {
       del_doc_list: this.state.selectedRowKeys
     })
       .then(res => {
-        console.log(res);
+        if (res.data.code === 2000) {
+          this.plotList();
+        } else {
+          message.error("删除失败！");
+        }
       })
       .catch(err => {});
   };
@@ -167,7 +179,7 @@ export default class CloudCenter extends PureComponent {
     const { pageSize, total, selectedRowKeys, dataSource } = this.state;
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
-        console.log(selectedRowKeys);
+        // console.log(selectedRowKeys);
         // console.log(selectedRows);
         this.setState({
           selectedRowKeys: selectedRowKeys
