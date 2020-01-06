@@ -551,7 +551,8 @@ class InteStripBarplot extends Component {
           {
             plotTitle: "交互带状条形图",
             submitState: 1,
-            tab: 1
+            tab: 1,
+            eventsArr: [...this.state.samples]
           },
           () => {
             this.saveArg();
