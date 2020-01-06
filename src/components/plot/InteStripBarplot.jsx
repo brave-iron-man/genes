@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Input, Select, Radio, Checkbox } from "antd";
+import { Input, Select, Radio, Checkbox, Menu, Dropdown, Icon } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
@@ -20,6 +20,7 @@ import {
   XaxisSet,
   YaxisSet
 } from "../common/plotCommon/SetComponent";
+import axios from "axios";
 import { handleFetchPostJson, GETSERIALIZE } from "../../request/request";
 import $ from "jquery";
 import "../../style/barplot";
@@ -95,12 +96,12 @@ class InteStripBarplot extends Component {
         y_text_size: "12",
         y_text_color: "#000000"
       },
-      width: 840,
-      height: 520,
+      width: 0,
+      height: 0,
       margin: {
         top: 50,
         right: 90,
-        bottom: 90,
+        bottom: 20,
         left: 70
       },
       columns_chart: [],
@@ -114,6 +115,15 @@ class InteStripBarplot extends Component {
   }
 
   componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+
+    const resize_node = document.getElementById("plot-content-img-box");
+    const { clientWidth, clientHeight } = resize_node;
+    this.setState({
+      width: clientWidth * 0.98,
+      height: clientHeight * 0.9
+    });
+
     this.colorSelectWrap();
     this.setState({
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
@@ -128,6 +138,13 @@ class InteStripBarplot extends Component {
           ...plot.other
         },
         () => {
+          if (plot.submit.xaxisParam.x_title != "") {
+            if (plot.submit.chartParam.legend_pos === "right") {
+              this.state.margin.bottom = 50;
+            } else {
+              this.state.margin.bottom = 90;
+            }
+          }
           this.drawChart();
         }
       );
@@ -156,6 +173,26 @@ class InteStripBarplot extends Component {
       }
     });
   }
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("plot-content-img-box");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      const isTransition = true;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 0.98,
+            height: clientHeight * 0.9,
+            eventsArr: [...this.state.samples]
+          },
+          () => {
+            this.drawChart(isTransition);
+          }
+        );
+      }
+    }
+  };
 
   componentDidUpdate() {
     if (this.state.cloudFile && this.props.args.path) {
@@ -353,6 +390,27 @@ class InteStripBarplot extends Component {
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod(param);
+      if (name === "x_title") {
+        if (value !== "") {
+          if (this.state.chartParam.legend_pos === "right") {
+            this.state.margin.bottom = 50;
+          } else {
+            this.state.margin.bottom = 90;
+          }
+
+          this.state.eventsArr = [...this.state.samples];
+          this.drawChart(true);
+        } else if (value === "") {
+          if (this.state.chartParam.legend_pos === "right") {
+            this.state.margin.bottom === 20;
+          } else {
+            this.state.margin.bottom = 90;
+          }
+
+          this.state.eventsArr = [...this.state.samples];
+          this.drawChart(true);
+        }
+      }
       if (types === "tag") {
         this.updateMethodTag(param);
       }
@@ -446,6 +504,19 @@ class InteStripBarplot extends Component {
   radioPosition = e => {
     const chartParam = this.state.chartParam;
     chartParam["legend_pos"] = e.target.value;
+    if (e.target.value === "bottom") {
+      this.state.margin.bottom = 90;
+      this.state.eventsArr = [...this.state.samples];
+      this.drawChart(true);
+    } else {
+      if (this.state.xaxisParam.x_title === "") {
+        this.state.margin.bottom = 20;
+      } else {
+        this.state.margin.bottom = 50;
+      }
+      this.state.eventsArr = [...this.state.samples];
+      this.drawChart(true);
+    }
     this.setState({
       chartParam: chartParam
     });
@@ -692,7 +763,7 @@ class InteStripBarplot extends Component {
     return newArray;
   };
 
-  drawChart = () => {
+  drawChart = isTransition => {
     const {
       height,
       width,
@@ -716,6 +787,7 @@ class InteStripBarplot extends Component {
       .attr("id", "svg")
       .attr("height", this.state.height)
       .attr("width", this.state.width);
+    // .attr("viewBox", `0 0 ${this.state.width} ${this.state.height}`);
 
     const x = d3
       .scaleBand()
@@ -771,15 +843,18 @@ class InteStripBarplot extends Component {
 
     const xLines_path = svg
       .append("g")
+      .attr("class", "xaxis-container1")
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(0));
+
+    d3.select(".xaxis-container1")
+      .select("path")
+      .attr("stroke", "#999999");
 
     xLines_path
       .selectAll("text")
       .attr("transform", "translate(0,5)")
       .style("opacity", "0");
-    xLines_path.selectAll("line").attr("stroke", "#999");
-
     xLines_path.selectAll("text").each(function() {
       textWidth_arr.push(this.getComputedTextLength());
     });
@@ -815,8 +890,8 @@ class InteStripBarplot extends Component {
       .attr("fill", this.state.yaxisParam.y_text_color)
       .attr("font-size", this.state.yaxisParam.y_text_size)
       .attr("font-family", this.state.yaxisParam.y_text_font);
-    yLines_path.selectAll("line").attr("stroke", "#999999");
     yLines_path.select("path").attr("stroke", "#999999");
+    yLines_path.select("line").attr("stroke", "#999999");
 
     const YSpotArr = [];
     const colorArr = [];
@@ -829,7 +904,7 @@ class InteStripBarplot extends Component {
       let index = i;
       let sample = columns_chart[i];
 
-      react_g
+      let react_g_other = react_g
         .selectAll(".rect")
         .data(dataSource_chart)
         .enter()
@@ -869,26 +944,49 @@ class InteStripBarplot extends Component {
         })
         .on("mouseout", () => {
           d3.select(".tool-tips").style("visibility", "hidden");
-        })
-        .transition()
-        .duration(1000)
-        .attr("y", d => {
-          sum = sum + d[index];
-          YSpotArr.push(y(sum));
-          return y(sum);
-        })
-        .attr("height", (d, i) => {
-          sum2 = sum2 + d[index];
-          if (i === 0) {
-            return y(0) - y(d[index]);
-          } else {
-            return y(sum2 - d[index]) - y(sum2);
-          }
-        })
-        .attr("id", d => {
-          sum_backup = sum_backup + d[index];
-          return `${x(sample)}@@${y(sum_backup)}`;
         });
+
+      if (isTransition) {
+        react_g_other
+          .attr("y", d => {
+            sum = sum + d[index];
+            YSpotArr.push(y(sum));
+            return y(sum);
+          })
+          .attr("height", (d, i) => {
+            sum2 = sum2 + d[index];
+            if (i === 0) {
+              return y(0) - y(d[index]);
+            } else {
+              return y(sum2 - d[index]) - y(sum2);
+            }
+          })
+          .attr("id", d => {
+            sum_backup = sum_backup + d[index];
+            return `${x(sample)}@@${y(sum_backup)}`;
+          });
+      } else {
+        react_g_other
+          .transition()
+          .duration(1000)
+          .attr("y", d => {
+            sum = sum + d[index];
+            YSpotArr.push(y(sum));
+            return y(sum);
+          })
+          .attr("height", (d, i) => {
+            sum2 = sum2 + d[index];
+            if (i === 0) {
+              return y(0) - y(d[index]);
+            } else {
+              return y(sum2 - d[index]) - y(sum2);
+            }
+          })
+          .attr("id", d => {
+            sum_backup = sum_backup + d[index];
+            return `${x(sample)}@@${y(sum_backup)}`;
+          });
+      }
     }
 
     let params_obj = {
@@ -908,9 +1006,9 @@ class InteStripBarplot extends Component {
 
     //添加趋势线
     if (this.state.chartParam.type === "1") {
-      this.addTrendline(params_obj, true);
+      this.addTrendline(params_obj, true, isTransition);
     } else {
-      this.addTrendline(params_obj, false);
+      this.addTrendline(params_obj, false, isTransition);
     }
 
     ////以下是图例的生成
@@ -1053,7 +1151,7 @@ class InteStripBarplot extends Component {
     }
   };
 
-  addTrendline = (params, isAdd) => {
+  addTrendline = (params, isAdd, isTransition) => {
     if (isAdd) {
       const leftXArr = [];
       const rightXArr = [];
@@ -1121,14 +1219,23 @@ class InteStripBarplot extends Component {
             y3 = group_detail["y3"],
             y4 = group_detail["y4"];
 
-          trendLine_g
-            .append("path")
-            .transition()
-            .duration(2500)
-            .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
-            .attr("fill", newColorArr[i])
-            .attr("class", `path_${params.eventsArrReverse[i]}`)
-            .attr("fill-opacity", 0.2);
+          let trendLine_g_other = trendLine_g.append("path");
+
+          if (isTransition) {
+            trendLine_g_other
+              .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
+              .attr("fill", newColorArr[i])
+              .attr("class", `path_${params.eventsArrReverse[i]}`)
+              .attr("fill-opacity", 0.2);
+          } else {
+            trendLine_g_other
+              .transition()
+              .duration(2500)
+              .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
+              .attr("fill", newColorArr[i])
+              .attr("class", `path_${params.eventsArrReverse[i]}`)
+              .attr("fill-opacity", 0.2);
+          }
         });
       });
     } else {
@@ -1173,6 +1280,24 @@ class InteStripBarplot extends Component {
     }
   };
 
+  downloadButton = value => {
+    const svg = document.querySelector("#svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    axios({
+      method: "post",
+      url: `http://192.168.0.162:5000/api/svg/${value}`,
+      data: {
+        source: xml,
+        name: "interStripBarplot",
+        size: [this.state.width, this.state.height]
+      }
+    }).then(res => {
+      if (res.status === 200) {
+        window.location.href = res.data.file_url;
+      }
+    });
+  };
+
   render() {
     this.documentReady = true;
     const {
@@ -1195,12 +1320,41 @@ class InteStripBarplot extends Component {
       yaxisParam
     } = this.state;
 
+    const downMenu = (
+      <Menu>
+        <Menu.Item key="png">
+          <a onClick={() => this.downloadButton("png")}>下载 png 图片</a>
+        </Menu.Item>
+        <Menu.Item key="pdf">
+          <a onClick={() => this.downloadButton("pdf")}>下载 pdf 文件</a>
+        </Menu.Item>
+        <Menu.Item key="svg">
+          <a onClick={() => this.downloadButton("svg")}>下载 svg 文件</a>
+        </Menu.Item>
+      </Menu>
+    );
+
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
             <div className="title">{plotTitle}</div>
-            <div className="plot-content-img-box">
+            <div
+              className="plot-content-img-box"
+              id="plot-content-img-box"
+              style={{ position: "relative" }}
+            >
+              <div className="menu-down-container">
+                <Dropdown overlay={downMenu} placement="bottomCenter">
+                  <Icon
+                    type="menu"
+                    style={{
+                      fontSize: "20px",
+                      cursor: "pointer"
+                    }}
+                  />
+                </Dropdown>
+              </div>
               <div className="plot-content-img-download">
                 {/* <div id="highcharts-box" className="plot-area"></div> */}
                 <div className="chart-container">
