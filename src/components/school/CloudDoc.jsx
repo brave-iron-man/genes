@@ -58,7 +58,7 @@ const { TreeNode } = Tree;
 // ];
 export default class CloudDoc extends PureComponent {
   state = {
-    md: "<a># dddd</a> \n ## dasdgssg",
+    md: "",
     rightNav: [],
     selectedKeys: []
   };
@@ -72,37 +72,39 @@ export default class CloudDoc extends PureComponent {
     handleFetchGet(url)
       .then(res => {
         console.log(res);
-        // const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
-        // const h12 = /<h[12].*>.*<\/h[12]>/g;
-        // let html = marked(res.data);
-        // let count = 0;
-        // let arr = [];
-        // let result = html.replace(h12, function(params, index, str) {
-        //   console.log(params);
-        //   console.log(index);
-        //   console.log(str);
-        //   count++;
-        //   let txt = params.match(getHtmlTxt)[0];
-        //   if (params.indexOf("</h1>") !== -1) {
-        //     arr.push({
-        //       txt: txt,
-        //       class: "",
-        //       name: count
-        //     });
-        //     return `<h1><a className="cdmc-content-a" name=${count}>${txt}</a></h1>`;
-        //   } else {
-        //     arr.push({
-        //       txt: txt,
-        //       class: " cdmru-li-link-1",
-        //       name: count
-        //     });
-        //     return `<h2><a className="cdmc-content-a" name=${count}>${txt}</a></h2>`;
-        //   }
-        // });
-        // this.setState({
-        //   md: result,
-        //   rightNav: arr
-        // })
+        const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
+        const h12 = /<h[12].*>.*<\/h[12]>/g;
+        let html = marked(res.data);
+        let count = 0;
+        let arr = [];
+        let result = html.replace(h12, function(params, index, str) {
+          // console.log(params);
+          // console.log(index);
+          // console.log(str);
+          count++;
+          let txt = params.match(getHtmlTxt)[0];
+          if (params.indexOf("</h1>") !== -1) {
+            arr.push({
+              txt: txt,
+              class: "",
+              name: count
+            });
+            return `<h1><a className="cdmc-content-a" name=${count}>${txt}</a></h1>`;
+          } else {
+            arr.push({
+              txt: txt,
+              class: " cdmru-li-link-1",
+              name: count
+            });
+            return `<h2><a className="cdmc-content-a" name=${count}>${txt}</a></h2>`;
+          }
+        });
+        console.log(result);
+        console.log(arr);
+        this.setState({
+          md: result,
+          rightNav: arr
+        });
       })
       .catch(err => {});
   };
@@ -112,7 +114,7 @@ export default class CloudDoc extends PureComponent {
     this.setState({
       selectedKeys: selectedKeys
     });
-    // this.getMd(selectedNodes[0].props.url);
+    this.getMd(selectedNodes[0].props.url);
   };
   render() {
     const loop = data =>
@@ -140,10 +142,7 @@ export default class CloudDoc extends PureComponent {
           </div>
           <div className="cd-main-center">
             <div className="cdm-center-content">
-              <ReactMarkdown
-                source={"<h1><a>111</a></h1>"}
-                escapeHtml={false}
-              />
+              <ReactMarkdown source={this.state.md} escapeHtml={false} />
             </div>
           </div>
           <div className="cd-main-right">
