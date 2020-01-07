@@ -88,14 +88,14 @@ export default class CloudDoc extends PureComponent {
                 class: "",
                 name: count
               });
-              return `<h1><a className="cdmc-content-a" name=${count}>${txt[0]}</a></h1>`;
+              return `<h1><a class="cdmc-content-a" name=${count}>${txt[0]}</a></h1>`;
             } else {
               arr.push({
                 txt: txt[0],
                 class: " cdmru-li-link-1",
                 name: count
               });
-              return `<h2><a className="cdmc-content-a" name=${count}>${txt[0]}</a></h2>`;
+              return `<h2><a class="cdmc-content-a" name=${count}>${txt[0]}</a></h2>`;
             }
           } else {
             return params;
