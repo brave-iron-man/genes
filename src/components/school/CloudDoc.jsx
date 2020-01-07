@@ -7,47 +7,42 @@ import HomeNav from "../../components/home/HomeNav";
 import { handleFetchGet } from "../../request/request";
 import "../../style/cloudDoc";
 const { TreeNode } = Tree;
-// console.log(
-//   marked("#   ↵# dfafdadfafsfasfd adfasdf fa   ↵# fafafd# dfasdf↵↵11111↵==== ")
-// );
 // const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
 // const h12 = /<h[12].*>.*<\/h[12]>/g;
-// let html = marked("## kkk \n # dddd");
+// let str = "# dddd \n## llll";
+// let str = "#   ↵# dfafdadfafsfasfd adfasdf fa   ↵# fafafd# dfasdf↵↵11111↵==== ";
+// str = str.replace(/↵/g, "\n");
+// let html = marked(str);
 // let count = 0;
 // let arr = [];
 // let res = html.replace(h12, function(params, index, str) {
 //   console.log(params);
 //   console.log(index);
 //   console.log(str);
-//   count++;
-//   let txt = params.match(getHtmlTxt)[0];
-//   if (params.indexOf("</h1>") !== -1) {
-//     arr.push({
-//       txt: txt,
-//       class: ""
-//     });
-//     return `<h1><a className="cdmc-content-a" name=${count}>${txt}</a></h1>`;
+//   let txt = params.match(getHtmlTxt);
+//   if (txt && txt.length) {
+//     count++;
+//     if (params.indexOf("</h1>") !== -1) {
+//       arr.push({
+//         txt: txt[0],
+//         class: "",
+//         name: count
+//       });
+//       return `<h1><a className="cdmc-content-a" name=${count}>${txt}</a></h1>`;
+//     } else {
+//       arr.push({
+//         txt: txt[0],
+//         class: " cdmru-li-link-1",
+//         name: count
+//       });
+//       return `<h2><a className="cdmc-content-a" name=${count}>${txt}</a></h2>`;
+//     }
 //   } else {
-//     arr.push({
-//       txt: txt,
-//       class: " cdmru-li-link-1"
-//     });
-//     return `<h2><a className="cdmc-content-a" name=${count}>${txt}</a></h2>`;
+//     return params;
 //   }
 // });
 // console.log(arr);
 // console.log("\n" + res);
-// let re = /<h[12].*>.*<\/h[12]>/g;
-// let re2 = /[^><]+(?=<\/.+>)/gim;
-// var res = str.match(re);
-// let html = "<h2 id='222'>adfasdf</h2>";
-// let html = marked("## kkk \n # dddd");
-// let res = html.replace(re, function(params, index, str) {
-//   console.log(params);
-//   console.log(index);
-//   console.log(str);
-//   return "<a>" + params + "</a>";
-// });
 
 // const rightNav = [
 //   {
@@ -78,29 +73,32 @@ export default class CloudDoc extends PureComponent {
         const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
         const h12 = /<h[12].*>.*<\/h[12]>/g;
         let html = marked(res.data.replace(/↵/g, "\n"));
-        console.log(html);
         let count = 0;
         let arr = [];
         let result = html.replace(h12, function(params, index, str) {
           // console.log(params);
           // console.log(index);
           // console.log(str);
-          count++;
-          let txt = params.match(getHtmlTxt)[0];
-          if (params.indexOf("</h1>") !== -1) {
-            arr.push({
-              txt: txt,
-              class: "",
-              name: count
-            });
-            return `<h1><a className="cdmc-content-a" name=${count}>${txt}</a></h1>`;
+          let txt = params.match(getHtmlTxt);
+          if (txt && txt.length) {
+            count++;
+            if (params.indexOf("</h1>") !== -1) {
+              arr.push({
+                txt: txt[0],
+                class: "",
+                name: count
+              });
+              return `<h1><a className="cdmc-content-a" name=${count}>${txt[0]}</a></h1>`;
+            } else {
+              arr.push({
+                txt: txt[0],
+                class: " cdmru-li-link-1",
+                name: count
+              });
+              return `<h2><a className="cdmc-content-a" name=${count}>${txt[0]}</a></h2>`;
+            }
           } else {
-            arr.push({
-              txt: txt,
-              class: " cdmru-li-link-1",
-              name: count
-            });
-            return `<h2><a className="cdmc-content-a" name=${count}>${txt}</a></h2>`;
+            return params;
           }
         });
         console.log(result);
