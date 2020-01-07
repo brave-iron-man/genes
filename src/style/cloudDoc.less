@@ -1,0 +1,102 @@
+.cloud-doc {
+  position: absolute;
+  display: inline-table;
+  height: 100%;
+  width: 100%;
+  padding-top: 100px;
+  padding-bottom: 40px;
+  background: #f2f2f2;
+  .cloud-doc-main {
+    height: 100%;
+  }
+  .cd-main-left {
+    position: fixed;
+    left: calc(~"(100% - 1272px) / 2");
+    top: 100px;
+    z-index: 111;
+    width: 266px;
+    min-width: 266px;
+    height: calc(~"100% - 140px");
+    padding: 30px 12px;
+    overflow-y: auto;
+    background: #fff;
+  }
+  .cdm-left-back {
+    margin-bottom: 20px;
+    font-size: 12px;
+    font-family: "PingFang-SC-Medium", "PingFang-SC";
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+  }
+  .cd-main-center {
+    position: relative;
+    z-index: 1;
+    overflow: auto;
+    height: 100%;
+    top: 0;
+  }
+  .cdm-center-content {
+    margin-left: calc(~"(100% - 1272px) / 2 + 286px");
+    width: 806px;
+    min-width: 806px;
+    height: 100%;
+    padding: 24px;
+    background: #fff;
+  }
+  .cd-main-right {
+    position: fixed;
+    left: calc(~"(100% - 1272px) / 2 + 266px + 40px + 806px");
+    top: 100px;
+    z-index: 111;
+    height: calc(~"100% - 140px");
+    width: 200px;
+    min-width: 200px;
+    padding: 24px 0;
+    overflow-y: auto;
+    background: #fff;
+  }
+  .cdmr-ul-li {
+    padding: 0 24px;
+    margin-bottom: 10px;
+    border-left: 2px solid #fff;
+  }
+  .cdmr-ul-li-active {
+    border-left: 2px solid #1d6af2;
+    a {
+      color: #1d6af2;
+    }
+  }
+  .cdmru-li-a {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    font-family: "PingFang-SC-Bold", "PingFang-SC";
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.8);
+  }
+  .cdmru-li-link-1 {
+    margin-left: 16px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .cd-main-center-right {
+    width: 1072px;
+  }
+  .classroom-button-list {
+    display: flex;
+    flex: 1;
+    font-size: 14px;
+    font-family: "PingFang-SC-Medium", "PingFang-SC";
+    font-weight: 500;
+    color: rgba(255, 255, 255, 1);
+    div {
+      width: 100px;
+      text-align: center;
+      margin-right: 10px;
+      cursor: pointer;
+    }
+  }
+}

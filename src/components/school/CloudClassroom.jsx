@@ -1,14 +1,14 @@
 import React, { Component, Fragment } from "react";
 import { Tabs, Icon } from "antd";
-import { history } from "../App";
-import api from "../fetch/fetch";
-import HomeNav from "../components/home/HomeNav";
+import { history } from "../../App";
+import api from "../../fetch/fetch";
+import HomeNav from "../../components/home/HomeNav";
 import {
   IconFontSymbol,
   IconFont
-} from "./../components/common/IconFontComponent";
-import { handleFetchPost, handleFetchGet } from "../request/request";
-import "../style/cloudClassroom";
+} from "../../components/common/IconFontComponent";
+import { handleFetchPost, handleFetchGet } from "../../request/request";
+import "../../style/cloudClassroom";
 const { TabPane } = Tabs;
 const tabArr = [
   {
@@ -50,8 +50,14 @@ const DocList = props => {
       {props.arr.length ? (
         <ul className="clbt-doc-ul clear">
           {props.arr.map((item, index) => (
-            <li className="clbtd-ul-li fl" key={item.title}>
-              {item.title}
+            <li
+              className="clbtd-ul-li fl"
+              key={item.title}
+              onClick={() =>
+                props.goDetail(props.txt, item.sub_class, item.doc_addr)
+              }
+            >
+              {item.sub_class}
             </li>
           ))}
         </ul>
@@ -75,13 +81,13 @@ const CourseList = props => {
           <li className="clbt-course-li fl" key={item.title + index}>
             <div className="clbtc-li-type">
               <img
-                src={require("./../image/banner_two_shadow.png")}
+                src={require("./../../image/banner_two_shadow.png")}
                 alt="图片"
                 className="clbtcl-type-img"
               />
               <div className="clbtcl-type-star">
                 <img
-                  src={require("./../image/celebrity.png")}
+                  src={require("./../../image/celebrity.png")}
                   className="clbtclt-star-icon"
                   alt="图片"
                 />
@@ -99,7 +105,7 @@ const CourseList = props => {
                   }}
                 >
                   <img
-                    src={require("./../image/chart_pie.png")}
+                    src={require("./../../image/chart_pie.png")}
                     alt="图片"
                     className="clbtclt-gradient-icon"
                   />
@@ -157,7 +163,51 @@ class CloudClassroom extends Component {
       ]
     };
   }
-
+  plotArr = [
+    {
+      title: "云图汇",
+      key: "云图汇",
+      selectable: false,
+      children: [
+        {
+          title: "使用帮助",
+          key: "使用帮助",
+          selectable: false,
+          children: []
+        }
+      ]
+    }
+  ];
+  analysisArr = [
+    {
+      title: "云分析",
+      key: "云分析",
+      selectable: false,
+      children: [
+        {
+          title: "使用帮助",
+          key: "使用帮助",
+          selectable: false,
+          children: []
+        }
+      ]
+    }
+  ];
+  schoolArr = [
+    {
+      title: "云课堂",
+      key: "云课堂",
+      selectable: false,
+      children: [
+        {
+          title: "使用帮助",
+          key: "使用帮助",
+          selectable: false,
+          children: []
+        }
+      ]
+    }
+  ];
   componentDidMount() {
     this.showList();
   }
@@ -171,8 +221,52 @@ class CloudClassroom extends Component {
         this.setState({
           docArr: docArr
         });
+        res.data.plot_list.map((item, index) => {
+          this.plotArr[0].children[0].children.push({
+            key: item.sub_class,
+            title: item.sub_class,
+            selectable: true,
+            url: item.doc_addr
+          });
+        });
+        res.data.analysis_list.map((item, index) => {
+          this.analysisArr[0].children[0].children.push({
+            key: item.sub_class,
+            title: item.sub_class,
+            selectable: true,
+            url: item.doc_addr
+          });
+        });
+        res.data.school_list.map((item, index) => {
+          this.schoolArr[0].children[0].children.push({
+            key: item.sub_class,
+            title: item.sub_class,
+            selectable: true,
+            url: item.doc_addr
+          });
+        });
       })
       .catch(err => {});
+  };
+  goDetail = (type, tag, url) => {
+    let arr = [];
+    if (type === "云图绘") {
+      arr = this.plotArr;
+    } else if (type === "云分析") {
+      arr = this.analysisArr;
+    } else if (type === "云课堂") {
+      arr = this.schoolArr;
+    }
+    history.push({
+      pathname: "/cloudClassroom/clouddoc",
+      state: {
+        arr,
+        type: type,
+        url: url,
+        selectedKeys: [tag],
+        expandedKeys: [type, "使用帮助", tag]
+      }
+    });
   };
   render() {
     return (
@@ -188,7 +282,7 @@ class CloudClassroom extends Component {
                 </div>
               </div>
               <img
-                src={require("../image/cloud_college.png")}
+                src={require("../../image/cloud_college.png")}
                 className="clt-content-right"
               />
             </div>
@@ -242,7 +336,11 @@ class CloudClassroom extends Component {
                   }`}
                 >
                   {this.state.docArr.map((item, index) => (
-                    <DocList {...item} key={item.txt + index} />
+                    <DocList
+                      {...item}
+                      goDetail={this.goDetail}
+                      key={item.txt + index}
+                    />
                   ))}
                 </div>
                 <div
@@ -256,7 +354,7 @@ class CloudClassroom extends Component {
                 >
                   <div style={{ textAlign: "center" }}>
                     <img
-                      src={require("../image/develop.png")}
+                      src={require("../../image/develop.png")}
                       className="clbt-nodata-icon"
                       alt="图片"
                     />
@@ -271,7 +369,7 @@ class CloudClassroom extends Component {
                 <div className="clb-tab-nodata">
                   <div style={{ textAlign: "center" }}>
                     <img
-                      src={require("../image/develop.png")}
+                      src={require("../../image/develop.png")}
                       className="clbt-nodata-icon"
                       alt="图片"
                     />
@@ -283,7 +381,7 @@ class CloudClassroom extends Component {
                 <div className="clb-tab-nodata">
                   <div style={{ textAlign: "center" }}>
                     <img
-                      src={require("../image/develop.png")}
+                      src={require("../../image/develop.png")}
                       className="clbt-nodata-icon"
                       alt="图片"
                     />

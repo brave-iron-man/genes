@@ -131,6 +131,7 @@ const center = {
     }
   ]
 };
+console.log(111111111111111);
 if (JSON.parse(sessionStorage.getItem("admin"))) {
   backendRoutes.push(center);
 }

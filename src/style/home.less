@@ -12,7 +12,7 @@
     position: relative;
     width: 79%;
     min-width: 1200px;
-    height: calc(~"100% - 200px");
+    height: calc(~"100% - 200px - 60px");
     margin: 0 auto;
     margin-top: 60px;
     overflow: hidden;
@@ -152,7 +152,7 @@
     .h-modules-bg {
       position: absolute;
       width: 100%;
-      height: 140px;
+      height: 200px;
       background: linear-gradient(
         275deg,
         rgba(30, 62, 242, 1) 0%,
@@ -197,19 +197,19 @@
       .h-modules-item1 {
         background: rgba(36, 145, 242, 1);
       }
-      .h-modules-item1:hover,
-      .h-modules-item2:hover {
-        background: rgba(0, 185, 255, 0.9);
-      }
       .h-modules-item2 {
-        // overflow: hidden;
-        background: rgba(34, 130, 241, 1);
+        background: #2282f1;
       }
       .h-modules-item3 {
-        background: rgba(32, 116, 241, 1);
+        background: #2074f1;
       }
-      .h-hover-one,
-      .h-hover-two {
+      .h-modules-item1:hover,
+      .h-modules-item2:hover,
+      .h-modules-item3:hover {
+        background: rgba(0, 185, 255, 0.9);
+      }
+
+      .h-hover-one {
         display: none;
         position: absolute;
         top: 0;
@@ -231,26 +231,15 @@
           z-index: 999;
         }
       }
-      // .h-modules-item1:hover .h-hover-one {
-      // display: block;
-      // background:rgba(0, 185, 255, 0.9);
-      // background: rgba(0, 194, 255, .8);
-      // filter: blur(42px);
-      // opacity: .4;
-      // }
-      .h-modules-item2:hover .h-modules-opacity,
-      .h-modules-item3:hover .h-modules-opacity {
-        opacity: 0.4;
-        filter: blur(1px);
-      }
-      .h-modules-item2:hover .h-hover-two,
-      .h-modules-item3:hover .h-hover-two {
-        display: block;
-      }
-      .h-modules-item2:hover .h-hover-two div,
-      .h-modules-item3:hover .h-hover-two div {
-        background: rgba(0, 185, 255, 0.7);
-      }
+    }
+    .h-modules-bottom {
+      position: relative;
+      z-index: 1111;
+      height: 60px;
+      line-height: 60px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.8);
+      background: linear-gradient(89deg, #29bbef 0%, #1d56f2 100%);
     }
   }
 }

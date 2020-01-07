@@ -171,10 +171,10 @@ class HomePage extends Component {
             </li>
             <li
               className="h-modules-item3"
-              // onClick={() => this.goChart("cloudClassroom")}
+              onClick={() => this.goChart("cloudClassroom")}
             >
-              <div className="h-modules-opacity">
-                {/* <div> */}
+              {/* <div className="h-modules-opacity"> */}
+              <div>
                 <img src={require("../image/college.png")} alt="" />
                 <div>
                   <div className="title">云学院</div>
@@ -182,13 +182,16 @@ class HomePage extends Component {
                   <div className="txt">快速精进</div>
                 </div>
               </div>
-              {/* <div className="h-hover-one"></div> */}
-              <div className="h-hover-two">
+              <div className="h-hover-one"></div>
+              {/* <div className="h-hover-two">
                 <div></div>
                 <span>敬请期待，暂未上线</span>
-              </div>
+              </div> */}
             </li>
           </ul>
+          <div className="h-modules-bottom">
+            2019-2020 genescloud.cn 版权所有 沪ICP备16045426号-2
+          </div>
         </div>
       </div>
     );

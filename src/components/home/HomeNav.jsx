@@ -73,9 +73,12 @@ class HomeNav extends React.Component {
       });
     } else if (value === "analysis") {
       history.push({
-        pathname: "/analysis/analysisOverview"
+        pathname: "/analysis/diversityAnalysis"
       });
     } else {
+      history.push({
+        pathname: "/cloudClassroom"
+      });
     }
   };
 

@@ -10,7 +10,7 @@ import BackendContainer from "./containers/BackendContainer";
 import ChartOverviewContainer from "./containers/ChartOverviewContainer";
 import AnalysisContainer from "./containers/AnalysisContainer";
 import AnalysisProcessContainer from "./containers/AnalysisProcessContainer";
-import CloudClassRoom from "./containers/CloudClassroom";
+import CloudClassromContainer from "./containers/CloudClassromContainer";
 import "./style/base";
 
 import { Provider } from "react-redux";
@@ -48,7 +48,7 @@ class App extends Component {
         <Router history={history}>
           <Switch>
             <Route path="/home" component={HomePage} />
-            <Route path="/cloudClassroom" component={CloudClassRoom} />
+            <Route path="/cloudClassroom" component={CloudClassromContainer} />
             <Route
               path="/analysisProcess"
               component={AnalysisProcessContainer}

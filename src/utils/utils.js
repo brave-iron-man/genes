@@ -410,3 +410,9 @@ export const fontTransform = {
   InteAbundancePlot: "icon-abundance",
   InteStripBarplot: "icon-strip_chart"
 };
+
+// 匹配h1、h2标签、属性、内容
+export const h12 = /<h[12].*>.*<\/h[12]>/g;
+// 获取标签里的内容
+export const getHtmlTxt = /[^><]+(?=<\/.+>)/gi;
+// export const getHtmlTxt = /[^><]+(?=<\/.+>)/gim;
