@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Input } from "antd";
+import { Tabs, Icon, Collapse } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -175,59 +175,7 @@ class ConstructionTrees extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview">
-                  {/* <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">分类水平</span>
-                      <Select
-                        defaultValue={classificationLevel}
-                        onChange={value =>
-                          this.selectChange("classificationLevel", value)
-                        }
-                      >
-                        <Option value="phylum">phylum</Option>
-                        <Option value="class">class</Option>
-                        <Option value="order">order</Option>
-                        <Option value="family">family</Option>
-                        <Option value="genus">genus</Option>
-                        <Option value="species">species</Option>
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label input-label">
-                        微生物丰度TOP
-                      </span>
-                      <Input
-                        addonBefore="TOP"
-                        defaultValue=""
-                        onChange={this.inputChange}
-                      />
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">丰度比例</span>
-                      <Select
-                        defaultValue={abundanceRatio}
-                        onChange={value =>
-                          this.selectChange("abundanceRatio", value)
-                        }
-                      >
-                        <Option value=">1%">>1%</Option>
-                        <Option value=">2%">>2%</Option>
-                        <Option value=">3%">>3%</Option>
-                        <Option value=">4%">>4%</Option>
-                        <Option value=">5%">>5%</Option>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
-                  </div> */}
-                </div>
+                <div className="right-process-overview"></div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview">

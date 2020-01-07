@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Radio, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";

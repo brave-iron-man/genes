@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, Input, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, message, Spin } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
@@ -238,33 +238,7 @@ class AsvOtu extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview">
-                  {/* <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">数据文件</span>
-                      <Select defaultValue={dataFile}>
-                        <Option value="ASV">ASV</Option>
-                        <Option value="OTU">OTU</Option>
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">抽平深度</span>
-                      <Input
-                        defaultValue=""
-                        className="default-input"
-                        onChange={this.inputChange}
-                      />
-                    </div>
-                  </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
-                  </div> */}
-                </div>
+                <div className="right-process-overview"></div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview">

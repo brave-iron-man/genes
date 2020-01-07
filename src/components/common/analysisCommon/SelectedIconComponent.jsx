@@ -3,6 +3,12 @@ import { Popover } from "antd";
 import { IconFontSymbol } from "../IconFontComponent";
 
 const fontSize = { fontSize: "35px" };
+const flowerplot_vennComponent = require("../../../image/flowerplot_vennComponent.png");
+const g_flowerplot_vennComponent = require("../../../image/g_flowerplot_vennComponent.png");
+const venn_vennComponent = require("../../../image/venn_vennComponent.png");
+const g_venn_vennComponent = require("../../../image/g_venn_vennComponent.png");
+const histogram_vennComponent = require("../../../image/histogram_vennComponent.png");
+const g_histogram_vennComponent = require("../../../image/g_histogram_vennComponent.png");
 
 class SelectedIcon extends Component {
   selectClick = index => {
@@ -10,7 +16,7 @@ class SelectedIcon extends Component {
   };
 
   render() {
-    const { selected, iconSelectedArr } = this.props;
+    const { selected, iconSelectedArr, isImageContainer } = this.props;
     return (
       <div className="image-container1">
         {iconSelectedArr.map((item, index) => {
@@ -31,7 +37,35 @@ class SelectedIcon extends Component {
                 key={index}
               >
                 {selected[index] ? (
-                  <IconFontSymbol icon={item.iconActive} style={fontSize} />
+                  isImageContainer ? (
+                    <img
+                      src={
+                        item.iconActive === "icon-report-venn"
+                          ? venn_vennComponent
+                          : item.iconActive === "icon-vertical-barplot"
+                          ? histogram_vennComponent
+                          : item.iconActive === "icon-color-flowerplot"
+                          ? flowerplot_vennComponent
+                          : null
+                      }
+                      style={{ width: "35px", height: "35px" }}
+                    />
+                  ) : (
+                    <IconFontSymbol icon={item.iconActive} style={fontSize} />
+                  )
+                ) : isImageContainer ? (
+                  <img
+                    src={
+                      item.icon === "icon-g-report-venn"
+                        ? g_venn_vennComponent
+                        : item.icon === "icon-g-barplot"
+                        ? g_histogram_vennComponent
+                        : item.icon === "icon-g-flowerplot"
+                        ? g_flowerplot_vennComponent
+                        : null
+                    }
+                    style={{ width: "35px", height: "35px" }}
+                  />
                 ) : (
                   <IconFontSymbol icon={item.icon} style={fontSize} />
                 )}

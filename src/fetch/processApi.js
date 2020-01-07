@@ -53,5 +53,6 @@ export default {
   sequencesApi: "mdplots/sequences/", //序列去噪更新绘图
   pollApi: "mdplots/poll/", //轮询接口
   taxonomyApi: "mdplots/taxonomy/", //物种分类学注释
-  taxaApi: "mdplots/taxa/" //分类单元数统计
+  taxaApi: "mdplots/taxa/", //分类单元数统计
+  taxa_summaryApi: "mdplots/taxa_summary/" //分类学组成分析
 };
