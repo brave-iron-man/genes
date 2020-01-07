@@ -78,6 +78,7 @@ export default class CloudDoc extends PureComponent {
         const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
         const h12 = /<h[12].*>.*<\/h[12]>/g;
         let html = marked(res.data.replace(/↵/g, "\n"));
+        console.log(html);
         let count = 0;
         let arr = [];
         let result = html.replace(h12, function(params, index, str) {
