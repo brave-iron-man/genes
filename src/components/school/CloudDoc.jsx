@@ -7,6 +7,9 @@ import HomeNav from "../../components/home/HomeNav";
 import { handleFetchGet } from "../../request/request";
 import "../../style/cloudDoc";
 const { TreeNode } = Tree;
+// console.log(
+//   marked("#   ↵# dfafdadfafsfasfd adfasdf fa   ↵# fafafd# dfasdf↵↵11111↵==== ")
+// );
 // const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
 // const h12 = /<h[12].*>.*<\/h[12]>/g;
 // let html = marked("## kkk \n # dddd");
@@ -74,7 +77,7 @@ export default class CloudDoc extends PureComponent {
         console.log(res);
         const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
         const h12 = /<h[12].*>.*<\/h[12]>/g;
-        let html = marked(res.data);
+        let html = marked(res.data.replace(/↵/g, "\n"));
         let count = 0;
         let arr = [];
         let result = html.replace(h12, function(params, index, str) {
