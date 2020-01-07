@@ -383,11 +383,11 @@ class AbundanceComponent extends Component {
 
   fixColor = val => {
     if (val === ".theme-color") {
-      return colorPrefix(this.state.maintitle_color);
+      return colorPrefix(this.state.themeParam.maintitle_color);
     } else if (val === ".xaxis-color") {
-      return colorPrefix(this.state.x_axis_color);
+      return colorPrefix(this.state.xaxisParam.x_axis_color);
     } else {
-      return colorPrefix(this.state.y_axis_color);
+      return colorPrefix(this.state.yaxisParam.y_axis_color);
     }
   };
 
