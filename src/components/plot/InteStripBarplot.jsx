@@ -1251,7 +1251,7 @@ class InteStripBarplot extends Component {
     } else if (rotate === "0") {
       xLines_path
         .selectAll("text")
-        .attr("text-anchor", "center")
+        .attr("text-anchor", "middle")
         .attr("transform", `rotate(${rotate} ${0} ${0})`);
     } else {
       xLines_path
