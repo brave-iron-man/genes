@@ -1,4 +1,4 @@
-import React, { useState, useEffect, PureComponent } from "react";
+import React, { PureComponent } from "react";
 import { Input, message, Select } from "antd";
 import MdEditor from "react-markdown-editor-lite";
 import MarkdownIt from "markdown-it";
@@ -11,7 +11,6 @@ import {
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import "../../../style/cloudEditor";
-import { color } from "highcharts";
 let mdParser = new MarkdownIt();
 let format = "image/jpg,image/jpeg,image/png,image/gif,image/bmp";
 const Title = props => {
@@ -40,8 +39,7 @@ export default class CloudEditor extends PureComponent {
     tag: this.props.location.state.tag,
     select: [],
     error: "",
-    md: "",
-    titleReady: true
+    md: ""
   };
 
   componentDidMount() {
@@ -81,10 +79,9 @@ export default class CloudEditor extends PureComponent {
     if (this.props.location.state.type === "editor") {
       params.id = this.props.location.state.id;
     }
-    if (e.target.value.length <= 30 && this.state.titleReady) {
+    if (e.target.value.length <= 30) {
       this.setState({
-        title: e.target.value,
-        titleReady: false
+        title: e.target.value
       });
       handleFetchPost(
         this.props.location.state.type === "add"
@@ -96,19 +93,15 @@ export default class CloudEditor extends PureComponent {
         }
       )
         .then(res => {
-          let error = "";
           if (res.data.code === 2000) {
-            error = res.data.exist ? "标题不能重复！" : "";
+            this.setState({
+              error: res.data.exist ? "标题不能重复！" : ""
+            });
           }
-          this.setState({
-            error: error,
-            titleReady: true
-          });
         })
         .catch(err => {
           this.setState({
-            error: "",
-            titleReady: true
+            error: ""
           });
         });
     }

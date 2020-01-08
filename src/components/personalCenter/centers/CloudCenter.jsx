@@ -133,7 +133,7 @@ export default class CloudCenter extends PureComponent {
       state: {
         ...obj,
         detailBread: this.props.detailBread,
-        editorBread: this.props.editorBread,
+        bread: this.props.editorBread,
         route: this.props.route,
         page: this.props.page
       }
