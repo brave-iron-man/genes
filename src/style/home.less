@@ -209,7 +209,8 @@
         background: rgba(0, 185, 255, 0.9);
       }
 
-      .h-hover-one {
+      .h-hover-one,
+      .h-hover-two {
         display: none;
         position: absolute;
         top: 0;
@@ -230,6 +231,16 @@
           position: relative;
           z-index: 999;
         }
+      }
+      .h-modules-item3:hover .h-modules-opacity {
+        opacity: 0.4;
+        filter: blur(1px);
+      }
+      .h-modules-item3:hover .h-hover-two {
+        display: block;
+      }
+      .h-modules-item3:hover .h-hover-two div {
+        background: rgba(0, 185, 255, 0.7);
       }
     }
     .h-modules-bottom {
