@@ -336,13 +336,14 @@ class CloudClassroom extends Component {
             >
               <TabPane key="0">
                 <div
-                  className={`clb-tab-doc${
-                    this.state.docArr[0].arr.length ||
-                    this.state.docArr[1].arr.length ||
-                    this.state.docArr[2].arr.length
-                      ? ""
-                      : " hide"
-                  }`}
+                  className="clb-tab-doc"
+                  // className={`clb-tab-doc${
+                  //   this.state.docArr[0].arr.length ||
+                  //   this.state.docArr[1].arr.length ||
+                  //   this.state.docArr[2].arr.length
+                  //     ? ""
+                  //     : " hide"
+                  // }`}
                 >
                   {this.state.docArr.map((item, index) => (
                     <DocList
@@ -352,7 +353,7 @@ class CloudClassroom extends Component {
                     />
                   ))}
                 </div>
-                <div
+                {/* <div
                   className={`clb-tab-nodata${
                     !this.state.docArr[0].arr.length &&
                     !this.state.docArr[1].arr.length &&
@@ -369,7 +370,7 @@ class CloudClassroom extends Component {
                     />
                     <div className="clbt-nodata-txt">正在开发中…</div>
                   </div>
-                </div>
+                </div> */}
               </TabPane>
               <TabPane key="1">
                 {/* {this.state.courseArr.map((item, idnex) => (

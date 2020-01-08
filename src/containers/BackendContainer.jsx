@@ -4,10 +4,10 @@ import LeftNavBack from "../components/common/LeftNavBack";
 import UploadAvator from "../components/common/UploadAvator";
 import OwnNotification from "../components/common/OwnNotification";
 import BackendRouter from "../routers/BackendRouter";
-import { backendRoutes } from "../utils/routes-config.js";
+import { backendRoutes, backendRoutesAdmin } from "../utils/routes-config.js";
 import { backendContext } from "./methodsContext";
 import api from "../fetch/fetch";
-import { GETSERIALIZE } from "../request/request";
+import { handleFetchGet } from "../request/request";
 import "../style/backendContainer";
 
 class BackendContainer extends Component {
@@ -72,7 +72,7 @@ class BackendContainer extends Component {
   //签到
   signFn = e => {
     if (this.state.sign) return;
-    GETSERIALIZE(api.sign)
+    handleFetchGet(api.sign)
       .then(res => {
         this.setState({
           sign: res.data.sign_tag,
@@ -119,7 +119,11 @@ class BackendContainer extends Component {
         <div className="left-nav-box">
           <LeftNavBack
             props={this.props}
-            backendRoutes={backendRoutes}
+            backendRoutes={
+              sessionStorage.getItem("admin") === "true"
+                ? backendRoutesAdmin
+                : backendRoutes
+            }
             navType="backend"
           />
         </div>

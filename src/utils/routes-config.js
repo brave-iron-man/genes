@@ -131,10 +131,9 @@ const center = {
     }
   ]
 };
-console.log(111111111111111);
-if (JSON.parse(sessionStorage.getItem("admin"))) {
-  backendRoutes.push(center);
-}
+
+// 这是管理员的backendRoutes
+const backendRoutesAdmin = [...backendRoutes, center];
 
 const AnalysisRoutes = [
   // {
@@ -472,4 +471,9 @@ const AnalysisProcessRoutes = [
   }
 ];
 
-export { backendRoutes, AnalysisRoutes, AnalysisProcessRoutes };
+export {
+  backendRoutesAdmin,
+  backendRoutes,
+  AnalysisRoutes,
+  AnalysisProcessRoutes
+};
