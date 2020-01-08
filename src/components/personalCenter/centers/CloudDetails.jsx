@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import BreaddcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
-import api from "../../../fetch/fetch";
 import { handleFetchGet } from "../../../request/request";
 import "../../../style/cloudDetails";
 
@@ -19,13 +18,15 @@ const CloudDetails = props => {
     history.push({
       pathname: "/backend/center/cloudeditor",
       state: {
-        bread: props.location.state.editorBread,
-        route: props.location.state.route,
-        page: props.location.state.page,
-        id: props.location.state.id,
-        tag: props.location.state.tag,
-        title: props.location.state.title,
-        url: props.location.state.url
+        ...props.location.state,
+        // bread: props.location.state.editorBread,
+        // route: props.location.state.route,
+        // page: props.location.state.page,
+        // id: props.location.state.id,
+        // tag: props.location.state.tag,
+        // title: props.location.state.title,
+        // url: props.location.state.url,
+        type: "editor"
       }
     });
   };
