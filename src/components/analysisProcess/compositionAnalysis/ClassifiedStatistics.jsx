@@ -53,8 +53,6 @@ class ClassifiedStatistics extends Component {
     super(props);
     this.state = {
       project_id: "",
-      classificationLevel: "phylum",
-      topData: "",
       downloadOptions: [],
       searchValue: "",
       plainOptions: [],
@@ -204,12 +202,6 @@ class ClassifiedStatistics extends Component {
 
   selectChange = value => {
     this.state.treat = value;
-  };
-
-  inputChange = e => {
-    this.setState({
-      topData: e.target.value
-    });
   };
 
   checkBoxChange = value => {
@@ -450,7 +442,6 @@ class ClassifiedStatistics extends Component {
 
   render() {
     const {
-      classificationLevel,
       columns,
       plainOptions,
       dataSource,
@@ -501,7 +492,7 @@ class ClassifiedStatistics extends Component {
                   )}
                   <div className="image-container">
                     <div className="image">
-                      <Zmage src={img_data + `?s=${new Date().getTime()}`} />
+                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
                     </div>
                     {updateing && (
                       <div>

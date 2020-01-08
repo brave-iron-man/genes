@@ -460,7 +460,7 @@ class SpeciesClassification extends Component {
                   )}
                   <div className="image-container">
                     <div className="image">
-                      <Zmage src={img_data + `?s=${new Date().getTime()}`} />
+                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
                     </div>
                     {updateing && (
                       <div>
