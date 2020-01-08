@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Input, message, Spin, Button } from "antd";
+import { Tabs, Icon, Collapse, message, Spin, Button } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -579,37 +579,6 @@ class ClassifiedStatistics extends Component {
                       运行
                     </Button>
                   </div>
-                  {/* <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">分类水平</span>
-                      <Select defaultValue={classificationLevel}>
-                        <Option value="phylum">phylum</Option>
-                        <Option value="class">class</Option>
-                        <Option value="order">order</Option>
-                        <Option value="family">family</Option>
-                        <Option value="genus">genus</Option>
-                        <Option value="species">species</Option>
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label input-label">
-                        微生物丰度TOP
-                      </span>
-                      <Input
-                        addonBefore="TOP"
-                        defaultValue=""
-                        inputChange={this.inputChange}
-                      />
-                    </div>
-                  </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
-                  </div> */}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -664,7 +633,6 @@ class ClassifiedStatistics extends Component {
                             radioArr={[
                               { value: "top", name: "上" },
                               { value: "bottom", name: "下" },
-                              { value: "left", name: "左" },
                               { value: "right", name: "右" }
                             ]}
                             value={chartSet.legend_pos}

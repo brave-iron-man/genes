@@ -241,6 +241,7 @@ class VeenComponent extends Component {
                         selectClick={this.selectClick}
                         selected={selected}
                         iconSelectedArr={iconSelectedArr}
+                        isImageContainer={true}
                       />
                     </div>
                     {/* <div className="element-detail">
