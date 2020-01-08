@@ -1,6 +1,15 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Input, Select, Radio, Checkbox, Menu, Dropdown, Icon } from "antd";
+import {
+  Input,
+  Select,
+  Radio,
+  Checkbox,
+  Menu,
+  Dropdown,
+  Icon,
+  message
+} from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
@@ -1255,9 +1264,10 @@ class InteStripBarplot extends Component {
   downloadButton = value => {
     const svg = document.querySelector("#svg");
     const xml = new XMLSerializer().serializeToString(svg);
+
     axios({
       method: "post",
-      url: `http://192.168.0.162:5000/api/v1/transformer/svg`,
+      url: `https://www.genescloud.cn:9090/api/v1/transformer/svg`,
       data: {
         source: xml,
         prefix: "interStripBarplot",
@@ -1267,6 +1277,8 @@ class InteStripBarplot extends Component {
     }).then(res => {
       if (res.status === 200) {
         window.location.href = res.data.file_url;
+      } else {
+        message.error("下载失败!");
       }
     });
   };
