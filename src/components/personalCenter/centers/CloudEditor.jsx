@@ -11,6 +11,7 @@ import {
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import "../../../style/cloudEditor";
+import { color } from "highcharts";
 let mdParser = new MarkdownIt();
 let format = "image/jpg,image/jpeg,image/png,image/gif,image/bmp";
 const Title = props => {

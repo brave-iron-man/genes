@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import BreaddcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
-import api from "../../../fetch/fetch";
 import { handleFetchGet } from "../../../request/request";
 import "../../../style/cloudDetails";
 
@@ -25,7 +24,8 @@ const CloudDetails = props => {
         id: props.location.state.id,
         tag: props.location.state.tag,
         title: props.location.state.title,
-        url: props.location.state.url
+        url: props.location.state.url,
+        type: "editor"
       }
     });
   };
