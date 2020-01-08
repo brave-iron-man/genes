@@ -54,7 +54,12 @@ const DocList = props => {
               className="clbtd-ul-li fl"
               key={item.title}
               onClick={() =>
-                props.goDetail(props.txt, item.sub_class, item.doc_addr)
+                props.goDetail(
+                  props.txt,
+                  item.sub_class,
+                  item.doc_addr,
+                  item.title
+                )
               }
             >
               {item.sub_class}
@@ -226,7 +231,8 @@ class CloudClassroom extends Component {
             key: item.sub_class,
             title: item.sub_class,
             selectable: true,
-            url: item.doc_addr
+            url: item.doc_addr,
+            contentTitle: item.title
           });
         });
         res.data.analysis_list.map((item, index) => {
@@ -234,7 +240,8 @@ class CloudClassroom extends Component {
             key: item.sub_class,
             title: item.sub_class,
             selectable: true,
-            url: item.doc_addr
+            url: item.doc_addr,
+            contentTitle: item.title
           });
         });
         res.data.school_list.map((item, index) => {
@@ -242,13 +249,14 @@ class CloudClassroom extends Component {
             key: item.sub_class,
             title: item.sub_class,
             selectable: true,
-            url: item.doc_addr
+            url: item.doc_addr,
+            contentTitle: item.title
           });
         });
       })
       .catch(err => {});
   };
-  goDetail = (type, tag, url) => {
+  goDetail = (type, tag, url, title) => {
     let arr = [];
     if (type === "云图绘") {
       arr = this.plotArr;
@@ -263,6 +271,7 @@ class CloudClassroom extends Component {
         arr,
         type: type,
         url: url,
+        title: title,
         selectedKeys: [tag],
         expandedKeys: [type, "使用帮助", tag]
       }

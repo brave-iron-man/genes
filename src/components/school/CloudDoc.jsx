@@ -2,6 +2,7 @@ import React, { PureComponent } from "react";
 import { Tree } from "antd";
 import ReactMarkdown from "react-markdown";
 import marked from "marked";
+import $ from "jquery";
 import { history } from "../../App";
 import HomeNav from "../../components/home/HomeNav";
 import { handleFetchGet } from "../../request/request";
@@ -54,22 +55,153 @@ const { TreeNode } = Tree;
 //     class: " cdmru-li-link-1"
 //   }
 // ];
+
 export default class CloudDoc extends PureComponent {
+  // <div class='cdmc-content-title'>11</div>
+  currObj;
+  offsetTop = 0;
   state = {
+    title: "",
     md: "",
-    rightNav: [],
+    // "<h1><a class='cdmc-content-a' name='1'>111111</a></h1> \n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \n dddddddddddddddddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \ndddddkkkkk\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \nddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \n<h1><a class='cdmc-content-a' name='2'>dddddddddddddddddddd</a></h1>\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \n111111 \n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \ndddddddddddddddddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \ndddddkkkkk\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \nddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \nddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \n <h1><a class='cdmc-content-a' name='3'>111111</a></h1> \n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \n dddddddddddddddddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \ndddddkkkkk\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \nddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \n<h1><a class='cdmc-content-a' name='4'>dddddddddddddddddddd</a></h1>\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \n111111 \n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \ndddddddddddddddddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \ndddddkkkkk\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \nddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \nddddd\n\n\n \n\n \n\n \n\n \n\n \n\n \n\n \n\n \n ",
+    rightNav: [
+      // {
+      //   txt: "11",
+      //   class: "",
+      //   name: 1
+      // },
+      // {
+      //   txt: "22",
+      //   class: "",
+      //   name: 2
+      // },
+      // {
+      //   txt: "33",
+      //   class: "",
+      //   name: 3
+      // },
+      // {
+      //   txt: "44",
+      //   class: "",
+      //   name: 4
+      // }
+    ],
     selectedKeys: []
   };
   componentDidMount() {
     this.setState({
+      title: this.props.location.state.title,
       selectedKeys: this.props.location.state.selectedKeys
     });
+
+    // setTimeout(() => {
+    // let _this = this;
+    // let windowTop = 0;
+    // this.clickAnchor();
+    // this.scrollInside($(window).scrollTop());
+    // $(window).scroll(function() {
+    //   windowTop = $(window).scrollTop();
+    //   _this.scrollInside(windowTop);
+    // $(".cdm-right-ul a").each(function() {
+    //   _this.currObj = $(
+    //     "[name='" +
+    //       $(this)
+    //         .attr("href")
+    //         .replace(/#/, "") +
+    //       "']"
+    //   );
+    //   _this.offsetTop = _this.currObj.offset().top;
+    //   if (windowTop + 65 > _this.offsetTop) {
+    //     $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
+    //     $(this)
+    //       .parent("li")
+    //       .addClass("cdmr-ul-li-active");
+    //     return;
+    //   } else if (windowTop <= 60) {
+    //     $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
+    //   }
+    // });
+    // });
+    // }, 1000);
     this.getMd(this.props.location.state.url);
   }
+  scrollFn = () => {
+    let windowTop = 0;
+    let _this = this;
+    this.clickAnchor();
+    this.scrollInside($(window).scrollTop());
+    $(window).scroll(function() {
+      windowTop = $(window).scrollTop();
+      _this.scrollInside(windowTop);
+      // $(".cdm-right-ul a").each(function() {
+      //   _this.currObj = $(
+      //     "[name='" +
+      //       $(this)
+      //         .attr("href")
+      //         .replace(/#/, "") +
+      //       "']"
+      //   );
+      //   _this.offsetTop = _this.currObj.offset().top;
+      //   if (windowTop + 65 > _this.offsetTop) {
+      //     $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
+      //     $(this)
+      //       .parent("li")
+      //       .addClass("cdmr-ul-li-active");
+      //     return;
+      //   } else if (windowTop <= 60) {
+      //     $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
+      //   }
+      // });
+    });
+  };
+  scrollInside = windowTop => {
+    let _this = this;
+    $(".cdm-right-ul a").each(function() {
+      _this.currObj = $(
+        "[name='" +
+          $(this)
+            .attr("href")
+            .replace(/#/, "") +
+          "']"
+      );
+      _this.offsetTop = _this.currObj.offset().top;
+      // console.log(windowTop, offsetTop);
+      if (windowTop + 65 > _this.offsetTop) {
+        $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
+        $(this)
+          .parent("li")
+          .addClass("cdmr-ul-li-active");
+        return;
+      } else if (windowTop <= 60) {
+        $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
+      }
+    });
+  };
+  clickAnchor = function() {
+    let _this = this;
+    $(".cdm-right-ul li").click(function(e) {
+      e.preventDefault();
+      _this.currObj = $(
+        "[name='" +
+          $(this)
+            .children("a")
+            .attr("href")
+            .replace(/#/, "") +
+          "']"
+      );
+      _this.offsetTop = _this.currObj.offset().top;
+      $("html, body").animate(
+        {
+          scrollTop: _this.offsetTop - 60
+        },
+        200,
+        "swing"
+      );
+    });
+  };
   getMd = url => {
     handleFetchGet(url)
       .then(res => {
-        console.log(res);
         const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
         const h12 = /<h[12].*>.*<\/h[12]>/g;
         let html = marked(res.data.replace(/↵/g, "\n"));
@@ -101,20 +233,25 @@ export default class CloudDoc extends PureComponent {
             return params;
           }
         });
-        console.log(result);
-        console.log(arr);
-        this.setState({
-          md: result,
-          rightNav: arr
-        });
+        this.setState(
+          {
+            md: result,
+            rightNav: arr
+          },
+          () => {
+            this.scrollFn();
+          }
+        );
       })
       .catch(err => {});
   };
   onSelect = (selectedKeys, { selectedNodes }) => {
     // console.log(selectedNodes);
     if (!selectedKeys.length) return;
+    $(window).scrollTop(0);
     this.setState({
-      selectedKeys: selectedKeys
+      selectedKeys: selectedKeys,
+      title: selectedNodes[0].props.contentTitle
     });
     this.getMd(selectedNodes[0].props.url);
   };
@@ -144,17 +281,28 @@ export default class CloudDoc extends PureComponent {
           </div>
           <div className="cd-main-center">
             <div className="cdm-center-content">
+              <div className="cdmc-content-title">{this.state.title}</div>
               <ReactMarkdown source={this.state.md} escapeHtml={false} />
             </div>
           </div>
           <div className="cd-main-right">
             <ul className="cdm-right-ul">
-              <li className="cdmr-ul-li cdmr-ul-li-active">
+              {this.state.rightNav.map((item, index) => (
+                <li className="cdmr-ul-li" key={item.txt}>
+                  <a
+                    className={`cdmru-li-a ${item.class}`}
+                    href={`#${item.name}`}
+                  >
+                    {item.txt}
+                  </a>
+                </li>
+              ))}
+              {/* <li className="cdmr-ul-li cdmr-ul-li-active">
                 <a className="cdmru-li-a">16156</a>
               </li>
               <li className="cdmr-ul-li">
                 <a className="cdmru-li-a cdmru-li-link-1">1564564</a>
-              </li>
+              </li> */}
             </ul>
           </div>
         </div>

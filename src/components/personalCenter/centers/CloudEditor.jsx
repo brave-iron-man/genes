@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Input, TreeSelect, message, Select } from "antd";
+import { Input, message, Select } from "antd";
 import MdEditor from "react-markdown-editor-lite";
 import MarkdownIt from "markdown-it";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
@@ -88,9 +88,6 @@ const CloudEditor = props => {
         }
       })
       .catch(err => {});
-    // axios.get("http://192.168.0.162:9090/doc/demo.md").then(res => {
-    //   console.log(res);
-    // });
     if (props.location.state.type === "editor") {
       handleFetchGet(props.location.state.url)
         .then(res => {
@@ -175,7 +172,7 @@ const CloudEditor = props => {
         props.location.state.type === "add" ? api.document : api.update_doc,
         {
           ...params,
-          content: md,
+          content: md.replace(/↵/g, "\n"),
           title: title,
           parent_class: props.location.state.page,
           sub_class: tag
