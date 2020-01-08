@@ -1257,10 +1257,11 @@ class InteStripBarplot extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     axios({
       method: "post",
-      url: `http://192.168.0.162:5000/api/svg/${value}`,
+      url: `http://192.168.0.162:5000/api/v1/transformer/svg`,
       data: {
         source: xml,
-        name: "interStripBarplot",
+        prefix: "interStripBarplot",
+        type: value,
         size: [this.state.width, this.state.height]
       }
     }).then(res => {

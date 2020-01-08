@@ -494,7 +494,7 @@ class ClassificationAnalysis extends Component {
                   )}
                   <div className="image-container">
                     <div className="image">
-                      <Zmage src={img_data} />
+                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
                     </div>
                     {updateing && (
                       <div>
@@ -634,7 +634,7 @@ class ClassificationAnalysis extends Component {
 
                           <CheckboxComponent
                             labelName="图表样式"
-                            checkboxName="添加趋势线"
+                            checkboxName="添加网格线"
                             checked={chartSet.style}
                             checkboxChartChange={this.checkboxChartChange}
                           />

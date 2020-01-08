@@ -23,7 +23,6 @@ import {
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
-// import TreeHeatmap from "../plotComponent/TreeHeatmap";
 import api from "../../fetch/fetch";
 import $ from "jquery";
 
@@ -199,7 +198,8 @@ export default class Heatmap extends Component {
         popSelect.has(e.target).length === 0 &&
         !popBtn.is(e.target) &&
         popBtn.has(e.target).length === 0 &&
-        (!downloadBtn.is(e.target) && downloadBtn.has(e.target).length === 0)
+        !downloadBtn.is(e.target) &&
+        downloadBtn.has(e.target).length === 0
       ) {
         if (this.documentReady) {
           this.setState({
@@ -874,10 +874,6 @@ export default class Heatmap extends Component {
                   className={`${this.state.updateState ? "cursor" : ""}`}
                   alt=""
                 />
-
-                {/* 热图的d3版本的改动 */}
-                {/* <TreeHeatmap /> */}
-                {/* 如图的d3版本 */}
               </div>
               {/* 下载 */}
               <DownloadComponent
