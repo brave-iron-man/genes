@@ -1251,7 +1251,7 @@ class InteStripBarplot extends Component {
     } else if (rotate === "0") {
       xLines_path
         .selectAll("text")
-        .attr("text-anchor", "center")
+        .attr("text-anchor", "middle")
         .attr("transform", `rotate(${rotate} ${0} ${0})`);
     } else {
       xLines_path
@@ -1264,10 +1264,17 @@ class InteStripBarplot extends Component {
   downloadButton = value => {
     const svg = document.querySelector("#svg");
     const xml = new XMLSerializer().serializeToString(svg);
+    let baseURL = "";
+
+    if (process.env.NODE_ENV === "development") {
+      baseURL = "https://www.genescloud.cn:9090/api/v1/";
+    } else {
+      baseURL = "https://www.genescloud.cn/api/v1/";
+    }
 
     axios({
       method: "post",
-      url: `https://www.genescloud.cn:9090/api/v1/transformer/svg`,
+      url: `${baseURL}transformer/svg`,
       data: {
         source: xml,
         prefix: "interStripBarplot",
