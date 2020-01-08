@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { history } from "../../../App";
-import { GETSERIALIZE } from "../../../request/request";
+import { handleFetchGet } from "../../../request/request";
 import api from "../../../fetch/fetch";
 import "../../../style/chartOverview";
 import "../../../style/analysisProcess";
@@ -14,7 +14,7 @@ class DrawTool extends Component {
   }
 
   componentDidMount() {
-    GETSERIALIZE(api.showplottool)
+    handleFetchGet(api.showplottool)
       .then(res => {
         if (res.status === 200) {
           this.setState({

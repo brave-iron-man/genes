@@ -104,16 +104,16 @@ const AnalysisRecommend = props => {
     </Fragment>
   );
 };
-const plotState = {
-  successed: {
-    class: " pplbpf-txt-success",
-    txt: "完成"
-  },
-  failed: {
-    class: " pplbpf-txt-fail",
-    txt: "失败"
-  }
-};
+// const plotState = {
+//   successed: {
+//     class: " pplbpf-txt-success",
+//     txt: "完成"
+//   },
+//   failed: {
+//     class: " pplbpf-txt-fail",
+//     txt: "失败"
+//   }
+// };
 
 // 状态转换
 const stateTranform = state => {
@@ -213,7 +213,6 @@ const judgeProcess = (type, state) => {
       };
       break;
   }
-  console.log(obj);
   return obj;
 };
 
