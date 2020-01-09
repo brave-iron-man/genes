@@ -1264,29 +1264,14 @@ class InteStripBarplot extends Component {
   downloadButton = value => {
     const svg = document.querySelector("#svg");
     const xml = new XMLSerializer().serializeToString(svg);
-    let baseURL = "";
 
-    if (process.env.NODE_ENV === "development") {
-      baseURL = "https://www.genescloud.cn:9090/api/v1/";
-    } else {
-      baseURL = "https://www.genescloud.cn/api/v1/";
-    }
-
-    axios({
-      method: "post",
-      url: `${baseURL}transformer/svg`,
-      data: {
-        source: xml,
-        prefix: "interStripBarplot",
-        type: value,
-        size: [this.state.width, this.state.height]
-      }
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "interStripBarplot",
+      type: value,
+      size: [this.state.width, this.state.height]
     }).then(res => {
-      if (res.status === 200) {
-        window.location.href = res.data.file_url;
-      } else {
-        message.error("下载失败!");
-      }
+      window.location.href = res.data.file_url;
     });
   };
 
