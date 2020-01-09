@@ -280,6 +280,7 @@ export default class Feedback extends Component {
         }
       },
       customRequest: obj => {
+        console.log(obj);
         if (this.state.attach.indexOf(obj.file.name) === -1) {
           ++count;
         }

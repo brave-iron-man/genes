@@ -57,19 +57,76 @@ export default class UploadAvator extends Component {
   //上传头像
   avatarFn = () => {
     if (this.state.errState !== 2) return;
-    handleFetchPostJson(api.avatar, this.state.formData)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.props.setAvatar(res.data.avatar);
-          this.props.update(1);
-        } else {
-          message.error("上传失败");
-        }
-      })
-      .catch(err => {});
+    // handleFetchPostJson(api.avatar, this.state.formData)
+    //   .then(res => {
+    //     if (res.data.code === 2000) {
+    //       this.props.setAvatar(res.data.avatar);
+    //       this.props.update(1);
+    //     } else {
+    //       message.error("上传失败");
+    //     }
+    //   })
+    //   .catch(err => {});
   };
 
   render() {
+    // 本地文件上传
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".jpg, .jpeg, .png",
+      beforeUpload: file => {
+        if (
+          file.type !== "image/png" &&
+          file.type !== "image/jpg" &&
+          file.type !== "image/jpeg"
+        ) {
+          this.setState({
+            value: "文件格式不正确！",
+            errState: 1
+          });
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.setState({
+            value: "文件最大不超过2M！",
+            errState: 1
+          });
+          return false;
+        }
+      },
+      onError(err) {
+        this.setState({
+          value: "文件上传失败，请重新上传",
+          errState: 1
+        });
+      },
+      customRequest: ({
+        action,
+        data,
+        file,
+        filename,
+        headers,
+        onError,
+        onProgress,
+        onSuccess,
+        withCredentials
+      }) => {
+        const formData = new FormData();
+        formData.append("user_avatar", file);
+        handleFetchPostJson(api.avatar, formData)
+          .then(res => {
+            if (res.data.code === 2000) {
+              this.props.setAvatar(res.data.avatar);
+              this.props.update(1);
+              this.setState({
+                errState: 2
+              });
+            } else {
+              message.error("上传失败");
+            }
+          })
+          .catch(onError);
+      }
+    };
     return (
       <div className="upload-avator-wrap">
         <div className="upload-avator">
@@ -94,11 +151,12 @@ export default class UploadAvator extends Component {
                   }`}
                 />
                 <Upload
-                  showUploadList={false}
-                  beforeUpload={this.beforeUpload}
-                  onChange={this.fileChange}
-                  action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                  accept=".jpg, .jpeg, .png"
+                  {...uploadProps}
+                  // showUploadList={false}
+                  // beforeUpload={this.beforeUpload}
+                  // onChange={this.fileChange}
+                  // action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                  // accept=".jpg, .jpeg, .png"
                 >
                   <Button className="select">选择文件</Button>
                 </Upload>

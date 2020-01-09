@@ -273,7 +273,7 @@ export default class PieNetwork extends Component {
         popBtn.has(e.target).length === 0 &&
         !fileInput.is(e.target) &&
         fileInput.has(e.target).length === 0 &&
-        (!downloadBtn.is(e.target) && downloadBtn.has(e.target).length === 0)
+        !downloadBtn.is(e.target) && downloadBtn.has(e.target).length === 0
       ) {
         if (this.documentReady) {
           this.setState(() => ({
@@ -1034,6 +1034,156 @@ export default class PieNetwork extends Component {
 
   render() {
     this.documentReady = true;
+    // 本地文件上传
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          this.uploadErr("文件格式不正确！");
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.uploadErr("文件最大不超过2M！");
+          return false;
+        }
+      },
+      onError(err) {
+        this.uploadErr("文件上传失败");
+      },
+      customRequest: ({
+        action,
+        data,
+        file,
+        filename,
+        headers,
+        onError,
+        onProgress,
+        onSuccess,
+        withCredentials
+      }) => {
+        const formData = new FormData();
+        formData.append("localfile", file);
+        handleFetchPostJson(api.uploadlocal, formData)
+          .then(res => {
+            if (res.data.code === 2000) {
+              if (this.ready) {
+                var data = columnsData(res.data);
+                if (!this.state.selectIndex) {
+                  this.setState(
+                    () => ({
+                      errorData: "文件上传成功",
+                      submitState: 0,
+                      uploadData: true,
+                      datumData: data.data,
+                      datumColumns: data.columns,
+                      data_file: res.data.file_save_path,
+                      isFontweight1: true
+                    }),
+                    () => {
+                      timerData = setTimeout(() => {
+                        this.setState(
+                          () => ({
+                            uploadData: false,
+                            errorData: ""
+                          }),
+                          () => {
+                            clearTimeout(timerData);
+                          }
+                        );
+                      }, 3000);
+                    }
+                  );
+                } else if (this.state.selectIndex === 1) {
+                  this.setState(
+                    () => ({
+                      errorGroup: "文件上传成功",
+                      submitState: 0,
+                      uploadGroup: true,
+                      groupData: data.data,
+                      groupColumns: data.columns,
+                      group_file: res.data.file_save_path,
+                      isFontweight2: true
+                    }),
+                    () => {
+                      timerGroup = setTimeout(() => {
+                        this.setState(
+                          () => ({
+                            uploadGroup: false,
+                            errorGroup: ""
+                          }),
+                          () => {
+                            clearTimeout(timerGroup);
+                          }
+                        );
+                      }, 3000);
+                    }
+                  );
+                } else {
+                  this.setState(
+                    () => ({
+                      errorNetwork: "文件上传成功",
+                      submitState: 0,
+                      uploadNetwork: true,
+                      networkData: data.data,
+                      networkColumns: data.columns,
+                      network_file: res.data.file_save_path,
+                      isFontweight3: true
+                    }),
+                    () => {
+                      timerNetwork = setTimeout(() => {
+                        this.setState(
+                          () => ({
+                            uploadNetwork: false,
+                            errorNetwork: ""
+                          }),
+                          () => {
+                            clearTimeout(timerNetwork);
+                          }
+                        );
+                      }, 3000);
+                    }
+                  );
+                }
+              }
+            } else {
+              if (!this.state.selectIndex) {
+                this.setState(() => ({
+                  errorData:
+                    (res &&
+                      res.data &&
+                      (res.data.message ||
+                        (res.data.non_field_errors &&
+                          res.data.non_field_errors[0]))) ||
+                    "文件格式有问题，请重新上传！"
+                }));
+              } else if (this.state.selectIndex === 1) {
+                this.setState(() => ({
+                  errorGroup:
+                    (res &&
+                      res.data &&
+                      (res.data.message ||
+                        (res.data.non_field_errors &&
+                          res.data.non_field_errors[0]))) ||
+                    "文件格式有问题，请重新上传！"
+                }));
+              } else {
+                this.setState(() => ({
+                  errorNetwork:
+                    (res &&
+                      res.data &&
+                      (res.data.message ||
+                        (res.data.non_field_errors &&
+                          res.data.non_field_errors[0]))) ||
+                    "文件格式有问题，请重新上传！"
+                }));
+              }
+            }
+          })
+          .catch(onError);
+      }
+    };
     return (
       <div className="plot three-dimensionpac">
         <div className="plot-content">
@@ -1167,11 +1317,12 @@ export default class PieNetwork extends Component {
                     >
                       <Upload
                         disabled={storageFn("token") ? false : true}
-                        beforeUpload={this.beforeUpload}
-                        onChange={this.fileChange}
-                        showUploadList={false}
-                        action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                        accept=".txt, .csv, .tsv"
+                        {...uploadProps}
+                        // beforeUpload={this.beforeUpload}
+                        // onChange={this.fileChange}
+                        // showUploadList={false}
+                        // action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                        // accept=".txt, .csv, .tsv"
                       >
                         <div
                           className={`local${

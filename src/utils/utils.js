@@ -66,7 +66,8 @@ export const interacteRouter = [
   "NetWorkPlot",
   "MutuBoxPlot",
   "ScatterPlot",
-  "InteAbundancePlot"
+  "InteAbundancePlot",
+  "InteStripBarplot"
 ];
 
 //保留两位小数

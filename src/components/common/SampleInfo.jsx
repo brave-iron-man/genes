@@ -13,7 +13,11 @@ import {
 } from "antd";
 import axios from "axios";
 import api from "../../fetch/fetch";
-import { handleFetchGet, handleFetchPost } from "../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPost,
+  handleFetchPostJson
+} from "../../request/request";
 import { sampleRe, storageFn, baseUrlJson } from "../../utils/utils";
 import "../../style/sampleInfo";
 
@@ -412,6 +416,48 @@ class SampleInfo extends Component {
         })
       };
     });
+    // 本地文件上传
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".tsv",
+      beforeUpload: file => {
+        if (!file.name.endsWith(".tsv")) {
+          message.error("请上传tsv格式文件！");
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          message.error("上传的文件不能大于2M！");
+          return false;
+        }
+      },
+      onError(err) {},
+      customRequest: ({
+        action,
+        data,
+        file,
+        filename,
+        headers,
+        onError,
+        onProgress,
+        onSuccess,
+        withCredentials
+      }) => {
+        const formData = new FormData();
+        formData.append("seq_tsv_file", file);
+        formData.append("seq_data_path", this.props.path);
+        handleFetchPostJson(api.upload_seqtsv, formData)
+          .then(res => {
+            if (res.data.code === 2000) {
+              this.setState({
+                dataSource: [...data(res.data.res_list)]
+              });
+              message.success("上传成功！");
+            } else {
+              message.error(res.data.message);
+            }
+          })
+          .catch(onError);
+      }
+    };
     return (
       <Modal
         title="样品信息"
@@ -427,11 +473,12 @@ class SampleInfo extends Component {
             <div className="si-c-header-txt">样品对应信息表</div>
             <div className="si-c-header-icon">
               <Upload
-                accept=".tsv"
-                showUploadList={false}
-                action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                beforeUpload={this.beforeUpload}
-                onChange={this.onChange}
+                // accept=".tsv"
+                // showUploadList={false}
+                // action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                // beforeUpload={this.beforeUpload}
+                // onChange={this.onChange}
+                {...uploadProps}
                 disabled={this.state.count ? false : true}
                 className={`${this.state.count ? "cursor" : ""}`}
               >

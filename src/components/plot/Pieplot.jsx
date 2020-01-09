@@ -1199,6 +1199,80 @@ export default class Pieplot extends Component {
 
   render() {
     this.documentReady = true;
+    // 本地文件上传
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          this.setState({
+            error: "文件格式不正确！"
+          });
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.setState({
+            error: "文件最大不超过2M！"
+          });
+          return false;
+        }
+      },
+      onError(err) {
+        this.setState({
+          error: "文件上传失败"
+        });
+      },
+      customRequest: ({
+        action,
+        data,
+        file,
+        filename,
+        headers,
+        onError,
+        onProgress,
+        onSuccess,
+        withCredentials
+      }) => {
+        const formData = new FormData();
+        formData.append("localfile", file);
+        handleFetchPostJson(api.pieplotLocal, formData)
+          .then(res => {
+            if (res.data.code === 2000) {
+              if (this.ready) {
+                var data = columnsData(res.data);
+                this.setState(
+                  {
+                    data: data.data,
+                    submitState: 0,
+                    uploadState: true,
+                    error: "文件上传成功",
+                    columns: data.columns,
+                    otherSeries: res.data.plot_data,
+                    plot_file_path: res.data.local_filepath,
+                    isFontweight: true
+                  },
+                  () => {
+                    this.timer = setTimeout(() => {
+                      this.setState({
+                        error: "",
+                        uploadState: false
+                      });
+                    }, 3000);
+                  }
+                );
+              }
+            } else {
+              this.setState({
+                error:
+                  (res && res.data && res.data.message) ||
+                  "文件格式有问题，请重新上传！"
+              });
+            }
+          })
+          .catch(onError);
+      }
+    };
     return (
       <div className="plot pie-plot">
         <div className="plot-content">
@@ -1225,8 +1299,9 @@ export default class Pieplot extends Component {
               showUpload={this.showUpload}
               select={this.state.select}
               fileTab={this.fileTab}
-              beforeUpload={this.beforeUpload}
-              fileChange={this.fileChange}
+              // beforeUpload={this.beforeUpload}
+              // fileChange={this.fileChange}
+              uploadProps={uploadProps}
               fileState={this.state.fileState}
               uploadState={this.state.uploadState}
               error={this.state.error}

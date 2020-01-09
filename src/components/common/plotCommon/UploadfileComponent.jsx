@@ -63,11 +63,12 @@ class UploadfileComponent extends Component {
               >
                 <Upload
                   disabled={storageFn("token") ? false : true}
-                  beforeUpload={this.beforeUpload}
-                  onChange={this.fileChange}
-                  showUploadList={false}
-                  action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                  accept=".txt, .csv, .tsv"
+                  {...this.props.uploadProps}
+                  // beforeUpload={this.beforeUpload}
+                  // onChange={this.fileChange}
+                  // showUploadList={false}
+                  // action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                  // accept=".txt, .csv, .tsv"
                 >
                   <div
                     className={`local${

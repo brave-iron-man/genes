@@ -731,7 +731,7 @@ class InteStripBarplot extends Component {
                 dataSource: data.data,
                 uploadState: true,
                 columns: data.columns,
-                plot_file_path: res.data.sample_filepath,
+                plot_file_path: res.data.plot_file_path,
                 isFontweight: true,
                 dataSource_chart: dataSource,
                 columns_chart: res.data.plot_data.columns,

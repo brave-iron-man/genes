@@ -850,6 +850,83 @@ export default class Heatmap extends Component {
 
   render() {
     this.documentReady = true;
+    // 本地文件上传
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          this.setState({
+            error: "文件格式不正确！"
+          });
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.setState({
+            error: "文件最大不超过2M！"
+          });
+          return false;
+        }
+      },
+      onError(err) {
+        this.setState({
+          error: "文件上传失败"
+        });
+      },
+      customRequest: ({
+        action,
+        data,
+        file,
+        filename,
+        headers,
+        onError,
+        onProgress,
+        onSuccess,
+        withCredentials
+      }) => {
+        const formData = new FormData();
+        formData.append("localfile", file);
+        handleFetchPostJson(api.uploadlocal, formData)
+          .then(res => {
+            if (res.data.code === 2000) {
+              if (this.ready) {
+                var data = columnsData(res.data);
+                this.setState(
+                  {
+                    plot_file_path: res.data.file_save_path,
+                    isFontweight: true,
+                    columns: data.columns,
+                    data: data.data,
+                    error: "文件上传成功",
+                    submitState: 0,
+                    uploadState: true
+                  },
+                  () => {
+                    this.state.timer = setTimeout(() => {
+                      this.setState({
+                        uploadState: false,
+                        error: ""
+                      });
+                    }, 3000);
+                  }
+                );
+              }
+            } else {
+              this.setState({
+                error:
+                  (res &&
+                    res.data &&
+                    (res.data.message ||
+                      (res.data.non_field_errors &&
+                        res.data.non_field_errors[0]))) ||
+                  "文件格式有问题，请重新上传！"
+              });
+            }
+          })
+          .catch(onError);
+      }
+    };
     return (
       <div className="plot">
         <div className="plot-content">
@@ -899,8 +976,9 @@ export default class Heatmap extends Component {
               showUpload={this.showUpload}
               select={this.state.select}
               fileTab={this.fileTab}
-              beforeUpload={this.beforeUpload}
-              fileChange={this.fileChange}
+              // beforeUpload={this.beforeUpload}
+              // fileChange={this.fileChange}
+              uploadProps={uploadProps}
               fileState={this.state.fileState}
               uploadState={this.state.uploadState}
               error={this.state.error}
