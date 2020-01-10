@@ -1260,12 +1260,15 @@ export default class Pcaplot extends Component {
                   </div>
                 </ItemListContainer>
               </ul>
+            </AdjustmentContainer>
+            {/* 更新视图 */}
+            {this.state.tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
                 updateState={this.state.updateState}
                 updateTxt={this.state.updateTxt}
               />
-            </AdjustmentContainer>
+            )}
           </div>
         </div>
       </div>

@@ -273,7 +273,8 @@ export default class PieNetwork extends Component {
         popBtn.has(e.target).length === 0 &&
         !fileInput.is(e.target) &&
         fileInput.has(e.target).length === 0 &&
-        !downloadBtn.is(e.target) && downloadBtn.has(e.target).length === 0
+        !downloadBtn.is(e.target) &&
+        downloadBtn.has(e.target).length === 0
       ) {
         if (this.documentReady) {
           this.setState(() => ({
@@ -1879,14 +1880,15 @@ export default class PieNetwork extends Component {
                   </div>
                 </li>
               </ul>
-
-              {/* 更新视图 */}
+            </AdjustmentContainer>
+            {/* 更新视图 */}
+            {this.state.tabPN === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
                 updateState={this.state.updateState}
                 updateTxt={this.state.updateTxt}
               />
-            </AdjustmentContainer>
+            )}
           </div>
         </div>
       </div>
