@@ -37,7 +37,6 @@ export default class CloudDoc extends PureComponent {
   };
   scrollInside = windowTop => {
     let _this = this;
-    if (!$(".cdm-right-ul a")) return;
     $(".cdm-right-ul a").each(function() {
       _this.currObj = $(
         "[name='" +
@@ -46,22 +45,22 @@ export default class CloudDoc extends PureComponent {
             .replace(/#/, "") +
           "']"
       );
-      console.log(11);
-      _this.offsetTop = _this.currObj.offset().top;
-      if (windowTop + 105 > _this.offsetTop) {
-        $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
-        $(this)
-          .parent("li")
-          .addClass("cdmr-ul-li-active");
-        return;
-      } else if (windowTop <= 90) {
-        $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
+      if (_this.currObj.offset() && _this.currObj.offset().top) {
+        _this.offsetTop = _this.currObj.offset().top;
+        if (windowTop + 105 > _this.offsetTop) {
+          $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
+          $(this)
+            .parent("li")
+            .addClass("cdmr-ul-li-active");
+          return;
+        } else if (windowTop <= 90) {
+          $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
+        }
       }
     });
   };
   clickAnchor = function() {
     let _this = this;
-    if (!$(".cdm-right-ul li")) return;
     $(".cdm-right-ul li").click(function(e) {
       e.preventDefault();
       _this.currObj = $(
@@ -72,15 +71,16 @@ export default class CloudDoc extends PureComponent {
             .replace(/#/, "") +
           "']"
       );
-      console.log(22);
-      _this.offsetTop = _this.currObj.offset().top;
-      $("html, body").animate(
-        {
-          scrollTop: _this.offsetTop - 103
-        },
-        200,
-        "swing"
-      );
+      if (_this.currObj.offset() && _this.currObj.offset().top) {
+        _this.offsetTop = _this.currObj.offset().top;
+        $("html, body").animate(
+          {
+            scrollTop: _this.offsetTop - 103
+          },
+          200,
+          "swing"
+        );
+      }
     });
   };
   getMd = url => {
