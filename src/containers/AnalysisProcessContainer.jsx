@@ -17,7 +17,7 @@ class AnalysisProcessContainer extends Component {
 
   render() {
     return (
-      <div className="backend-container">
+      <div className="backend-container analysisProcess-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
           <BackendNav />

@@ -1391,12 +1391,15 @@ export default class Pca3d extends Component {
                   </div>
                 </ItemListContainer>
               </ul>
+            </AdjustmentContainer>
+            {/* 更新视图 */}
+            {this.state.tab3d === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
                 updateState={this.state.updateState}
                 updateTxt={this.state.updateTxt}
               />
-            </AdjustmentContainer>
+            )}
           </div>
         </div>
       </div>
