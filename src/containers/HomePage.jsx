@@ -197,7 +197,13 @@ class HomePage extends Component {
             </li>
           </ul>
           <div className="h-modules-bottom">
-            2019-2020 genescloud.cn 版权所有 沪ICP备16045426号-2
+            2019-2020 genescloud.cn 版权所有{" "}
+            <a
+              style={{ color: "rgba(255, 255, 255, 0.8)" }}
+              href=" http://www.beian.miit.gov.cn"
+            >
+              沪ICP备16045426号-2
+            </a>
           </div>
         </div>
       </div>

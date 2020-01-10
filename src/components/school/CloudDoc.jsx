@@ -131,7 +131,7 @@ export default class CloudDoc extends PureComponent {
     $(window).scrollTop(0);
     this.setState({
       selectedKeys: selectedKeys,
-      title: selectedNodes[0].props.contentTitle
+      title: selectedNodes[0].props.title
     });
     this.getMd(selectedNodes[0].props.url);
   };

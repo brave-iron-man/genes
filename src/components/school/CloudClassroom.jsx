@@ -37,32 +37,37 @@ const DocList = props => {
   return (
     <Fragment>
       <div className="clbt-doc-icon">
-        <IconFontSymbol
-          icon={props.icon}
-          style={{
-            marginRight: 5,
-            fontWeight: "normal",
-            fontSize: 20
-          }}
-        />
-        {props.txt}
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <IconFontSymbol
+            icon={props.icon}
+            style={{
+              marginRight: 5,
+              fontWeight: "normal",
+              fontSize: 20
+            }}
+          />
+          {props.txt}
+        </div>
+        <span
+          className={`clbt-doc-more${props.arr.length ? "" : " hide"}`}
+          onClick={() =>
+            props.goDetail(props.txt, props.arr[0].doc_addr, props.arr[0].title)
+          }
+        >
+          查看更多>
+        </span>
       </div>
       {props.arr.length ? (
         <ul className="clbt-doc-ul clear">
-          {props.arr.map((item, index) => (
+          {props.arr.slice(0, 30).map((item, index) => (
             <li
               className="clbtd-ul-li fl"
               key={item.title}
               onClick={() =>
-                props.goDetail(
-                  props.txt,
-                  item.sub_class,
-                  item.doc_addr,
-                  item.title
-                )
+                props.goDetail(props.txt, item.doc_addr, item.title)
               }
             >
-              {item.sub_class}
+              {item.title}
             </li>
           ))}
         </ul>
@@ -228,35 +233,32 @@ class CloudClassroom extends Component {
         });
         res.data.plot_list.map((item, index) => {
           this.plotArr[0].children[0].children.push({
-            key: item.sub_class,
-            title: item.sub_class,
+            key: item.title,
+            title: item.title,
             selectable: true,
-            url: item.doc_addr,
-            contentTitle: item.title
+            url: item.doc_addr
           });
         });
         res.data.analysis_list.map((item, index) => {
           this.analysisArr[0].children[0].children.push({
-            key: item.sub_class,
-            title: item.sub_class,
+            key: item.title,
+            title: item.title,
             selectable: true,
-            url: item.doc_addr,
-            contentTitle: item.title
+            url: item.doc_addr
           });
         });
         res.data.school_list.map((item, index) => {
           this.schoolArr[0].children[0].children.push({
-            key: item.sub_class,
-            title: item.sub_class,
+            key: item.title,
+            title: item.title,
             selectable: true,
-            url: item.doc_addr,
-            contentTitle: item.title
+            url: item.doc_addr
           });
         });
       })
       .catch(err => {});
   };
-  goDetail = (type, tag, url, title) => {
+  goDetail = (type, url, title) => {
     let arr = [];
     if (type === "云图绘") {
       arr = this.plotArr;
@@ -272,8 +274,8 @@ class CloudClassroom extends Component {
         type: type,
         url: url,
         title: title,
-        selectedKeys: [tag],
-        expandedKeys: [type, "使用帮助", tag]
+        selectedKeys: [title],
+        expandedKeys: [type, "使用帮助", title]
       }
     });
   };
