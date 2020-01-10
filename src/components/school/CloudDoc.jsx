@@ -185,7 +185,7 @@ export default class CloudDoc extends PureComponent {
           >
             <ul className="cdm-right-ul">
               {this.state.rightNav.map((item, index) => (
-                <li className="cdmr-ul-li" key={item.txt}>
+                <li className="cdmr-ul-li" key={index}>
                   <a
                     className={`cdmru-li-a ${item.class}`}
                     href={`#${item.name}`}
