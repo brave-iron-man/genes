@@ -117,14 +117,12 @@ export default class CloudDoc extends PureComponent {
             return params;
           }
         });
-        console.log(arr);
         this.setState(
           {
             md: result,
             rightNav: arr
           },
           () => {
-            console.log(this.state.rightNav);
             this.scrollFn();
           }
         );
