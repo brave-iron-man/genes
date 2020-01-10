@@ -37,6 +37,7 @@ export default class CloudDoc extends PureComponent {
   };
   scrollInside = windowTop => {
     let _this = this;
+    if (!$(".cdm-right-ul a")) return;
     $(".cdm-right-ul a").each(function() {
       _this.currObj = $(
         "[name='" +
@@ -59,6 +60,7 @@ export default class CloudDoc extends PureComponent {
   };
   clickAnchor = function() {
     let _this = this;
+    if (!$(".cdm-right-ul li")) return;
     $(".cdm-right-ul li").click(function(e) {
       e.preventDefault();
       _this.currObj = $(

@@ -11,6 +11,7 @@ import ChartOverviewContainer from "./containers/ChartOverviewContainer";
 import AnalysisContainer from "./containers/AnalysisContainer";
 import AnalysisProcessContainer from "./containers/AnalysisProcessContainer";
 import CloudClassromContainer from "./containers/CloudClassromContainer";
+import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
 import "./style/base";
 
 import { Provider } from "react-redux";
@@ -58,6 +59,11 @@ class App extends Component {
             <Route path="/chart" component={ChartOverviewContainer} />
             <Route path="/login" component={LoginContainer} />
             <Route path="/register" component={RegisterContainer} />
+            <Route
+              path="/retrievepassword"
+              component={RetrievePasswordContainer}
+            />
+            {/* <Route path="/UpdateSuccess" component={UpdateSuccess} /> */}
             <Route path="/sportContainer" component={SportContainer} />
             <Redirect to="/home" />
           </Switch>

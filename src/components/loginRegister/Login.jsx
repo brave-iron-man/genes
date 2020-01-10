@@ -168,7 +168,7 @@ class Login extends Component {
   goPassword = () => {
     history.push({
       pathname: "/retrievepassword",
-      query: {
+      state: {
         login: "login"
       }
     });
