@@ -46,6 +46,7 @@ export default class CloudDoc extends PureComponent {
             .replace(/#/, "") +
           "']"
       );
+      console.log(11);
       _this.offsetTop = _this.currObj.offset().top;
       if (windowTop + 105 > _this.offsetTop) {
         $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
@@ -71,6 +72,7 @@ export default class CloudDoc extends PureComponent {
             .replace(/#/, "") +
           "']"
       );
+      console.log(22);
       _this.offsetTop = _this.currObj.offset().top;
       $("html, body").animate(
         {
