@@ -1313,6 +1313,86 @@ class InteStripBarplot extends Component {
         </Menu.Item>
       </Menu>
     );
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          this.setState({
+            error: "文件格式不正确！"
+          });
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.setState({
+            error: "文件最大不超过2M！"
+          });
+          return false;
+        }
+      },
+      onError(err) {
+        this.setState({
+          error: "文件上传失败"
+        });
+      },
+      customRequest: ({
+        action,
+        data,
+        file,
+        filename,
+        headers,
+        onError,
+        onProgress,
+        onSuccess,
+        withCredentials
+      }) => {
+        const formData = new FormData();
+        formData.append("localfile", file);
+        handleFetchPostJson("plot/strip_local/", formData)
+          .then(res => {
+            if (res.data.code === 2000) {
+              if (this.ready) {
+                var data = columnsData(res.data);
+                let originData = [...res.data.show_data];
+                let dataSource = [...res.data.plot_data.dataSource];
+                dataSource = dataConversion(originData, dataSource);
+
+                this.setState(
+                  {
+                    submitState: 0,
+                    dataSource: data.data,
+                    uploadState: true,
+                    columns: data.columns,
+                    plot_file_path: res.data.local_filepath,
+                    isFontweight: true,
+                    error: "文件上传成功",
+                    dataSource_chart: dataSource,
+                    columns_chart: res.data.plot_data.columns,
+                    samples: [...res.data.plot_data.samples],
+                    eventsArr: [...res.data.plot_data.samples]
+                  },
+                  () => {
+                    timer = setTimeout(() => {
+                      this.setState({
+                        error: "",
+                        uploadState: false
+                      });
+                    }, 3000);
+                  }
+                );
+              }
+            } else {
+              this.setState({
+                error:
+                  (res && res.data && res.data.message) ||
+                  "文件格式有问题，请重新上传！"
+              });
+            }
+          })
+          .catch(onError);
+      }
+    };
 
     return (
       <div className="plot bar-plot">
@@ -1363,8 +1443,9 @@ class InteStripBarplot extends Component {
               showUpload={this.showUpload}
               select={select}
               fileTab={this.fileTab}
-              beforeUpload={this.beforeUpload}
-              fileChange={this.fileChange}
+              uploadProps={uploadProps}
+              // beforeUpload={this.beforeUpload}
+              // fileChange={this.fileChange}
               fileState={fileState}
               uploadState={uploadState}
               error={error}
