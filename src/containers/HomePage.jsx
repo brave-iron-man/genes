@@ -204,6 +204,21 @@ class HomePage extends Component {
             >
               沪ICP备16045426号-2
             </a>
+            <a
+              style={{ color: "rgba(255, 255, 255, 0.8)" }}
+              href="http://www.beian.gov.cn/portal/registerSystemInfo?spm=5176.12825654.7y9jhqsfz.111.3dbd2c4aAmpuAf&aly_as=HZpuohYS "
+            >
+              <img
+                src={require("./../image/police.png")}
+                style={{
+                  width: 20,
+                  marginLeft: 30,
+                  marginRight: 5,
+                  verticalAlign: "sub"
+                }}
+              />
+              网安备案号: 沪公网安备 31011802003940号
+            </a>
           </div>
         </div>
       </div>
