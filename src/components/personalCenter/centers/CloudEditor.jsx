@@ -1,4 +1,4 @@
-import React, { PureComponent } from "react";
+import React, { Component } from "react";
 import { Input, message, Select } from "antd";
 import MdEditor from "react-markdown-editor-lite";
 import MarkdownIt from "markdown-it";
@@ -33,10 +33,12 @@ const tagFn = param => {
   }
   return tag;
 };
-export default class CloudEditor extends PureComponent {
+export default class CloudEditor extends Component {
   state = {
     title: this.props.location.state.title,
     tag: this.props.location.state.tag,
+    title: "",
+    tag: "",
     select: [],
     error: "",
     md: ""

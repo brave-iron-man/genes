@@ -47,6 +47,7 @@ export default class CloudCenter extends PureComponent {
     selectedRowKeys: []
   };
   componentDidMount() {
+    console.log(this.props);
     this.plotList();
   }
   dataFn = data => {
@@ -117,6 +118,7 @@ export default class CloudCenter extends PureComponent {
   };
   // 去编辑
   goEditor = obj => {
+    console.log(this.props.page);
     history.push({
       pathname: "/backend/center/cloudeditor",
       state: {
@@ -194,7 +196,11 @@ export default class CloudCenter extends PureComponent {
         </div>
         <div className="cloud-plot-main">
           {this.state.show ? (
-            <DocCenterEmpty newBread={this.props.newBread} />
+            <DocCenterEmpty
+              newBread={this.props.newBread}
+              page={this.props.page}
+              route={this.props.route}
+            />
           ) : (
             ""
           )}

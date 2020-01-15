@@ -19,7 +19,10 @@ const DocCenterEmpty = props => {
     history.push({
       pathname: "/backend/center/cloudeditor",
       state: {
-        bread: props.newBread
+        type: "add",
+        bread: props.newBread,
+        page: props.page,
+        route: props.route
       }
     });
   };
