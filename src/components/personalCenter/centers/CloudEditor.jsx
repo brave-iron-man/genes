@@ -34,17 +34,28 @@ const tagFn = param => {
   return tag;
 };
 export default class CloudEditor extends Component {
-  state = {
-    title: this.props.location.state.title,
-    tag: this.props.location.state.tag,
-    title: "",
-    tag: "",
-    select: [],
-    error: "",
-    md: ""
-  };
+  constructor(props) {
+    super(props);
+    this.state = {
+      title: "",
+      tag: "",
+      title: "",
+      tag: "",
+      select: [],
+      error: "",
+      md: ""
+    };
+  }
 
   componentDidMount() {
+    this.setState(state => ({
+      title: this.props.location.state.title
+        ? this.props.location.state.title
+        : state.title,
+      tag: this.props.location.state.tag
+        ? this.props.location.state.tag
+        : state.tag
+    }));
     this.subClass();
     if (this.props.location.state.type === "editor") {
       this.getMd();

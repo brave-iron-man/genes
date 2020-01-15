@@ -35,6 +35,9 @@ const AsyncAnalyseProject = asyncBackendComponent(() =>
 const AsyncProjectData = asyncBackendComponent(() =>
   import("../components/personalCenter/items/ProjectData")
 );
+const AsyncProjectManage = asyncBackendComponent(() =>
+  import("../components/personalCenter/items/ProjectManage")
+);
 const AsyncAnalysisProcess = asyncBackendComponent(() =>
   import("../components/personalCenter/applys/AnalysisProcess")
 );
@@ -130,6 +133,11 @@ class BackendRouter extends React.Component {
           path="/backend/itemWrap/projectData"
           exact
           component={AsyncProjectData}
+        />
+        <Route
+          path="/backend/itemWrap/projectManage"
+          exact
+          component={AsyncProjectManage}
         />
         <Route
           path="/backend/applyWrap/analysisProcess"

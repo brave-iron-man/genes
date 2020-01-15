@@ -53,7 +53,6 @@ const icon = {
 export default class LeftNav extends Component {
   constructor(props) {
     super(props);
-    console.log(props.backendRoutes);
     this.state = {
       backendRoutes: props.backendRoutes,
       defaultOpenKeys: [],

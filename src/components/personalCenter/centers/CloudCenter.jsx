@@ -47,7 +47,6 @@ export default class CloudCenter extends PureComponent {
     selectedRowKeys: []
   };
   componentDidMount() {
-    console.log(this.props);
     this.plotList();
   }
   dataFn = data => {
