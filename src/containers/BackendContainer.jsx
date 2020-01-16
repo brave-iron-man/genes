@@ -113,6 +113,7 @@ class BackendContainer extends Component {
           <BackendNav
             userInfo={{ ...this.state, type: 1 }}
             setUser={this.setUser}
+            isShow={true}
           />
         </div>
         {/* 左侧导航栏 */}

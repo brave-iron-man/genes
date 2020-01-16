@@ -12,6 +12,7 @@ import AnalysisContainer from "./containers/AnalysisContainer";
 import AnalysisProcessContainer from "./containers/AnalysisProcessContainer";
 import CloudClassromContainer from "./containers/CloudClassromContainer";
 import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
+import PrintPreview from "./components/analysisProcess/PrintPreview";
 import "./style/base";
 
 import { Provider } from "react-redux";
@@ -50,6 +51,7 @@ class App extends Component {
           <Switch>
             <Route path="/home" component={HomePage} />
             <Route path="/cloudClassroom" component={CloudClassromContainer} />
+            <Route path="/printPreview" component={PrintPreview} />
             <Route
               path="/analysisProcess"
               component={AnalysisProcessContainer}

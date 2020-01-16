@@ -1,8 +1,8 @@
 export const STOR_PARAM = "STOR_PARAM";
 
-export function storageParam(data) {
+export const storageParam = data => {
   return {
     type: "STOR_PARAM",
     data
   };
-}
+};
