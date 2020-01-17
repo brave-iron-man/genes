@@ -2,7 +2,7 @@
  * @Author: wangyao 
  * @Date: 2019-07-31 15:59:52 
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-11-19 16:51:34
+ * @Last Modified time: 2020-01-16 15:23:05
  */
 // 分析项目
 .analyse-project {
@@ -18,5 +18,52 @@
   .plot-project-id {
     color: #1d6af2;
     cursor: pointer;
+  }
+  .editable-cell {
+    position: relative;
+  }
+
+  .manage-table {
+    .editable-cell-value-wrap {
+      // padding: 5px 12px;
+      // height: 40px;
+      line-height: 30px;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0 4px;
+      border: 1px solid #fff;
+    }
+    .ant-table-row-selected {
+      .editable-cell-value-wrap {
+        border-color: #fafafa;
+      }
+    }
+    .editable-row:hover .editable-cell-value-wrap {
+      border: 1px solid #d9d9d9;
+      // border-radius: 4px;
+      // padding: 4px 11px;
+    }
+    .ant-form-item {
+      display: flex;
+      align-items: center;
+      padding: 0px !important;
+      margin: 0px !important;
+      height: 30px !important;
+      line-height: 30px !important;
+      input {
+        height: 30px !important;
+        line-height: 30px !important;
+        padding: 0px 4px;
+      }
+    }
+    .copy {
+      cursor: pointer;
+    }
+    .ellipsis {
+      max-width: 130px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
   }
 }

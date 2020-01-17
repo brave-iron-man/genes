@@ -117,7 +117,6 @@ export default class CloudCenter extends PureComponent {
   };
   // 去编辑
   goEditor = obj => {
-    console.log(this.props.page);
     history.push({
       pathname: "/backend/center/cloudeditor",
       state: {

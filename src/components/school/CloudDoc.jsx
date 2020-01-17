@@ -23,7 +23,9 @@ export default class CloudDoc extends PureComponent {
       title: this.props.location.state.title,
       selectedKeys: this.props.location.state.selectedKeys
     });
-    this.getMd(this.props.location.state.url);
+    this.getMd(
+      this.props.location.state.url + "?token=" + new Date().getTime()
+    );
   }
   scrollFn = () => {
     let windowTop = 0;
@@ -137,7 +139,7 @@ export default class CloudDoc extends PureComponent {
       selectedKeys: selectedKeys,
       title: selectedNodes[0].props.title
     });
-    this.getMd(selectedNodes[0].props.url);
+    this.getMd(selectedNodes[0].props.url + "?token=" + new Date().getTime());
   };
   render() {
     const loop = data =>

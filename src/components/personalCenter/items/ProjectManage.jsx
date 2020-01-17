@@ -1,13 +1,21 @@
 import React, { Component } from "react";
-import { Input, Table, Checkbox, ConfigProvider, message } from "antd";
+import {
+  Input,
+  Table,
+  Checkbox,
+  ConfigProvider,
+  message,
+  Form,
+  Tooltip
+} from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
+import { CopyToClipboard } from "react-copy-to-clipboard";
 import { handleFetchGet, handleFetchPatch } from "../../../request/request";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import "../../../style/itemWrapCommon";
 import "../../../style/analyseProject";
-
 // 排序参数
 const sorterObj = {
   ascend: "asc",
@@ -45,7 +53,8 @@ const status = state => {
 const columns = [
   {
     title: "项目编号",
-    dataIndex: "project_id"
+    dataIndex: "project_id",
+    fixed: "left"
     // sorter: true
   },
   {
@@ -59,12 +68,14 @@ const columns = [
   },
   {
     title: "合同编号",
-    dataIndex: "contract_no"
+    dataIndex: "contract_no",
     // sorter: true,
+    editable: true
   },
   {
     title: "开题单号",
-    dataIndex: "opening_num"
+    dataIndex: "opening_num",
+    editable: true
     // sorter: true,
   },
   {
@@ -98,7 +109,94 @@ const columns = [
     fixed: "right"
   }
 ];
+const EditableContext = React.createContext();
+const EditableRow = ({ form, index, ...props }) => (
+  <EditableContext.Provider value={form}>
+    <tr {...props} />
+  </EditableContext.Provider>
+);
 
+const EditableFormRow = Form.create()(EditableRow);
+class EditableCell extends React.Component {
+  state = {
+    editing: false
+  };
+
+  toggleEdit = () => {
+    const editing = !this.state.editing;
+    this.setState({ editing }, () => {
+      if (editing) {
+        this.input.focus();
+      }
+    });
+  };
+
+  save = e => {
+    const { record, handleSave } = this.props;
+    this.form.validateFields((error, values) => {
+      if (error && error[e.currentTarget.id]) {
+        return;
+      }
+      this.toggleEdit();
+      handleSave({ ...record, ...values });
+    });
+  };
+
+  renderCell = form => {
+    this.form = form;
+    const { children, dataIndex, record, title } = this.props;
+    const { editing } = this.state;
+    return editing ? (
+      <Form.Item style={{ margin: 0 }}>
+        {form.getFieldDecorator(dataIndex, {
+          rules: [
+            {
+              required: true,
+              message: `${title} is required.`
+            }
+          ],
+          initialValue: record[dataIndex]
+        })(
+          <Input
+            ref={node => (this.input = node)}
+            onPressEnter={this.save}
+            onBlur={this.save}
+          />
+        )}
+      </Form.Item>
+    ) : (
+      <div
+        className="editable-cell-value-wrap"
+        style={{ paddingRight: 24 }}
+        onClick={this.toggleEdit}
+      >
+        {children}
+      </div>
+    );
+  };
+
+  render() {
+    const {
+      editable,
+      dataIndex,
+      title,
+      record,
+      index,
+      handleSave,
+      children,
+      ...restProps
+    } = this.props;
+    return (
+      <td {...restProps}>
+        {editable ? (
+          <EditableContext.Consumer>{this.renderCell}</EditableContext.Consumer>
+        ) : (
+          children
+        )}
+      </td>
+    );
+  }
+}
 export default class ProjectManage extends Component {
   constructor(props) {
     super(props);
@@ -113,32 +211,128 @@ export default class ProjectManage extends Component {
         {
           key: 0,
           project_id: "项目编号项目编号",
-          project_name: "项目名称项目名称",
-          apply_name: "应用名称应用名称",
+          project_name: <div className="ellipsis">项目名称项目名称</div>,
+          apply_name: <div className="ellipsis">应用名称应用名称</div>,
           contract_no: "合同编号合同编号",
           opening_num: "开题单号开题单号",
           release_time: "释放时间释放时间",
           project_state: "状态",
-          upload_path: "上传路径上传路径",
-          release_dir: "释放目录释放目录",
-          backup_dir: "备份目录备份目录",
+          upload_path: (
+            <CopyToClipboard
+              text={"上传路径上传路径"}
+              onCopy={() => message.success("复制成功！")}
+            >
+              <Tooltip placement="top" title={"点击可复制"}>
+                <span className="copy">上传路径上传路径</span>
+              </Tooltip>
+            </CopyToClipboard>
+          ),
+          release_dir: (
+            <CopyToClipboard
+              text={"释放目录释放目录"}
+              onCopy={() => message.success("复制成功！")}
+            >
+              <Tooltip placement="top" title={"点击可复制"}>
+                <span className="copy">释放目录释放目录</span>
+              </Tooltip>
+            </CopyToClipboard>
+          ),
+          backup_dir: (
+            <CopyToClipboard
+              text={"备份目录备份目录"}
+              onCopy={() => message.success("复制成功！")}
+            >
+              <Tooltip placement="top" title={"点击可复制"}>
+                <span className="copy">备份目录备份目录</span>
+              </Tooltip>
+            </CopyToClipboard>
+          ),
           creator: "创建人",
-          operation: "释放"
+          operation: <a>释放</a>
         },
         {
           key: 1,
           project_id: "项目编号",
-          project_name: "项目名称",
-          apply_name: "应用名称",
+          project_name: <div className="ellipsis">项目名称</div>,
+          apply_name: <div className="ellipsis">应用名称</div>,
           contract_no: "合同编号",
           opening_num: "开题单号",
           release_time: "释放时间",
           project_state: "状态",
-          upload_path: "上传路径",
-          release_dir: "释放目录",
-          backup_dir: "备份目录",
+          upload_path: (
+            <CopyToClipboard
+              text={"上传路径"}
+              onCopy={() => message.success("复制成功！")}
+            >
+              <Tooltip placement="top" title={"点击可复制"}>
+                <span className="copy">上传路径</span>
+              </Tooltip>
+            </CopyToClipboard>
+          ),
+          release_dir: (
+            <CopyToClipboard
+              text={"释放目录"}
+              onCopy={() => message.success("复制成功！")}
+            >
+              <Tooltip placement="top" title={"点击可复制"}>
+                <span className="copy">释放目录</span>
+              </Tooltip>
+            </CopyToClipboard>
+          ),
+          backup_dir: (
+            <CopyToClipboard
+              text={"备份目录"}
+              onCopy={() => message.success("复制成功！")}
+            >
+              <Tooltip placement="top" title={"点击可复制"}>
+                <span className="copy">备份目录</span>
+              </Tooltip>
+            </CopyToClipboard>
+          ),
           creator: "创建人",
-          operation: "释放"
+          operation: <a>释放</a>
+        },
+        {
+          key: 2,
+          project_id: "项目编号",
+          project_name: <div className="ellipsis">项目名称</div>,
+          apply_name: <div className="ellipsis">应用名称</div>,
+          contract_no: "合同编号",
+          opening_num: "开题单号",
+          release_time: "释放时间",
+          project_state: "状态",
+          upload_path: (
+            <CopyToClipboard
+              text={"上传路径"}
+              onCopy={() => message.success("复制成功！")}
+            >
+              <Tooltip placement="top" title={"点击可复制"}>
+                <span className="copy">上传路径</span>
+              </Tooltip>
+            </CopyToClipboard>
+          ),
+          release_dir: (
+            <CopyToClipboard
+              text={"释放目录"}
+              onCopy={() => message.success("复制成功！")}
+            >
+              <Tooltip placement="top" title={"点击可复制"}>
+                <span className="copy">释放目录</span>
+              </Tooltip>
+            </CopyToClipboard>
+          ),
+          backup_dir: (
+            <CopyToClipboard
+              text={"备份目录"}
+              onCopy={() => message.success("复制成功！")}
+            >
+              <Tooltip placement="top" title={"点击可复制"}>
+                <span className="copy">备份目录</span>
+              </Tooltip>
+            </CopyToClipboard>
+          ),
+          creator: "创建人",
+          operation: <a>释放</a>
         }
       ], //表格数据
       order: "", //排序
@@ -174,9 +368,19 @@ export default class ProjectManage extends Component {
       loading: true
     });
   };
-
+  handleSave = row => {
+    const newData = [...this.state.data];
+    const index = newData.findIndex(item => row.key === item.key);
+    const item = newData[index];
+    newData.splice(index, 1, {
+      ...item,
+      ...row
+    });
+    this.setState({ data: newData });
+  };
   // 单元格事件
   rowCell = (val, index) => {
+    console.log(11);
     // history.push({
     //   pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
     //   state: {
@@ -195,9 +399,34 @@ export default class ProjectManage extends Component {
       onChange: this.onSelectChange,
       selectedRowKeys: this.state.selectedRowKeys
     };
+    const components = {
+      body: {
+        row: EditableFormRow,
+        cell: EditableCell
+      }
+    };
+    const newColumns = columns.map(col => {
+      if (!col.editable) {
+        return col;
+      }
+      return {
+        ...col,
+        onCell: record => ({
+          record,
+          editable: col.editable,
+          dataIndex: col.dataIndex,
+          title: col.title,
+          handleSave: this.handleSave
+        })
+      };
+    });
     return (
-      <div className="analyse-project item-wrap-common">
-        <div className="top">
+      <div
+        className="analyse-project item-wrap-common"
+        // style={{ minHeight: 500 }}
+        style={{ padding: 0 }}
+      >
+        <div className="top" style={{ margin: "30px 30px 0 30px" }}>
           <div className="title">
             <span className="title-item1">项目中心</span>
             <span className="title-item2">/</span>
@@ -213,11 +442,29 @@ export default class ProjectManage extends Component {
             <div className="search-item3">搜索</div>
           </div>
         </div>
-        <div className="content">
+        <div
+          className="content"
+          style={{
+            position: "absolute",
+            width: "100%",
+            height: "auto",
+            marginBottom: 30
+            // width: "calc(100% - 60px)",
+            // paddingBottom: "66%",
+            // paddingBottom: 690,
+            // paddingLeft: 30,
+            // paddingRight: 30,
+            // marginBottom: 30,
+            // background: "#fff"
+          }}
+        >
           <ConfigProvider locale={locale}>
             <Table
+              rowClassName={() => "editable-row"}
+              scroll={{ x: "100%" }}
+              components={components}
               rowSelection={rowSelection}
-              columns={columns}
+              columns={newColumns}
               dataSource={this.state.data}
               loading={this.state.loading}
               pagination={{
@@ -228,10 +475,18 @@ export default class ProjectManage extends Component {
                   return "共有 " + total + " 条，每页 " + range[1] + " 条";
                 }
               }}
+              style={{
+                paddingLeft: 30,
+                paddingRight: 30,
+                // marginBottom: 30,
+                background: "#fff"
+              }}
+              className="manage-table"
               // className={`${this.state.data.length ? " show" : " hide"}`}
             />
           </ConfigProvider>
           <div
+            style={{ paddingLeft: 27 }}
             className={`delete${
               this.state.data.length ? " show-flex" : " hide"
             }`}
@@ -256,6 +511,9 @@ export default class ProjectManage extends Component {
               onClick={this.delete}
             >
               删除
+            </div>
+            <div className="delete-item2 delete-item3 linear-gradient-btn-hover">
+              添加项目
             </div>
           </div>
         </div>
