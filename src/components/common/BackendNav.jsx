@@ -70,6 +70,12 @@ class BackendNav extends Component {
     });
   };
 
+  topNav = value => {
+    if (value !== "") {
+      history.push(value);
+    }
+  };
+
   render() {
     return (
       <div className="backend-nav">
@@ -81,8 +87,17 @@ class BackendNav extends Component {
               onClick={this.goHome}
               className="bn-logo"
             />
-            <Search placeholder="搜索功能暂未开放" className="search" />
+            {/* <Search placeholder="搜索功能暂未开放" className="search" /> */}
           </div>
+          {this.props.isShow && (
+            <div className="bn-flex-item0">
+              <div onClick={() => this.topNav("/chart/")}>云图汇</div>
+              <div onClick={() => this.topNav("/analysis/diversityAnalysis")}>
+                云分析
+              </div>
+              <div onClick={() => this.topNav("/cloudClassroom")}>云学院</div>
+            </div>
+          )}
           <div
             className={`bn-flex-item2${this.state.login ? " hide" : " show"}`}
           >

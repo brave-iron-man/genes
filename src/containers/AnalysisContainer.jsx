@@ -15,7 +15,7 @@ class AnalysisContainer extends Component {
       <div className="backend-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
-          <BackendNav />
+          <BackendNav isShow={true} />
         </div>
         {/* 左侧导航栏 */}
         <div className="left-nav-box">
