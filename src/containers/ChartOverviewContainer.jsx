@@ -124,7 +124,7 @@ class ChartOverviewContainer extends Component {
         className="chart-overview-wrap"
       >
         {/* 导航栏 */}
-        <BackendNav props={this.props} type="chart" />
+        <BackendNav props={this.props} type="chart" isShow={true} />
         {/* 侧边栏 */}
         <div className="left-nav-box">
           {this.state.data.length !== 0 ? (
