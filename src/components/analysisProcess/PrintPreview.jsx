@@ -11,9 +11,8 @@ class PrintPreview extends Component {
   }
 
   componentDidMount() {
-    const contentArr = this.state.contentArr;
-    const titleArr = this.state.titleArr;
     const that = this;
+    const { contentArr, titleArr } = this.state;
     window.onscroll = function() {
       that.scrollHandle();
     };
@@ -24,7 +23,7 @@ class PrintPreview extends Component {
       items["name"] = "name" + i;
       items_title["key"] = "key" + i;
       items_title["name"] = "name" + i;
-      items_title["color"] = "#000";
+      items_title["color"] = "#000000";
       contentArr.push(items);
       titleArr.push(items_title);
     }
@@ -34,7 +33,7 @@ class PrintPreview extends Component {
         titleArr: titleArr
       },
       () => {
-        const nodeList = document.querySelectorAll(".content-details > p");
+        const nodeList = document.querySelectorAll(".left-contents > p");
         const nodeListId = [];
         nodeList.forEach(item => {
           nodeListId.push(item.getAttribute("id"));
@@ -45,30 +44,31 @@ class PrintPreview extends Component {
   }
 
   scrollHandle() {
-    let titleList = document.querySelector("#title-list");
-    if (titleList != null) {
+    const rightContents = document.querySelector(".right-contents");
+    if (rightContents !== null) {
+      const scrollY = window.scrollY;
+      if (scrollY > 0) {
+        rightContents.style.transition = "top 0.5s";
+        rightContents.style.top = 0;
+      } else {
+        rightContents.style.transition = "top 0.25s";
+        rightContents.style.top = "94px";
+      }
+
       let nodeListId = this.state.nodeListId;
       let titleArr = this.state.titleArr;
-      let scrollTop =
-        document.documentElement.scrollTop || document.body.scrollTop;
-      if (scrollTop >= 94) {
-        titleList.style.position = "absolute";
-        titleList.style.top = `${scrollTop - 94}px`;
-      } else {
-        titleList.style.position = "static";
-        titleList.style.top = "0px";
-      }
+
       for (let i = 0; i < nodeListId.length; i++) {
         let nodes = document.querySelector(`#${nodeListId[i]}`);
         if (
-          Number.parseInt(nodes.offsetTop) - scrollTop < 400 &&
-          Number.parseInt(nodes.offsetTop) - scrollTop > 10
+          Number.parseInt(nodes.offsetTop) - scrollY < 600 &&
+          Number.parseInt(nodes.offsetTop) - scrollY >= 0
         ) {
           for (let j = 0; j < titleArr.length; j++) {
             if (i === j) {
-              titleArr[j]["color"] = "red";
+              titleArr[j]["color"] = "#1D6AF2";
             } else {
-              titleArr[j]["color"] = "#000";
+              titleArr[j]["color"] = "#000000";
             }
           }
           this.setState({
@@ -79,25 +79,47 @@ class PrintPreview extends Component {
     }
   }
 
+  scrollClick = value => {
+    const nodeItem = document.querySelector(`#${value}`);
+    const topTitle = document.querySelector(".top-title");
+    if (value !== "key0") {
+      nodeItem.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    } else {
+      topTitle.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  };
+
   render() {
     return (
-      <div className="print-preview-container" id="body-content">
+      <div className="print-preview-container" id="print-preview-container">
         <div className="top-title">微生物群落多样性组成谱研究报告</div>
         <div className="body-content">
-          <div className="content-details">
-            {this.state.contentArr.map(item => {
-              return (
-                <p key={item.key} id={item.key}>
-                  {item.name}
-                </p>
-              );
-            })}
-          </div>
-          <div className="title-list" id="title-list">
-            <div className="list-detail">
+          <div className="content-container">
+            <div className="left-contents">
+              {this.state.contentArr.map(item => {
+                return (
+                  <p key={item.key} id={item.key}>
+                    {item.name}
+                  </p>
+                );
+              })}
+            </div>
+            <div className="right-contents" id="title-list">
               {this.state.titleArr.map(item => {
                 return (
-                  <p key={item.key} style={{ color: item.color }}>
+                  <p
+                    key={item.key}
+                    style={{ color: item.color }}
+                    onClick={() => {
+                      this.scrollClick(item.key);
+                    }}
+                  >
                     {item.name}
                   </p>
                 );

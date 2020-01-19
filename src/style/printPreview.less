@@ -1,5 +1,9 @@
 .print-preview-container {
   background: rgba(247, 247, 247, 1);
+  position: absolute;
+  display: inline-table;
+  height: 100%;
+  width: 100%;
   .top-title {
     height: 64px;
     background: #fff;
@@ -12,29 +16,33 @@
     margin-bottom: 30px;
   }
   .body-content {
-    width: 80%;
-    margin: 0 auto;
-    display: flex;
-    position: relative;
-    .content-details {
-      width: 73%;
-      background: #fff;
-      margin-right: 2%;
-      p {
-        margin-bottom: 1000px;
+    height: calc(~"(100% - 94px)");
+    padding: 0px 10%;
+    .content-container {
+      width: 100%;
+      height: 100%;
+      .left-contents {
+        min-height: 100%;
+        background: #fff;
+        width: 80%;
+        p {
+          margin-bottom: 1000px;
+          padding-top: 30px;
+        }
       }
-    }
-    .title-list {
-      position: static;
-      top: 0px;
-      width: 25%;
-      left: 75%;
-      background: #fff;
-      height: 650px;
-      overflow-y: auto;
-      p {
-        cursor: pointer;
-        margin-bottom: 50px;
+      .right-contents {
+        height: 650px;
+        background: #fff;
+        position: fixed;
+        width: 16%;
+        top: 94px;
+        left: 75%;
+        padding: 20px 10px;
+        overflow-y: auto;
+        p {
+          margin-bottom: 50px;
+          cursor: pointer;
+        }
       }
     }
   }
