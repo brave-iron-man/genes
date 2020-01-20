@@ -134,7 +134,8 @@ const center = {
 
 // 这是管理员的backendRoutes
 const backendRoutesAdmin = [...backendRoutes, center];
-backendRoutesAdmin[2].childRoutes.push({
+const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
+backendRoutesManage[2].childRoutes.push({
   path: "/projectmanage",
   name: "项目管理",
   key: "projectManage",
@@ -481,5 +482,6 @@ export {
   backendRoutesAdmin,
   backendRoutes,
   AnalysisRoutes,
-  AnalysisProcessRoutes
+  AnalysisProcessRoutes,
+  backendRoutesManage
 };

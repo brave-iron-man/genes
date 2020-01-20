@@ -2,7 +2,7 @@
  * @Author: wangyao 
  * @Date: 2019-07-31 15:59:52 
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-01-16 15:23:05
+ * @Last Modified time: 2020-01-20 15:42:53
  */
 // 分析项目
 .analyse-project {
@@ -24,9 +24,8 @@
   }
 
   .manage-table {
+    margin-top: 30px;
     .editable-cell-value-wrap {
-      // padding: 5px 12px;
-      // height: 40px;
       line-height: 30px;
       cursor: pointer;
       border-radius: 4px;
@@ -40,8 +39,6 @@
     }
     .editable-row:hover .editable-cell-value-wrap {
       border: 1px solid #d9d9d9;
-      // border-radius: 4px;
-      // padding: 4px 11px;
     }
     .ant-form-item {
       display: flex;
@@ -65,5 +62,120 @@
       white-space: nowrap;
       text-overflow: ellipsis;
     }
+    .editor {
+      font-size: 12px;
+      color: #53a9ff;
+    }
+    .vertical {
+      margin: 0 5px;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.1);
+    }
+    .release {
+      font-size: 12px;
+      color: #999;
+      cursor: not-allowed;
+    }
+    .release-active {
+      font-size: 12px;
+      color: #53a9ff;
+    }
+    .project-success {
+      color: #18d181;
+    }
+    .project-wait {
+      color: #ff9d5c;
+    }
+    .project-going {
+      color: #53a9ff;
+    }
+    .project-fail {
+      color: #f05e55;
+    }
+    .audit {
+      cursor: not-allowed;
+    }
+  }
+}
+.ant-popover-placement-top {
+  z-index: 9999;
+}
+.add-notes-modal {
+  width: 600px !important;
+  .ant-modal-content {
+    padding-bottom: 0px;
+  }
+  .ant-modal-body {
+    padding: 20px 24px;
+  }
+  .ant-modal-footer {
+    padding-top: 0;
+    border-top: none;
+  }
+  .ant-input {
+    border: none;
+    resize: none;
+    height: 120px;
+    border-radius: 0;
+    background: #f2f2f2;
+    &:focus {
+      box-shadow: none;
+    }
+  }
+  .bottom {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    font-size: 14px;
+    font-family: Helvetica;
+    color: rgba(51, 51, 51, 1);
+  }
+}
+.select-file-modal {
+  width: 640px !important;
+  padding-bottom: 0;
+  .ant-modal-content {
+    padding-bottom: 0px;
+  }
+  .ant-modal-header {
+    margin: 0 30px;
+    padding: 20px 0;
+  }
+  .ant-modal-close-x {
+    margin-right: 9px;
+  }
+  .ant-modal-body {
+    padding: 15px 30px 0 30px;
+  }
+  .ant-modal-footer {
+    padding: 30px;
+    border-top: none;
+  }
+  // .ant-table-header,
+  // .ant-table-body {
+  //   overflow-y: auto !important;
+  // }
+  .sf-modal-table {
+    height: 300px;
+    max-height: 300px;
+    overflow: auto;
+  }
+  // th,
+  // td {
+  //   width: calc(~"100% / 3");
+  // }
+  .cursor {
+    cursor: pointer;
+  }
+  .name {
+    color: #1d6af2;
+    margin-left: 5px;
+  }
+  .file {
+    display: inline-block;
+  }
+  .breadcrumb {
+    line-height: 1;
+    margin-bottom: 20px;
   }
 }

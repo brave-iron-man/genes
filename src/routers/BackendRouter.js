@@ -74,6 +74,9 @@ const AsyncCloudEditor = asyncBackendComponent(() =>
 const AsyncCloudDetails = asyncBackendComponent(() =>
   import("../components/personalCenter/centers/CloudDetails")
 );
+const AsyncNewProject = asyncBackendComponent(() =>
+  import("../components/personalCenter/items/NewProject")
+);
 
 class BackendRouter extends React.Component {
   render() {
@@ -138,6 +141,11 @@ class BackendRouter extends React.Component {
           path="/backend/itemWrap/projectManage"
           exact
           component={AsyncProjectManage}
+        />
+        <Route
+          path="/backend/itemWrap/newproject"
+          exact
+          component={AsyncNewProject}
         />
         <Route
           path="/backend/applyWrap/analysisProcess"

@@ -4,7 +4,11 @@ import LeftNavBack from "../components/common/LeftNavBack";
 import UploadAvator from "../components/common/UploadAvator";
 import OwnNotification from "../components/common/OwnNotification";
 import BackendRouter from "../routers/BackendRouter";
-import { backendRoutes, backendRoutesAdmin } from "../utils/routes-config.js";
+import {
+  backendRoutes,
+  backendRoutesAdmin,
+  backendRoutesManage
+} from "../utils/routes-config.js";
 import { backendContext } from "./methodsContext";
 import api from "../fetch/fetch";
 import { handleFetchGet } from "../request/request";
@@ -123,6 +127,8 @@ class BackendContainer extends Component {
             backendRoutes={
               sessionStorage.getItem("admin") === "true"
                 ? backendRoutesAdmin
+                : sessionStorage.getItem("role") !== "general_user"
+                ? backendRoutesManage
                 : backendRoutes
             }
             navType="backend"

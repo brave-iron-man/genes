@@ -788,6 +788,27 @@
       "font_class": "strip_chart",
       "unicode": "e692",
       "unicode_decimal": 59026
+    },
+    {
+      "icon_id": "12885591",
+      "name": "stamp",
+      "font_class": "stamp",
+      "unicode": "e694",
+      "unicode_decimal": 59028
+    },
+    {
+      "icon_id": "12885808",
+      "name": "select_file",
+      "font_class": "select_file",
+      "unicode": "e693",
+      "unicode_decimal": 59027
+    },
+    {
+      "icon_id": "12886210",
+      "name": "calendar",
+      "font_class": "calendar",
+      "unicode": "e695",
+      "unicode_decimal": 59029
     }
   ]
 }

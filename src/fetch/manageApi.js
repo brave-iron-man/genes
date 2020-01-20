@@ -1,0 +1,14 @@
+// 项目管理接口文档
+export default {
+  analysis_app: "manager/analysis_app/", // 产品类别下拉框
+  userunique: "/user/userunique/", // 校验平台用户名
+  tech_support: "manager/tech_support/", // 技术支持下拉框
+  project: "manager/project/", // 创建项目
+  operator_list: "manager/operator_list/", // 获取项目列表
+  delpro: "manager/delpro/", // 运营人员删除项目
+  update: "manager/update/", // 运营人员更新项目
+  support_list: "manager/support_list/", // 技术支持项目列表
+  file_info: "manager/file_info/", // 技术支持选择文件时获取文件信息
+  support_file: "manager/support_file/", // 技术支持确定选择文件
+  check_state: "manager/check_state/" // 技术支持确认项目审核状态
+};
