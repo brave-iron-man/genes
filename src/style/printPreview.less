@@ -1,5 +1,9 @@
 .print-preview-container {
   background: rgba(247, 247, 247, 1);
+  position: absolute;
+  display: inline-table;
+  height: 100%;
+  width: 100%;
   .top-title {
     height: 64px;
     background: #fff;
@@ -10,31 +14,64 @@
     font-weight: 800;
     color: rgba(0, 0, 0, 0.8);
     margin-bottom: 30px;
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    width: 100%;
+  }
+  .top-height {
+    height: 94px;
+    width: 100%;
   }
   .body-content {
-    width: 80%;
-    margin: 0 auto;
-    display: flex;
-    position: relative;
-    .content-details {
-      width: 73%;
-      background: #fff;
-      margin-right: 2%;
-      p {
-        margin-bottom: 1000px;
+    height: calc(~"(100% - 94px)");
+    padding: 0px 10%;
+    .content-container {
+      width: 100%;
+      height: 100%;
+      .left-contents {
+        min-height: 100%;
+        background: #fff;
+        width: 78%;
+        p {
+          margin-bottom: 1000px;
+          padding-top: 30px;
+        }
       }
-    }
-    .title-list {
-      position: static;
-      top: 0px;
-      width: 25%;
-      left: 75%;
-      background: #fff;
-      height: 650px;
-      overflow-y: auto;
-      p {
-        cursor: pointer;
-        margin-bottom: 50px;
+      .right-contents {
+        height: 650px;
+        background: #fff;
+        position: fixed;
+        width: 17.6%;
+        top: 94px;
+        left: 73.4%;
+        padding: 20px 10px;
+        overflow-y: auto;
+        p {
+          margin-bottom: 10px;
+          cursor: pointer;
+        }
+
+        .ant-collapse-content-box {
+          padding-top: 0px;
+          padding-bottom: 0px;
+        }
+
+        .panel-container {
+          padding-left: 40px;
+          .item-title {
+            position: relative;
+            left: -10px;
+            padding-bottom: 10px;
+            font-size: 13px;
+          }
+          .panel-list {
+            font-size: 12px;
+            font-family: PingFang-SC-Medium, PingFang-SC;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.6);
+          }
+        }
       }
     }
   }
