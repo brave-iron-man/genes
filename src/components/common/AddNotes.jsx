@@ -15,7 +15,10 @@ const AddNotes = props => {
     <Modal
       title="添加备注"
       visible={props.visible}
-      onOk={props.hideModal}
+      onOk={() => {
+        if (!textarea.replace(/\s/g, "").length) return;
+        props.hideModal({ textarea: textarea });
+      }}
       onCancel={props.hideModal}
       okText="确认"
       cancelText="取消"

@@ -1,72 +1,175 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useEffect, useCallback, Component } from "react";
 import { Modal, Table, Breadcrumb } from "antd";
+import { handleFetchGet, handleFetchPost } from "../../request/request";
+import api from "../../fetch/manageApi";
 import { fileType } from "../../utils/utils";
+// 转换路径
+const pathReplace = params => {
+  let str;
+  let arr = params.split("/");
+  if (arr.length === 1) {
+    str = arr[0];
+  } else if (!arr[arr.length - 1]) {
+    str = arr[arr.length - 2];
+  } else {
+    str = arr[arr.length - 1];
+  }
+  return str;
+};
 const columns = [
   {
     title: "文件名称",
-    dataIndex: "name"
+    dataIndex: "fname"
   },
   {
     title: "大小",
-    dataIndex: "size"
+    dataIndex: "fsize"
   },
   {
     title: "日期",
-    dataIndex: "date"
+    dataIndex: "ftime"
   }
 ];
-const dataSource = [
-  {
-    key: 0,
-    name: (
-      <span
-        onClick={e => {
-          e.stopPropagation();
+
+export default class AddNotes extends Component {
+  state = {
+    path: "",
+    source: [],
+    loading: false,
+    bread: ["home"]
+  };
+  componentDidMount() {
+    this.getFile();
+  }
+  dataFn = data => {
+    let arr = [];
+    data.length &&
+      data.forEach((item, index) => {
+        arr.push({
+          key: item.path,
+          fname: (
+            <span
+              className={`${item.type === "directory" ? " name" : ""}`}
+              onClick={e => {
+                e.stopPropagation();
+                if (item.type !== "directory") return;
+                this.getFile(item.path);
+              }}
+            >
+              <span
+                className={`file ${
+                  item.type === "directory"
+                    ? " directory-icon"
+                    : item.suffix
+                    ? fileType[item.suffix]
+                      ? fileType[item.suffix]
+                      : " unknown-icon"
+                    : " unknown-icon"
+                }`}
+              ></span>
+              <span style={{ verticalAlign: 2, marginLeft: 5 }}>
+                {item.fname}
+              </span>
+            </span>
+          ),
+          fsize: item.fsize,
+          ftime: item.ftime,
+          type: item.type,
+          suffix: item.suffix
+        });
+      });
+    this.setState({
+      source: arr,
+      loading: false
+    });
+  };
+  // 获取列别
+  getFile = path => {
+    this.setState({
+      loading: true
+    });
+    let arr = [...this.state.bread];
+    let params = path ? { file_path: path } : {};
+    if (!path) {
+      arr = ["home"];
+    } else if (arr.indexOf(path) !== -1) {
+      arr.splice(arr.indexOf(path) + 1);
+    } else {
+      arr.push(path);
+    }
+    this.setState({
+      bread: arr
+    });
+    handleFetchPost(api.file_info, { ...params })
+      .then(res => {
+        this.dataFn(res.data.result_list);
+      })
+      .catch(err => {});
+  };
+
+  render() {
+    return (
+      <Modal
+        title="选择文件"
+        visible={true}
+        // visible={this.props.visible}
+        onOk={() => {
+          if (!this.state.path) return;
+          this.props.hideModal({
+            file_path: this.state.path
+          });
         }}
+        onCancel={this.props.hideModal}
+        okText="确认"
+        cancelText="取消"
+        maskClosable={false}
+        centered={true}
+        className="select-file-modal"
       >
-        <span className="file"></span>
-        <span className="name">文件名称</span>
-      </span>
-    ),
-    size: "2M",
-    date: "2020-01-20"
+        <Breadcrumb className="breadcrumb" separator=">">
+          {this.state.bread.map((val, index) => (
+            <Breadcrumb.Item
+              key={val}
+              className={`${
+                this.state.bread.length === 1 ||
+                this.state.bread.length - 1 === index
+                  ? ""
+                  : "breadcrumb-hover"
+              }`}
+              onClick={() => {
+                this.getFile(val === "home" ? "" : val);
+              }}
+            >
+              {pathReplace(val)}
+            </Breadcrumb.Item>
+          ))}
+        </Breadcrumb>
+        <div className="sf-modal-table">
+          <Table
+            columns={columns}
+            loading={this.state.loading}
+            dataSource={this.state.source}
+            pagination={false}
+            rowClassName={record => {
+              return record.key === this.state.path && record.suffix === "zip"
+                ? "row-active cursor"
+                : record.suffix === "zip"
+                ? "cursor"
+                : "";
+            }}
+            onRow={record => {
+              return {
+                onClick: event => {
+                  if (record.suffix !== "zip") return;
+                  this.setState(state => ({
+                    path: state.path ? "" : record.key
+                  }));
+                }
+              };
+            }}
+          />
+        </div>
+      </Modal>
+    );
   }
-];
-const AddNotes = props => {
-  return (
-    <Modal
-      title="添加备注"
-      visible={true}
-      visible={props.visible}
-      onOk={props.hideModal}
-      onCancel={props.hideModal}
-      okText="确认"
-      cancelText="取消"
-      maskClosable={false}
-      centered={true}
-      className="select-file-modal"
-    >
-      <Breadcrumb className="breadcrumb" separator=">">
-        <Breadcrumb.Item key="0" className="breadcrumb-hover">
-          home
-        </Breadcrumb.Item>
-        <Breadcrumb.Item key="1">home</Breadcrumb.Item>
-      </Breadcrumb>
-      <div className="sf-modal-table">
-        <Table
-          columns={columns}
-          dataSource={dataSource}
-          pagination={false}
-          onRow={record => {
-            return {
-              onClick: event => {
-                console.log(11);
-              }
-            };
-          }}
-        />
-      </div>
-    </Modal>
-  );
-};
-export default AddNotes;
+}

@@ -7,13 +7,38 @@ import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import "../../../style/itemWrapCommon";
 import "../../../style/analyseProject";
-
 // 排序参数
 const sorterObj = {
   ascend: "asc",
   descend: "desc",
   project_id: "analysis_project_id",
   project_createtime: "analysis_project_createtime"
+};
+const paramsObj = {
+  ordinary: {
+    data: "data",
+    total: "total",
+    order: "order",
+    field: "field",
+    page: "page",
+    checked: "checked",
+    loading: "loading",
+    pageSize: "pageSize",
+    selectedRowKeys: "selectedRowKeys",
+    api: api.analysis_project
+  },
+  internal: {
+    data: "dataIn",
+    total: "totalIn",
+    order: "orderIn",
+    field: "fieldIn",
+    page: "pageIn",
+    checked: "checkedIn",
+    loading: "loadingIn",
+    pageSize: "pageSizeIn",
+    selectedRowKeys: "selectedRowKeysIn",
+    api: api.inner_analysis_project
+  }
 };
 // 状态
 const status = state => {
@@ -41,7 +66,7 @@ const status = state => {
   }
   return result;
 };
-
+// 普通用户
 const columns = [
   {
     title: "项目编号",
@@ -82,41 +107,109 @@ const columns = [
   }
 ];
 
+// 内容用户
+const columnsIn = [
+  {
+    title: "项目编号",
+    dataIndex: "project_id"
+  },
+  {
+    title: "项目名称",
+    dataIndex: "project_name"
+  },
+  {
+    title: "合同编号",
+    dataIndex: "contract_id"
+  },
+  {
+    title: "开题单号",
+    dataIndex: "iproject_id"
+  },
+  {
+    title: "所属类别",
+    dataIndex: "category"
+  },
+  {
+    title: "创建时间",
+    dataIndex: "project_createtime",
+    sorter: true
+  },
+  {
+    title: "结束时间",
+    dataIndex: "project_endtime"
+  },
+  {
+    title: "状态",
+    dataIndex: "project_state"
+  }
+];
+
 export default class AnalyseProject extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      tab: 0,
       selectedRowKeys: [], //keys
+      selectedRowKeysIn: [],
       pageSize: 10, //每页10
+      pageSizeIn: 10, //每页10
       page: 1, //第几页
+      pageIn: 1, //第几页
       total: 0, //总数
+      totalIn: 0, //总数
       checked: false, //删除
+      checkedIn: false,
       loading: false, //加载
+      loadingIn: false, //加载
       data: [], //表格数据
+      dataIn: [], //表格数据
       order: "", //排序
-      filed: "", //哪个字段排序
-      nodata: false //无数据状态
+      field: "", //哪个字段排序
+      orderIn: "", //排序
+      fieldIn: "" //哪个字段排序
     };
   }
 
   componentDidMount() {
     this.plotprojectFn({
+      type: "ordinary",
       page: 1,
       pageSize: 10
     });
+    if (
+      sessionStorage.getItem("admin") === "false" &&
+      (sessionStorage.getItem("role") !== "support" ||
+        sessionStorage.getItem("role") !== "operator")
+    ) {
+      this.plotprojectFn({
+        type: "internal",
+        pageIn: 1,
+        pageSizeIn: 10
+      });
+    }
   }
 
+  tab = index => {
+    this.setState({
+      tab: index
+    });
+  };
   // 绘图项目
   plotprojectFn = params => {
     this.setState({
-      loading: true
+      [paramsObj[params.type].loading]: true
     });
-    let { page, pageSize, sort, order, field } = params;
-    let query = sort
-      ? `&order_regulation=${sorterObj[order]}&order_fileds=${sorterObj[field]}`
+    let query;
+    let { type, sort } = params;
+    query = sort
+      ? `&order_regulation=${
+          sorterObj[params[paramsObj[type].order]]
+        }&order_fileds=${sorterObj[params[paramsObj[type].field]]}`
       : "";
-    query = `page=${page}&page_size=${pageSize}${query}`;
-    handleFetchGet(`${api.analysis_project}?${query}`)
+    query = `page=${params[paramsObj[type].page]}&page_size=${
+      params[paramsObj[type].pageSize]
+    }${query}`;
+    handleFetchGet(`${paramsObj[type].api}?${query}`)
       .then(res => {
         if (res.status === 200) {
           let data = [];
@@ -158,6 +251,9 @@ export default class AnalyseProject extends Component {
                     : "--"}
                 </span>
               ),
+              category: val.analysis_project_class.analysis_apply_name,
+              contract_id: val.contract_id,
+              iproject_id: val.iproject_id,
               project_endtime: val.analysis_project_endtime
                 ? val.analysis_project_endtime
                 : "--",
@@ -169,14 +265,12 @@ export default class AnalyseProject extends Component {
               project_createtime: val.analysis_project_createtime
             });
           });
-
           this.setState({
-            data: data,
-            checked: false,
-            loading: false,
-            selectedRowKeys: [],
-            total: res.data.count,
-            nodata: data.length ? false : true
+            [paramsObj[type].data]: data,
+            [paramsObj[type].checked]: false,
+            [paramsObj[type].loading]: false,
+            [paramsObj[type].selectedRowKeys]: [],
+            [paramsObj[type].total]: res.data.count
           });
         } else {
           message.error("获取数据失败");
@@ -186,60 +280,60 @@ export default class AnalyseProject extends Component {
   };
 
   // selectedRowKeys
-  onSelectChange = (selectedRowKeys, selectedRows) => {
+  onSelectChange = (selectedRowKeys, selectedRows, type) => {
     this.setState({
-      selectedRowKeys: selectedRowKeys,
-      checked: selectedRowKeys.length ? true : false
+      [paramsObj[type].selectedRowKeys]: selectedRowKeys,
+      [paramsObj[type].checked]: selectedRowKeys.length ? true : false
     });
   };
 
   // 排序
-  handleTableChange = (pagination, filters, sorter) => {
+  handleTableChange = (pagination, filters, sorter, type) => {
     let obj = sorter.order
       ? {
-          order: sorter.order,
-          field: sorter.field
+          [paramsObj[type].order]: sorter.order,
+          [paramsObj[type].field]: sorter.field
         }
       : {};
     let params = {
-      sort: sorter.order ? true : false,
       ...obj,
-      page: pagination.current,
-      pageSize: pagination.pageSize
+      sort: sorter.order ? true : false,
+      [paramsObj[type].page]: pagination.current,
+      [paramsObj[type].pageSize]: pagination.pageSize
     };
     this.setState({
       ...params
     });
-    this.plotprojectFn(params);
+    this.plotprojectFn({ ...params, type: type });
   };
 
   // 选中checkbox
-  checkedFn = e => {
+  checkedFn = (e, type) => {
     this.setState({
-      checked: e.target.checked,
-      selectedRowKeys: e.target.checked
+      [paramsObj[type].checked]: e.target.checked,
+      [paramsObj[type].selectedRowKeys]: e.target.checked
         ? this.state.data.map(item => item.key)
         : []
     });
   };
 
   // 删除项目
-  delete = () => {
-    if (!this.state.selectedRowKeys.length) return;
+  delete = type => {
+    if (!this.state[paramsObj[type].selectedRowKeys].length) return;
     this.setState({
-      loading: true
+      [paramsObj[type].loading]: true
     });
     let params = {
-      del_project_id_list: this.state.selectedRowKeys
+      del_project_id_list: this.state[paramsObj[type].selectedRowKeys]
     };
     handleFetchPatch(api.delanalyproject, params)
       .then(res => {
         if (res.data.code === 2000) {
           this.plotprojectFn({
-            order: this.state.order,
-            field: this.state.field,
-            page: this.state.page,
-            pageSize: this.state.pageSize
+            [paramsObj[type].order]: this.state[paramsObj[type].order],
+            [paramsObj[type].field]: this.state[paramsObj[type].field],
+            [paramsObj[type].page]: this.state[paramsObj[type].page],
+            [paramsObj[type].pageSize]: this.state[paramsObj[type].pageSize]
           });
         } else {
           message.error("删除失败");
@@ -265,8 +359,14 @@ export default class AnalyseProject extends Component {
   render() {
     // 设置rowSelection
     const rowSelection = {
-      onChange: this.onSelectChange,
+      onChange: (selectedRowKeys, selectedRows) =>
+        this.onSelectChange(selectedRowKeys, selectedRows, "ordinary"),
       selectedRowKeys: this.state.selectedRowKeys
+    };
+    const rowSelectionIn = {
+      onChange: (selectedRowKeys, selectedRows) =>
+        this.onSelectChange(selectedRowKeys, selectedRows, "internal"),
+      selectedRowKeys: this.state.selectedRowKeysIn
     };
     return (
       <div className="analyse-project item-wrap-common">
@@ -287,63 +387,134 @@ export default class AnalyseProject extends Component {
           </div>
         </div>
         <div className="content">
-          <ConfigProvider locale={locale}>
-            <Table
-              rowSelection={rowSelection}
-              columns={columns}
-              dataSource={this.state.data}
-              loading={this.state.loading}
-              onChange={this.handleTableChange}
-              pagination={{
-                total: this.state.total,
-                showSizeChanger: true,
-                showQuickJumper: true,
-                showTotal: (total, range) => {
-                  return "共有 " + total + " 条，每页 " + range[1] + " 条";
-                }
-              }}
-              // className={`${this.state.data.length ? " show" : " hide"}`}
-            />
-          </ConfigProvider>
-          <div
-            className={`delete${
-              this.state.data.length ? " show-flex" : " hide"
-            }`}
-          >
-            <Checkbox
-              className="delete-item1"
-              indeterminate={
-                this.state.data.length !== this.state.selectedRowKeys.length &&
-                this.state.selectedRowKeys.length !== 0
-              }
-              checked={
-                this.state.data.length === this.state.selectedRowKeys.length
-              }
-              onChange={this.checkedFn}
-            />
-            <div
-              className={`delete-item2${
-                this.state.checked
-                  ? " delete-item2--acitve"
-                  : " delete-item2--gray"
+          <ul className="content-user">
+            <li
+              className={`content-user-item1 ${
+                this.state.tab ? "" : " content-user-active"
               }`}
-              onClick={this.delete}
+              onClick={() => this.tab(0)}
             >
-              删除
+              普通项目
+            </li>
+            <li
+              className={`content-user-item2${
+                this.state.tab ? " content-user-active" : ""
+              }`}
+              onClick={() => this.tab(1)}
+            >
+              内部项目
+            </li>
+          </ul>
+          <div className={`${this.state.tab ? " hide" : ""}`}>
+            <ConfigProvider locale={locale}>
+              <Table
+                rowSelection={rowSelection}
+                columns={columns}
+                dataSource={this.state.data}
+                loading={this.state.loading}
+                onChange={(pagination, filters, sorter) =>
+                  this.handleTableChange(
+                    pagination,
+                    filters,
+                    sorter,
+                    "ordinary"
+                  )
+                }
+                pagination={{
+                  total: this.state.total,
+                  showSizeChanger: true,
+                  showQuickJumper: true,
+                  showTotal: (total, range) => {
+                    return "共有 " + total + " 条，每页 " + range[1] + " 条";
+                  }
+                }}
+                // className={`${this.state.data.length ? " show" : " hide"}`}
+              />
+            </ConfigProvider>
+            <div
+              className={`delete${
+                this.state.data.length ? " show-flex" : " hide"
+              }`}
+            >
+              <Checkbox
+                className="delete-item1"
+                indeterminate={
+                  this.state.data.length !==
+                    this.state.selectedRowKeys.length &&
+                  this.state.selectedRowKeys.length !== 0
+                }
+                checked={
+                  this.state.data.length === this.state.selectedRowKeys.length
+                }
+                onChange={e => this.checkedFn(e, "ordinary")}
+              />
+              <div
+                className={`delete-item2${
+                  this.state.checked
+                    ? " delete-item2--acitve"
+                    : " delete-item2--gray"
+                }`}
+                onClick={() => this.delete("ordinay")}
+              >
+                删除
+              </div>
             </div>
           </div>
-          {/* <div
-            className={`nodata${this.state.nodata ? " show-flex" : " hide"}`}
-          >
-            <div className="nodata-item">
-              <img
-                src={require("../../../image/analysis-nodata.png")}
-                className="nodata-item-img"
-                alt=""
+          <div className={`${this.state.tab ? "" : " hide"}`}>
+            <ConfigProvider locale={locale}>
+              <Table
+                rowSelection={rowSelectionIn}
+                columns={columnsIn}
+                dataSource={this.state.dataIn}
+                loading={this.state.loadingIn}
+                onChange={(pagination, filters, sorter) =>
+                  this.handleTableChange(
+                    pagination,
+                    filters,
+                    sorter,
+                    "internal"
+                  )
+                }
+                pagination={{
+                  total: this.state.totalIn,
+                  showSizeChanger: true,
+                  showQuickJumper: true,
+                  showTotal: (total, range) => {
+                    return "共有 " + total + " 条，每页 " + range[1] + " 条";
+                  }
+                }}
               />
-              <div className="nodata-item-txt">暂无记录</div>
+            </ConfigProvider>
+            <div
+              className={`delete${
+                this.state.dataIn.length ? " show-flex" : " hide"
+              }`}
+            >
+              <Checkbox
+                className="delete-item1"
+                indeterminate={
+                  this.state.dataIn.length !==
+                    this.state.selectedRowKeysIn.length &&
+                  this.state.selectedRowKeysIn.length !== 0
+                }
+                checked={
+                  this.state.dataIn.length ===
+                  this.state.selectedRowKeysIn.length
+                }
+                onChange={e => this.checkedFn(e, "internal")}
+              />
+              <div
+                className={`delete-item2${
+                  this.state.checked
+                    ? " delete-item2--acitve"
+                    : " delete-item2--gray"
+                }`}
+                onClick={() => this.delete("internal")}
+              >
+                删除
+              </div>
             </div>
-          </div> */}
+          </div>
         </div>
       </div>
     );

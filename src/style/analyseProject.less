@@ -2,10 +2,32 @@
  * @Author: wangyao 
  * @Date: 2019-07-31 15:59:52 
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-01-20 15:42:53
+ * @Last Modified time: 2020-02-07 21:35:10
  */
 // 分析项目
 .analyse-project {
+  .content-user {
+    display: flex;
+    width: 190px;
+    line-height: 42px;
+    height: 42px;
+    justify-content: space-between;
+    margin: 30px 0;
+    font-size: 16px;
+    font-family: "PingFang SC";
+    cursor: pointer;
+    color: rgba(153, 153, 153, 1);
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    li {
+      position: relative;
+      line-height: 42px;
+      margin-bottom: -2px;
+    }
+    .content-user-active {
+      color: #1d6af2;
+      border-bottom: 2px solid #1d6af2;
+    }
+  }
   // 每天多少条的样式
   .ant-table-pagination.ant-pagination {
     position: relative;
@@ -164,12 +186,15 @@
   // td {
   //   width: calc(~"100% / 3");
   // }
+  .row-active {
+    background: #b3e3f9;
+  }
   .cursor {
     cursor: pointer;
   }
   .name {
+    .cursor;
     color: #1d6af2;
-    margin-left: 5px;
   }
   .file {
     display: inline-block;

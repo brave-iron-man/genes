@@ -14,6 +14,7 @@ import {
   debounce
 } from "../../utils/tableMethods";
 import processApi from "../../fetch/processApi";
+import api from "../../fetch/manageApi";
 import { handleFetchPostJson } from "../../request/request";
 
 const { TabPane } = Tabs;
@@ -143,7 +144,12 @@ class ProjectOverview extends Component {
   }
 
   dataFromRequest = param => {
-    handleFetchPostJson(processApi.projectOverviewApi, param).then(res => {
+    handleFetchPostJson(
+      this.props.location.state.type === "techniqu"
+        ? api.project_info
+        : processApi.projectOverviewApi,
+      param
+    ).then(res => {
       if (res.data && res.data.code === 2000) {
         let first_data = this.state.first_data,
           third_data = this.state.third_data,

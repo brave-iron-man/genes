@@ -1,8 +1,16 @@
-import React, { useState, Fragment, useEffect, useCallback } from "react";
-import { Select, Input } from "antd";
+import React, {
+  useState,
+  Fragment,
+  useEffect,
+  useCallback,
+  useLayoutEffect
+} from "react";
+import { Select, Input, message } from "antd";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import api from "../../../fetch/manageApi";
+import { history } from "../../../App";
 import { handleFetchGet, handleFetchPost } from "../../../request/request";
+import { emailRe, userLenRe, reD } from "../../../utils/utils";
 import "../../../style/newProject";
 const bread = ["项目中心", "项目管理", "新建项目"];
 const { Option } = Select;
@@ -11,8 +19,21 @@ const SelectComponent = props => {
   return (
     <Fragment>
       <div className="npu-li-title">{props.txt}</div>
-      <Select className="npu-li-select">
-        <Option key="0">11</Option>
+      <Select
+        value={props.value}
+        disabled={props.disabled}
+        className="npu-li-select"
+        onChange={value => props.select(value, props.name)}
+      >
+        {props.arr.length &&
+          props.arr.map((item, index) => (
+            <Option
+              key={item.name ? item.name : item.support}
+              value={item.name ? item.name : item.support}
+            >
+              {item.name ? item.name : item.support}
+            </Option>
+          ))}
       </Select>
     </Fragment>
   );
@@ -24,7 +45,11 @@ const InputComponent = props => {
         <span className="npul-title-require">*</span>
         {props.txt}
       </div>
-      <Input className="npu-li-input" />
+      <Input
+        className="npu-li-input"
+        value={props.value}
+        onChange={e => props.input(e, props.name)}
+      />
     </Fragment>
   );
 };
@@ -33,8 +58,14 @@ const TextAreaComponent = props => {
     <Fragment>
       <div className="npu-li-title">{props.txt}</div>
       <div style={{ position: "relative" }}>
-        <TextArea className="npu-li-textarea" />
-        <div className="npu-li-number">0 / 32</div>
+        <TextArea
+          className="npu-li-textarea"
+          value={props.value}
+          onChange={e => props.textarea(e, props.name)}
+        />
+        <div className="npu-li-number">
+          {props.value ? props.value.length : 0} / 32
+        </div>
       </div>
     </Fragment>
   );
@@ -43,79 +74,252 @@ const arr = [
   {
     txt: "选择产品类别",
     type: "select",
-    class: "np-ul-li",
-    arr: []
+    name: "product",
+    class: "np-ul-li"
   },
   {
     txt: "项目名称",
     type: "input",
+    name: "project",
     class: "np-ul-li"
   },
   {
     txt: "项目描述",
     type: "textarea",
+    name: "describe",
     class: "np-ul-li--textarea"
   },
   {
     txt: "平台用户名",
     type: "input",
+    name: "name",
     class: "np-ul-li"
   },
   {
-    txt: " 邮箱",
+    txt: "邮箱",
     type: "input",
+    name: "email",
     class: "np-ul-li"
   },
   {
     txt: "合同编号",
     type: "input",
+    name: "contract",
     class: "np-ul-li"
   },
   {
     txt: "开题单号",
     type: "input",
+    name: "opening",
     class: "np-ul-li"
   },
   {
     txt: "技术支持",
     type: "select",
-    class: "np-ul-li",
-    arr: []
+    name: "technique",
+    class: "np-ul-li"
   },
   {
     txt: "运营审核人",
     type: "select",
-    class: "np-ul-li",
-    arr: [{}]
+    name: "operate",
+    class: "np-ul-li"
   },
   {
     txt: "备注信息",
     type: "textarea",
+    name: "info",
     class: "np-ul-li--textarea"
   }
 ];
-const NewProject = () => {
-  const [list, setList] = useState([...arr]);
-  const [product, setProduct] = useState("");
-  const [operating, setOperating] = useState("");
-  const techSupport = useCallback(() => {
-    handleFetchPost(api.tech_support, { group: "MD" })
-      .then(res => {
-        console.log(res);
-      })
-      .catch(err => {});
-  }, [product]);
+const NewProject = props => {
+  const state = props.location.state;
+  const [group, setGroup] = useState(state ? state.product_en_class : "");
+  const [product, setProduct] = useState(state ? state.product_class : "");
+  const [technique, setTechnique] = useState(state ? state.tech_support : "");
+  const [operate, setOperate] = useState(state ? state.operator : "付玉莹");
+  const [proArr, setProArr] = useState([]);
+  const [tecArr, setTecArr] = useState([]);
+  const [opeArr, setOpeArr] = useState([
+    {
+      name: "付玉莹"
+    }
+  ]);
+
+  const [project, setProject] = useState(state ? state.project_name : "");
+  const [name, setName] = useState(state ? state.project_user : "");
+  const [email, setEmail] = useState(state ? state.email : "");
+  const [contract, setContract] = useState(state ? state.contract_id : "");
+  const [opening, setOpening] = useState(state ? state.iproject_id : "");
+
+  const [proErr, setProErr] = useState("");
+  const [nameErr, setNameErr] = useState("");
+  const [emailErr, setEmailErr] = useState("");
+  const [conErr, setConErr] = useState("");
+  const [openingErr, setOpeningErr] = useState("");
+
+  const [describe, setDescribe] = useState(state ? state.project_intro : "");
+  const [info, setInfo] = useState(state ? state.operator_note : "");
   useEffect(() => {
     handleFetchGet(api.analysis_app)
       .then(res => {
         if (res.data.code === 2000) {
-          techSupport();
+          setProArr(res.data.content);
+          setGroup(res.data.content[0].en_name);
           setProduct(res.data.content[0].name);
         }
       })
       .catch(err => {});
   }, []);
+  useEffect(() => {
+    if (!product) return;
+    // 技术支持
+    handleFetchPost(api.tech_support, { group: group })
+      .then(res => {
+        if (res.data.code === 2000) {
+          setTecArr(res.data.content);
+          setTechnique(res.data.content[0].support);
+        }
+      })
+      .catch(err => {});
+  }, [product]);
+  useEffect(() => {
+    if (!name) return;
+    if (userLenRe.test(name) && !reD.test(name)) {
+      handleFetchGet(api.userunique + name)
+        .then(res => {
+          if (res.data.code === 2000) {
+            if (res.data.user_count) {
+              setNameErr("");
+            } else {
+              setNameErr("数据库中没有该用户！");
+            }
+          }
+        })
+        .catch(err => {});
+    } else {
+      setNameErr("请输入正确的平台用户名！");
+    }
+  }, [name]);
+  // 产品类别、技术、运营
+  const select = (value, type) => {
+    if (type === "product") {
+      setProduct(value);
+    } else if (type === "technique") {
+      setTechnique(value);
+    } else {
+      setOperate(value);
+    }
+  };
+  // 输入框
+  const input = (e, type) => {
+    if (type === "project") {
+      setProErr("");
+      if (e.target.value.length <= 16) {
+        setProject(e.target.value);
+      }
+    } else if (type === "name") {
+      setName(e.target.value);
+    } else if (type === "email") {
+      if (emailRe.test(e.target.value)) {
+        setEmailErr("");
+      } else {
+        setEmailErr("请输入正确的邮箱！");
+      }
+      setEmail(e.target.value);
+    } else if (type === "contract") {
+      setConErr("");
+      setContract(e.target.value);
+    } else {
+      setOpeningErr("");
+      setOpening(e.target.value);
+    }
+  };
 
+  // 描述和备注
+  const textarea = (e, type) => {
+    if (type === "describe") {
+      if (e.target.value.length <= 32) {
+        setDescribe(e.target.value);
+      }
+    } else {
+      if (e.target.value.length <= 32) {
+        setInfo(e.target.value);
+      }
+    }
+  };
+
+  // 确定
+  const sure = () => {
+    if (
+      !project ||
+      (name && nameErr) ||
+      !email ||
+      (email && emailErr) ||
+      !contract ||
+      !opening
+    ) {
+      if (!project) {
+        setProErr("请输入项目名称！");
+      }
+      if (!name) {
+        setNameErr("请输入平台用户名！");
+      }
+      if (!email) {
+        setEmailErr("请输入邮箱！");
+      }
+      if (!contract) {
+        setConErr("请输入合同编号！");
+      }
+      if (!opening) {
+        setOpeningErr("请输入开题单号！");
+      }
+      return;
+    } else {
+      const params = {
+        project_name: project,
+        contract_id: contract,
+        iproject_id: opening,
+        project_intro: describe,
+        username: name,
+        email: email,
+        operator: operate,
+        operator_note: info,
+        tech_support: technique
+      };
+      if (state) {
+        handleFetchPost(api.update, {
+          project_id: state.project_id,
+          ...params
+        })
+          .then(res => {
+            if (res.data.code === 2000) {
+              message.success("编辑成功！", () => {
+                history.push("/backend/itemWrap/projectManage");
+              });
+            } else {
+              message.error("编辑失败！");
+            }
+          })
+          .catch(err => {});
+      } else {
+        handleFetchPost(api.project, {
+          group: group,
+          ...params
+        })
+          .then(res => {
+            if (res.data.code === 2000) {
+              message.success("创建成功！", () => {
+                history.push("/backend/itemWrap/projectManage");
+              });
+            } else {
+              message.error("创建失败！");
+            }
+          })
+          .catch(err => {});
+      }
+    }
+  };
   return (
     <div className="new-project">
       <div className="new-project-bread">
@@ -131,20 +335,79 @@ const NewProject = () => {
               }`}
             >
               {item.type === "select" ? (
-                <SelectComponent txt={item.txt} />
+                <SelectComponent
+                  txt={item.txt}
+                  select={select}
+                  name={item.name}
+                  disabled={
+                    item.name === "product" && props.location.state
+                      ? true
+                      : false
+                  }
+                  arr={
+                    item.name === "product"
+                      ? proArr
+                      : item.name === "technique"
+                      ? tecArr
+                      : opeArr
+                  }
+                  value={
+                    item.name === "product"
+                      ? product
+                      : item.name === "technique"
+                      ? technique
+                      : operate
+                  }
+                />
               ) : item.type === "input" ? (
-                <InputComponent txt={item.txt} />
+                <InputComponent
+                  txt={item.txt}
+                  name={item.name}
+                  input={input}
+                  value={
+                    item.name === "project"
+                      ? project
+                      : item.name === "name"
+                      ? name
+                      : item.name === "email"
+                      ? email
+                      : item.name === "contract"
+                      ? contract
+                      : opening
+                  }
+                />
               ) : (
-                <TextAreaComponent txt={item.txt} />
+                <TextAreaComponent
+                  txt={item.txt}
+                  name={item.name}
+                  textarea={textarea}
+                  value={item.name === "describe" ? describe : info}
+                />
               )}
             </li>
-            {item.type === "input" ? <li className="np-ul-error">dddd</li> : ""}
+            {item.type === "input" ? (
+              <li className="np-ul-error">
+                {item.name === "project"
+                  ? proErr
+                  : item.name === "name"
+                  ? nameErr
+                  : item.name === "email"
+                  ? emailErr
+                  : item.name === "contract"
+                  ? conErr
+                  : openingErr}
+              </li>
+            ) : (
+              ""
+            )}
           </Fragment>
         ))}
       </ul>
       <div className="new-project-btn">
-        <div className="np-btn-cancel">取消</div>
-        <div className="np-btn-sure linear-gradient-btn-hover">确定</div>
+        {/* <div className="np-btn-cancel">取消</div> */}
+        <div className="np-btn-sure linear-gradient-btn-hover" onClick={sure}>
+          确定
+        </div>
       </div>
     </div>
   );

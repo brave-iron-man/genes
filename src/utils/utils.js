@@ -417,3 +417,30 @@ export const h12 = /<h[12].*>.*<\/h[12]>/g;
 // 获取标签里的内容
 export const getHtmlTxt = /[^><]+(?=<\/.+>)/gi;
 // export const getHtmlTxt = /[^><]+(?=<\/.+>)/gim;
+
+// 技术和运营管理项目状态转换
+export const colorStatus = params => {
+  let obj = {};
+  if (params === "通过" || params === "释放成功") {
+    obj = {
+      class: "project-success",
+      icon: "check-circle"
+    };
+  } else if (params === "释放中") {
+    obj = {
+      class: "project-going",
+      icon: ""
+    };
+  } else if (params === "待审核" || params === "待释放") {
+    obj = {
+      class: "project-wait",
+      icon: "clock-circle"
+    };
+  } else {
+    obj = {
+      class: "project-fail",
+      icon: "close-circle"
+    };
+  }
+  return obj;
+};

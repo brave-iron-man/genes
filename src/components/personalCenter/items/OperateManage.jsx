@@ -2,34 +2,14 @@ import React, { Component, Fragment } from "react";
 import { Table, Checkbox, ConfigProvider, message, Icon } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
-import { handleFetchGet, handleFetchPatch } from "../../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPatch,
+  handleFetchPost
+} from "../../../request/request";
+import { colorStatus } from "../../../utils/utils";
 import { history } from "../../../App";
-import api from "../../../fetch/fetch";
-const colorStatus = params => {
-  let obj = {};
-  if (params === "success") {
-    obj = {
-      class: "project-success",
-      icon: "check-circle"
-    };
-  } else if (params === "going") {
-    obj = {
-      class: "project-going",
-      icon: ""
-    };
-  } else if (params === "wait") {
-    obj = {
-      class: "project-wait",
-      icon: "clock-circle"
-    };
-  } else {
-    obj = {
-      class: "project-fail",
-      icon: "close-circle"
-    };
-  }
-  return obj;
-};
+import api from "../../../fetch/manageApi";
 const columns = [
   {
     title: "项目编号",
@@ -55,10 +35,6 @@ const columns = [
   {
     title: "项目名称",
     dataIndex: "project_name"
-  },
-  {
-    title: "上传路径",
-    dataIndex: "upload_path"
   },
   {
     title: "用户名",
@@ -111,7 +87,7 @@ const columns = [
   }
 ];
 
-export default class ProjectManage extends Component {
+export default class OperateMange extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -122,40 +98,39 @@ export default class ProjectManage extends Component {
       checked: false, //删除
       loading: false, //加载
       data: [
-        {
-          key: 0,
-          project_id: "项目编号",
-          contract_no: "合同编号",
-          opening_num: "开题单号",
-          product_type: "产品类型",
-          project_name: "项目名称",
-          upload_path: "上传路径",
-          user: "用户名",
-          email: "邮箱",
-          tec_support: "技术支持",
-          create_time: "创建时间",
-          release_time: "释放时间",
-          release_dir: "释放目录",
-          operation_auditor: "运营审核人",
-          review_status: (
-            <span className={`${colorStatus("success").class}`}>
-              <Icon type={colorStatus("success").icon} />
-              审核状态
-            </span>
-          ),
-          release_status: (
-            <span className={`${colorStatus("success").class}`}>释放状态</span>
-          ),
-          operation_note: "运营备注",
-          technical_note: "技术备注",
-          operate: (
-            <span className="release">
-              <a className="editor">编辑</a>
-              <span className="vertical">|</span>
-              <a className="release-active">释放</a>
-            </span>
-          )
-        }
+        // {
+        //   key: 0,
+        //   project_id: "项目编号",
+        //   contract_no: "合同编号",
+        //   opening_num: "开题单号",
+        //   product_type: "产品类型",
+        //   project_name: "项目名称",
+        //   user: "用户名",
+        //   email: "邮箱",
+        //   tec_support: "技术支持",
+        //   create_time: "创建时间",
+        //   release_time: "释放时间",
+        //   release_dir: "释放目录",
+        //   operation_auditor: "运营审核人",
+        //   review_status: (
+        //     <span className={`${colorStatus("success").class}`}>
+        //       <Icon type={colorStatus("success").icon} />
+        //       审核状态
+        //     </span>
+        //   ),
+        //   release_status: (
+        //     <span className={`${colorStatus("success").class}`}>释放状态</span>
+        //   ),
+        //   operation_note: "运营备注",
+        //   technical_note: "技术备注",
+        //   operate: (
+        //     <span>
+        //       <a className="editor">编辑</a>
+        //       <span className="vertical">|</span>
+        //       <a className="release-active">释放</a>
+        //     </span>
+        //   )
+        // }
       ], //表格数据
       order: "", //排序
       filed: "", //哪个字段排序
@@ -163,8 +138,126 @@ export default class ProjectManage extends Component {
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.operatorList();
+  }
 
+  dataFn = data => {
+    console.log(data);
+    let arr = [];
+    data.length &&
+      data.forEach((item, index) => {
+        arr.push({
+          key: item.project_id,
+          project_id: item.project_id,
+          contract_no: item.contract_id,
+          opening_num: item.iproject_id,
+          product_type: item.product_en_class,
+          project_name: item.project_name,
+          user: item.project_user,
+          email: item.email,
+          tec_support: item.tech_support,
+          create_time: item.project_createtime,
+          release_time: item.release_time ? item.release_time : "--",
+          release_dir: item.release_dir ? item.release_dir : "--",
+          operation_auditor: item.operator ? item.operator : "--",
+          review_status: (
+            <span className={`${colorStatus(item.check_state).class}`}>
+              <Icon
+                type={colorStatus(item.check_state).icon}
+                style={{ marginRight: 2 }}
+              />
+              {item.check_state}
+            </span>
+          ),
+          release_status: (
+            <span className={`${colorStatus(item.release_state).class}`}>
+              {item.release_state}
+            </span>
+          ),
+          operation_note: item.operator_note ? item.operator_note : "--",
+          technical_note: item.tech_note ? item.tech_note : "--",
+          operate: (
+            <span>
+              <a className="editor" onClick={() => this.editor(item)}>
+                编辑
+              </a>
+              <span className="vertical">|</span>
+              <a
+                className={`${
+                  item.release_state === "待释放" ||
+                  (item.check_state === "通过" &&
+                    item.release_state === "释放失败")
+                    ? "release-active"
+                    : "release"
+                }`}
+                onClick={() => {
+                  if (
+                    item.release_state !== "待释放" ||
+                    !(
+                      item.check_state === "通过" &&
+                      item.release_state === "释放失败"
+                    )
+                  )
+                    return;
+                  this.release({
+                    project_id: item.project_id,
+                    username: item.project_user
+                  });
+                }}
+              >
+                释放
+              </a>
+            </span>
+          )
+        });
+      });
+    this.setState({
+      data: arr
+    });
+  };
+
+  // 获取项目
+  operatorList = () => {
+    handleFetchGet(api.operator_list)
+      .then(res => {
+        this.setState({
+          total: res.data.count
+        });
+        this.props.operateFn(res.data.count ? 2 : 1);
+        this.dataFn(res.data.results);
+      })
+      .catch(err => {});
+  };
+
+  // operateChange = (pagination, filters, sorter) => {
+  // };
+
+  // 编辑
+  editor = params => {
+    history.push({
+      pathname: "/backend/itemWrap/newproject",
+      state: {
+        ...params
+      }
+    });
+  };
+
+  // 释放
+  release = obj => {
+    handleFetchPost(api.release, {
+      ...obj
+    })
+      .then(res => {
+        console.log(res);
+        if (res.data.code === 2000) {
+          this.operatorList();
+        } else {
+          message.error("释放失败，请重新尝试！");
+        }
+      })
+      .catch(err => {});
+  };
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows) => {
     this.setState({
@@ -189,29 +282,20 @@ export default class ProjectManage extends Component {
     this.setState({
       loading: true
     });
-  };
-  handleSave = row => {
-    const newData = [...this.state.data];
-    const index = newData.findIndex(item => row.key === item.key);
-    const item = newData[index];
-    newData.splice(index, 1, {
-      ...item,
-      ...row
-    });
-    this.setState({ data: newData });
-  };
-  // 单元格事件
-  rowCell = (val, index) => {
-    // history.push({
-    //   pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
-    //   state: {
-    //     type: "analysis",
-    //     project_id: val.analysis_project_id,
-    //     dataSource: val.analysis_project_datasource,
-    //     project_state: status(val.analysis_project_state).alias,
-    //     img: val.analysis_project_class.applysis_apply_pngpath
-    //   }
-    // });
+    handleFetchPatch(api.delpro, {
+      pro_list: this.state.selectedRowKeys
+    })
+      .then(res => {
+        this.setState({
+          loading: false
+        });
+        if (res.data.code === 2000) {
+          message.success("删除成功！");
+        } else {
+          message.error("删除失败！");
+        }
+      })
+      .catch(err => {});
   };
 
   render() {
@@ -231,17 +315,27 @@ export default class ProjectManage extends Component {
             marginBottom: 30
           }}
         >
+          <div className="operate">
+            <div
+              className="operatep-item1 linear-gradient-btn-hover"
+              onClick={() => history.push("/backend/itemWrap/newproject")}
+            >
+              添加项目
+            </div>
+          </div>
           <ConfigProvider locale={locale}>
             <Table
-              rowClassName={() => "editable-row"}
+              // rowClassName={() => "editable-row"}
               scroll={{ x: "100%" }}
               rowSelection={rowSelection}
               columns={columns}
               dataSource={this.state.data}
               loading={this.state.loading}
+              pagination={false}
+              // onChange={this.operateChange}
               pagination={{
                 total: this.state.total,
-                showSizeChanger: true,
+                // showSizeChanger: true,
                 showQuickJumper: true,
                 showTotal: (total, range) => {
                   return "共有 " + total + " 条，每页 " + range[1] + " 条";
@@ -250,7 +344,6 @@ export default class ProjectManage extends Component {
               style={{
                 paddingLeft: 30,
                 paddingRight: 30,
-                // marginBottom: 30,
                 background: "#fff"
               }}
               className="manage-table"
@@ -283,9 +376,6 @@ export default class ProjectManage extends Component {
               onClick={this.delete}
             >
               删除
-            </div>
-            <div className="delete-item2 delete-item3 linear-gradient-btn-hover">
-              添加项目
             </div>
           </div>
         </div>

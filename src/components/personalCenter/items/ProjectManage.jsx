@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, Fragment } from "react";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import ProjectNodata from "../../common/ProjectNodata";
 import OperateMange from "./OperateManage";
@@ -9,6 +9,11 @@ import "../../../style/itemWrapCommon";
 import "../../../style/analyseProject";
 const bread = ["项目中心", "项目管理"];
 const ProjectManage = () => {
+  const [operate, setOperate] = useState(0);
+  const operateFn = state => {
+    console.log(state);
+    setOperate(state);
+  };
   return (
     <div className="analyse-project item-wrap-common" style={{ padding: 0 }}>
       <div
@@ -20,9 +25,22 @@ const ProjectManage = () => {
       >
         <BreadcrumbOwn breadcrumb={bread} />
       </div>
-      <ProjectNodata />
-      {/* <OperateMange /> */}
-      {/* <TecManage /> */}
+      {sessionStorage.getItem("admin") === "false" &&
+      sessionStorage.getItem("role") === "operator" ? (
+        <Fragment>
+          <div className={operate === 1 ? "" : " hide"}>
+            <ProjectNodata />
+          </div>
+          <div className={operate === 2 ? "" : " hide"}>
+            <OperateMange operateFn={operateFn} />
+          </div>
+        </Fragment>
+      ) : sessionStorage.getItem("admin") === "false" &&
+        sessionStorage.getItem("role") === "support" ? (
+        <TecManage />
+      ) : (
+        ""
+      )}
     </div>
   );
 };

@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-12-11 15:31:24
+ * @Last Modified time: 2020-02-08 14:16:06
  */
 
 import React, { Component } from "react";
@@ -11,10 +11,12 @@ import BreadcrumbOwn from "../../../common/BreadcrumbOwn";
 import PreviewInfo from "../../../common/PreviewInfo";
 import { history } from "../../../../App";
 import api from "../../../../fetch/fetch";
+import manageApi from "../../../../fetch/manageApi";
 import processApi from "../../../../fetch/processApi";
 import {
   handleFetchGet,
-  handleFetchPostJson
+  handleFetchPostJson,
+  handleFetchPost
 } from "../../../../request/request";
 import { fileType, interacteRouter } from "../../../../utils/utils";
 import "../../../../style/projectDetail";
@@ -22,7 +24,8 @@ import "../../../../style/projectDetail";
 // 面包屑内容
 const breadcrumbType = {
   plot: ["项目中心", "绘图项目", "项目详情"],
-  analysis: ["项目中心", "分析项目", "分析详情"]
+  analysis: ["项目中心", "分析项目", "分析详情"],
+  technique: ["项目中心", "分析项目", "分析详情"]
 };
 
 // 绘图、云分析回退
@@ -38,6 +41,13 @@ const goObj = {
     goBack: {
       1: () => {
         history.push("/backend/itemWrap/analyseProject");
+      }
+    }
+  },
+  technique: {
+    goBack: {
+      1: () => {
+        history.push("/backend/itemWrap/projectManage");
       }
     }
   }
@@ -126,12 +136,99 @@ export default class ProjectDetail extends Component {
     if (this.props.location.state.type === "plot") {
       this.projectFile();
       this.showplotparaFn();
-    } else {
+    } else if (this.props.location.state.type === "analysis") {
       this.projectAnalysisFile();
       this.getSampleinfo();
+    } else if (this.props.location.state.type === "technique") {
+      this.projectInfoTec();
+      this.projectAnalysisFile();
     }
   }
 
+  // 技术云分析参数
+  projectInfoTec = () => {
+    handleFetchPost(manageApi.project_info, {
+      project_id: this.props.location.state.project_id
+    })
+      .then(res => {
+        console.log(res);
+        if (res.data.code === 2000 && res.data.para_info) {
+          let columns = [
+            {
+              title: "测序引物",
+              dataIndex: "name"
+            },
+            {
+              title: `${
+                res.data.para_info.forward_primer
+                  ? "正向：" + res.data.para_info.forward_primer
+                  : ""
+              }${
+                res.data.para_info.forward_primer
+                  ? "正向：" + res.data.para_info.reverse_primer
+                  : ""
+              }`,
+              dataIndex: "detail"
+            }
+          ];
+          let data = [
+            {
+              key: "1",
+              name: "测序区域",
+              detail: res.data.para_info.sequencing_region
+            },
+            {
+              key: "2",
+              name: "数据库",
+              detail: res.data.para_info.database
+            },
+            {
+              key: "3",
+              name: "主要方法",
+              detail: (
+                <div>
+                  <div>{res.data.para_info.primary_methods.methods}</div>
+                  <div>
+                    {res.data.para_info.primary_methods.methods === "dada2"
+                      ? `最大预期错误碱基数：正向 ${
+                          res.data.para_info.primary_methods.maxerrorbase.split(
+                            "."
+                          )[0]
+                        } 
+                       反向 ${
+                         res.data.para_info.primary_methods.maxerrorbase.split(
+                           "."
+                         )[1]
+                       }`
+                      : `序列相似性阈值 ${res.data.para_info.primary_methods.maxerrorbase}`}
+                  </div>
+                  <div>
+                    嵌合体子序列与父母序列比例阈值{" "}
+                    {res.data.para_info.primary_methods.ratio}
+                  </div>
+                  <div>
+                    去除singleton
+                    {res.data.para_info.primary_methods.rmsingleton === "1"
+                      ? " 是"
+                      : " 否"}
+                  </div>
+                </div>
+              )
+            },
+            {
+              key: "4",
+              name: "流程版本",
+              detail: res.data.para_info.app_version
+            }
+          ];
+          this.setState({
+            analysisData: data,
+            analysisColumns: columns
+          });
+        }
+      })
+      .catch(err => {});
+  };
   // 获取云分析sample_info
   getSampleinfo = () => {
     handleFetchPostJson(api.get_sampleinfo, {
@@ -553,6 +650,18 @@ export default class ProjectDetail extends Component {
     }
   };
 
+  // 技术结果预览
+  resultPreviewTec = () => {
+    if (this.props.location.state.project_state !== "successed") return;
+    history.push({
+      pathname: "/analysisProcess/projectOverview",
+      state: {
+        type: "technique",
+        project_id: project_id
+      }
+    });
+  };
+
   // 启动云分析
   startFlow = () => {
     handleFetchPostJson(api.start_flow, {
@@ -660,27 +769,56 @@ export default class ProjectDetail extends Component {
               this.props.location.state.img ? " show" : " hide"
             }`}
           />
+          <img
+            src={require("../../../../image/analysis_img.png")}
+            className={`center-img${
+              this.props.location.state.type === "techniqu" ? " show" : " hide"
+            }`}
+          />
           <div className="center-item2">
             <div className="id">{this.props.location.state.project_id}</div>
             <div className="status">
               <span className="status-item1">状态:</span>
-              <span
-                className={`status-item2${
-                  status[this.state.project_state].class
-                }`}
-              >
-                {status[this.state.project_state].txt}
-              </span>
+              {this.props.location.state.type === "technique" ? (
+                <span
+                  className={`status-item2${
+                    status[this.state.project_state].class
+                  }`}
+                >
+                  {this.props.location.state.status}
+                </span>
+              ) : (
+                <span
+                  className={`status-item2${
+                    status[this.state.project_state].class
+                  }`}
+                >
+                  {status[this.state.project_state].txt}
+                </span>
+              )}
             </div>
           </div>
-          <div
-            onClick={this.resultPreview}
-            className={`center-item3${
-              status[this.state.project_state].resultClass
-            }`}
-          >
-            {status[this.state.project_state].result}
-          </div>
+          {this.props.location.state.type === "technique" ? (
+            <div
+              onClick={this.resultPreviewTec}
+              className={`center-item3${
+                this.props.location.state.project_state !== "successed"
+                  ? " center-fail"
+                  : ""
+              }`}
+            >
+              结果预览
+            </div>
+          ) : (
+            <div
+              onClick={this.resultPreview}
+              className={`center-item3${
+                status[this.state.project_state].resultClass
+              }`}
+            >
+              {status[this.state.project_state].result}
+            </div>
+          )}
         </div>
         {/* 项目数据、参数、励志 */}
         <div className="tab">
@@ -785,7 +923,10 @@ export default class ProjectDetail extends Component {
           </div>
           <div
             className={`set-item${
-              this.props.location.state.type === "analysis" ? " show" : " hide"
+              this.props.location.state.type === "analysis" ||
+              this.props.location.state.type === "technique"
+                ? " show"
+                : " hide"
             }`}
           >
             {analysisData.length ? (

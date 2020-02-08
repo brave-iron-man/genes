@@ -69,6 +69,25 @@
     }
   }
 
+  .btn() {
+    width: 100px;
+    height: 32px;
+    line-height: 32px;
+    margin-left: 25px;
+    text-align: center;
+    font-size: 14px;
+    border-radius: 2px;
+  }
+  .operate {
+    display: flex;
+    align-items: center;
+    margin-top: 36px;
+    .operatep-item1 {
+      .btn;
+      cursor: pointer;
+      color: #fff;
+    }
+  }
   // 删除
   .delete {
     display: flex;
@@ -76,13 +95,7 @@
     margin-top: -48px;
     margin-left: 25px;
     .delete-item2 {
-      width: 100px;
-      height: 32px;
-      line-height: 32px;
-      margin-left: 25px;
-      text-align: center;
-      font-size: 14px;
-      border-radius: 2px;
+      .btn;
     }
     .delete-item2--acitve {
       color: #53a9ff;

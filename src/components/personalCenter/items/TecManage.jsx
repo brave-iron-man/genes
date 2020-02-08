@@ -15,34 +15,39 @@ import "moment/locale/zh-cn";
 import { IconFontSymbol } from "../../common/IconFontComponent";
 import AddNotes from "../../common/AddNotes";
 import ProjectManageFiles from "../../common/ProjectManageFiles";
-import { handleFetchGet, handleFetchPatch } from "../../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPost,
+  handleFetchPatch
+} from "../../../request/request";
+import { colorStatus } from "../../../utils/utils";
 import { history } from "../../../App";
-import api from "../../../fetch/fetch";
-const { TextArea } = Input;
-const colorStatus = params => {
-  let obj = {};
-  if (params === "success") {
-    obj = {
-      class: "project-success",
-      icon: "check-circle"
+import api from "../../../fetch/manageApi";
+// 状态
+const status = state => {
+  let result;
+  if (state === "待拷贝") {
+    result = {
+      class: "waiting",
+      alias: "waiting"
     };
-  } else if (params === "going") {
-    obj = {
-      class: "project-going",
-      icon: ""
+  } else if (state === "拷贝失败") {
+    result = {
+      class: "fail-color",
+      alias: "failed"
     };
-  } else if (params === "wait") {
-    obj = {
-      class: "project-wait",
-      icon: "clock-circle"
+  } else if (state === "拷贝中") {
+    result = {
+      class: "ongoing",
+      alias: "ongoing"
     };
-  } else {
-    obj = {
-      class: "project-fail",
-      icon: "close-circle"
+  } else if (state === "拷贝成功") {
+    result = {
+      class: "",
+      alias: "successed"
     };
   }
-  return obj;
+  return result;
 };
 const columns = [
   {
@@ -121,87 +126,131 @@ const columns = [
   }
 ];
 
-export default class ProjectManage extends Component {
+export default class TecMange extends Component {
   state = {
     noteVisible: false,
     tablevisible: false,
+    // tableAlert: false,
     textarea: "",
+    audit_id: "",
+    select_id: "",
     selectedRowKeys: [], //keys
     pageSize: 10, //每页10
     page: 1, //第几页
     total: 0, //总数
     checked: false, //删除
     loading: false, //加载
-    data: [
-      {
-        key: 0,
-        project_id: "项目编号",
-        contract_no: "合同编号",
-        opening_num: "开题单号",
-        product_type: "产品类型",
-        project_name: "项目名称",
-        user: "用户名",
-        email: "邮箱",
-        tec_support: "技术支持",
-        create_time: "创建时间",
-        audit_time: "审核时间",
-        upload_dir: "上传目录",
-        preview_dir: "预览目录",
-        data_status: "数据状态",
-        audit_status: (
-          <span className={`${colorStatus("success").class}`}>
-            <Icon type={colorStatus("success").icon} />
-            审核状态
-          </span>
-        ),
-        operation_note: "运营备注",
-        technical_note: "技术备注",
-        operate: (
-          <span>
-            <Tooltip placement="top" title="选择文件">
-              <a
-                onClick={() => {
+    data: [] //表格数据
+  };
+
+  componentDidMount() {
+    this.supportList();
+  }
+
+  dataFn = res => {
+    let arr = [];
+    res.results.length &&
+      res.results.forEach((item, index) => {
+        arr.push({
+          key: item.project_id,
+          project_id: (
+            <span
+              className="plot-project-id"
+              onClick={() => this.rowCell(item)}
+            >
+              {item.project_id}
+            </span>
+          ),
+          contract_no: item.contract_id,
+          opening_num: item.iproject_id,
+          product_type: item.product_class,
+          project_name: item.project_name,
+          user: item.project_user,
+          email: item.email,
+          tec_support: item.tech_support,
+          create_time: item.project_createtime,
+          audit_time: item.check_time ? item.check_time : "--",
+          upload_dir: item.upload_dir ? item.upload_dir : "--",
+          preview_dir: item.preview_dir ? item.preview_dir : "--",
+          data_status: item.data_state ? item.data_state : "--",
+          audit_status: (
+            <span className={`${colorStatus(item.check_state).class}`}>
+              <Icon
+                type={colorStatus(item.check_state).icon}
+                style={{ marginRight: 2 }}
+              />
+              {item.check_state}
+            </span>
+          ),
+          operation_note: item.operator_note ? item.operator_note : "--",
+          technical_note: item.tech_note ? item.tech_note : "--",
+          operate: (
+            <span>
+              <Tooltip placement="top" title="选择文件">
+                <a
+                  onClick={() => {
+                    this.setState({
+                      // tableAlert: true,
+                      tablevisible: true,
+                      select_id: item.project_id
+                    });
+                  }}
+                  style={{ verticalAlign: -1 }}
+                >
+                  <IconFontSymbol icon="icon-select_file" />
+                </a>
+              </Tooltip>
+              <span className="vertical">|</span>
+              <Popconfirm
+                placement="top"
+                title="是否通过审核？"
+                okText="通过"
+                cancelText="不通过"
+                onCancel={() =>
                   this.setState({
-                    tablevisible: true
+                    noteVisible: true,
+                    audit_id: item.project_id,
+                    textarea: item.tech_note
+                  })
+                }
+                onConfirm={() => {
+                  this.setState({
+                    noteVisible: false
+                  });
+                  this.checkState({
+                    passornot: 1,
+                    project_id: item.project_id
                   });
                 }}
               >
-                <IconFontSymbol icon="icon-select_file" />
-              </a>
-            </Tooltip>
-            <span className="vertical">|</span>
-            <Popconfirm
-              placement="top"
-              title="是否通过审核？"
-              okText="通过"
-              cancelText="不通过"
-              onCancel={() => {
-                this.setState({
-                  noteVisible: true
-                });
-              }}
-              onConfirm={() => {
-                this.setState({
-                  noteVisible: false
-                });
-              }}
-            >
-              <Tooltip placement="top" title="审核">
-                <a>
-                  <IconFontSymbol icon="icon-stamp" />
-                </a>
-              </Tooltip>
-            </Popconfirm>
-          </span>
-        )
-      }
-    ], //表格数据
-    order: "", //排序
-    filed: "", //哪个字段排序
-    nodata: false //无数据状态
+                <Tooltip placement="top" title="审核">
+                  <a>
+                    <IconFontSymbol icon="icon-stamp" />
+                  </a>
+                </Tooltip>
+              </Popconfirm>
+            </span>
+          )
+        });
+      });
+    this.setState({
+      data: arr,
+      loading: false,
+      total: res.count
+    });
   };
 
-  componentDidMount() {}
+  // 获取列表
+  supportList = () => {
+    this.setState({
+      loading: true
+    });
+    handleFetchGet(api.support_list)
+      .then(res => {
+        this.dataFn(res.data);
+      })
+      .catch(err => {});
+  };
 
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows) => {
@@ -228,56 +277,71 @@ export default class ProjectManage extends Component {
       loading: true
     });
   };
-  handleSave = row => {
-    const newData = [...this.state.data];
-    const index = newData.findIndex(item => row.key === item.key);
-    const item = newData[index];
-    newData.splice(index, 1, {
-      ...item,
-      ...row
-    });
-    this.setState({ data: newData });
-  };
-  // 单元格事件
-  rowCell = (val, index) => {
-    // history.push({
-    //   pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
-    //   state: {
-    //     type: "analysis",
-    //     project_id: val.analysis_project_id,
-    //     dataSource: val.analysis_project_datasource,
-    //     project_state: status(val.analysis_project_state).alias,
-    //     img: val.analysis_project_class.applysis_apply_pngpath
-    //   }
-    // });
+
+  // 通过、不通过
+  checkState = params => {
+    handleFetchPost(api.check_state, {
+      ...params
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.supportList();
+        } else {
+          message.error("审核失败，请重新尝试！");
+        }
+      })
+      .catch(err => {});
   };
 
-  auditCancel = () => {
-    this.setState({
-      noteVisible: true
-    });
-  };
-  auditConfirm = () => {
+  // 不通过弹框
+  noteModal = obj => {
     this.setState({
       noteVisible: false
     });
+    if (obj.textarea) {
+      this.checkState({
+        passornot: 0,
+        tech_note: obj.textarea,
+        project_id: this.state.audit_id
+      });
+    }
   };
-  noteModal = () => {
-    this.setState({
-      noteVisible: false
-    });
+
+  supportFile = path => {
+    handleFetchPost(api.support_file, {
+      file_path: path,
+      project_id: this.state.select_id
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.supportList();
+        } else {
+          message.error("拷贝失败！");
+        }
+      })
+      .catch(err => {});
   };
-  tableModal = () => {
+  // 选择文件
+  tableModal = obj => {
     this.setState({
       tablevisible: false
     });
-  };
-  textareaChange = e => {
-    if (e.target.value.length <= 50) {
-      this.setState({
-        textarea: e.target.value
-      });
+    if (obj.file_path) {
+      this.supportFile(obj.file_path);
     }
+  };
+
+  // 去详情页
+  rowCell = (val, index) => {
+    history.push({
+      pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
+      state: {
+        type: "technique",
+        status: val.data_state,
+        project_id: val.project_id,
+        project_state: status(val.data_state).alias
+      }
+    });
   };
 
   render() {
@@ -301,13 +365,13 @@ export default class ProjectManage extends Component {
             <Table
               rowClassName={() => "editable-row"}
               scroll={{ x: "100%" }}
-              rowSelection={rowSelection}
+              // rowSelection={rowSelection}
               columns={columns}
               dataSource={this.state.data}
               loading={this.state.loading}
               pagination={{
                 total: this.state.total,
-                showSizeChanger: true,
+                // showSizeChanger: true,
                 showQuickJumper: true,
                 showTotal: (total, range) => {
                   return "共有 " + total + " 条，每页 " + range[1] + " 条";
@@ -323,7 +387,7 @@ export default class ProjectManage extends Component {
               // className={`${this.state.data.length ? " show" : " hide"}`}
             />
           </ConfigProvider>
-          <div
+          {/* <div
             style={{ paddingLeft: 27 }}
             className={`delete${
               this.state.data.length ? " show-flex" : " hide"
@@ -350,21 +414,25 @@ export default class ProjectManage extends Component {
             >
               删除
             </div>
-          </div>
+          </div> */}
         </div>
         <AddNotes
           {...{
             visible: this.state.noteVisible,
             hideModal: this.noteModal,
-            textarea: ""
+            textarea: this.state.textarea
           }}
         />
-        <ProjectManageFiles
-          {...{
-            visible: this.state.tablevisible,
-            hideModal: this.tableModal
-          }}
-        />
+        {this.state.tablevisible ? (
+          <ProjectManageFiles
+            {...{
+              // visible: this.state.tablevisible,
+              hideModal: this.tableModal
+            }}
+          />
+        ) : (
+          ""
+        )}
       </Fragment>
     );
   }
