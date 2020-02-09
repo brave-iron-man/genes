@@ -150,18 +150,18 @@ export default class OperateMange extends Component {
               <span className="vertical">|</span>
               <a
                 className={`${
-                  item.release_state === "待释放" ||
-                  (item.check_state === "通过" &&
+                  item.check_state === "通过" &&
+                  (item.release_state === "待释放" ||
                     item.release_state === "释放失败")
                     ? "release-active"
                     : "release"
                 }`}
                 onClick={() => {
                   if (
-                    item.release_state !== "待释放" ||
                     !(
                       item.check_state === "通过" &&
-                      item.release_state === "释放失败"
+                      (item.release_state === "释放失败" ||
+                        item.release_state === "待释放")
                     )
                   )
                     return;
