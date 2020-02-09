@@ -39,6 +39,39 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
+            <div className="h-carousel-one carousel4">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <img
+                    src={require("../image/banner_four_tag.png")}
+                    alt="图片"
+                    className="hco-left-img1"
+                  />
+                  <img
+                    src={require("../image/banner_four_title.png")}
+                    alt="图片"
+                    className="hco-left-img2"
+                  />
+                  <img
+                    src={require("../image/banner_four_subtitle.png")}
+                    className="hco-left-img3"
+                    alt="图片"
+                  />
+                </div>
+                <div className="hc-one-analyze">
+                  <img
+                    src={require("../image/banner_four.gif")}
+                    className="hc-one-analyze-item1 hco-analyze-img1"
+                    alt="图片"
+                  />
+                  {/* <img
+                    src={require("../image/banner_four_shadow.png")}
+                    className="hc-one-analyze-item2 hco-analyze-img2"
+                    alt="图片"
+                  /> */}
+                </div>
+              </div>
+            </div>
             <div className="h-carousel-one carousel0">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
