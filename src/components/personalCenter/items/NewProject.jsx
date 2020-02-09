@@ -134,10 +134,18 @@ const arr = [
 ];
 const NewProject = props => {
   const state = props.location.state;
-  const [group, setGroup] = useState(state ? state.product_en_class : "");
-  const [product, setProduct] = useState(state ? state.product_class : "");
-  const [technique, setTechnique] = useState(state ? state.tech_support : "");
-  const [operate, setOperate] = useState(state ? state.operator : "付玉莹");
+  const [group, setGroup] = useState(
+    state.type === "editor" ? state.product_en_class : ""
+  );
+  const [product, setProduct] = useState(
+    state.type === "editor" ? state.product_class : ""
+  );
+  const [technique, setTechnique] = useState(
+    state.type === "editor" ? state.tech_support : ""
+  );
+  const [operate, setOperate] = useState(
+    state.type === "editor" ? state.operator : "付玉莹"
+  );
   const [proArr, setProArr] = useState([]);
   const [tecArr, setTecArr] = useState([]);
   const [opeArr, setOpeArr] = useState([
@@ -146,11 +154,21 @@ const NewProject = props => {
     }
   ]);
 
-  const [project, setProject] = useState(state ? state.project_name : "");
-  const [name, setName] = useState(state ? state.project_user : "");
-  const [email, setEmail] = useState(state ? state.email : "");
-  const [contract, setContract] = useState(state ? state.contract_id : "");
-  const [opening, setOpening] = useState(state ? state.iproject_id : "");
+  const [project, setProject] = useState(
+    state.type === "editor" ? state.project_name : ""
+  );
+  const [name, setName] = useState(
+    state.type === "editor" ? state.project_user : ""
+  );
+  const [email, setEmail] = useState(
+    state.type === "editor" ? state.email : ""
+  );
+  const [contract, setContract] = useState(
+    state.type === "editor" ? state.contract_id : ""
+  );
+  const [opening, setOpening] = useState(
+    state.type === "editor" ? state.iproject_id : ""
+  );
 
   const [proErr, setProErr] = useState("");
   const [nameErr, setNameErr] = useState("");
@@ -158,8 +176,12 @@ const NewProject = props => {
   const [conErr, setConErr] = useState("");
   const [openingErr, setOpeningErr] = useState("");
 
-  const [describe, setDescribe] = useState(state ? state.project_intro : "");
-  const [info, setInfo] = useState(state ? state.operator_note : "");
+  const [describe, setDescribe] = useState(
+    state.type === "editor" ? state.project_intro : ""
+  );
+  const [info, setInfo] = useState(
+    state.type === "editor" ? state.operator_note : ""
+  );
   useEffect(() => {
     handleFetchGet(api.analysis_app)
       .then(res => {
@@ -287,7 +309,7 @@ const NewProject = props => {
         operator_note: info,
         tech_support: technique
       };
-      if (state) {
+      if (state.type === "editor") {
         handleFetchPost(api.update, {
           project_id: state.project_id,
           ...params
