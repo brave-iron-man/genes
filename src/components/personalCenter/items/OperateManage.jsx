@@ -97,41 +97,7 @@ export default class OperateMange extends Component {
       total: 0, //总数
       checked: false, //删除
       loading: false, //加载
-      data: [
-        // {
-        //   key: 0,
-        //   project_id: "项目编号",
-        //   contract_no: "合同编号",
-        //   opening_num: "开题单号",
-        //   product_type: "产品类型",
-        //   project_name: "项目名称",
-        //   user: "用户名",
-        //   email: "邮箱",
-        //   tec_support: "技术支持",
-        //   create_time: "创建时间",
-        //   release_time: "释放时间",
-        //   release_dir: "释放目录",
-        //   operation_auditor: "运营审核人",
-        //   review_status: (
-        //     <span className={`${colorStatus("success").class}`}>
-        //       <Icon type={colorStatus("success").icon} />
-        //       审核状态
-        //     </span>
-        //   ),
-        //   release_status: (
-        //     <span className={`${colorStatus("success").class}`}>释放状态</span>
-        //   ),
-        //   operation_note: "运营备注",
-        //   technical_note: "技术备注",
-        //   operate: (
-        //     <span>
-        //       <a className="editor">编辑</a>
-        //       <span className="vertical">|</span>
-        //       <a className="release-active">释放</a>
-        //     </span>
-        //   )
-        // }
-      ], //表格数据
+      data: [], //表格数据
       order: "", //排序
       filed: "", //哪个字段排序
       nodata: false //无数据状态
@@ -143,7 +109,6 @@ export default class OperateMange extends Component {
   }
 
   dataFn = data => {
-    console.log(data);
     let arr = [];
     data.length &&
       data.forEach((item, index) => {
@@ -238,7 +203,9 @@ export default class OperateMange extends Component {
     history.push({
       pathname: "/backend/itemWrap/newproject",
       state: {
-        ...params
+        ...params,
+        type: "editor",
+        bread: ["项目中心", "项目管理", "编辑项目"]
       }
     });
   };
@@ -249,7 +216,6 @@ export default class OperateMange extends Component {
       ...obj
     })
       .then(res => {
-        console.log(res);
         if (res.data.code === 2000) {
           this.operatorList();
         } else {
@@ -290,7 +256,8 @@ export default class OperateMange extends Component {
           loading: false
         });
         if (res.data.code === 2000) {
-          message.success("删除成功！");
+          // message.success("删除成功！");
+          this.operatorList();
         } else {
           message.error("删除失败！");
         }
@@ -318,7 +285,15 @@ export default class OperateMange extends Component {
           <div className="operate">
             <div
               className="operatep-item1 linear-gradient-btn-hover"
-              onClick={() => history.push("/backend/itemWrap/newproject")}
+              onClick={() =>
+                history.push({
+                  pathname: "/backend/itemWrap/newproject",
+                  state: {
+                    type: "new",
+                    bread: ["项目中心", "项目管理", "新建项目"]
+                  }
+                })
+              }
             >
               添加项目
             </div>

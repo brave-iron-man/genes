@@ -177,9 +177,8 @@ export default class AnalyseProject extends Component {
       pageSize: 10
     });
     if (
-      sessionStorage.getItem("admin") === "false" &&
-      (sessionStorage.getItem("role") !== "support" ||
-        sessionStorage.getItem("role") !== "operator")
+      sessionStorage.getItem("role") !== "support" ||
+      sessionStorage.getItem("role") !== "operator"
     ) {
       this.plotprojectFn({
         type: "internal",

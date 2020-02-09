@@ -37,7 +37,13 @@ const ProjectNodata = () => {
           style={style.btn}
           className="linear-gradient-btn-hover"
           onClick={() => {
-            history.push("/backend/itemWrap/newproject");
+            history.push({
+              pathname: "/backend/itemWrap/newproject",
+              state: {
+                type: "new",
+                bread: ["项目中心", "项目管理", "新建项目"]
+              }
+            });
           }}
         >
           添加项目

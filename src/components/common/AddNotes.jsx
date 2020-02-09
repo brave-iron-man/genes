@@ -14,7 +14,7 @@ const AddNotes = props => {
   return (
     <Modal
       title="添加备注"
-      visible={props.visible}
+      visible={true}
       onOk={() => {
         if (!textarea.replace(/\s/g, "").length) return;
         props.hideModal({ textarea: textarea });
@@ -27,8 +27,12 @@ const AddNotes = props => {
       className="add-notes-modal"
     >
       <div style={{ position: "relative" }}>
-        <TextArea onChange={textareaChange} value={textarea} />
-        <div className="bottom">{textarea.length} / 50</div>
+        <TextArea
+          onChange={textareaChange}
+          value={textarea}
+          style={{ background: "rgba(204, 204, 204, .5)" }}
+        />
+        <div className="bottom">{textarea ? textarea.length : 0} / 50</div>
       </div>
     </Modal>
   );

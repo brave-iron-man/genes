@@ -12,7 +12,7 @@ import { history } from "../../../App";
 import { handleFetchGet, handleFetchPost } from "../../../request/request";
 import { emailRe, userLenRe, reD } from "../../../utils/utils";
 import "../../../style/newProject";
-const bread = ["项目中心", "项目管理", "新建项目"];
+// const bread = ["项目中心", "项目管理", "新建项目"];
 const { Option } = Select;
 const { TextArea } = Input;
 const SelectComponent = props => {
@@ -323,9 +323,9 @@ const NewProject = props => {
   return (
     <div className="new-project">
       <div className="new-project-bread">
-        <BreadcrumbOwn breadcrumb={bread} />
+        <BreadcrumbOwn breadcrumb={props.location.state.bread} />
       </div>
-      <div className="new-project-title">新建项目</div>
+      <div className="new-project-title">{props.location.state.bread[2]}</div>
       <ul className="new-project-ul">
         {arr.map((item, index) => (
           <Fragment key={item.txt}>
@@ -340,7 +340,8 @@ const NewProject = props => {
                   select={select}
                   name={item.name}
                   disabled={
-                    item.name === "product" && props.location.state
+                    item.name === "product" &&
+                    props.location.state.type === "editor"
                       ? true
                       : false
                   }

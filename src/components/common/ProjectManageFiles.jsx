@@ -51,7 +51,9 @@ export default class AddNotes extends Component {
             <span
               className={`${item.type === "directory" ? " name" : ""}`}
               onClick={e => {
-                e.stopPropagation();
+                if (item.suffix !== "zip") {
+                  e.stopPropagation();
+                }
                 if (item.type !== "directory") return;
                 this.getFile(item.path);
               }}
@@ -79,6 +81,7 @@ export default class AddNotes extends Component {
         });
       });
     this.setState({
+      path: "",
       source: arr,
       loading: false
     });
@@ -151,7 +154,7 @@ export default class AddNotes extends Component {
             dataSource={this.state.source}
             pagination={false}
             rowClassName={record => {
-              return record.key === this.state.path && record.suffix === "zip"
+              return record.key === this.state.path
                 ? "row-active cursor"
                 : record.suffix === "zip"
                 ? "cursor"
@@ -162,7 +165,7 @@ export default class AddNotes extends Component {
                 onClick: event => {
                   if (record.suffix !== "zip") return;
                   this.setState(state => ({
-                    path: state.path ? "" : record.key
+                    path: state.path === record.key ? "" : record.key
                   }));
                 }
               };

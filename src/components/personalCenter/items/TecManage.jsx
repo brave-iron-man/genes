@@ -206,13 +206,14 @@ export default class TecMange extends Component {
                 title="是否通过审核？"
                 okText="通过"
                 cancelText="不通过"
-                onCancel={() =>
+                disabled={item.check_state === "通过" ? true : false}
+                onCancel={() => {
                   this.setState({
                     noteVisible: true,
                     audit_id: item.project_id,
                     textarea: item.tech_note
-                  })
-                }
+                  });
+                }}
                 onConfirm={() => {
                   this.setState({
                     noteVisible: false
@@ -416,13 +417,18 @@ export default class TecMange extends Component {
             </div>
           </div> */}
         </div>
-        <AddNotes
-          {...{
-            visible: this.state.noteVisible,
-            hideModal: this.noteModal,
-            textarea: this.state.textarea
-          }}
-        />
+        {this.state.noteVisible ? (
+          <AddNotes
+            {...{
+              // visible: this.state.noteVisible,
+              hideModal: this.noteModal,
+              textarea: this.state.textarea
+            }}
+          />
+        ) : (
+          ""
+        )}
+
         {this.state.tablevisible ? (
           <ProjectManageFiles
             {...{
