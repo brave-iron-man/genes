@@ -145,12 +145,18 @@ class ProjectOverview extends Component {
 
   dataFromRequest = param => {
     handleFetchPostJson(
-      this.props.location.state.type === "techniqu"
+      this.props.location.state.type === "technique"
         ? api.project_info
         : processApi.projectOverviewApi,
       param
     ).then(res => {
-      if (res.data && res.data.code === 2000) {
+      // 新增技术云分析的sample_data和para_info可能无数据
+      if (
+        res.data &&
+        res.data.sample_data &&
+        res.data.para_info &&
+        res.data.code === 2000
+      ) {
         let first_data = this.state.first_data,
           third_data = this.state.third_data,
           para_info = res.data.para_info,
@@ -195,7 +201,9 @@ class ProjectOverview extends Component {
           }
         );
       } else {
-        message.error(res.data.message);
+        message.error(
+          res.data.code === 2000 ? "暂无项目相关信息！" : res.data.message
+        );
       }
     });
   };
