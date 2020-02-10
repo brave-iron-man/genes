@@ -12,6 +12,7 @@ import { history } from "../../../App";
 import { handleFetchGet, handleFetchPost } from "../../../request/request";
 import { emailRe, userLenRe, reD } from "../../../utils/utils";
 import "../../../style/newProject";
+import { find } from "highcharts";
 // const bread = ["项目中心", "项目管理", "新建项目"];
 const { Option } = Select;
 const { TextArea } = Input;
@@ -141,10 +142,10 @@ const NewProject = props => {
     state.type === "editor" ? state.product_class : ""
   );
   const [technique, setTechnique] = useState(
-    state.type === "editor" ? state.tech_support : ""
+    state.type === "editor" ? state.tech_support : "请选择"
   );
   const [operate, setOperate] = useState(
-    state.type === "editor" ? state.operator : "付玉莹"
+    state.type === "editor" ? state.operator : "请选择"
   );
   const [proArr, setProArr] = useState([]);
   const [tecArr, setTecArr] = useState([]);
@@ -175,6 +176,8 @@ const NewProject = props => {
   const [emailErr, setEmailErr] = useState("");
   const [conErr, setConErr] = useState("");
   const [openingErr, setOpeningErr] = useState("");
+  const [tecErr, setTecErr] = useState("");
+  const [opeErr, setOpeErr] = useState("");
 
   const [describe, setDescribe] = useState(
     state.type === "editor" ? state.project_intro : ""
@@ -200,7 +203,7 @@ const NewProject = props => {
       .then(res => {
         if (res.data.code === 2000) {
           setTecArr(res.data.content);
-          setTechnique(res.data.content[0].support);
+          // setTechnique(res.data.content[0].support);
         }
       })
       .catch(err => {});
@@ -227,9 +230,17 @@ const NewProject = props => {
   const select = (value, type) => {
     if (type === "product") {
       setProduct(value);
+      setOperate("请选择");
+      setTechnique("请选择");
+      let index = proArr.findIndex((val, index) => {
+        return val.name === value;
+      });
+      setGroup(proArr[index].en_name);
     } else if (type === "technique") {
+      setTecErr("");
       setTechnique(value);
     } else {
+      setOpeErr("");
       setOperate(value);
     }
   };
@@ -296,6 +307,12 @@ const NewProject = props => {
       if (!opening) {
         setOpeningErr("请输入开题单号！");
       }
+      if (technique === "请选择") {
+        setTecErr("请选择技术支持！");
+      }
+      if (operate === "请选择") {
+        setOpeErr("请选择运营审核人！");
+      }
       return;
     } else {
       const params = {
@@ -351,11 +368,12 @@ const NewProject = props => {
       <ul className="new-project-ul">
         {arr.map((item, index) => (
           <Fragment key={item.txt}>
-            <li
+            <li className={`${item.class}`}>
+              {/* <li
               className={`${item.class} ${
                 item.type !== "input" ? " np-ul-magin" : ""
               }`}
-            >
+            > */}
               {item.type === "select" ? (
                 <SelectComponent
                   txt={item.txt}
@@ -408,7 +426,7 @@ const NewProject = props => {
                 />
               )}
             </li>
-            {item.type === "input" ? (
+            {/* {item.type === "input" ? (
               <li className="np-ul-error">
                 {item.name === "project"
                   ? proErr
@@ -418,11 +436,30 @@ const NewProject = props => {
                   ? emailErr
                   : item.name === "contract"
                   ? conErr
-                  : openingErr}
+                  : item.name === "opening"
+                  ? openingErr
+                  : tecErr}
               </li>
             ) : (
               ""
-            )}
+            )} */}
+            <li className="np-ul-error">
+              {item.name === "project"
+                ? proErr
+                : item.name === "name"
+                ? nameErr
+                : item.name === "email"
+                ? emailErr
+                : item.name === "contract"
+                ? conErr
+                : item.name === "opening"
+                ? openingErr
+                : item.name === "technique"
+                ? tecErr
+                : item.name === "operate"
+                ? opeErr
+                : ""}
+            </li>
           </Fragment>
         ))}
       </ul>

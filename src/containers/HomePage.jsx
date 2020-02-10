@@ -72,7 +72,7 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
-            {/* <div className="h-carousel-one carousel0">
+            <div className="h-carousel-one carousel0">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
@@ -133,7 +133,7 @@ class HomePage extends Component {
                   />
                 </div>
               </div>
-            </div> */}
+            </div>
             {/* <div className="h-carousel-one carousel2">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
