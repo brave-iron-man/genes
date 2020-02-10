@@ -117,7 +117,7 @@ export default class OperateMange extends Component {
           project_id: item.project_id,
           contract_no: item.contract_id,
           opening_num: item.iproject_id,
-          product_type: item.product_en_class,
+          product_type: item.product_class,
           project_name: item.project_name,
           user: item.project_user,
           email: item.email,

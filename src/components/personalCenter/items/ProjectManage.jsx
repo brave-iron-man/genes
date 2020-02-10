@@ -11,7 +11,6 @@ const bread = ["项目中心", "项目管理"];
 const ProjectManage = () => {
   const [operate, setOperate] = useState(0);
   const operateFn = state => {
-    console.log(state);
     setOperate(state);
   };
   return (

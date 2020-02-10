@@ -189,13 +189,18 @@ export default class TecMange extends Component {
               <Tooltip placement="top" title="选择文件">
                 <a
                   onClick={() => {
+                    if (item.check_state === "通过") return;
                     this.setState({
                       // tableAlert: true,
                       tablevisible: true,
                       select_id: item.project_id
                     });
                   }}
-                  style={{ verticalAlign: -1 }}
+                  style={{
+                    verticalAlign: -1,
+                    cursor:
+                      item.check_state === "通过" ? "not-allowed" : "pointer"
+                  }}
                 >
                   <IconFontSymbol icon="icon-select_file" />
                 </a>
@@ -317,7 +322,7 @@ export default class TecMange extends Component {
         if (res.data.code === 2000) {
           this.supportList();
         } else {
-          message.error("拷贝失败！");
+          message.error(res.data.message);
         }
       })
       .catch(err => {});
