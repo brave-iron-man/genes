@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { Component, Fragment } from "react";
 import { Input, Table, Checkbox, ConfigProvider, message } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
@@ -144,6 +144,53 @@ const columnsIn = [
   }
 ];
 
+// 整体表格封装
+const TableComponent = props => {
+  return (
+    <Fragment>
+      <ConfigProvider locale={locale}>
+        <Table
+          scroll={{ x: "100%" }}
+          rowSelection={props.rowSelection}
+          columns={props.columns}
+          dataSource={props.data}
+          loading={props.loading}
+          onChange={(pagination, filters, sorter) =>
+            props.handleTableChange(pagination, filters, sorter, props.type)
+          }
+          pagination={{
+            total: props.total,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            showTotal: (total, range) => {
+              return "共有 " + total + " 条，每页 " + range[1] + " 条";
+            }
+          }}
+          // className={`${this.state.data.length ? " show" : " hide"}`}
+        />
+      </ConfigProvider>
+      <div className={`delete${props.data.length ? " show-flex" : " hide"}`}>
+        <Checkbox
+          className="delete-item1"
+          indeterminate={
+            props.data.length !== props.selectedRowKeys.length &&
+            props.selectedRowKeys.length !== 0
+          }
+          checked={props.data.length === props.selectedRowKeys.length}
+          onChange={e => props.checkedFn(e, props.type)}
+        />
+        <div
+          className={`delete-item2${
+            props.checked ? " delete-item2--acitve" : " delete-item2--gray"
+          }`}
+          onClick={() => props.delete(props.type)}
+        >
+          删除
+        </div>
+      </div>
+    </Fragment>
+  );
+};
 export default class AnalyseProject extends Component {
   constructor(props) {
     super(props);
@@ -368,7 +415,7 @@ export default class AnalyseProject extends Component {
       selectedRowKeys: this.state.selectedRowKeysIn
     };
     return (
-      <div className="analyse-project item-wrap-common">
+      <div className="analyse-project item-wrap-common analyse-project-table">
         <div className="top">
           <div className="title">
             <span className="title-item1">项目中心</span>
@@ -404,9 +451,25 @@ export default class AnalyseProject extends Component {
               内部项目
             </li>
           </ul>
-          <div className={`${this.state.tab ? " hide" : ""}`}>
-            <ConfigProvider locale={locale}>
+          <div className={`content-table${this.state.tab ? " hide" : ""}`}>
+            <TableComponent
+              {...{
+                rowSelection: rowSelection,
+                columns: columns,
+                data: this.state.data,
+                loading: this.state.loading,
+                type: "ordinary",
+                handleTableChange: this.handleTableChange,
+                total: this.state.total,
+                selectedRowKeys: this.state.selectedRowKeys,
+                checkedFn: this.checkedFn,
+                checked: this.state.checked,
+                delete: this.delete
+              }}
+            />
+            {/* <ConfigProvider locale={locale}>
               <Table
+                scroll={{ x: "100%" }}
                 rowSelection={rowSelection}
                 columns={columns}
                 dataSource={this.state.data}
@@ -427,7 +490,6 @@ export default class AnalyseProject extends Component {
                     return "共有 " + total + " 条，每页 " + range[1] + " 条";
                   }
                 }}
-                // className={`${this.state.data.length ? " show" : " hide"}`}
               />
             </ConfigProvider>
             <div
@@ -457,11 +519,27 @@ export default class AnalyseProject extends Component {
               >
                 删除
               </div>
-            </div>
+            </div> */}
           </div>
-          <div className={`${this.state.tab ? "" : " hide"}`}>
-            <ConfigProvider locale={locale}>
+          <div className={`content-table${this.state.tab ? "" : " hide"}`}>
+            <TableComponent
+              {...{
+                rowSelection: rowSelectionIn,
+                columns: columnsIn,
+                data: this.state.dataIn,
+                loading: this.state.loadingIn,
+                type: "internal",
+                handleTableChange: this.handleTableChange,
+                total: this.state.totalIn,
+                selectedRowKeys: this.state.selectedRowKeysIn,
+                checkedFn: this.checkedFn,
+                checked: this.state.checked,
+                delete: this.delete
+              }}
+            />
+            {/* <ConfigProvider locale={locale}>
               <Table
+                scroll={{ x: "100%" }}
                 rowSelection={rowSelectionIn}
                 columns={columnsIn}
                 dataSource={this.state.dataIn}
@@ -504,7 +582,7 @@ export default class AnalyseProject extends Component {
               />
               <div
                 className={`delete-item2${
-                  this.state.checked
+                  this.state.checkedIn
                     ? " delete-item2--acitve"
                     : " delete-item2--gray"
                 }`}
@@ -512,7 +590,7 @@ export default class AnalyseProject extends Component {
               >
                 删除
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

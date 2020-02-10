@@ -6,9 +6,7 @@ import {
   message,
   Icon,
   Tooltip,
-  Popconfirm,
-  Modal,
-  Input
+  Popconfirm
 } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
@@ -130,6 +128,8 @@ export default class TecMange extends Component {
   state = {
     noteVisible: false,
     tablevisible: false,
+    contract_id: "",
+    iproject_id: "",
     // tableAlert: false,
     textarea: "",
     audit_id: "",
@@ -193,6 +193,8 @@ export default class TecMange extends Component {
                     this.setState({
                       // tableAlert: true,
                       tablevisible: true,
+                      contract_id: item.contract_id,
+                      iproject_id: item.iproject_id,
                       select_id: item.project_id
                     });
                   }}
@@ -437,6 +439,8 @@ export default class TecMange extends Component {
         {this.state.tablevisible ? (
           <ProjectManageFiles
             {...{
+              contract_id: this.state.contract_id,
+              iproject_id: this.state.iproject_id,
               // visible: this.state.tablevisible,
               hideModal: this.tableModal
             }}

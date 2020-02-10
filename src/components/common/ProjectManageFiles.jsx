@@ -147,6 +147,16 @@ export default class AddNotes extends Component {
             </Breadcrumb.Item>
           ))}
         </Breadcrumb>
+        <span>
+          <span>
+            合同编号：
+            <span style={{ color: "#1d6af2" }}>{this.props.contract_id}</span>
+          </span>
+          <span style={{ marginLeft: 5 }}>
+            开题单号：
+            <span style={{ color: "#1d6af2" }}>{this.props.iproject_id}</span>
+          </span>
+        </span>
         <div className="sf-modal-table">
           <Table
             columns={columns}
