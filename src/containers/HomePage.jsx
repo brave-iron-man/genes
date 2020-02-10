@@ -50,7 +50,7 @@ class HomePage extends Component {
                   <img
                     src={require("../image/banner_four_title.png")}
                     alt="图片"
-                    className="hco-left-img2"
+                    className="hco-left-img2 hc-one-left-item1"
                   />
                   <img
                     src={require("../image/banner_four_subtitle.png")}
@@ -61,18 +61,18 @@ class HomePage extends Component {
                 <div className="hc-one-analyze">
                   <img
                     src={require("../image/banner_four.gif")}
-                    className="hc-one-analyze-item1 hco-analyze-img1"
+                    className="hc-one-analyze-item1"
                     alt="图片"
                   />
-                  {/* <img
+                  <img
                     src={require("../image/banner_four_shadow.png")}
-                    className="hc-one-analyze-item2 hco-analyze-img2"
+                    className="hco-analyze-img1"
                     alt="图片"
-                  /> */}
+                  />
                 </div>
               </div>
             </div>
-            <div className="h-carousel-one carousel0">
+            {/* <div className="h-carousel-one carousel0">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
@@ -133,7 +133,7 @@ class HomePage extends Component {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
             {/* <div className="h-carousel-one carousel2">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">

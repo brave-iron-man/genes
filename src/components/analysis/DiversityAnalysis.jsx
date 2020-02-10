@@ -7,7 +7,7 @@ import api from "../../fetch/fetch";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import "../../style/diversityAnalysis";
-const breadcrumb = ["微生物多样性分析"];
+const breadcrumb = ["微生物群落多样性组成谱分析"];
 const { TabPane } = Tabs;
 // 定时器
 let timer = null;

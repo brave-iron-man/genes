@@ -251,10 +251,10 @@ const NewProject = props => {
       setEmail(e.target.value);
     } else if (type === "contract") {
       setConErr("");
-      setContract(e.target.value);
+      setContract(e.target.value.replace(/\s/g, ""));
     } else {
       setOpeningErr("");
-      setOpening(e.target.value);
+      setOpening(e.target.value.replace(/\s/g, ""));
     }
   };
 
