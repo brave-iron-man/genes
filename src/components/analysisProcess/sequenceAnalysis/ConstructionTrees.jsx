@@ -197,12 +197,12 @@ class ConstructionTrees extends Component {
                       style={customPanelStyle}
                     ></Panel>
                     <Panel
-                      header="Y轴设置"
+                      header="X轴设置"
                       key="3"
                       style={customPanelStyle}
                     ></Panel>
                     <Panel
-                      header="Z轴设置"
+                      header="Y轴设置"
                       key="4"
                       style={customPanelStyle}
                     ></Panel>
