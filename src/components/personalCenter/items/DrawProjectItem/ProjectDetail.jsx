@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-02-11 13:20:06
+ * @Last Modified time: 2020-02-11 18:21:31
  */
 
 import React, { Component } from "react";
@@ -130,6 +130,7 @@ export default class ProjectDetail extends Component {
   };
 
   componentDidMount() {
+    console.log(this.props);
     this.setState({
       project_state: this.props.location.state.project_state
     });

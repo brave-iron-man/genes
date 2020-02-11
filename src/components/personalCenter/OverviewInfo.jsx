@@ -104,17 +104,6 @@ const AnalysisRecommend = props => {
     </Fragment>
   );
 };
-// const plotState = {
-//   successed: {
-//     class: " pplbpf-txt-success",
-//     txt: "完成"
-//   },
-//   failed: {
-//     class: " pplbpf-txt-fail",
-//     txt: "失败"
-//   }
-// };
-
 // 状态转换
 const stateTranform = state => {
   let status;
@@ -212,6 +201,21 @@ const judgeProcess = (type, state) => {
         }
       };
       break;
+  }
+  return obj;
+};
+
+// 转为技术状态
+const supportState = state => {
+  let obj = {};
+  if (state === "待运行") {
+    obj.status = "待拷贝";
+  } else if (state === "失败") {
+    obj.status = "拷贝失败";
+  } else if (state === "运行中") {
+    obj.status = "拷贝中";
+  } else if (state === "完成") {
+    obj.status = "拷贝成功";
   }
   return obj;
 };
@@ -397,9 +401,20 @@ export default class OverviewInfo extends Component {
     handleFetchGet(obj.api)
       .then(res => {
         if (res.data.code === 2000) {
-          this.setState({
-            [obj.name]: res.data.data_list
-          });
+          if (
+            obj.name === "analysisProcess" &&
+            sessionStorage.getItem("role") !== "support"
+          ) {
+            this.setState({
+              [obj.name]: res.data.data_list.filter(
+                (item, index) => item.datasource !== "未知"
+              )
+            });
+          } else {
+            this.setState({
+              [obj.name]: res.data.data_list
+            });
+          }
         }
       })
       .catch(err => {});
@@ -427,7 +442,16 @@ export default class OverviewInfo extends Component {
     history.push({
       pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
       state: {
-        type: type,
+        status:
+          type !== "plot"
+            ? supportState(val.analysis_project_state).status
+            : "",
+        type:
+          type === "plot"
+            ? type
+            : val.datasource === "未知"
+            ? "technique"
+            : type,
         project_id: type === "plot" ? val.project_id : val.analysis_project_id,
         project_state:
           type === "plot"

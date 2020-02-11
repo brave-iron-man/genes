@@ -18,6 +18,7 @@ import {
   handleFetchPost,
   handleFetchPatch
 } from "../../../request/request";
+import FilterComponent from "../../common/FilterComponent";
 import { colorStatus } from "../../../utils/utils";
 import { history } from "../../../App";
 import api from "../../../fetch/manageApi";

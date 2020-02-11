@@ -147,10 +147,7 @@ class ProjectOverview extends Component {
 
   dataFromRequest = param => {
     handleFetchPostJson(
-      (this.props.location.state &&
-        this.props.location.state.type === "technique") ||
-        (store.getState().paramData.param_data &&
-          store.getState().paramData.param_data.type === "technique")
+      store.getState().paramData.param_data.type === "technique"
         ? api.project_info
         : processApi.projectOverviewApi,
       param
