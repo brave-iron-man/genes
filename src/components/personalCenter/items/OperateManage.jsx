@@ -7,6 +7,7 @@ import {
   handleFetchPatch,
   handleFetchPost
 } from "../../../request/request";
+import FilterComponent from "../../common/FilterComponent";
 import { colorStatus } from "../../../utils/utils";
 import { history } from "../../../App";
 import api from "../../../fetch/manageApi";
@@ -297,7 +298,9 @@ export default class OperateMange extends Component {
             >
               添加项目
             </div>
+            {/* <FilterComponent /> */}
           </div>
+
           <ConfigProvider locale={locale}>
             <Table
               // rowClassName={() => "editable-row"}

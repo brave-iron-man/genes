@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-02-09 10:34:56
+ * @Last Modified time: 2020-02-11 13:20:06
  */
 
 import React, { Component } from "react";
@@ -151,7 +151,6 @@ export default class ProjectDetail extends Component {
       project_id: this.props.location.state.project_id
     })
       .then(res => {
-        console.log(res);
         if (res.data.code === 2000 && res.data.para_info) {
           let columns = [
             {

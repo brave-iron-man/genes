@@ -13,6 +13,7 @@ import {
   formatDate,
   debounce
 } from "../../utils/tableMethods";
+import store from "../../redux/config/Store";
 import processApi from "../../fetch/processApi";
 import api from "../../fetch/manageApi";
 import { handleFetchPostJson } from "../../request/request";
@@ -145,7 +146,7 @@ class ProjectOverview extends Component {
 
   dataFromRequest = param => {
     handleFetchPostJson(
-      this.props.location.state.type === "technique"
+      store.getState().paramData.param_data.type === "technique"
         ? api.project_info
         : processApi.projectOverviewApi,
       param
@@ -167,9 +168,9 @@ class ProjectOverview extends Component {
         first_data[2]["detail"] = project_info.project_class;
         first_data[3]["detail"] = project_info.project_description;
         first_data[4]["detail"] = project_info.project_type;
-        first_data[5]["detail"] = formatDate(
-          new Date(project_info.project_endtime)
-        );
+        first_data[5]["detail"] = project_info.project_endtime
+          ? formatDate(new Date(project_info.project_endtime))
+          : "--";
         third_data[0]["detail"] =
           para_info.forward_primer !== ""
             ? `F:${para_info.forward_primer} R:${para_info.reverse_primer}`

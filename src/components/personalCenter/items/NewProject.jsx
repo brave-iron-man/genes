@@ -135,6 +135,7 @@ const arr = [
 ];
 const NewProject = props => {
   const state = props.location.state;
+  const [click, setClick] = useState(true);
   const [group, setGroup] = useState(
     state.type === "editor" ? state.product_en_class : ""
   );
@@ -315,6 +316,8 @@ const NewProject = props => {
       }
       return;
     } else {
+      if (!click) return;
+      setClick(false);
       const params = {
         project_name: project,
         contract_id: contract,
@@ -326,6 +329,7 @@ const NewProject = props => {
         operator_note: info,
         tech_support: technique
       };
+
       if (state.type === "editor") {
         handleFetchPost(api.update, {
           project_id: state.project_id,
@@ -337,10 +341,13 @@ const NewProject = props => {
                 history.push("/backend/itemWrap/projectManage");
               });
             } else {
+              setClick(true);
               message.error("编辑失败！");
             }
           })
-          .catch(err => {});
+          .catch(err => {
+            setClick(true);
+          });
       } else {
         handleFetchPost(api.project, {
           group: group,
@@ -352,10 +359,13 @@ const NewProject = props => {
                 history.push("/backend/itemWrap/projectManage");
               });
             } else {
+              setClick(true);
               message.error("创建失败！");
             }
           })
-          .catch(err => {});
+          .catch(err => {
+            setClick(true);
+          });
       }
     }
   };
