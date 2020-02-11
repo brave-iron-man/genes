@@ -22,11 +22,15 @@ const style = {
     color: "rgba(0,0,0,0.40)",
     fontFamily: "PingFang SC"
   },
-  select: {
-    width: 200,
+  date: {
+    width: 220,
     height: 32,
-    minWidth: 200,
-    marginLeft: 20
+    minWidth: 220
+  },
+  select: {
+    width: 180,
+    height: 32,
+    minWidth: 180
   },
   search: {
     width: 228,
@@ -111,7 +115,7 @@ const FilterComponent = props => {
   return (
     <div style={style.container}>
       <span style={style.dateTitle}>时间范围</span>
-      <RangePicker style={{ ...style.select, ...style.marLeft }} />
+      <RangePicker style={{ ...style.date, ...style.marLeft }} />
       <Select
         showSearch
         style={{ width: 200 }}

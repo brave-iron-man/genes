@@ -227,6 +227,7 @@ export default class AnalyseProject extends Component {
       sessionStorage.getItem("role") !== "support" ||
       sessionStorage.getItem("role") !== "operator"
     ) {
+      console.log(11);
       this.plotprojectFn({
         type: "internal",
         pageIn: 1,

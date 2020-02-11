@@ -298,7 +298,7 @@ export default class OperateMange extends Component {
             >
               添加项目
             </div>
-            {/* <FilterComponent /> */}
+            <FilterComponent />
           </div>
 
           <ConfigProvider locale={locale}>
