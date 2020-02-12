@@ -223,7 +223,10 @@ export default class TecMange extends Component {
                   });
                 }}
                 onConfirm={() => {
-                  if (item.data_state !== "拷贝成功") return;
+                  if (item.data_state !== "拷贝成功") {
+                    message.warning("数据拷贝成功才可以审核通过！");
+                    return;
+                  }
                   this.setState({
                     noteVisible: false
                   });

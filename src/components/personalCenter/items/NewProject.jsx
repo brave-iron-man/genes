@@ -17,6 +17,7 @@ import { find } from "highcharts";
 const { Option } = Select;
 const { TextArea } = Input;
 const SelectComponent = props => {
+  if (props.type === "editor" && props.name === "account") return "";
   return (
     <Fragment>
       <div className="npu-li-title">{props.txt}</div>
@@ -426,19 +427,15 @@ const NewProject = props => {
                 <SelectComponent
                   txt={item.txt}
                   select={select}
+                  type={state.type}
                   name={item.name}
-                  disabled={
-                    item.name === "product" &&
-                    props.location.state.type === "editor"
-                      ? true
-                      : false
-                  }
+                  disabled={item.name === "product" ? true : false}
                   arr={
                     item.name === "product"
                       ? proArr
                       : item.name === "technique"
                       ? tecArr
-                      : item.name === "account" && state.type !== "editor"
+                      : item.name === "account"
                       ? accArr
                       : opeArr
                   }
@@ -447,7 +444,7 @@ const NewProject = props => {
                       ? product
                       : item.name === "technique"
                       ? technique
-                      : item.name === "account" && state.type !== "editor"
+                      : item.name === "account"
                       ? account
                       : operate
                   }
@@ -469,13 +466,15 @@ const NewProject = props => {
                       : opening
                   }
                 />
-              ) : (
+              ) : item.type === "textarea" ? (
                 <TextAreaComponent
                   txt={item.txt}
                   name={item.name}
                   textarea={textarea}
                   value={item.name === "describe" ? describe : info}
                 />
+              ) : (
+                ""
               )}
             </li>
             {/* {item.type === "input" ? (
@@ -495,7 +494,13 @@ const NewProject = props => {
             ) : (
               ""
             )} */}
-            <li className="np-ul-error">
+            <li
+              className={`np-ul-error${
+                state.type === "editor" && item.name === "account"
+                  ? " hide"
+                  : ""
+              }`}
+            >
               {item.name === "project"
                 ? proErr
                 : item.name === "name"
@@ -510,7 +515,7 @@ const NewProject = props => {
                 ? tecErr
                 : item.name === "operate"
                 ? opeErr
-                : item.name === "account" && state.type !== "editor"
+                : item.name === "account"
                 ? accErr
                 : ""}
             </li>
