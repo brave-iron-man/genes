@@ -166,7 +166,7 @@ const NewProject = props => {
   );
   // const [accArr, setAccArr] = useState(JSON.parse(JSON.stringify(accountArr)));
   const [accArr, setAccArr] = useState([
-    { name: "多样性技术支持", value: "md_support" },
+    // { name: "多样性技术支持", value: "md_support" },
     { name: "多样性测试技术支持", value: "mdexp_support" },
     { name: "开发测试技术支持", value: "test_support" }
   ]);
@@ -429,7 +429,11 @@ const NewProject = props => {
                   select={select}
                   type={state.type}
                   name={item.name}
-                  disabled={item.name === "product" ? true : false}
+                  disabled={
+                    item.name === "product" && state.type === "editor"
+                      ? true
+                      : false
+                  }
                   arr={
                     item.name === "product"
                       ? proArr

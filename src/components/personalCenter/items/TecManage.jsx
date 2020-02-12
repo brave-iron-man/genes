@@ -158,7 +158,6 @@ export default class TecMange extends Component {
             <span
               className="plot-project-id"
               onClick={() => {
-                console.log(item.data_state);
                 if (item.data_state !== "拷贝成功") {
                   message.warning("数据拷贝成功后，才可以进行结果预览！");
                   return;
@@ -198,7 +197,12 @@ export default class TecMange extends Component {
               <Tooltip placement="top" title="选择文件">
                 <a
                   onClick={() => {
-                    if (item.check_state === "通过") return;
+                    if (
+                      item.data_state === "拷贝成功" ||
+                      item.data_state === "拷贝中"
+                    )
+                      return;
+                    // if ( item.check_state === "通过") return;
                     this.setState({
                       // tableAlert: true,
                       tablevisible: true,
@@ -210,7 +214,11 @@ export default class TecMange extends Component {
                   style={{
                     verticalAlign: -1,
                     cursor:
-                      item.check_state === "通过" ? "not-allowed" : "pointer"
+                      item.data_state === "拷贝成功" ||
+                      item.data_state === "拷贝中"
+                        ? "not-allowed"
+                        : "pointer"
+                    // item.check_state === "通过" ? "not-allowed" : "pointer"
                   }}
                 >
                   <IconFontSymbol icon="icon-select_file" />
