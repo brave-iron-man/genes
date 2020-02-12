@@ -157,7 +157,15 @@ export default class TecMange extends Component {
           project_id: (
             <span
               className="plot-project-id"
-              onClick={() => this.rowCell(item)}
+              onClick={() => {
+                console.log(item.data_state);
+                if (item.data_state !== "拷贝成功") {
+                  message.warning("数据拷贝成功后，才可以进行结果预览！");
+                  return;
+                } else {
+                  this.rowCell(item);
+                }
+              }}
             >
               {item.project_id}
             </span>
