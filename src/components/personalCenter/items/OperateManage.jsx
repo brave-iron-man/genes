@@ -197,6 +197,10 @@ export default class OperateMange extends Component {
   };
 
   // operateChange = (pagination, filters, sorter) => {
+  //   this.operatorList({
+  //     page: pagination.current,
+  //     pageSize: pagination.pageSize
+  //   });
   // };
 
   // 编辑

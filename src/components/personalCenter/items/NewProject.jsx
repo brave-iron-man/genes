@@ -71,6 +71,11 @@ const TextAreaComponent = props => {
     </Fragment>
   );
 };
+const accountArr = [
+  { name: "多样性技术支持", value: "md_support" },
+  { name: "多样性测试技术支持", value: "mdexp_support" },
+  { name: "开发测试技术支持", value: "test_support" }
+];
 const arr = [
   {
     txt: "选择产品类别",
@@ -115,6 +120,12 @@ const arr = [
     class: "np-ul-li"
   },
   {
+    txt: "技术支持类型",
+    type: "select",
+    name: "account",
+    class: "np-ul-li"
+  },
+  {
     txt: "技术支持",
     type: "select",
     name: "technique",
@@ -142,12 +153,22 @@ const NewProject = props => {
   const [product, setProduct] = useState(
     state.type === "editor" ? state.product_class : ""
   );
+  const [accEnname, setAccEnname] = useState("");
+  const [account, setAccount] = useState(
+    state.type === "editor" ? state.support_account : "请选择"
+  );
   const [technique, setTechnique] = useState(
     state.type === "editor" ? state.tech_support : "请选择"
   );
   const [operate, setOperate] = useState(
     state.type === "editor" ? state.operator : "请选择"
   );
+  // const [accArr, setAccArr] = useState(JSON.parse(JSON.stringify(accountArr)));
+  const [accArr, setAccArr] = useState([
+    { name: "多样性技术支持", value: "md_support" },
+    { name: "多样性测试技术支持", value: "mdexp_support" },
+    { name: "开发测试技术支持", value: "test_support" }
+  ]);
   const [proArr, setProArr] = useState([]);
   const [tecArr, setTecArr] = useState([]);
   const [opeArr, setOpeArr] = useState([
@@ -177,6 +198,7 @@ const NewProject = props => {
   const [emailErr, setEmailErr] = useState("");
   const [conErr, setConErr] = useState("");
   const [openingErr, setOpeningErr] = useState("");
+  const [accErr, setAccErr] = useState("");
   const [tecErr, setTecErr] = useState("");
   const [opeErr, setOpeErr] = useState("");
 
@@ -237,6 +259,13 @@ const NewProject = props => {
         return val.name === value;
       });
       setGroup(proArr[index].en_name);
+    } else if (type === "account") {
+      setAccErr("");
+      setAccount(value);
+      let index = accArr.findIndex((val, index) => {
+        return val.name === value;
+      });
+      setAccEnname(accountArr[index].value);
     } else if (type === "technique") {
       setTecErr("");
       setTechnique(value);
@@ -287,11 +316,16 @@ const NewProject = props => {
   const sure = () => {
     if (
       !project ||
+      !name ||
       (name && nameErr) ||
-      !email ||
-      (email && emailErr) ||
+      !emailRe.test(email) ||
+      // !email ||
+      // (email && emailErr) ||
       !contract ||
-      !opening
+      !opening ||
+      technique === "请选择" ||
+      operate === "请选择" ||
+      account === "请选择"
     ) {
       if (!project) {
         setProErr("请输入项目名称！");
@@ -313,6 +347,9 @@ const NewProject = props => {
       }
       if (operate === "请选择") {
         setOpeErr("请选择运营审核人！");
+      }
+      if (account === "请选择" && state.type !== "editor") {
+        setAccErr("请选择技术支持类型");
       }
       return;
     } else {
@@ -351,6 +388,7 @@ const NewProject = props => {
       } else {
         handleFetchPost(api.project, {
           group: group,
+          support_account: accEnname,
           ...params
         })
           .then(res => {
@@ -400,6 +438,8 @@ const NewProject = props => {
                       ? proArr
                       : item.name === "technique"
                       ? tecArr
+                      : item.name === "account" && state.type !== "editor"
+                      ? accArr
                       : opeArr
                   }
                   value={
@@ -407,6 +447,8 @@ const NewProject = props => {
                       ? product
                       : item.name === "technique"
                       ? technique
+                      : item.name === "account" && state.type !== "editor"
+                      ? account
                       : operate
                   }
                 />
@@ -468,6 +510,8 @@ const NewProject = props => {
                 ? tecErr
                 : item.name === "operate"
                 ? opeErr
+                : item.name === "account" && state.type !== "editor"
+                ? accErr
                 : ""}
             </li>
           </Fragment>

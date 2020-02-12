@@ -223,6 +223,7 @@ export default class TecMange extends Component {
                   });
                 }}
                 onConfirm={() => {
+                  if (item.data_state !== "拷贝成功") return;
                   this.setState({
                     noteVisible: false
                   });
@@ -260,6 +261,14 @@ export default class TecMange extends Component {
       })
       .catch(err => {});
   };
+
+  // 分页、排序
+  // tecChange = (pagination, filters, sorter) => {
+  //   this.supportList({
+  //     page: pagination.current,
+  //     pageSize: pagination.pageSize
+  //   });
+  // }
 
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows) => {
@@ -378,6 +387,7 @@ export default class TecMange extends Component {
               columns={columns}
               dataSource={this.state.data}
               loading={this.state.loading}
+              // onChange={this.tecChange}
               pagination={{
                 total: this.state.total,
                 // showSizeChanger: true,

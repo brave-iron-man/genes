@@ -50,7 +50,7 @@ const style = {
     marginLeft: 20
   }
 };
-const firstMenu = props => {
+const columnsFilter = props => {
   return (
     <Menu>
       <div className="checkbox-container-table-title">
@@ -77,7 +77,7 @@ const firstMenu = props => {
   );
 };
 
-const secondMenu = props => {
+const downloadFilter = props => {
   return (
     <Menu>
       {this.state.downloadOptions.map(item => {
