@@ -73,7 +73,7 @@ const TextAreaComponent = props => {
   );
 };
 const accountArr = [
-  { name: "多样性技术支持", value: "md_support" },
+  // { name: "多样性技术支持", value: "md_support" },
   { name: "多样性测试技术支持", value: "mdexp_support" },
   { name: "开发测试技术支持", value: "test_support" }
 ];
@@ -266,7 +266,7 @@ const NewProject = props => {
       let index = accArr.findIndex((val, index) => {
         return val.name === value;
       });
-      setAccEnname(accountArr[index].value);
+      setAccEnname(accArr[index].value);
     } else if (type === "technique") {
       setTecErr("");
       setTechnique(value);
