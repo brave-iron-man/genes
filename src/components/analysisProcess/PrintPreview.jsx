@@ -68,14 +68,14 @@ class PrintPreview extends Component {
               title: "序列去噪或聚类",
               key: "first_node_one"
             },
-            {
-              title: "DADA2序列去噪",
-              key: "first_node_two"
-            },
-            {
-              title: "序列长度分布统计",
-              key: "first_node_three"
-            },
+            // {
+            //   title: "DADA2序列去噪",
+            //   key: "first_node_two"
+            // },
+            // {
+            //   title: "序列长度分布统计",
+            //   key: "first_node_three"
+            // },
             {
               title: "物种分类学注释",
               key: "first_node_four"
@@ -454,32 +454,46 @@ class PrintPreview extends Component {
 
                   <div className="details-contents-body">
                     <div className="details-contents-body-title">
-                      原始双端测序数据
+                      序列去噪或聚类
                     </div>
                     <div className="details-contents-body-contents">
+                      <p>此步骤主要有DADA2和Vsearch两种方法可选。</p>
                       <p>
-                        本项目采用Illumina
-                        MiSeq/NovaSeq平台对群落DNA片段进行双端
-                        (Paired-end)测序。
-                        测序原始数据以FASTQ格式保存(即R1.fastq和R2.fastq，Read
-                        1和Read 2序列一一配对)。
-                        FASTQ是一种存储序列信息的特定文本格式，推荐用Notepad++等文本编辑器打开.在FASTQ文件中(图1)，
-                        每四行对应一条测序Read：第一行以符号“@”起始，对应于序列ID和相应的描述信息；
-                        第二行为实际测得的碱基序列；第三行常常只有符号“+”；而第四行的字符串则记录了第二行序列中，
-                        每个碱基所对应的测序质量(详见
+                        DADA2方法(Benjamin et al.,
+                        2016)主要进行去引物，质量过滤，去噪(denoise)，拼接和去嵌合体等步骤。它不再以相似度聚类，只进行去重(dereplication)或者说相当于以100%相似度聚类。使用DADA2质控后产生的每个去重的序列称为ASVs
+                        (amplicon sequence
+                        variants)，或称为特征序列(对应于OTU代表序列)，而这些序列在样本中的丰度表称为特征表(对应于OTU表)。以DADA2为代表的去噪生成特征序列的方法是目前主流分析平台(QIIME2和USEARCH)所力推的。在QIIME2中有这样的一段描述“The
+                        features produced by clustering methods are known as
+                        operational taxonomic units (OTUs), which is Esperanto
+                        for suboptimal, imprecise
+                        rubbish.”，它认为以OTUs聚类为基础建立的分析方法是不理想、不准确的({" "}
                         <a
                           target="_blank"
                           rel="noopener noreferrer"
-                          href="https://en.wikipedia.org/wiki/Fastq"
+                          href="https://docs.qiime2.org/2019.7/tutorials/overview/"
                         >
-                          https://en.wikipedia.org/wiki/Fastq
+                          https://docs.qiime2.org/2019.7/tutorials/overview/
                         </a>
-                        )
+                        )。因此默认选择DADA2进行分析。
                       </p>
-                      <img
-                        src={require("../../image/fastq.png")}
-                        style={{ width: "100%" }}
-                      />
+                      <p>
+                        尽管如此，以上方法目前尚未实现与所有的扩增子类型适配，因此我们依旧保留了基于OTU聚类的Vsearch
+                        (Rognes et al.,
+                        2016)方法作为备选。Vsearch方法主要包括去引物，拼接，质量过滤，去重，去嵌合体，聚类等步骤。Vsearch软件是专门针对独立学者Edgar开发的
+                        USEARCH (Edgar et al.,
+                        2011)软件所研发的一款开源的64位免费分析软件。在Vsearch文章中，作者提出该软件的聚类和去嵌合体准确率均优于USEARCH的uparse算法。功能基因项目默认选择Vsearch方法进行分析。
+                      </p>
+                      <p>
+                        分析软件：QIIME2 (2019.4) 分析步骤：首先调用qiime
+                        cutadapt
+                        trim-paired切除序列的引物片段，弃去未匹配引物的序列；然后通过qiime
+                        dada2
+                        denoise-paired调用DADA2进行质控、去噪、拼接、去嵌合体。以上步骤针对每个文库分别进行分析。完成对所有文库的去噪后，合并ASVs特征序列和ASV表格，并去除singletons
+                        ASVs (即，在全体样本中，序列总数仅为1的ASV，默认操作)。
+                      </p>
+                      <p>
+                        通过上述去噪步骤后，对每个样本的测序量进行统计，结果如下表所示。
+                      </p>
                     </div>
                   </div>
                 </div>
