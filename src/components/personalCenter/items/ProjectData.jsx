@@ -843,21 +843,48 @@ class EditableTable extends React.Component {
                   <span>下载</span>
                 </li>
                 <li
-                  onClick={this.multipleDelete}
-                  className={`personal-tool-btn-item4${
-                    this.state.perEditKey.length
-                      ? " personal-active-border"
-                      : ""
-                  }`}
+                  style={{ border: "none" }}
+                  // onClick={this.multipleDelete}
+                  // className={`personal-tool-btn-item4${
+                  //   this.state.perEditKey.length
+                  //     ? " personal-active-border"
+                  //     : ""
+                  // }`}
                 >
-                  <div
-                    className={`personal-delete${
-                      this.state.perEditKey.length
-                        ? " personal-delete-active"
-                        : ""
-                    }`}
-                  ></div>
-                  <span>删除</span>
+                  <Popconfirm
+                    placement="top"
+                    title="确定要删除？"
+                    okText="是"
+                    cancelText="否"
+                    onConfirm={this.multipleDelete}
+                    disabled={this.state.perEditKey.length ? false : true}
+                  >
+                    <div
+                      className={`personal-tool-btn-pop${
+                        this.state.perEditKey.length
+                          ? " personal-active-border"
+                          : ""
+                      }`}
+                      // style={{
+                      //   display: "flex",
+                      //   justifyContent: "center",
+                      //   alignItems: "center",
+                      //   height: 36,
+                      //   borderRadius: 2,
+                      //   marginRight: 0,
+                      //   border: "1px solid #d7d8da"
+                      // }}
+                    >
+                      <div
+                        className={`personal-delete${
+                          this.state.perEditKey.length
+                            ? " personal-delete-active"
+                            : ""
+                        }`}
+                      ></div>
+                      <span>删除</span>
+                    </div>
+                  </Popconfirm>
                 </li>
                 <li
                   className={`personal-tool-btn-item5${
@@ -978,21 +1005,43 @@ class EditableTable extends React.Component {
                   <span>下载</span>
                 </li>
                 <li
-                  onClick={this.multipleDelete}
-                  className={`personal-tool-btn-item4${
-                    this.state.pubEditKey.length && this.state.admin
-                      ? " personal-active-border"
-                      : ""
-                  }`}
+                  style={{ border: "none" }}
+                  // onClick={this.multipleDelete}
+                  // className={`personal-tool-btn-item4${
+                  //   this.state.pubEditKey.length && this.state.admin
+                  //     ? " personal-active-border"
+                  //     : ""
+                  // }`}
                 >
-                  <div
-                    className={`personal-delete${
+                  <Popconfirm
+                    placement="top"
+                    title="确定要删除？"
+                    okText="是"
+                    cancelText="否"
+                    onConfirm={this.multipleDelete}
+                    disabled={
                       this.state.pubEditKey.length && this.state.admin
-                        ? " personal-delete-active"
-                        : ""
-                    }`}
-                  ></div>
-                  <span>删除</span>
+                        ? false
+                        : true
+                    }
+                  >
+                    <div
+                      className={`personal-tool-btn-pop${
+                        this.state.pubEditKey.length && this.state.admin
+                          ? " personal-active-border"
+                          : ""
+                      }`}
+                    >
+                      <div
+                        className={`personal-delete${
+                          this.state.pubEditKey.length && this.state.admin
+                            ? " personal-delete-active"
+                            : ""
+                        }`}
+                      ></div>
+                      <span>删除</span>
+                    </div>
+                  </Popconfirm>
                 </li>
                 <li
                   className={`personal-tool-btn-item5${

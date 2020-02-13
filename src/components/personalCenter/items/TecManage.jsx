@@ -98,13 +98,25 @@ const columns = [
     title: "上传目录",
     dataIndex: "upload_dir"
   },
-  {
-    title: "预览目录",
-    dataIndex: "preview_dir"
-  },
+  // {
+  //   title: "预览目录",
+  //   dataIndex: "preview_dir"
+  // },
   {
     title: "数据状态",
     dataIndex: "data_status"
+  },
+  {
+    title: "拷贝开始时间",
+    dataIndex: "copy_start_time"
+  },
+  {
+    title: "拷贝结束时间",
+    dataIndex: "copy_end_time"
+  },
+  {
+    title: "文件大小",
+    dataIndex: "file_size"
   },
   {
     title: "审核状态",
@@ -181,6 +193,9 @@ export default class TecMange extends Component {
           upload_dir: item.upload_dir ? item.upload_dir : "--",
           preview_dir: item.preview_dir ? item.preview_dir : "--",
           data_status: item.data_state ? item.data_state : "--",
+          copy_start_time: item.copy_start_time ? item.copy_start_time : "--",
+          copy_end_time: item.copy_end_time ? item.copy_end_time : "--",
+          file_size: item.file_size ? item.file_size : "--",
           audit_status: (
             <span className={`${colorStatus(item.check_state).class}`}>
               <Icon
@@ -253,7 +268,12 @@ export default class TecMange extends Component {
                 }}
               >
                 <Tooltip placement="top" title="审核">
-                  <a>
+                  <a
+                    style={{
+                      cursor:
+                        item.check_state === "通过" ? "not-allowed" : "pointer"
+                    }}
+                  >
                     <IconFontSymbol icon="icon-stamp" />
                   </a>
                 </Tooltip>
@@ -398,6 +418,9 @@ export default class TecMange extends Component {
             marginBottom: 30
           }}
         >
+          <div style={{ margin: 30 }}>
+            <FilterComponent />
+          </div>
           <ConfigProvider locale={locale}>
             <Table
               rowClassName={() => "editable-row"}

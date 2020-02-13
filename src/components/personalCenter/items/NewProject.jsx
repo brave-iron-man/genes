@@ -367,7 +367,6 @@ const NewProject = props => {
         operator_note: info,
         tech_support: technique
       };
-
       if (state.type === "editor") {
         handleFetchPost(api.update, {
           project_id: state.project_id,
@@ -375,12 +374,12 @@ const NewProject = props => {
         })
           .then(res => {
             if (res.data.code === 2000) {
-              message.success("编辑成功！", () => {
+              message.success("编辑成功！", 1.5, () => {
                 history.push("/backend/itemWrap/projectManage");
               });
             } else {
               setClick(true);
-              message.error("编辑失败！");
+              message.error("编辑失败！", 1.5);
             }
           })
           .catch(err => {
@@ -394,12 +393,12 @@ const NewProject = props => {
         })
           .then(res => {
             if (res.data.code === 2000) {
-              message.success("创建成功！", () => {
+              message.success("创建成功！", 1.5, () => {
                 history.push("/backend/itemWrap/projectManage");
               });
             } else {
               setClick(true);
-              message.error("创建失败！");
+              message.error("创建失败！", 1.5);
             }
           })
           .catch(err => {
@@ -418,11 +417,6 @@ const NewProject = props => {
         {arr.map((item, index) => (
           <Fragment key={item.txt}>
             <li className={`${item.class}`}>
-              {/* <li
-              className={`${item.class} ${
-                item.type !== "input" ? " np-ul-magin" : ""
-              }`}
-            > */}
               {item.type === "select" ? (
                 <SelectComponent
                   txt={item.txt}
@@ -481,23 +475,6 @@ const NewProject = props => {
                 ""
               )}
             </li>
-            {/* {item.type === "input" ? (
-              <li className="np-ul-error">
-                {item.name === "project"
-                  ? proErr
-                  : item.name === "name"
-                  ? nameErr
-                  : item.name === "email"
-                  ? emailErr
-                  : item.name === "contract"
-                  ? conErr
-                  : item.name === "opening"
-                  ? openingErr
-                  : tecErr}
-              </li>
-            ) : (
-              ""
-            )} */}
             <li
               className={`np-ul-error${
                 state.type === "editor" && item.name === "account"
@@ -528,7 +505,12 @@ const NewProject = props => {
       </ul>
       <div className="new-project-btn">
         {/* <div className="np-btn-cancel">取消</div> */}
-        <div className="np-btn-sure linear-gradient-btn-hover" onClick={sure}>
+        <div
+          className={`np-btn-sure ${
+            click ? " linear-gradient-btn-hover" : " np-btn-sure"
+          }`}
+          onClick={sure}
+        >
           确定
         </div>
       </div>

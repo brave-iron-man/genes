@@ -13,21 +13,21 @@ const { TabPane } = Tabs;
 const tabArr = [
   {
     title: "云文档",
-    txt: "帮助用户，寻找产品",
+    txt: "精品文档，解疑答惑",
     icon: "icon-g_file",
     activeIcon: "icon-file1",
     class: "clb-render-one"
   },
   {
     title: "云课程",
-    txt: "快速上手，分析绘图",
+    txt: "专业课程，活学妙用",
     icon: "icon-g_TV",
     activeIcon: "icon-tv",
     class: "clb-render-two"
   },
   {
     title: "云图书",
-    txt: "海量图书，免费看",
+    txt: "特色图书，无限畅阅",
     icon: "icon-g_book1",
     activeIcon: "icon-book",
     class: "clb-render-three"

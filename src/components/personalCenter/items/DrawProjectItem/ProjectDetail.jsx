@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-02-12 14:15:58
+ * @Last Modified time: 2020-02-13 10:19:40
  */
 
 import React, { Component } from "react";
@@ -25,6 +25,7 @@ import "../../../../style/projectDetail";
 const breadcrumbType = {
   plot: ["项目中心", "绘图项目", "项目详情"],
   analysis: ["项目中心", "分析项目", "分析详情"],
+  inner: ["项目中心", "分析项目", "分析详情"],
   technique: ["项目中心", "分析项目", "分析详情"]
 };
 
@@ -38,6 +39,13 @@ const goObj = {
     }
   },
   analysis: {
+    goBack: {
+      1: () => {
+        history.push("/backend/itemWrap/analyseProject");
+      }
+    }
+  },
+  inner: {
     goBack: {
       1: () => {
         history.push("/backend/itemWrap/analyseProject");
@@ -142,9 +150,94 @@ export default class ProjectDetail extends Component {
     } else if (this.props.location.state.type === "technique") {
       this.projectInfoTec();
       this.projectAnalysisFile();
+    } else if (this.props.location.state.type === "inner") {
+      this.projectAnalysisFile();
+      this.userInner();
     }
   }
-
+  // 内部用户获取参数
+  userInner = () => {
+    handleFetchPost(manageApi.user_inner, {
+      project_id: this.props.location.state.project_id
+    })
+      .then(res => {
+        if (res.data.code === 2000 && res.data.para_info) {
+          let columns = [
+            {
+              title: "测序引物",
+              dataIndex: "name"
+            },
+            {
+              title: `${
+                res.data.para_info.forward_primer
+                  ? "正向：" + res.data.para_info.forward_primer
+                  : ""
+              }${
+                res.data.para_info.forward_primer
+                  ? "正向：" + res.data.para_info.reverse_primer
+                  : ""
+              }`,
+              dataIndex: "detail"
+            }
+          ];
+          let data = [
+            {
+              key: "1",
+              name: "测序区域",
+              detail: res.data.para_info.sequencing_region
+            },
+            {
+              key: "2",
+              name: "数据库",
+              detail: res.data.para_info.database
+            },
+            {
+              key: "3",
+              name: "主要方法",
+              detail: (
+                <div>
+                  <div>{res.data.para_info.primary_methods.methods}</div>
+                  <div>
+                    {res.data.para_info.primary_methods.methods === "dada2"
+                      ? `最大预期错误碱基数：正向 ${
+                          res.data.para_info.primary_methods.maxerrorbase.split(
+                            "."
+                          )[0]
+                        } 
+                       反向 ${
+                         res.data.para_info.primary_methods.maxerrorbase.split(
+                           "."
+                         )[1]
+                       }`
+                      : `序列相似性阈值 ${res.data.para_info.primary_methods.maxerrorbase}`}
+                  </div>
+                  <div>
+                    嵌合体子序列与父母序列比例阈值{" "}
+                    {res.data.para_info.primary_methods.ratio}
+                  </div>
+                  <div>
+                    去除singleton
+                    {res.data.para_info.primary_methods.rmsingleton === "1"
+                      ? " 是"
+                      : " 否"}
+                  </div>
+                </div>
+              )
+            },
+            {
+              key: "4",
+              name: "流程版本",
+              detail: res.data.para_info.app_version
+            }
+          ];
+          this.setState({
+            analysisData: data,
+            analysisColumns: columns
+          });
+        }
+      })
+      .catch(err => {});
+  };
   // 技术云分析参数
   projectInfoTec = () => {
     handleFetchPost(manageApi.project_info, {
@@ -649,13 +742,13 @@ export default class ProjectDetail extends Component {
     }
   };
 
-  // 技术结果预览
+  // 技术结果预览、内部项目结果预览
   resultPreviewTec = () => {
     if (this.props.location.state.project_state !== "successed") return;
     history.push({
       pathname: "/analysisProcess/projectOverview",
       state: {
-        type: "technique",
+        type: this.props.location.state.type,
         project_id: this.props.location.state.project_id
       }
     });
@@ -797,7 +890,8 @@ export default class ProjectDetail extends Component {
               )}
             </div>
           </div>
-          {this.props.location.state.type === "technique" ? (
+          {this.props.location.state.type === "technique" ||
+          this.props.location.state.type === "inner" ? (
             <div
               onClick={this.resultPreviewTec}
               className={`center-item3${

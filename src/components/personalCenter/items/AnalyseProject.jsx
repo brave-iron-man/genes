@@ -327,10 +327,13 @@ export default class AnalyseProject extends Component {
 
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows, type) => {
-    this.setState({
-      [paramsObj[type].selectedRowKeys]: selectedRowKeys,
-      [paramsObj[type].checked]: selectedRowKeys.length ? true : false
-    });
+    this.setState(
+      {
+        [paramsObj[type].selectedRowKeys]: selectedRowKeys,
+        [paramsObj[type].checked]: selectedRowKeys.length ? true : false
+      },
+      () => {}
+    );
   };
 
   // 排序
@@ -383,6 +386,9 @@ export default class AnalyseProject extends Component {
           });
         } else {
           message.error("删除失败");
+          this.setState({
+            [paramsObj[type].loading]: false
+          });
         }
       })
       .catch(err => {});
@@ -393,7 +399,7 @@ export default class AnalyseProject extends Component {
     history.push({
       pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
       state: {
-        type: "analysis",
+        type: this.state.tab ? "inner" : "analysis",
         project_id: val.analysis_project_id,
         dataSource: val.analysis_project_datasource,
         project_state: status(val.analysis_project_state).alias,
@@ -533,7 +539,7 @@ export default class AnalyseProject extends Component {
                 total: this.state.totalIn,
                 selectedRowKeys: this.state.selectedRowKeysIn,
                 checkedFn: this.checkedFn,
-                checked: this.state.checked,
+                checked: this.state.checkedIn,
                 delete: this.delete
               }}
             />

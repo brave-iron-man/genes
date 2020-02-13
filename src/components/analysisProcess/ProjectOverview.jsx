@@ -149,6 +149,8 @@ class ProjectOverview extends Component {
     handleFetchPostJson(
       store.getState().paramData.param_data.type === "technique"
         ? api.project_info
+        : store.getState().paramData.param_data.type === "inner"
+        ? api.user_inner
         : processApi.projectOverviewApi,
       param
     ).then(res => {

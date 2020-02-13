@@ -6,12 +6,16 @@ import {
   Checkbox,
   Dropdown,
   Menu,
-  Icon
+  Icon,
+  ConfigProvider
 } from "antd";
+import locale from "antd/lib/locale-provider/zh_CN";
+import "moment/locale/zh-cn";
 import { IconFont } from "../../components/common/IconFontComponent";
 const { Option } = Select;
 const { Search } = Input;
 const { RangePicker } = DatePicker;
+const CheckboxGroup = Checkbox.Group;
 const style = {
   container: {
     display: "flex",
@@ -50,26 +54,25 @@ const style = {
     marginLeft: 20
   }
 };
-const columnsFilter = props => {
+const columnsFilter = obj => {
   return (
     <Menu>
       <div className="checkbox-container-table-title">
         <div className="checkbox-all-content">
-          {this.state.plainOptions.length !== 0 ? (
-            <Checkbox
-              indeterminate={this.state.indeterminate}
-              onChange={this.onCheckAllChange}
-              checked={this.state.checkAll}
-            >
-              全选
-            </Checkbox>
-          ) : null}
+          <Checkbox
+            indeterminate={obj.indeterminate}
+            onChange={obj.onCheckAllChange}
+            checked={obj.checkAll}
+            disabled={obj.plainOptions.length ? false : true}
+          >
+            全选
+          </Checkbox>
         </div>
         <div className="checkbox-all-details">
           <CheckboxGroup
-            options={this.state.plainOptions}
-            value={this.state.checkedList}
-            onChange={this.onChange}
+            options={obj.plainOptions}
+            value={obj.checkedList}
+            onChange={obj.onChange}
           />
         </div>
       </div>
@@ -80,19 +83,17 @@ const columnsFilter = props => {
 const downloadFilter = props => {
   return (
     <Menu>
-      {this.state.downloadOptions.map(item => {
-        return (
-          <Menu.Item key={item.down_format}>
-            <a onClick={() => this.downloadButton(item.down_url)}>
-              下载 {item.down_format} 文件
-            </a>
-          </Menu.Item>
-        );
-      })}
+      <Menu.Item key="0">
+        <a>下载xx文件</a>
+      </Menu.Item>
     </Menu>
   );
 };
 const FilterComponent = props => {
+  const [indeterminate, setInd] = useState(false);
+  const [checkAll, setCheckAll] = useState(false);
+  const [plainOptions, setPlain] = useState(["Apple", "Pear", "Orange"]);
+  const [checkedList, setCheckedList] = useState([]);
   const selectChange = value => {
     console.log(`selected ${value}`);
   };
@@ -112,10 +113,22 @@ const FilterComponent = props => {
     console.log(val);
   };
 
+  const onCheckAllChange = e => {
+    setInd(false);
+    setCheckAll(e.target.checked);
+    setCheckedList(e.target.checked ? plainOptions : []);
+  };
+  const everyChange = checkedList => {
+    setCheckedList(checkedList);
+    setCheckAll(checkedList.length === plainOptions.length);
+    setInd(!!checkedList.length && checkedList.length < plainOptions.length);
+  };
   return (
     <div style={style.container}>
       <span style={style.dateTitle}>时间范围</span>
-      <RangePicker style={{ ...style.date, ...style.marLeft }} />
+      <ConfigProvider locale={locale}>
+        <RangePicker style={{ ...style.date, ...style.marLeft }} />
+      </ConfigProvider>
       <Select
         showSearch
         style={{ width: 200 }}
@@ -142,7 +155,16 @@ const FilterComponent = props => {
         style={{ ...style.search, ...style.marLeft }}
       />
       <Dropdown
-        // overlay={firstMenu}
+        overlay={() =>
+          columnsFilter({
+            indeterminate: indeterminate,
+            onCheckAllChange: onCheckAllChange,
+            checkAll: checkAll,
+            plainOptions: plainOptions,
+            checkedList: checkedList,
+            onChange: everyChange
+          })
+        }
         placement="bottomCenter"
         // onVisibleChange={this.handleVisibleChange1}
       >
@@ -155,7 +177,7 @@ const FilterComponent = props => {
         </div>
       </Dropdown>
       <Dropdown
-        // overlay={secondMenu}
+        overlay={downloadFilter}
         placement="bottomCenter"
         // onVisibleChange={this.handleVisibleChange2}
       >

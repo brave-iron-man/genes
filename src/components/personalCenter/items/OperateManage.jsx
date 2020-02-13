@@ -1,5 +1,12 @@
 import React, { Component, Fragment } from "react";
-import { Table, Checkbox, ConfigProvider, message, Icon } from "antd";
+import {
+  Table,
+  Checkbox,
+  ConfigProvider,
+  message,
+  Icon,
+  Popconfirm
+} from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
 import {
@@ -149,31 +156,59 @@ export default class OperateMange extends Component {
                 编辑
               </a>
               <span className="vertical">|</span>
-              <a
-                className={`${
+              <Popconfirm
+                placement="top"
+                title="确定要释放吗？"
+                okText="是"
+                cancelText="否"
+                disabled={
                   item.check_state === "通过" &&
                   (item.release_state === "待释放" ||
                     item.release_state === "释放失败")
-                    ? "release-active"
-                    : "release"
-                }`}
-                onClick={() => {
-                  if (
-                    !(
-                      item.check_state === "通过" &&
-                      (item.release_state === "释放失败" ||
-                        item.release_state === "待释放")
-                    )
-                  )
-                    return;
+                    ? false
+                    : true
+                }
+                onConfirm={() => {
+                  // if (
+                  //   !(
+                  //     item.check_state === "通过" &&
+                  //     (item.release_state === "释放失败" ||
+                  //       item.release_state === "待释放")
+                  //   )
+                  // )
+                  //   return;
                   this.release({
                     project_id: item.project_id,
                     username: item.project_user
                   });
                 }}
               >
-                释放
-              </a>
+                <a
+                  className={`${
+                    item.check_state === "通过" &&
+                    (item.release_state === "待释放" ||
+                      item.release_state === "释放失败")
+                      ? "release-active"
+                      : "release"
+                  }`}
+                  // onClick={() => {
+                  //   if (
+                  //     !(
+                  //       item.check_state === "通过" &&
+                  //       (item.release_state === "释放失败" ||
+                  //         item.release_state === "待释放")
+                  //     )
+                  //   )
+                  //     return;
+                  //   this.release({
+                  //     project_id: item.project_id,
+                  //     username: item.project_user
+                  //   });
+                  // }}
+                >
+                  释放
+                </a>
+              </Popconfirm>
             </span>
           )
         });
