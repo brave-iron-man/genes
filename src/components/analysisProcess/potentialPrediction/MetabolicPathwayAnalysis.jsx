@@ -286,6 +286,7 @@ class MetabolicPathwayAnalysis extends Component {
                       selectOptionsArr={treat_list}
                       labelName="分组方式"
                       selectChange={value => this.selectChange(value, "treat")}
+                      isValue={true}
                     />
 
                     <RadioAnalysisComponent
@@ -308,6 +309,7 @@ class MetabolicPathwayAnalysis extends Component {
                       selectChange={value =>
                         this.selectChange(value, "vs_group")
                       }
+                      isValue={true}
                     />
                   </div>
                   <div className="button-container">

@@ -19,7 +19,7 @@ const iconSelectedArr = [
   {
     icon: "icon-g-report-venn",
     iconActive: "icon-report-venn",
-    name: "Veen图"
+    name: "Veen"
   },
   {
     icon: "icon-g-barplot",

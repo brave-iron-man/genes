@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Collapse, Icon } from "antd";
+import { Collapse, Icon, Table } from "antd";
 import "../../style/printPreview";
 
 const { Panel } = Collapse;
@@ -17,6 +17,42 @@ class PrintPreview extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      first_data: [
+        {
+          name: "项目编号",
+          detail: "PJXXXXXX"
+        },
+        {
+          name: "项目名称",
+          detail: "qwssahsah"
+        },
+        {
+          name: "项目类别",
+          detail: "微生物群落多样性组成谱研究"
+        },
+        {
+          name: "项目描述",
+          detail: "土壤微生物多样性分析"
+        },
+        {
+          name: "项目类型",
+          detail: "标准生物信息分析"
+        },
+        {
+          name: "完成日期",
+          detail: "2019-01-05"
+        }
+      ],
+      projectColumns: [
+        {
+          title: "name",
+          dataIndex: "name"
+        },
+        {
+          title: "detail",
+          dataIndex: "detail"
+        }
+      ],
       contentArr: [],
       titleArr: [],
       titleData: [
@@ -25,17 +61,21 @@ class PrintPreview extends Component {
           key: "first_node",
           children: [
             {
+              title: "原始双端测序数据",
+              key: "first_node_one_one"
+            },
+            {
               title: "序列去噪或聚类",
               key: "first_node_one"
             },
-            {
-              title: "DADA2序列去噪",
-              key: "first_node_two"
-            },
-            {
-              title: "序列长度分布统计",
-              key: "first_node_three"
-            },
+            // {
+            //   title: "DADA2序列去噪",
+            //   key: "first_node_two"
+            // },
+            // {
+            //   title: "序列长度分布统计",
+            //   key: "first_node_three"
+            // },
             {
               title: "物种分类学注释",
               key: "first_node_four"
@@ -293,7 +333,7 @@ class PrintPreview extends Component {
   };
 
   render() {
-    const { titleData } = this.state;
+    const { titleData, projectColumns, first_data } = this.state;
     return (
       <div className="print-preview-container" id="print-preview-container">
         <div className="top-title">微生物群落多样性组成谱研究报告</div>
@@ -308,6 +348,156 @@ class PrintPreview extends Component {
                   </p>
                 );
               })} */}
+              <div className="left-detail-container">
+                <div className="title-tips">1.项目整体流程概况</div>
+                <div className="details-contents">
+                  <div className="details-contents-title">项目信息</div>
+                  <div className="details-contents-body">
+                    <Table
+                      columns={projectColumns}
+                      dataSource={first_data}
+                      bordered
+                      pagination={false}
+                      showHeader={false}
+                      rowKey={(record, index) => `tableKey${index}`}
+                    />
+                  </div>
+                </div>
+                <div className="details-contents">
+                  <div className="details-contents-title">分析流程</div>
+                  <div className="details-contents-body">
+                    <p>
+                      1)
+                      首先对高通量测序的原始下机数据根据序列质量进行初步筛查；对问题样本进行重测、补测。
+                    </p>
+                    <p>
+                      2)
+                      通过质量初筛的原始序列按照index和Barcode信息，进行文库和样本划分，并去除barcode序列。
+                    </p>
+                    <p>
+                      3) 按照QIIME2
+                      dada2分析流程或Vsearch软件的分析流程进行序列去噪或OTU聚类。
+                    </p>
+                    <p>
+                      4)
+                      对各样本(组)在不同物种分类学水平的具体组成进行展示，了解整体概况。
+                    </p>
+                    <p>
+                      5)
+                      根据ASV/OTU在不同样本中的分布，评估每个样本的Alpha多样性水平，并通过稀疏曲线反映测序深度是否合适。
+                    </p>
+                    <p>
+                      6)
+                      在ASV/OTU层面，计算各样本的距离矩阵，并通过多种非监督的排序、聚类手段，结合相应统计学检验方法，衡量不同样本(组)间的beta多样性差异
+                      及差异显著性。
+                    </p>
+                    <p>
+                      7)
+                      在物种分类学组成层面，通过各种非监督、监督的排序、聚类和建模手段，结合相应统计学检验方法，进一步衡量不同样本(组)间的物种丰度组成差异，
+                      并尝试寻找标志物种。
+                    </p>
+                    <p>
+                      8)
+                      根据物种在各样本中的组成分布，构建关联网络，计算拓扑指数，并尝试找出关键物种。
+                    </p>
+                    <p>
+                      9) 根据16S rRNA、18S
+                      rRNA和ITS基因测序结果，还可预测样本的菌群代谢功能，找出差异通路，并获得特定通路的物种组成。
+                    </p>
+                    <p>
+                      10)
+                      在以上结果的基础上，绘制具备论文发表水准的图表，并进行统计检验分析，分析结果文档可参见附录。
+                    </p>
+                    <div className="image-container">
+                      <img
+                        src={require("../../image/result.9b78c5ac.png")}
+                        alt=""
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="left-detail-container">
+                <div className="title-tips">2.项目分析结果</div>
+                <div className="details-contents">
+                  <div className="details-contents-title">生物学信息分析</div>
+                  <div className="details-contents-body">
+                    <div className="details-contents-body-title">
+                      原始双端测序数据
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <p>
+                        本项目采用Illumina
+                        MiSeq/NovaSeq平台对群落DNA片段进行双端
+                        (Paired-end)测序。
+                        测序原始数据以FASTQ格式保存(即R1.fastq和R2.fastq，Read
+                        1和Read 2序列一一配对)。
+                        FASTQ是一种存储序列信息的特定文本格式，推荐用Notepad++等文本编辑器打开.在FASTQ文件中(图1)，
+                        每四行对应一条测序Read：第一行以符号“@”起始，对应于序列ID和相应的描述信息；
+                        第二行为实际测得的碱基序列；第三行常常只有符号“+”；而第四行的字符串则记录了第二行序列中，
+                        每个碱基所对应的测序质量(详见
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://en.wikipedia.org/wiki/Fastq"
+                        >
+                          https://en.wikipedia.org/wiki/Fastq
+                        </a>
+                        )
+                      </p>
+                      <img
+                        src={require("../../image/fastq.png")}
+                        style={{ width: "100%" }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="details-contents-body">
+                    <div className="details-contents-body-title">
+                      序列去噪或聚类
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <p>此步骤主要有DADA2和Vsearch两种方法可选。</p>
+                      <p>
+                        DADA2方法(Benjamin et al.,
+                        2016)主要进行去引物，质量过滤，去噪(denoise)，拼接和去嵌合体等步骤。它不再以相似度聚类，只进行去重(dereplication)或者说相当于以100%相似度聚类。使用DADA2质控后产生的每个去重的序列称为ASVs
+                        (amplicon sequence
+                        variants)，或称为特征序列(对应于OTU代表序列)，而这些序列在样本中的丰度表称为特征表(对应于OTU表)。以DADA2为代表的去噪生成特征序列的方法是目前主流分析平台(QIIME2和USEARCH)所力推的。在QIIME2中有这样的一段描述“The
+                        features produced by clustering methods are known as
+                        operational taxonomic units (OTUs), which is Esperanto
+                        for suboptimal, imprecise
+                        rubbish.”，它认为以OTUs聚类为基础建立的分析方法是不理想、不准确的({" "}
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://docs.qiime2.org/2019.7/tutorials/overview/"
+                        >
+                          https://docs.qiime2.org/2019.7/tutorials/overview/
+                        </a>
+                        )。因此默认选择DADA2进行分析。
+                      </p>
+                      <p>
+                        尽管如此，以上方法目前尚未实现与所有的扩增子类型适配，因此我们依旧保留了基于OTU聚类的Vsearch
+                        (Rognes et al.,
+                        2016)方法作为备选。Vsearch方法主要包括去引物，拼接，质量过滤，去重，去嵌合体，聚类等步骤。Vsearch软件是专门针对独立学者Edgar开发的
+                        USEARCH (Edgar et al.,
+                        2011)软件所研发的一款开源的64位免费分析软件。在Vsearch文章中，作者提出该软件的聚类和去嵌合体准确率均优于USEARCH的uparse算法。功能基因项目默认选择Vsearch方法进行分析。
+                      </p>
+                      <p>
+                        分析软件：QIIME2 (2019.4) 分析步骤：首先调用qiime
+                        cutadapt
+                        trim-paired切除序列的引物片段，弃去未匹配引物的序列；然后通过qiime
+                        dada2
+                        denoise-paired调用DADA2进行质控、去噪、拼接、去嵌合体。以上步骤针对每个文库分别进行分析。完成对所有文库的去噪后，合并ASVs特征序列和ASV表格，并去除singletons
+                        ASVs (即，在全体样本中，序列总数仅为1的ASV，默认操作)。
+                      </p>
+                      <p>
+                        通过上述去噪步骤后，对每个样本的测序量进行统计，结果如下表所示。
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div className="right-contents" id="title-list">
               {/* {this.state.titleArr.map(item => {

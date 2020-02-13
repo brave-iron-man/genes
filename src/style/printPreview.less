@@ -18,6 +18,7 @@
     top: 0px;
     left: 0px;
     width: 100%;
+    z-index: 10;
   }
   .top-height {
     height: 94px;
@@ -33,9 +34,70 @@
         min-height: 100%;
         background: #fff;
         width: 78%;
-        p {
-          margin-bottom: 1000px;
-          padding-top: 30px;
+        padding: 25px;
+        // p {
+        //   margin-bottom: 1000px;
+        //   padding-top: 30px;
+        // }
+        .left-detail-container {
+          padding-bottom: 20px;
+          .title-tips {
+            font-size: 18px;
+            font-family: PingFang-SC-Heavy, PingFang-SC;
+            font-weight: 800;
+            color: rgba(0, 0, 0, 0.8);
+            line-height: 25px;
+            padding-bottom: 20px;
+          }
+          .details-contents {
+            padding-bottom: 25px;
+            .details-contents-title {
+              font-size: 16px;
+              font-family: PingFang-SC-Heavy, PingFang-SC;
+              font-weight: 800;
+              color: rgba(0, 0, 0, 0.6);
+              padding-bottom: 10px;
+            }
+            .details-contents-body {
+              padding-bottom: 25px;
+              table {
+                tbody {
+                  tr:nth-child(2n-1) {
+                    background: rgba(239, 239, 239, 1);
+                  }
+                }
+              }
+              p {
+                font-size: 14px;
+                font-family: PingFang-SC-Medium, PingFang-SC;
+                font-weight: 500;
+                color: rgba(0, 0, 0, 0.6);
+                padding-bottom: 10px;
+              }
+              .image-container {
+                padding-top: 15px;
+                text-align: center;
+                img {
+                  width: 80%;
+                }
+              }
+              .details-contents-body-title {
+                font-size: 14px;
+                font-family: PingFang-SC-Medium, PingFang-SC;
+                font-weight: 500;
+                color: rgba(0, 0, 0, 0.6);
+                padding-bottom: 10px;
+              }
+              .details-contents-body-contents {
+                p {
+                  font-size: 14px;
+                  font-family: PingFang-SC-Medium, PingFang-SC;
+                  font-weight: 500;
+                  color: rgba(0, 0, 0, 0.6);
+                }
+              }
+            }
+          }
         }
       }
       .right-contents {

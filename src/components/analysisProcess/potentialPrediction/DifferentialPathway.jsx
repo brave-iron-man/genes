@@ -189,6 +189,7 @@ class DifferentialPathway extends Component {
                       selectOptionsArr={treat_list}
                       labelName="分组方式"
                       selectChange={value => this.selectChange(value, "treat")}
+                      isValue={true}
                     />
 
                     <SelectAnalysisComponent
