@@ -139,6 +139,14 @@ const AsyncDifferentialPathway = asyncProcessComponent(() =>
   )
 );
 
+const AsyncAppendixPage = asyncProcessComponent(() =>
+  import("../components/analysisProcess/AppendixPage")
+);
+
+const AsyncReferencePage = asyncProcessComponent(() =>
+  import("../components/analysisProcess/ReferencePage")
+);
+
 class AnalysisRouter extends React.Component {
   render() {
     return (
@@ -347,6 +355,16 @@ class AnalysisRouter extends React.Component {
           path="/analysisProcess/potentialPrediction/differentialPathway"
           exact
           component={AsyncDifferentialPathway}
+        />
+        <Route
+          path="/analysisProcess/referencePage"
+          exact
+          component={AsyncReferencePage}
+        />
+        <Route
+          path="/analysisProcess/appendixPage"
+          exact
+          component={AsyncAppendixPage}
         />
       </Switch>
     );

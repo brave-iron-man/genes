@@ -28,6 +28,7 @@ class PcoaAnalysis extends Component {
     super(props);
     this.state = {
       project_id: "",
+      qzv_down_url: "",
       analysisMethod: "jaccard",
       downloadOptions: [],
       analysisMethodOptions: [
@@ -117,6 +118,7 @@ class PcoaAnalysis extends Component {
             png_url: res.data.png_url,
             pdf_url: res.data.pdf_url,
             downloadOptions: res.data.table.down_table,
+            qzv_down_url: res.data.qzv_data.down_url,
             reSet: true,
             loading: false
           },
@@ -175,6 +177,10 @@ class PcoaAnalysis extends Component {
       treat: this.state.treat
     };
     this.dataFromRequest(param, this.state.defaultCurrent, this.state.pageSize);
+  };
+
+  downloadMoreFile = () => {
+    window.location.href = this.state.qzv_down_url;
   };
 
   render() {
@@ -265,6 +271,20 @@ class PcoaAnalysis extends Component {
                     dataSource={dataSource}
                     loading={loading}
                   />
+                  <div style={{ position: "relative", top: "-100px" }}>
+                    <a onClick={this.downloadMoreFile}>点击下载qzv文件</a>
+                    <p style={{ marginTop: "10px" }}>
+                      将该文件拖入
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https://view.qiime2.org/"
+                      >
+                        https://view.qiime2.org/
+                      </a>
+                      ，可实现可视化
+                    </p>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
