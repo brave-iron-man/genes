@@ -97,7 +97,8 @@ class DifferenceAnalysis extends Component {
     let param = {
       project_id: project_id,
       method: this.state.analysisMethod,
-      checkout: this.state.checkMethod
+      checkout: this.state.checkMethod,
+      treat: treat_list[0] ? treat_list[0] : ""
     };
     this.getSampleList(param, true);
   }
@@ -206,7 +207,8 @@ class DifferenceAnalysis extends Component {
           let param = {
             project_id: this.state.project_id,
             method: this.state.analysisMethod,
-            checkout: this.state.checkMethod
+            checkout: this.state.checkMethod,
+            treat: this.state.treat
           };
           this.getSampleList(param, false);
         }
@@ -335,6 +337,7 @@ class DifferenceAnalysis extends Component {
                       selectOptionsArr={treat_list}
                       labelName="分组方式"
                       selectChange={value => this.selectChange("treat", value)}
+                      isValue={true}
                     />
 
                     <SelectAnalysisComponent
@@ -344,6 +347,7 @@ class DifferenceAnalysis extends Component {
                       selectChange={value =>
                         this.selectChange("analysisMethod", value)
                       }
+                      isValue={true}
                     />
 
                     <SelectAnalysisComponent
@@ -353,6 +357,7 @@ class DifferenceAnalysis extends Component {
                       selectChange={value =>
                         this.selectChange("checkMethod", value)
                       }
+                      isValue={true}
                     />
 
                     <SelectAnalysisComponent
@@ -362,6 +367,7 @@ class DifferenceAnalysis extends Component {
                       selectChange={value =>
                         this.selectChange("sampleSelection", value)
                       }
+                      isValue={true}
                     />
                   </div>
                   <div className="button-container">

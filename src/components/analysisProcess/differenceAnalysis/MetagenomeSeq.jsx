@@ -173,6 +173,38 @@ class MetagenomeSeq extends Component {
         upTypeOptionds: upTypeOptionds
       });
     }
+    if (name === "treat") {
+      let dataTypeOptions = [],
+        upTypeOptionds = [
+          { name: "", value: "" },
+          { name: "", value: "" }
+        ];
+      handleFetchPostJson(processApi.vslistApi, {
+        project_id: this.state.project_id,
+        treat: value
+      }).then(res => {
+        if (res.data && res.data.code === 2000) {
+          res.data.vs_list.map(item => {
+            let obj = {};
+            obj["name"] = item;
+            obj["value"] = item;
+            dataTypeOptions.push(obj);
+          });
+
+          upTypeOptionds[0]["name"] = res.data.vs_list[0].split("_")[0];
+          upTypeOptionds[0]["value"] = res.data.vs_list[0].split("_")[0];
+          upTypeOptionds[1]["name"] = res.data.vs_list[0].split("_")[2];
+          upTypeOptionds[1]["value"] = res.data.vs_list[0].split("_")[2];
+
+          this.setState({
+            dataTypeOptions: dataTypeOptions,
+            dataType: res.data.vs_list[0],
+            upTypeOptionds: upTypeOptionds,
+            upType: upTypeOptionds[0]["value"]
+          });
+        }
+      });
+    }
     this.setState({
       [name]: value
     });
@@ -310,6 +342,7 @@ class MetagenomeSeq extends Component {
                       selectOptionsArr={treat_list}
                       labelName="分组方式"
                       selectChange={value => this.selectChange("treat", value)}
+                      isValue={true}
                     />
 
                     <SelectAnalysisComponent
@@ -319,6 +352,7 @@ class MetagenomeSeq extends Component {
                       selectChange={value =>
                         this.selectChange("dataType", value)
                       }
+                      isValue={true}
                     />
 
                     <SelectAnalysisComponent
@@ -326,6 +360,7 @@ class MetagenomeSeq extends Component {
                       selectOptionsArr={upTypeOptionds}
                       labelName="上调样本"
                       selectChange={value => this.selectChange("upType", value)}
+                      isValue={true}
                     />
                   </div>
                   <div className="button-container">

@@ -127,7 +127,7 @@ class Krona extends Component {
             <iframe
               src={html_file}
               width="100%"
-              height="100%"
+              height="1300px"
               frameBorder="0"
             ></iframe>
           </div>
