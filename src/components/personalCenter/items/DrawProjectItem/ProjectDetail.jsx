@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-02-14 10:57:15
+ * @Last Modified time: 2020-02-14 16:37:50
  */
 
 import React, { Component } from "react";
@@ -200,26 +200,38 @@ export default class ProjectDetail extends Component {
                   <div>
                     {res.data.para_info.primary_methods.methods === "dada2"
                       ? `最大预期错误碱基数：正向 ${
-                          res.data.para_info.primary_methods.maxerrorbase.split(
-                            "."
-                          )[0]
+                          res.data.para_info.primary_methods.maxerrorbase
+                            ? res.data.para_info.primary_methods.maxerrorbase.split(
+                                "."
+                              )[0]
+                            : "--"
                         } 
                        反向 ${
-                         res.data.para_info.primary_methods.maxerrorbase.split(
-                           "."
-                         )[1]
+                         res.data.para_info.primary_methods.maxerrorbase
+                           ? res.data.para_info.primary_methods.maxerrorbase.split(
+                               "."
+                             )[1]
+                           : "--"
                        }`
-                      : `序列相似性阈值 ${res.data.para_info.primary_methods.maxerrorbase}`}
+                      : `序列相似性阈值 ${
+                          res.data.para_info.primary_methods.maxerrorbase
+                            ? res.data.para_info.primary_methods.maxerrorbase
+                            : "--"
+                        }`}
                   </div>
                   <div>
                     嵌合体子序列与父母序列比例阈值{" "}
-                    {res.data.para_info.primary_methods.ratio}
+                    {res.data.para_info.primary_methods.ratio
+                      ? res.data.para_info.primary_methods.ratio
+                      : "--"}
                   </div>
                   <div>
                     去除singleton
-                    {res.data.para_info.primary_methods.rmsingleton === "1"
-                      ? " 是"
-                      : " 否"}
+                    {res.data.para_info.primary_methods.rmsingleton
+                      ? res.data.para_info.primary_methods.rmsingleton === "1"
+                        ? " 是"
+                        : " 否"
+                      : "--"}
                   </div>
                 </div>
               )
@@ -283,26 +295,38 @@ export default class ProjectDetail extends Component {
                   <div>
                     {res.data.para_info.primary_methods.methods === "dada2"
                       ? `最大预期错误碱基数：正向 ${
-                          res.data.para_info.primary_methods.maxerrorbase.split(
-                            "."
-                          )[0]
+                          res.data.para_info.primary_methods.maxerrorbase
+                            ? res.data.para_info.primary_methods.maxerrorbase.split(
+                                "."
+                              )[0]
+                            : "--"
                         } 
                        反向 ${
-                         res.data.para_info.primary_methods.maxerrorbase.split(
-                           "."
-                         )[1]
+                         res.data.para_info.primary_methods.maxerrorbase
+                           ? res.data.para_info.primary_methods.maxerrorbase.split(
+                               "."
+                             )[1]
+                           : "--"
                        }`
-                      : `序列相似性阈值 ${res.data.para_info.primary_methods.maxerrorbase}`}
+                      : `序列相似性阈值 ${
+                          res.data.para_info.primary_methods.maxerrorbase
+                            ? res.data.para_info.primary_methods.maxerrorbase
+                            : "--"
+                        }`}
                   </div>
                   <div>
                     嵌合体子序列与父母序列比例阈值{" "}
-                    {res.data.para_info.primary_methods.ratio}
+                    {res.data.para_info.primary_methods.ratio
+                      ? res.data.para_info.primary_methods.ratio
+                      : "--"}
                   </div>
                   <div>
                     去除singleton
-                    {res.data.para_info.primary_methods.rmsingleton === "1"
-                      ? " 是"
-                      : " 否"}
+                    {res.data.para_info.primary_methods.rmsingleton
+                      ? res.data.para_info.primary_methods.rmsingleton === "1"
+                        ? " 是"
+                        : " 否"
+                      : " --"}
                   </div>
                 </div>
               )
@@ -311,6 +335,8 @@ export default class ProjectDetail extends Component {
               key: "4",
               name: "流程版本",
               detail: res.data.para_info.app_version
+                ? res.data.para_info.app_version
+                : "--"
             }
           ];
           this.setState({

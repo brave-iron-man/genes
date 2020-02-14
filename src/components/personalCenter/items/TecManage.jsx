@@ -22,6 +22,7 @@ import FilterComponent from "../../common/FilterComponent";
 import { colorStatus } from "../../../utils/utils";
 import { history } from "../../../App";
 import api from "../../../fetch/manageApi";
+// import ExportJsonExcel from "js-export-excel";
 // 状态
 const status = state => {
   let result;
@@ -158,6 +159,35 @@ export default class TecMange extends Component {
 
   componentDidMount() {
     this.supportList();
+    // var option = {};
+    // option.fileName = "excel";
+    // option.datas = [
+    //   {
+    //     sheetData: [
+    //       { one: "一行一列", two: "一行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" },
+    //       { one: "二行一列", two: "二行二列" }
+    //     ],
+    //     sheetName: "sheet",
+    //     sheetFilter: ["two", "one"],
+    //     sheetHeader: ["第一列", "第二列"]
+    //   }
+    // ];
+
+    // var toExcel = new ExportJsonExcel(option); //new
+    // toExcel.saveExcel(); //保存
   }
 
   dataFn = res => {

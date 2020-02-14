@@ -176,9 +176,9 @@ class DiversityAnalysis extends Component {
                 >
                   立即使用
                 </div>
-                <div onClick={this.getCase} className="das-ul-li4-btn2">
+                {/* <div onClick={this.getCase} className="das-ul-li4-btn2">
                   获取示例
-                </div>
+                </div> */}
               </div>
             </li>
           </ul>
