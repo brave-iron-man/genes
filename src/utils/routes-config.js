@@ -475,6 +475,20 @@ const AnalysisProcessRoutes = [
         selected: false
       }
     ]
+  },
+  {
+    path: "/referencePage",
+    name: "参考文献",
+    key: "referencePage",
+    icon: "icon-reference",
+    selected: false
+  },
+  {
+    path: "/appendixPage",
+    name: "附录",
+    key: "appendixPage",
+    icon: "icon-supplement",
+    selected: false
   }
 ];
 
