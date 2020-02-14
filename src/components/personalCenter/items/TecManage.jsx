@@ -418,9 +418,9 @@ export default class TecMange extends Component {
             marginBottom: 30
           }}
         >
-          <div style={{ margin: 30 }}>
+          {/* <div style={{ margin: 30 }}>
             <FilterComponent />
-          </div>
+          </div> */}
           <ConfigProvider locale={locale}>
             <Table
               rowClassName={() => "editable-row"}

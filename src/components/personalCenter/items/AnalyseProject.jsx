@@ -223,16 +223,16 @@ export default class AnalyseProject extends Component {
       page: 1,
       pageSize: 10
     });
-    // if (
-    //   sessionStorage.getItem("role") !== "support" &&
-    //   sessionStorage.getItem("role") !== "operator"
-    // ) {
-    this.plotprojectFn({
-      type: "internal",
-      pageIn: 1,
-      pageSizeIn: 10
-    });
-    // }
+    if (
+      sessionStorage.getItem("role") !== "support" &&
+      sessionStorage.getItem("role") !== "operator"
+    ) {
+      this.plotprojectFn({
+        type: "internal",
+        pageIn: 1,
+        pageSizeIn: 10
+      });
+    }
   }
 
   tab = index => {

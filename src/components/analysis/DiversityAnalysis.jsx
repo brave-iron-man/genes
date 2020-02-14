@@ -169,14 +169,14 @@ class DiversityAnalysis extends Component {
               <div style={{ display: "flex" }}>
                 <div
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
-                  // onClick={this.showModal}
+                  onClick={() => {
+                    message.warning("分析功能暂未开放，敬请期待!");
+                    // this.showModal
+                  }}
                 >
                   立即使用
                 </div>
-                <div
-                  // onClick={this.getCase}
-                  className="das-ul-li4-btn2"
-                >
+                <div onClick={this.getCase} className="das-ul-li4-btn2">
                   获取示例
                 </div>
               </div>

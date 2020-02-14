@@ -134,6 +134,7 @@ export default class OperateMange extends Component {
           release_time: item.release_time ? item.release_time : "--",
           release_dir: item.release_dir ? item.release_dir : "--",
           operation_auditor: item.operator ? item.operator : "--",
+          release_state: item.release_state,
           review_status: (
             <span className={`${colorStatus(item.check_state).class}`}>
               <Icon
@@ -159,8 +160,8 @@ export default class OperateMange extends Component {
               <Popconfirm
                 placement="top"
                 title="确定要释放吗？"
-                okText="是"
-                cancelText="否"
+                okText="确定"
+                cancelText="取消"
                 disabled={
                   item.check_state === "通过" &&
                   (item.release_state === "待释放" ||
@@ -259,7 +260,7 @@ export default class OperateMange extends Component {
         if (res.data.code === 2000) {
           this.operatorList();
         } else {
-          message.error("释放失败，请重新尝试！");
+          message.error(res.data.message);
         }
       })
       .catch(err => {});
@@ -277,7 +278,11 @@ export default class OperateMange extends Component {
     this.setState({
       checked: e.target.checked,
       selectedRowKeys: e.target.checked
-        ? this.state.data.map(item => item.key)
+        ? this.state.data.map(item => {
+            if (item.release_state !== "释放中") {
+              return item.key;
+            }
+          })
         : []
     });
   };
@@ -309,6 +314,10 @@ export default class OperateMange extends Component {
     // 设置rowSelection
     const rowSelection = {
       onChange: this.onSelectChange,
+      getCheckboxProps: record => ({
+        disabled: record.release_state === "释放中",
+        release_state: record.release_state
+      }),
       selectedRowKeys: this.state.selectedRowKeys
     };
     return (

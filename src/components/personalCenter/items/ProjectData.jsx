@@ -753,6 +753,10 @@ class EditableTable extends React.Component {
     // 设置rowSelection
     const rowSelection = {
       onChange: this.onSelectChange,
+      getCheckboxProps: record => ({
+        disabled: record.type === "directory",
+        type: record.type
+      }),
       selectedRowKeys: this.state[perPub[this.state.tab]]
     };
 

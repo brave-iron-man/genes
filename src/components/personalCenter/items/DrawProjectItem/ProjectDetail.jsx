@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-02-13 10:19:40
+ * @Last Modified time: 2020-02-14 10:57:15
  */
 
 import React, { Component } from "react";
@@ -864,7 +864,7 @@ export default class ProjectDetail extends Component {
           <img
             src={require("../../../../image/analysis_img.png")}
             className={`center-img${
-              this.props.location.state.type === "techniqu" ? " show" : " hide"
+              this.props.location.state.type === "technique" ? " show" : " hide"
             }`}
           />
           <div className="center-item2">
@@ -1017,7 +1017,8 @@ export default class ProjectDetail extends Component {
           <div
             className={`set-item${
               this.props.location.state.type === "analysis" ||
-              this.props.location.state.type === "technique"
+              this.props.location.state.type === "technique" ||
+              this.props.location.state.type === "inner"
                 ? " show"
                 : " hide"
             }`}
