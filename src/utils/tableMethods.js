@@ -61,7 +61,7 @@ const searchMethod = (dataSource, columns, value, filterData) => {
   });
 };
 
-const dataReorganization = asvOtuData => {
+const dataReorganization = (asvOtuData, isSort) => {
   let columnsData = asvOtuData[0] !== undefined ? asvOtuData[0] : [];
   let columns = [];
   let newData = [];
@@ -71,26 +71,37 @@ const dataReorganization = asvOtuData => {
     }
   });
 
-  columnsData.forEach(item => {
-    columns.push({
-      title: item.trim() !== "" ? item : "#",
-      dataIndex:
-        item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
-      align: "center",
-      sorter: (a, b) => {
-        const name =
-          item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#";
-        if (a[name] !== undefined && b[name] !== undefined) {
-          const condition = Number.isNaN(a[name] - b[name]);
-          if (condition) {
-            return a[name].localeCompare(b[name]);
-          } else {
-            return a[name] - b[name];
+  if (isSort === false) {
+    columnsData.forEach(item => {
+      columns.push({
+        title: item.trim() !== "" ? item : "#",
+        dataIndex:
+          item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
+        align: "center"
+      });
+    });
+  } else {
+    columnsData.forEach(item => {
+      columns.push({
+        title: item.trim() !== "" ? item : "#",
+        dataIndex:
+          item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
+        align: "center",
+        sorter: (a, b) => {
+          const name =
+            item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#";
+          if (a[name] !== undefined && b[name] !== undefined) {
+            const condition = Number.isNaN(a[name] - b[name]);
+            if (condition) {
+              return a[name].localeCompare(b[name]);
+            } else {
+              return a[name] - b[name];
+            }
           }
         }
-      }
+      });
     });
-  });
+  }
 
   asvOtuData.slice(1).forEach(item => {
     let obj = {};
