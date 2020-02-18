@@ -215,12 +215,18 @@ export default class OperateMange extends Component {
         });
       });
     this.setState({
-      data: arr
+      data: arr,
+      checked: false,
+      loading: false,
+      selectedRowKeys: []
     });
   };
 
   // 获取项目
   operatorList = () => {
+    this.setState({
+      loading: true
+    });
     handleFetchGet(api.operator_list)
       .then(res => {
         this.setState({
@@ -297,14 +303,14 @@ export default class OperateMange extends Component {
       pro_list: this.state.selectedRowKeys
     })
       .then(res => {
-        this.setState({
-          loading: false
-        });
         if (res.data.code === 2000) {
           // message.success("删除成功！");
           this.operatorList();
         } else {
           message.error("删除失败！");
+          this.setState({
+            loading: false
+          });
         }
       })
       .catch(err => {});
@@ -393,16 +399,24 @@ export default class OperateMange extends Component {
               }
               onChange={this.checkedFn}
             />
-            <div
-              className={`delete-item2${
-                this.state.checked
-                  ? " delete-item2--acitve"
-                  : " delete-item2--gray"
-              }`}
-              onClick={this.delete}
+            <Popconfirm
+              title="确定要删除吗？"
+              cancelText="取消"
+              okText="确定"
+              onConfirm={this.delete}
+              disabled={this.state.checked ? false : true}
             >
-              删除
-            </div>
+              <div
+                className={`delete-item2${
+                  this.state.checked
+                    ? " delete-item2--acitve"
+                    : " delete-item2--gray"
+                }`}
+                // onClick={this.delete}
+              >
+                删除
+              </div>
+            </Popconfirm>
           </div>
         </div>
       </Fragment>

@@ -1,5 +1,12 @@
 import React, { Component } from "react";
-import { Input, Table, Checkbox, ConfigProvider, message } from "antd";
+import {
+  Input,
+  Table,
+  Checkbox,
+  ConfigProvider,
+  message,
+  Popconfirm
+} from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
 import { handleFetchGet, handleFetchPatch } from "../../../request/request";
@@ -251,16 +258,24 @@ export default class DrawProject extends Component {
                 }
                 onChange={this.checkedFn}
               />
-              <div
-                className={`delete-item2${
-                  this.state.checked
-                    ? " delete-item2--acitve"
-                    : " delete-item2--gray"
-                }`}
-                onClick={this.delete}
+              <Popconfirm
+                title="确定删除吗"
+                okText="确定"
+                cancelText="取消"
+                onConfirm={this.delete}
+                disabled={this.state.checked ? false : true}
               >
-                删除
-              </div>
+                <div
+                  className={`delete-item2${
+                    this.state.checked
+                      ? " delete-item2--acitve"
+                      : " delete-item2--gray"
+                  }`}
+                  // onClick={this.delete}
+                >
+                  删除
+                </div>
+              </Popconfirm>
             </div>
             <div
               className={`nodata${this.state.nodata ? " show-flex" : " hide"}`}

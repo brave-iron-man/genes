@@ -5,7 +5,8 @@ import {
   ConfigProvider,
   Checkbox,
   Icon,
-  message
+  message,
+  Popconfirm
 } from "antd";
 import zhCN from "antd/es/locale/zh_CN";
 import BreaddcrumbOwn from "../../common/BreadcrumbOwn";
@@ -230,6 +231,13 @@ export default class CloudCenter extends PureComponent {
                   onChange={this.checkboxChange}
                   className="cpmtp-operate-checkbox"
                 />
+                {/* <Popconfirm
+                  title="确定要删除吗？"
+                  okText="确定"
+                  cancelText="取消"
+                  onConfirm={() => props.delete(props.type)}
+                  disabled={props.checked ? false : true}
+                > */}
                 <div
                   onClick={this.delete}
                   className={`cpmtp-operate-del ${
@@ -238,6 +246,7 @@ export default class CloudCenter extends PureComponent {
                 >
                   删除
                 </div>
+                {/* </Popconfirm> */}
                 <div
                   onClick={() =>
                     this.goEditor({

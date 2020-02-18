@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-02-17 15:55:53
+ * @Last Modified time: 2020-02-18 15:20:57
  */
 
 import React, { Component } from "react";
@@ -487,12 +487,16 @@ export default class ProjectDetail extends Component {
           </span>
         ),
         fsize: val.fsize,
-        ftime: val.ftime,
+        ftime: val.ftime ? val.ftime : "--",
         user: val.user,
+        type: val.type,
         download: (
           <span
-            onClick={e => this.downloadfileFn(e, [this.deleteSprit(val.path)])}
-            className="file-txt"
+            onClick={e => {
+              if (val.type === "directory") return;
+              this.downloadfileFn(e, [this.deleteSprit(val.path)]);
+            }}
+            className={`${val.type === "directory" ? "forbid" : "file-txt"}`}
           >
             下载
           </span>
@@ -853,6 +857,10 @@ export default class ProjectDetail extends Component {
           selectedRowKeys: selectedRowKeys
         });
       },
+      getCheckboxProps: record => ({
+        disabled: record.type === "directory",
+        type: record.type
+      }),
       selectedRowKeys: this.state.selectedRowKeys
     };
     return (

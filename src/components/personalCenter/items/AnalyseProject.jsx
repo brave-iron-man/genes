@@ -1,5 +1,12 @@
 import React, { Component, Fragment } from "react";
-import { Input, Table, Checkbox, ConfigProvider, message } from "antd";
+import {
+  Input,
+  Table,
+  Checkbox,
+  ConfigProvider,
+  message,
+  Popconfirm
+} from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
 import { handleFetchGet, handleFetchPatch } from "../../../request/request";
@@ -179,14 +186,22 @@ const TableComponent = props => {
           checked={props.data.length === props.selectedRowKeys.length}
           onChange={e => props.checkedFn(e, props.type)}
         />
-        <div
-          className={`delete-item2${
-            props.checked ? " delete-item2--acitve" : " delete-item2--gray"
-          }`}
-          onClick={() => props.delete(props.type)}
+        <Popconfirm
+          title="确定删除吗"
+          okText="确定"
+          cancelText="取消"
+          onConfirm={() => props.delete(props.type)}
+          disabled={props.checked ? false : true}
         >
-          删除
-        </div>
+          <div
+            className={`delete-item2${
+              props.checked ? " delete-item2--acitve" : " delete-item2--gray"
+            }`}
+            // onClick={() => props.delete(props.type)}
+          >
+            删除
+          </div>
+        </Popconfirm>
       </div>
     </Fragment>
   );
@@ -361,7 +376,7 @@ export default class AnalyseProject extends Component {
     this.setState({
       [paramsObj[type].checked]: e.target.checked,
       [paramsObj[type].selectedRowKeys]: e.target.checked
-        ? this.state.data.map(item => item.key)
+        ? this.state[paramsObj[type].data].map(item => item.key)
         : []
     });
   };
@@ -379,6 +394,7 @@ export default class AnalyseProject extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           this.plotprojectFn({
+            type: type,
             [paramsObj[type].order]: this.state[paramsObj[type].order],
             [paramsObj[type].field]: this.state[paramsObj[type].field],
             [paramsObj[type].page]: this.state[paramsObj[type].page],
