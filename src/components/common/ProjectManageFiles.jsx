@@ -3,6 +3,7 @@ import { Modal, Table, Breadcrumb } from "antd";
 import { handleFetchGet, handleFetchPost } from "../../request/request";
 import api from "../../fetch/manageApi";
 import { fileType } from "../../utils/utils";
+const format = ["zip", "tar", "gz"];
 // 转换路径
 const pathReplace = params => {
   let str;
@@ -51,7 +52,7 @@ export default class AddNotes extends Component {
             <span
               className={`${item.type === "directory" ? " name" : ""}`}
               onClick={e => {
-                if (item.suffix !== "zip") {
+                if (format.indexOf(item.suffix) === -1) {
                   e.stopPropagation();
                 }
                 if (item.type !== "directory") return;
@@ -166,14 +167,14 @@ export default class AddNotes extends Component {
             rowClassName={record => {
               return record.key === this.state.path
                 ? "row-active cursor"
-                : record.suffix === "zip"
+                : format.indexOf(record.suffix) !== -1
                 ? "cursor"
                 : "";
             }}
             onRow={record => {
               return {
                 onClick: event => {
-                  if (record.suffix !== "zip") return;
+                  if (format.indexOf(record.suffix) === -1) return;
                   this.setState(state => ({
                     path: state.path === record.key ? "" : record.key
                   }));

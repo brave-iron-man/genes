@@ -13,7 +13,7 @@ const PreviewInfo = props => {
       .then(res => {
         if (res.data.code === 2000) {
           setData(() =>
-            res.data.return_data.tag
+            res.data.return_data.tag !== 3
               ? [res.data.return_data.result]
               : res.data.return_data.result
           );
@@ -33,8 +33,33 @@ const PreviewInfo = props => {
             className="preview-info-header-item2"
           />
         </div>
-        <div className="preview-info-body">
+        <div
+          className="preview-info-body"
+          style={{ overflow: tag === 2 ? "hidden" : "auto" }}
+        >
           {data.map((item, index) =>
+            tag === 1 ? (
+              <img
+                src={item}
+                className="preview-info-body-img"
+                key={"img" + index}
+              />
+            ) : tag === 2 ? (
+              <iframe
+                src={item}
+                frameborder="0"
+                width="100%"
+                height="100%"
+              ></iframe>
+            ) : tag === 3 ? (
+              <div key={"txt" + index}>{item}</div>
+            ) : (
+              <div className="preview-info-body-error" key={"message" + index}>
+                {item}
+              </div>
+            )
+          )}
+          {/* {data.map((item, index) =>
             tag ? (
               tag === 1 ? (
                 <img
@@ -53,7 +78,7 @@ const PreviewInfo = props => {
             ) : (
               <div key={"txt" + index}>{item}</div>
             )
-          )}
+          )} */}
         </div>
       </div>
     </div>

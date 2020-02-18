@@ -2,11 +2,11 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-02-14 16:37:50
+ * @Last Modified time: 2020-02-17 15:55:53
  */
 
 import React, { Component } from "react";
-import { Breadcrumb, Table, message } from "antd";
+import { Breadcrumb, Table, message, Popconfirm } from "antd";
 import BreadcrumbOwn from "../../../common/BreadcrumbOwn";
 import PreviewInfo from "../../../common/PreviewInfo";
 import { history } from "../../../../App";
@@ -964,19 +964,27 @@ export default class ProjectDetail extends Component {
         <div className={`data${!this.state.tab ? " show" : " hide"}`}>
           {/* delete/download */}
           <div className="btn">
-            <div
-              onClick={this.delfileFn}
-              className={`btn-item1${
-                this.state.selectedRowKeys.length ? " btn-active" : ""
-              }`}
+            <Popconfirm
+              title="确定要删除吗？"
+              cancelText="取消"
+              okText="确定"
+              onConfirm={this.delfileFn}
+              disabled={this.state.selectedRowKeys.length ? false : true}
             >
               <div
-                className={`delete${
-                  this.state.selectedRowKeys.length ? " delete-active" : ""
+                // onClick={this.delfileFn}
+                className={`btn-item1${
+                  this.state.selectedRowKeys.length ? " btn-active" : ""
                 }`}
-              ></div>
-              <span>删除</span>
-            </div>
+              >
+                <div
+                  className={`delete${
+                    this.state.selectedRowKeys.length ? " delete-active" : ""
+                  }`}
+                ></div>
+                <span>删除</span>
+              </div>
+            </Popconfirm>
             <div
               onClick={this.downloadfileFn}
               className={`btn-item2${

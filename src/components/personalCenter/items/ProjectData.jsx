@@ -858,8 +858,8 @@ class EditableTable extends React.Component {
                   <Popconfirm
                     placement="top"
                     title="确定要删除？"
-                    okText="是"
-                    cancelText="否"
+                    okText="确定"
+                    cancelText="取笑"
                     onConfirm={this.multipleDelete}
                     disabled={this.state.perEditKey.length ? false : true}
                   >
