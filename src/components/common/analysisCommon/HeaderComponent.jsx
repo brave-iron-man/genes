@@ -16,11 +16,11 @@ class HeaderComponent extends React.Component {
         <span className="first-title">{this.props.firstTitle}</span>
         {this.props.secondTitle && <span> / {this.props.secondTitle}</span>}
 
-        {/* <div className="presentation-button">
+        <div className="presentation-button">
           <Button type="primary" onClick={this.presentationClick}>
             生成报告
           </Button>
-        </div> */}
+        </div>
       </div>
     );
   }

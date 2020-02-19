@@ -72,14 +72,6 @@ class PrintPreview extends Component {
               key: "first_node_one",
               color: "rgba(0, 0, 0, 0.6)"
             },
-            // {
-            //   title: "DADA2序列去噪",
-            //   key: "first_node_two"
-            // },
-            // {
-            //   title: "序列长度分布统计",
-            //   key: "first_node_three"
-            // },
             {
               title: "物种分类学注释",
               key: "first_node_four",
@@ -288,17 +280,17 @@ class PrintPreview extends Component {
     window.onscroll = function() {
       that.scrollHandle();
     };
-    for (let i = 0; i < 30; i++) {
-      let items = {};
-      let items_title = {};
-      items["key"] = "key" + i;
-      items["name"] = "name" + i;
-      items_title["key"] = "key" + i;
-      items_title["name"] = "name" + i;
-      items_title["color"] = "#000000";
-      contentArr.push(items);
-      titleArr.push(items_title);
-    }
+    // for (let i = 0; i < 30; i++) {
+    //   let items = {};
+    //   let items_title = {};
+    //   items["key"] = "key" + i;
+    //   items["name"] = "name" + i;
+    //   items_title["key"] = "key" + i;
+    //   items_title["name"] = "name" + i;
+    //   items_title["color"] = "#000000";
+    //   contentArr.push(items);
+    //   titleArr.push(items_title);
+    // }
     this.setState(
       {
         contentArr: contentArr,
@@ -339,14 +331,6 @@ class PrintPreview extends Component {
     const rightContents = document.querySelector(".right-contents");
     if (rightContents !== null) {
       const scrollY = window.scrollY;
-      // if (scrollY > 0) {
-      //   rightContents.style.transition = "top 0.5s";
-      //   rightContents.style.top = 0;
-      // } else {
-      //   rightContents.style.transition = "top 0.25s";
-      //   rightContents.style.top = "94px";
-      // }
-
       let nodeListId = this.state.nodeListId;
       let titleData = this.state.titleData;
       this.state.scrollY = scrollY;
@@ -2127,6 +2111,9 @@ class PrintPreview extends Component {
                       this.scrollClick(item.key);
                     }}
                   >
+
+
+
                     {item.name}
                   </p>
                 );
@@ -2171,11 +2158,7 @@ class PrintPreview extends Component {
                     {titleData.map((item, index) => {
                       return (
                         <div className="panel-item" key={item.key + index}>
-                          <div
-                            className="item-title"
-                            key={item.key}
-                            // id={item.key}
-                          >
+                          <div className="item-title" key={item.key}>
                             {item.title}
                           </div>
                           <div className="panel-list">
