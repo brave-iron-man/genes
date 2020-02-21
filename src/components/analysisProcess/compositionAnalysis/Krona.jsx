@@ -58,24 +58,43 @@ class Krona extends Component {
     this.dataFromRequest(param);
   }
 
-  dataFromRequest = param => {
+  dataFromRequest = (param, isTreat) => {
     handleFetchPostJson(processApi.kronaApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
         this.setState({
           select_list: res.data.select_list,
           html_file: res.data.html_file
         });
+        if (isTreat) {
+          this.setState({
+            samlple: res.data.select_list[0]
+          });
+        }
       } else {
         message.error(res.data.message);
       }
     });
   };
 
-  selectChange = (value, name) => {
-    this.state[name] = value;
+  selectChange1 = (value, name) => {
+    this.setState({
+      treat: value
+    });
     let param = {
       project_id: this.state.project_id,
-      samlple: this.state.samlple,
+      samlple: "All",
+      treat: value
+    };
+    this.dataFromRequest(param, true);
+  };
+
+  selectChange = (value, name) => {
+    this.setState({
+      samlple: value
+    });
+    let param = {
+      project_id: this.state.project_id,
+      samlple: value,
       treat: this.state.treat
     };
     this.dataFromRequest(param);
@@ -104,7 +123,7 @@ class Krona extends Component {
           <div className="project-overview select-krona-container">
             <span style={{ marginRight: "10px" }}>选择页面</span>
             <Select
-              defaultValue={samlple}
+              value={samlple}
               onChange={value => this.selectChange(value, "sample")}
               style={{ width: "80px", height: "32px" }}
             >
@@ -116,7 +135,7 @@ class Krona extends Component {
             <span style={{ marginRight: "10px" }}>分组方式</span>
             <Select
               value={treat}
-              onChange={value => this.selectChange(value, "treat")}
+              onChange={value => this.selectChange1(value, "treat")}
               style={{ width: "80px", height: "32px" }}
             >
               {renderOptionMethod(treat_list)}
