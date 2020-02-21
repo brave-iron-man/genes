@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { Link } from "react-router-dom";
 import { Menu } from "antd";
 import { history } from "../../App";
 import { IconFont } from "../common/IconFontComponent";
@@ -18,9 +19,14 @@ class LeftNav extends Component {
 
   componentDidMount() {
     // 合并图表
-    this.setState({
-      chartArr: [...this.state.chartArr, ...this.props.data]
-    });
+    this.setState(
+      {
+        chartArr: [...this.state.chartArr, ...this.props.data]
+      },
+      () => {
+        console.log(this.state.chartArr);
+      }
+    );
   }
 
   componentDidUpdate() {}
@@ -38,21 +44,30 @@ class LeftNav extends Component {
           mode="inline"
           theme="dark"
           selectedKeys={[this.props.props.location.pathname]}
-          onClick={this.menuFn}
+          // onClick={this.menuFn}
         >
           {this.state.chartArr.map((val, index) => (
             <Menu.Item
               key={"/chart/" + (!index ? "" : val.plot_en_name)}
               className="nopadding"
             >
-              <div className="padding" style={{ display: "flex" }}>
+              {/* <div className="padding" style={{ display: "flex" }}> */}
+              <Link
+                to={`/chart/${!index ? "" : val.plot_en_name}`}
+                style={{
+                  color: "#fff",
+                  display: "flex",
+                  paddingLeft: "20px"
+                }}
+              >
                 <IconFont
                   icon={fontTransform[val.plot_en_name]}
                   style={{ fontSize: 26, marginRight: 10 }}
                 />
                 {/* <div className={`chart-img ${val.plot_en_name}`}></div> */}
                 <span className="chart-txt">{val.plot_name}</span>
-              </div>
+              </Link>
+              {/* </div> */}
             </Menu.Item>
           ))}
         </Menu>

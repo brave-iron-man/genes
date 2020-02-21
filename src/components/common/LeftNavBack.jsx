@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { Link } from "react-router-dom";
 import { Menu } from "antd";
 import { history } from "../../App";
 import { IconFont } from "./IconFontComponent";
@@ -78,15 +79,14 @@ export default class LeftNav extends Component {
       path = `/${obj.keyPath[0]}`;
     }
     // }
-
     sessionStorage.setItem(this.state.openKeys, JSON.stringify([obj.key]));
-    if (this.props.navType === "backend") {
-      history.replace("/backend" + path);
-    } else if (this.props.navType === "analysis") {
-      history.replace("/analysis" + path);
-    } else {
-      history.replace("/analysisProcess" + path);
-    }
+    // if (this.props.navType === "backend") {
+    //   history.replace("/backend" + path);
+    // } else if (this.props.navType === "analysis") {
+    //   history.replace("/analysis" + path);
+    // } else {
+    //   history.replace("/analysisProcess" + path);
+    // }
   };
 
   openChange = arr => {
@@ -120,22 +120,27 @@ export default class LeftNav extends Component {
             !val.childRoutes ? (
               <Menu.Item key={val.key}>
                 <div className="">
-                  {this.props.navType === "backend" && (
-                    <IconFont
-                      icon={icon[val.key].icon}
-                      style={icon[val.key].style}
-                    />
-                    // <div className={`left-img ${val.key}`}></div>
-                  )}
-                  <span>
-                    {this.props.navType !== "backend" && (
+                  <Link
+                    to={`/${this.props.navType}${val.path}`}
+                    style={{ color: "#fff", display: "block" }}
+                  >
+                    {this.props.navType === "backend" && (
                       <IconFont
-                        icon={val.icon}
-                        style={{ marginRight: "7px" }}
+                        icon={icon[val.key].icon}
+                        style={icon[val.key].style}
                       />
+                      // <div className={`left-img ${val.key}`}></div>
                     )}
-                    {val.name}
-                  </span>
+                    <span>
+                      {this.props.navType !== "backend" && (
+                        <IconFont
+                          icon={val.icon}
+                          style={{ marginRight: "7px" }}
+                        />
+                      )}
+                      {val.name}
+                    </span>
+                  </Link>
                 </div>
               </Menu.Item>
             ) : (
@@ -166,7 +171,12 @@ export default class LeftNav extends Component {
                 {val.childRoutes.map((value, i) => (
                   <Menu.Item key={value.key}>
                     <div className={`sub-menu-item`}>
-                      <span className="menu-span">{value.name}</span>
+                      <Link
+                        to={`/${this.props.navType}${val.path}${value.path}`}
+                        style={{ color: "#fff", display: "block" }}
+                      >
+                        <span className="menu-span">{value.name}</span>
+                      </Link>
                     </div>
                   </Menu.Item>
                 ))}

@@ -623,7 +623,7 @@ export default class TecMange extends Component {
 
   // 选择select
   selectChange = value => {
-    console.log(`selected ${value}`);
+    // console.log(`selected ${value}`);
     this.setState({
       fields: value
     });
@@ -653,7 +653,7 @@ export default class TecMange extends Component {
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    console.log(dateStrings);
+    // console.log(dateStrings);
     let obj = {
       page: 1,
       page_size: 10,
@@ -692,7 +692,7 @@ export default class TecMange extends Component {
     if (obj && obj.order_regulation) {
       search += `&order_regulation=${obj.order_regulation}&order_fileds=${obj.order_fileds}`;
     }
-    console.log(search);
+    // console.log(search);
     handleFetchGet(
       `${
         obj &&
@@ -728,8 +728,8 @@ export default class TecMange extends Component {
 
   // 分页、排序
   tecChange = (pagination, filters, sorter) => {
-    console.log(sorter);
-    console.log(pagination);
+    // console.log(sorter);
+    // console.log(pagination);
     let obj = {
       page: pagination.current,
       page_size: pagination.pageSize,

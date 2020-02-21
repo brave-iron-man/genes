@@ -450,7 +450,7 @@ export default class OperateMange extends Component {
       (item, index) =>
         this.state.selectedRowKeys.indexOf(item.project_id) !== -1
     );
-    transformExcel(arr);
+    transformExcel(arr, "运营");
     // const excelData = transformExcel(arr);
     // excelExport(excelData, {
     //   excelName: "运营",
@@ -508,7 +508,7 @@ export default class OperateMange extends Component {
 
   // 选择select
   selectChange = value => {
-    console.log(`selected ${value}`);
+    // console.log(`selected ${value}`);
     this.setState({
       fields: value
     });
@@ -539,7 +539,7 @@ export default class OperateMange extends Component {
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    console.log(dateStrings);
+    // console.log(dateStrings);
     let obj = {
       page: 1,
       page_size: 10,
@@ -562,7 +562,7 @@ export default class OperateMange extends Component {
   };
   // 获取项目
   operatorList = obj => {
-    console.log(obj);
+    // console.log(obj);
     let search = "";
     this.setState({
       loading: obj && obj.type ? false : true
@@ -579,7 +579,7 @@ export default class OperateMange extends Component {
     if (obj && obj.order_regulation) {
       search += `&order_regulation=${obj.order_regulation}&order_fileds=${obj.order_fileds}`;
     }
-    console.log(search);
+    // console.log(search);
     handleFetchGet(
       `${
         obj &&
@@ -592,7 +592,7 @@ export default class OperateMange extends Component {
       .then(res => {
         if (obj && obj.type === "excel") {
           if (res.data && res.data.results && res.data.results.length) {
-            transformExcel(res.data.results);
+            transformExcel(res.data.results, "运营");
             // const excelData = transformExcel(res.data.results);
             // excelExport(excelData, {
             //   excelName: "运营",
@@ -619,8 +619,8 @@ export default class OperateMange extends Component {
 
   // 排序和分页
   operateChange = (pagination, filters, sorter) => {
-    console.log(sorter);
-    console.log(pagination);
+    // console.log(sorter);
+    // console.log(pagination);
     let obj = {
       page: pagination.current,
       page_size: pagination.pageSize,
