@@ -13,5 +13,7 @@ export default {
   support_file: "manager/support_file/", // 技术支持确定选择文件
   check_state: "manager/check_state/", // 技术支持确认项目审核状态
   project_info: "manager/project_info/", // 技术支持预览项目
-  user_inner: "manager/user_inner/" // 释放成功之后用户预览自己内部项目参数获取接口
+  user_inner: "manager/user_inner/", // 释放成功之后用户预览自己内部项目参数获取接口
+  op_search: "manager/op_search/", // 运营项目搜索
+  sup_search: "manager/sup_search/" // 技术支持项目搜索
 };

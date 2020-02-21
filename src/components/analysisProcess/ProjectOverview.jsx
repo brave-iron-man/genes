@@ -41,9 +41,12 @@ class ProjectOverview extends Component {
                     <div>{record.detail.methods}</div>
                     <div>
                       {record.detail.methods === "dada2" &&
-                        `最大预期错误碱基数：正向 ${
-                          record.detail.maxerrorbase.split(".")[0]
-                        }，反向 ${record.detail.maxerrorbase.split(".")[1]}`}
+                        `最大预期错误碱基数：正向 ${record.detail
+                          .maxerrorbase &&
+                          record.detail.maxerrorbase.split(
+                            "."
+                          )[0]}，反向 ${record.detail.maxerrorbase &&
+                          record.detail.maxerrorbase.split(".")[1]}`}
                       {record.detail.methods === "vesearch" &&
                         `最大预期错误碱基数：${record.detail.maxerrorbase}`}
                     </div>

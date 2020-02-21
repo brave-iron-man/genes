@@ -18,27 +18,73 @@ import FilterComponent from "../../common/FilterComponent";
 import { colorStatus } from "../../../utils/utils";
 import { history } from "../../../App";
 import api from "../../../fetch/manageApi";
+// import excelExport from "js-excel-export";
+import ExportJsonExcel from "js-export-excel";
+// 选择框内容
+const selectArr = [
+  {
+    id: "project_id",
+    name: "项目编号"
+  },
+  {
+    id: "contract_id",
+    name: "合同编号"
+  },
+  {
+    id: "iproject_id",
+    name: "开题单号"
+  },
+  {
+    id: "product_class",
+    name: "产品类别"
+  },
+  {
+    id: "project_user",
+    name: "用户名"
+  },
+  {
+    id: "email",
+    name: "邮箱"
+  },
+  {
+    id: "tech_support",
+    name: "技术支持"
+  },
+  {
+    id: "operator",
+    name: "运营审核人"
+  },
+  {
+    id: "check_state",
+    name: "审核状态"
+  },
+  {
+    id: "release_state",
+    name: "释放状态"
+  }
+];
+// 表格头部
 const columns = [
   {
     title: "项目编号",
     dataIndex: "project_id",
-    fixed: "left"
-    // sorter: true
+    fixed: "left",
+    sorter: true
   },
   {
     title: "合同编号",
-    dataIndex: "contract_no"
-    // sorter: true,
+    dataIndex: "contract_id",
+    sorter: true
   },
   {
     title: "开题单号",
-    dataIndex: "opening_num"
-    // sorter: true,
+    dataIndex: "iproject_id",
+    sorter: true
   },
   {
     title: "产品类型",
-    dataIndex: "product_type"
-    // sorter: true
+    dataIndex: "product_class",
+    sorter: true
   },
   {
     title: "项目名称",
@@ -46,23 +92,28 @@ const columns = [
   },
   {
     title: "用户名",
-    dataIndex: "user"
+    dataIndex: "project_user",
+    sorter: true
   },
   {
     title: "邮箱",
-    dataIndex: "email"
+    dataIndex: "email",
+    sorter: true
   },
   {
     title: "技术支持",
-    dataIndex: "tec_support"
+    dataIndex: "tech_support",
+    sorter: true
   },
   {
     title: "创建时间",
-    dataIndex: "create_time"
+    dataIndex: "create_time",
+    sorter: true
   },
   {
     title: "释放时间",
-    dataIndex: "release_time"
+    dataIndex: "release_time",
+    sorter: true
   },
   {
     title: "释放目录",
@@ -70,15 +121,18 @@ const columns = [
   },
   {
     title: "运营审核人",
-    dataIndex: "operation_auditor"
+    dataIndex: "operator",
+    sorter: true
   },
   {
     title: "审核状态",
-    dataIndex: "review_status"
+    dataIndex: "check_state",
+    sorter: true
   },
   {
     title: "释放状态",
-    dataIndex: "release_status"
+    dataIndex: "release_state",
+    sorter: true
   },
   {
     title: "运营备注",
@@ -94,7 +148,171 @@ const columns = [
     fixed: "right"
   }
 ];
+// 导出头部
+const exportHeader = [
+  [
+    {
+      text: "项目编号"
+    },
+    {
+      text: "合同编号"
+    },
+    {
+      text: "开题单号"
+    },
+    {
+      text: "产品类型"
+    },
+    {
+      text: "项目名称"
+    },
+    {
+      text: "用户名"
+    },
+    {
+      text: "邮箱"
+    },
+    {
+      text: "技术支持"
+    },
+    {
+      text: "创建时间"
+    },
+    {
+      text: "释放时间"
+    },
+    {
+      text: "释放目录"
+    },
+    {
+      text: "运营审核人"
+    },
+    {
+      text: "审核状态"
+    },
+    {
+      text: "释放状态"
+    },
+    {
+      text: "运营备注"
+    },
+    {
+      text: "技术备注"
+    }
+  ]
+];
+// check列表
+const plainOptions = [
+  "项目编号",
+  "合同编号",
+  "开题单号",
+  "产品类型",
+  "项目名称",
+  "用户名",
+  "邮箱",
+  "技术支持",
+  "创建时间",
+  "释放时间",
+  "释放目录",
+  "运营审核人",
+  "审核状态",
+  "释放状态",
+  "运营备注",
+  "技术备注"
+];
 
+// 导出数据转换
+// const transformExcel = params => {
+//   if (!params) return;
+//   let arr = [...JSON.parse(JSON.stringify(exportHeader))];
+//   params.length &&
+//     params.forEach((item, index) => {
+//       arr.push([
+//         {
+//           text: item.project_id
+//         },
+//         {
+//           text: item.contract_id
+//         },
+//         {
+//           text: item.iproject_id
+//         },
+//         {
+//           text: item.product_class
+//         },
+//         {
+//           text: item.project_name
+//         },
+//         {
+//           text: item.project_user
+//         },
+//         {
+//           text: item.email
+//         },
+//         {
+//           text: item.tech_support
+//         },
+//         {
+//           text: item.project_createtime
+//         },
+//         {
+//           text: item.release_time
+//         },
+//         {
+//           text: item.release_dir
+//         },
+//         {
+//           text: item.operator
+//         },
+//         {
+//           text: item.check_state
+//         },
+//         {
+//           text: item.release_state
+//         },
+//         {
+//           text: item.operator_note
+//         },
+//         {
+//           text: item.tech_note
+//         }
+//       ]);
+//     });
+//   return arr;
+// };
+const transformExcel = (params, name) => {
+  if (!params) return;
+  let option = {};
+  option.fileName = name || "excel";
+  option.datas = [
+    {
+      sheetData: [...params],
+      sheetName: "sheet",
+      sheetFilter: [
+        "project_id",
+        "contract_id",
+        "iproject_id",
+        "product_class",
+        "project_name",
+        "project_user",
+        "email",
+        "tech_support",
+        "project_createtime",
+        "release_time",
+        "release_dir",
+        "operator",
+        "check_state",
+        "release_state",
+        "operator_note",
+        "tech_note"
+      ],
+      sheetHeader: [...plainOptions]
+    }
+  ];
+
+  let toExcel = new ExportJsonExcel(option); //new
+  toExcel.saveExcel(); //保存
+};
 export default class OperateMange extends Component {
   constructor(props) {
     super(props);
@@ -106,9 +324,20 @@ export default class OperateMange extends Component {
       checked: false, //删除
       loading: false, //加载
       data: [], //表格数据
-      order: "", //排序
-      filed: "", //哪个字段排序
-      nodata: false //无数据状态
+      copyData: [],
+      nodata: false, //无数据状态
+      columns: [...JSON.parse(JSON.stringify(columns))],
+      exportSelect: [],
+      checkAll: false,
+      indeterminate: false,
+      checkedList: [],
+      fields: "",
+      content: "",
+      range: [],
+      page: 1,
+      page_size: 10,
+      order_regulation: "",
+      order_fileds: ""
     };
   }
 
@@ -123,19 +352,19 @@ export default class OperateMange extends Component {
         arr.push({
           key: item.project_id,
           project_id: item.project_id,
-          contract_no: item.contract_id,
-          opening_num: item.iproject_id,
-          product_type: item.product_class,
+          contract_id: item.contract_id,
+          iproject_id: item.iproject_id,
+          product_class: item.product_class,
           project_name: item.project_name,
-          user: item.project_user,
+          project_user: item.project_user,
           email: item.email,
-          tec_support: item.tech_support,
+          tech_support: item.tech_support,
           create_time: item.project_createtime,
           release_time: item.release_time ? item.release_time : "--",
           release_dir: item.release_dir ? item.release_dir : "--",
-          operation_auditor: item.operator ? item.operator : "--",
+          operator: item.operator ? item.operator : "--",
           release_state: item.release_state,
-          review_status: (
+          check_state: (
             <span className={`${colorStatus(item.check_state).class}`}>
               <Icon
                 type={colorStatus(item.check_state).icon}
@@ -144,7 +373,7 @@ export default class OperateMange extends Component {
               {item.check_state}
             </span>
           ),
-          release_status: (
+          release_state: (
             <span className={`${colorStatus(item.release_state).class}`}>
               {item.release_state}
             </span>
@@ -170,14 +399,6 @@ export default class OperateMange extends Component {
                     : true
                 }
                 onConfirm={() => {
-                  // if (
-                  //   !(
-                  //     item.check_state === "通过" &&
-                  //     (item.release_state === "释放失败" ||
-                  //       item.release_state === "待释放")
-                  //   )
-                  // )
-                  //   return;
                   this.release({
                     project_id: item.project_id,
                     username: item.project_user
@@ -192,20 +413,6 @@ export default class OperateMange extends Component {
                       ? "release-active"
                       : "release"
                   }`}
-                  // onClick={() => {
-                  //   if (
-                  //     !(
-                  //       item.check_state === "通过" &&
-                  //       (item.release_state === "释放失败" ||
-                  //         item.release_state === "待释放")
-                  //     )
-                  //   )
-                  //     return;
-                  //   this.release({
-                  //     project_id: item.project_id,
-                  //     username: item.project_user
-                  //   });
-                  // }}
                 >
                   释放
                 </a>
@@ -216,34 +423,225 @@ export default class OperateMange extends Component {
       });
     this.setState({
       data: arr,
+      copyData: arr,
       checked: false,
       loading: false,
       selectedRowKeys: []
     });
   };
 
-  // 获取项目
-  operatorList = () => {
-    this.setState({
-      loading: true
+  // 导出全部
+  exportAll = () => {
+    this.operatorList({
+      range: this.state.range,
+      fields: this.state.fields,
+      content: this.state.content,
+      page: 1,
+      page_size: this.state.total,
+      type: "excel"
     });
-    handleFetchGet(api.operator_list)
+  };
+
+  // 选择导出
+  exportSelect = () => {
+    if (!this.state.checked) return;
+    let arr = [...JSON.parse(JSON.stringify(this.state.exportSelect))];
+    arr = arr.filter(
+      (item, index) =>
+        this.state.selectedRowKeys.indexOf(item.project_id) !== -1
+    );
+    transformExcel(arr);
+    // const excelData = transformExcel(arr);
+    // excelExport(excelData, {
+    //   excelName: "运营",
+    //   worksheet: "sheet"
+    // });
+  };
+
+  // 全选checkbox
+  onCheckAllChange = e => {
+    this.setState({
+      indeterminate: false,
+      checkAll: e.target.checked,
+      checkedList: e.target.checked ? plainOptions : [],
+      columns: e.target.checked
+        ? [...JSON.parse(JSON.stringify(columns))]
+        : [
+            {
+              title: "操作",
+              dataIndex: "operate",
+              fixed: "right"
+            }
+          ],
+      data: e.target.checked ? this.state.copyData : []
+    });
+  };
+
+  // 单个选择checkBox
+  everyChange = checkedList => {
+    let arr = [];
+    arr = columns.filter(
+      (item, index) => checkedList.indexOf(item.title) !== -1
+    );
+    arr.push({
+      title: "操作",
+      dataIndex: "operate",
+      fixed: "right"
+    });
+    this.setState({
+      columns: checkedList.length
+        ? arr
+        : [
+            {
+              title: "操作",
+              dataIndex: "operate",
+              fixed: "right"
+            }
+          ],
+      data: checkedList.length ? this.state.copyData : [],
+      checkedList: checkedList,
+      checkAll: checkedList.length === plainOptions.length,
+      indeterminate:
+        !!checkedList.length && checkedList.length < plainOptions.length
+    });
+  };
+
+  // 选择select
+  selectChange = value => {
+    console.log(`selected ${value}`);
+    this.setState({
+      fields: value
+    });
+  };
+
+  // 搜索按钮
+  inputSearch = () => {
+    if (this.state.range[0] && this.state.fields && this.state.content) {
+      this.operatorList({
+        order_regulation: this.state.order_regulation,
+        order_fileds: this.state.order_fileds,
+        range: this.state.range,
+        fields: this.state.fields,
+        content: this.state.content,
+        page: 1,
+        page_size: 10,
+        type: "search"
+      });
+    }
+  };
+
+  // 搜索
+  searchChange = e => {
+    this.setState({
+      content: e.target.value.replace(/\s/g, "")
+    });
+  };
+
+  // 时间选择
+  rangeChange = (dates, dateStrings) => {
+    console.log(dateStrings);
+    let obj = {
+      page: 1,
+      page_size: 10,
+      order_regulation: this.state.order_regulation,
+      order_fileds: this.state.order_fileds
+    };
+    if (dateStrings[0] && !(this.state.fields && this.state.content)) {
+      this.operatorList({
+        range: dateStrings,
+        type: "search",
+        ...obj
+      });
+    } else if (!dateStrings[0]) {
+      this.operatorList(obj);
+    }
+    this.setState({
+      range: dateStrings,
+      ...obj
+    });
+  };
+  // 获取项目
+  operatorList = obj => {
+    console.log(obj);
+    let search = "";
+    this.setState({
+      loading: obj && obj.type ? false : true
+    });
+    if (obj && obj.range && obj.range[0]) {
+      search += `start_time=${obj.range[0]}&end_time=${obj.range[1]}&`;
+    }
+    if (obj && obj.range && obj.range[0] && obj.fields && obj.content) {
+      search += `fields=${obj.fields}&content=${obj.content}&`;
+    }
+    if (obj && obj.page) {
+      search += `page=${obj.page}&page_size=${obj.page_size}`;
+    }
+    if (obj && obj.order_regulation) {
+      search += `&order_regulation=${obj.order_regulation}&order_fileds=${obj.order_fileds}`;
+    }
+    console.log(search);
+    handleFetchGet(
+      `${
+        obj &&
+        obj.range &&
+        (obj.range[0] || (obj.range[0] && obj.fields && obj.content))
+          ? api.op_search
+          : api.operator_list
+      }?${search}`
+    )
       .then(res => {
-        this.setState({
-          total: res.data.count
-        });
-        this.props.operateFn(res.data.count ? 2 : 1);
-        this.dataFn(res.data.results);
+        if (obj && obj.type === "excel") {
+          if (res.data && res.data.results && res.data.results.length) {
+            transformExcel(res.data.results);
+            // const excelData = transformExcel(res.data.results);
+            // excelExport(excelData, {
+            //   excelName: "运营",
+            //   worksheet: "sheet"
+            // });
+          } else {
+            message.error("暂无数据！");
+          }
+        } else {
+          this.setState({
+            checkedList: res.data.results.length ? [...plainOptions] : [],
+            checkAll: res.data.results.length ? true : false,
+            total: res.data.count,
+            exportSelect: res.data.results
+          });
+          this.props.operateFn(
+            res.data.count || (obj && obj.type === "search") ? 2 : 1
+          );
+          this.dataFn(res.data.results);
+        }
       })
       .catch(err => {});
   };
 
-  // operateChange = (pagination, filters, sorter) => {
-  //   this.operatorList({
-  //     page: pagination.current,
-  //     pageSize: pagination.pageSize
-  //   });
-  // };
+  // 排序和分页
+  operateChange = (pagination, filters, sorter) => {
+    console.log(sorter);
+    console.log(pagination);
+    let obj = {
+      page: pagination.current,
+      page_size: pagination.pageSize,
+      order_regulation: sorter.order
+        ? sorter.order === "ascend"
+          ? "asc"
+          : "desc"
+        : "",
+      order_fileds: sorter.field ? sorter.field : ""
+    };
+    this.setState({
+      ...obj,
+      columns: [...JSON.parse(JSON.stringify(columns))]
+    });
+    this.operatorList({
+      ...obj,
+      fields: this.state.fields,
+      content: this.state.content,
+      range: this.state.range
+    });
+  };
 
   // 编辑
   editor = params => {
@@ -304,7 +702,6 @@ export default class OperateMange extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          // message.success("删除成功！");
           this.operatorList();
         } else {
           message.error("删除失败！");
@@ -352,25 +749,48 @@ export default class OperateMange extends Component {
             >
               添加项目
             </div>
-            {/* <FilterComponent /> */}
+            <FilterComponent
+              {...{
+                exportAll: this.exportAll,
+                plainOptions: plainOptions,
+                indeterminate: this.state.indeterminate,
+                onCheckAllChange: this.onCheckAllChange,
+                checkAll: this.state.checkAll,
+                checkedList: this.state.checkedList,
+                everyChange: this.everyChange,
+                selectArr: selectArr,
+                selectChange: this.selectChange,
+                inputSearch: this.inputSearch,
+                searchChange: this.searchChange,
+                rangeChange: this.rangeChange,
+                search: this.state.content,
+                range: this.state.range,
+                select: this.state.fields
+              }}
+            />
           </div>
 
           <ConfigProvider locale={locale}>
             <Table
-              // rowClassName={() => "editable-row"}
               scroll={{ x: "100%" }}
               rowSelection={rowSelection}
-              columns={columns}
+              columns={this.state.columns}
               dataSource={this.state.data}
               loading={this.state.loading}
-              pagination={false}
-              // onChange={this.operateChange}
+              onChange={this.operateChange}
               pagination={{
+                current: this.state.page,
                 total: this.state.total,
                 // showSizeChanger: true,
                 showQuickJumper: true,
                 showTotal: (total, range) => {
-                  return "共有 " + total + " 条，每页 " + range[1] + " 条";
+                  return (
+                    "共有 " +
+                    total +
+                    " 条，每页 " +
+                    this.state.page_size +
+                    " 条"
+                  );
                 }
               }}
               style={{
@@ -417,6 +837,16 @@ export default class OperateMange extends Component {
                 删除
               </div>
             </Popconfirm>
+            <div
+              className={`delete-item2${
+                this.state.checked
+                  ? " delete-item2--acitve"
+                  : " delete-item2--gray"
+              }`}
+              onClick={this.exportSelect}
+            >
+              选择导出
+            </div>
           </div>
         </div>
       </Fragment>

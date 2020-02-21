@@ -5,10 +5,13 @@ import {
   message,
   Icon,
   Tooltip,
-  Popconfirm
+  Popconfirm,
+  Checkbox
 } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
+// import excelExport from "js-excel-export";
+import ExportJsonExcel from "js-export-excel";
 import { IconFontSymbol } from "../../common/IconFontComponent";
 import AddNotes from "../../common/AddNotes";
 import ProjectManageFiles from "../../common/ProjectManageFiles";
@@ -21,7 +24,6 @@ import FilterComponent from "../../common/FilterComponent";
 import { colorStatus } from "../../../utils/utils";
 import { history } from "../../../App";
 import api from "../../../fetch/manageApi";
-// import ExportJsonExcel from "js-export-excel";
 // 状态
 const status = state => {
   let result;
@@ -52,23 +54,22 @@ const columns = [
   {
     title: "项目编号",
     dataIndex: "project_id",
-    fixed: "left"
-    // sorter: true
+    fixed: "left",
+    sorter: true
   },
   {
     title: "合同编号",
-    dataIndex: "contract_no"
-    // sorter: true,
+    dataIndex: "contract_id",
+    sorter: true
   },
   {
     title: "开题单号",
-    dataIndex: "opening_num"
-    // sorter: true,
+    dataIndex: "iproject_id",
+    sorter: true
   },
   {
     title: "产品类型",
-    dataIndex: "product_type"
-    // sorter: true
+    dataIndex: "product_class"
   },
   {
     title: "项目名称",
@@ -76,7 +77,7 @@ const columns = [
   },
   {
     title: "用户名",
-    dataIndex: "user"
+    dataIndex: "project_user"
   },
   {
     title: "邮箱",
@@ -84,15 +85,18 @@ const columns = [
   },
   {
     title: "技术支持",
-    dataIndex: "tec_support"
+    dataIndex: "tech_support",
+    sorter: true
   },
   {
     title: "创建时间",
-    dataIndex: "create_time"
+    dataIndex: "project_createtime",
+    sorter: true
   },
   {
     title: "审核时间",
-    dataIndex: "audit_time"
+    dataIndex: "check_time",
+    sorter: true
   },
   {
     title: "上传目录",
@@ -104,7 +108,8 @@ const columns = [
   // },
   {
     title: "数据状态",
-    dataIndex: "data_status"
+    dataIndex: "data_state",
+    sorter: true
   },
   {
     title: "拷贝开始时间",
@@ -120,15 +125,16 @@ const columns = [
   },
   {
     title: "审核状态",
-    dataIndex: "audit_status"
+    dataIndex: "check_state",
+    sorter: true
   },
   {
     title: "运营备注",
-    dataIndex: "operation_note"
+    dataIndex: "operator_note"
   },
   {
     title: "技术备注",
-    dataIndex: "technical_note"
+    dataIndex: "tech_note"
   },
   {
     title: "操作",
@@ -136,7 +142,242 @@ const columns = [
     fixed: "right"
   }
 ];
+// 选择框内容
+const selectArr = [
+  {
+    id: "project_id",
+    name: "项目编号"
+  },
+  {
+    id: "contract_id",
+    name: "合同编号"
+  },
+  {
+    id: "iproject_id",
+    name: "开题单号"
+  },
+  {
+    id: "tech_support",
+    name: "技术支持"
+  },
+  {
+    id: "data_state",
+    name: "数据状态"
+  },
+  {
+    id: "check_state",
+    name: "审核状态"
+  }
+];
+// 导出头部
+const exportHeader = [
+  [
+    {
+      text: "项目编号"
+    },
+    {
+      text: "合同编号"
+    },
+    {
+      text: "开题单号"
+    },
+    {
+      text: "产品类型"
+    },
+    {
+      text: "项目名称"
+    },
+    {
+      text: "用户名"
+    },
+    {
+      text: "邮箱"
+    },
+    {
+      text: "技术支持"
+    },
+    {
+      text: "创建时间"
+    },
+    {
+      text: "审核时间"
+    },
+    {
+      text: "上传目录"
+    },
+    {
+      text: "数据状态"
+    },
+    {
+      text: "拷贝开始时间"
+    },
+    {
+      text: "拷贝结束时间"
+    },
+    {
+      text: "文件大小"
+    },
+    {
+      text: "审核状态"
+    },
+    {
+      text: "运营备注"
+    },
+    {
+      text: "技术备注"
+    }
+  ]
+];
+// check列表
+const plainOptions = [
+  "项目编号",
+  "合同编号",
+  "开题单号",
+  "产品类型",
+  "项目名称",
+  "用户名",
+  "邮箱",
+  "技术支持",
+  "创建时间",
+  "审核时间",
+  "上传目录",
+  "数据状态",
+  "拷贝开始时间",
+  "拷贝结束时间",
+  "文件大小",
+  "审核状态",
+  "运营备注",
+  "技术备注"
+];
+// 导出数据转换
+// const transformExcel = params => {
+//   if (!params) return;
+//   let arr = [...JSON.parse(JSON.stringify(exportHeader))];
+//   params.length &&
+//     params.forEach((item, index) => {
+//       arr.push([
+//         {
+//           text: item.project_id
+//         },
+//         {
+//           text: item.contract_id
+//         },
+//         {
+//           text: item.iproject_id
+//         },
+//         {
+//           text: item.product_class
+//         },
+//         {
+//           text: item.project_name
+//         },
+//         {
+//           text: item.project_user
+//         },
+//         {
+//           text: item.email
+//         },
+//         {
+//           text: item.tech_support
+//         },
+//         {
+//           text: item.project_createtime
+//         },
+//         {
+//           text: item.check_time
+//         },
+//         {
+//           text: item.upload_dir
+//         },
+//         {
+//           text: item.data_state
+//         },
+//         {
+//           text: item.copy_start_time
+//         },
+//         {
+//           text: item.copy_end_time
+//         },
+//         {
+//           text: item.file_size
+//         },
+//         {
+//           text: item.operator_note
+//         },
+//         {
+//           text: item.tech_note
+//         }
+//       ]);
+//     });
+//   return arr;
+// };
 
+const transformExcel = (params, name) => {
+  if (!params) return;
+  let option = {};
+  option.fileName = name || "excel";
+  // params.forEach((item, index) => {
+  //   dataArr.push({
+  //     project_id: item.project_id,
+  //     contract_id: item.contract_id,
+  //     iproject_id: item.iproject_id,
+  //     product_class: item.product_class,
+  //     project_name: item.project_name,
+  //     project_user: item.project_user,
+  //     email: item.email,
+  //     tech_support: item.tech_support,
+  //     project_createtime: item.project_createtime,
+  //     check_time: item.check_time,
+  //     upload_dir: item.upload_dir,
+  //     data_state: item.data_state,
+  //     copy_start_time: item.copy_start_time,
+  //     copy_end_time: item.copy_end_time,
+  //     file_size: item.file_size,
+  //     check_state: item.check_state,
+  //     operator_note: item.operator_note,
+  //     tech_note: item.tech_note
+  //   })
+  // })
+  option.datas = [
+    {
+      sheetData: [...params],
+      // sheetData: [
+      //   { one: "一行一列", two: "一行二列" },
+      //   { one: "二行一列", two: "二行二列" },
+      //   { one: "二行一列", two: "二行二列" },
+      //   { one: "二行一列", two: "二行二列" },
+      //   { one: "二行一列", two: "二行二列" },
+      //   { one: "二行一列", two: "二行二列" }
+      // ],
+      sheetName: "sheet",
+      // sheetFilter: ["one", "two"],
+      sheetFilter: [
+        "project_id",
+        "contract_id",
+        "iproject_id",
+        "product_class",
+        "project_name",
+        "project_user",
+        "email",
+        "tech_support",
+        "project_createtime",
+        "check_time",
+        "upload_dir",
+        "data_state",
+        "copy_start_time",
+        "copy_end_time",
+        "file_size",
+        "check_state",
+        "operator_note",
+        "tech_note"
+      ],
+      sheetHeader: [...plainOptions]
+    }
+  ];
+
+  let toExcel = new ExportJsonExcel(option); //new
+  toExcel.saveExcel(); //保存
+};
 export default class TecMange extends Component {
   state = {
     noteVisible: false,
@@ -153,40 +394,24 @@ export default class TecMange extends Component {
     total: 0, //总数
     checked: false, //删除
     loading: false, //加载
-    data: [] //表格数据
+    data: [], //表格数据
+    copyData: [],
+    columns: [...JSON.parse(JSON.stringify(columns))],
+    exportSelect: [],
+    checkAll: false,
+    indeterminate: false,
+    checkedList: [],
+    fields: "",
+    content: "",
+    range: [],
+    page: 1,
+    page_size: 10,
+    order_regulation: "",
+    order_fileds: ""
   };
 
   componentDidMount() {
     this.supportList();
-    // var option = {};
-    // option.fileName = "excel";
-    // option.datas = [
-    //   {
-    //     sheetData: [
-    //       { one: "一行一列", two: "一行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" },
-    //       { one: "二行一列", two: "二行二列" }
-    //     ],
-    //     sheetName: "sheet",
-    //     sheetFilter: ["two", "one"],
-    //     sheetHeader: ["第一列", "第二列"]
-    //   }
-    // ];
-
-    // var toExcel = new ExportJsonExcel(option); //new
-    // toExcel.saveExcel(); //保存
   }
 
   dataFn = res => {
@@ -210,22 +435,22 @@ export default class TecMange extends Component {
               {item.project_id}
             </span>
           ),
-          contract_no: item.contract_id,
-          opening_num: item.iproject_id,
-          product_type: item.product_class,
+          contract_id: item.contract_id,
+          iproject_id: item.iproject_id,
+          product_class: item.product_class,
           project_name: item.project_name,
-          user: item.project_user,
+          project_user: item.project_user,
           email: item.email,
-          tec_support: item.tech_support,
-          create_time: item.project_createtime,
-          audit_time: item.check_time ? item.check_time : "--",
+          tech_support: item.tech_support,
+          project_createtime: item.project_createtime,
+          check_time: item.check_time ? item.check_time : "--",
           upload_dir: item.upload_dir ? item.upload_dir : "--",
           preview_dir: item.preview_dir ? item.preview_dir : "--",
-          data_status: item.data_state ? item.data_state : "--",
+          data_state: item.data_state ? item.data_state : "--",
           copy_start_time: item.copy_start_time ? item.copy_start_time : "--",
           copy_end_time: item.copy_end_time ? item.copy_end_time : "--",
           file_size: item.file_size ? item.file_size : "--",
-          audit_status: (
+          check_state: (
             <span className={`${colorStatus(item.check_state).class}`}>
               <Icon
                 type={colorStatus(item.check_state).icon}
@@ -234,8 +459,8 @@ export default class TecMange extends Component {
               {item.check_state}
             </span>
           ),
-          operation_note: item.operator_note ? item.operator_note : "--",
-          technical_note: item.tech_note ? item.tech_note : "--",
+          operator_note: item.operator_note ? item.operator_note : "--",
+          tech_note: item.tech_note ? item.tech_note : "--",
           operate: (
             <span>
               <Tooltip placement="top" title="选择文件">
@@ -313,30 +538,219 @@ export default class TecMange extends Component {
       });
     this.setState({
       data: arr,
+      copyData: arr,
+      checked: false,
       loading: false,
       total: res.count
     });
   };
 
-  // 获取列表
-  supportList = () => {
-    this.setState({
-      loading: true
+  // 导出全部
+  exportAll = () => {
+    this.supportList({
+      range: this.state.range,
+      fields: this.state.fields,
+      content: this.state.content,
+      page: 1,
+      page_size: this.state.total,
+      type: "excel"
     });
-    handleFetchGet(api.support_list)
+  };
+
+  // 选择导出
+  exportSelect = () => {
+    if (!this.state.checked) return;
+    let arr = [...JSON.parse(JSON.stringify(this.state.exportSelect))];
+    arr = arr.filter(
+      (item, index) =>
+        this.state.selectedRowKeys.indexOf(item.project_id) !== -1
+    );
+    transformExcel(arr, "技术");
+    // const excelData = transformExcel(arr);
+    // excelExport(excelData, {
+    //   excelName: "技术",
+    //   worksheet: "sheet"
+    // });
+  };
+
+  // 全选checkbox
+  onCheckAllChange = e => {
+    this.setState({
+      indeterminate: false,
+      checkAll: e.target.checked,
+      checkedList: e.target.checked ? plainOptions : [],
+      columns: e.target.checked
+        ? [...JSON.parse(JSON.stringify(columns))]
+        : [
+            {
+              title: "操作",
+              dataIndex: "operate",
+              fixed: "right"
+            }
+          ],
+      data: e.target.checked ? this.state.copyData : []
+    });
+  };
+
+  // 单个选择checkBox
+  everyChange = checkedList => {
+    let arr = [];
+    arr = columns.filter(
+      (item, index) => checkedList.indexOf(item.title) !== -1
+    );
+    arr.push({
+      title: "操作",
+      dataIndex: "operate",
+      fixed: "right"
+    });
+    this.setState({
+      columns: checkedList.length
+        ? arr
+        : [
+            {
+              title: "操作",
+              dataIndex: "operate",
+              fixed: "right"
+            }
+          ],
+      data: checkedList.length ? this.state.copyData : [],
+      checkedList: checkedList,
+      checkAll: checkedList.length === plainOptions.length,
+      indeterminate:
+        !!checkedList.length && checkedList.length < plainOptions.length
+    });
+  };
+
+  // 选择select
+  selectChange = value => {
+    console.log(`selected ${value}`);
+    this.setState({
+      fields: value
+    });
+  };
+
+  // 搜索按钮
+  inputSearch = () => {
+    if (this.state.range[0] && this.state.fields && this.state.content) {
+      this.supportList({
+        order_regulation: this.state.order_regulation,
+        order_fileds: this.state.order_fileds,
+        range: this.state.range,
+        fields: this.state.fields,
+        content: this.state.content,
+        page: 1,
+        page_size: 10
+      });
+    }
+  };
+
+  // 搜索
+  searchChange = e => {
+    this.setState({
+      content: e.target.value.replace(/\s/g, "")
+    });
+  };
+
+  // 时间选择
+  rangeChange = (dates, dateStrings) => {
+    console.log(dateStrings);
+    let obj = {
+      page: 1,
+      page_size: 10,
+      order_regulation: this.state.order_regulation,
+      order_fileds: this.state.order_fileds
+    };
+    if (dateStrings[0] && !(this.state.fields && this.state.content)) {
+      this.supportList({
+        range: dateStrings,
+        ...obj
+      });
+    } else if (!dateStrings[0]) {
+      this.supportList(obj);
+    }
+    this.setState({
+      range: dateStrings,
+      ...obj
+    });
+  };
+
+  // 获取列表
+  supportList = obj => {
+    let search = "";
+    this.setState({
+      loading: obj && obj.type ? false : true
+    });
+    if (obj && obj.range && obj.range[0]) {
+      search += `start_time=${obj.range[0]}&end_time=${obj.range[1]}&`;
+    }
+    if (obj && obj.range && obj.range[0] && obj.fields && obj.content) {
+      search += `fields=${obj.fields}&content=${obj.content}&`;
+    }
+    if (obj && obj.page) {
+      search += `page=${obj.page}&page_size=${obj.page_size}`;
+    }
+    if (obj && obj.order_regulation) {
+      search += `&order_regulation=${obj.order_regulation}&order_fileds=${obj.order_fileds}`;
+    }
+    console.log(search);
+    handleFetchGet(
+      `${
+        obj &&
+        obj.range &&
+        (obj.range[0] || (obj.range[0] && obj.fields && obj.content))
+          ? api.sup_search
+          : api.support_list
+      }?${search}`
+    )
       .then(res => {
-        this.dataFn(res.data);
+        if (obj && obj.type) {
+          if (res.data && res.data.results && res.data.results.length) {
+            transformExcel(res.data.results, "技术");
+            // const excelData = transformExcel(res.data.results);
+            // excelExport(excelData, {
+            //   excelName: "技术",
+            //   worksheet: "sheet"
+            // });
+          } else {
+            message.error("暂无数据！");
+          }
+        } else {
+          this.setState({
+            checkedList: res.data.results.length ? [...plainOptions] : [],
+            checkAll: res.data.results.length ? true : false,
+            exportSelect: res.data.results
+          });
+          this.dataFn(res.data);
+        }
       })
       .catch(err => {});
   };
 
   // 分页、排序
-  // tecChange = (pagination, filters, sorter) => {
-  //   this.supportList({
-  //     page: pagination.current,
-  //     pageSize: pagination.pageSize
-  //   });
-  // }
+  tecChange = (pagination, filters, sorter) => {
+    console.log(sorter);
+    console.log(pagination);
+    let obj = {
+      page: pagination.current,
+      page_size: pagination.pageSize,
+      order_regulation: sorter.order
+        ? sorter.order === "ascend"
+          ? "asc"
+          : "desc"
+        : "",
+      order_fileds: sorter.field ? sorter.field : ""
+    };
+    this.setState({
+      ...obj,
+      columns: [...JSON.parse(JSON.stringify(columns))]
+    });
+    this.supportList({
+      ...obj,
+      fields: this.state.fields,
+      content: this.state.content,
+      range: this.state.range
+    });
+  };
 
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows) => {
@@ -447,37 +861,60 @@ export default class TecMange extends Component {
             marginBottom: 30
           }}
         >
-          {/* <div style={{ margin: 30 }}>
-            <FilterComponent />
-          </div> */}
+          <div style={{ margin: 30 }}>
+            <FilterComponent
+              {...{
+                exportAll: this.exportAll,
+                plainOptions: plainOptions,
+                indeterminate: this.state.indeterminate,
+                onCheckAllChange: this.onCheckAllChange,
+                checkAll: this.state.checkAll,
+                checkedList: this.state.checkedList,
+                everyChange: this.everyChange,
+                selectArr: selectArr,
+                selectChange: this.selectChange,
+                inputSearch: this.inputSearch,
+                searchChange: this.searchChange,
+                rangeChange: this.rangeChange,
+                search: this.state.content,
+                range: this.state.range,
+                select: this.state.fields
+              }}
+            />
+          </div>
           <ConfigProvider locale={locale}>
             <Table
               rowClassName={() => "editable-row"}
               scroll={{ x: "100%" }}
-              // rowSelection={rowSelection}
+              rowSelection={rowSelection}
               columns={columns}
               dataSource={this.state.data}
               loading={this.state.loading}
-              // onChange={this.tecChange}
+              onChange={this.tecChange}
               pagination={{
+                current: this.state.page,
                 total: this.state.total,
                 // showSizeChanger: true,
                 showQuickJumper: true,
                 showTotal: (total, range) => {
-                  return "共有 " + total + " 条，每页 " + range[1] + " 条";
+                  return (
+                    "共有 " +
+                    total +
+                    " 条，每页 " +
+                    this.state.page_size +
+                    " 条"
+                  );
                 }
               }}
               style={{
                 paddingLeft: 30,
                 paddingRight: 30,
-                // marginBottom: 30,
                 background: "#fff"
               }}
               className="manage-table"
-              // className={`${this.state.data.length ? " show" : " hide"}`}
             />
           </ConfigProvider>
-          {/* <div
+          <div
             style={{ paddingLeft: 27 }}
             className={`delete${
               this.state.data.length ? " show-flex" : " hide"
@@ -494,7 +931,7 @@ export default class TecMange extends Component {
               }
               onChange={this.checkedFn}
             />
-            <div
+            {/* <div
               className={`delete-item2${
                 this.state.checked
                   ? " delete-item2--acitve"
@@ -503,8 +940,18 @@ export default class TecMange extends Component {
               onClick={this.delete}
             >
               删除
+            </div> */}
+            <div
+              className={`delete-item2${
+                this.state.checked
+                  ? " delete-item2--acitve"
+                  : " delete-item2--gray"
+              }`}
+              onClick={this.exportSelect}
+            >
+              选择导出
             </div>
-          </div> */}
+          </div>
         </div>
         {this.state.noteVisible ? (
           <AddNotes

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Select,
   Input,
@@ -54,6 +54,7 @@ const style = {
     marginLeft: 20
   }
 };
+
 const columnsFilter = obj => {
   return (
     <Menu>
@@ -80,93 +81,68 @@ const columnsFilter = obj => {
   );
 };
 
-const downloadFilter = props => {
+const downloadFilter = fn => {
   return (
     <Menu>
       <Menu.Item key="0">
-        <a>下载xx文件</a>
+        <a onClick={fn}>导出全部数据</a>
       </Menu.Item>
     </Menu>
   );
 };
 const FilterComponent = props => {
-  const [indeterminate, setInd] = useState(false);
-  const [checkAll, setCheckAll] = useState(false);
-  const [plainOptions, setPlain] = useState(["Apple", "Pear", "Orange"]);
-  const [checkedList, setCheckedList] = useState([]);
-  const selectChange = value => {
-    console.log(`selected ${value}`);
-  };
-
-  const selectBlur = () => {
-    console.log("blur");
-  };
-
-  const selectFocus = () => {
-    console.log("focus");
-  };
-
-  const selectSearch = val => {
-    console.log("search:", val);
-  };
-  const inputSearch = val => {
-    console.log(val);
-  };
-
-  const onCheckAllChange = e => {
-    setInd(false);
-    setCheckAll(e.target.checked);
-    setCheckedList(e.target.checked ? plainOptions : []);
-  };
-  const everyChange = checkedList => {
-    setCheckedList(checkedList);
-    setCheckAll(checkedList.length === plainOptions.length);
-    setInd(!!checkedList.length && checkedList.length < plainOptions.length);
-  };
   return (
     <div style={style.container}>
       <span style={style.dateTitle}>时间范围</span>
       <ConfigProvider locale={locale}>
-        <RangePicker style={{ ...style.date, ...style.marLeft }} />
+        <RangePicker
+          style={{ ...style.date, ...style.marLeft }}
+          onChange={props.rangeChange}
+          // value={
+          //   range[0] && range[0].length
+          //     ? [moment(range[0], dateFormat), moment(range[1], dateFormat)]
+          //     : null
+          // }
+        />
       </ConfigProvider>
       <Select
         showSearch
         style={{ width: 200 }}
         placeholder="请选择"
         optionFilterProp="children"
-        onChange={selectChange}
-        onFocus={selectFocus}
-        onBlur={selectBlur}
-        onSearch={selectSearch}
-        filterOption={(input, option) =>
-          option.props.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-        }
+        onChange={props.selectChange}
         style={{ ...style.select, ...style.marLeft }}
       >
-        <Option value="jack">Jack</Option>
-        <Option value="lucy">Lucy</Option>
-        <Option value="tom">Tom</Option>
+        {props.selectArr.map((item, index) => (
+          <Option value={item.id} key={item.id}>
+            {item.name}
+          </Option>
+        ))}
       </Select>
       <Search
         placeholder="请输入搜索内容"
         enterButton="搜索"
-        onSearch={inputSearch}
+        value={props.search}
+        onChange={props.searchChange}
+        onSearch={props.inputSearch}
         prefix={<Icon type="search" style={{ color: "#ccc", fontSize: 18 }} />}
         style={{ ...style.search, ...style.marLeft }}
+        className={`${
+          props.search && props.select && props.range[0] ? "" : "search-btn"
+        }`}
       />
       <Dropdown
         overlay={() =>
           columnsFilter({
-            indeterminate: indeterminate,
-            onCheckAllChange: onCheckAllChange,
-            checkAll: checkAll,
-            plainOptions: plainOptions,
-            checkedList: checkedList,
-            onChange: everyChange
+            indeterminate: props.indeterminate,
+            onCheckAllChange: props.onCheckAllChange,
+            checkAll: props.checkAll,
+            plainOptions: props.plainOptions,
+            checkedList: props.checkedList,
+            onChange: props.everyChange
           })
         }
         placement="bottomCenter"
-        // onVisibleChange={this.handleVisibleChange1}
       >
         <div style={{ ...style.btn, ...style.marLeft }}>
           <IconFont
@@ -177,9 +153,8 @@ const FilterComponent = props => {
         </div>
       </Dropdown>
       <Dropdown
-        overlay={downloadFilter}
+        overlay={() => downloadFilter(props.exportAll)}
         placement="bottomCenter"
-        // onVisibleChange={this.handleVisibleChange2}
       >
         <div style={{ ...style.btn, ...style.marLeft }}>
           <IconFont icon="icon-download" style={{ fontSize: "10px" }} />
