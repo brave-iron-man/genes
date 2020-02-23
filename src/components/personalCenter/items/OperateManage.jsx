@@ -280,10 +280,10 @@ const plainOptions = [
 //     });
 //   return arr;
 // };
-const transformExcel = (params, name) => {
+const transformExcel = params => {
   if (!params) return;
   let option = {};
-  option.fileName = name || "excel";
+  option.fileName = "项目信息表_" + new Date().getTime();
   option.datas = [
     {
       sheetData: [...params],
@@ -450,7 +450,7 @@ export default class OperateMange extends Component {
       (item, index) =>
         this.state.selectedRowKeys.indexOf(item.project_id) !== -1
     );
-    transformExcel(arr, "运营");
+    transformExcel(arr);
     // const excelData = transformExcel(arr);
     // excelExport(excelData, {
     //   excelName: "运营",
@@ -592,7 +592,7 @@ export default class OperateMange extends Component {
       .then(res => {
         if (obj && obj.type === "excel") {
           if (res.data && res.data.results && res.data.results.length) {
-            transformExcel(res.data.results, "运营");
+            transformExcel(res.data.results);
             // const excelData = transformExcel(res.data.results);
             // excelExport(excelData, {
             //   excelName: "运营",

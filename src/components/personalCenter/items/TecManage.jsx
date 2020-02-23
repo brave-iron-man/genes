@@ -312,32 +312,10 @@ const plainOptions = [
 //   return arr;
 // };
 
-const transformExcel = (params, name) => {
+const transformExcel = params => {
   if (!params) return;
   let option = {};
-  option.fileName = name || "excel";
-  // params.forEach((item, index) => {
-  //   dataArr.push({
-  //     project_id: item.project_id,
-  //     contract_id: item.contract_id,
-  //     iproject_id: item.iproject_id,
-  //     product_class: item.product_class,
-  //     project_name: item.project_name,
-  //     project_user: item.project_user,
-  //     email: item.email,
-  //     tech_support: item.tech_support,
-  //     project_createtime: item.project_createtime,
-  //     check_time: item.check_time,
-  //     upload_dir: item.upload_dir,
-  //     data_state: item.data_state,
-  //     copy_start_time: item.copy_start_time,
-  //     copy_end_time: item.copy_end_time,
-  //     file_size: item.file_size,
-  //     check_state: item.check_state,
-  //     operator_note: item.operator_note,
-  //     tech_note: item.tech_note
-  //   })
-  // })
+  option.fileName = "项目信息表_" + new Date().getTime();
   option.datas = [
     {
       sheetData: [...params],
@@ -565,7 +543,7 @@ export default class TecMange extends Component {
       (item, index) =>
         this.state.selectedRowKeys.indexOf(item.project_id) !== -1
     );
-    transformExcel(arr, "技术");
+    transformExcel(arr);
     // const excelData = transformExcel(arr);
     // excelExport(excelData, {
     //   excelName: "技术",
@@ -705,7 +683,7 @@ export default class TecMange extends Component {
       .then(res => {
         if (obj && obj.type) {
           if (res.data && res.data.results && res.data.results.length) {
-            transformExcel(res.data.results, "技术");
+            transformExcel(res.data.results);
             // const excelData = transformExcel(res.data.results);
             // excelExport(excelData, {
             //   excelName: "技术",
@@ -887,7 +865,7 @@ export default class TecMange extends Component {
               rowClassName={() => "editable-row"}
               scroll={{ x: "100%" }}
               rowSelection={rowSelection}
-              columns={columns}
+              columns={this.state.columns}
               dataSource={this.state.data}
               loading={this.state.loading}
               onChange={this.tecChange}

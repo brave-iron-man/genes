@@ -859,7 +859,7 @@ class EditableTable extends React.Component {
                     placement="top"
                     title="确定要删除？"
                     okText="确定"
-                    cancelText="取笑"
+                    cancelText="取消"
                     onConfirm={this.multipleDelete}
                     disabled={this.state.perEditKey.length ? false : true}
                   >
