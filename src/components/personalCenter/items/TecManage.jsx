@@ -839,7 +839,13 @@ export default class TecMange extends Component {
             marginBottom: 30
           }}
         >
-          <div style={{ margin: 30 }}>
+          <div
+            style={{
+              margin: 30,
+              display: "flex",
+              justifyContent: "flex-end"
+            }}
+          >
             <FilterComponent
               {...{
                 exportAll: this.exportAll,

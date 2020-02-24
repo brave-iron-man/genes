@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { Link } from "react-router-dom";
 import { history } from "../../App";
 import { Icon } from "antd";
 import api from "../../fetch/fetch";
@@ -165,29 +166,39 @@ class LoginInfo extends Component {
                   : "签到"}
               </div>
             </div>
-            <div onClick={this.goBackend} className="h-person h-common">
-              <IconFont
-                icon="icon-personal_center h-common-icon"
-                style={{
-                  fontSize: 14,
-                  marginRight: 15,
-                  marginBottom: -3
-                }}
-              />
-              {/* <div className="h-person-item1"></div> */}
-              <span className="h-person-item2">个人中心</span>
+            <div
+              // onClick={this.goBackend}
+              className="h-person h-common"
+            >
+              <Link to="/backend/overviewInfo">
+                <IconFont
+                  icon="icon-personal_center h-common-icon"
+                  style={{
+                    fontSize: 14,
+                    marginRight: 15,
+                    marginBottom: -3
+                  }}
+                />
+                {/* <div className="h-person-item1"></div> */}
+                <span className="h-person-item2">个人中心</span>
+              </Link>
             </div>
-            <div onClick={this.goMail} className="h-info h-common">
-              <IconFont
-                icon="icon-message_linear1 h-common-icon"
-                style={{
-                  fontSize: 14,
-                  marginRight: 15,
-                  marginBottom: -3
-                }}
-              />
-              {/* <div className="h-info-item1"></div> */}
-              <span className="h-info-item2">消息中心</span>
+            <div
+              // onClick={this.goMail}
+              className="h-info h-common"
+            >
+              <Link to="/backend/mailWrap/mail">
+                <IconFont
+                  icon="icon-message_linear1 h-common-icon"
+                  style={{
+                    fontSize: 14,
+                    marginRight: 15,
+                    marginBottom: -3
+                  }}
+                />
+                {/* <div className="h-info-item1"></div> */}
+                <span className="h-info-item2">消息中心</span>
+              </Link>
             </div>
             <div onClick={this.goOut} className="h-out h-common">
               <IconFont

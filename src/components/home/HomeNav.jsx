@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { storageFn } from "../../utils/utils";
 import { Icon } from "antd";
 import LoginInfo from "../common/LoginInfo";
@@ -87,17 +88,28 @@ class HomeNav extends React.Component {
       <div className="home-nav">
         <div className={`h-nav ${this.props.class ? this.props.class : ""}`}>
           {/* logo */}
-          <img
-            src={require("../../image/logo.png")}
-            alt=""
-            onClick={this.reloadFn}
-            className="h-logo"
-          />
+          <Link to="/chart" style={{ marginLeft: "0" }}>
+            <img
+              src={require("../../image/logo.png")}
+              alt=""
+              // onClick={this.reloadFn}
+              className="h-logo"
+            />
+          </Link>
           {this.props.isClassroom ? (
             <div className="classroom-button-list">
-              <div onClick={() => this.goBack("chart")}>云图绘</div>
+              <Link to="/chart" className="h-nav-link">
+                云图绘
+              </Link>
+              <Link to="/analysis/diversityAnalysis" className="h-nav-link">
+                云分析
+              </Link>
+              <Link to="/cloudClassroom" className="h-nav-link">
+                云学院
+              </Link>
+              {/* <div onClick={() => this.goBack("chart")}>云图绘</div>
               <div onClick={() => this.goBack("analysis")}>云分析</div>
-              <div onClick={() => this.goBack("classroom")}>云学院</div>
+              <div onClick={() => this.goBack("classroom")}>云学院</div> */}
             </div>
           ) : null}
 

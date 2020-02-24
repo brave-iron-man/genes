@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { Link } from "react-router-dom";
 import { Input, Icon } from "antd";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
@@ -81,19 +82,27 @@ class BackendNav extends Component {
       <div className="backend-nav">
         <div className="bn-flex">
           <div className="bn-flex-item1">
-            <img
-              src={require("../../image/logo.png")}
-              alt=""
-              onClick={this.goHome}
-              className="bn-logo"
-            />
+            <Link to="/">
+              <img
+                src={require("../../image/logo.png")}
+                alt=""
+                // onClick={this.goHome}
+                className="bn-logo"
+              />
+            </Link>
             {/* <Search placeholder="搜索功能暂未开放" className="search" /> */}
           </div>
           {this.props.isShow && (
             <div className="bn-flex-item0">
-              <div onClick={() => this.topNav("/chart/")}>云图汇</div>
-              <div onClick={() => this.topNav("/analysis/diversityAnalysis")}>
-                云分析
+              <div
+              // onClick={() => this.topNav("/chart/")}
+              >
+                <Link to="/chart/">云图汇</Link>
+              </div>
+              <div
+              // onClick={() => this.topNav("/analysis/diversityAnalysis")}
+              >
+                <Link to="/analysis/diversityAnalysis">云分析</Link>
               </div>
               <div
               // onClick={() => this.topNav("/cloudClassroom")}
