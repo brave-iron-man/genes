@@ -376,7 +376,10 @@ class PrintPreview extends Component {
     const { titleData, projectColumns, first_data } = this.state;
     return (
       <div className="print-preview-container" id="print-preview-container">
-        <div className="top-title">微生物群落多样性组成谱研究报告</div>
+        <div className="top-title">
+          <img src={require("../../image/printPreview_logo.png")} alt="" />
+          微生物群落多样性组成谱研究报告
+        </div>
         <div className="top-height"></div>
         <div className="body-content">
           <div className="content-container">
