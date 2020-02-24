@@ -69,7 +69,7 @@ const columnsFilter = obj => {
             全选
           </Checkbox>
         </div>
-        <div className="checkbox-all-details">
+        <div className="checkbox-all-details checkbox-all-width">
           <CheckboxGroup
             options={obj.plainOptions}
             value={obj.checkedList}

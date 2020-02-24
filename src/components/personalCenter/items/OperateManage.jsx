@@ -283,7 +283,14 @@ const plainOptions = [
 const transformExcel = params => {
   if (!params) return;
   let option = {};
-  option.fileName = "项目信息表_" + new Date().getTime();
+  let date = new Date();
+  let year = date.getFullYear();
+  let month = date.getMonth() + 1;
+  let day = date.getDate();
+  let hour = date.getHours();
+  let minute = date.getMinutes();
+  let second = date.getSeconds();
+  option.fileName = `项目信息表_${year}-${month}-${day}  ${hour}：${minute}：${second}`;
   option.datas = [
     {
       sheetData: [...params],
