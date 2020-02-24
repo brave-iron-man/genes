@@ -309,7 +309,9 @@ class EditableTable extends React.Component {
           this.setState({
             editingKey: ""
           });
-          if (!del) {
+          if (record.type === "directory") {
+            message.warning("文件夹暂时不能删除！");
+          } else if (!del) {
             this.delfileFn(record.mode, [record.key]);
           }
         }}
