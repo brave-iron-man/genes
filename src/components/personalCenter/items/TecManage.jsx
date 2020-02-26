@@ -169,65 +169,6 @@ const selectArr = [
     name: "审核状态"
   }
 ];
-// 导出头部
-const exportHeader = [
-  [
-    {
-      text: "项目编号"
-    },
-    {
-      text: "合同编号"
-    },
-    {
-      text: "开题单号"
-    },
-    {
-      text: "产品类型"
-    },
-    {
-      text: "项目名称"
-    },
-    {
-      text: "用户名"
-    },
-    {
-      text: "邮箱"
-    },
-    {
-      text: "技术支持"
-    },
-    {
-      text: "创建时间"
-    },
-    {
-      text: "审核时间"
-    },
-    {
-      text: "上传目录"
-    },
-    {
-      text: "数据状态"
-    },
-    {
-      text: "拷贝开始时间"
-    },
-    {
-      text: "拷贝结束时间"
-    },
-    {
-      text: "文件大小"
-    },
-    {
-      text: "审核状态"
-    },
-    {
-      text: "运营备注"
-    },
-    {
-      text: "技术备注"
-    }
-  ]
-];
 // check列表
 const plainOptions = [
   "项目编号",
@@ -250,68 +191,6 @@ const plainOptions = [
   "技术备注"
 ];
 // 导出数据转换
-// const transformExcel = params => {
-//   if (!params) return;
-//   let arr = [...JSON.parse(JSON.stringify(exportHeader))];
-//   params.length &&
-//     params.forEach((item, index) => {
-//       arr.push([
-//         {
-//           text: item.project_id
-//         },
-//         {
-//           text: item.contract_id
-//         },
-//         {
-//           text: item.iproject_id
-//         },
-//         {
-//           text: item.product_class
-//         },
-//         {
-//           text: item.project_name
-//         },
-//         {
-//           text: item.project_user
-//         },
-//         {
-//           text: item.email
-//         },
-//         {
-//           text: item.tech_support
-//         },
-//         {
-//           text: item.project_createtime
-//         },
-//         {
-//           text: item.check_time
-//         },
-//         {
-//           text: item.upload_dir
-//         },
-//         {
-//           text: item.data_state
-//         },
-//         {
-//           text: item.copy_start_time
-//         },
-//         {
-//           text: item.copy_end_time
-//         },
-//         {
-//           text: item.file_size
-//         },
-//         {
-//           text: item.operator_note
-//         },
-//         {
-//           text: item.tech_note
-//         }
-//       ]);
-//     });
-//   return arr;
-// };
-
 const transformExcel = params => {
   if (!params) return;
   let option = {};
@@ -326,16 +205,7 @@ const transformExcel = params => {
   option.datas = [
     {
       sheetData: [...params],
-      // sheetData: [
-      //   { one: "一行一列", two: "一行二列" },
-      //   { one: "二行一列", two: "二行二列" },
-      //   { one: "二行一列", two: "二行二列" },
-      //   { one: "二行一列", two: "二行二列" },
-      //   { one: "二行一列", two: "二行二列" },
-      //   { one: "二行一列", two: "二行二列" }
-      // ],
       sheetName: "sheet",
-      // sheetFilter: ["one", "two"],
       sheetFilter: [
         "project_id",
         "contract_id",
@@ -392,11 +262,16 @@ export default class TecMange extends Component {
     page: 1,
     page_size: 10,
     order_regulation: "",
-    order_fileds: ""
+    order_fileds: "",
+    searchStart: false
   };
 
   componentDidMount() {
-    this.supportList();
+    this.supportList({
+      page: 1,
+      page_size: 10,
+      searchStart: false
+    });
   }
 
   dataFn = res => {
@@ -533,12 +408,13 @@ export default class TecMange extends Component {
   // 导出全部
   exportAll = () => {
     this.supportList({
+      page: 1,
+      type: "excel",
       range: this.state.range,
       fields: this.state.fields,
       content: this.state.content,
-      page: 1,
       page_size: this.state.total,
-      type: "excel"
+      searchStart: this.state.searchStart
     });
   };
 
@@ -551,11 +427,6 @@ export default class TecMange extends Component {
         this.state.selectedRowKeys.indexOf(item.project_id) !== -1
     );
     transformExcel(arr);
-    // const excelData = transformExcel(arr);
-    // excelExport(excelData, {
-    //   excelName: "技术",
-    //   worksheet: "sheet"
-    // });
   };
 
   // 全选checkbox
@@ -624,7 +495,13 @@ export default class TecMange extends Component {
         fields: this.state.fields,
         content: this.state.content,
         page: 1,
-        page_size: 10
+        page_size: 10,
+        searchStart: true
+      });
+      this.setState({
+        page: 1,
+        page_size: 10,
+        searchStart: true
       });
     }
   };
@@ -640,62 +517,55 @@ export default class TecMange extends Component {
   rangeChange = (dates, dateStrings) => {
     // console.log(dateStrings);
     let obj = {
-      page: 1,
-      page_size: 10,
+      range: dateStrings,
+      order_fileds: this.state.order_fileds,
       order_regulation: this.state.order_regulation,
-      order_fileds: this.state.order_fileds
+      searchStart: dateStrings[0] && !(this.state.fields && this.state.content)
     };
-    if (dateStrings[0] && !(this.state.fields && this.state.content)) {
-      this.supportList({
-        range: dateStrings,
-        ...obj
-      });
-    } else if (!dateStrings[0]) {
+    if (!dateStrings[0] || obj.searchStart) {
+      obj.page = 1;
+      obj.page_size = 10;
       this.supportList(obj);
     }
     this.setState({
-      range: dateStrings,
       ...obj
     });
   };
 
   // 获取列表
   supportList = obj => {
-    let search = "";
+    let {
+      type,
+      range,
+      fields,
+      content,
+      page,
+      page_size,
+      order_regulation,
+      order_fileds,
+      searchStart
+    } = obj;
+    let query = "";
     this.setState({
-      loading: obj && obj.type ? false : true
+      loading: type ? false : true
     });
-    if (obj && obj.range && obj.range[0]) {
-      search += `start_time=${obj.range[0]}&end_time=${obj.range[1]}&`;
+    if (searchStart && range && range[0]) {
+      query += `start_time=${range[0]}&end_time=${range[1]}&`;
     }
-    if (obj && obj.range && obj.range[0] && obj.fields && obj.content) {
-      search += `fields=${obj.fields}&content=${obj.content}&`;
+    if (searchStart && range && range[0] && fields && content) {
+      query += `fields=${obj.fields}&content=${obj.content}&`;
     }
-    if (obj && obj.page) {
-      search += `page=${obj.page}&page_size=${obj.page_size}`;
+    if (page) {
+      query += `page=${page}&page_size=${page_size}`;
     }
-    if (obj && obj.order_regulation) {
-      search += `&order_regulation=${obj.order_regulation}&order_fileds=${obj.order_fileds}`;
+    if (order_regulation) {
+      query += `&order_regulation=${order_regulation}&order_fileds=${order_fileds}`;
     }
-    // console.log(search);
-    handleFetchGet(
-      `${
-        obj &&
-        obj.range &&
-        (obj.range[0] || (obj.range[0] && obj.fields && obj.content))
-          ? api.sup_search
-          : api.support_list
-      }?${search}`
-    )
+    handleFetchGet(`${api.sup_search}?${query}`)
       .then(res => {
-        if (obj && obj.type) {
+        if (type) {
           if (res.data && res.data.results && res.data.results.length) {
             transformExcel(res.data.results);
-            // const excelData = transformExcel(res.data.results);
-            // excelExport(excelData, {
-            //   excelName: "技术",
-            //   worksheet: "sheet"
-            // });
           } else {
             message.error("暂无数据！");
           }
@@ -731,9 +601,10 @@ export default class TecMange extends Component {
     });
     this.supportList({
       ...obj,
+      range: this.state.range,
       fields: this.state.fields,
       content: this.state.content,
-      range: this.state.range
+      searchStart: this.state.searchStart
     });
   };
 
@@ -770,7 +641,16 @@ export default class TecMange extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          this.supportList();
+          this.supportList({
+            page: this.state.page,
+            range: this.state.range,
+            fields: this.state.fields,
+            content: this.state.content,
+            page_size: this.state.page_size,
+            searchStart: this.state.searchStart,
+            order_fileds: this.state.order_fileds,
+            order_regulation: this.state.order_regulation
+          });
         } else {
           message.error("审核失败，请重新尝试！");
         }
@@ -799,7 +679,16 @@ export default class TecMange extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          this.supportList();
+          this.supportList({
+            page: this.state.page,
+            range: this.state.range,
+            fields: this.state.fields,
+            content: this.state.content,
+            page_size: this.state.page_size,
+            searchStart: this.state.searchStart,
+            order_fileds: this.state.order_fileds,
+            order_regulation: this.state.order_regulation
+          });
         } else {
           message.error(res.data.message);
         }
@@ -849,8 +738,8 @@ export default class TecMange extends Component {
           <div
             style={{
               margin: 30,
-              display: "flex",
-              justifyContent: "flex-end"
+              display: "flex"
+              // justifyContent: "flex-end"
             }}
           >
             <FilterComponent
@@ -869,7 +758,8 @@ export default class TecMange extends Component {
                 rangeChange: this.rangeChange,
                 search: this.state.content,
                 range: this.state.range,
-                select: this.state.fields
+                select: this.state.fields,
+                columnsCheckbox: true
               }}
             />
           </div>

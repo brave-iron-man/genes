@@ -344,12 +344,17 @@ export default class OperateMange extends Component {
       page: 1,
       page_size: 10,
       order_regulation: "",
-      order_fileds: ""
+      order_fileds: "",
+      searchStart: false
     };
   }
 
   componentDidMount() {
-    this.operatorList();
+    this.operatorList({
+      page: 1,
+      page_size: 10,
+      searchStart: false
+    });
   }
 
   dataFn = data => {
@@ -440,12 +445,13 @@ export default class OperateMange extends Component {
   // 导出全部
   exportAll = () => {
     this.operatorList({
+      page: 1,
+      type: "excel",
       range: this.state.range,
       fields: this.state.fields,
       content: this.state.content,
-      page: 1,
       page_size: this.state.total,
-      type: "excel"
+      searchStart: this.state.searchStart
     });
   };
 
@@ -458,11 +464,6 @@ export default class OperateMange extends Component {
         this.state.selectedRowKeys.indexOf(item.project_id) !== -1
     );
     transformExcel(arr);
-    // const excelData = transformExcel(arr);
-    // excelExport(excelData, {
-    //   excelName: "运营",
-    //   worksheet: "sheet"
-    // });
   };
 
   // 全选checkbox
@@ -531,8 +532,14 @@ export default class OperateMange extends Component {
         fields: this.state.fields,
         content: this.state.content,
         page: 1,
+        type: "search",
         page_size: 10,
-        type: "search"
+        searchStart: true
+      });
+      this.setState({
+        page: 1,
+        page_size: 10,
+        searchStart: true
       });
     }
   };
@@ -548,63 +555,55 @@ export default class OperateMange extends Component {
   rangeChange = (dates, dateStrings) => {
     // console.log(dateStrings);
     let obj = {
-      page: 1,
-      page_size: 10,
+      range: dateStrings,
+      order_fileds: this.state.order_fileds,
       order_regulation: this.state.order_regulation,
-      order_fileds: this.state.order_fileds
+      searchStart: dateStrings[0] && !(this.state.fields && this.state.content)
     };
-    if (dateStrings[0] && !(this.state.fields && this.state.content)) {
-      this.operatorList({
-        range: dateStrings,
-        type: "search",
-        ...obj
-      });
-    } else if (!dateStrings[0]) {
+    if (!dateStrings[0] || obj.searchStart) {
+      obj.page = 1;
+      obj.type = "search";
+      obj.page_size = 10;
       this.operatorList(obj);
     }
     this.setState({
-      range: dateStrings,
       ...obj
     });
   };
   // 获取项目
   operatorList = obj => {
-    // console.log(obj);
-    let search = "";
+    let {
+      type,
+      range,
+      fields,
+      content,
+      page,
+      page_size,
+      order_regulation,
+      order_fileds,
+      searchStart
+    } = obj;
+    let query = "";
     this.setState({
-      loading: obj && obj.type ? false : true
+      loading: type === "excel" ? false : true
     });
-    if (obj && obj.range && obj.range[0]) {
-      search += `start_time=${obj.range[0]}&end_time=${obj.range[1]}&`;
+    if (searchStart && range && obj.range[0]) {
+      query += `start_time=${range[0]}&end_time=${range[1]}&`;
     }
-    if (obj && obj.range && obj.range[0] && obj.fields && obj.content) {
-      search += `fields=${obj.fields}&content=${obj.content}&`;
+    if (searchStart && range && range[0] && fields && content) {
+      query += `fields=${fields}&content=${content}&`;
     }
-    if (obj && obj.page) {
-      search += `page=${obj.page}&page_size=${obj.page_size}`;
+    if (page) {
+      query += `page=${page}&page_size=${page_size}`;
     }
-    if (obj && obj.order_regulation) {
-      search += `&order_regulation=${obj.order_regulation}&order_fileds=${obj.order_fileds}`;
+    if (order_regulation) {
+      query += `&order_regulation=${order_regulation}&order_fileds=${order_fileds}`;
     }
-    // console.log(search);
-    handleFetchGet(
-      `${
-        obj &&
-        obj.range &&
-        (obj.range[0] || (obj.range[0] && obj.fields && obj.content))
-          ? api.op_search
-          : api.operator_list
-      }?${search}`
-    )
+    handleFetchGet(`${api.op_search}?${query}`)
       .then(res => {
-        if (obj && obj.type === "excel") {
+        if (type === "excel") {
           if (res.data && res.data.results && res.data.results.length) {
             transformExcel(res.data.results);
-            // const excelData = transformExcel(res.data.results);
-            // excelExport(excelData, {
-            //   excelName: "运营",
-            //   worksheet: "sheet"
-            // });
           } else {
             message.error("暂无数据！");
           }
@@ -615,9 +614,7 @@ export default class OperateMange extends Component {
             total: res.data.count,
             exportSelect: res.data.results
           });
-          this.props.operateFn(
-            res.data.count || (obj && obj.type === "search") ? 2 : 1
-          );
+          this.props.operateFn(res.data.count || type === "search" ? 2 : 1);
           this.dataFn(res.data.results);
         }
       })
@@ -644,9 +641,11 @@ export default class OperateMange extends Component {
     });
     this.operatorList({
       ...obj,
+      type: "search",
       fields: this.state.fields,
       content: this.state.content,
-      range: this.state.range
+      range: this.state.range,
+      searchStart: this.state.searchStart
     });
   };
 
@@ -669,13 +668,24 @@ export default class OperateMange extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          this.operatorList();
+          this.operatorList({
+            type: "search",
+            page: this.state.page,
+            range: this.state.range,
+            fields: this.state.fields,
+            content: this.state.content,
+            page_size: this.state.page_size,
+            searchStart: this.state.searchStart,
+            order_fileds: this.state.order_fileds,
+            order_regulation: this.state.order_regulation
+          });
         } else {
           message.error(res.data.message);
         }
       })
       .catch(err => {});
   };
+
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows) => {
     this.setState({
@@ -709,12 +719,25 @@ export default class OperateMange extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          this.operatorList();
+          // this.setState({
+          //   columns: [...JSON.parse(JSON.stringify(columns))]
+          // });
+          this.operatorList({
+            type: "search",
+            page: this.state.page,
+            range: this.state.range,
+            fields: this.state.fields,
+            content: this.state.content,
+            page_size: this.state.page_size,
+            searchStart: this.state.searchStart,
+            order_fileds: this.state.order_fileds,
+            order_regulation: this.state.order_regulation
+          });
         } else {
-          message.error("删除失败！");
           this.setState({
             loading: false
           });
+          message.error("删除失败！");
         }
       })
       .catch(err => {});
@@ -772,7 +795,8 @@ export default class OperateMange extends Component {
                 rangeChange: this.rangeChange,
                 search: this.state.content,
                 range: this.state.range,
-                select: this.state.fields
+                select: this.state.fields,
+                columnsCheckbox: true
               }}
             />
           </div>

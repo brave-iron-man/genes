@@ -131,27 +131,32 @@ const FilterComponent = props => {
           props.search && props.select && props.range[0] ? "" : "search-btn"
         }`}
       />
-      <Dropdown
-        overlay={() =>
-          columnsFilter({
-            indeterminate: props.indeterminate,
-            onCheckAllChange: props.onCheckAllChange,
-            checkAll: props.checkAll,
-            plainOptions: props.plainOptions,
-            checkedList: props.checkedList,
-            onChange: props.everyChange
-          })
-        }
-        placement="bottomCenter"
-      >
-        <div style={{ ...style.btn, ...style.marLeft }}>
-          <IconFont
-            icon="icon-select"
-            style={{ marginRight: "3px", fontSize: "10px" }}
-          />
-          <Icon type="down" />
-        </div>
-      </Dropdown>
+      {props.columnsCheckbox ? (
+        <Dropdown
+          overlay={() =>
+            columnsFilter({
+              indeterminate: props.indeterminate,
+              onCheckAllChange: props.onCheckAllChange,
+              checkAll: props.checkAll,
+              plainOptions: props.plainOptions,
+              checkedList: props.checkedList,
+              onChange: props.everyChange
+            })
+          }
+          placement="bottomCenter"
+        >
+          <div style={{ ...style.btn, ...style.marLeft }}>
+            <IconFont
+              icon="icon-select"
+              style={{ marginRight: "3px", fontSize: "10px" }}
+            />
+            <Icon type="down" />
+          </div>
+        </Dropdown>
+      ) : (
+        ""
+      )}
+
       <Dropdown
         overlay={() => downloadFilter(props.exportAll)}
         placement="bottomCenter"

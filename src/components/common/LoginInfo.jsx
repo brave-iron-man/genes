@@ -7,7 +7,12 @@ import { IconFont } from "../common/IconFontComponent";
 import { storageDel, storageFn } from "../../utils/utils";
 import { GETSERIALIZE } from "../../request/request";
 import "../../style/loginInfo";
-
+const style = {
+  display: "block",
+  width: "100%",
+  marginLeft: 0,
+  lineHeight: "60px"
+};
 class LoginInfo extends Component {
   constructor(props) {
     super(props);
@@ -170,7 +175,7 @@ class LoginInfo extends Component {
               // onClick={this.goBackend}
               className="h-person h-common"
             >
-              <Link to="/backend/overviewInfo">
+              <Link to="/backend/overviewInfo" style={style}>
                 <IconFont
                   icon="icon-personal_center h-common-icon"
                   style={{
@@ -187,7 +192,7 @@ class LoginInfo extends Component {
               // onClick={this.goMail}
               className="h-info h-common"
             >
-              <Link to="/backend/mailWrap/mail">
+              <Link to="/backend/mailWrap/mail" style={style}>
                 <IconFont
                   icon="icon-message_linear1 h-common-icon"
                   style={{
