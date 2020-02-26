@@ -281,7 +281,7 @@ const plainOptions = [
 //   return arr;
 // };
 const transformExcel = params => {
-  if (!params) return;
+  if (!params || (params && !params.length)) return;
   let option = {};
   let date = new Date();
   let year = date.getFullYear();

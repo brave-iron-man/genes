@@ -250,7 +250,7 @@ const sheetFilterIn = [
   "analysis_project_state"
 ];
 const transformExcel = (params, filter, header) => {
-  if (!params) return;
+  if (!params || (params && !params.length)) return;
   let option = {};
   let date = new Date();
   let year = date.getFullYear();
