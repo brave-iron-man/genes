@@ -148,59 +148,7 @@ const columns = [
     fixed: "right"
   }
 ];
-// 导出头部
-const exportHeader = [
-  [
-    {
-      text: "项目编号"
-    },
-    {
-      text: "合同编号"
-    },
-    {
-      text: "开题单号"
-    },
-    {
-      text: "产品类型"
-    },
-    {
-      text: "项目名称"
-    },
-    {
-      text: "用户名"
-    },
-    {
-      text: "邮箱"
-    },
-    {
-      text: "技术支持"
-    },
-    {
-      text: "创建时间"
-    },
-    {
-      text: "释放时间"
-    },
-    {
-      text: "释放目录"
-    },
-    {
-      text: "运营审核人"
-    },
-    {
-      text: "审核状态"
-    },
-    {
-      text: "释放状态"
-    },
-    {
-      text: "运营备注"
-    },
-    {
-      text: "技术备注"
-    }
-  ]
-];
+
 // check列表
 const plainOptions = [
   "项目编号",
@@ -222,64 +170,6 @@ const plainOptions = [
 ];
 
 // 导出数据转换
-// const transformExcel = params => {
-//   if (!params) return;
-//   let arr = [...JSON.parse(JSON.stringify(exportHeader))];
-//   params.length &&
-//     params.forEach((item, index) => {
-//       arr.push([
-//         {
-//           text: item.project_id
-//         },
-//         {
-//           text: item.contract_id
-//         },
-//         {
-//           text: item.iproject_id
-//         },
-//         {
-//           text: item.product_class
-//         },
-//         {
-//           text: item.project_name
-//         },
-//         {
-//           text: item.project_user
-//         },
-//         {
-//           text: item.email
-//         },
-//         {
-//           text: item.tech_support
-//         },
-//         {
-//           text: item.project_createtime
-//         },
-//         {
-//           text: item.release_time
-//         },
-//         {
-//           text: item.release_dir
-//         },
-//         {
-//           text: item.operator
-//         },
-//         {
-//           text: item.check_state
-//         },
-//         {
-//           text: item.release_state
-//         },
-//         {
-//           text: item.operator_note
-//         },
-//         {
-//           text: item.tech_note
-//         }
-//       ]);
-//     });
-//   return arr;
-// };
 const transformExcel = params => {
   if (!params || (params && !params.length)) return;
   let option = {};
@@ -287,10 +177,7 @@ const transformExcel = params => {
   let year = date.getFullYear();
   let month = date.getMonth() + 1;
   let day = date.getDate();
-  let hour = date.getHours();
-  let minute = date.getMinutes();
-  let second = date.getSeconds();
-  option.fileName = `项目信息表_${year}-${month}-${day}  ${hour}：${minute}：${second}`;
+  option.fileName = `项目信息表_${year}-${month}-${day}`;
   option.datas = [
     {
       sheetData: [...params],

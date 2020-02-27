@@ -198,10 +198,7 @@ const transformExcel = params => {
   let year = date.getFullYear();
   let month = date.getMonth() + 1;
   let day = date.getDate();
-  let hour = date.getHours();
-  let minute = date.getMinutes();
-  let second = date.getSeconds();
-  option.fileName = `项目信息表_${year}-${month}-${day}  ${hour}：${minute}：${second}`;
+  option.fileName = `项目信息表_${year}-${month}-${day}`;
   option.datas = [
     {
       sheetData: [...params],
