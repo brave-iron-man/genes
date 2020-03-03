@@ -53,11 +53,67 @@
       background: #fff;
       margin-right: 10px;
       padding: 0 20px;
-      // width: 67%;
-      // float: left;
       height: 100%;
       width: calc(~"100% - 450px");
       padding-bottom: 30px;
+
+      .tips-content {
+        width: 150px;
+        background: rgba(0, 0, 0, 0.6);
+        position: absolute;
+        padding: 5px 15px;
+        white-space: nowrap;
+        color: #fff;
+        display: none;
+        z-index: 1000;
+      }
+
+      .tips-content div {
+        height: 30px;
+        line-height: 30px;
+      }
+
+      .tips-content div span:nth-child(1) {
+        margin-right: 15px;
+        font-weight: 500;
+        font-size: 18px;
+      }
+
+      .tips-content1 {
+        width: 150px;
+        background: rgba(0, 0, 0, 0.6);
+        position: absolute;
+        padding: 5px 15px;
+        white-space: nowrap;
+        color: #fff;
+        display: none;
+        z-index: 1000;
+      }
+
+      .tips-content1 div {
+        height: 30px;
+        line-height: 30px;
+      }
+
+      .tips-content1 div span:nth-child(1) {
+        margin-right: 15px;
+        font-weight: 500;
+        font-size: 18px;
+      }
+
+      .charts {
+        position: relative;
+        text-align: center;
+      }
+
+      .links {
+        cursor: pointer;
+      }
+
+      .links_select {
+        stroke: red !important;
+        cursor: pointer;
+      }
     }
     .right-process-content {
       background: #fff;
@@ -130,7 +186,7 @@
             font-weight: 500;
             color: rgba(0, 0, 0, 0.4);
             text-align: left;
-            width: 80px;
+            width: 100px;
             display: inline-block;
           }
           .input-label {
@@ -160,12 +216,12 @@
             border-radius: 2px !important;
           }
           .default-input {
-            width: 170px;
+            width: 190px;
             height: 34px;
             border-radius: 2px;
           }
           .ant-input-group-wrapper {
-            width: 170px;
+            width: 190px;
             height: 34px;
             border-radius: 2px;
           }

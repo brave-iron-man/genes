@@ -181,19 +181,55 @@ class RadioAnalysisComponent extends Component {
   };
 
   render() {
-    const { radioList, radioValue, labelName } = this.props;
+    const { radioList, radioValue, labelName, isValue } = this.props;
     return (
       <div className="element-detail">
         <span className="form-content-label">{labelName}</span>
-        <Radio.Group defaultValue={radioValue} onChange={this.radioChange}>
-          {radioList.map((item, index) => {
-            return (
-              <Radio value={item.value} key={index}>
-                {item.name}
-              </Radio>
-            );
-          })}
-        </Radio.Group>
+        {isValue ? (
+          <Radio.Group value={radioValue} onChange={this.radioChange}>
+            {radioList.map((item, index) => {
+              return (
+                <Radio value={item.value} key={index}>
+                  {item.name}
+                </Radio>
+              );
+            })}
+          </Radio.Group>
+        ) : (
+          <Radio.Group defaultValue={radioValue} onChange={this.radioChange}>
+            {radioList.map((item, index) => {
+              return (
+                <Radio value={item.value} key={index}>
+                  {item.name}
+                </Radio>
+              );
+            })}
+          </Radio.Group>
+        )}
+      </div>
+    );
+  }
+}
+
+const tipsElement = <span>Top</span>;
+
+class InputAddonAnalysisComponent extends Component {
+  onChange = e => {
+    this.props.inputAnalysisChange(e.target.value);
+  };
+
+  render() {
+    const { inputValue, labelName } = this.props;
+
+    return (
+      <div className="element-detail">
+        <span className="form-content-label input-label">{labelName}</span>
+        <Input
+          type="text"
+          addonBefore={tipsElement}
+          onChange={this.onChange}
+          value={inputValue}
+        />
       </div>
     );
   }
@@ -207,5 +243,6 @@ export {
   SelectOtherComponent,
   ColpickComponent,
   SelectAnalysisComponent,
-  RadioAnalysisComponent
+  RadioAnalysisComponent,
+  InputAddonAnalysisComponent
 };

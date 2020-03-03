@@ -1,106 +1,1096 @@
 import React, { Component } from "react";
+import * as d3 from "d3";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, plotColor } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
-import Zmage from "react-zmage";
 import { heatMapComponent_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
+import {
+  SelectAnalysisComponent,
+  InputAddonAnalysisComponent,
+  RadioAnalysisComponent,
+  SelectComponent,
+  CheckboxComponent
+} from "../../common/analysisCommon/FormComponent";
+import { removeColPickMethod } from "../../../utils/tableMethods";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
+import $ from "jquery";
+import { dataSource } from "./dataSource";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+var data1 = require("./data1.json");
+var data2 = require("./data2.json");
+
+var backup_xLines = [];
+var backup_yLines = [];
 
 class HeatMapComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
-      clusteringMethod: "taxa",
-      clusteringType: "",
-      isImage: true,
-      png_url: "",
-      pdf_url: "",
-      img_data: "",
       reSet: false,
       treat: "",
-      treat_list: []
+      treat_list: [],
+      TopN: "",
+      group: "F",
+      scale: "row",
+      scaleOptions: [
+        {
+          name: "无",
+          value: "none"
+        },
+        {
+          name: "log10",
+          value: "log10"
+        },
+        {
+          name: "row",
+          value: "row"
+        },
+        {
+          name: "col",
+          value: "col"
+        }
+      ],
+      level: "genus",
+      levelOptions: [
+        {
+          name: "phylum",
+          value: "phylum"
+        },
+        {
+          name: "class",
+          value: "class"
+        },
+        {
+          name: "order",
+          value: "order"
+        },
+        {
+          name: "family",
+          value: "family"
+        },
+        {
+          name: "genus",
+          value: "genus"
+        },
+        {
+          name: "species",
+          value: "species"
+        }
+      ],
+      clustering_method_cols: "average",
+      clustering_method_rows: "average",
+      clustering_method_options: [
+        {
+          name: "ward.D",
+          value: "ward.D"
+        },
+        {
+          name: "ward.D2",
+          value: "ward.D2"
+        },
+        {
+          name: "single",
+          value: "single"
+        },
+        {
+          name: "complete",
+          value: "complete"
+        },
+        {
+          name: "average",
+          value: "average"
+        },
+        {
+          name: "mcquitty",
+          value: "mcquitty"
+        },
+        {
+          name: "median",
+          value: "median"
+        },
+        {
+          name: "centroid",
+          value: "centroid"
+        }
+      ],
+      clustering_options: [
+        {
+          name: "无",
+          value: "none"
+        },
+        {
+          name: "按行聚类",
+          value: "cols"
+        },
+        {
+          name: "按列聚类",
+          value: "rows"
+        },
+        {
+          name: "按行列聚类",
+          value: "cols_rows"
+        }
+      ],
+      chartSet: {
+        color_name: "Accent",
+        add_grid: false,
+        clustering: "none"
+      },
+      themeSet: {
+        main_title: "",
+        main_title_font: "sans",
+        main_title_size: "14",
+        main_title_color: "#000000"
+      },
+
+      /*
+        
+      
+      */
+      width: 0,
+      height: 0,
+      margin: {
+        top: 50,
+        left: 50,
+        bottom: 0,
+        right: 0
+      },
+      gridSize: 40,
+      colors: ["#000000", "#00CD00", "#FF0000"],
+      xLines: [
+        "1a",
+        "2a",
+        "3a",
+        "4a",
+        "5a",
+        "6a",
+        "7a",
+        "8a",
+        "9a",
+        "10a",
+        "11a",
+        "12a"
+      ],
+      yLines: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
     };
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
     const treat_list = param_data ? param_data.treat_list : [];
-    this.state.project_id = project_id;
     this.setState({
       treat_list: treat_list,
       treat: treat_list[0] ? treat_list[0] : ""
     });
 
-    let param = {
-      project_id: project_id,
-      data_type: this.state.clusteringType,
-      cluster: this.state.clusteringMethod,
-      treat: treat_list[0] ? treat_list[0] : ""
-    };
-    this.dataFromRequest(param);
+    /*
+    
+    
+    */
+    window.addEventListener("resize", this.resizeChange);
+
+    const resize_node = document.getElementById("left-process-content");
+    const { clientWidth, clientHeight } = resize_node;
+    this.setState(
+      {
+        width: Number.parseInt(clientWidth * 0.9),
+        height: Number.parseInt(clientHeight * 0.9),
+        gridSize: Number.parseInt(clientWidth * 0.05)
+      },
+      () => {
+        this.createHeatMap();
+      }
+    );
   }
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content");
+    const { clientWidth, clientHeight } = resize_node;
+    if (clientWidth != null && clientHeight != null) {
+      this.setState(
+        {
+          width: Number.parseInt(clientWidth * 0.9),
+          height: Number.parseInt(clientHeight * 0.9),
+          gridSize: Number.parseInt(clientWidth * 0.05)
+        },
+        () => {
+          this.createHeatMap();
+        }
+      );
+    }
+  };
 
   dataFromRequest = param => {
     handleFetchPostJson(processApi.heatmapApi, param).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState(
-          {
-            img_data: res.data.img_data,
-            png_url: res.data.png_url,
-            pdf_url: res.data.pdf_url,
-            reSet: true
-          },
-          () => {
-            this.state.reSet = false;
-          }
-        );
+        this.setState({});
       } else {
-        this.setState({
-          img_data: "",
-          png_url: "",
-          pdf_url: ""
-        });
         message.error(res.data.message);
       }
     });
   };
 
   selectChange = (name, value) => {
-    this.state[name] = value;
+    this.setState({
+      [name]: value
+    });
   };
 
-  submitClick = () => {
-    let param = {
-      project_id: this.state.project_id,
-      data_type: this.state.clusteringType,
-      cluster: this.state.clusteringMethod,
-      treat: this.state.treat
-    };
-    this.dataFromRequest(param);
+  inputAnalysisChange = value => {
+    this.setState({
+      TopN: value
+    });
   };
+
+  radioChange = value => {
+    this.setState({
+      group: value
+    });
+  };
+
+  selectChartChange = (value, obj_name, name) => {
+    const chartSet = this.state.chartSet;
+    if (obj_name === "chartSet") {
+      chartSet[name] = value;
+    }
+  };
+
+  checkboxChartChange = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["add_grid"] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+  };
+
+  inputChartChange = (value, obj_name, name) => {
+    const themeSet = this.state.themeSet;
+    if (obj_name === "themeSet") {
+      themeSet[name] = value;
+    }
+  };
+
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const themeSet = this.state.themeSet;
+    if (obj_name === "themeSet") {
+      type === "font"
+        ? (themeSet["main_title_font"] = value)
+        : (themeSet["main_title_size"] = value);
+    }
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    const themeSet = this.state.themeSet;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          themeSet[name] = `#${hex}`;
+        }
+        this.setState({
+          themeSet: themeSet
+        });
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
+
+  submitClick = () => {};
+
+  updateChart = () => {
+    console.log(this.state.chartSet);
+    console.log(this.state.themeSet);
+  };
+
+  /*
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  */
+
+  createHeatMap = () => {
+    var that = this;
+    /*
+    
+      横向树状图所需要的变量
+    
+    **/
+    const yLines_treeRoot = d3.hierarchy(data1);
+    d3.tree(yLines_treeRoot);
+    //nodes
+    const yLines_nodes = yLines_treeRoot.descendants();
+    //links
+    const yLines_links = yLines_treeRoot.links();
+
+    const yLines_depthArr = [];
+    let yLines_depthNum,
+      i1 = 0,
+      yLines_new_depthArr;
+
+    yLines_nodes.forEach(item => {
+      yLines_depthArr.push(item.depth);
+    });
+
+    yLines_depthNum = yLines_treeRoot.height;
+    let toRight = yLines_depthNum * 10;
+
+    /**
+     * 
+      纵向树状图所需要的变量
+     * 
+     * 
+     */
+
+    const xLines_treeRoot = d3.hierarchy(data2);
+    d3.tree(xLines_treeRoot);
+    //nodes
+    const xLines_nodes = xLines_treeRoot.descendants();
+    //links
+    const xLines_links = xLines_treeRoot.links();
+
+    const xLines_depthArr = [];
+    let xLines_depthNum,
+      i2 = 0,
+      xLines_new_depthArr;
+
+    xLines_nodes.forEach(item => {
+      xLines_depthArr.push(item.depth);
+    });
+
+    xLines_depthNum = xLines_treeRoot.height;
+    let toBottom = xLines_depthNum * 10;
+    /****************88
+     *
+     *
+     
+     
+     ***/
+
+    const {
+      yLines,
+      xLines,
+      width,
+      height,
+      margin,
+      gridSize,
+      colors
+    } = this.state;
+
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
+
+    const svg = d3
+      .select(".charts")
+      .append("svg")
+      .attr("id", "heatmap_chart")
+      .attr("width", width)
+      .attr("height", height);
+
+    svg
+      .append("g")
+      .attr("class", "yLabels-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .selectAll(".yLabels")
+      .data(yLines)
+      .enter()
+      .append("text")
+      .text(d => {
+        return d;
+      })
+      .attr("transform", (d, i) => {
+        return `translate(${xLines.length * gridSize + 10 + toRight},${i *
+          gridSize +
+          gridSize / 2 +
+          toBottom +
+          5})`;
+      })
+      .attr("text-anchor", "start")
+      .attr("fill", "#000000")
+      .attr("font-family", "Arial")
+      .attr("font-size", "12px");
+
+    svg
+      .append("g")
+      .attr("class", "xLabels-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .selectAll(".xLabels")
+      .data(xLines)
+      .enter()
+      .append("text")
+      .text(d => {
+        return d;
+      })
+      .attr("transform", (d, i) => {
+        return `translate(${i * gridSize +
+          gridSize / 2 +
+          toRight},${yLines.length * gridSize + 10 + toBottom})rotate(-90)`;
+      })
+      .attr("text-anchor", "end")
+      .attr("fill", "#000000")
+      .attr("font-family", "Arial")
+      .attr("font-size", "12px");
+
+    //数据的三个重要的值
+    const data_tip = [
+      d3.min(dataSource, d => {
+        return d.value;
+      }),
+      d3.median(dataSource, d => {
+        return d.value;
+      }),
+      d3.max(dataSource, d => {
+        return d.value;
+      })
+    ];
+
+    const data_tip_backup = [];
+    data_tip.map(item => {
+      data_tip_backup.push(Math.floor(item));
+    });
+
+    const colorScale = d3
+      .scaleLinear()
+      .domain(data_tip_backup)
+      .range(colors);
+
+    dataSource.sort((a, b) => {
+      return a.value - b.value;
+    });
+
+    svg
+      .append("g")
+      .attr("class", "rect-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .selectAll(".rect")
+      .data(dataSource)
+      .enter()
+      .append("rect")
+      .attr("class", d => {
+        return `xLines${Number.parseInt(
+          xLines.indexOf(d.hour) * gridSize + toRight
+        )} yLines${Number.parseInt(
+          yLines.indexOf(d.day) * gridSize + toBottom
+        )}`;
+      })
+      .attr("x", d => {
+        return Number.parseInt(xLines.indexOf(d.hour) * gridSize + toRight);
+      })
+      .attr("y", d => {
+        return Number.parseInt(yLines.indexOf(d.day) * gridSize + toBottom);
+      })
+      .attr("id", d => {
+        return d.value;
+      })
+      .attr("width", gridSize)
+      .attr("height", gridSize)
+      .style("cursor", "pointer")
+      .on("mouseover", function(e) {
+        d3.selectAll(
+          `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
+        ).style("opacity", "0.4");
+        d3.selectAll(
+          `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
+        ).style("opacity", "0.4");
+        d3.select(".tips-content")
+          .style("display", "block")
+          .style(
+            "left",
+            (xLines.indexOf(e.hour) + 1) * gridSize +
+              toRight +
+              margin.left +
+              "px"
+          )
+          .style(
+            "top",
+            (yLines.indexOf(e.day) + 1) * gridSize +
+              toBottom +
+              margin.top +
+              "px"
+          );
+        d3.select(".data-tips").text(e.day);
+        d3.select(".hour-tips").text(e.hour);
+        d3.select(".value-tips").text(e.value);
+      })
+      .on("mouseout", function() {
+        d3.select(".tips-content").style("display", "none");
+        d3.selectAll(
+          `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
+        ).style("opacity", "1");
+        d3.selectAll(
+          `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
+        ).style("opacity", "1");
+      })
+      .style("fill", d => {
+        return colorScale(d.value);
+      })
+      .style("stroke", "#fefefe")
+      .style("stroke-width", "0px")
+      .style("opacity", 0.2)
+      .transition()
+      .duration(1500)
+      .style("opacity", 1);
+
+    const legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr(
+        "transform",
+        `translate(${margin.left +
+          gridSize * xLines.length +
+          toRight +
+          60},${margin.top + toBottom})`
+      );
+
+    const defs = legend_container.append("defs");
+
+    const linearGradient = defs
+      .append("linearGradient")
+      .attr("id", "linearColor")
+      .attr("x1", "0%")
+      .attr("y1", "0%")
+      .attr("x2", "0%")
+      .attr("y2", "100%");
+
+    linearGradient
+      .append("stop")
+      .attr("offset", "0%")
+      .style("stop-color", colors[0]);
+
+    linearGradient
+      .append("stop")
+      .attr("offset", "50%")
+      .style("stop-color", colors[1]);
+
+    linearGradient
+      .append("stop")
+      .attr("offset", "100%")
+      .style("stop-color", colors[2]);
+
+    legend_container
+      .append("rect")
+      .attr("x", 0)
+      .attr("y", 0)
+      .attr("width", 10)
+      .attr("height", 100)
+      .style("fill", "url(#" + linearGradient.attr("id") + ")");
+
+    legend_container
+      .append("g")
+      .selectAll(".ledend_text")
+      .data(data_tip_backup, d => {
+        return d;
+      })
+      .enter()
+      .append("text")
+      .text(d => {
+        return d;
+      })
+      .attr("x", 15)
+      .attr("y", (d, i) => {
+        if (i === 0) {
+          return 10;
+        } else if (i === 1) {
+          return 55;
+        } else {
+          return 100;
+        }
+      })
+      .attr("text-anchor", "start")
+      .attr("fill", "#000000")
+      .attr("font-size", "12px")
+      .attr("font-family", "Arial");
+
+    /*
+    
+  
+  横向树状图
+
+  
+  */
+
+    /*
+    
+  
+  横向树状图
+
+  
+  */
+
+    let yLines_num = [];
+    yLines.forEach((item, index) => {
+      yLines_num.push({
+        name: item,
+        num: gridSize / 2 + index * gridSize
+      });
+    });
+
+    yLines_new_depthArr = Array.from(new Set(yLines_depthArr)).sort((a, b) => {
+      return b - a;
+    });
+
+    const transverse_tree = svg
+      .append("g")
+      .attr("class", "transverse")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    transverse_tree.selectAll(".transverse").data(yLines_nodes, d => {
+      return d.id || (d.id = ++i1);
+    });
+
+    //数据中添加标识 判断是否需要计算
+    this.signMethod(yLines_nodes);
+
+    //树的深度每层乘以一定的系数
+    yLines_nodes.forEach(item => {
+      backup_yLines.push({
+        id: "yLines_" + item.id,
+        name: item.data.name,
+        isClick: false
+      });
+      if (item.children) {
+        if (item.depth === 1) {
+          item.y = 2;
+        } else if (item.depth === 0) {
+          item.y = 0;
+        } else {
+          item.y = item.depth * 10;
+        }
+      } else {
+        item.y = yLines_depthNum * 10;
+      }
+    });
+
+    const outsideArr1 = [];
+    function getOutsideArr1(obj) {
+      obj.forEach(item => {
+        if (item.children) {
+          getOutsideArr1(item.children);
+        } else {
+          outsideArr1.push(item.name);
+        }
+      });
+    }
+
+    getOutsideArr1(data1.children);
+
+    const outsideX1 = [];
+    outsideArr1.forEach(item => {
+      yLines_num.forEach(data => {
+        if (item === data.name) {
+          outsideX1.push({
+            name: item,
+            x: data.num + toBottom
+          });
+        }
+      });
+    });
+
+    yLines_nodes.forEach(item => {
+      outsideX1.forEach(data => {
+        if (item.data.name === data.name) {
+          item["x"] = data.x;
+        }
+      });
+    });
+
+    yLines_new_depthArr.forEach(data => {
+      yLines_nodes.forEach(item => {
+        if (item.children) {
+          if (data === item.depth) {
+            let childrenArr = item.children;
+            item["x"] =
+              (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
+                2 +
+              childrenArr[0]["x"];
+          }
+        }
+      });
+    });
+
+    transverse_tree
+      .selectAll("path.links")
+      .data(yLines_links, d => {
+        return d.target.id;
+      })
+      .enter()
+      .insert("path", "g")
+      .attr("id", d => {
+        return `yLines_${d.target.id}`;
+      })
+      .attr("class", "links")
+      .style("fill", "none")
+      .style("stroke", "#e3e3e3")
+      .style("stroke-width", "2px")
+      .attr("d", this.transverseFunLine)
+      .on("click", function() {
+        const self = this;
+        that.mouseOperation(yLines_nodes, self, "yLines");
+      });
+
+    /**
+     *
+     *
+     *
+     * 纵向树状图
+     */
+
+    let xLines_num = [];
+    xLines.forEach((item, index) => {
+      xLines_num.push({
+        name: item,
+        num: gridSize / 2 + index * gridSize
+      });
+    });
+
+    xLines_new_depthArr = Array.from(new Set(xLines_depthArr)).sort((a, b) => {
+      return b - a;
+    });
+
+    const portrait_tree = svg
+      .append("g")
+      .attr("class", "portrait")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    portrait_tree.selectAll(".portrait").data(xLines_nodes, d => {
+      return d.id || (d.id = ++i2);
+    });
+
+    //数据中添加标识 判断是否需要计算
+    this.signMethod(xLines_nodes);
+
+    //树的深度每层乘以一定的系数
+    xLines_nodes.forEach(item => {
+      backup_xLines.push({
+        id: "xLines_" + item.id,
+        name: item.data.name,
+        isClick: false
+      });
+      if (item.children) {
+        if (item.depth === 1) {
+          item.y = 2;
+        } else if (item.depth === 0) {
+          item.y = 0;
+        } else {
+          item.y = item.depth * 10;
+        }
+      } else {
+        item.y = xLines_depthNum * 10;
+      }
+    });
+
+    const outsideArr2 = [];
+    function getOutsideArr2(obj) {
+      obj.forEach(item => {
+        if (item.children) {
+          getOutsideArr2(item.children);
+        } else {
+          outsideArr2.push(item.name);
+        }
+      });
+    }
+
+    getOutsideArr2(data2.children);
+
+    const outsideX2 = [];
+    outsideArr2.forEach(item => {
+      xLines_num.forEach(data => {
+        if (item === data.name) {
+          outsideX2.push({
+            name: item,
+            x: data.num + toRight
+          });
+        }
+      });
+    });
+
+    xLines_nodes.forEach(item => {
+      outsideX2.forEach(data => {
+        if (item.data.name === data.name) {
+          item["x"] = data.x;
+        }
+      });
+    });
+
+    xLines_new_depthArr.forEach(data => {
+      xLines_nodes.forEach(item => {
+        if (item.children) {
+          if (data === item.depth) {
+            let childrenArr = item.children;
+            item["x"] =
+              (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
+                2 +
+              childrenArr[0]["x"];
+          }
+        }
+      });
+    });
+
+    portrait_tree
+      .selectAll("path.links")
+      .data(xLines_links, d => {
+        return d.target.id;
+      })
+      .enter()
+      .insert("path", "g")
+      .attr("id", d => {
+        return `xLines_${d.target.id}`;
+      })
+      .attr("class", "links")
+      .style("fill", "none")
+      .style("stroke", "#e3e3e3")
+      .style("stroke-width", "2px")
+      .attr("d", this.portraitFunLine)
+      .on("click", function() {
+        const self = this;
+        that.mouseOperation(xLines_nodes, self, "xLines");
+      });
+  };
+
+  mouseOperation = (nodes_arr, self, lines_tip) => {
+    const now_id_item = nodes_arr.filter(items => {
+      return `${lines_tip}_${items.id}` === d3.select(self).attr("id");
+    })[0];
+    const id_arr = [];
+    const all_arr = [];
+    const selectedX = [];
+    const selectedY = [];
+    this.getAllChildrenMethod(now_id_item.parent, id_arr, lines_tip);
+    backup_xLines.forEach(item => {
+      if (item.isClick) {
+        selectedX.push(item);
+      }
+    });
+
+    backup_yLines.forEach(item => {
+      if (item.isClick) {
+        selectedY.push(item);
+      }
+    });
+
+    if (lines_tip === "xLines") {
+      let isSame = this.arrMethod(selectedX, id_arr);
+      id_arr.forEach(item => {
+        backup_xLines.forEach(data => {
+          if (id_arr.length === selectedX.length && isSame) {
+            if (item.id === data.id) {
+              item.isClick = data.isClick;
+            }
+          } else {
+            item.isClick = false;
+            data.isClick = false;
+          }
+        });
+      });
+    } else {
+      let isSamey = this.arrMethod(selectedY, id_arr);
+      id_arr.forEach(item => {
+        backup_yLines.forEach(data => {
+          if (id_arr.length === selectedY.length && isSamey) {
+            if (item.id === data.id) {
+              item.isClick = data.isClick;
+            }
+          } else {
+            item.isClick = false;
+            data.isClick = false;
+          }
+        });
+      });
+    }
+
+    nodes_arr.forEach(item => {
+      all_arr.push({
+        id: (lines_tip === "xLines" ? "xLines_" : "yLines_") + item.id,
+        name: item.data.name
+      });
+    });
+
+    const set = id_arr.map(item => {
+      return item.id;
+    });
+    const resArr = all_arr.filter(item => !set.includes(item.id));
+    resArr.forEach(item => {
+      item["isClick"] = false;
+    });
+
+    id_arr.forEach(item => {
+      if (lines_tip === "xLines") {
+        if (item.isClick) {
+          d3.select(`#${item.id}`).attr("class", "links");
+          backup_xLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = false;
+            }
+          });
+        } else {
+          d3.select(`#${item.id}`).attr("class", "links_select");
+          backup_xLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = true;
+            }
+          });
+        }
+      } else {
+        if (item.isClick) {
+          d3.select(`#${item.id}`).attr("class", "links");
+          backup_yLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = false;
+            }
+          });
+        } else {
+          d3.select(`#${item.id}`).attr("class", "links_select");
+          backup_yLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = true;
+            }
+          });
+        }
+      }
+    });
+
+    resArr.forEach(item => {
+      d3.select(`#${item.id}`).attr("class", "links");
+    });
+  };
+
+  //判断数组是否相同
+  arrMethod = (arr1, arr2) => {
+    const new_arr1 = [];
+    const new_arr2 = [];
+    arr1.forEach(item => {
+      new_arr1.push(item.id);
+    });
+    arr2.forEach(item => {
+      new_arr2.push(item.id);
+    });
+    if (new_arr1.sort().toString() === new_arr2.sort().toString()) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
+  getAllChildrenMethod = (obj, id_arr, lines_tip) => {
+    if (Object.prototype.toString.call(obj) === "[object Array]") {
+      obj.forEach(item => {
+        id_arr.push({
+          id: (lines_tip === "xLines" ? "xLines_" : "yLines_") + item.id,
+          name: item.data.name,
+          isClick: false
+        });
+        if (item.children) {
+          this.getAllChildrenMethod(item.children, id_arr, lines_tip);
+        }
+      });
+    } else {
+      if (obj.children) {
+        this.getAllChildrenMethod(obj.children, id_arr, lines_tip);
+      }
+    }
+  };
+
+  signMethod = arr => {
+    arr.forEach(item => {
+      if (item.children) {
+        this.signMethod(item.children);
+        item.children.forEach(d => {
+          if (d.depth > 1 && d.children) {
+            d.parent.children.forEach(data => {
+              data["isChildren"] = true;
+            });
+          }
+        });
+      }
+    });
+  };
+
+  transverseFunLine = obj => {
+    //路径 根据节点坐标绘制path的路径
+    var s = obj.source;
+    var t = obj.target;
+    if (t.isChildren) {
+      return `M${s.y},${s.x}L${s.y + 10},${s.x}L${s.y + 10},${t.x}L${t.y},${
+        t.x
+      }`;
+    } else {
+      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${s.y +
+        (t.y - s.y) / 2},${t.x}L${t.y},${t.x}`;
+    }
+  };
+
+  portraitFunLine = obj => {
+    //路径 根据节点坐标绘制path的路径
+    var s = obj.source;
+    var t = obj.target;
+    if (t.isChildren) {
+      return `M${s.x},${s.y}L${s.x},${s.y + 10}L${t.x},${s.y + 10}L${t.x},${
+        t.y
+      }`;
+    } else {
+      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${s.y +
+        (t.y - s.y) / 2}L${t.x},${t.y}`;
+    }
+  };
+
+  /*
+  
+  
+  
+  
+  
+  
+  */
 
   render() {
     const {
-      clusteringType,
-      clusteringMethod,
-      isImage,
-      png_url,
-      pdf_url,
-      img_data,
-      reSet,
       treat,
-      treat_list
+      treat_list,
+      TopN,
+      scaleOptions,
+      scale,
+      group,
+      level,
+      levelOptions,
+      clustering_method_cols,
+      clustering_method_rows,
+      clustering_method_options,
+      chartSet,
+      themeSet,
+      clustering_options
     } = this.state;
 
     return (
@@ -110,7 +1100,7 @@ class HeatMapComponent extends Component {
           secondTitle="物种组成热图"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div className="left-process-content" id="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
@@ -125,27 +1115,21 @@ class HeatMapComponent extends Component {
                 key="firstTab"
               >
                 <div className="project-overview">
-                  {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
-                    />
-                  )}
-                  <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data} />
+                  <div className="charts">
+                    <div className="tips-content">
+                      <div>
+                        <span>data</span>
+                        <span className="data-tips"></span>
                       </div>
-                    ) : (
-                      <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
+                      <div>
+                        <span>hour</span>
+                        <span className="hour-tips"></span>
                       </div>
-                    )}
+                      <div>
+                        <span>value</span>
+                        <span className="value-tips"></span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </TabPane>
@@ -182,30 +1166,63 @@ class HeatMapComponent extends Component {
                       selectOptionsArr={treat_list}
                       labelName="分组方式"
                       selectChange={value => this.selectChange("treat", value)}
+                      isValue={true}
                     />
 
                     <SelectAnalysisComponent
-                      value={clusteringType}
-                      selectOptionsArr={[
-                        { value: "", name: "样品数据" },
-                        { value: "_g", name: "组数据" }
-                      ]}
-                      labelName="数据类型"
-                      selectChange={value =>
-                        this.selectChange("clusteringType", value)
-                      }
+                      value={level}
+                      selectOptionsArr={levelOptions}
+                      labelName="分类水平"
+                      selectChange={value => this.selectChange("level", value)}
+                      isValue={true}
+                    />
+
+                    <InputAddonAnalysisComponent
+                      inputValue={TopN}
+                      inputAnalysisChange={this.inputAnalysisChange}
+                      labelName="物种数目"
                     />
 
                     <SelectAnalysisComponent
-                      value={clusteringMethod}
-                      selectOptionsArr={[
-                        { value: "taxa", name: "行聚类" },
-                        { value: "both", name: "行列聚类" }
-                      ]}
-                      labelName="聚类方式"
+                      value={clustering_method_cols}
+                      selectOptionsArr={clustering_method_options}
+                      labelName="样本聚类方式"
                       selectChange={value =>
-                        this.selectChange("clusteringMethod", value)
+                        this.selectChange("clustering_method_cols", value)
                       }
+                      isValue={true}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={clustering_method_rows}
+                      selectOptionsArr={clustering_method_options}
+                      labelName="物种聚类方式"
+                      selectChange={value =>
+                        this.selectChange("clustering_method_rows", value)
+                      }
+                      isValue={true}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={scale}
+                      selectOptionsArr={scaleOptions}
+                      labelName="标准化处理"
+                      selectChange={value => this.selectChange("scale", value)}
+                      isValue={true}
+                    />
+
+                    <RadioAnalysisComponent
+                      labelName="数据处理"
+                      radioValue={group}
+                      radioList={[
+                        { value: "F", name: "无" },
+                        {
+                          value: "T",
+                          name: "按组内样本求均值"
+                        }
+                      ]}
+                      radioChange={this.radioChange}
+                      isValue={true}
                     />
                   </div>
                   <div className="button-container">
@@ -219,35 +1236,88 @@ class HeatMapComponent extends Component {
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
-                <div className="right-process-overview">
+                <div className="right-process-overview chart-adjustment-conatiner">
                   <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
+                    onChange={this.collapseChange}
                   >
                     <Panel
                       header="图表设置"
-                      key="1"
+                      key="chartSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <div className="adjustment-form-container">
+                          <SelectComponent
+                            selectOptionsArr={plotColor}
+                            value={chartSet.color_name}
+                            labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name"
+                              )
+                            }
+                          />
+
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加网络线"
+                            checked={chartSet.add_grid}
+                            checkboxChartChange={this.checkboxChartChange}
+                          />
+
+                          <SelectComponent
+                            selectOptionsArr={clustering_options}
+                            value={chartSet.clustering}
+                            labelName="聚类方式"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "clustering"
+                              )
+                            }
+                          />
+                        </div>
+                      </div>
+                    </Panel>
                     <Panel
                       header="主标题设置"
-                      key="2"
+                      key="themeSet"
                       style={customPanelStyle}
-                    ></Panel>
-                    <Panel
-                      header="X轴设置"
-                      key="3"
-                      style={customPanelStyle}
-                    ></Panel>
-                    <Panel
-                      header="Y轴设置"
-                      key="4"
-                      style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="文本样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "themeSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
                   </Collapse>
+                </div>
+                <div className="update-chart-container">
+                  <div className="button-element" onClick={this.updateChart}>
+                    更新绘图
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
