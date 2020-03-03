@@ -1,13 +1,15 @@
 .project-overview {
   position: relative;
-  // min-height: 50px;
-  width: 100%;
+  min-height: 300px;
   .no-table {
+    position: absolute;
+    padding-top: 100px;
+    width: 300px;
     text-align: center;
-    padding-top: 140px;
+    left: 50%;
+    transform: translateX(-50%);
     img {
       width: 200px;
-      display: inline-block;
     }
     .bottom-text {
       margin-top: 10px;
@@ -15,6 +17,7 @@
       font-family: PingFang-SC-Medium, PingFang-SC;
       font-weight: 500;
       color: rgba(0, 0, 0, 0.6);
+      text-align: center;
     }
   }
   .image-container {
@@ -93,9 +96,12 @@
     width: 60% !important;
   }
   .table-titles-container {
-    width: 100%;
+    position: absolute;
+    top: 0px;
+    right: 0px;
     display: flex;
     justify-content: flex-end;
+    z-index: 100;
     .title-text {
       margin-right: 100px;
       padding-top: 5px;

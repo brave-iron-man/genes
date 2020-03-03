@@ -1,0 +1,32 @@
+{
+  "name": "all",
+  "children": [
+    {
+      "name": "II",
+      "children": [
+        { "name": "1a" },
+        { "name": "2a" },
+        { "name": "3a" },
+        { "name": "4a" },
+        { "name": "III", "children": [{ "name": "5a" }, { "name": "6a" }] }
+      ]
+    },
+    {
+      "name": "IV",
+      "children": [
+        { "name": "7a" },
+        { "name": "8a" },
+        {
+          "name": "V",
+          "children": [
+            { "name": "VI", "children": [{ "name": "9a" }, { "name": "10a" }] },
+            {
+              "name": "VII",
+              "children": [{ "name": "11a" }, { "name": "12a" }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
