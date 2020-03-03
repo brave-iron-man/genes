@@ -6,7 +6,7 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import { customPanelStyle, plotColor } from "../../../utils/utils";
+import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   searchMethod,
@@ -32,6 +32,27 @@ import { dataSource, importanceData } from "./dataSource";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const coloArr = [
+  {
+    name: "颜色一",
+    value: "first_color"
+  },
+  {
+    name: "颜色二",
+    value: "second_color"
+  },
+  {
+    name: "颜色三",
+    value: "third_color"
+  }
+];
+
+const valueArr = {
+  first_color: ["#FFB6C1", "#CC66FF", "#DC143C"],
+  second_color: ["#800080", "#00FA9A", "#FF7F50"],
+  third_color: ["#000000", "#40E0D0", "#D8BFD8"]
+};
 
 class StochasticAnalysis extends Component {
   constructor(props) {
@@ -98,8 +119,8 @@ class StochasticAnalysis extends Component {
         }
       ],
       chartSet: {
-        color_name: "Accent",
-        add_grid: false
+        color_name: "third_color",
+        add_grid: true
       },
       themeSet: {
         main_title: "",
@@ -119,12 +140,11 @@ class StochasticAnalysis extends Component {
         top: 50,
         left: 50,
         bottom: 50,
-        right: 50
+        right: 0
       },
       rect_W: 0,
       gridSize_H: 0,
       gridSize_W: 0,
-      colors: ["#FFB6C1", "#CC66FF", "#DC143C"],
       xLines: [
         "1a",
         "2a",
@@ -170,13 +190,16 @@ class StochasticAnalysis extends Component {
     window.addEventListener("resize", this.resizeChange);
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
+    const { margin, yLines } = this.state;
     this.setState(
       {
         width: Number.parseInt(clientWidth * 0.9),
-        height: Number.parseInt(clientHeight * 0.9),
+        height: Number.parseInt(
+          clientWidth * 0.03 * yLines.length + margin.top + margin.bottom + 50
+        ),
         gridSize_W: Number.parseInt(clientWidth * 0.04),
-        gridSize_H: Number.parseInt(clientWidth * 0.04),
-        rect_W: Number.parseInt(clientWidth * 0.2)
+        gridSize_H: Number.parseInt(clientWidth * 0.03),
+        rect_W: Number.parseInt(clientWidth * 0.3)
       },
       () => {
         this.createHeatMap();
@@ -187,14 +210,17 @@ class StochasticAnalysis extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
+    const { margin, yLines } = this.state;
     if (clientWidth != null && clientHeight != null) {
       this.setState(
         {
           width: Number.parseInt(clientWidth * 0.9),
-          height: Number.parseInt(clientHeight * 0.9),
+          height: Number.parseInt(
+            clientWidth * 0.03 * yLines.length + margin.top + margin.bottom + 50
+          ),
           gridSize_W: Number.parseInt(clientWidth * 0.04),
-          gridSize_H: Number.parseInt(clientWidth * 0.04),
-          rect_W: Number.parseInt(clientWidth * 0.2)
+          gridSize_H: Number.parseInt(clientWidth * 0.03),
+          rect_W: Number.parseInt(clientWidth * 0.3)
         },
         () => {
           this.createHeatMap();
@@ -358,8 +384,9 @@ class StochasticAnalysis extends Component {
   }
 
   updateChart = () => {
-    console.log(this.state.chartSet);
-    console.log(this.state.themeSet);
+    this.createHeatMap();
+    // console.log(this.state.chartSet);
+    // console.log(this.state.themeSet);
   };
 
   /*
@@ -380,8 +407,11 @@ class StochasticAnalysis extends Component {
       margin,
       gridSize_W,
       gridSize_H,
-      colors
+      chartSet,
+      themeSet
     } = this.state;
+
+    const colors = valueArr[chartSet.color_name];
 
     d3.selectAll(".charts")
       .select("svg")
@@ -482,7 +512,7 @@ class StochasticAnalysis extends Component {
       )
       .append("text")
       .attr("text-anchor", "middle")
-      .attr("font-size", "22px")
+      .attr("font-size", "18px")
       .text("Importance");
 
     //计算刻度标尺 最大值为0.1 最小值为0  0到0.1 的长度为300 ，所以当长度一般的时候此时的值为0.05
@@ -659,11 +689,22 @@ class StochasticAnalysis extends Component {
         return colorScale(d.value);
       })
       .style("stroke", "#fefefe")
-      .style("stroke-width", "0px")
+      .style("stroke-width", chartSet.add_grid ? "0.7px" : "0px")
       .style("opacity", 0.2)
       .transition()
       .duration(1500)
       .style("opacity", 1);
+
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .append("text")
+      .attr("transform", `translate(${width / 2} 25)`)
+      .attr("text-anchor", "middle")
+      .text(themeSet.main_title)
+      .attr("font-size", themeSet.main_title_size + "px")
+      .attr("font-family", themeSet.main_title_font)
+      .attr("fill", themeSet.main_title_color);
 
     //下面是图例
 
@@ -672,7 +713,7 @@ class StochasticAnalysis extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left + gridSize_W * xLines.length + 60 + rect_W},${
+        `translate(${margin.left + gridSize_W * xLines.length + 25 + rect_W},${
           margin.top
         })`
       );
@@ -780,6 +821,20 @@ class StochasticAnalysis extends Component {
               >
                 <div className="project-overview">
                   <div className="charts">
+                    <div className="tips-content">
+                      <div>
+                        <span>data</span>
+                        <span className="data-tips"></span>
+                      </div>
+                      <div>
+                        <span>hour</span>
+                        <span className="hour-tips"></span>
+                      </div>
+                      <div>
+                        <span>value</span>
+                        <span className="value-tips"></span>
+                      </div>
+                    </div>
                     <div className="tips-content1">
                       <div>
                         <span>data</span>
@@ -904,7 +959,7 @@ class StochasticAnalysis extends Component {
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
                           <SelectComponent
-                            selectOptionsArr={plotColor}
+                            selectOptionsArr={coloArr}
                             value={chartSet.color_name}
                             labelName="图表颜色"
                             selectChartChange={value =>

@@ -4,7 +4,7 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import { customPanelStyle, plotColor } from "../../../utils/utils";
+import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import { heatMapComponent_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -29,6 +29,27 @@ var data2 = require("./data2.json");
 
 var backup_xLines = [];
 var backup_yLines = [];
+
+const coloArr = [
+  {
+    name: "颜色一",
+    value: "first_color"
+  },
+  {
+    name: "颜色二",
+    value: "second_color"
+  },
+  {
+    name: "颜色三",
+    value: "third_color"
+  }
+];
+
+const valueArr = {
+  first_color: ["#000000", "#00CD00", "#FF0000"],
+  second_color: ["#800080", "#00FA9A", "#FF7F50"],
+  third_color: ["#000000", "#40E0D0", "#D8BFD8"]
+};
 
 class HeatMapComponent extends Component {
   constructor(props) {
@@ -140,9 +161,9 @@ class HeatMapComponent extends Component {
         }
       ],
       chartSet: {
-        color_name: "Accent",
-        add_grid: false,
-        clustering: "none"
+        color_name: "second_color",
+        add_grid: true,
+        clustering: "cols_rows"
       },
       themeSet: {
         main_title: "",
@@ -159,12 +180,11 @@ class HeatMapComponent extends Component {
       height: 0,
       margin: {
         top: 50,
-        left: 50,
-        bottom: 0,
+        left: 0,
+        bottom: 50,
         right: 0
       },
-      gridSize: 40,
-      colors: ["#000000", "#00CD00", "#FF0000"],
+      gridSize: 0,
       xLines: [
         "1a",
         "2a",
@@ -199,11 +219,14 @@ class HeatMapComponent extends Component {
 
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
+    const { margin, yLines } = this.state;
     this.setState(
       {
         width: Number.parseInt(clientWidth * 0.9),
-        height: Number.parseInt(clientHeight * 0.9),
-        gridSize: Number.parseInt(clientWidth * 0.05)
+        height: Number.parseInt(
+          clientWidth * 0.06 * yLines.length + margin.top + margin.bottom + 100
+        ),
+        gridSize: Number.parseInt(clientWidth * 0.06)
       },
       () => {
         this.createHeatMap();
@@ -214,12 +237,18 @@ class HeatMapComponent extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
+    const { margin, yLines } = this.state;
     if (clientWidth != null && clientHeight != null) {
       this.setState(
         {
           width: Number.parseInt(clientWidth * 0.9),
-          height: Number.parseInt(clientHeight * 0.9),
-          gridSize: Number.parseInt(clientWidth * 0.05)
+          height: Number.parseInt(
+            clientWidth * 0.06 * yLines.length +
+              margin.top +
+              margin.bottom +
+              100
+          ),
+          gridSize: Number.parseInt(clientWidth * 0.06)
         },
         () => {
           this.createHeatMap();
@@ -325,8 +354,9 @@ class HeatMapComponent extends Component {
   submitClick = () => {};
 
   updateChart = () => {
-    console.log(this.state.chartSet);
-    console.log(this.state.themeSet);
+    this.createHeatMap();
+    // console.log(this.state.chartSet);
+    // console.log(this.state.themeSet);
   };
 
   /*
@@ -406,8 +436,11 @@ class HeatMapComponent extends Component {
       height,
       margin,
       gridSize,
-      colors
+      chartSet,
+      themeSet
     } = this.state;
+
+    const colors = valueArr[chartSet.color_name];
 
     d3.selectAll(".charts")
       .select("svg")
@@ -558,7 +591,7 @@ class HeatMapComponent extends Component {
         return colorScale(d.value);
       })
       .style("stroke", "#fefefe")
-      .style("stroke-width", "0px")
+      .style("stroke-width", chartSet.add_grid ? "0.7px" : "0px")
       .style("opacity", 0.2)
       .transition()
       .duration(1500)
@@ -634,6 +667,16 @@ class HeatMapComponent extends Component {
       .attr("font-size", "12px")
       .attr("font-family", "Arial");
 
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .append("text")
+      .attr("transform", `translate(${width / 2} 25)`)
+      .attr("text-anchor", "middle")
+      .text(themeSet.main_title)
+      .attr("font-size", themeSet.main_title_size + "px")
+      .attr("font-family", themeSet.main_title_font)
+      .attr("fill", themeSet.main_title_color);
     /*
     
   
@@ -741,7 +784,7 @@ class HeatMapComponent extends Component {
       });
     });
 
-    transverse_tree
+    const _transverseFunLine = transverse_tree
       .selectAll("path.links")
       .data(yLines_links, d => {
         return d.target.id;
@@ -755,11 +798,14 @@ class HeatMapComponent extends Component {
       .style("fill", "none")
       .style("stroke", "#e3e3e3")
       .style("stroke-width", "2px")
-      .attr("d", this.transverseFunLine)
       .on("click", function() {
         const self = this;
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
+
+    if (chartSet.clustering === "cols") {
+      _transverseFunLine.attr("d", this.transverseFunLine);
+    }
 
     /**
      *
@@ -859,7 +905,7 @@ class HeatMapComponent extends Component {
       });
     });
 
-    portrait_tree
+    const _portraitFunLine = portrait_tree
       .selectAll("path.links")
       .data(xLines_links, d => {
         return d.target.id;
@@ -873,11 +919,19 @@ class HeatMapComponent extends Component {
       .style("fill", "none")
       .style("stroke", "#e3e3e3")
       .style("stroke-width", "2px")
-      .attr("d", this.portraitFunLine)
       .on("click", function() {
         const self = this;
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
+
+    if (chartSet.clustering === "rows") {
+      _portraitFunLine.attr("d", this.portraitFunLine);
+    }
+
+    if (chartSet.clustering === "cols_rows") {
+      _portraitFunLine.attr("d", this.portraitFunLine);
+      _transverseFunLine.attr("d", this.transverseFunLine);
+    }
   };
 
   mouseOperation = (nodes_arr, self, lines_tip) => {
@@ -1253,7 +1307,7 @@ class HeatMapComponent extends Component {
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
                           <SelectComponent
-                            selectOptionsArr={plotColor}
+                            selectOptionsArr={coloArr}
                             value={chartSet.color_name}
                             labelName="图表颜色"
                             selectChartChange={value =>
