@@ -26,10 +26,8 @@ import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import $ from "jquery";
 import "../../style/boxplot";
-
 const { Option } = Select;
 let timer = null; //定时器
-
 export default class Boxplot extends Component {
   constructor(props) {
     super(props);

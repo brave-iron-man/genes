@@ -11,6 +11,9 @@ const AsyncSequenceIntroduce = asyncProcessComponent(() =>
 const AsyncSequentialDenoising = asyncProcessComponent(() =>
   import("../components/analysisProcess/sequenceAnalysis/SequentialDenoising")
 );
+const AsyncSequenceLengthDistr = asyncProcessComponent(() =>
+  import("../components/analysisProcess/sequenceAnalysis/SequenceLengthDistr")
+);
 const AsyncSpeciesClassification = asyncProcessComponent(() =>
   import("../components/analysisProcess/sequenceAnalysis/SpeciesClassification")
 );
@@ -165,6 +168,11 @@ class AnalysisRouter extends React.Component {
           path="/analysisProcess/sequenceAnalysis/sequentialDenoising"
           exact
           component={AsyncSequentialDenoising}
+        />
+        <Route
+          path="/analysisProcess/sequenceAnalysis/sequenceLengthDistr"
+          exact
+          component={AsyncSequenceLengthDistr}
         />
         <Route
           path="/analysisProcess/sequenceAnalysis/speciesClassification"

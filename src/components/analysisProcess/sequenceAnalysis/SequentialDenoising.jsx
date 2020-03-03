@@ -29,7 +29,6 @@ import md5 from "md5";
 import { sequentialDenoising_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const iconSelectedArr = [

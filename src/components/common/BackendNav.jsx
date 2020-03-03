@@ -84,7 +84,9 @@ class BackendNav extends Component {
           <div className="bn-flex-item1">
             <Link to="/">
               <img
-                src={require("../../image/logo.png")}
+                src={require("../../logo_2.svg")}
+                style={{ height: 32 }}
+                // src={require("../../image/logo.png")}
                 alt=""
                 // onClick={this.goHome}
                 className="bn-logo"

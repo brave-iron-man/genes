@@ -199,6 +199,12 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
+        path: "/sequenceLengthDistr",
+        name: "序列长度分布",
+        key: "sequenceLengthDistr",
+        selected: false
+      },
+      {
         path: "/speciesClassification",
         name: "物种分类学注释",
         key: "speciesClassification",
