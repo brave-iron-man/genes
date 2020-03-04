@@ -198,11 +198,11 @@ class StochasticAnalysis extends Component {
       {
         width: Number.parseInt(clientWidth * 0.9),
         height: Number.parseInt(
-          clientWidth * 0.03 * yLines.length + margin.top + margin.bottom + 50
+          clientWidth * 0.03 * yLines.length + margin.top + margin.bottom + 100
         ),
-        gridSize_W: Number.parseInt(clientWidth * 0.04),
-        gridSize_H: Number.parseInt(clientWidth * 0.03),
-        rect_W: Number.parseInt(clientWidth * 0.3)
+        gridSize_W: Number.parseInt(clientWidth * 0.05),
+        gridSize_H: Number.parseInt(clientWidth * 0.04),
+        rect_W: Number.parseInt(clientWidth * 0.15)
       },
       () => {
         this.createHeatMap();
@@ -219,11 +219,14 @@ class StochasticAnalysis extends Component {
         {
           width: Number.parseInt(clientWidth * 0.9),
           height: Number.parseInt(
-            clientWidth * 0.03 * yLines.length + margin.top + margin.bottom + 50
+            clientWidth * 0.03 * yLines.length +
+              margin.top +
+              margin.bottom +
+              100
           ),
-          gridSize_W: Number.parseInt(clientWidth * 0.04),
-          gridSize_H: Number.parseInt(clientWidth * 0.03),
-          rect_W: Number.parseInt(clientWidth * 0.3)
+          gridSize_W: Number.parseInt(clientWidth * 0.05),
+          gridSize_H: Number.parseInt(clientWidth * 0.04),
+          rect_W: Number.parseInt(clientWidth * 0.15)
         },
         () => {
           this.createHeatMap();
