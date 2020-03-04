@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Button, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, Button, message, Spin, Radio } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -7,10 +7,13 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import {
   SelectComponent,
   CheckboxComponent,
+  RadioComponent,
   SelectAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -70,6 +73,8 @@ class SequentialDenoising extends Component {
       loading: false,
       selected: [true, false],
       selectedValue: ["v", "h"],
+      analysisVisible: false,
+      groudVisible: false,
       chartSet: {
         color_name: "Accent",
         type: "v",
@@ -156,7 +161,7 @@ class SequentialDenoising extends Component {
         enabled: false
       },
       title: {
-        text: "全球各大城市人口排行",
+        text: "",
         style: {
           color: "red",
           fontSize: 18,
@@ -198,7 +203,7 @@ class SequentialDenoising extends Component {
       yAxis: {
         min: 0,
         title: {
-          text: "人口 (百万)",
+          text: "",
           style: {
             color: "red",
             fontSize: 16,
@@ -563,6 +568,28 @@ class SequentialDenoising extends Component {
     clearInterval(this.timer);
   }
 
+  // 显示隐藏修改样品名称
+  showRenameAlert = () => {
+    console.log(11);
+    this.setState(state => ({
+      analysisVisible: state.analysisVisible ? false : true
+    }));
+  };
+
+  groupSelect = value => {
+    console.log(value);
+    if (value === "new") {
+      this.setState({
+        groupVisible: true
+      });
+    }
+  };
+
+  showNewGroup = () => {
+    this.setState(state => ({
+      groupVisible: state.groupVisible ? false : true
+    }));
+  };
   render() {
     const {
       tableOptions,
@@ -590,6 +617,7 @@ class SequentialDenoising extends Component {
           firstTitle="序列处理分析"
           secondTitle="序列去噪或聚类"
         />
+        {/* <NewGroup /> */}
         <div className="analysis-process-content">
           <div className="left-process-content" style={{ paddingBottom: 0 }}>
             <Tabs
@@ -605,13 +633,23 @@ class SequentialDenoising extends Component {
                       icon="icon-image"
                       style={{ marginRight: "5px" }}
                     />
-                    序列分布图
+                    图(Figures)
                   </span>
                 }
                 key="firstTab"
               >
-                {/* <div style={{ width: "100%" }}>111</div> */}
-                <div className="project-overview" style={{ height: "100%" }}>
+                <div
+                  className="project-overview"
+                  style={{ height: "100%", paddingBottom: 10 }}
+                >
+                  <div style={{ marginBottom: 20 }}>
+                    <AnalysisRecordComponent
+                      {...{
+                        visible: this.state.analysisVisible,
+                        showRenameAlert: this.showRenameAlert
+                      }}
+                    />
+                  </div>
                   <div
                     id="highcharts-box"
                     style={{ width: "auto", height: "100%" }}
@@ -642,7 +680,7 @@ class SequentialDenoising extends Component {
                 tab={
                   <span>
                     <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
-                    序列统计表
+                    表(Tables)
                   </span>
                 }
                 key="secondTab"
@@ -675,12 +713,113 @@ class SequentialDenoising extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <SelectAnalysisComponent
+                    <AnalysisSetComponent
+                      {...{
+                        groupSelect: this.groupSelect,
+                        groupVisible: this.state.groupVisible,
+                        showNewGroup: this.showNewGroup
+                      }}
+                    />
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        marginTop: 26
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: "rgba(0, 0, 0, 0.4)",
+                          fontSize: 14,
+                          marginRight: 38,
+                          fontFamily: "PingFang-SC-Medium,PingFang-SC"
+                        }}
+                      >
+                        纵坐标
+                      </span>
+                      <div>
+                        <Radio>
+                          <span
+                            style={{
+                              fontSize: 14,
+                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
+                            }}
+                          >
+                            序列数目
+                          </span>
+                        </Radio>
+                        <Radio>
+                          <span
+                            style={{
+                              fontSize: 14,
+                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
+                            }}
+                          >
+                            百分比
+                          </span>
+                        </Radio>
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        whiteSpace: "nowrap",
+                        marginTop: 26
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: "rgba(0, 0, 0, 0.4)",
+                          fontSize: 14,
+                          marginRight: 24,
+                          fontFamily: "PingFang-SC-Medium,PingFang-SC"
+                        }}
+                      >
+                        数据处理
+                      </span>
+                      <div>
+                        <Radio>
+                          <span
+                            style={{
+                              fontSize: 14,
+                              marginRight: 42,
+                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
+                            }}
+                          >
+                            无
+                          </span>
+                        </Radio>
+                        <Radio>
+                          <span
+                            style={{
+                              fontSize: 14,
+                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
+                            }}
+                          >
+                            组内样本求均值
+                          </span>
+                        </Radio>
+                        <br />
+                        <br />
+                        <Radio>
+                          <span
+                            style={{
+                              fontSize: 14,
+                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
+                            }}
+                          >
+                            按组求总体平均值
+                          </span>
+                        </Radio>
+                      </div>
+                    </div>
+                    {/* <SelectAnalysisComponent
                       value={tableFile}
                       selectOptionsArr={tableOptions}
                       selectChange={this.selectChange}
                       labelName="表格文件"
-                    />
+                    /> */}
                   </div>
                   <div className="button-container">
                     {tableOptions.length === 1 || tableOptions.length === 0 ? (

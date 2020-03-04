@@ -1,0 +1,142 @@
+.new-group {
+  width: 780px !important;
+  .new-group-title {
+    display: flex;
+  }
+  .ngt-left-span,
+  .ngt-right-span {
+    font-size: 14px;
+    margin-right: 20px;
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.6);
+    font-family: "PingFang-SC-Bold", "PingFang-SC";
+  }
+  .ng-title-left {
+    margin-right: 48px;
+  }
+  .gnt-left-input,
+  .ngt-right-select {
+    width: 160px;
+    height: 33px;
+  }
+  .new-group-pool,
+  .ngp-left-content {
+    display: flex;
+    margin-top: 20px;
+  }
+
+  .ng-pool-left {
+    margin-right: 20px;
+  }
+  .ngp-left-title,
+  .ngp-right-title {
+    display: flex;
+    align-items: center;
+  }
+
+  .ngpl-title-txt,
+  .ngpr-title-txt {
+    font-size: 14px;
+    margin-right: 20px;
+    font-family: "PingFang-SC-Bold", "PingFang-SC";
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .ngpr-title-check {
+    font-size: 12px;
+    margin-right: 5px;
+    font-family: "PingFang-SC-Bold", "PingFang-SC";
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .ngpl-content-name {
+    padding: 20px 0;
+    width: 119px;
+    height: 254px;
+    max-height: 254px;
+    overflow: auto;
+    border: 1px solid #e1e1e1;
+    border-right: none;
+  }
+  .ngplcn-ul-li {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 38px;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: Helvetica;
+    color: rgba(0, 0, 0, 0.6);
+    border-right: 1px solid #fff;
+    .ngplcnu-li-icon {
+      opacity: 0;
+    }
+    &:hover {
+      color: #1d6af2;
+      border-right: 1px solid rgba(219, 240, 255, 0.6);
+      background: rgba(219, 240, 255, 0.6);
+      .ngplcnu-li-icon {
+        opacity: 1;
+        color: #1d6af2;
+      }
+    }
+  }
+  .ngplcn-ul-li-active {
+    color: #1d6af2;
+    border-right: 1px solid rgba(219, 240, 255, 0.6);
+    background: rgba(219, 240, 255, 0.6);
+  }
+  .ngplcnu-li-txt {
+    margin-right: 3px;
+  }
+
+  .ngplc-detail-ul,
+  .ngpr-content-ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .ngplcd-ul-li,
+  .ngprc-ul-li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 80px;
+    height: 32px;
+    padding: 0 10px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    font-family: Helvetica;
+    color: rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    background: #eae9e9;
+    .ngplcdu-li-icon {
+      opacity: 0;
+    }
+    &:hover {
+      background: #eaf6ff;
+      color: #1d6af2;
+      .ngplcdu-li-icon {
+        opacity: 1;
+      }
+    }
+  }
+  .ngplcd-ul-li:nth-child(3n) {
+    margin-right: 0;
+  }
+  .ngprc-ul-li:nth-child(3n) {
+    margin-right: 0;
+  }
+  .ngpl-content-detail,
+  .ngp-right-content {
+    width: 300px;
+    height: 254px;
+    max-height: 254px;
+    padding: 20px 5px 10px 16px;
+    overflow: auto;
+    border: 1px solid #e1e1e1;
+  }
+  .ngp-right-content {
+    margin-top: 20px;
+  }
+}
