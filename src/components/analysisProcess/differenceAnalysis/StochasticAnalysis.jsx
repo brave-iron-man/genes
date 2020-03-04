@@ -198,7 +198,7 @@ class StochasticAnalysis extends Component {
       {
         width: Number.parseInt(clientWidth * 0.9),
         height: Number.parseInt(
-          clientWidth * 0.03 * yLines.length + margin.top + margin.bottom + 100
+          clientWidth * 0.04 * yLines.length + margin.top + margin.bottom + 50
         ),
         gridSize_W: Number.parseInt(clientWidth * 0.05),
         gridSize_H: Number.parseInt(clientWidth * 0.04),
@@ -219,10 +219,7 @@ class StochasticAnalysis extends Component {
         {
           width: Number.parseInt(clientWidth * 0.9),
           height: Number.parseInt(
-            clientWidth * 0.03 * yLines.length +
-              margin.top +
-              margin.bottom +
-              100
+            clientWidth * 0.04 * yLines.length + margin.top + margin.bottom + 50
           ),
           gridSize_W: Number.parseInt(clientWidth * 0.05),
           gridSize_H: Number.parseInt(clientWidth * 0.04),
@@ -345,7 +342,7 @@ class StochasticAnalysis extends Component {
     }
   };
 
-  selecteOtherChange = (value, type, obj_name, style) => {
+  selecteOtherChange = (value, type, obj_name) => {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
       type === "font"
@@ -829,11 +826,11 @@ class StochasticAnalysis extends Component {
                   <div className="charts">
                     <div className="tips-content">
                       <div>
-                        <span>data</span>
+                        <span>Y</span>
                         <span className="data-tips"></span>
                       </div>
                       <div>
-                        <span>hour</span>
+                        <span>X</span>
                         <span className="hour-tips"></span>
                       </div>
                       <div>

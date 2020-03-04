@@ -20,13 +20,59 @@ import {
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
-import { dataSource } from "./dataSource";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
-var data1 = require("./data1.json");
-var data2 = require("./data2.json");
+var dataJson = require("./data.json");
+var dataArr = dataJson.matrix,
+  yLabel = [],
+  xLabel = [],
+  newArr = [],
+  dataSource1 = [],
+  colJSON = dataJson.colJSON,
+  rowJSON = dataJson.rowJSON;
+
+for (let i = 0; i < dataArr.length; i++) {
+  yLabel.push(dataArr[i][0]);
+  for (let j = 0; j < dataArr[i].length; j++) {
+    if (i == 0) {
+      xLabel.push(dataArr[0][j]);
+    }
+    let obj = { day: "", hour: "", value: "", id: "" };
+    obj.day = dataArr[i][0];
+    obj.hour = dataArr[0][j];
+    if (i !== 0 && j !== 0) {
+      obj.value = dataArr[i][j];
+    }
+    newArr.push(obj);
+  }
+}
+
+for (let i = 0; i < newArr.length; i++) {
+  if (newArr[i].value !== "") {
+    newArr[i]["id"] = i;
+    dataSource1.push(newArr[i]);
+  }
+}
+
+yLabel.splice(0, 1);
+xLabel.splice(0, 1);
+
+colJSON.name = colJSON.name.toString();
+rowJSON.name = rowJSON.name.toString();
+
+dataMethods(colJSON.children);
+dataMethods(rowJSON.children);
+
+function dataMethods(data) {
+  data.forEach(item => {
+    item.name = item.name.toString();
+    if (item.children) {
+      dataMethods(item.children);
+    }
+  });
+}
 
 const coloArr = [
   {
@@ -186,21 +232,8 @@ class HeatMapComponent extends Component {
         right: 0
       },
       gridSize: 0,
-      xLines: [
-        "1a",
-        "2a",
-        "3a",
-        "4a",
-        "5a",
-        "6a",
-        "7a",
-        "8a",
-        "9a",
-        "10a",
-        "11a",
-        "12a"
-      ],
-      yLines: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+      xLines: xLabel,
+      yLines: yLabel,
       backup_xLines: [],
       backup_yLines: []
     };
@@ -227,9 +260,9 @@ class HeatMapComponent extends Component {
       {
         width: Number.parseInt(clientWidth * 0.9),
         height: Number.parseInt(
-          clientWidth * 0.06 * yLines.length + margin.top + margin.bottom + 100
+          clientWidth * 0.021 * yLines.length + margin.top + margin.bottom + 120
         ),
-        gridSize: Number.parseInt(clientWidth * 0.06)
+        gridSize: Number.parseInt(clientWidth * 0.021)
       },
       () => {
         this.createHeatMap();
@@ -246,12 +279,12 @@ class HeatMapComponent extends Component {
         {
           width: Number.parseInt(clientWidth * 0.9),
           height: Number.parseInt(
-            clientWidth * 0.06 * yLines.length +
+            clientWidth * 0.021 * yLines.length +
               margin.top +
               margin.bottom +
-              100
+              120
           ),
-          gridSize: Number.parseInt(clientWidth * 0.06)
+          gridSize: Number.parseInt(clientWidth * 0.021)
         },
         () => {
           this.createHeatMap();
@@ -310,7 +343,7 @@ class HeatMapComponent extends Component {
     }
   };
 
-  selecteOtherChange = (value, type, obj_name, style) => {
+  selecteOtherChange = (value, type, obj_name) => {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
       type === "font"
@@ -383,7 +416,7 @@ class HeatMapComponent extends Component {
       横向树状图所需要的变量
     
     **/
-    const yLines_treeRoot = d3.hierarchy(data1);
+    const yLines_treeRoot = d3.hierarchy(rowJSON);
     d3.tree(yLines_treeRoot);
     //nodes
     const yLines_nodes = yLines_treeRoot.descendants();
@@ -409,7 +442,7 @@ class HeatMapComponent extends Component {
      * 
      */
 
-    const xLines_treeRoot = d3.hierarchy(data2);
+    const xLines_treeRoot = d3.hierarchy(colJSON);
     d3.tree(xLines_treeRoot);
     //nodes
     const xLines_nodes = xLines_treeRoot.descendants();
@@ -494,8 +527,9 @@ class HeatMapComponent extends Component {
       })
       .attr("transform", (d, i) => {
         return `translate(${i * gridSize +
+          5 +
           gridSize / 2 +
-          toRight},${yLines.length * gridSize + 10 + toBottom})rotate(-90)`;
+          toRight},${yLines.length * gridSize + 6 + toBottom})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
@@ -504,13 +538,13 @@ class HeatMapComponent extends Component {
 
     //数据的三个重要的值
     const data_tip = [
-      d3.min(dataSource, d => {
+      d3.min(dataSource1, d => {
         return d.value;
       }),
-      d3.median(dataSource, d => {
+      d3.median(dataSource1, d => {
         return d.value;
       }),
-      d3.max(dataSource, d => {
+      d3.max(dataSource1, d => {
         return d.value;
       })
     ];
@@ -525,7 +559,7 @@ class HeatMapComponent extends Component {
       .domain(data_tip_backup)
       .range(colors);
 
-    dataSource.sort((a, b) => {
+    dataSource1.sort((a, b) => {
       return a.value - b.value;
     });
 
@@ -534,7 +568,7 @@ class HeatMapComponent extends Component {
       .attr("class", "rect-container")
       .attr("transform", `translate(${margin.left},${margin.top})`)
       .selectAll(".rect")
-      .data(dataSource)
+      .data(dataSource1)
       .enter()
       .append("rect")
       .attr("class", d => {
@@ -610,7 +644,7 @@ class HeatMapComponent extends Component {
         `translate(${margin.left +
           gridSize * xLines.length +
           toRight +
-          60},${margin.top + toBottom})`
+          150},${margin.top + toBottom})`
       );
 
     const defs = legend_container.append("defs");
@@ -753,7 +787,7 @@ class HeatMapComponent extends Component {
       });
     }
 
-    getOutsideArr1(data1.children);
+    getOutsideArr1(rowJSON.children);
 
     const outsideX1 = [];
     outsideArr1.forEach(item => {
@@ -875,7 +909,7 @@ class HeatMapComponent extends Component {
       });
     }
 
-    getOutsideArr2(data2.children);
+    getOutsideArr2(colJSON.children);
 
     const outsideX2 = [];
     outsideArr2.forEach(item => {
@@ -1178,11 +1212,11 @@ class HeatMapComponent extends Component {
                   <div className="charts">
                     <div className="tips-content">
                       <div>
-                        <span>data</span>
+                        <span>Y</span>
                         <span className="data-tips"></span>
                       </div>
                       <div>
-                        <span>hour</span>
+                        <span>X</span>
                         <span className="hour-tips"></span>
                       </div>
                       <div>
