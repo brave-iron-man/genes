@@ -29,7 +29,6 @@ import "../../style/barplot";
 const { Option } = Select;
 Exporting(Highcharts);
 Highcharts3D(Highcharts);
-
 let timer = null; //定时器
 export default class Barplot extends Component {
   constructor(props) {

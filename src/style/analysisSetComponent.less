@@ -1,0 +1,116 @@
+.analysis-set-component {
+  .flex() {
+    display: flex;
+  }
+  .flex-wrap() {
+    flex-wrap: wrap;
+  }
+  .align-center() {
+    align-items: center;
+  }
+  .title {
+    font-size: 14px;
+    margin-right: 24px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.4);
+    font-family: "PingFang-SC-Medium", "PingFang-SC";
+  }
+  .asc-scheme-icon {
+    .flex();
+    justify-content: space-between;
+    align-items: center;
+  }
+  .as-component-group {
+    .flex();
+    margin-top: 26px;
+  }
+  .asc-group-ul {
+    display: flex;
+    flex-wrap: wrap;
+    width: 270px;
+  }
+  .ascg-ul-li {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 80px;
+    min-width: 80px;
+    height: 32px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    border-radius: 2px;
+    cursor: pointer;
+    border: 1px solid #e1e1e1;
+  }
+  .ascg-ul-li-active {
+    color: #1d6af2;
+    border-color: #1d6af2;
+  }
+  .ascgu-li-txt {
+    width: 80px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ascgu-li-check {
+    position: absolute;
+    bottom: 1px;
+    right: 0px;
+    width: 15px;
+    height: 15px;
+  }
+  .ascgu-li-check:after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 8px;
+    width: 50%;
+    height: 25%;
+    border: 2px solid #fff;
+    border-radius: 1px;
+    border-top: none;
+    border-right: none;
+    background: transparent;
+    transform: rotate(-45deg);
+  }
+  .ascgu-li-triangle {
+    position: absolute;
+    bottom: -15px;
+    right: -15px;
+    width: 0;
+    height: 0;
+    border: 14px solid;
+    transform: rotate(-225deg);
+    border-color: transparent transparent #1d6af2;
+  }
+}
+.analysis-set-popover {
+  display: flex;
+  flex-wrap: wrap;
+  width: 218px;
+  max-height: 126px;
+  overflow: auto;
+}
+.as-popover-li {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 60px;
+  height: 32px;
+  margin: 0 10px 10px 0;
+  font-size: 14px;
+  font-family: Helvetica;
+  color: rgba(0, 0, 0, 0.4);
+  border-radius: 2px;
+  cursor: pointer;
+  border: 1px solid #e1e1e1;
+}
+.as-popover-li:nth-child(3n) {
+  margin-right: 0;
+}
+.as-popover-li-active {
+  color: #1d6af2;
+  border-color: #1d6af2;
+}

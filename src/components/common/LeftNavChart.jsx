@@ -19,14 +19,9 @@ class LeftNav extends Component {
 
   componentDidMount() {
     // 合并图表
-    this.setState(
-      {
-        chartArr: [...this.state.chartArr, ...this.props.data]
-      },
-      () => {
-        console.log(this.state.chartArr);
-      }
-    );
+    this.setState({
+      chartArr: [...this.state.chartArr, ...this.props.data]
+    });
   }
 
   componentDidUpdate() {}

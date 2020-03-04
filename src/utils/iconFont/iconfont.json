@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "13266596",
+      "name": "cut",
+      "font_class": "cut",
+      "unicode": "e6a0",
+      "unicode_decimal": 59040
+    },
+    {
+      "icon_id": "13266597",
+      "name": "select",
+      "font_class": "select1",
+      "unicode": "e6a1",
+      "unicode_decimal": 59041
+    },
+    {
       "icon_id": "13264954",
       "name": "colour",
       "font_class": "colour",

@@ -90,7 +90,9 @@ class HomeNav extends React.Component {
           {/* logo */}
           <Link to="/chart" style={{ marginLeft: "0" }}>
             <img
-              src={require("../../image/logo.png")}
+              src={require("../../logo_2.svg")}
+              style={{ height: 32 }}
+              // src={require("../../image/logo.png")}
               alt=""
               // onClick={this.reloadFn}
               className="h-logo"
