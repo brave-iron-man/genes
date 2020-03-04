@@ -1,6 +1,10 @@
 import React, { Component } from "react";
 import { Select, Checkbox, Radio, Input } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
+import { IconFontSymbol } from "../IconFontComponent";
+
+const fontSize = { fontSize: "45px" };
+const { Option } = Select;
 
 class SelectComponent extends Component {
   selectChange = value => {
@@ -16,6 +20,36 @@ class SelectComponent extends Component {
         <div className="form-element">
           <Select defaultValue={value} onChange={this.selectChange}>
             {renderOptionMethod(selectOptionsArr)}
+          </Select>
+        </div>
+      </div>
+    );
+  }
+}
+
+class SelectIconComponent extends Component {
+  selectChange = value => {
+    this.props.selectChartChange(value);
+  };
+
+  render() {
+    const { selectOptionsArr, value, labelName } = this.props;
+    return (
+      <div className="form-details">
+        <span className="form-label">{labelName}</span>
+        <div className="form-element">
+          <Select defaultValue={value} onChange={this.selectChange}>
+            {selectOptionsArr.map((item, index) => {
+              return (
+                <Option key={index} value={item.value}>
+                  <span style={{ position: "absolute", top: "-7px" }}>
+                    <IconFontSymbol icon={item.icon} style={fontSize} />
+                  </span>
+                  <span style={{ marginRight: "55px" }}></span>
+                  {item.name}
+                </Option>
+              );
+            })}
           </Select>
         </div>
       </div>
@@ -236,6 +270,7 @@ class InputAddonAnalysisComponent extends Component {
 }
 
 export {
+  SelectIconComponent,
   SelectComponent,
   CheckboxComponent,
   RadioComponent,

@@ -118,7 +118,7 @@ class ConstructionNetwork extends Component {
                       icon="icon-image"
                       style={{ marginRight: "5px" }}
                     />
-                    结果统计图
+                    图(Figures)
                   </span>
                 }
                 key="firstTab"
@@ -142,7 +142,7 @@ class ConstructionNetwork extends Component {
                 tab={
                   <span>
                     <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
-                    结果统计表
+                    表(Tables)
                   </span>
                 }
                 key="secondTab"

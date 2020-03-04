@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "13264954",
+      "name": "colour",
+      "font_class": "colour",
+      "unicode": "e69f",
+      "unicode_decimal": 59039
+    },
+    {
+      "icon_id": "13260108",
+      "name": "line_download",
+      "font_class": "line_download",
+      "unicode": "e69c",
+      "unicode_decimal": 59036
+    },
+    {
+      "icon_id": "13260109",
+      "name": "add_group",
+      "font_class": "add_group",
+      "unicode": "e69d",
+      "unicode_decimal": 59037
+    },
+    {
+      "icon_id": "13260110",
+      "name": "edit",
+      "font_class": "edit",
+      "unicode": "e69e",
+      "unicode_decimal": 59038
+    },
+    {
+      "icon_id": "13259728",
+      "name": "right_legend",
+      "font_class": "right_legend",
+      "unicode": "e698",
+      "unicode_decimal": 59032
+    },
+    {
+      "icon_id": "13259732",
+      "name": "left_legend",
+      "font_class": "left_legend",
+      "unicode": "e699",
+      "unicode_decimal": 59033
+    },
+    {
+      "icon_id": "13259737",
+      "name": "bottom_legend",
+      "font_class": "bottom_legend",
+      "unicode": "e69a",
+      "unicode_decimal": 59034
+    },
+    {
+      "icon_id": "13259741",
+      "name": "top_legend",
+      "font_class": "top_legend",
+      "unicode": "e69b",
+      "unicode_decimal": 59035
+    },
+    {
       "icon_id": "13016375",
       "name": "reference",
       "font_class": "reference",

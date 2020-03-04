@@ -599,9 +599,9 @@ class PrintPreview extends Component {
                         </div>
                         <div className="image-title">序列长度分布图</div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/Length_Distribution.png")}
-                          />
+                          /> */}
                         </div>
                       </div>
                     </div>
@@ -708,7 +708,7 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title">分类学注释结果统计图</div>
                         <div className="image-contents">
-                          <img src={require("./images/OTU_count.png")} />
+                          {/* <img src={require("./images/OTU_count.png")} /> */}
                         </div>
                       </div>
                     </div>
@@ -800,7 +800,7 @@ class PrintPreview extends Component {
                           各水平微生物分类单元数统计图
                         </div>
                         <div className="image-contents">
-                          <img src={require("./images/species_count.png")} />
+                          {/* <img src={require("./images/species_count.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：横坐标依据样本名排列，纵坐标为门、纲、目、科、属、种六个水平各自含有的分类单元数。
@@ -839,7 +839,7 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title">属水平物种组成柱状图</div>
                         <div className="image-contents">
-                          <img src={require("./images/bar_phylum.png")} />
+                          {/* <img src={require("./images/bar_phylum.png")} /> */}
                         </div>
                       </div>
                     </div>
@@ -867,9 +867,9 @@ class PrintPreview extends Component {
                           带丰度信息的物种分类等级树
                         </div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/cladogram.taxonomy.0.0005.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：在分类等级树各分枝节点的饼图(阈值0.05%)，展示了该分类单元在各样本/分组中的组成比例，
@@ -897,9 +897,9 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/graphlan_willcoxon.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：该图的中间圆形区域是该Treat下所有ASV/OTU代表序列的进化树，前10个门以不同颜色圆点指示；内环为热图，展示了每个ASV/OTU在样本中的分布情况，其相对丰度从高到低对应颜色从红到绿；其后几个环指示了各个ASV/OTU对应的相对丰度最高的组，而最后一个环颜色的有无则指示了ASV/OTU的丰度在该组(丰度最高)样本与其余样本之间差异的显著与否(使用wilcoxon秩和检验，取FDR校正的p值0.05为显著)；外圈为丰度柱状图，柱子长度单位为log2(CPM/n)(CPM:
@@ -992,7 +992,7 @@ class PrintPreview extends Component {
                           Alpha多样性指数的分组箱线图
                         </div>
                         <div className="image-contents">
-                          <img src={require("./images/alpha_boxplot.png")} />
+                          {/* <img src={require("./images/alpha_boxplot.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：每个panel对应一种alpha多样性指数,在其顶端灰色区域标识。每个panel中，横坐标为分组标签，纵坐标为相应alpha多样性指数的值。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
@@ -1045,7 +1045,7 @@ class PrintPreview extends Component {
                           Specaccum物种累积曲线图
                         </div>
                         <div className="image-contents">
-                          <img src={require("./images/specaccum.png")} />
+                          {/* <img src={require("./images/specaccum.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：可通过Metric下拉菜单选择相应的alpha多样指数；横坐标为抽平深度，纵坐标为10次计算的alpha多样性指数的箱线图。曲线的平缓程度反映了测序深度对于观测样本多样性的影响大小，曲线越平缓，表明测序结果已足够反映当前样本所包含的多样性，继续增加测序深度已无法检测到大量的尚未发现的新ASV/OTU；反之，则表明alpha多样性尚未接近饱和。
@@ -1075,7 +1075,7 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title">丰度等级曲线图</div>
                         <div className="image-contents">
-                          <img src={require("./images/rabund.png")} />
+                          {/* <img src={require("./images/rabund.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：横坐标为按丰度大小排列的ASV/OTU的序号；纵坐标为每个ASV/OTU在该样本(组)中的丰度(均值)的log2对数值；每条折线代表一个样本(组)，折线在横轴上的长度反映了该样本(组)在该丰度中的ASV/OTU数。折线的平缓程度，反映了群落组成的均匀度，折线越平缓，则群落中各ASV/OTU间的丰度差异越小，群落组成的均匀度越高，折线越陡峭，则均匀度越低。/OTU；反之，则表明alpha多样性尚未接近饱和。
@@ -1140,9 +1140,9 @@ class PrintPreview extends Component {
                           PCoA分析的样本二维排序图
                         </div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/PCoA.jaccard.common.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。为了作图美观，默认设置两个坐标轴的物理单位长度比值为1(与其解释度比值不同)，此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的群落组成越相似。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
@@ -1173,9 +1173,9 @@ class PrintPreview extends Component {
                           PCoA分析的样本二维排序图
                         </div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/nmds.jaccard.common.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。为了作图美观，默认设置两个坐标轴的物理单位长度比值为1(与其解释度比值不同)，此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的群落组成越相似。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。{" "}
@@ -1210,7 +1210,7 @@ class PrintPreview extends Component {
                           基于样本距离矩阵的UPGMA聚类树
                         </div>
                         <div className="image-contents">
-                          <img src={require("./images/upgma_jaccard.png")} />
+                          {/* <img src={require("./images/upgma_jaccard.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：样本根据彼此之间的相似度聚类，样本间的分枝长度越短，两样本越相似。
@@ -1276,7 +1276,7 @@ class PrintPreview extends Component {
                           基于距离矩阵的多组比较箱线图及差异检验
                         </div>
                         <div className="image-contents">
-                          <img src={require("./images/fresh-boxplots.png")} />
+                          {/* <img src={require("./images/fresh-boxplots.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           样本根据彼此之间的相似度聚类，样本间的分枝长度越短，两样本越相似。该网页分三部分，第一部分“Overview”显示了当前分析使用的方法，相关参数，以及总体显著性(p-value)；第二部分“Group
@@ -1360,7 +1360,7 @@ class PrintPreview extends Component {
                           样本(组)ASV/OTU的韦恩图
                         </div>
                         <div className="image-contents">
-                          <img src={require("./images/venn.plot.png")} />
+                          {/* <img src={require("./images/venn.plot.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           每个椭圆代表一个样本(组)，椭圆间的重叠区域指示样本(组)间的共有ASV/OTU，每个区块的数字指示该区块所包含的ASV/OTU的数目。
@@ -1388,9 +1388,9 @@ class PrintPreview extends Component {
                           物种聚类的属水平物种组成热图
                         </div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/heatmap.taxa_clustered.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：在对样本聚类的图中，样本按照物种组成数据的欧式距离(euclidean
@@ -1454,7 +1454,7 @@ class PrintPreview extends Component {
                           PCA分析的物种载荷图和样本二维排序图
                         </div>
                         <div className="image-contents">
-                          <img src={require("./images/PCA.common.png")} />
+                          {/* <img src={require("./images/PCA.common.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           注：左图每个点代表一个物种(默认为属)，点的横坐标和纵坐标可分别认为是该物种对样本在这两个维度上差异的贡献大小；两个坐标轴括号中的百分数分别为所有样本在该维度上的物种丰度组成差异占总差异的比值；默认设置两个坐标轴的物理单位长度比值与其解释度比值相同，从而物种对于样本组间组成差异的贡献与其到坐标轴的距离之和呈正比，并以颜色从黄到红指示其数值从小到大。右图每个点代表一个样本，不同颜色的点指示不同样本(组)。为了作图美观，默认设置两个坐标轴的物理单位长度比值为1(与其解释度比值不同)，此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本间的物种丰度组成在相应维度中越相似。我们提供了三种样本排序图展示方式，其中带椭圆形虚线圈的为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
@@ -1507,9 +1507,9 @@ class PrintPreview extends Component {
                           PCA分析的物种载荷图和样本二维排序图
                         </div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/fresh_enriched_core_microbe_to_salt.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：在以上两图分别采用ASV/OTU在分组A或B出现频次大于等于0.5(默认值)作为条件，对metagenomeSeq分析结果进行过滤。图中，横坐标为ASV/OTU按照其英文分类学信息名称(从门到种的信息)的排序；纵坐标为-log10(adj-Pvalue)值，差异越显著，Y轴位置越高。坐标系内每个圆点或圈代表1个ASV/OTU，大小代表其相对丰度(以log2(CPM/n)为单位；CPM:
@@ -1566,9 +1566,9 @@ class PrintPreview extends Component {
                           基于metagenomeSeq分析的差异ASV/OTU的曼哈顿图
                         </div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/lefse_effect_size_rank.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：LDA效应值柱状图：纵坐标为组间具有显著差异的分类单元，横坐标则以条形图直观地展示各分类单元的LDA分析对数得分值。分类单元按照得分值大小进行排序，以此描述它们在样本分组中的特异性。长度越长表明该分类单元的差异越显著，条形图的颜色指示了该分类单元所对应的丰度最高的样本分组。分类学分枝图：展示了样本群落中从门到属(从内圈到外圈)主要分类单元的分类等级关系。节点大小对应于该分类单元的平均相对丰度；空心节点代表组间差异不显著的分类单元，而其它颜色(如绿色和红色)的节点则表明这些分类单元体现出显著的组间差异，且在该色所代表分组样本中丰度较高。字母则标识了组间存在显著差异的分类单元的名称。相对丰度分布:
@@ -1643,7 +1643,7 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         <div className="image-contents">
-                          <img src={require("./images/OPLS-DA.common.png")} />
+                          {/* <img src={require("./images/OPLS-DA.common.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：在左图每个点代表一个物种(默认为属)，点的横坐标和纵坐标为该物种的VIP值(Variable
@@ -1712,9 +1712,9 @@ class PrintPreview extends Component {
                           重要性前100的ASV/OTU/taxa热图
                         </div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/feature_importance.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：模型预测准确性图：纵坐标为样本真实标签，横坐标为样本由分类器预测的标签；以行为单位查看，每一行中(即每一个分组中)，颜色的深浅标识了对该组样本被预测为相应标签(横坐标)的比例。由于横纵坐标的排列顺序一致，主对角线上的颜色越深，主对角线之外的颜色越浅，表明模型预测的准确率越高。热图：横坐标为物种对于分类器模型的重要性打分值，纵坐标为ASV/OTU名，或是在门、纲、目、科或属水平的分类单元名。从上到下，物种在影响分组的重要性上依次递减；可认为这些重要性靠前的物种是组间差异的标志物种。{" "}
@@ -1749,7 +1749,7 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         <div className="image-contents">
-                          <img src={require("./images/network_module.png")} />
+                          {/* <img src={require("./images/network_module.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识前10个节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。客户可使用.gml文件在gephi、Cytoscape软件中打开，通过改变节点颜色来注释该节点的各种拓扑学属性。{" "}
@@ -1809,9 +1809,9 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/network_degree_distribution.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：网络的度分布：纵坐标为节点的度(degree)，横坐标为具有相应度的节点数。随机网络(Random
@@ -1845,9 +1845,9 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/subnetwork_module_top50.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：网络的度分布：节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，图中只显示了样本平均丰度前50的ASV/OTU，以不同的颜色标识前10个(或以内)节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。
@@ -1961,9 +1961,9 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/PCoA.bray_curtis_EC_pred_metagenome_unstrat_norm.txt.common.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。为了作图美观，默认设置两个坐标轴的物理单位长度比值为1(与其解释度比值不同)，此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的功能组成越相似。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。{" "}
@@ -2011,7 +2011,7 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         <div className="image-contents">
-                          <img src={require("./images/KEGG_occur.png")} />
+                          {/* <img src={require("./images/KEGG_occur.png")} /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：KEGG二级功能通路丰度图：横坐标为功能通路的丰度(单位为每百万KO)，纵坐标为KEGG第二分类层次的功能通路，最右侧为该通路所属的第一层次通路。这里展示的是所有样本的平均丰度。MetaCyc二级功能通路丰度图：横坐标为功能通路的丰度(单位为每百万KO)，纵坐标为KEGG第二分类层次的功能通路，最右侧为该通路所属的第一层次通路。这里展示的是所有样本的平均丰度。默认不展示MetaCyc的Superpathway。{" "}
@@ -2058,9 +2058,9 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/BZC_vs_CFC_pathway_metagenomeseq.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：横轴logFC的正值代表A组相对B组上调(log2(fold
@@ -2091,9 +2091,9 @@ class PrintPreview extends Component {
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         <div className="image-contents">
-                          <img
+                          {/* <img
                             src={require("./images/3-HYDROXYPHENYLACETATE-DEGRADATION-PWY.png")}
-                          />
+                          /> */}
                         </div>
                         <div className="image-tips image-tip1">
                           图注：横坐标为不同的样本标签，以不同颜色标签其分组，分组内样本的排序按照数据的相似性排序；纵坐标为代谢通路的相对丰度；以不同颜色分层展示同一分类水平(默认采用属水平)下不同分类单元物种对该代谢通路的贡献值。

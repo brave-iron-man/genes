@@ -18,7 +18,7 @@ import {
   SelectAnalysisComponent,
   InputAddonAnalysisComponent,
   RadioAnalysisComponent,
-  SelectComponent,
+  SelectIconComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
@@ -35,23 +35,26 @@ const { Panel } = Collapse;
 
 const coloArr = [
   {
-    name: "颜色一",
-    value: "first_color"
+    name: "方案一",
+    value: "first_color",
+    icon: "icon-colour"
   },
   {
-    name: "颜色二",
-    value: "second_color"
+    name: "方案二",
+    value: "second_color",
+    icon: "icon-colour"
   },
   {
-    name: "颜色三",
-    value: "third_color"
+    name: "方案三",
+    value: "third_color",
+    icon: "icon-colour"
   }
 ];
 
 const valueArr = {
-  first_color: ["#FFB6C1", "#CC66FF", "#DC143C"],
-  second_color: ["#800080", "#00FA9A", "#FF7F50"],
-  third_color: ["#000000", "#40E0D0", "#D8BFD8"]
+  first_color: ["#E76552", "#59DAA7", "#F6BD15"],
+  second_color: ["#E76552", "#59DAA7", "#F6BD15"],
+  third_color: ["#E76552", "#59DAA7", "#F6BD15"]
 };
 
 class StochasticAnalysis extends Component {
@@ -119,7 +122,7 @@ class StochasticAnalysis extends Component {
         }
       ],
       chartSet: {
-        color_name: "third_color",
+        color_name: "first_color",
         add_grid: true
       },
       themeSet: {
@@ -189,7 +192,7 @@ class StochasticAnalysis extends Component {
 
     window.addEventListener("resize", this.resizeChange);
     const resize_node = document.getElementById("left-process-content");
-    const { clientWidth, clientHeight } = resize_node;
+    const { clientWidth } = resize_node;
     const { margin, yLines } = this.state;
     this.setState(
       {
@@ -814,7 +817,7 @@ class StochasticAnalysis extends Component {
                       icon="icon-image"
                       style={{ marginRight: "5px" }}
                     />
-                    结果统计图
+                    图(Figures)
                   </span>
                 }
                 key="firstTab"
@@ -852,7 +855,7 @@ class StochasticAnalysis extends Component {
                 tab={
                   <span>
                     <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
-                    结果统计表
+                    表(Tables)
                   </span>
                 }
                 key="secondTab"
@@ -958,7 +961,7 @@ class StochasticAnalysis extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
+                          <SelectIconComponent
                             selectOptionsArr={coloArr}
                             value={chartSet.color_name}
                             labelName="图表颜色"
