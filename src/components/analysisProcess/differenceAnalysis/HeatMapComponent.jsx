@@ -4,7 +4,7 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import { customPanelStyle, plotColor } from "../../../utils/utils";
+import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import { heatMapComponent_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -14,6 +14,7 @@ import {
   InputAddonAnalysisComponent,
   RadioAnalysisComponent,
   SelectComponent,
+  SelectIconComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -27,8 +28,29 @@ const { Panel } = Collapse;
 var data1 = require("./data1.json");
 var data2 = require("./data2.json");
 
-var backup_xLines = [];
-var backup_yLines = [];
+const coloArr = [
+  {
+    name: "方案一",
+    value: "first_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "方案二",
+    value: "second_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "方案三",
+    value: "third_color",
+    icon: "icon-colour"
+  }
+];
+
+const valueArr = {
+  first_color: ["#E76552", "#59DAA7", "#F6BD15"],
+  second_color: ["#E76552", "#59DAA7", "#F6BD15"],
+  third_color: ["#E76552", "#59DAA7", "#F6BD15"]
+};
 
 class HeatMapComponent extends Component {
   constructor(props) {
@@ -140,9 +162,9 @@ class HeatMapComponent extends Component {
         }
       ],
       chartSet: {
-        color_name: "Accent",
-        add_grid: false,
-        clustering: "none"
+        color_name: "first_color",
+        add_grid: true,
+        clustering: "cols_rows"
       },
       themeSet: {
         main_title: "",
@@ -159,12 +181,11 @@ class HeatMapComponent extends Component {
       height: 0,
       margin: {
         top: 50,
-        left: 50,
-        bottom: 0,
+        left: 0,
+        bottom: 50,
         right: 0
       },
-      gridSize: 40,
-      colors: ["#000000", "#00CD00", "#FF0000"],
+      gridSize: 0,
       xLines: [
         "1a",
         "2a",
@@ -179,7 +200,9 @@ class HeatMapComponent extends Component {
         "11a",
         "12a"
       ],
-      yLines: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+      yLines: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+      backup_xLines: [],
+      backup_yLines: []
     };
   }
 
@@ -198,12 +221,15 @@ class HeatMapComponent extends Component {
     window.addEventListener("resize", this.resizeChange);
 
     const resize_node = document.getElementById("left-process-content");
-    const { clientWidth, clientHeight } = resize_node;
+    const { clientWidth } = resize_node;
+    const { margin, yLines } = this.state;
     this.setState(
       {
         width: Number.parseInt(clientWidth * 0.9),
-        height: Number.parseInt(clientHeight * 0.9),
-        gridSize: Number.parseInt(clientWidth * 0.05)
+        height: Number.parseInt(
+          clientWidth * 0.06 * yLines.length + margin.top + margin.bottom + 100
+        ),
+        gridSize: Number.parseInt(clientWidth * 0.06)
       },
       () => {
         this.createHeatMap();
@@ -214,12 +240,18 @@ class HeatMapComponent extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
+    const { margin, yLines } = this.state;
     if (clientWidth != null && clientHeight != null) {
       this.setState(
         {
           width: Number.parseInt(clientWidth * 0.9),
-          height: Number.parseInt(clientHeight * 0.9),
-          gridSize: Number.parseInt(clientWidth * 0.05)
+          height: Number.parseInt(
+            clientWidth * 0.06 * yLines.length +
+              margin.top +
+              margin.bottom +
+              100
+          ),
+          gridSize: Number.parseInt(clientWidth * 0.06)
         },
         () => {
           this.createHeatMap();
@@ -325,8 +357,9 @@ class HeatMapComponent extends Component {
   submitClick = () => {};
 
   updateChart = () => {
-    console.log(this.state.chartSet);
-    console.log(this.state.themeSet);
+    this.createHeatMap();
+    // console.log(this.state.chartSet);
+    // console.log(this.state.themeSet);
   };
 
   /*
@@ -343,6 +376,8 @@ class HeatMapComponent extends Component {
 
   createHeatMap = () => {
     var that = this;
+    this.state.backup_xLines = [];
+    this.state.backup_yLines = [];
     /*
     
       横向树状图所需要的变量
@@ -406,8 +441,11 @@ class HeatMapComponent extends Component {
       height,
       margin,
       gridSize,
-      colors
+      chartSet,
+      themeSet
     } = this.state;
+
+    const colors = valueArr[chartSet.color_name];
 
     d3.selectAll(".charts")
       .select("svg")
@@ -558,7 +596,7 @@ class HeatMapComponent extends Component {
         return colorScale(d.value);
       })
       .style("stroke", "#fefefe")
-      .style("stroke-width", "0px")
+      .style("stroke-width", chartSet.add_grid ? "0.7px" : "0px")
       .style("opacity", 0.2)
       .transition()
       .duration(1500)
@@ -634,6 +672,16 @@ class HeatMapComponent extends Component {
       .attr("font-size", "12px")
       .attr("font-family", "Arial");
 
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .append("text")
+      .attr("transform", `translate(${width / 2} 25)`)
+      .attr("text-anchor", "middle")
+      .text(themeSet.main_title)
+      .attr("font-size", themeSet.main_title_size + "px")
+      .attr("font-family", themeSet.main_title_font)
+      .attr("fill", themeSet.main_title_color);
     /*
     
   
@@ -676,7 +724,7 @@ class HeatMapComponent extends Component {
 
     //树的深度每层乘以一定的系数
     yLines_nodes.forEach(item => {
-      backup_yLines.push({
+      this.state.backup_yLines.push({
         id: "yLines_" + item.id,
         name: item.data.name,
         isClick: false
@@ -741,7 +789,7 @@ class HeatMapComponent extends Component {
       });
     });
 
-    transverse_tree
+    const _transverseFunLine = transverse_tree
       .selectAll("path.links")
       .data(yLines_links, d => {
         return d.target.id;
@@ -755,11 +803,14 @@ class HeatMapComponent extends Component {
       .style("fill", "none")
       .style("stroke", "#e3e3e3")
       .style("stroke-width", "2px")
-      .attr("d", this.transverseFunLine)
       .on("click", function() {
         const self = this;
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
+
+    if (chartSet.clustering === "cols") {
+      _transverseFunLine.attr("d", this.transverseFunLine);
+    }
 
     /**
      *
@@ -794,11 +845,12 @@ class HeatMapComponent extends Component {
 
     //树的深度每层乘以一定的系数
     xLines_nodes.forEach(item => {
-      backup_xLines.push({
+      this.state.backup_xLines.push({
         id: "xLines_" + item.id,
         name: item.data.name,
         isClick: false
       });
+
       if (item.children) {
         if (item.depth === 1) {
           item.y = 2;
@@ -859,7 +911,7 @@ class HeatMapComponent extends Component {
       });
     });
 
-    portrait_tree
+    const _portraitFunLine = portrait_tree
       .selectAll("path.links")
       .data(xLines_links, d => {
         return d.target.id;
@@ -873,11 +925,19 @@ class HeatMapComponent extends Component {
       .style("fill", "none")
       .style("stroke", "#e3e3e3")
       .style("stroke-width", "2px")
-      .attr("d", this.portraitFunLine)
       .on("click", function() {
         const self = this;
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
+
+    if (chartSet.clustering === "rows") {
+      _portraitFunLine.attr("d", this.portraitFunLine);
+    }
+
+    if (chartSet.clustering === "cols_rows") {
+      _portraitFunLine.attr("d", this.portraitFunLine);
+      _transverseFunLine.attr("d", this.transverseFunLine);
+    }
   };
 
   mouseOperation = (nodes_arr, self, lines_tip) => {
@@ -889,13 +949,13 @@ class HeatMapComponent extends Component {
     const selectedX = [];
     const selectedY = [];
     this.getAllChildrenMethod(now_id_item.parent, id_arr, lines_tip);
-    backup_xLines.forEach(item => {
+    this.state.backup_xLines.forEach(item => {
       if (item.isClick) {
         selectedX.push(item);
       }
     });
 
-    backup_yLines.forEach(item => {
+    this.state.backup_yLines.forEach(item => {
       if (item.isClick) {
         selectedY.push(item);
       }
@@ -904,7 +964,7 @@ class HeatMapComponent extends Component {
     if (lines_tip === "xLines") {
       let isSame = this.arrMethod(selectedX, id_arr);
       id_arr.forEach(item => {
-        backup_xLines.forEach(data => {
+        this.state.backup_xLines.forEach(data => {
           if (id_arr.length === selectedX.length && isSame) {
             if (item.id === data.id) {
               item.isClick = data.isClick;
@@ -918,7 +978,7 @@ class HeatMapComponent extends Component {
     } else {
       let isSamey = this.arrMethod(selectedY, id_arr);
       id_arr.forEach(item => {
-        backup_yLines.forEach(data => {
+        this.state.backup_yLines.forEach(data => {
           if (id_arr.length === selectedY.length && isSamey) {
             if (item.id === data.id) {
               item.isClick = data.isClick;
@@ -950,14 +1010,14 @@ class HeatMapComponent extends Component {
       if (lines_tip === "xLines") {
         if (item.isClick) {
           d3.select(`#${item.id}`).attr("class", "links");
-          backup_xLines.forEach(data => {
+          this.state.backup_xLines.forEach(data => {
             if (item.id === data.id) {
               data.isClick = false;
             }
           });
         } else {
           d3.select(`#${item.id}`).attr("class", "links_select");
-          backup_xLines.forEach(data => {
+          this.state.backup_xLines.forEach(data => {
             if (item.id === data.id) {
               data.isClick = true;
             }
@@ -966,14 +1026,14 @@ class HeatMapComponent extends Component {
       } else {
         if (item.isClick) {
           d3.select(`#${item.id}`).attr("class", "links");
-          backup_yLines.forEach(data => {
+          this.state.backup_yLines.forEach(data => {
             if (item.id === data.id) {
               data.isClick = false;
             }
           });
         } else {
           d3.select(`#${item.id}`).attr("class", "links_select");
-          backup_yLines.forEach(data => {
+          this.state.backup_yLines.forEach(data => {
             if (item.id === data.id) {
               data.isClick = true;
             }
@@ -1109,7 +1169,7 @@ class HeatMapComponent extends Component {
                       icon="icon-image"
                       style={{ marginRight: "5px" }}
                     />
-                    结果统计图
+                    图(Figures)
                   </span>
                 }
                 key="firstTab"
@@ -1137,7 +1197,7 @@ class HeatMapComponent extends Component {
                 tab={
                   <span>
                     <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
-                    结果统计表
+                    表(Tables)
                   </span>
                 }
                 key="secondTab"
@@ -1252,8 +1312,8 @@ class HeatMapComponent extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
-                            selectOptionsArr={plotColor}
+                          <SelectIconComponent
+                            selectOptionsArr={coloArr}
                             value={chartSet.color_name}
                             labelName="图表颜色"
                             selectChartChange={value =>
