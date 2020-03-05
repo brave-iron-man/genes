@@ -17,6 +17,7 @@ import {
   SelectIconComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
@@ -235,7 +236,8 @@ class HeatMapComponent extends Component {
       xLines: xLabel,
       yLines: yLabel,
       backup_xLines: [],
-      backup_yLines: []
+      backup_yLines: [],
+      analysisVisible: false
     };
   }
 
@@ -255,14 +257,16 @@ class HeatMapComponent extends Component {
 
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth } = resize_node;
-    const { margin, yLines } = this.state;
+    const { margin, yLines, xLines } = this.state;
     this.setState(
       {
-        width: Number.parseInt(clientWidth * 0.9),
-        height: Number.parseInt(
-          clientWidth * 0.021 * yLines.length + margin.top + margin.bottom + 120
+        width: Number.parseInt(
+          clientWidth * 0.02 * xLines.length + margin.left + margin.right + 245
         ),
-        gridSize: Number.parseInt(clientWidth * 0.021)
+        height: Number.parseInt(
+          clientWidth * 0.02 * yLines.length + margin.top + margin.bottom + 100
+        ),
+        gridSize: Number.parseInt(clientWidth * 0.02)
       },
       () => {
         this.createHeatMap();
@@ -273,18 +277,23 @@ class HeatMapComponent extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
-    const { margin, yLines } = this.state;
+    const { margin, yLines, xLines } = this.state;
     if (clientWidth != null && clientHeight != null) {
       this.setState(
         {
-          width: Number.parseInt(clientWidth * 0.9),
+          width: Number.parseInt(
+            clientWidth * 0.02 * xLines.length +
+              margin.left +
+              margin.right +
+              245
+          ),
           height: Number.parseInt(
-            clientWidth * 0.021 * yLines.length +
+            clientWidth * 0.02 * yLines.length +
               margin.top +
               margin.bottom +
-              120
+              100
           ),
-          gridSize: Number.parseInt(clientWidth * 0.021)
+          gridSize: Number.parseInt(clientWidth * 0.02)
         },
         () => {
           this.createHeatMap();
@@ -391,8 +400,6 @@ class HeatMapComponent extends Component {
 
   updateChart = () => {
     this.createHeatMap();
-    // console.log(this.state.chartSet);
-    // console.log(this.state.themeSet);
   };
 
   /*
@@ -541,9 +548,13 @@ class HeatMapComponent extends Component {
       d3.min(dataSource1, d => {
         return d.value;
       }),
-      d3.median(dataSource1, d => {
+      (d3.min(dataSource1, d => {
         return d.value;
-      }),
+      }) +
+        d3.max(dataSource1, d => {
+          return d.value;
+        })) /
+        2,
       d3.max(dataSource1, d => {
         return d.value;
       })
@@ -644,7 +655,7 @@ class HeatMapComponent extends Component {
         `translate(${margin.left +
           gridSize * xLines.length +
           toRight +
-          150},${margin.top + toBottom})`
+          140},${margin.top + toBottom})`
       );
 
     const defs = legend_container.append("defs");
@@ -1169,6 +1180,13 @@ class HeatMapComponent extends Component {
   
   */
 
+  // 显示隐藏修改样品名称
+  showRenameAlert = () => {
+    this.setState(state => ({
+      analysisVisible: state.analysisVisible ? false : true
+    }));
+  };
+
   render() {
     const {
       treat,
@@ -1208,7 +1226,18 @@ class HeatMapComponent extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
+                <div>
+                  <AnalysisRecordComponent
+                    {...{
+                      visible: this.state.analysisVisible,
+                      showRenameAlert: this.showRenameAlert
+                    }}
+                  />
+                </div>
+                <div
+                  className="project-overview"
+                  style={{ height: "600px", overflow: "auto" }}
+                >
                   <div className="charts">
                     <div className="tips-content">
                       <div>

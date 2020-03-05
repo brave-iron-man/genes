@@ -21,6 +21,7 @@ import {
   SelectIconComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
@@ -162,7 +163,8 @@ class StochasticAnalysis extends Component {
         "11a",
         "12a"
       ],
-      yLines: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+      yLines: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+      analysisVisible: false
     };
   }
 
@@ -193,10 +195,12 @@ class StochasticAnalysis extends Component {
     window.addEventListener("resize", this.resizeChange);
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth } = resize_node;
-    const { margin, yLines } = this.state;
+    const { margin, yLines, xLines } = this.state;
     this.setState(
       {
-        width: Number.parseInt(clientWidth * 0.9),
+        width: Number.parseInt(
+          clientWidth * 0.05 * xLines.length + margin.left + margin.right + 190
+        ),
         height: Number.parseInt(
           clientWidth * 0.04 * yLines.length + margin.top + margin.bottom + 50
         ),
@@ -213,11 +217,16 @@ class StochasticAnalysis extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
-    const { margin, yLines } = this.state;
+    const { margin, yLines, xLines } = this.state;
     if (clientWidth != null && clientHeight != null) {
       this.setState(
         {
-          width: Number.parseInt(clientWidth * 0.9),
+          width: Number.parseInt(
+            clientWidth * 0.05 * xLines.length +
+              margin.left +
+              margin.right +
+              190
+          ),
           height: Number.parseInt(
             clientWidth * 0.04 * yLines.length + margin.top + margin.bottom + 50
           ),
@@ -388,8 +397,6 @@ class StochasticAnalysis extends Component {
 
   updateChart = () => {
     this.createHeatMap();
-    // console.log(this.state.chartSet);
-    // console.log(this.state.themeSet);
   };
 
   /*
@@ -611,9 +618,13 @@ class StochasticAnalysis extends Component {
       d3.min(dataSource, d => {
         return d.value;
       }),
-      d3.median(dataSource, d => {
+      (d3.min(dataSource, d => {
         return d.value;
-      }),
+      }) +
+        d3.max(dataSource, d => {
+          return d.value;
+        })) /
+        2,
       d3.max(dataSource, d => {
         return d.value;
       })
@@ -781,6 +792,13 @@ class StochasticAnalysis extends Component {
       .attr("font-family", "Arial");
   };
 
+  // 显示隐藏修改样品名称
+  showRenameAlert = () => {
+    this.setState(state => ({
+      analysisVisible: state.analysisVisible ? false : true
+    }));
+  };
+
   render() {
     const {
       classificationLevelOptions,
@@ -822,7 +840,18 @@ class StochasticAnalysis extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
+                <div>
+                  <AnalysisRecordComponent
+                    {...{
+                      visible: this.state.analysisVisible,
+                      showRenameAlert: this.showRenameAlert
+                    }}
+                  />
+                </div>
+                <div
+                  className="project-overview"
+                  style={{ height: "600px", overflow: "auto" }}
+                >
                   <div className="charts">
                     <div className="tips-content">
                       <div>
