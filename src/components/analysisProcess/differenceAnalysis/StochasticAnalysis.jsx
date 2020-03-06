@@ -554,17 +554,18 @@ class StochasticAnalysis extends Component {
 
     //计算矩形框中的各条形图的位置
     let spot_obj_arr = [];
-    importanceData.forEach((items, index) => {
+
+    for (let i = 0; i < importanceData.length; i++) {
       let spot_obj = {
         x: 10,
-        y: index * gridSize_H + (gridSize_H * (1 / 5)) / 2,
-        w: linerScale(Number.parseFloat(items.value)),
+        y: i * gridSize_H + (gridSize_H * (1 / 5)) / 2,
+        w: linerScale(Number.parseFloat(importanceData[i].value)),
         h: gridSize_H * (4 / 5),
-        value: items.value,
-        name: items.name
+        value: importanceData[i].value,
+        name: importanceData[i].name
       };
       spot_obj_arr.push(spot_obj);
-    });
+    }
 
     bar_container
       .append("g")
