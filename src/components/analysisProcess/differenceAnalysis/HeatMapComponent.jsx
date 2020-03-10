@@ -25,14 +25,15 @@ import $ from "jquery";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
-var dataJson = require("./data.json");
-var dataArr = dataJson.matrix,
+const dataJson = require("./data.json");
+let dataArr = dataJson.matrix,
   yLabel = [],
   xLabel = [],
   newArr = [],
-  dataSource1 = [],
+  dataSource = [],
   colJSON = dataJson.colJSON,
-  rowJSON = dataJson.rowJSON;
+  rowJSON = dataJson.rowJSON,
+  groupArr = dataJson.groupArr;
 
 for (let i = 0; i < dataArr.length; i++) {
   yLabel.push(dataArr[i][0]);
@@ -53,7 +54,7 @@ for (let i = 0; i < dataArr.length; i++) {
 for (let i = 0; i < newArr.length; i++) {
   if (newArr[i].value !== "") {
     newArr[i]["id"] = i;
-    dataSource1.push(newArr[i]);
+    dataSource.push(newArr[i]);
   }
 }
 
@@ -75,6 +76,21 @@ function dataMethods(data) {
     }
   }
 }
+
+const group_backup = [];
+groupArr.forEach(item => {
+  group_backup.push(item.group);
+});
+const uniqueArr = [...new Set(group_backup)];
+
+groupArr.forEach(item => {
+  item["groupIndex"] = uniqueArr.indexOf(item.group);
+});
+
+const groupScale = d3
+  .scaleLinear()
+  .domain([0, uniqueArr.length - 1])
+  .range(["#FFB6C1", "#CC66FF", "#DC143C"]);
 
 const coloArr = [
   {
@@ -99,48 +115,6 @@ const valueArr = {
   second_color: ["#E76552", "#59DAA7", "#F6BD15"],
   third_color: ["#E76552", "#59DAA7", "#F6BD15"]
 };
-
-const groupArr = [
-  {
-    data: ["MBt3", "MBt5", "MBt7"],
-    group: 0
-  },
-  {
-    data: ["MBt1"],
-    group: 1
-  },
-  {
-    data: ["MBt10", "MBt6", "MBt9", "MBt4", "MBt2", "MBt8"],
-    group: 2
-  },
-  {
-    data: [
-      "MBa3",
-      "MBa1",
-      "MBa2",
-      "MBa4",
-      "MBa5",
-      "MBa6",
-      "MBa10",
-      "MBa7",
-      "MBa9"
-    ],
-    group: 3
-  },
-  {
-    data: ["MBa14", "MBa11", "MBa12", "MBa8"],
-    group: 4
-  },
-  {
-    data: ["MBa13", "MBb2", "MBb5", "MBb3", "MBb1", "MBb4"],
-    group: 1
-  }
-];
-
-const groupScale = d3
-  .scaleLinear()
-  .domain([0, 4])
-  .range(["#FFB6C1", "#CC66FF", "#DC143C", "#FF0000"]);
 
 class HeatMapComponent extends Component {
   constructor(props) {
@@ -254,6 +228,7 @@ class HeatMapComponent extends Component {
       chartSet: {
         color_name: "first_color",
         add_grid: true,
+        isGroup: true,
         clustering: "cols_rows"
       },
       themeSet: {
@@ -281,7 +256,8 @@ class HeatMapComponent extends Component {
       backup_xLines: [],
       backup_yLines: [],
       analysisVisible: false,
-      groupHeight: 20
+      groupHeight: 20,
+      treeDepth_num: 10 //树状图的每层深度
     };
   }
 
@@ -305,7 +281,7 @@ class HeatMapComponent extends Component {
     this.setState(
       {
         width: Number.parseInt(
-          clientWidth * 0.02 * xLines.length + margin.left + margin.right + 245
+          clientWidth * 0.02 * xLines.length + margin.left + margin.right + 300
         ),
         height: Number.parseInt(
           clientWidth * 0.02 * yLines.length + margin.top + margin.bottom + 100
@@ -329,7 +305,7 @@ class HeatMapComponent extends Component {
             clientWidth * 0.02 * xLines.length +
               margin.left +
               margin.right +
-              245
+              300
           ),
           height: Number.parseInt(
             clientWidth * 0.02 * yLines.length +
@@ -386,6 +362,15 @@ class HeatMapComponent extends Component {
     chartSet["add_grid"] = value;
     this.setState({
       chartSet: chartSet
+    });
+  };
+
+  checkboxChartChangeGroup = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["isGroup"] = value;
+    this.setState({
+      chartSet: chartSet,
+      groupHeight: value ? 20 : -2
     });
   };
 
@@ -460,6 +445,7 @@ class HeatMapComponent extends Component {
 
   createHeatMap = () => {
     var that = this;
+    const treeDepth_num = this.state.treeDepth_num;
     this.state.backup_xLines = [];
     this.state.backup_yLines = [];
     /*
@@ -484,7 +470,7 @@ class HeatMapComponent extends Component {
     });
 
     yLines_depthNum = yLines_treeRoot.height;
-    let toRight = yLines_depthNum * 10;
+    let toRight = yLines_depthNum * treeDepth_num;
 
     /**
      * 
@@ -510,7 +496,7 @@ class HeatMapComponent extends Component {
     });
 
     xLines_depthNum = xLines_treeRoot.height;
-    let toBottom = xLines_depthNum * 10 + this.state.groupHeight + 2;
+    let toBottom = xLines_depthNum * treeDepth_num + this.state.groupHeight + 2;
     /****************88
      *
      *
@@ -589,17 +575,17 @@ class HeatMapComponent extends Component {
 
     //数据的三个重要的值
     const data_tip = [
-      d3.min(dataSource1, d => {
+      d3.min(dataSource, d => {
         return d.value;
       }),
-      (d3.min(dataSource1, d => {
+      (d3.min(dataSource, d => {
         return d.value;
       }) +
-        d3.max(dataSource1, d => {
+        d3.max(dataSource, d => {
           return d.value;
         })) /
         2,
-      d3.max(dataSource1, d => {
+      d3.max(dataSource, d => {
         return d.value;
       })
     ];
@@ -614,7 +600,7 @@ class HeatMapComponent extends Component {
       .domain(data_tip_backup)
       .range(colors);
 
-    dataSource1.sort((a, b) => {
+    dataSource.sort((a, b) => {
       return a.value - b.value;
     });
 
@@ -623,7 +609,7 @@ class HeatMapComponent extends Component {
       .attr("class", "rect-container")
       .attr("transform", `translate(${margin.left},${margin.top})`)
       .selectAll(".rect")
-      .data(dataSource1)
+      .data(dataSource)
       .enter()
       .append("rect")
       .attr("class", d => {
@@ -699,7 +685,7 @@ class HeatMapComponent extends Component {
         `translate(${margin.left +
           gridSize * xLines.length +
           toRight +
-          140},${margin.top + toBottom})`
+          130},${margin.top + toBottom})`
       );
 
     const defs = legend_container.append("defs");
@@ -772,14 +758,15 @@ class HeatMapComponent extends Component {
       obj.x = nums;
       nums += item.data.length;
       obj.w = item.data.length;
-      obj.group = item.group;
+      obj.group = item.groupIndex;
       newGroup.push(obj);
     });
 
     const group_container = svg
       .append("g")
       .attr("class", "group-container")
-      .attr("transform", `translate(${margin.left},${margin.top})`);
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .style("display", this.state.chartSet.isGroup ? "block" : "none");
 
     group_container
       .selectAll(".group-rect")
@@ -793,10 +780,67 @@ class HeatMapComponent extends Component {
       .attr("width", d => {
         return d.w * gridSize;
       })
-      .attr("height", this.state.groupHeight - 5)
+      .attr("height", this.state.groupHeight - 3)
       .style("fill", d => {
         return groupScale(d.group);
       });
+
+    const group_legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr(
+        "transform",
+        `translate(${margin.left +
+          gridSize * xLines.length +
+          toRight +
+          170},${margin.top + toBottom})`
+      )
+      .style("display", this.state.chartSet.isGroup ? "block" : "none");
+
+    group_legend_container
+      .selectAll(".rect-group")
+      .data(uniqueArr)
+      .enter()
+      .append("rect")
+      .attr("x", 0)
+      .attr("y", (d, i) => {
+        return i * gridSize + 10;
+      })
+      .attr("height", gridSize)
+      .attr("width", gridSize)
+      .style("fill", (d, i) => {
+        return groupScale(i);
+      });
+
+    group_legend_container
+      .append("text")
+      .text("group")
+      .attr("x", 12)
+      .attr("y", 4)
+      .attr("text-anchor", "middle")
+      .attr("fill", "#000000")
+      .attr("font-size", "12px")
+      .attr("font-family", "Arial");
+
+    const group_text_container = group_legend_container
+      .append("g")
+      .attr("class", "group-text");
+    group_text_container
+      .selectAll(".text-group")
+      .data(uniqueArr)
+      .enter()
+      .append("text")
+      .text(d => {
+        return d;
+      })
+      .attr("y", (d, i) => {
+        return i * gridSize + gridSize / 2 + 3 + 10;
+      })
+      .attr("x", gridSize + 5)
+      .attr("text-anchor", "start")
+      .attr("fill", "#000000")
+      .attr("font-size", "12px")
+      .attr("font-family", "Arial");
 
     svg
       .append("g")
@@ -862,10 +906,10 @@ class HeatMapComponent extends Component {
         } else if (item.depth === 0) {
           item.y = 0;
         } else {
-          item.y = item.depth * 10;
+          item.y = item.depth * treeDepth_num;
         }
       } else {
-        item.y = yLines_depthNum * 10;
+        item.y = yLines_depthNum * treeDepth_num;
       }
     }
 
@@ -991,10 +1035,10 @@ class HeatMapComponent extends Component {
         } else if (item.depth === 0) {
           item.y = 0;
         } else {
-          item.y = item.depth * 10;
+          item.y = item.depth * treeDepth_num;
         }
       } else {
-        item.y = xLines_depthNum * 10;
+        item.y = xLines_depthNum * treeDepth_num;
       }
     }
 
@@ -1009,7 +1053,6 @@ class HeatMapComponent extends Component {
         }
       }
     }
-
     getOutsideArr2(colJSON.children);
 
     const outsideX2 = [];
@@ -1241,12 +1284,12 @@ class HeatMapComponent extends Component {
 
   transverseFunLine = obj => {
     //路径 根据节点坐标绘制path的路径
-    var s = obj.source;
-    var t = obj.target;
+    const s = obj.source,
+      t = obj.target,
+      treeDepth_num = this.state.treeDepth_num;
     if (t.isChildren) {
-      return `M${s.y},${s.x}L${s.y + 10},${s.x}L${s.y + 10},${t.x}L${t.y},${
-        t.x
-      }`;
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${s.y +
+        treeDepth_num},${t.x}L${t.y},${t.x}`;
     } else {
       return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${s.y +
         (t.y - s.y) / 2},${t.x}L${t.y},${t.x}`;
@@ -1255,12 +1298,13 @@ class HeatMapComponent extends Component {
 
   portraitFunLine = obj => {
     //路径 根据节点坐标绘制path的路径
-    var s = obj.source;
-    var t = obj.target;
+    const s = obj.source,
+      t = obj.target,
+      treeDepth_num = this.state.treeDepth_num;
+
     if (t.isChildren) {
-      return `M${s.x},${s.y}L${s.x},${s.y + 10}L${t.x},${s.y + 10}L${t.x},${
-        t.y
-      }`;
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${s.y +
+        treeDepth_num}L${t.x},${t.y}`;
     } else {
       return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${s.y +
         (t.y - s.y) / 2}L${t.x},${t.y}`;
@@ -1337,15 +1381,15 @@ class HeatMapComponent extends Component {
                   <div className="charts">
                     <div className="tips-content">
                       <div>
-                        <span>Y</span>
-                        <span className="data-tips"></span>
-                      </div>
-                      <div>
-                        <span>X</span>
+                        <span>样品</span>
                         <span className="hour-tips"></span>
                       </div>
                       <div>
-                        <span>value</span>
+                        <span>物种</span>
+                        <span className="data-tips"></span>
+                      </div>
+                      <div>
+                        <span>参数</span>
                         <span className="value-tips"></span>
                       </div>
                     </div>
@@ -1489,6 +1533,13 @@ class HeatMapComponent extends Component {
                             checkboxName="添加网络线"
                             checked={chartSet.add_grid}
                             checkboxChartChange={this.checkboxChartChange}
+                          />
+
+                          <CheckboxComponent
+                            labelName="样品分组"
+                            checkboxName="显示样品分组"
+                            checked={chartSet.isGroup}
+                            checkboxChartChange={this.checkboxChartChangeGroup}
                           />
 
                           <SelectComponent
