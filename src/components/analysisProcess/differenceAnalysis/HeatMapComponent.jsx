@@ -298,7 +298,7 @@ class HeatMapComponent extends Component {
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
     const { margin, yLines, xLines } = this.state;
-    if (clientWidth != null && clientHeight != null) {
+    if (clientWidth !== null && clientHeight !== null) {
       this.setState(
         {
           width: Number.parseInt(
@@ -423,6 +423,7 @@ class HeatMapComponent extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    window.removeEventListener("resize", this.resizeChange);
   }
 
   submitClick = () => {};
