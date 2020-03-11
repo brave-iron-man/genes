@@ -136,20 +136,6 @@ const valueArr = {
   third_color: ["#E76552", "#59DAA7", "#F6BD15"]
 };
 
-const downloadType = {
-  png: {
-    type: "image/png",
-    filename: "column"
-  },
-  pdf: {
-    type: "application/pdf",
-    filename: "column"
-  },
-  svg: {
-    type: "image/svg+xml",
-    filename: "column"
-  }
-};
 const exportArr = [
   {
     value: "下载 png",
@@ -162,15 +148,11 @@ const exportArr = [
   {
     value: "下载 svg",
     type: "svg"
-  },
-  {
-    value: "打印图表",
-    type: "print"
   }
 ];
 
-const long_chapter = "1_seq_process/1.2_seq_length";
-const chapter = "seq_length";
+const long_chapter = "5_comparison/5.2_heatmap";
+const chapter = "heatmap";
 
 class HeatMapComponent extends Component {
   constructor(props) {
@@ -180,7 +162,7 @@ class HeatMapComponent extends Component {
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
       reSet: false,
-      TopN: "",
+      TopN: 20,
       group: "F",
       scale: "row",
       scaleOptions: [
@@ -1373,22 +1355,6 @@ class HeatMapComponent extends Component {
   
   
   
-  */
-
-  // 显示隐藏修改样品名称
-  // showRenameAlert = () => {
-  //   this.setState(state => ({
-  //     analysisVisible: state.analysisVisible ? false : true
-  //   }));
-  // };
-
-  /*
-  
-  
-  
-  
-  
-  
   
   
   */
@@ -1482,7 +1448,6 @@ class HeatMapComponent extends Component {
   };
   // 分析记录
   recordSelect = (type, value) => {
-    // console.log(value);
     let params = {
       project_id: this.state.project_id
     };
@@ -1499,11 +1464,7 @@ class HeatMapComponent extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    if (type === "print") {
-      this.chartInstance.print();
-    } else {
-      this.chartInstance.exportChart(downloadType[type]);
-    }
+    console.log(type);
   };
   // 新建分组方案回调
   createPlan = () => {
