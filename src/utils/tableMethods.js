@@ -53,7 +53,7 @@ const searchMethod = (dataSource, columns, value, filterData) => {
   df.filter(row => {
     return (
       row.toArray().reduce((t, c) => {
-        return t + c.indexOf(value) + 1;
+        return t + c.toString().indexOf(value) + 1;
       }, 0) > 0
     );
   }).map(item => {
@@ -243,6 +243,121 @@ const dataConversion = (originData, dataSource) => {
   return dataSource;
 };
 
+const dataJsonMethod = dataJson => {
+  let dataArr = dataJson.matrix,
+    yLabel = [],
+    xLabel = [],
+    newArr = [],
+    dataSource = [],
+    colJSON = dataJson.colJSON,
+    rowJSON = dataJson.rowJSON,
+    groupArr = dataJson.group;
+
+  for (let i = 0; i < dataArr.length; i++) {
+    yLabel.push(dataArr[i][0]);
+    for (let j = 0; j < dataArr[i].length; j++) {
+      if (i == 0) {
+        xLabel.push(dataArr[0][j]);
+      }
+      let obj = { day: "", hour: "", value: "", id: "" };
+      obj.day = dataArr[i][0];
+      obj.hour = dataArr[0][j];
+      if (i !== 0 && j !== 0) {
+        obj.value = dataArr[i][j];
+      }
+      newArr.push(obj);
+    }
+  }
+
+  for (let i = 0; i < newArr.length; i++) {
+    if (newArr[i].value !== "") {
+      newArr[i]["id"] = i;
+      dataSource.push(newArr[i]);
+    }
+  }
+
+  yLabel.splice(0, 1);
+  xLabel.splice(0, 1);
+
+  colJSON.name = colJSON.name.toString();
+  rowJSON.name = rowJSON.name.toString();
+
+  dataMethods(colJSON.children);
+  dataMethods(rowJSON.children);
+
+  function dataMethods(data) {
+    for (let i = 0; i < data.length; i++) {
+      let item = data[i];
+      item.name = item.name.toString();
+      if (item.children) {
+        dataMethods(item.children);
+      }
+    }
+  }
+
+  const group_backup = [];
+  groupArr.forEach(item => {
+    group_backup.push(item.group);
+  });
+  const uniqueArr = [...new Set(group_backup)];
+
+  groupArr.forEach(item => {
+    item["groupIndex"] = uniqueArr.indexOf(item.group);
+  });
+
+  return {
+    yLabel: yLabel,
+    xLabel: xLabel,
+    heatMapData: dataSource,
+    colJSON: colJSON,
+    rowJSON: rowJSON,
+    groupArr: groupArr,
+    uniqueArr: uniqueArr
+  };
+};
+
+const dataStochasticMethod = dataJson => {
+  let dataArr = dataJson.matrix,
+    yLabel = [],
+    xLabel = [],
+    newArr = [],
+    dataSource = [],
+    importanceData = dataJson.histogramData;
+
+  for (let i = 0; i < dataArr.length; i++) {
+    yLabel.push(dataArr[i][0]);
+    for (let j = 0; j < dataArr[i].length; j++) {
+      if (i == 0) {
+        xLabel.push(dataArr[0][j]);
+      }
+      let obj = { day: "", hour: "", value: "", id: "" };
+      obj.day = dataArr[i][0];
+      obj.hour = dataArr[0][j];
+      if (i !== 0 && j !== 0) {
+        obj.value = dataArr[i][j];
+      }
+      newArr.push(obj);
+    }
+  }
+
+  for (let i = 0; i < newArr.length; i++) {
+    if (newArr[i].value !== "") {
+      newArr[i]["id"] = i;
+      dataSource.push(newArr[i]);
+    }
+  }
+
+  yLabel.splice(0, 1);
+  xLabel.splice(0, 1);
+
+  return {
+    xLabel: xLabel,
+    yLabel: yLabel,
+    heatMapData: dataSource,
+    importanceData: importanceData
+  };
+};
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -254,5 +369,7 @@ export {
   colorRgb,
   removeColPickMethod,
   pollMethods,
-  dataConversion
+  dataConversion,
+  dataJsonMethod,
+  dataStochasticMethod
 };

@@ -2,7 +2,9 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
@@ -22,95 +24,16 @@ import {
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  dataJsonMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-
-/*
-
-
-
-*/
-
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-
-/*
-
-
-*/
-
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
-const dataJson = require("./data.json");
-let dataArr = dataJson.matrix,
-  yLabel = [],
-  xLabel = [],
-  newArr = [],
-  dataSource = [],
-  colJSON = dataJson.colJSON,
-  rowJSON = dataJson.rowJSON,
-  groupArr = dataJson.groupArr;
-
-for (let i = 0; i < dataArr.length; i++) {
-  yLabel.push(dataArr[i][0]);
-  for (let j = 0; j < dataArr[i].length; j++) {
-    if (i == 0) {
-      xLabel.push(dataArr[0][j]);
-    }
-    let obj = { day: "", hour: "", value: "", id: "" };
-    obj.day = dataArr[i][0];
-    obj.hour = dataArr[0][j];
-    if (i !== 0 && j !== 0) {
-      obj.value = dataArr[i][j];
-    }
-    newArr.push(obj);
-  }
-}
-
-for (let i = 0; i < newArr.length; i++) {
-  if (newArr[i].value !== "") {
-    newArr[i]["id"] = i;
-    dataSource.push(newArr[i]);
-  }
-}
-
-yLabel.splice(0, 1);
-xLabel.splice(0, 1);
-
-colJSON.name = colJSON.name.toString();
-rowJSON.name = rowJSON.name.toString();
-
-dataMethods(colJSON.children);
-dataMethods(rowJSON.children);
-
-function dataMethods(data) {
-  for (let i = 0; i < data.length; i++) {
-    let item = data[i];
-    item.name = item.name.toString();
-    if (item.children) {
-      dataMethods(item.children);
-    }
-  }
-}
-
-const group_backup = [];
-groupArr.forEach(item => {
-  group_backup.push(item.group);
-});
-const uniqueArr = [...new Set(group_backup)];
-
-groupArr.forEach(item => {
-  item["groupIndex"] = uniqueArr.indexOf(item.group);
-});
-
-const groupScale = d3
-  .scaleLinear()
-  .domain([0, uniqueArr.length - 1])
-  .range(["#FFB6C1", "#CC66FF", "#DC143C"]);
 
 const coloArr = [
   {
@@ -158,13 +81,17 @@ class HeatMapComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadOptions: [],
+      plainOptions: [],
+      columns: [],
+      columns_backend: [],
+      dataSource: [],
+      originalData: [],
+      searchValue: "",
+      loading: false,
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-      reSet: false,
-      TopN: 20,
-      group: "F",
-      scale: "row",
       scaleOptions: [
         {
           name: "无",
@@ -183,7 +110,6 @@ class HeatMapComponent extends Component {
           value: "col"
         }
       ],
-      level: "genus",
       levelOptions: [
         {
           name: "phylum",
@@ -210,8 +136,7 @@ class HeatMapComponent extends Component {
           value: "species"
         }
       ],
-      clustering_method_cols: "average",
-      clustering_method_rows: "average",
+
       clustering_method_options: [
         {
           name: "ward.D",
@@ -280,13 +205,18 @@ class HeatMapComponent extends Component {
       recordValue: "",
       newPlan: true,
       runRecordValue: true,
+      activeKey: "1",
 
-      activeKey: "2",
+      TopN: 20,
+      group: "F",
+      scale: "row",
+      clustering_method_cols: "average",
+      clustering_method_rows: "average",
+      level: "genus",
+      treat: "",
+      resultArr: [],
+      record: "",
 
-      /*
-        
-      
-      */
       width: 0,
       height: 0,
       margin: {
@@ -296,40 +226,27 @@ class HeatMapComponent extends Component {
         right: 0
       },
       gridSize: 0,
-      xLines: xLabel,
-      yLines: yLabel,
       backup_xLines: [],
       backup_yLines: [],
       analysisVisible: false,
       groupHeight: 20,
-      treeDepth_num: 10 //树状图的每层深度
+      treeDepth_num: 10, //树状图的每层深度
+
+      heatMapData: [],
+      colJSON: [],
+      rowJSON: [],
+      groupArr: [],
+      uniqueArr: [],
+      xLines: [],
+      yLines: []
     };
   }
 
   componentDidMount() {
-    /*
-    
-    
-    */
+    this.sequence({
+      project_id: this.state.project_id
+    });
     window.addEventListener("resize", this.resizeChange);
-
-    const resize_node = document.getElementById("left-process-content");
-    const { clientWidth } = resize_node;
-    const { margin, yLines, xLines } = this.state;
-    this.setState(
-      {
-        width: Number.parseInt(
-          clientWidth * 0.02 * xLines.length + margin.left + margin.right + 300
-        ),
-        height: Number.parseInt(
-          clientWidth * 0.02 * yLines.length + margin.top + margin.bottom + 100
-        ),
-        gridSize: Number.parseInt(clientWidth * 0.02)
-      },
-      () => {
-        this.createHeatMap();
-      }
-    );
   }
 
   resizeChange = () => {
@@ -349,25 +266,51 @@ class HeatMapComponent extends Component {
             clientWidth * 0.02 * yLines.length +
               margin.top +
               margin.bottom +
-              100
+              120
           ),
           gridSize: Number.parseInt(clientWidth * 0.02)
         },
         () => {
-          this.createHeatMap();
+          let params =
+            this.state.record === ""
+              ? {
+                  project_id: this.state.project_id
+                }
+              : {
+                  project_id: this.state.project_id,
+                  record: this.state.record
+                };
+          this.sequence(params);
         }
       );
     }
   };
 
-  dataFromRequest = param => {
-    handleFetchPostJson(processApi.heatmapApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        this.setState({});
-      } else {
-        message.error(res.data.message);
-      }
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
     });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   selectChange = (name, value) => {
@@ -483,6 +426,22 @@ class HeatMapComponent extends Component {
   createHeatMap = () => {
     var that = this;
     const treeDepth_num = this.state.treeDepth_num;
+    const {
+      yLines,
+      xLines,
+      width,
+      height,
+      margin,
+      gridSize,
+      chartSet,
+      themeSet,
+      heatMapData,
+      colJSON,
+      rowJSON,
+      groupArr,
+      uniqueArr
+    } = this.state;
+
     this.state.backup_xLines = [];
     this.state.backup_yLines = [];
     /*
@@ -540,17 +499,6 @@ class HeatMapComponent extends Component {
      
      
      ***/
-
-    const {
-      yLines,
-      xLines,
-      width,
-      height,
-      margin,
-      gridSize,
-      chartSet,
-      themeSet
-    } = this.state;
 
     const colors = valueArr[chartSet.color_name];
 
@@ -612,17 +560,17 @@ class HeatMapComponent extends Component {
 
     //数据的三个重要的值
     const data_tip = [
-      d3.min(dataSource, d => {
+      d3.min(heatMapData, d => {
         return d.value;
       }),
-      (d3.min(dataSource, d => {
+      (d3.min(heatMapData, d => {
         return d.value;
       }) +
-        d3.max(dataSource, d => {
+        d3.max(heatMapData, d => {
           return d.value;
         })) /
         2,
-      d3.max(dataSource, d => {
+      d3.max(heatMapData, d => {
         return d.value;
       })
     ];
@@ -637,7 +585,7 @@ class HeatMapComponent extends Component {
       .domain(data_tip_backup)
       .range(colors);
 
-    dataSource.sort((a, b) => {
+    heatMapData.sort((a, b) => {
       return a.value - b.value;
     });
 
@@ -646,7 +594,7 @@ class HeatMapComponent extends Component {
       .attr("class", "rect-container")
       .attr("transform", `translate(${margin.left},${margin.top})`)
       .selectAll(".rect")
-      .data(dataSource)
+      .data(heatMapData)
       .enter()
       .append("rect")
       .attr("class", d => {
@@ -799,6 +747,11 @@ class HeatMapComponent extends Component {
       newGroup.push(obj);
     });
 
+    const groupScale = d3
+      .scaleLinear()
+      .domain([0, uniqueArr.length - 1])
+      .range(["#FFB6C1", "#CC66FF", "#DC143C"]);
+
     const group_container = svg
       .append("g")
       .attr("class", "group-container")
@@ -889,14 +842,6 @@ class HeatMapComponent extends Component {
       .attr("font-size", themeSet.main_title_size + "px")
       .attr("font-family", themeSet.main_title_font)
       .attr("fill", themeSet.main_title_color);
-    /*
-    
-  
-  横向树状图
-
-  
-  */
-
     /*
     
   
@@ -1360,48 +1305,49 @@ class HeatMapComponent extends Component {
   */
 
   submitClick = () => {
-    let obj = {
-      propertion: "TRUE",
-      process: "None",
-      treat: "Treat6",
-      arr: [
-        {
-          group: "G1",
-          status: true,
-          list: [
-            {
-              value: "A01",
-              status: true
-            },
-            {
-              value: "A02",
-              status: true
-            },
-            {
-              value: "A03",
-              status: true
-            }
-          ]
-        },
-        {
-          group: "G2",
-          status: true,
-          list: [
-            { value: "B01", status: true },
-            { value: "B02", status: true },
-            { value: "B03", status: true }
-          ]
-        }
-      ]
+    let smap = [];
+    let {
+      level,
+      TopN,
+      group,
+      scale,
+      clustering_method_cols,
+      clustering_method_rows,
+      treat,
+      resultArr
+    } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      level: level,
+      TopN: TopN,
+      group: group,
+      scale: scale,
+      clustering_method_cols: clustering_method_cols,
+      clustering_method_rows: clustering_method_rows,
+      treat: treat,
+      arr: resultArr
     };
-    handleFetchPostJson(processApi.asequences, {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+
+    handleFetchPostJson("imdiv/heatmap/", {
       project_id: this.state.project_id,
-      treat: "Treat6",
+      treat: treat,
       chapter: chapter,
-      smap: ["A01", "A02", "A03", "B01", "B02", "B03"],
-      jmap: obj,
-      propertion: "TRUE",
-      process: "None"
+      smap: smap,
+      jmap: jmap,
+      clustering_method_cols: clustering_method_cols,
+      clustering_method_rows: clustering_method_rows,
+      TopN: TopN,
+      level: level,
+      group: group,
+      scale: scale
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
@@ -1417,23 +1363,56 @@ class HeatMapComponent extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.sequence, params).then(res => {
+    handleFetchPostJson("imdiv/heatmap_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
+        let dataJson = res.data.table;
+        let data = dataJsonMethod(dataJson);
+        let originalResponse = dataReorganization(dataJson.topn);
+        console.log(data.groupArr);
         this.setState(
           {
+            yLines: data.yLabel,
+            xLines: data.xLabel,
+            heatMapData: data.heatMapData,
+            colJSON: data.colJSON,
+            rowJSON: data.rowJSON,
+            groupArr: data.groupArr,
+            uniqueArr: data.uniqueArr,
+
+            /*
+            
+            */
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.table.down_table,
             dataSource: originalResponse.data,
-            plotData: res.data.table.plot_data.plot,
             loading: false
           },
           () => {
-            // this.highchartsFn();
+            const resize_node = document.getElementById("left-process-content");
+            const { clientWidth } = resize_node;
+            const { margin, yLines, xLines } = this.state;
+            this.setState(
+              {
+                width: Number.parseInt(
+                  clientWidth * 0.02 * xLines.length +
+                    margin.left +
+                    margin.right +
+                    300
+                ),
+                height: Number.parseInt(
+                  clientWidth * 0.02 * yLines.length +
+                    margin.top +
+                    margin.bottom +
+                    120
+                ),
+                gridSize: Number.parseInt(clientWidth * 0.02)
+              },
+              () => {
+                this.createHeatMap();
+              }
+            );
           }
         );
       } else {
@@ -1443,9 +1422,26 @@ class HeatMapComponent extends Component {
   };
 
   // 保留分析设置参数
-  saveAnalysisSet = (type, params) => {
-    console.log(params);
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.scale
+      ? {}
+      : {
+          clustering_method_cols: "average",
+          clustering_method_rows: "average",
+          TopN: 20,
+          group: "F",
+          scale: "row",
+          level: "genus"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
   };
+
   // 分析记录
   recordSelect = (type, value) => {
     let params = {
@@ -1453,27 +1449,41 @@ class HeatMapComponent extends Component {
     };
     if (value !== "origin") {
       params.record = value;
+      this.setState({
+        record: value
+      });
     }
     if (type !== "create") {
       this.setState({
         recordValue: value
       });
     }
+    this.setState({
+      activeKey: "2"
+    });
     this.sequence(params);
   };
 
   // 绘图导出或打印文件
   exportFile = type => {
-    console.log(type);
+    const svg = document.querySelector("#heatmap_chart");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "heatMap",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
   };
-  // 新建分组方案回调
+
   createPlan = () => {
     this.setState(state => ({
       newPlan: state.newPlan ? false : true
     }));
   };
 
-  // 运行后分析记录回调
   runRecord = () => {
     this.setState(state => ({
       runRecordValue: state.runRecordValue ? false : true
@@ -1503,13 +1513,16 @@ class HeatMapComponent extends Component {
       chartSet,
       themeSet,
       clustering_options,
-      /*
-      
-      
-      */
+
       newPlan,
       recordValue,
-      runRecordValue
+      runRecordValue,
+
+      columns,
+      plainOptions,
+      dataSource,
+      downloadOptions,
+      loading
     } = this.state;
 
     return (
@@ -1579,27 +1592,43 @@ class HeatMapComponent extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  <div className="no-table">
-                    <img src={require("../../../image/no_data.png")} />
-                    <div className="bottom-text">暂无表格数据</div>
-                  </div>
+                  <TableTitleComponent
+                    title="物种组成分析表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    downloadOptions={downloadOptions}
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
                 </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={heatMapComponent_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2">
+              <TabPane tab="分析设置" key="2" forceRender={true}>
                 <div className="right-process-overview">
                   <div className="form-container">
                     <AnalysisSetComponent
                       {...{
                         newPlan: newPlan,
+                        chapter: chapter,
                         createPlan: this.createPlan,
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
