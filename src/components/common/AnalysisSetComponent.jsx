@@ -62,6 +62,7 @@ export default class AnalysisSetComponent extends PureComponent {
         });
       } else if (prevProps.recordValue !== recordValue) {
         this.groupDetail("record", {
+          chapter: this.props.chapter,
           record_id: this.props.recordValue,
           project_id: this.props.project_id
         });
@@ -218,7 +219,7 @@ export default class AnalysisSetComponent extends PureComponent {
             ))}
           </Select>
         </div>
-        <div className="as-component-group">
+        <div className={`as-component-group${groupArr.length ? "" : " hide"}`}>
           <span className="title">对应分组</span>
           <div>
             <ul className="asc-group-ul">

@@ -678,6 +678,7 @@ class SequentialDenoising extends Component {
                     <AnalysisSetComponent
                       {...{
                         newPlan: newPlan,
+                        chapter: chapter,
                         createPlan: this.createPlan,
                         long_chapter: long_chapter,
                         project_id: this.project_id,
@@ -718,7 +719,8 @@ class SequentialDenoising extends Component {
                         },
                         radioGroupSubStyle: {
                           marginBottom: 25,
-                          marginRight: 42
+                          marginRight: 42,
+                          verticalAlign: "middle"
                         },
                         radioChange: this.propertionProcess
                       }}

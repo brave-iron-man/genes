@@ -145,27 +145,6 @@ class RadioWordwrap extends Component {
               ))}
             </Radio.Group>
           }
-          {/* {defaultValue ? (
-            <Radio.Group onChange={this.onChange} defaultValue={value}>
-              {radioArr.map((item, index) => {
-                return (
-                  <Radio value={item.value} key={index}>
-                    {item.name}
-                  </Radio>
-                );
-              })}
-            </Radio.Group>
-          ) : (
-            <Radio.Group onChange={this.onChange} value={value}>
-              {radioArr.map((item, index) => {
-                return (
-                  <Radio value={item.value} key={index}>
-                    {item.name}
-                  </Radio>
-                );
-              })}
-            </Radio.Group>
-          )} */}
         </div>
       </div>
     );
