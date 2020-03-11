@@ -96,10 +96,13 @@ class SequentialDenoising extends Component {
       plotData: [],
       selected: [true, false],
       selectedValue: ["v", "h"],
+
       recordValue: "",
       newPlan: true,
       runRecordValue: true,
+
       activeKey: "2",
+
       chartSet: {
         color_name: "Accent",
         type: "v",

@@ -1057,16 +1057,19 @@
   },
   "groupArr": [
     {
-      "data": ["MBt3", "MBt5", "MBt7"],
-      "group": "a"
-    },
-    {
-      "data": ["MBt1"],
-      "group": "b"
-    },
-    {
-      "data": ["MBt10", "MBt6", "MBt9", "MBt4", "MBt2", "MBt8"],
-      "group": "c"
+      "data": [
+        "MBt3",
+        "MBt5",
+        "MBt7",
+        "MBt1",
+        "MBt10",
+        "MBt6",
+        "MBt9",
+        "MBt4",
+        "MBt2",
+        "MBt8"
+      ],
+      "group": "MBt"
     },
     {
       "data": [
@@ -1078,17 +1081,19 @@
         "MBa6",
         "MBa10",
         "MBa7",
-        "MBa9"
+        "MBa9",
+        "MBa14",
+        "MBa11",
+        "MBa12",
+        "MBa8",
+        "MBa13"
       ],
-      "group": "d"
+      "group": "MBa"
     },
+
     {
-      "data": ["MBa14", "MBa11", "MBa12", "MBa8"],
-      "group": "d"
-    },
-    {
-      "data": ["MBa13", "MBb2", "MBb5", "MBb3", "MBb1", "MBb4"],
-      "group": "a"
+      "data": ["MBb2", "MBb5", "MBb3", "MBb1", "MBb4"],
+      "group": "MBb"
     }
   ]
 }
