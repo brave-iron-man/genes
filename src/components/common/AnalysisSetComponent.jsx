@@ -94,6 +94,7 @@ export default class AnalysisSetComponent extends PureComponent {
             planValue: res.data.detail.treat,
             groupArr: res.data.detail.arr
           };
+          this.props.saveAnalysisSet(res.data.detail);
         } else {
           let arr = [];
           res.data.detail.forEach((item, index) => {
@@ -109,6 +110,10 @@ export default class AnalysisSetComponent extends PureComponent {
                 : res.data.detail[arr.length - 1]
             )
           };
+          this.props.saveAnalysisSet({
+            treat: obj.planValue,
+            arr: obj.groupArr
+          });
         }
       } else {
         message.error("暂无分组方案！");
@@ -131,6 +136,10 @@ export default class AnalysisSetComponent extends PureComponent {
         planValue: value,
         groupArr: groupTranform(obj[0])
       });
+      this.props.saveAnalysisSet({
+        treat: value,
+        arr: groupTranform(obj[0])
+      });
     }
   };
   // 显示隐藏新建分组
@@ -150,6 +159,10 @@ export default class AnalysisSetComponent extends PureComponent {
     this.setState({
       groupArr: arr
     });
+    this.props.saveAnalysisSet({
+      arr: arr,
+      treat: this.state.planValue
+    });
   };
   // 每组下的子集
   groupSubset = (bool, i, j) => {
@@ -159,6 +172,10 @@ export default class AnalysisSetComponent extends PureComponent {
     arr[i].status = index !== -1 ? true : false;
     this.setState({
       groupArr: arr
+    });
+    this.props.saveAnalysisSet({
+      arr: arr,
+      treat: this.state.planValue
     });
   };
   render() {

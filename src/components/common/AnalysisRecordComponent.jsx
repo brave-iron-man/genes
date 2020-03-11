@@ -113,6 +113,7 @@ export default class AnalysisSetComponent extends PureComponent {
       long_chapter: this.props.long_chapter
     }).then(res => {
       if (res && res.data.code === 2000) {
+        this.props.recordSelect("origin", "origin");
         message.success(res.data.message);
       } else {
         message.error(res.data.message);

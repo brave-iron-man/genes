@@ -96,10 +96,15 @@ class SequentialDenoising extends Component {
       plotData: [],
       selected: [true, false],
       selectedValue: ["v", "h"],
+
       recordValue: "",
       newPlan: true,
       runRecordValue: true,
-      activeKey: "2",
+      activeKey: "1",
+      propertion: "TRUE",
+      process: "None",
+      treat: "",
+      arr: [],
       chartSet: {
         color_name: "Accent",
         type: "v",
@@ -509,12 +514,19 @@ class SequentialDenoising extends Component {
   };
 
   // 保留分析设置参数
-  saveAnalysisSet = (type, params) => {
+  saveAnalysisSet = params => {
     console.log(params);
+    if (!params) return;
+    if (Object.keys(params).length === 2) {
+      console.log(1);
+    } else {
+      console.log(2);
+    }
+    // this.setState({});
   };
   // 分析记录
   recordSelect = (type, value) => {
-    // console.log(value);
+    console.log(value);
     let params = {
       project_id: this.project_id
     };
@@ -526,6 +538,9 @@ class SequentialDenoising extends Component {
         recordValue: value
       });
     }
+    this.setState({
+      activeKey: "2"
+    });
     this.sequence(params);
   };
 
@@ -569,15 +584,6 @@ class SequentialDenoising extends Component {
 
     return (
       <div className="analysis-container">
-        <div
-          onClick={() => {
-            this.setState(state => ({
-              newPlan: state.newPlan ? false : true
-            }));
-          }}
-        >
-          22222
-        </div>
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="序列去噪或聚类"
@@ -663,7 +669,7 @@ class SequentialDenoising extends Component {
                   <CollapseComponent collapseData={sequentialDenoising_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2">
+              <TabPane tab="分析设置" key="2" forceRender={true}>
                 <div className="right-process-overview">
                   <div className="form-container">
                     <AnalysisSetComponent
