@@ -12,7 +12,8 @@ import {
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  dataStochasticMethod
 } from "../../../utils/tableMethods";
 import {
   SelectAnalysisComponent,
@@ -22,10 +23,8 @@ import {
   CheckboxComponent,
   ColpickComponent
 } from "../../common/analysisCommon/FormComponent";
-
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-
 import store from "../../../redux/config/Store";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
@@ -33,44 +32,8 @@ import { stochasticAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
-// import { dataSource, importanceData } from "./dataSource";
-
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
-const dataJson = require("./stochasticData.json");
-let dataArr = dataJson.matrix,
-  yLabel = [],
-  xLabel = [],
-  newArr = [],
-  dataSource = [],
-  importanceData = dataJson.histogramData;
-
-for (let i = 0; i < dataArr.length; i++) {
-  yLabel.push(dataArr[i][0]);
-  for (let j = 0; j < dataArr[i].length; j++) {
-    if (i == 0) {
-      xLabel.push(dataArr[0][j]);
-    }
-    let obj = { day: "", hour: "", value: "", id: "" };
-    obj.day = dataArr[i][0];
-    obj.hour = dataArr[0][j];
-    if (i !== 0 && j !== 0) {
-      obj.value = dataArr[i][j];
-    }
-    newArr.push(obj);
-  }
-}
-
-for (let i = 0; i < newArr.length; i++) {
-  if (newArr[i].value !== "") {
-    newArr[i]["id"] = i;
-    dataSource.push(newArr[i]);
-  }
-}
-
-yLabel.splice(0, 1);
-xLabel.splice(0, 1);
 
 const coloArr = [
   {
@@ -121,7 +84,6 @@ class StochasticAnalysis extends Component {
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-      level: "genus",
       downloadOptions: [],
       classificationLevelOptions: [
         {
@@ -155,11 +117,7 @@ class StochasticAnalysis extends Component {
       dataSource: [],
       originalData: [],
       searchValue: "",
-      reSet: "",
       loading: false,
-      TopN: 20,
-      group: "F",
-      scale: "row",
       scaleOptions: [
         {
           name: "无",
@@ -190,21 +148,17 @@ class StochasticAnalysis extends Component {
         main_title_color: "#000000"
       },
 
-      /*
-        
-      
-      */
-
       recordValue: "",
       newPlan: true,
       runRecordValue: true,
-
-      activeKey: "2",
-
-      /*
-     
-     
-     */
+      treat: "",
+      resultArr: [],
+      activeKey: "1",
+      level: "genus",
+      TopN: 20,
+      group: "F",
+      scale: "row",
+      record: "",
 
       width: 0,
       height: 0,
@@ -217,55 +171,19 @@ class StochasticAnalysis extends Component {
       rect_W: 0,
       gridSize_H: 0,
       gridSize_W: 0,
-      xLines: xLabel,
-      yLines: yLabel,
+      xLines: [],
+      yLines: [],
+      importanceData: [],
+      heatMapData: [],
       analysisVisible: false
     };
   }
 
   componentDidMount() {
-    // const param_data = store.getState().paramData.param_data;
-    // const project_id = param_data ? param_data.project_id : "";
-    // const treat_list = param_data ? param_data.treat_list : [];
-    // this.setState({
-    //   treat_list: treat_list,
-    //   treat: treat_list[0] ? treat_list[0] : ""
-    // });
-
-    // let param = {
-    //   project_id: project_id,
-    //   class_level: this.state.classificationLevel,
-    //   treat: treat_list[0] ? treat_list[0] : ""
-    // };
-
-    // this.dataFromRequest(param);
-
-    /*
-    
-    
-    
-    */
-
     window.addEventListener("resize", this.resizeChange);
-    const resize_node = document.getElementById("left-process-content");
-    const { clientWidth } = resize_node;
-    const { margin, yLines, xLines } = this.state;
-    this.setState(
-      {
-        width: Number.parseInt(
-          clientWidth * 0.02 * xLines.length + margin.left + margin.right + 300
-        ),
-        height: Number.parseInt(
-          clientWidth * 0.02 * yLines.length + margin.top + margin.bottom
-        ),
-        gridSize_W: Number.parseInt(clientWidth * 0.02),
-        gridSize_H: Number.parseInt(clientWidth * 0.02),
-        rect_W: Number.parseInt(clientWidth * 0.15)
-      },
-      () => {
-        this.createHeatMap();
-      }
-    );
+    this.sequence({
+      project_id: this.state.project_id
+    });
   }
 
   resizeChange = () => {
@@ -289,45 +207,21 @@ class StochasticAnalysis extends Component {
           rect_W: Number.parseInt(clientWidth * 0.15)
         },
         () => {
-          this.createHeatMap();
+          console.log(this.state.record);
+          let params =
+            this.state.record === ""
+              ? {
+                  project_id: this.state.project_id
+                }
+              : {
+                  project_id: this.state.project_id,
+                  record: this.state.record
+                };
+          this.sequence(params);
         }
       );
     }
   };
-
-  // dataFromRequest = param => {
-  //   this.setState({
-  //     loading: true
-  //   });
-  //   handleFetchPostJson(processApi.stochasticAnalysisApi, param).then(res => {
-  //     if (res.data && res.data.code === 2000) {
-  //       let table_data = res.data.table.table_data || [];
-  //       let originalResponse = dataReorganization(table_data);
-  //       this.setState(
-  //         {
-  //           columns: originalResponse.columns,
-  //           originalData: originalResponse.data,
-  //           columns_backend: originalResponse.columns,
-  //           plainOptions: originalResponse.plainOptions,
-  //           downloadOptions: res.data.table.down_table,
-  //           reSet: true,
-  //           loading: false
-  //         },
-  //         () => {
-  //           this.setState({
-  //             dataSource: originalResponse.data,
-  //             reSet: false
-  //           });
-  //         }
-  //       );
-  //     } else {
-  //       message.error(res.data.message);
-  //       this.setState({
-  //         loading: false
-  //       });
-  //     }
-  //   });
-  // };
 
   searchChangeDebounce = debounce(value => {
     this.searchChange(value);
@@ -373,15 +267,6 @@ class StochasticAnalysis extends Component {
       }
     );
   };
-
-  // submitClick = () => {
-  //   let param = {
-  //     project_id: this.state.project_id,
-  //     class_level: this.state.classificationLevel,
-  //     treat: this.state.treat
-  //   };
-  //   this.dataFromRequest(param);
-  // };
 
   selectChartChange = (value, obj_name, name) => {
     const chartSet = this.state.chartSet;
@@ -478,15 +363,17 @@ class StochasticAnalysis extends Component {
 
   createHeatMap = () => {
     const {
-      yLines,
-      xLines,
       width,
       height,
       margin,
       gridSize_W,
       gridSize_H,
       chartSet,
-      themeSet
+      themeSet,
+      heatMapData,
+      xLines,
+      yLines,
+      importanceData
     } = this.state;
 
     const colors = valueArr[chartSet.color_name];
@@ -684,17 +571,17 @@ class StochasticAnalysis extends Component {
 
     //数据的三个重要的值
     const data_tip = [
-      d3.min(dataSource, d => {
+      d3.min(heatMapData, d => {
         return d.value;
       }),
-      (d3.min(dataSource, d => {
+      (d3.min(heatMapData, d => {
         return d.value;
       }) +
-        d3.max(dataSource, d => {
+        d3.max(heatMapData, d => {
           return d.value;
         })) /
         2,
-      d3.max(dataSource, d => {
+      d3.max(heatMapData, d => {
         return d.value;
       })
     ];
@@ -709,7 +596,7 @@ class StochasticAnalysis extends Component {
       .domain(data_tip_backup)
       .range(colors);
 
-    dataSource.sort((a, b) => {
+    heatMapData.sort((a, b) => {
       return a.value - b.value;
     });
 
@@ -718,7 +605,7 @@ class StochasticAnalysis extends Component {
       .attr("class", "rect-container")
       .attr("transform", `translate(${margin.left},${margin.top})`)
       .selectAll(".rect")
-      .data(dataSource)
+      .data(heatMapData)
       .enter()
       .append("rect")
       .attr("class", d => {
@@ -869,48 +756,35 @@ class StochasticAnalysis extends Component {
 
 */
   submitClick = () => {
-    let obj = {
-      propertion: "TRUE",
-      process: "None",
-      treat: "Treat6",
-      arr: [
-        {
-          group: "G1",
-          status: true,
-          list: [
-            {
-              value: "A01",
-              status: true
-            },
-            {
-              value: "A02",
-              status: true
-            },
-            {
-              value: "A03",
-              status: true
-            }
-          ]
-        },
-        {
-          group: "G2",
-          status: true,
-          list: [
-            { value: "B01", status: true },
-            { value: "B02", status: true },
-            { value: "B03", status: true }
-          ]
-        }
-      ]
+    let smap = [];
+    let { level, TopN, group, scale, treat, resultArr } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      level: level,
+      TopN: TopN,
+      group: group,
+      scale: scale,
+      treat: treat,
+      arr: resultArr
     };
-    handleFetchPostJson(processApi.asequences, {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+    handleFetchPostJson("imdiv/randomforest/", {
       project_id: this.state.project_id,
-      treat: "Treat6",
+      treat: treat,
       chapter: chapter,
-      smap: ["A01", "A02", "A03", "B01", "B02", "B03"],
-      jmap: obj,
-      propertion: "TRUE",
-      process: "None"
+      smap: smap,
+      jmap: jmap,
+      level: level,
+      TopN: TopN,
+      group: group,
+      scale: scale
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
@@ -926,23 +800,50 @@ class StochasticAnalysis extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.sequence, params).then(res => {
+    handleFetchPostJson("imdiv/rforest_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
+        let dataJson = res.data.table;
+        let data = eval("(" + dataJson + ")");
+        let originalResponse = dataReorganization(data.topn);
+        let dataMap = dataStochasticMethod(data);
         this.setState(
           {
+            yLines: dataMap.yLabel,
+            xLines: dataMap.xLabel,
+            heatMapData: dataMap.heatMapData,
+            importanceData: dataMap.importanceData,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.table.down_table,
             dataSource: originalResponse.data,
-            plotData: res.data.table.plot_data.plot,
             loading: false
           },
           () => {
-            // this.highchartsFn();
+            const resize_node = document.getElementById("left-process-content");
+            const { clientWidth } = resize_node;
+            const { margin, yLines, xLines } = this.state;
+            this.setState(
+              {
+                width: Number.parseInt(
+                  clientWidth * 0.02 * xLines.length +
+                    margin.left +
+                    margin.right +
+                    300
+                ),
+                height: Number.parseInt(
+                  clientWidth * 0.02 * yLines.length +
+                    margin.top +
+                    margin.bottom
+                ),
+                gridSize_W: Number.parseInt(clientWidth * 0.02),
+                gridSize_H: Number.parseInt(clientWidth * 0.02),
+                rect_W: Number.parseInt(clientWidth * 0.15)
+              },
+              () => {
+                this.createHeatMap();
+              }
+            );
           }
         );
       } else {
@@ -952,8 +853,22 @@ class StochasticAnalysis extends Component {
   };
 
   // 保留分析设置参数
-  saveAnalysisSet = (type, params) => {
-    console.log(params);
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.scale
+      ? {}
+      : {
+          level: "genus",
+          TopN: 20,
+          group: "F",
+          scale: "row"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
   };
   // 分析记录
   recordSelect = (type, value) => {
@@ -962,18 +877,31 @@ class StochasticAnalysis extends Component {
     };
     if (value !== "origin") {
       params.record = value;
+      this.setState({ record: value });
     }
     if (type !== "create") {
       this.setState({
         recordValue: value
       });
     }
+    this.setState({
+      activeKey: "2"
+    });
     this.sequence(params);
   };
 
   // 绘图导出或打印文件
   exportFile = type => {
-    console.log(type);
+    const svg = document.querySelector("#heatmap_chart");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "heatMap",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
   };
   // 新建分组方案回调
   createPlan = () => {
@@ -1005,7 +933,6 @@ class StochasticAnalysis extends Component {
       plainOptions,
       dataSource,
       downloadOptions,
-      reSet,
       loading,
       TopN,
       scaleOptions,
@@ -1013,10 +940,6 @@ class StochasticAnalysis extends Component {
       group,
       chartSet,
       themeSet,
-      /*
-      
-      
-      */
       newPlan,
       recordValue,
       runRecordValue
@@ -1060,7 +983,7 @@ class StochasticAnalysis extends Component {
                 <div
                   className="project-overview"
                   style={{
-                    height: "600px",
+                    height: "500px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}
@@ -1109,7 +1032,6 @@ class StochasticAnalysis extends Component {
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
-                    reSet={reSet}
                   />
                   <TableComponent
                     columns={columns}
@@ -1121,18 +1043,26 @@ class StochasticAnalysis extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={stochasticAnalysis_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2">
+              <TabPane tab="分析设置" key="2" forceRender={true}>
                 <div className="right-process-overview">
                   <div className="form-container">
                     <AnalysisSetComponent
                       {...{
                         newPlan: newPlan,
+                        chapter: chapter,
                         createPlan: this.createPlan,
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
