@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Button, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, Button, message, Select } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -23,12 +23,13 @@ import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import {
   SelectComponent,
   CheckboxComponent,
-  RadioComponent
+  RadioComponent,
+  SelectAnalysisComponent,
+  RadioWordwrap
 } from "../../common/analysisCommon/FormComponent";
 import { speciesClassification_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
-import md5 from "md5";
 import { handleFetchPostJson } from "../../../request/request";
 Exporting(Highcharts);
 const { TabPane } = Tabs;
@@ -139,7 +140,16 @@ class SpeciesClassification extends Component {
       process: "None",
       treat: "",
       resultArr: [],
-      plotData: []
+      plotData: [],
+      levelArr: [
+        "domain",
+        "phylum",
+        "class",
+        "order",
+        "family",
+        "genus",
+        "species"
+      ]
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -549,7 +559,7 @@ class SpeciesClassification extends Component {
     this.setState({
       activeKey: "2"
     });
-    this.sequence(params);
+    // this.sequence(params);
   };
 
   // 绘图导出或打印文件
@@ -574,15 +584,19 @@ class SpeciesClassification extends Component {
     }));
   };
 
-  // 纵坐标和数据处理
-  // params => value || obj
-  propertionProcess = params => {
+  // 分类水平
+  selectChange = value => {
+    this.setState({
+      level: value
+    });
+  };
+  // 数据处理
+  processData = params => {
     // console.log(params);
     this.setState({
       [params.type]: params.value
     });
   };
-
   render() {
     const {
       columns,
@@ -600,7 +614,8 @@ class SpeciesClassification extends Component {
       resultArr,
       level,
       process,
-      activeKey
+      activeKey,
+      levelArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -695,6 +710,50 @@ class SpeciesClassification extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
+                    <div style={{ marginTop: 25 }}>
+                      <SelectAnalysisComponent
+                        {...{
+                          isValue: true,
+                          value: level,
+                          labelName: "分类水平",
+                          selectOptionsArr: levelArr,
+                          selectChange: this.selectChange
+                        }}
+                      />
+                    </div>
+                    <RadioWordwrap
+                      {...{
+                        type: "process",
+                        labelName: "数据处理",
+                        radioArr: [
+                          { name: "无", value: "None" },
+                          { name: "组内样本求均值", value: "Sepr_Avg" },
+                          { name: "按组求总体平均值", value: "Oa_Avg" }
+                        ],
+                        value: process,
+                        radioStyle: {
+                          marginTop: 25
+                        },
+                        radioGroupStyle: {
+                          marginLeft: 43
+                        },
+                        labelNameStyle: {
+                          color: "rgba(0, 0, 0, 0.4)"
+                        },
+                        radioGroupSubStyle: {
+                          marginBottom: 25
+                        },
+                        radioGroupSubSpanStyle: {
+                          verticalAlign: "middle"
+                        },
+                        radioGroupSubArrStyle: [
+                          { marginRight: 50 },
+                          { marginRight: 0 },
+                          { marginRight: 0 }
+                        ],
+                        radioChange: this.processData
                       }}
                     />
                   </div>

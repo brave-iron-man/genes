@@ -701,6 +701,9 @@ class SequentialDenoising extends Component {
                         radioStyle: {
                           marginTop: 13
                         },
+                        labelNameStyle: {
+                          color: "rgba(0, 0, 0, 0.4)"
+                        },
                         radioGroupStyle: {
                           marginLeft: 57
                         },
@@ -725,6 +728,9 @@ class SequentialDenoising extends Component {
                         },
                         radioGroupStyle: {
                           marginLeft: 43
+                        },
+                        labelNameStyle: {
+                          color: "rgba(0, 0, 0, 0.4)"
                         },
                         radioGroupSubStyle: {
                           marginBottom: 25
