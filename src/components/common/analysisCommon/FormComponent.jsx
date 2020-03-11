@@ -104,6 +104,74 @@ class RadioComponent extends Component {
   }
 }
 
+class RadioWordwrap extends Component {
+  onChange = e => {
+    this.props.radioChange(
+      this.props.type
+        ? {
+            type: this.props.type,
+            value: e.target.value
+          }
+        : e.target.value
+    );
+  };
+  render() {
+    const {
+      labelName,
+      radioArr,
+      defaultStatus,
+      value,
+      radioStyle,
+      labelNameStyle,
+      radioGroupStyle,
+      radioGroupSubStyle
+    } = this.props;
+    let defaultObj = defaultStatus ? { defaultValue: value } : { value: value };
+    return (
+      <div style={{ display: "flex", ...radioStyle }}>
+        <span style={{ whiteSpace: "nowrap", ...labelNameStyle }}>
+          {labelName}
+        </span>
+        <div style={{ display: "flex", flexWrap: "wrap", ...radioGroupStyle }}>
+          {
+            <Radio.Group onChange={this.onChange} {...defaultObj}>
+              {radioArr.map((item, index) => (
+                <span
+                  key={item.value}
+                  style={{ display: "inline-block", ...radioGroupSubStyle }}
+                >
+                  <Radio value={item.value}>{item.name}</Radio>
+                </span>
+              ))}
+            </Radio.Group>
+          }
+          {/* {defaultValue ? (
+            <Radio.Group onChange={this.onChange} defaultValue={value}>
+              {radioArr.map((item, index) => {
+                return (
+                  <Radio value={item.value} key={index}>
+                    {item.name}
+                  </Radio>
+                );
+              })}
+            </Radio.Group>
+          ) : (
+            <Radio.Group onChange={this.onChange} value={value}>
+              {radioArr.map((item, index) => {
+                return (
+                  <Radio value={item.value} key={index}>
+                    {item.name}
+                  </Radio>
+                );
+              })}
+            </Radio.Group>
+          )} */}
+        </div>
+      </div>
+    );
+  }
+}
+
 class InputComponent extends Component {
   onChange = e => {
     this.props.inputChartChange(e.target.value);
@@ -274,6 +342,7 @@ export {
   SelectComponent,
   CheckboxComponent,
   RadioComponent,
+  RadioWordwrap,
   InputComponent,
   SelectOtherComponent,
   ColpickComponent,

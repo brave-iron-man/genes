@@ -11,7 +11,8 @@ import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import {
   SelectComponent,
-  CheckboxComponent
+  CheckboxComponent,
+  RadioWordwrap
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { customPanelStyle, plotColor } from "../../../utils/utils";
@@ -101,10 +102,11 @@ class SequentialDenoising extends Component {
       newPlan: true,
       runRecordValue: true,
       activeKey: "1",
-      propertion: "TRUE",
+      propertion: "FALSE",
       process: "None",
       treat: "",
-      arr: [],
+      resultArr: [],
+
       chartSet: {
         color_name: "Accent",
         type: "v",
@@ -431,48 +433,31 @@ class SequentialDenoising extends Component {
   }
 
   submitClick = () => {
-    let obj = {
-      propertion: "TRUE",
-      process: "None",
-      treat: "Treat6",
-      arr: [
-        {
-          group: "G1",
-          status: true,
-          list: [
-            {
-              value: "A01",
-              status: true
-            },
-            {
-              value: "A02",
-              status: true
-            },
-            {
-              value: "A03",
-              status: true
-            }
-          ]
-        },
-        {
-          group: "G2",
-          status: true,
-          list: [
-            { value: "B01", status: true },
-            { value: "B02", status: true },
-            { value: "B03", status: true }
-          ]
-        }
-      ]
+    let smap = [];
+    let { propertion, process, treat, resultArr } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      propertion: propertion,
+      process: process,
+      treat: treat,
+      arr: resultArr
     };
+    arr = arr.filter((item, index) => item.status === true);
+    arr.forEach((item, index) => {
+      item.list.forEach((val, i) => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
     handleFetchPostJson(processApi.asequences, {
       project_id: this.project_id,
-      treat: "Treat6",
+      treat: treat,
       chapter: chapter,
-      smap: ["A01", "A02", "A03", "B01", "B02", "B03"],
-      jmap: obj,
-      propertion: "TRUE",
-      process: "None"
+      smap: smap,
+      jmap: jmap,
+      propertion: propertion,
+      process: process
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
@@ -517,16 +502,15 @@ class SequentialDenoising extends Component {
   saveAnalysisSet = params => {
     console.log(params);
     if (!params) return;
-    if (Object.keys(params).length === 2) {
-      console.log(1);
-    } else {
-      console.log(2);
-    }
-    // this.setState({});
+    let { arr, ...other } = params;
+    this.setState({
+      ...other,
+      resultArr: arr
+    });
   };
   // 分析记录
   recordSelect = (type, value) => {
-    console.log(value);
+    // console.log(value);
     let params = {
       project_id: this.project_id
     };
@@ -565,6 +549,16 @@ class SequentialDenoising extends Component {
       runRecordValue: state.runRecordValue ? false : true
     }));
   };
+
+  // 纵坐标和数据处理
+  // params => value || obj
+  propertionProcess = params => {
+    console.log(params);
+    this.setState({
+      [params.type]: params.value
+    });
+  };
+
   render() {
     const {
       columns,
@@ -579,7 +573,9 @@ class SequentialDenoising extends Component {
       yAxisSet,
       newPlan,
       recordValue,
-      runRecordValue
+      runRecordValue,
+      propertion,
+      process
     } = this.state;
 
     return (
@@ -682,100 +678,44 @@ class SequentialDenoising extends Component {
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
                     />
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        marginTop: 26
+                    <RadioWordwrap
+                      {...{
+                        type: "propertion",
+                        labelName: "纵坐标",
+                        radioArr: [
+                          { name: "序列数目", value: "FALSE" },
+                          { name: "百分比", value: "TRUE" }
+                        ],
+                        value: propertion,
+                        radioGroupStyle: {
+                          marginLeft: 38
+                        },
+                        radioChange: this.propertionProcess
                       }}
-                    >
-                      <span
-                        style={{
-                          color: "rgba(0, 0, 0, 0.4)",
-                          fontSize: 14,
-                          marginRight: 38,
-                          fontFamily: "PingFang-SC-Medium,PingFang-SC"
-                        }}
-                      >
-                        纵坐标
-                      </span>
-                      <div>
-                        <Radio>
-                          <span
-                            style={{
-                              fontSize: 14,
-                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
-                            }}
-                          >
-                            序列数目
-                          </span>
-                        </Radio>
-                        <Radio>
-                          <span
-                            style={{
-                              fontSize: 14,
-                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
-                            }}
-                          >
-                            百分比
-                          </span>
-                        </Radio>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        whiteSpace: "nowrap",
-                        marginTop: 26
+                    />
+                    <RadioWordwrap
+                      {...{
+                        type: "process",
+                        labelName: "数据处理",
+                        radioArr: [
+                          { name: "无", value: "None" },
+                          { name: "组内样本求均值", value: "Sepr_Avg" },
+                          { name: "按组求总体平均值", value: "Oa_Avg" }
+                        ],
+                        value: process,
+                        radioStyle: {
+                          marginTop: 25
+                        },
+                        radioGroupStyle: {
+                          marginLeft: 24
+                        },
+                        radioGroupSubStyle: {
+                          marginBottom: 25,
+                          marginRight: 42
+                        },
+                        radioChange: this.propertionProcess
                       }}
-                    >
-                      <span
-                        style={{
-                          color: "rgba(0, 0, 0, 0.4)",
-                          fontSize: 14,
-                          marginRight: 24,
-                          fontFamily: "PingFang-SC-Medium,PingFang-SC"
-                        }}
-                      >
-                        数据处理
-                      </span>
-                      <div>
-                        <Radio>
-                          <span
-                            style={{
-                              fontSize: 14,
-                              marginRight: 42,
-                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
-                            }}
-                          >
-                            无
-                          </span>
-                        </Radio>
-                        <Radio>
-                          <span
-                            style={{
-                              fontSize: 14,
-                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
-                            }}
-                          >
-                            组内样本求均值
-                          </span>
-                        </Radio>
-                        <br />
-                        <br />
-                        <Radio>
-                          <span
-                            style={{
-                              fontSize: 14,
-                              fontFamily: "PingFang-SC-Medium,PingFang-SC"
-                            }}
-                          >
-                            按组求总体平均值
-                          </span>
-                        </Radio>
-                      </div>
-                    </div>
+                    />
                   </div>
                   <div className="button-container">
                     <Button

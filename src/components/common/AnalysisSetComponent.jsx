@@ -183,7 +183,7 @@ export default class AnalysisSetComponent extends PureComponent {
     return (
       <div className="analysis-set-component">
         <div className="as-component-scheme">
-          <span className="title">分类方案</span>
+          <span className="title">分组方案</span>
           <Select
             value={planValue}
             onChange={this.planSelect}
