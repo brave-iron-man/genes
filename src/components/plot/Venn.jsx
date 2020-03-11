@@ -107,6 +107,7 @@ export default class Venn extends Component {
       labelName: "",
       labelFill: "",
       labelArr: [], //类别名
+      labelOtherArr: [],
       plotStyle: ["classic", "edwards"],
       fontColorState: "rgba(0, 102, 0, .5)",
       fillColorState: "rgba(0, 102, 0, .5)",
@@ -324,6 +325,10 @@ export default class Venn extends Component {
         if (res.data.code === 2000) {
           if (this.ready) {
             var data = columnsData(res.data);
+            var arr = [];
+            res.data.plot_data.forEach(val => {
+              arr.push(val.name);
+            });
             let params = type
               ? {
                   tab: 1,
@@ -345,10 +350,11 @@ export default class Venn extends Component {
                 ...params,
                 data: data.data,
                 uploadState: true,
+                labelOtherArr: arr,
                 columns: data.columns,
                 plot_file_path: res.data.local_filepath,
                 isFontweight: true,
-                otherSeries: res.data.plot_data.serials,
+                otherSeries: res.data.plot_data,
                 error: "文件上传成功"
               },
               () => {
@@ -388,6 +394,7 @@ export default class Venn extends Component {
                 submitState: 0,
                 data: data.data,
                 labelArr: arr,
+                labelOtherArr: arr,
                 columns: data.columns,
                 series: res.data.plot_data,
                 otherSeries: res.data.plot_data,
@@ -634,15 +641,20 @@ export default class Venn extends Component {
           if (res.data.code === 2000) {
             if (this.ready) {
               var data = columnsData(res.data);
+              var arr = [];
+              res.data.plot_data.forEach(val => {
+                arr.push(val.name);
+              });
               this.setState(
                 {
                   submitState: 0,
                   data: data.data,
                   uploadState: true,
+                  labelOtherArr: arr,
                   columns: data.columns,
                   plot_file_path: res.data.local_filepath,
                   isFontweight: true,
-                  otherSeries: res.data.plot_data.serials,
+                  otherSeries: res.data.plot_data,
                   error: "文件上传成功"
                 },
                 () => {
@@ -704,6 +716,7 @@ export default class Venn extends Component {
         series: this.state.series,
         columns: this.state.columns,
         labelArr: this.state.labelArr,
+        labelOtherArr: this.state.labelOtherArr,
         labelName: this.state.labelName,
         labelFill: this.state.labelFill,
         plotTitle: this.state.plotTitle,
@@ -740,6 +753,9 @@ export default class Venn extends Component {
     this.setState(
       {
         series: this.state.otherSeries,
+        labelArr: this.state.labelOtherArr,
+        labelName: this.state.labelOtherArr[0],
+        labelFill: this.state.labelOtherArr[0],
         plotTitle: "韦恩图",
         submitState: 1,
         project_id: "",
@@ -821,15 +837,20 @@ export default class Venn extends Component {
             if (res.data.code === 2000) {
               if (this.ready) {
                 var data = columnsData(res.data);
+                var arr = [];
+                res.data.plot_data.forEach(val => {
+                  arr.push(val.name);
+                });
                 this.setState(
                   {
                     submitState: 0,
                     data: data.data,
                     uploadState: true,
+                    labelOtherArr: arr,
                     columns: data.columns,
                     plot_file_path: res.data.local_filepath,
                     isFontweight: true,
-                    otherSeries: res.data.plot_data.serials,
+                    otherSeries: res.data.plot_data,
                     error: "文件上传成功"
                   },
                   () => {

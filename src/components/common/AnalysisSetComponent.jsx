@@ -1,103 +1,266 @@
-import React, { Component } from "react";
-import { Select, Popover } from "antd";
+import React, { PureComponent } from "react";
+import { Select, Popover, message, Icon } from "antd";
 import { IconFont } from "./IconFontComponent";
 import NewGroup from "./NewGroup";
+import processApi from "../../fetch/processApi";
+import { handleFetchPostJson } from "../../request/request";
+import { groupTranform } from "../../utils/utils";
 import "../../style/analysisSetComponent";
+const flex = {
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center"
+};
 
-export default class AnalysisSetComponent extends Component {
-  state = {
-    visible: false
+const defaultArr = [
+  {
+    type: "newgroup",
+    value: "新建分组方案",
+    icon: "icon-add_group"
+  },
+  {
+    type: "download",
+    value: "下载分组文件",
+    icon: "icon-line_download"
+  }
+];
+export default class AnalysisSetComponent extends PureComponent {
+  constructor(props) {
+    super(props);
+    this.state = {
+      visible: false,
+      link: "",
+      planArr: [],
+      planValue: "",
+      planOrigin: [],
+      groupArr: [],
+      recordValue: "",
+      newPlan: true
+    };
+  }
+
+  componentDidMount() {
+    this.treatLink();
+    this.groupDetail("origin", {
+      project_id: this.props.project_id
+    });
+  }
+  componentDidUpdate(prevProps, prevState) {
+    // console.log(prevProps);
+    // console.log(prevState);
+    // console.log(this.props);
+    let { recordValue, newPlan } = this.props;
+    if (newPlan !== prevProps.newPlan) {
+      this.groupDetail("create", {
+        project_id: this.props.project_id
+      });
+      this.treatLink();
+    } else if (recordValue) {
+      if (recordValue === "origin" && prevProps.recordValue !== recordValue) {
+        this.groupDetail("origin", {
+          project_id: this.props.project_id
+        });
+      } else if (prevProps.recordValue !== recordValue) {
+        this.groupDetail("record", {
+          record_id: this.props.recordValue,
+          project_id: this.props.project_id
+        });
+      }
+    }
+  }
+
+  // 下载分组文件
+  treatLink = () => {
+    handleFetchPostJson(processApi.treat_link, {
+      project_id: this.props.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          link: res.data.link
+        });
+      } else {
+        message.error("暂无分组文件！");
+      }
+    });
   };
+
+  // 获取分组详情
+  groupDetail = (type, params) => {
+    handleFetchPostJson(processApi.group_detail, params).then(res => {
+      let obj = {};
+      if (res.data && res.data.code === 2000) {
+        if (type === "record") {
+          obj = {
+            planValue: res.data.detail.treat,
+            groupArr: res.data.detail.arr
+          };
+        } else {
+          let arr = [];
+          res.data.detail.forEach((item, index) => {
+            arr.push(Object.keys(item)[0]);
+          });
+          obj = {
+            planArr: arr,
+            planValue: type === "origin" ? arr[0] : arr[arr.length - 1],
+            planOrigin: res.data.detail,
+            groupArr: groupTranform(
+              type === "origin"
+                ? res.data.detail[0]
+                : res.data.detail[arr.length - 1]
+            )
+          };
+        }
+      } else {
+        message.error("暂无分组方案！");
+      }
+      this.setState({
+        ...obj,
+        newPlan: this.props.newPlan,
+        recordValue: this.props.recordValue
+      });
+    });
+  };
+
+  // 选择分组方案
+  planSelect = value => {
+    if (value !== "newgroup" && value !== "download") {
+      let obj = this.state.planOrigin.filter(
+        (item, index) => Object.keys(item)[0] === value
+      );
+      this.setState({
+        planValue: value,
+        groupArr: groupTranform(obj[0])
+      });
+    }
+  };
+  // 显示隐藏新建分组
   showNewGroup = () => {
     this.setState(state => ({
-      groupVisible: state.groupVisible ? false : true
+      visible: state.visible ? false : true
     }));
   };
+
+  // 分组
+  groupFn = (bool, index) => {
+    let arr = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    arr[index].status = !bool;
+    arr[index].list.forEach((item, i) => {
+      arr[index].list[i].status = !bool;
+    });
+    this.setState({
+      groupArr: arr
+    });
+  };
+  // 每组下的子集
+  groupSubset = (bool, i, j) => {
+    let arr = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    arr[i].list[j].status = !bool;
+    let index = arr[i].list.findIndex((item, index) => item.status === true);
+    arr[i].status = index !== -1 ? true : false;
+    this.setState({
+      groupArr: arr
+    });
+  };
   render() {
+    let { link, groupArr, planArr, planValue, visible } = this.state;
     return (
       <div className="analysis-set-component">
         <div className="as-component-scheme">
           <span className="title">分类方案</span>
-          <Select value="dd" onChange={this.props.groupSelect}>
-            <Select.Option value="dd">11</Select.Option>
-            <Select.Option value="new">
-              <div
-                className="asc-scheme-icon"
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center"
-                }}
-              >
-                <span>新建分组方案</span>
-                <IconFont icon="icon-add_group" style={{ color: "#1d6af2" }} />
-              </div>
-            </Select.Option>
-            <Select.Option value="download">
-              <div
-                className="asc-scheme-icon"
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center"
-                }}
-              >
-                <span>下载分组文件</span>
-                <IconFont
-                  icon="icon-line_download"
-                  style={{ color: "#1d6af2" }}
-                />
-              </div>
-            </Select.Option>
+          <Select
+            value={planValue}
+            onChange={this.planSelect}
+            className="asc-scheme-select"
+          >
+            {planArr.map((value, index) => (
+              <Select.Option value={value} key={value}>
+                {value}
+              </Select.Option>
+            ))}
+            {defaultArr.map((item, index) => (
+              <Select.Option value={item.type} key={item.type}>
+                <div
+                  className="asc-scheme-icon"
+                  style={flex}
+                  onClick={() => {
+                    if (item.type === "newgroup") {
+                      this.showNewGroup();
+                    } else {
+                      if (link) {
+                        location.href = link;
+                      } else {
+                        message.error("暂无分组文件！");
+                      }
+                    }
+                  }}
+                >
+                  <span>{item.value}</span>
+                  <IconFont icon={item.icon} style={{ color: "#1d6af2" }} />
+                </div>
+              </Select.Option>
+            ))}
           </Select>
         </div>
         <div className="as-component-group">
           <span className="title">对应分组</span>
           <div>
             <ul className="asc-group-ul">
-              <Popover
-                content={
-                  <ul className="analysis-set-popover">
-                    <li className="as-popover-li as-popover-li-active">11</li>
-                    <li className="as-popover-li">11</li>
-                    <li className="as-popover-li">11</li>
-                    <li className="as-popover-li">11</li>
-                    <li className="as-popover-li">11</li>
-                    <li className="as-popover-li">11</li>
-                    <li className="as-popover-li">11</li>
-                    <li className="as-popover-li">11</li>
-                    <li className="as-popover-li">11</li>
-                    <li className="as-popover-li">11</li>
-                    <li className="as-popover-li">11</li>
-                  </ul>
-                }
-                placement="bottom"
-              >
-                <li className="ascg-ul-li">
-                  <div className="ascgu-li-txt">G1</div>
-                  {/* <div className="ascgu-li-triangle"></div>
-                <div className="ascgu-li-check"></div> */}
-                </li>
-              </Popover>
-              <li className="ascg-ul-li">
-                <div className="ascgu-li-txt">G2</div>
-                {/* <div className="ascgu-li-triangle"></div>
-                <div className="ascgu-li-check"></div> */}
-              </li>
-              <li className="ascg-ul-li ascg-ul-li-active">
-                <div className="ascgu-li-txt">G3</div>
-                <div className="ascgu-li-triangle"></div>
-                <div className="ascgu-li-check"></div>
-              </li>
+              {groupArr.map((item, i) => (
+                <Popover
+                  key={item.group}
+                  overlayClassName="analysis-set-overlay"
+                  content={
+                    <ul className="analysis-set-popover">
+                      {item.list.map((child, j) => (
+                        <li
+                          className={`as-popover-li${
+                            child.status ? " as-popover-li-active" : ""
+                          }`}
+                          onClick={() => this.groupSubset(child.status, i, j)}
+                          key={child.value}
+                        >
+                          {child.value}
+                        </li>
+                      ))}
+                    </ul>
+                  }
+                  placement="bottom"
+                >
+                  <li
+                    className={`ascg-ul-li${
+                      item.status ? " ascg-ul-li-active" : ""
+                    }`}
+                    onClick={() => this.groupFn(item.status, i)}
+                  >
+                    <div className="ascgu-li-txt">{item.group}</div>
+                    <div
+                      className={`ascgu-li-triangle${
+                        item.status ? "" : " hide"
+                      }`}
+                    ></div>
+                    <div
+                      className={`ascgu-li-check${item.status ? "" : " hide"}`}
+                    ></div>
+                  </li>
+                </Popover>
+              ))}
             </ul>
           </div>
         </div>
-        <NewGroup
-          {...{
-            visible: this.props.groupVisible,
-            showNewGroup: this.props.showNewGroup
-          }}
-        />
+        {visible ? (
+          <NewGroup
+            {...{
+              plan: planArr,
+              visible: visible,
+              createPlan: this.props.createPlan,
+              long_chapter: this.props.long_chapter,
+              project_id: this.props.project_id,
+              showNewGroup: this.showNewGroup
+            }}
+          />
+        ) : (
+          ""
+        )}
       </div>
     );
   }

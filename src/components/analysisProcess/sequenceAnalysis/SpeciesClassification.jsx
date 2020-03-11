@@ -1,9 +1,13 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Button, message, Spin } from "antd";
+import Highcharts from "highcharts";
+import Exporting from "highcharts/modules/exporting";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
@@ -30,7 +34,7 @@ import processApi from "../../../fetch/processApi";
 import $ from "jquery";
 import md5 from "md5";
 import { handleFetchPostJson } from "../../../request/request";
-
+Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const iconSelectedArr = [
@@ -47,7 +51,38 @@ const iconSelectedArr = [
 ];
 
 const barWidthArr = ["0.5", "0.8", "1", "1.2"];
-
+const downloadType = {
+  png: {
+    type: "image/png",
+    filename: "column"
+  },
+  pdf: {
+    type: "application/pdf",
+    filename: "column"
+  },
+  svg: {
+    type: "image/svg+xml",
+    filename: "column"
+  }
+};
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  },
+  {
+    value: "打印图表",
+    type: "print"
+  }
+];
 class SpeciesClassification extends Component {
   constructor(props) {
     super(props);
@@ -68,6 +103,10 @@ class SpeciesClassification extends Component {
       reSet: false,
       selected: [true, false],
       selectedValue: ["v", "h"],
+      analysisVisible: false,
+      groupVisible: false,
+      recordArr: ["origin"],
+      recordValue: "origin",
       chartSet: {
         color_name: "Accent",
         type: "v",
@@ -115,8 +154,146 @@ class SpeciesClassification extends Component {
       project_id: project_id
     };
     this.dataFromRequest(param);
+    this.highchartsFn();
   }
 
+  // 绘图方法
+  highchartsFn = index => {
+    Highcharts.error = function(code) {
+      Highcharts.charts[0].renderer
+        .text("绘图失败，请重新绘图！")
+        .attr({
+          fill: "#FF5050",
+          zIndex: 20
+        })
+        .css({
+          fontSize: 20
+        })
+        .add()
+        .align({
+          align: "center",
+          verticalAlign: "middle"
+        });
+    };
+    this.chartInstance = Highcharts.chart("highcharts-box", {
+      chart: {
+        type: "column"
+        // inverted: true
+      },
+      credits: {
+        enabled: false
+      },
+      title: {
+        text: "百分比堆叠柱形图",
+        style: {
+          color: "red",
+          fontSize: 16
+        }
+      },
+      legend: {
+        enabled: false
+      },
+      exporting: {
+        enabled: false
+      },
+      xAxis: {
+        title: {
+          text: "dd",
+          style: {
+            color: "red",
+            fontSize: 16
+          }
+        },
+        labels: {
+          rotation: -45,
+          style: {
+            color: "blue",
+            fontSize: 16,
+            fontFamily: "宋体"
+          }
+        },
+        categories: ["苹果", "橘子", "梨", "葡萄", "香蕉"],
+        lineWidth: 1,
+        gridLineWidth: 1,
+        tickWidth: 1
+      },
+      yAxis: {
+        min: 0,
+        title: {
+          text: "水果消费总量",
+          style: {
+            color: "red",
+            fontSize: 16
+          }
+        },
+        labels: {
+          // rotation: -45,
+          style: {
+            color: "blue",
+            fontSize: 16,
+            fontFamily: "宋体"
+          }
+        },
+        lineWidth: 1,
+        gridLineWidth: 1,
+        tickWidth: 1
+      },
+      tooltip: {
+        pointFormat:
+          '<span style="color:{series.color}">{series.name}</span>: <b>{point.y}</b>' +
+          "({point.percentage:.0f}%)<br/>",
+        shared: true
+      },
+      plotOptions: {
+        column: {
+          stacking: "percent"
+        },
+        series: {
+          pointWidth: 20,
+          pointPadding: 0,
+          groupPadding: 0
+        }
+      },
+      legend: {
+        enabled: true,
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "middle",
+        title: {
+          text: "图例",
+          style: {
+            color: "red",
+            fontSize: 16
+          }
+        },
+        itemStyle: {
+          color: "red",
+          fontWeight: "bold"
+        }
+      },
+      series: [
+        {
+          name: "小张",
+          data: [5, 3, 4, 7, 2]
+        },
+        {
+          name: "小彭",
+          data: [2, 2, 3, 2, 1]
+        },
+        {
+          name: "小潘",
+          data: [3, 4, 4, 2, 5]
+        }
+      ],
+      noData: {
+        style: {
+          fontWeight: "bold",
+          fontSize: "15px",
+          color: "#303030"
+        }
+      }
+    });
+  };
   updateChartMethods = (poll_code, image_url) => {
     pollMethods(
       callbackValue => {
@@ -410,6 +587,41 @@ class SpeciesClassification extends Component {
     clearInterval(this.timer);
   }
 
+  // 显示隐藏修改样品名称
+  renameSelect = () => {
+    this.setState(state => ({
+      analysisVisible: state.analysisVisible ? false : true
+    }));
+  };
+  // 显示隐藏修改样品名称
+  showRename = () => {
+    this.setState(state => ({
+      analysisVisible: state.analysisVisible ? false : true
+    }));
+  };
+
+  recordSelect = value => {};
+  exportFile = type => {
+    if (type === "print") {
+      this.chartInstance.print();
+    } else {
+      this.chartInstance.exportChart(downloadType[type]);
+    }
+  };
+  // 分组方案选择
+  groupSelect = value => {
+    console.log(value);
+    if (value === "new") {
+      this.setState({
+        groupVisible: true
+      });
+    }
+  };
+  showNewGroup = () => {
+    this.setState(state => ({
+      groupVisible: state.groupVisible ? false : true
+    }));
+  };
   render() {
     const {
       tableOptions,
@@ -451,7 +663,26 @@ class SpeciesClassification extends Component {
                 key="firstTab"
               >
                 <div className="project-overview">
-                  {img_data !== "" && (
+                  <div style={{ marginBottom: 20 }}>
+                    <AnalysisRecordComponent
+                      {...{
+                        rename: true,
+                        visible: this.state.analysisVisible,
+                        recordValue: this.state.recordValue,
+                        recordArr: this.state.recordArr,
+                        recordSelect: this.recordSelect,
+                        renameSelect: this.renameSelect,
+                        showRename: this.showRename,
+                        exportFile: this.exportFile,
+                        exportArr: exportArr
+                      }}
+                    />
+                  </div>
+                  <div
+                    id="highcharts-box"
+                    style={{ width: "auto", height: "100%" }}
+                  ></div>
+                  {/* {img_data !== "" && (
                     <DownloadComponent
                       png_url={png_url}
                       pdf_url={pdf_url}
@@ -470,7 +701,7 @@ class SpeciesClassification extends Component {
                         </div>
                       </div>
                     )}
-                  </div>
+                  </div> */}
                 </div>
               </TabPane>
               <TabPane
@@ -506,14 +737,21 @@ class SpeciesClassification extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container">
+                  <AnalysisSetComponent
+                    {...{
+                      groupSelect: this.groupSelect,
+                      visible: this.state.groupVisible,
+                      showNewGroup: this.showNewGroup
+                    }}
+                  />
+                  {/* <div className="form-container">
                     <SelectAnalysisComponent
                       value={otuData}
                       selectOptionsArr={tableOptions}
                       labelName="OTU表格"
                       selectChange={this.selectChange}
                     />
-                  </div>
+                  </div> */}
                   <div className="button-container">
                     {tableOptions.length === 1 || tableOptions.length === 0 ? (
                       <Button disabled>运行</Button>

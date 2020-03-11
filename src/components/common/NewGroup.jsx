@@ -1,7 +1,13 @@
-import React, { Component } from "react";
-import { Modal, Input, Select, Icon, Popover } from "antd";
+import React, { Component, PureComponent } from "react";
+import { Modal, Input, Select, Icon, Popover, Checkbox, message } from "antd";
+import $ from "jquery";
 import { IconFont } from "./IconFontComponent";
+import { handleFetchPostJson } from "../../request/request";
+import api from "../../fetch/processApi";
 import "../../style/newGroup";
+const planRe = /^([a-z]+[a-z0-9_]*[a-z0-9]+){1,8}$/i;
+const groupRe = /^([a-z]+[a-z0-9_-]*[a-z0-9]+){1,16}$/i;
+const { Search } = Input;
 const style = {
   input: {
     width: 180,
@@ -9,7 +15,7 @@ const style = {
   },
   error: {
     height: 20,
-    lineHeigh: "20px",
+    lineHeight: "20px",
     color: "#ff5050"
   },
   btnBox: {
@@ -32,105 +38,622 @@ const style = {
     border: "none",
     background:
       "linear-gradient(270deg, rgba(0,92,255,1) 0%,rgba(20, 191, 255, 1) 100%)"
+  },
+  checkAllDefault: {
+    position: "relative",
+    top: 2,
+    marginRight: 5
+  },
+  checkAll: {
+    cursor: "pointer",
+    color: "#1d6af2"
   }
 };
-export default class NewGroup extends Component {
+
+export default class NewGroup extends PureComponent {
+  state = {
+    planName: "",
+    planNameErr: "",
+    groupName: "",
+    groupNameErr: "",
+    checkAll: false,
+    indeterminate: false,
+    groupArr: [
+      // {
+      //   select: true,
+      //   check: false,
+      //   popover: false,
+      //   editValue: "",
+      //   error: "",
+      //   value: "group1",
+      //   arr: []
+      // }
+    ],
+    groupDetailArr: [],
+    sampleArr: [],
+    sampleOrigin: [],
+    recordArr: ["origin"],
+    recordValue: "origin"
+  };
+
+  componentDidMount() {
+    this.sampleList();
+    this.recordList();
+    $(document).bind("click", e => {
+      let target = $(e.target);
+      let arr = $(".new-group-popover") ? $(".new-group-popover") : [];
+      let icon = target.closest(".ngplcnu-li-icon").length;
+      let popover = target.closest(".new-group-popover").length;
+      for (let i = 0; i < arr.length; i++) {
+        if (!icon && !popover && !arr[i].contains(e.target)) {
+          let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+          group.forEach((item, index) => {
+            group[index].popover = false;
+          });
+          this.setState({
+            groupArr: group
+          });
+        }
+      }
+      e.stopPropagation();
+    });
+  }
+  componentWillUnmount() {
+    $(document).unbind("click");
+  }
+
+  // 获取样品列表
+  sampleList = () => {
+    handleFetchPostJson(api.sample_list_group, {
+      project_id: this.props.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState({
+          checkAll: false,
+          indeterminate: false,
+          groupArr: [],
+          groupDetailArr: [],
+          sampleArr: [...res.data.treat_list],
+          sampleOrigin: [...res.data.treat_list]
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取分析记录列表
+  recordList = () => {
+    handleFetchPostJson(api.record_list, {
+      project_id: this.props.project_id,
+      long_chapter: this.props.long_chapter
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          recordArr: ["origin", ...res.data.record]
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取分析记录详情
+  groupDetailFn = () => {
+    handleFetchPostJson(api.group_detail, {
+      project_id: this.props.project_id,
+      record_id: this.state.recordValue
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.dataTransform(res.data.detail.arr);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 分组调整
+  recordChange = value => {
+    this.setState(
+      {
+        recordValue: value
+      },
+      () => {
+        if (value === "origin") {
+          this.sampleList();
+        } else {
+          this.groupDetailFn();
+        }
+      }
+    );
+  };
+  // 数据转换
+  dataTransform = params => {
+    let arr = [];
+    let detail = [];
+    let origin = [...this.state.sampleOrigin];
+    params = params.filter((item, index) => item.status === true);
+    params.forEach((item, index) => {
+      if (item.status) {
+        arr.push({
+          select: index ? false : true,
+          check: false,
+          popover: false,
+          editValue: "",
+          error: "",
+          value: item.group,
+          arr: []
+        });
+        item.list.forEach((val, i) => {
+          if (val.status) {
+            arr[index].arr.push(val.value);
+            origin = origin.filter((value, j) => val.value !== value);
+            if (!index) {
+              detail.push(val.value);
+            }
+          }
+        });
+      }
+    });
+    this.setState({
+      groupArr: arr,
+      sampleArr: origin,
+      groupDetailArr: detail,
+      checkAll: false,
+      indeterminate: false
+    });
+  };
+
+  // 方案、分组
+  planGroupName = (e, type) => {
+    let params = {};
+    if (type === "planAdd") {
+      if (planRe.test(e.target.value)) {
+        if (this.props.plan.indexOf(e.target.value) !== -1) {
+          params.planNameErr = "分组方案已存在！";
+        } else {
+          params.planNameErr = "";
+        }
+      } else {
+        params.planNameErr = "请输入正确的方案名称！";
+      }
+      params.planName = e.target.value;
+    } else if (type === "groupAdd") {
+      if (groupRe.test(e.target.value)) {
+        let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+        let index = group.findIndex((item, i) => item.value === e.target.value);
+        if (index !== -1) {
+          params.groupNameErr = "分组名已存在！";
+        } else {
+          params.groupNameErr = "";
+        }
+      } else {
+        params.groupNameErr = "请输入正确的分组名称！";
+      }
+      params.groupName = e.target.value;
+    }
+    this.setState({
+      ...params
+    });
+  };
+
+  // 添加分组
+  addGroup = () => {
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    let index = group.findIndex((item, i) => item.arr.length === 0);
+    if (!this.state.groupName || this.state.groupNameErr) {
+      return;
+    } else if (index !== -1) {
+      message.error(`${group[index].value}分组无样品！`);
+      return;
+    }
+    group.forEach((item, index) => {
+      group[index].select = false;
+    });
+    group.unshift({
+      select: true,
+      check: false,
+      popover: false,
+      editValue: "",
+      error: "",
+      value: this.state.groupName,
+      arr: []
+    });
+    this.setState({
+      groupArr: group,
+      groupName: "",
+      groupDetailArr: []
+    });
+  };
+
+  // 编辑分组
+  groupEdit = (e, index) => {
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    let findIndex = group.findIndex((item, i) => item.value === e.target.value);
+    group[index].editValue = e.target.value;
+    group[index].error =
+      findIndex !== -1
+        ? "分组名已存在！"
+        : groupRe.test(e.target.value)
+        ? ""
+        : "请输入正确的分组名称！";
+    this.setState({
+      groupArr: group
+    });
+  };
+
+  // 保存、取消分组修改
+  saveCancelName = (type, index) => {
+    let bool = false;
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    if (type === "save") {
+      if (!group[index].error && groupRe.test(group[index].editValue)) {
+        bool = false;
+        group[index].value = group[index].editValue;
+        group[index].editValue = "";
+      } else {
+        bool = true;
+      }
+    }
+    group[index].popover = bool;
+    this.setState({
+      groupArr: group
+    });
+  };
+
+  // 分组切换
+  groupTabFn = index => {
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    group.forEach((item, i) => {
+      group[i].select = false;
+    });
+    group[index].select = true;
+    this.setState({
+      groupArr: group,
+      groupDetailArr: [...group[index].arr]
+    });
+  };
+
+  // 分组单选
+  checkChange = (e, index) => {
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    group[index].check = e.target.checked;
+    let findArr = group.filter((item, index) => item.check === true);
+    this.setState({
+      groupArr: group,
+      checkAll: group.length === findArr.length ? true : false,
+      indeterminate:
+        group.length === findArr.length || !findArr.length ? false : true
+    });
+  };
+
+  // 分组全选
+  checkAllChange = e => {
+    let check = e.target.checked;
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    group.forEach((item, index) => {
+      group[index].check = check;
+    });
+    this.setState({
+      groupArr: group,
+      checkAll: check,
+      indeterminate: false
+    });
+  };
+  // 分组删除
+  groupDel = () => {
+    if (!this.state.groupArr.length) return;
+    let sample = [...this.state.sampleArr];
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    for (let i = 0; i < group.length; i++) {
+      if (group[i].check) {
+        sample = [...sample, ...group[i].arr];
+        group.splice(i, 1);
+        --i;
+      }
+    }
+    if (group.length) {
+      group[0].select = true;
+    }
+    this.setState({
+      groupArr: group,
+      checkAll: false,
+      indeterminate: false,
+      sampleArr: sample,
+      groupDetailArr: group.length ? [...group[0].arr] : []
+    });
+  };
+
+  // 分主池删除
+  groupDetailDel = index => {
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    let sample = [...this.state.sampleArr];
+    let groupDetail = [...this.state.groupDetailArr];
+    let findIndex = group.findIndex((item, i) => item.select === true);
+    sample.push(group[findIndex].arr[index]);
+    groupDetail.splice(index, 1);
+    group[findIndex].arr.splice(index, 1);
+    group.forEach((item, i) => {
+      group[i].select = false;
+    });
+    group[0].select = true;
+    this.setState({
+      groupArr: group,
+      sampleArr: sample,
+      groupDetailArr: groupDetail
+    });
+  };
+  // 样品池选中
+  sampleSelect = index => {
+    if (!this.state.groupArr.length) return;
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    let sample = [...this.state.sampleArr];
+    let groupDetail = [...this.state.groupDetailArr];
+    let findIndex = group.findIndex((item, i) => item.select === true);
+    if (findIndex === -1) return;
+    group[findIndex].arr.push(sample[index]);
+    groupDetail.push(sample[index]);
+    sample.splice(index, 1);
+    this.setState({
+      groupArr: group,
+      sampleArr: sample,
+      groupDetailArr: groupDetail
+    });
+  };
+  // 样品池全选
+  sampleAllSelect = () => {
+    if (!this.state.groupArr.length || !this.state.sampleArr.length) return;
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    let sample = [...this.state.sampleArr];
+    let groupDetail = [...this.state.groupDetailArr];
+    let findIndex = group.findIndex((item, i) => item.select === true);
+    if (findIndex === -1) return;
+    groupDetail = [...groupDetail, ...sample];
+    group[findIndex].arr = [...groupDetail];
+    sample.splice(0);
+    this.setState({
+      groupArr: group,
+      sampleArr: sample,
+      groupDetailArr: groupDetail
+    });
+  };
+
+  // 编辑分组名
+  groudNameEdit = (bool, index) => {
+    let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
+    group.forEach((item, i) => {
+      group[i].popover = false;
+    });
+    group[index].popover = !bool;
+    this.setState({
+      groupArr: group
+    });
+  };
+
+  // 确认
+  sure = () => {
+    let params = {
+      info: {}
+    };
+    let { groupArr, planName, planNameErr } = this.state;
+    let group = [...JSON.parse(JSON.stringify(groupArr))];
+    let index = group.findIndex((item, index) => item.arr.length === 0);
+    if (!planName || planNameErr) {
+      message.error(
+        !planName ? "请填写分组方案名称！" : "请输入正确的分组方案名称！"
+      );
+      return;
+    } else if (!groupArr.length || index !== -1) {
+      message.error(
+        !groupArr.length ? "暂无分组！" : `${group[index].value}分组无样品！`
+      );
+      return;
+    }
+    params.tname = planName;
+    group.forEach((item, i) => {
+      item.arr.forEach((val, j) => {
+        params.info[val] = group[i].value;
+      });
+    });
+    handleFetchPostJson(api.new_treat, {
+      project_id: this.props.project_id,
+      group_info: params
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.props.createPlan();
+        this.props.showNewGroup();
+        message.success(res.data.message);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
   render() {
+    let {
+      groupArr,
+      indeterminate,
+      checkAll,
+      groupDetailArr,
+      sampleArr,
+      planName,
+      groupName,
+      planNameErr,
+      groupNameErr,
+      recordValue,
+      recordArr
+    } = this.state;
     return (
       <Modal
+        // visible={true}
         visible={this.props.visible}
         okText="确认"
         cancelText="取消"
         title="新建分组"
         onCancel={this.props.showNewGroup}
+        onOk={this.sure}
         className="new-group"
       >
         <div className="new-group-title">
           <div className="ng-title-left">
-            <span className="ngt-left-span">分组方案名称</span>
-            <Input value="Treat1" className="gnt-left-input" />
+            <div className="ngt-left-top">
+              <span className="ngtl-top-span">分组方案名称</span>
+              <Input
+                className="gntl-top-input"
+                onChange={e => this.planGroupName(e, "planAdd")}
+              />
+              <Popover
+                placement="right"
+                content={
+                  <div>
+                    <div>·支持首字母，数字，下划线；</div>
+                    <div>·不能包含空格特殊字符；</div>
+                    <div>·最后一个字符不能为下划线；</div>
+                    <div>·长度为1-8个字符；</div>
+                  </div>
+                }
+              >
+                <Icon type="question-circle" className="ngt-left-icon" />
+              </Popover>
+            </div>
+            <div className="ngt-left-center">
+              {!!planName.length && planNameErr}
+            </div>
+            <div className="ngt-left-bottom">
+              <span className="ngtl-bottom-span">添加分组名称</span>
+              <Search
+                value={groupName}
+                enterButton={<Icon type="plus" />}
+                onChange={e => this.planGroupName(e, "groupAdd")}
+                onSearch={e => this.addGroup("add")}
+                className={`gntl-bottom-input${
+                  groupName.length ? "" : " gntl-bottom-input-disabled"
+                }`}
+              />
+              <Popover
+                placement="right"
+                content={
+                  <div>
+                    <div>·支持首字母，数字，中、下划线；</div>
+                    <div>·不能包含空格特殊字符；</div>
+                    <div>·最后一个字符不能为下划线或中划线；</div>
+                    <div>·长度为1-16个字符；</div>
+                  </div>
+                }
+              >
+                <Icon type="question-circle" className="ngt-left-icon" />
+              </Popover>
+            </div>
           </div>
           <div className="ng-title-right">
             <span className="ngt-right-span">基于分组调整</span>
-            <Select value="自定义" className="ngt-right-select">
-              <Select.Option value="自定义">自定义</Select.Option>
-              <Select.Option value="S1">S1</Select.Option>
+            <Select
+              defaultValue={recordValue}
+              className="ngt-right-select"
+              onChange={this.recordChange}
+            >
+              {recordArr.map((val, index) => (
+                <Select.Option value={val} key={val}>
+                  {val === "origin" ? "自定义" : val}
+                </Select.Option>
+              ))}
             </Select>
           </div>
+        </div>
+        <div className="new-group-center">
+          {!!groupName.length && groupNameErr}
         </div>
         <div className="new-group-pool">
           <div className="ng-pool-left">
             <div className="ngp-left-title">
               <span className="ngpl-title-txt">分组池</span>
-              <IconFont
-                icon="icon-add_group"
-                style={{ cursor: "pointer", color: "#53A9FF", marginRight: 10 }}
-              />
-              <IconFont
-                icon="icon-cut"
-                style={{ cursor: "pointer", color: "#979797" }}
-              />
             </div>
             <div className="ngp-left-content">
               <div className="ngpl-content-name">
                 <ul className="ngplc-name-ul">
-                  <li className="ngplcn-ul-li ngplcn-ul-li-active">
-                    <span className="ngplcnu-li-txt">group1</span>
-                    <Popover
-                      placement="right"
-                      content={
-                        <div>
-                          <Input style={style.input} />
-                          <div style={style.error}></div>
-                          <div style={style.btnBox}>
-                            <div style={{ ...style.btnBox, ...style.cancel }}>
-                              取消
+                  {groupArr.map((item, index) => (
+                    <li
+                      className={`ngplcn-ul-li${
+                        item.select ? " ngplcn-ul-li-active" : ""
+                      }`}
+                      onClick={() => this.groupTabFn(index)}
+                      key={item.value}
+                    >
+                      <Checkbox
+                        checked={item.check}
+                        onChange={e => this.checkChange(e, index)}
+                        onClick={e => {
+                          e.stopPropagation();
+                        }}
+                      />
+                      <span className="ngplcnu-li-txt">{item.value}</span>
+                      <Popover
+                        placement="right"
+                        visible={item.popover}
+                        content={
+                          <div>
+                            <Input
+                              style={style.input}
+                              onChange={e => this.groupEdit(e, index)}
+                              placeholder="分组名"
+                            />
+                            <div style={style.error}>
+                              {!!item.editValue && item.error}
                             </div>
-                            <div
-                              style={{
-                                ...style.btnBox,
-                                ...style.cancel,
-                                ...style.sure
-                              }}
-                            >
-                              保存
+                            <div style={style.btnBox}>
+                              <div
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  this.saveCancelName("cancel", index);
+                                }}
+                                style={{ ...style.btnBox, ...style.cancel }}
+                              >
+                                取消
+                              </div>
+                              <div
+                                style={{
+                                  ...style.btnBox,
+                                  ...style.cancel,
+                                  ...style.sure
+                                }}
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  this.saveCancelName("save", index);
+                                }}
+                              >
+                                保存
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      }
-                      overlayStyle={{ marginLeft: 20 }}
-                    >
-                      <Icon type="edit" className="ngplcnu-li-icon" />
-                    </Popover>
-                  </li>
-                  <li className="ngplcn-ul-li">
-                    <span className="ngplcnu-li-txt">group1</span>
-                    <Icon type="edit" className="ngplcnu-li-icon" />
-                  </li>
+                        }
+                        overlayClassName="new-group-popover"
+                        overlayStyle={{ marginLeft: 20 }}
+                      >
+                        <Icon
+                          type="edit"
+                          className="ngplcnu-li-icon"
+                          onClick={e => {
+                            e.stopPropagation();
+                            this.groudNameEdit(item.popover, index);
+                          }}
+                        />
+                      </Popover>
+                    </li>
+                  ))}
                 </ul>
               </div>
               <div className="ngpl-content-detail">
                 <ul className="ngplc-detail-ul">
-                  <li className="ngplcd-ul-li">
-                    <span className="ngpcdu-li-txt">111</span>
-                    <Icon type="close-circle" className="ngplcdu-li-icon" />
-                  </li>
-                  <li className="ngplcd-ul-li">
-                    <span className="ngpcdu-li-txt">111</span>
-                    <Icon type="close-circle" className="ngplcdu-li-icon" />
-                  </li>
-                  <li className="ngplcd-ul-li">
-                    <span className="ngpcdu-li-txt">111</span>
-                    <Icon type="close-circle" className="ngplcdu-li-icon" />
-                  </li>
-                  <li className="ngplcd-ul-li">
-                    <span className="ngpcdu-li-txt">111</span>
-                    <Icon type="close-circle" className="ngplcdu-li-icon" />
-                  </li>
-                  <li className="ngplcd-ul-li">
-                    <span className="ngpcdu-li-txt">111</span>
-                    <Icon type="close-circle" className="ngplcdu-li-icon" />
-                  </li>
+                  {groupDetailArr.map((val, index) => (
+                    <li className="ngplcd-ul-li" key={val}>
+                      <span className="ngpcdu-li-txt">{val}</span>
+                      <Icon
+                        type="close-circle"
+                        className="ngplcdu-li-icon"
+                        onClick={() => this.groupDetailDel(index)}
+                      />
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>
@@ -138,17 +661,50 @@ export default class NewGroup extends Component {
           <div className="ng-pool-right">
             <div className="ngp-right-title">
               <span className="ngpr-title-txt">样品池</span>
-              <span className="ngpr-title-check">全选</span>
-              <IconFont icon="icon-select1" style={{ cursor: "pointer" }} />
+              <div>
+                <span onClick={this.sampleAllSelect}>
+                  <IconFont
+                    icon="icon-select1"
+                    style={
+                      sampleArr.length
+                        ? { ...style.checkAllDefault, ...style.checkAll }
+                        : { ...style.checkAllDefault }
+                    }
+                  />
+                </span>
+                <span className="ngpr-title-check">全选</span>
+              </div>
             </div>
             <div className="ngp-right-content">
               <ul className="ngpr-content-ul">
-                <li className="ngprc-ul-li">CO1</li>
-                <li className="ngprc-ul-li">CO1</li>
-                <li className="ngprc-ul-li">CO1</li>
-                <li className="ngprc-ul-li">CO1</li>
+                {sampleArr.map((val, index) => (
+                  <li
+                    key={val}
+                    className="ngprc-ul-li"
+                    onClick={() => this.sampleSelect(index)}
+                  >
+                    <span className="ngprcu-li-txt">{val}</span>
+                  </li>
+                ))}
               </ul>
             </div>
+          </div>
+        </div>
+        <div className="new-group-delete">
+          <Checkbox
+            disabled={groupArr.length ? false : true}
+            indeterminate={indeterminate}
+            onChange={this.checkAllChange}
+            checked={checkAll}
+          />
+          <div
+            className={`ng-delete-btn ${
+              indeterminate || checkAll ? " ng-delete-btn-active" : ""
+            }`}
+            onClick={this.groupDel}
+          >
+            <Icon type="delete" className="ngd-btn-icon" />
+            <span className="ngd-btn-txt">删除</span>
           </div>
         </div>
       </Modal>

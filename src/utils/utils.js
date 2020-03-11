@@ -444,3 +444,25 @@ export const colorStatus = params => {
   }
   return obj;
 };
+
+export const groupTranform = params => {
+  if (!params || !Object.keys(params).length) return;
+  let arr = [];
+  let key = Object.keys(params)[0];
+  params[key].forEach((item, index) => {
+    let childKey = Object.keys(item)[0];
+    arr.push({
+      group: childKey,
+      status: true,
+      list: []
+    });
+    item[childKey].forEach((val, i) => {
+      arr[index].list.push({
+        value: val,
+        status: true
+      });
+    });
+  });
+  // console.log(arr);
+  return arr;
+};

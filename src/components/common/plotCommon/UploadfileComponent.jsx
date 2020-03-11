@@ -35,6 +35,7 @@ class UploadfileComponent extends Component {
           <div className="upload-item1">
             <Input
               value={
+                this.props.plot_file_path &&
                 this.props.plot_file_path.split("/")[
                   this.props.plot_file_path.split("/").length - 1
                 ]

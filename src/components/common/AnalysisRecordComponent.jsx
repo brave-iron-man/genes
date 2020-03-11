@@ -1,6 +1,8 @@
-import React, { Component } from "react";
-import { Select, Input, Modal, Dropdown, Menu } from "antd";
+import React, { PureComponent } from "react";
+import { Select, Input, Modal, Dropdown, Menu, Icon, message } from "antd";
 import { IconFont } from "./IconFontComponent";
+import processApi from "../../fetch/processApi";
+import { handleFetchPostJson } from "../../request/request";
 const style = {
   flex: {
     display: "flex"
@@ -49,34 +51,156 @@ const style = {
     fontFamily: "PingFang-SC-Bold,PingFang-SC"
   }
 };
-export default class AnalysisSetComponent extends Component {
+
+// 截取字符长度
+const splitParams = str => {
+  if (!str) return;
+  let index = str.lastIndexOf("-");
+  return str.substr(0, index + 4);
+};
+export default class AnalysisSetComponent extends PureComponent {
+  state = {
+    recordArr: ["origin"],
+    recordValue: "origin",
+    newPlan: true,
+    runRecordValue: true
+  };
+  componentDidMount() {
+    this.recordList("origin");
+  }
+  componentDidUpdate(prevProps, prevState) {
+    // console.log(prevProps);
+    // console.log(prevState);
+    // console.log(this.props);
+    let { newPlan, runRecordValue } = this.props;
+    if (newPlan !== prevProps.newPlan) {
+      this.recordList("create");
+    } else if (runRecordValue !== prevProps.runRecordValue) {
+      this.recordList("record");
+    }
+  }
+  // 获取分析记录
+  recordList = type => {
+    handleFetchPostJson(processApi.record_list, {
+      project_id: this.props.project_id,
+      long_chapter: this.props.long_chapter
+    }).then(res => {
+      let params = {};
+      if (res && res.data.code === 2000) {
+        params.recordValue =
+          type === "origin" || type === "create"
+            ? "origin"
+            : res.data.record[res.data.record.length - 1];
+        params.recordArr = ["origin", ...res.data.record];
+        if (type === "create" || type === "record") {
+          this.props.recordSelect(type, params.recordValue);
+        }
+      }
+      this.setState({
+        ...params,
+        runRecordValue: this.props.runRecordValue,
+        newPlan: this.props.newPlan
+      });
+    });
+  };
+
+  // 删除分析记录接口
+  delRecord = value => {
+    handleFetchPostJson(processApi.del_record, {
+      project_id: this.props.project_id,
+      record: value,
+      chapter: this.props.chapter,
+      long_chapter: this.props.long_chapter
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success(res.data.message);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+  // 分析记录
+  recordSelect = value => {
+    this.setState({
+      recordValue: value
+    });
+    this.props.recordSelect("origin", value);
+  };
+
+  // 删除当前分析记录
+  delete = value => {
+    let arr = [...this.state.recordArr];
+    arr = arr.filter((val, index) => val !== value);
+    this.delRecord(value);
+    this.setState({
+      recordArr: arr,
+      recordValue: arr[0]
+    });
+  };
   render() {
     const menu = (
       <Menu>
-        <Menu.Item>
-          <a>下载 png</a>
-        </Menu.Item>
-        <Menu.Item>
-          <a>下载 pdf</a>
-        </Menu.Item>
+        {this.props.exportArr.map((item, index) => (
+          <Menu.Item key={item.value}>
+            <a onClick={() => this.props.exportFile(item.type)}>{item.value}</a>
+          </Menu.Item>
+        ))}
       </Menu>
     );
+    const { rename, renameSelect, showRename, visible } = this.props;
+    const { recordArr, recordValue } = this.state;
     return (
-      <div>
+      <div className="analysis-record-component">
         <div style={style.box}>
           <div>
-            <span style={style.analysisTitle}>分析设置：</span>
-            <Select value="dd" style={style.analysisSelect}>
-              <Select.Option value="dd">11</Select.Option>
+            <span style={style.analysisTitle}>分析记录：</span>
+            <Select
+              value={recordValue}
+              style={style.analysisSelect}
+              onChange={this.recordSelect}
+              dropdownMatchSelectWidth={false}
+            >
+              {recordArr.map((value, index) => (
+                <Select.Option value={value} key={value}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center"
+                    }}
+                  >
+                    <span>
+                      {value === "origin" ? value : splitParams(value)}
+                    </span>
+                    <Icon
+                      type="delete"
+                      onClick={e => {
+                        e.stopPropagation();
+                        this.delete(value);
+                      }}
+                      className="ar-component-delete"
+                      style={{
+                        display: value === "origin" ? "none" : "inline",
+                        color: "#53A9FF",
+                        marginLeft: 20
+                      }}
+                    />
+                  </div>
+                </Select.Option>
+              ))}
             </Select>
           </div>
           <div style={{ ...style.flex, ...style.alignCenter }}>
-            <div onClick={this.props.showRenameAlert}>
-              <IconFont
-                icon="icon-edit"
-                style={{ ...style.icon, marginRight: 20 }}
-              />
-            </div>
+            {rename ? (
+              <div onClick={showRename}>
+                <IconFont
+                  icon="icon-edit"
+                  style={{ ...style.icon, marginRight: 20 }}
+                />
+              </div>
+            ) : (
+              ""
+            )}
             <Dropdown overlay={menu} placement="bottomCenter">
               <div style={style.icon}>
                 <IconFont icon="icon-download" />
@@ -85,15 +209,15 @@ export default class AnalysisSetComponent extends Component {
           </div>
         </div>
         <Modal
-          visible={this.props.visible}
+          visible={visible}
           okText="确认"
           cancelText="取消"
           title="修改样品名称"
-          onCancel={this.props.showRenameAlert}
+          onCancel={showRename}
         >
           <div>
             <span style={style.sampleTitle}>选择样品ID</span>
-            <Select style={style.sampleId}>
+            <Select style={style.sampleId} onChange={renameSelect}>
               <Select.Option value="dd">dd</Select.Option>
             </Select>
           </div>

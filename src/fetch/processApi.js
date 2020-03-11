@@ -40,6 +40,15 @@ export default {
   difference_list: "micdiv/difference_list/",
   DifferentialPathwayApi: "micdiv/path2_taxa/",
   PICRUSt2Api: "micdiv/normal_data/", //PICRUSt2
+  sequence: "imdiv/sequence/", // 交互柱状图绘图
+  treat_link: "imdiv/treat_link/", // 下载分组文件
+  group_list: "imdiv/group_list/", // 分组方案获取
+  group_detail: "imdiv/group_detail/", // 分组详情获取
+  asequences: "imdiv/asequences/", // 运行序列长度分析
+  record_list: "imdiv/record_list/", // 分析记录下拉列表
+  sample_list_group: "imdiv/sample_list/", // 新建分组样品列表获取
+  new_treat: "imdiv/new_treat/", // 新建分组
+  del_record: "imdiv/del_record/", // 删除分析记录
   /*
 
 
