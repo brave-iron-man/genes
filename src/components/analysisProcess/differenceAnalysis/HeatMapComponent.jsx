@@ -17,16 +17,80 @@ import {
   SelectIconComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
-import { dataSource } from "./dataSource";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
-var data1 = require("./data1.json");
-var data2 = require("./data2.json");
+const dataJson = require("./data.json");
+let dataArr = dataJson.matrix,
+  yLabel = [],
+  xLabel = [],
+  newArr = [],
+  dataSource = [],
+  colJSON = dataJson.colJSON,
+  rowJSON = dataJson.rowJSON,
+  groupArr = dataJson.groupArr;
+
+for (let i = 0; i < dataArr.length; i++) {
+  yLabel.push(dataArr[i][0]);
+  for (let j = 0; j < dataArr[i].length; j++) {
+    if (i == 0) {
+      xLabel.push(dataArr[0][j]);
+    }
+    let obj = { day: "", hour: "", value: "", id: "" };
+    obj.day = dataArr[i][0];
+    obj.hour = dataArr[0][j];
+    if (i !== 0 && j !== 0) {
+      obj.value = dataArr[i][j];
+    }
+    newArr.push(obj);
+  }
+}
+
+for (let i = 0; i < newArr.length; i++) {
+  if (newArr[i].value !== "") {
+    newArr[i]["id"] = i;
+    dataSource.push(newArr[i]);
+  }
+}
+
+yLabel.splice(0, 1);
+xLabel.splice(0, 1);
+
+colJSON.name = colJSON.name.toString();
+rowJSON.name = rowJSON.name.toString();
+
+dataMethods(colJSON.children);
+dataMethods(rowJSON.children);
+
+function dataMethods(data) {
+  for (let i = 0; i < data.length; i++) {
+    let item = data[i];
+    item.name = item.name.toString();
+    if (item.children) {
+      dataMethods(item.children);
+    }
+  }
+}
+
+const group_backup = [];
+groupArr.forEach(item => {
+  group_backup.push(item.group);
+});
+const uniqueArr = [...new Set(group_backup)];
+
+groupArr.forEach(item => {
+  item["groupIndex"] = uniqueArr.indexOf(item.group);
+});
+
+const groupScale = d3
+  .scaleLinear()
+  .domain([0, uniqueArr.length - 1])
+  .range(["#FFB6C1", "#CC66FF", "#DC143C"]);
 
 const coloArr = [
   {
@@ -164,6 +228,7 @@ class HeatMapComponent extends Component {
       chartSet: {
         color_name: "first_color",
         add_grid: true,
+        isGroup: true,
         clustering: "cols_rows"
       },
       themeSet: {
@@ -186,23 +251,13 @@ class HeatMapComponent extends Component {
         right: 0
       },
       gridSize: 0,
-      xLines: [
-        "1a",
-        "2a",
-        "3a",
-        "4a",
-        "5a",
-        "6a",
-        "7a",
-        "8a",
-        "9a",
-        "10a",
-        "11a",
-        "12a"
-      ],
-      yLines: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+      xLines: xLabel,
+      yLines: yLabel,
       backup_xLines: [],
-      backup_yLines: []
+      backup_yLines: [],
+      analysisVisible: false,
+      groupHeight: 20,
+      treeDepth_num: 10 //树状图的每层深度
     };
   }
 
@@ -222,14 +277,16 @@ class HeatMapComponent extends Component {
 
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth } = resize_node;
-    const { margin, yLines } = this.state;
+    const { margin, yLines, xLines } = this.state;
     this.setState(
       {
-        width: Number.parseInt(clientWidth * 0.9),
-        height: Number.parseInt(
-          clientWidth * 0.06 * yLines.length + margin.top + margin.bottom + 100
+        width: Number.parseInt(
+          clientWidth * 0.02 * xLines.length + margin.left + margin.right + 300
         ),
-        gridSize: Number.parseInt(clientWidth * 0.06)
+        height: Number.parseInt(
+          clientWidth * 0.02 * yLines.length + margin.top + margin.bottom + 100
+        ),
+        gridSize: Number.parseInt(clientWidth * 0.02)
       },
       () => {
         this.createHeatMap();
@@ -240,18 +297,23 @@ class HeatMapComponent extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
-    const { margin, yLines } = this.state;
-    if (clientWidth != null && clientHeight != null) {
+    const { margin, yLines, xLines } = this.state;
+    if (clientWidth !== null && clientHeight !== null) {
       this.setState(
         {
-          width: Number.parseInt(clientWidth * 0.9),
+          width: Number.parseInt(
+            clientWidth * 0.02 * xLines.length +
+              margin.left +
+              margin.right +
+              300
+          ),
           height: Number.parseInt(
-            clientWidth * 0.06 * yLines.length +
+            clientWidth * 0.02 * yLines.length +
               margin.top +
               margin.bottom +
               100
           ),
-          gridSize: Number.parseInt(clientWidth * 0.06)
+          gridSize: Number.parseInt(clientWidth * 0.02)
         },
         () => {
           this.createHeatMap();
@@ -303,6 +365,15 @@ class HeatMapComponent extends Component {
     });
   };
 
+  checkboxChartChangeGroup = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["isGroup"] = value;
+    this.setState({
+      chartSet: chartSet,
+      groupHeight: value ? 20 : -2
+    });
+  };
+
   inputChartChange = (value, obj_name, name) => {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
@@ -310,7 +381,7 @@ class HeatMapComponent extends Component {
     }
   };
 
-  selecteOtherChange = (value, type, obj_name, style) => {
+  selecteOtherChange = (value, type, obj_name) => {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
       type === "font"
@@ -352,14 +423,13 @@ class HeatMapComponent extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    window.removeEventListener("resize", this.resizeChange);
   }
 
   submitClick = () => {};
 
   updateChart = () => {
     this.createHeatMap();
-    // console.log(this.state.chartSet);
-    // console.log(this.state.themeSet);
   };
 
   /*
@@ -376,6 +446,7 @@ class HeatMapComponent extends Component {
 
   createHeatMap = () => {
     var that = this;
+    const treeDepth_num = this.state.treeDepth_num;
     this.state.backup_xLines = [];
     this.state.backup_yLines = [];
     /*
@@ -383,7 +454,7 @@ class HeatMapComponent extends Component {
       横向树状图所需要的变量
     
     **/
-    const yLines_treeRoot = d3.hierarchy(data1);
+    const yLines_treeRoot = d3.hierarchy(rowJSON);
     d3.tree(yLines_treeRoot);
     //nodes
     const yLines_nodes = yLines_treeRoot.descendants();
@@ -400,7 +471,7 @@ class HeatMapComponent extends Component {
     });
 
     yLines_depthNum = yLines_treeRoot.height;
-    let toRight = yLines_depthNum * 10;
+    let toRight = yLines_depthNum * treeDepth_num;
 
     /**
      * 
@@ -409,7 +480,7 @@ class HeatMapComponent extends Component {
      * 
      */
 
-    const xLines_treeRoot = d3.hierarchy(data2);
+    const xLines_treeRoot = d3.hierarchy(colJSON);
     d3.tree(xLines_treeRoot);
     //nodes
     const xLines_nodes = xLines_treeRoot.descendants();
@@ -426,7 +497,7 @@ class HeatMapComponent extends Component {
     });
 
     xLines_depthNum = xLines_treeRoot.height;
-    let toBottom = xLines_depthNum * 10;
+    let toBottom = xLines_depthNum * treeDepth_num + this.state.groupHeight + 2;
     /****************88
      *
      *
@@ -494,8 +565,9 @@ class HeatMapComponent extends Component {
       })
       .attr("transform", (d, i) => {
         return `translate(${i * gridSize +
+          5 +
           gridSize / 2 +
-          toRight},${yLines.length * gridSize + 10 + toBottom})rotate(-90)`;
+          toRight},${yLines.length * gridSize + 6 + toBottom})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
@@ -507,9 +579,13 @@ class HeatMapComponent extends Component {
       d3.min(dataSource, d => {
         return d.value;
       }),
-      d3.median(dataSource, d => {
+      (d3.min(dataSource, d => {
         return d.value;
-      }),
+      }) +
+        d3.max(dataSource, d => {
+          return d.value;
+        })) /
+        2,
       d3.max(dataSource, d => {
         return d.value;
       })
@@ -610,7 +686,7 @@ class HeatMapComponent extends Component {
         `translate(${margin.left +
           gridSize * xLines.length +
           toRight +
-          60},${margin.top + toBottom})`
+          130},${margin.top + toBottom})`
       );
 
     const defs = legend_container.append("defs");
@@ -672,6 +748,101 @@ class HeatMapComponent extends Component {
       .attr("font-size", "12px")
       .attr("font-family", "Arial");
 
+    const newGroup = [];
+    let nums = 0;
+    groupArr.forEach(item => {
+      let obj = {
+        x: 0,
+        w: 0,
+        group: 0
+      };
+      obj.x = nums;
+      nums += item.data.length;
+      obj.w = item.data.length;
+      obj.group = item.groupIndex;
+      newGroup.push(obj);
+    });
+
+    const group_container = svg
+      .append("g")
+      .attr("class", "group-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .style("display", this.state.chartSet.isGroup ? "block" : "none");
+
+    group_container
+      .selectAll(".group-rect")
+      .data(newGroup)
+      .enter()
+      .append("rect")
+      .attr("x", d => {
+        return d.x * gridSize + toRight;
+      })
+      .attr("y", toBottom - this.state.groupHeight)
+      .attr("width", d => {
+        return d.w * gridSize;
+      })
+      .attr("height", this.state.groupHeight - 3)
+      .style("fill", d => {
+        return groupScale(d.group);
+      });
+
+    const group_legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr(
+        "transform",
+        `translate(${margin.left +
+          gridSize * xLines.length +
+          toRight +
+          170},${margin.top + toBottom})`
+      )
+      .style("display", this.state.chartSet.isGroup ? "block" : "none");
+
+    group_legend_container
+      .selectAll(".rect-group")
+      .data(uniqueArr)
+      .enter()
+      .append("rect")
+      .attr("x", 0)
+      .attr("y", (d, i) => {
+        return i * gridSize + 10;
+      })
+      .attr("height", gridSize)
+      .attr("width", gridSize)
+      .style("fill", (d, i) => {
+        return groupScale(i);
+      });
+
+    group_legend_container
+      .append("text")
+      .text("group")
+      .attr("x", 12)
+      .attr("y", 4)
+      .attr("text-anchor", "middle")
+      .attr("fill", "#000000")
+      .attr("font-size", "12px")
+      .attr("font-family", "Arial");
+
+    const group_text_container = group_legend_container
+      .append("g")
+      .attr("class", "group-text");
+    group_text_container
+      .selectAll(".text-group")
+      .data(uniqueArr)
+      .enter()
+      .append("text")
+      .text(d => {
+        return d;
+      })
+      .attr("y", (d, i) => {
+        return i * gridSize + gridSize / 2 + 3 + 10;
+      })
+      .attr("x", gridSize + 5)
+      .attr("text-anchor", "start")
+      .attr("fill", "#000000")
+      .attr("font-size", "12px")
+      .attr("font-family", "Arial");
+
     svg
       .append("g")
       .attr("class", "main-title-container")
@@ -699,12 +870,12 @@ class HeatMapComponent extends Component {
   */
 
     let yLines_num = [];
-    yLines.forEach((item, index) => {
+    for (let i = 0; i < yLines.length; i++) {
       yLines_num.push({
-        name: item,
-        num: gridSize / 2 + index * gridSize
+        name: yLines[i],
+        num: gridSize / 2 + i * gridSize
       });
-    });
+    }
 
     yLines_new_depthArr = Array.from(new Set(yLines_depthArr)).sort((a, b) => {
       return b - a;
@@ -723,7 +894,8 @@ class HeatMapComponent extends Component {
     this.signMethod(yLines_nodes);
 
     //树的深度每层乘以一定的系数
-    yLines_nodes.forEach(item => {
+    for (let i = 0; i < yLines_nodes.length; i++) {
+      let item = yLines_nodes[i];
       this.state.backup_yLines.push({
         id: "yLines_" + item.id,
         name: item.data.name,
@@ -735,48 +907,55 @@ class HeatMapComponent extends Component {
         } else if (item.depth === 0) {
           item.y = 0;
         } else {
-          item.y = item.depth * 10;
+          item.y = item.depth * treeDepth_num;
         }
       } else {
-        item.y = yLines_depthNum * 10;
+        item.y = yLines_depthNum * treeDepth_num;
       }
-    });
+    }
 
     const outsideArr1 = [];
     function getOutsideArr1(obj) {
-      obj.forEach(item => {
+      for (let i = 0; i < obj.length; i++) {
+        let item = obj[i];
         if (item.children) {
           getOutsideArr1(item.children);
         } else {
           outsideArr1.push(item.name);
         }
-      });
+      }
     }
 
-    getOutsideArr1(data1.children);
+    getOutsideArr1(rowJSON.children);
 
     const outsideX1 = [];
-    outsideArr1.forEach(item => {
-      yLines_num.forEach(data => {
+    for (let i = 0; i < outsideArr1.length; i++) {
+      let item = outsideArr1[i];
+      for (let j = 0; j < yLines_num.length; j++) {
+        let data = yLines_num[j];
         if (item === data.name) {
           outsideX1.push({
             name: item,
             x: data.num + toBottom
           });
         }
-      });
-    });
+      }
+    }
 
-    yLines_nodes.forEach(item => {
-      outsideX1.forEach(data => {
+    for (let i = 0; i < yLines_nodes.length; i++) {
+      let item = yLines_nodes[i];
+      for (let j = 0; j < outsideX1.length; j++) {
+        let data = outsideX1[j];
         if (item.data.name === data.name) {
           item["x"] = data.x;
         }
-      });
-    });
+      }
+    }
 
-    yLines_new_depthArr.forEach(data => {
-      yLines_nodes.forEach(item => {
+    for (let i = 0; i < yLines_new_depthArr.length; i++) {
+      let data = yLines_new_depthArr[i];
+      for (let j = 0; j < yLines_nodes.length; j++) {
+        let item = yLines_nodes[j];
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
@@ -786,8 +965,8 @@ class HeatMapComponent extends Component {
               childrenArr[0]["x"];
           }
         }
-      });
-    });
+      }
+    }
 
     const _transverseFunLine = transverse_tree
       .selectAll("path.links")
@@ -820,12 +999,12 @@ class HeatMapComponent extends Component {
      */
 
     let xLines_num = [];
-    xLines.forEach((item, index) => {
+    for (let i = 0; i < xLines.length; i++) {
       xLines_num.push({
-        name: item,
-        num: gridSize / 2 + index * gridSize
+        name: xLines[i],
+        num: gridSize / 2 + i * gridSize
       });
-    });
+    }
 
     xLines_new_depthArr = Array.from(new Set(xLines_depthArr)).sort((a, b) => {
       return b - a;
@@ -844,61 +1023,67 @@ class HeatMapComponent extends Component {
     this.signMethod(xLines_nodes);
 
     //树的深度每层乘以一定的系数
-    xLines_nodes.forEach(item => {
+    for (let i = 0; i < xLines_nodes.length; i++) {
+      let item = xLines_nodes[i];
       this.state.backup_xLines.push({
         id: "xLines_" + item.id,
         name: item.data.name,
         isClick: false
       });
-
       if (item.children) {
         if (item.depth === 1) {
           item.y = 2;
         } else if (item.depth === 0) {
           item.y = 0;
         } else {
-          item.y = item.depth * 10;
+          item.y = item.depth * treeDepth_num;
         }
       } else {
-        item.y = xLines_depthNum * 10;
+        item.y = xLines_depthNum * treeDepth_num;
       }
-    });
+    }
 
     const outsideArr2 = [];
     function getOutsideArr2(obj) {
-      obj.forEach(item => {
+      for (let i = 0; i < obj.length; i++) {
+        let item = obj[i];
         if (item.children) {
           getOutsideArr2(item.children);
         } else {
           outsideArr2.push(item.name);
         }
-      });
+      }
     }
-
-    getOutsideArr2(data2.children);
+    getOutsideArr2(colJSON.children);
 
     const outsideX2 = [];
-    outsideArr2.forEach(item => {
-      xLines_num.forEach(data => {
+    for (let i = 0; i < outsideArr2.length; i++) {
+      let item = outsideArr2[i];
+      for (let j = 0; j < xLines_num.length; j++) {
+        let data = xLines_num[j];
         if (item === data.name) {
           outsideX2.push({
             name: item,
             x: data.num + toRight
           });
         }
-      });
-    });
+      }
+    }
 
-    xLines_nodes.forEach(item => {
-      outsideX2.forEach(data => {
+    for (let i = 0; i < xLines_nodes.length; i++) {
+      let item = xLines_nodes[i];
+      for (let j = 0; j < outsideX2.length; j++) {
+        let data = outsideX2[j];
         if (item.data.name === data.name) {
           item["x"] = data.x;
         }
-      });
-    });
+      }
+    }
 
-    xLines_new_depthArr.forEach(data => {
-      xLines_nodes.forEach(item => {
+    for (let i = 0; i < xLines_new_depthArr.length; i++) {
+      let data = xLines_new_depthArr[i];
+      for (let j = 0; j < xLines_nodes.length; j++) {
+        let item = xLines_nodes[j];
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
@@ -908,8 +1093,8 @@ class HeatMapComponent extends Component {
               childrenArr[0]["x"];
           }
         }
-      });
-    });
+      }
+    }
 
     const _portraitFunLine = portrait_tree
       .selectAll("path.links")
@@ -1100,12 +1285,12 @@ class HeatMapComponent extends Component {
 
   transverseFunLine = obj => {
     //路径 根据节点坐标绘制path的路径
-    var s = obj.source;
-    var t = obj.target;
+    const s = obj.source,
+      t = obj.target,
+      treeDepth_num = this.state.treeDepth_num;
     if (t.isChildren) {
-      return `M${s.y},${s.x}L${s.y + 10},${s.x}L${s.y + 10},${t.x}L${t.y},${
-        t.x
-      }`;
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${s.y +
+        treeDepth_num},${t.x}L${t.y},${t.x}`;
     } else {
       return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${s.y +
         (t.y - s.y) / 2},${t.x}L${t.y},${t.x}`;
@@ -1114,12 +1299,13 @@ class HeatMapComponent extends Component {
 
   portraitFunLine = obj => {
     //路径 根据节点坐标绘制path的路径
-    var s = obj.source;
-    var t = obj.target;
+    const s = obj.source,
+      t = obj.target,
+      treeDepth_num = this.state.treeDepth_num;
+
     if (t.isChildren) {
-      return `M${s.x},${s.y}L${s.x},${s.y + 10}L${t.x},${s.y + 10}L${t.x},${
-        t.y
-      }`;
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${s.y +
+        treeDepth_num}L${t.x},${t.y}`;
     } else {
       return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${s.y +
         (t.y - s.y) / 2}L${t.x},${t.y}`;
@@ -1134,6 +1320,13 @@ class HeatMapComponent extends Component {
   
   
   */
+
+  // 显示隐藏修改样品名称
+  showRenameAlert = () => {
+    this.setState(state => ({
+      analysisVisible: state.analysisVisible ? false : true
+    }));
+  };
 
   render() {
     const {
@@ -1174,19 +1367,30 @@ class HeatMapComponent extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
+                <div>
+                  <AnalysisRecordComponent
+                    {...{
+                      visible: this.state.analysisVisible,
+                      showRenameAlert: this.showRenameAlert
+                    }}
+                  />
+                </div>
+                <div
+                  className="project-overview"
+                  style={{ height: "600px", overflow: "auto" }}
+                >
                   <div className="charts">
                     <div className="tips-content">
                       <div>
-                        <span>data</span>
-                        <span className="data-tips"></span>
-                      </div>
-                      <div>
-                        <span>hour</span>
+                        <span>样品</span>
                         <span className="hour-tips"></span>
                       </div>
                       <div>
-                        <span>value</span>
+                        <span>物种</span>
+                        <span className="data-tips"></span>
+                      </div>
+                      <div>
+                        <span>参数</span>
                         <span className="value-tips"></span>
                       </div>
                     </div>
@@ -1330,6 +1534,13 @@ class HeatMapComponent extends Component {
                             checkboxName="添加网络线"
                             checked={chartSet.add_grid}
                             checkboxChartChange={this.checkboxChartChange}
+                          />
+
+                          <CheckboxComponent
+                            labelName="样品分组"
+                            checkboxName="显示样品分组"
+                            checked={chartSet.isGroup}
+                            checkboxChartChange={this.checkboxChartChangeGroup}
                           />
 
                           <SelectComponent

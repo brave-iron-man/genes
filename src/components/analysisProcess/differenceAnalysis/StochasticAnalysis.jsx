@@ -19,8 +19,10 @@ import {
   InputAddonAnalysisComponent,
   RadioAnalysisComponent,
   SelectIconComponent,
-  CheckboxComponent
+  CheckboxComponent,
+  ColpickComponent
 } from "../../common/analysisCommon/FormComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
@@ -28,10 +30,44 @@ import { stochasticAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
-import { dataSource, importanceData } from "./dataSource";
+// import { dataSource, importanceData } from "./dataSource";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const dataJson = require("./stochasticData.json");
+let dataArr = dataJson.matrix,
+  yLabel = [],
+  xLabel = [],
+  newArr = [],
+  dataSource = [],
+  importanceData = dataJson.histogramData;
+
+for (let i = 0; i < dataArr.length; i++) {
+  yLabel.push(dataArr[i][0]);
+  for (let j = 0; j < dataArr[i].length; j++) {
+    if (i == 0) {
+      xLabel.push(dataArr[0][j]);
+    }
+    let obj = { day: "", hour: "", value: "", id: "" };
+    obj.day = dataArr[i][0];
+    obj.hour = dataArr[0][j];
+    if (i !== 0 && j !== 0) {
+      obj.value = dataArr[i][j];
+    }
+    newArr.push(obj);
+  }
+}
+
+for (let i = 0; i < newArr.length; i++) {
+  if (newArr[i].value !== "") {
+    newArr[i]["id"] = i;
+    dataSource.push(newArr[i]);
+  }
+}
+
+yLabel.splice(0, 1);
+xLabel.splice(0, 1);
 
 const coloArr = [
   {
@@ -123,7 +159,8 @@ class StochasticAnalysis extends Component {
       ],
       chartSet: {
         color_name: "first_color",
-        add_grid: true
+        add_grid: true,
+        bar_color: "#c4c4cc"
       },
       themeSet: {
         main_title: "",
@@ -141,28 +178,16 @@ class StochasticAnalysis extends Component {
       height: 0,
       margin: {
         top: 50,
-        left: 50,
+        left: 120,
         bottom: 50,
         right: 0
       },
       rect_W: 0,
       gridSize_H: 0,
       gridSize_W: 0,
-      xLines: [
-        "1a",
-        "2a",
-        "3a",
-        "4a",
-        "5a",
-        "6a",
-        "7a",
-        "8a",
-        "9a",
-        "10a",
-        "11a",
-        "12a"
-      ],
-      yLines: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+      xLines: xLabel,
+      yLines: yLabel,
+      analysisVisible: false
     };
   }
 
@@ -193,15 +218,17 @@ class StochasticAnalysis extends Component {
     window.addEventListener("resize", this.resizeChange);
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth } = resize_node;
-    const { margin, yLines } = this.state;
+    const { margin, yLines, xLines } = this.state;
     this.setState(
       {
-        width: Number.parseInt(clientWidth * 0.9),
-        height: Number.parseInt(
-          clientWidth * 0.03 * yLines.length + margin.top + margin.bottom + 100
+        width: Number.parseInt(
+          clientWidth * 0.02 * xLines.length + margin.left + margin.right + 300
         ),
-        gridSize_W: Number.parseInt(clientWidth * 0.05),
-        gridSize_H: Number.parseInt(clientWidth * 0.04),
+        height: Number.parseInt(
+          clientWidth * 0.02 * yLines.length + margin.top + margin.bottom
+        ),
+        gridSize_W: Number.parseInt(clientWidth * 0.02),
+        gridSize_H: Number.parseInt(clientWidth * 0.02),
         rect_W: Number.parseInt(clientWidth * 0.15)
       },
       () => {
@@ -213,19 +240,21 @@ class StochasticAnalysis extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     const { clientWidth, clientHeight } = resize_node;
-    const { margin, yLines } = this.state;
-    if (clientWidth != null && clientHeight != null) {
+    const { margin, yLines, xLines } = this.state;
+    if (clientWidth !== null && clientHeight !== null) {
       this.setState(
         {
-          width: Number.parseInt(clientWidth * 0.9),
-          height: Number.parseInt(
-            clientWidth * 0.03 * yLines.length +
-              margin.top +
-              margin.bottom +
-              100
+          width: Number.parseInt(
+            clientWidth * 0.02 * xLines.length +
+              margin.left +
+              margin.right +
+              300
           ),
-          gridSize_W: Number.parseInt(clientWidth * 0.05),
-          gridSize_H: Number.parseInt(clientWidth * 0.04),
+          height: Number.parseInt(
+            clientWidth * 0.02 * yLines.length + margin.top + margin.bottom
+          ),
+          gridSize_W: Number.parseInt(clientWidth * 0.02),
+          gridSize_H: Number.parseInt(clientWidth * 0.02),
           rect_W: Number.parseInt(clientWidth * 0.15)
         },
         () => {
@@ -345,7 +374,7 @@ class StochasticAnalysis extends Component {
     }
   };
 
-  selecteOtherChange = (value, type, obj_name, style) => {
+  selecteOtherChange = (value, type, obj_name) => {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
       type === "font"
@@ -357,6 +386,7 @@ class StochasticAnalysis extends Component {
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
     const themeSet = this.state.themeSet;
+    const chartSet = this.state.chartSet;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -364,9 +394,12 @@ class StochasticAnalysis extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
+        } else if (obj_name === "chartSet") {
+          chartSet[name] = `#${hex}`;
         }
         this.setState({
-          themeSet: themeSet
+          themeSet: themeSet,
+          chartSet: chartSet
         });
         $(el).colpickHide();
       }
@@ -383,16 +416,24 @@ class StochasticAnalysis extends Component {
         );
       });
     }
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet",
+          "chartSet",
+          "bar_color"
+        );
+      });
+    }
   };
 
   componentWillUnmount() {
     removeColPickMethod();
+    window.removeEventListener("resize", this.resizeChange);
   }
 
   updateChart = () => {
     this.createHeatMap();
-    // console.log(this.state.chartSet);
-    // console.log(this.state.themeSet);
   };
 
   /*
@@ -506,7 +547,7 @@ class StochasticAnalysis extends Component {
         "d",
         `M${rect_first.x},${rect_first.y}L${rect_second.x},${rect_second.y}L${rect_third.x},${rect_third.y}L${rect_fourth.x},${rect_fourth.y}L${rect_first.x},${rect_first.y}`
       )
-      .style("stroke", "black")
+      .style("stroke", "#333333")
       .style("fill", "none")
       .style("stroke-width", "2px");
 
@@ -550,17 +591,18 @@ class StochasticAnalysis extends Component {
 
     //计算矩形框中的各条形图的位置
     let spot_obj_arr = [];
-    importanceData.forEach((items, index) => {
+
+    for (let i = 0; i < importanceData.length; i++) {
       let spot_obj = {
         x: 10,
-        y: index * gridSize_H + (gridSize_H * (1 / 5)) / 2,
-        w: linerScale(Number.parseFloat(items.value)),
+        y: i * gridSize_H + (gridSize_H * (1 / 5)) / 2,
+        w: linerScale(Number.parseFloat(importanceData[i].value)),
         h: gridSize_H * (4 / 5),
-        value: items.value,
-        name: items.name
+        value: importanceData[i].value,
+        name: importanceData[i].name
       };
       spot_obj_arr.push(spot_obj);
-    });
+    }
 
     bar_container
       .append("g")
@@ -570,7 +612,7 @@ class StochasticAnalysis extends Component {
       .enter()
       .append("rect")
       .attr("x", d => {
-        return d.x;
+        return d.x + 1.5;
       })
       .attr("y", d => {
         return d.y;
@@ -578,9 +620,9 @@ class StochasticAnalysis extends Component {
       .attr("height", d => {
         return d.h;
       })
-      .style("stroke", "black")
-      .style("fill", "#ddd")
-      .style("stroke-width", "1.5px")
+      // .style("stroke", "black")
+      .style("fill", this.state.chartSet.bar_color)
+      // .style("stroke-width", "1.5px")
       .style("cursor", "pointer")
       .on("mouseover", function(e) {
         d3.select(".tips-content1")
@@ -614,9 +656,13 @@ class StochasticAnalysis extends Component {
       d3.min(dataSource, d => {
         return d.value;
       }),
-      d3.median(dataSource, d => {
+      (d3.min(dataSource, d => {
         return d.value;
-      }),
+      }) +
+        d3.max(dataSource, d => {
+          return d.value;
+        })) /
+        2,
       d3.max(dataSource, d => {
         return d.value;
       })
@@ -784,6 +830,13 @@ class StochasticAnalysis extends Component {
       .attr("font-family", "Arial");
   };
 
+  // 显示隐藏修改样品名称
+  showRenameAlert = () => {
+    this.setState(state => ({
+      analysisVisible: state.analysisVisible ? false : true
+    }));
+  };
+
   render() {
     const {
       classificationLevelOptions,
@@ -825,29 +878,44 @@ class StochasticAnalysis extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
+                <div>
+                  <AnalysisRecordComponent
+                    {...{
+                      visible: this.state.analysisVisible,
+                      showRenameAlert: this.showRenameAlert
+                    }}
+                  />
+                </div>
+                <div
+                  className="project-overview"
+                  style={{
+                    height: "600px",
+                    overflow: "auto",
+                    marginTop: "10px"
+                  }}
+                >
                   <div className="charts">
                     <div className="tips-content">
                       <div>
-                        <span>data</span>
-                        <span className="data-tips"></span>
-                      </div>
-                      <div>
-                        <span>hour</span>
+                        <span>样品</span>
                         <span className="hour-tips"></span>
                       </div>
                       <div>
-                        <span>value</span>
+                        <span>物种</span>
+                        <span className="data-tips"></span>
+                      </div>
+                      <div>
+                        <span>参数</span>
                         <span className="value-tips"></span>
                       </div>
                     </div>
                     <div className="tips-content1">
                       <div>
-                        <span>data</span>
+                        <span>物种</span>
                         <span className="data-tips1"></span>
                       </div>
                       <div>
-                        <span>value</span>
+                        <span>参数</span>
                         <span className="value-tips1"></span>
                       </div>
                     </div>
@@ -975,6 +1043,12 @@ class StochasticAnalysis extends Component {
                                 "color_name"
                               )
                             }
+                          />
+
+                          <ColpickComponent
+                            bg_color={chartSet.bar_color}
+                            color_button={"color-button-chartSet"}
+                            label_name="柱状图颜色"
                           />
 
                           <CheckboxComponent

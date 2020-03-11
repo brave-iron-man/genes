@@ -160,14 +160,14 @@ class SelectOtherComponent extends Component {
 
 class ColpickComponent extends Component {
   render() {
-    const { bg_color, color_button } = this.props;
+    const { bg_color, color_button, label_name } = this.props;
     return (
       <div className="form-details">
         <span
           className="form-label"
           style={{ position: "relative", top: "-11px" }}
         >
-          颜色
+          {label_name ? label_name : "颜色"}
         </span>
         <div className="form-element">
           <div className="form-element-color-container">
