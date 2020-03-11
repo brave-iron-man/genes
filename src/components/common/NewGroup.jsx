@@ -1,12 +1,13 @@
-import React, { Component, PureComponent } from "react";
+import React, { PureComponent } from "react";
 import { Modal, Input, Select, Icon, Popover, Checkbox, message } from "antd";
 import $ from "jquery";
 import { IconFont } from "./IconFontComponent";
 import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/processApi";
 import "../../style/newGroup";
-const planRe = /^([a-z]+[a-z0-9_]*[a-z0-9]+){1,8}$/i;
-const groupRe = /^([a-z]+[a-z0-9_-]*[a-z0-9]+){1,16}$/i;
+const planRe = /^(?![0-9_])(?!.*_$)[a-zA-Z0-9_]{1,8}$/i;
+const groupRe = /^(?![0-9_])(?!.*[-_]$)[a-zA-Z0-9_-]{1,8}$/i;
+
 const { Search } = Input;
 const style = {
   input: {

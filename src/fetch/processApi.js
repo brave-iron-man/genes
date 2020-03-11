@@ -49,6 +49,7 @@ export default {
   sample_list_group: "imdiv/sample_list/", // 新建分组样品列表获取
   new_treat: "imdiv/new_treat/", // 新建分组
   del_record: "imdiv/del_record/", // 删除分析记录
+  annotate: "imdiv/annotate/", // 序列物种分类学注释分析
   /*
 
 

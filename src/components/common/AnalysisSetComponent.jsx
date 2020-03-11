@@ -1,29 +1,29 @@
 import React, { PureComponent } from "react";
-import { Select, Popover, message, Icon } from "antd";
+import { Select, Popover, message, Icon, Tooltip } from "antd";
 import { IconFont } from "./IconFontComponent";
 import NewGroup from "./NewGroup";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
 import { groupTranform } from "../../utils/utils";
 import "../../style/analysisSetComponent";
-const flex = {
-  display: "flex",
-  justifyContent: "space-between",
-  alignItems: "center"
-};
+// const flex = {
+//   display: "flex",
+//   justifyContent: "space-between",
+//   alignItems: "center"
+// };
 
-const defaultArr = [
-  {
-    type: "newgroup",
-    value: "新建分组方案",
-    icon: "icon-add_group"
-  },
-  {
-    type: "download",
-    value: "下载分组文件",
-    icon: "icon-line_download"
-  }
-];
+// const defaultArr = [
+//   {
+//     type: "newgroup",
+//     value: "新建分组方案",
+//     icon: "icon-add_group"
+//   },
+//   {
+//     type: "download",
+//     value: "下载分组文件",
+//     icon: "icon-line_download"
+//   }
+// ];
 export default class AnalysisSetComponent extends PureComponent {
   constructor(props) {
     super(props);
@@ -129,19 +129,19 @@ export default class AnalysisSetComponent extends PureComponent {
 
   // 选择分组方案
   planSelect = value => {
-    if (value !== "newgroup" && value !== "download") {
-      let obj = this.state.planOrigin.filter(
-        (item, index) => Object.keys(item)[0] === value
-      );
-      this.setState({
-        planValue: value,
-        groupArr: groupTranform(obj[0])
-      });
-      this.props.saveAnalysisSet({
-        treat: value,
-        arr: groupTranform(obj[0])
-      });
-    }
+    // if (value !== "newgroup" && value !== "download") {
+    let obj = this.state.planOrigin.filter(
+      (item, index) => Object.keys(item)[0] === value
+    );
+    this.setState({
+      planValue: value,
+      groupArr: groupTranform(obj[0])
+    });
+    this.props.saveAnalysisSet({
+      treat: value,
+      arr: groupTranform(obj[0])
+    });
+    // }
   };
   // 显示隐藏新建分组
   showNewGroup = () => {
@@ -185,17 +185,19 @@ export default class AnalysisSetComponent extends PureComponent {
       <div className="analysis-set-component">
         <div className="as-component-scheme">
           <span className="title">分组方案</span>
-          <Select
-            value={planValue}
-            onChange={this.planSelect}
-            className="asc-scheme-select"
-          >
-            {planArr.map((value, index) => (
-              <Select.Option value={value} key={value}>
-                {value}
-              </Select.Option>
-            ))}
-            {defaultArr.map((item, index) => (
+          <div className="asc-scheme-content">
+            <Select
+              value={planValue}
+              onChange={this.planSelect}
+              className="ascs-content-select"
+            >
+              {planArr.length &&
+                planArr.reverse().map((value, index) => (
+                  <Select.Option value={value} key={value}>
+                    {value}
+                  </Select.Option>
+                ))}
+              {/* {defaultArr.map((item, index) => (
               <Select.Option value={item.type} key={item.type}>
                 <div
                   className="asc-scheme-icon"
@@ -216,52 +218,79 @@ export default class AnalysisSetComponent extends PureComponent {
                   <IconFont icon={item.icon} style={{ color: "#1d6af2" }} />
                 </div>
               </Select.Option>
-            ))}
-          </Select>
+            ))} */}
+            </Select>
+            <Tooltip title="新建分组方案">
+              <div className="ascs-content-group" onClick={this.showNewGroup}>
+                <IconFont icon="icon-add_group" />
+              </div>
+            </Tooltip>
+            <Tooltip title="下载分组文件">
+              <div
+                className="ascs-content-download"
+                onClick={() => {
+                  if (link) {
+                    location.href = link;
+                  } else {
+                    message.error("暂无分组文件！");
+                  }
+                }}
+              >
+                <IconFont icon="icon-line_download" />
+              </div>
+            </Tooltip>
+          </div>
         </div>
         <div className={`as-component-group${groupArr.length ? "" : " hide"}`}>
           <span className="title">对应分组</span>
           <div>
             <ul className="asc-group-ul">
-              {groupArr.map((item, i) => (
-                <Popover
-                  key={item.group}
-                  overlayClassName="analysis-set-overlay"
-                  content={
-                    <ul className="analysis-set-popover">
-                      {item.list.map((child, j) => (
-                        <li
-                          className={`as-popover-li${
-                            child.status ? " as-popover-li-active" : ""
-                          }`}
-                          onClick={() => this.groupSubset(child.status, i, j)}
-                          key={child.value}
-                        >
-                          {child.value}
-                        </li>
-                      ))}
-                    </ul>
-                  }
-                  placement="bottom"
-                >
-                  <li
-                    className={`ascg-ul-li${
-                      item.status ? " ascg-ul-li-active" : ""
-                    }`}
-                    onClick={() => this.groupFn(item.status, i)}
+              {groupArr.length &&
+                groupArr.map((item, i) => (
+                  <Popover
+                    key={item.group}
+                    overlayClassName="analysis-set-overlay"
+                    content={
+                      <ul className="analysis-set-popover">
+                        {item &&
+                          item.list.length &&
+                          item.list.map((child, j) => (
+                            <li
+                              className={`as-popover-li${
+                                child.status ? " as-popover-li-active" : ""
+                              }`}
+                              onClick={() =>
+                                this.groupSubset(child.status, i, j)
+                              }
+                              key={child.value}
+                            >
+                              {child.value}
+                            </li>
+                          ))}
+                      </ul>
+                    }
+                    placement="bottom"
                   >
-                    <div className="ascgu-li-txt">{item.group}</div>
-                    <div
-                      className={`ascgu-li-triangle${
-                        item.status ? "" : " hide"
+                    <li
+                      className={`ascg-ul-li${
+                        item.status ? " ascg-ul-li-active" : ""
                       }`}
-                    ></div>
-                    <div
-                      className={`ascgu-li-check${item.status ? "" : " hide"}`}
-                    ></div>
-                  </li>
-                </Popover>
-              ))}
+                      onClick={() => this.groupFn(item.status, i)}
+                    >
+                      <div className="ascgu-li-txt">{item.group}</div>
+                      <div
+                        className={`ascgu-li-triangle${
+                          item.status ? "" : " hide"
+                        }`}
+                      ></div>
+                      <div
+                        className={`ascgu-li-check${
+                          item.status ? "" : " hide"
+                        }`}
+                      ></div>
+                    </li>
+                  </Popover>
+                ))}
             </ul>
           </div>
         </div>

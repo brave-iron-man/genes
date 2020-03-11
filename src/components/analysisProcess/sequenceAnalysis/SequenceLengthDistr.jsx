@@ -1,5 +1,5 @@
-import React, { Component, Children } from "react";
-import { Tabs, Icon, Collapse, Button, message, Spin, Radio } from "antd";
+import React, { Component } from "react";
+import { Tabs, Icon, Collapse, Button, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -435,6 +435,7 @@ class SequentialDenoising extends Component {
   submitClick = () => {
     let smap = [];
     let { propertion, process, treat, resultArr } = this.state;
+    if (!resultArr.length) return;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       propertion: propertion,
@@ -582,7 +583,9 @@ class SequentialDenoising extends Component {
       recordValue,
       runRecordValue,
       propertion,
-      process
+      process,
+      resultArr,
+      activeKey
     } = this.state;
 
     return (
@@ -660,7 +663,7 @@ class SequentialDenoising extends Component {
           <div className="right-process-content">
             <Tabs
               // defaultActiveKey="1"
-              activeKey={this.state.activeKey}
+              activeKey={activeKey}
               onChange={key => {
                 this.setState({
                   activeKey: key
@@ -695,8 +698,14 @@ class SequentialDenoising extends Component {
                           { name: "百分比", value: "TRUE" }
                         ],
                         value: propertion,
+                        radioStyle: {
+                          marginTop: 13
+                        },
                         radioGroupStyle: {
-                          marginLeft: 38
+                          marginLeft: 57
+                        },
+                        radioGroupSubSpanStyle: {
+                          verticalAlign: "middle"
                         },
                         radioChange: this.propertionProcess
                       }}
@@ -715,20 +724,29 @@ class SequentialDenoising extends Component {
                           marginTop: 25
                         },
                         radioGroupStyle: {
-                          marginLeft: 24
+                          marginLeft: 43
                         },
                         radioGroupSubStyle: {
-                          marginBottom: 25,
-                          marginRight: 42,
+                          marginBottom: 25
+                        },
+                        radioGroupSubSpanStyle: {
                           verticalAlign: "middle"
                         },
+                        radioGroupSubArrStyle: [
+                          { marginRight: 50 },
+                          { marginRight: 0 },
+                          { marginRight: 0 }
+                        ],
                         radioChange: this.propertionProcess
                       }}
                     />
                   </div>
                   <div className="button-container">
                     <Button
-                      className="form-content-button"
+                      // className="form-content-button"
+                      className={`${
+                        resultArr.length ? "button-container-custom" : ""
+                      }`}
                       onClick={this.submitClick}
                     >
                       运行

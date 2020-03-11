@@ -8,26 +8,22 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
-import Zmage from "react-zmage";
 import { customPanelStyle, plotColor } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod,
-  pollMethods
+  removeColPickMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import {
   SelectComponent,
   CheckboxComponent,
-  RadioComponent,
-  SelectAnalysisComponent
+  RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import { speciesClassification_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -83,30 +79,25 @@ const exportArr = [
     type: "print"
   }
 ];
+
+const long_chapter = "1_seq_process/1.3_annotate";
+const chapter = "annotate";
 class SpeciesClassification extends Component {
   constructor(props) {
     super(props);
     this.state = {
       project_id: "",
-      otuData: "",
       downloadOptions: [],
-      tableOptions: [],
       searchValue: "",
       plainOptions: [],
       columns: [],
       columns_backend: [],
       originalData: [],
       dataSource: [],
-      img_data: "",
-      png_url: "",
-      pdf_url: "",
-      reSet: false,
       selected: [true, false],
       selectedValue: ["v", "h"],
       analysisVisible: false,
       groupVisible: false,
-      recordArr: ["origin"],
-      recordValue: "origin",
       chartSet: {
         color_name: "Accent",
         type: "v",
@@ -139,21 +130,31 @@ class SpeciesClassification extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-      updateing: true
+
+      recordValue: "",
+      newPlan: true,
+      runRecordValue: true,
+      activeKey: "1",
+      level: "species",
+      process: "None",
+      treat: "",
+      resultArr: [],
+      plotData: []
     };
-    this.timer = null;
+    this.project_id =
+      store.getState().paramData.param_data &&
+      store.getState().paramData.param_data.project_id;
   }
 
   componentDidMount() {
     const param_data = store.getState().paramData.param_data;
     const project_id = param_data ? param_data.project_id : "";
-    this.state.project_id = project_id;
-    this.state.poll_code = md5(project_id + "_taxonomy");
-
     const param = {
       project_id: project_id
     };
-    this.dataFromRequest(param);
+    // this.annotate({
+    //   project_id: this.project_id
+    // });
     this.highchartsFn();
   }
 
@@ -246,7 +247,7 @@ class SpeciesClassification extends Component {
       },
       plotOptions: {
         column: {
-          stacking: "percent"
+          stacking: "normal"
         },
         series: {
           pointWidth: 20,
@@ -294,71 +295,33 @@ class SpeciesClassification extends Component {
       }
     });
   };
-  updateChartMethods = (poll_code, image_url) => {
-    pollMethods(
-      callbackValue => {
-        this.pollMethodsCallBack();
-        if (callbackValue.state === "finish") {
-          this.setState(
-            {
-              reSet: true,
-              png_url: callbackValue.png_url,
-              pdf_url: callbackValue.pdf_url
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-            }
-          );
-        } else {
-          if (callbackValue === "error") {
-            message.error("绘图失败！");
+
+  annotate = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson(processApi.annotate, params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            downloadOptions: res.data.table.down_table,
+            dataSource: originalResponse.data,
+            loading: false
+          },
+          () => {
+            this.highchartsFn();
           }
-        }
-      },
-      poll_code,
-      image_url
-    );
-  };
-
-  dataFromRequest = param => {
-    handleFetchPostJson(processApi.speciesClassificationApi, param).then(
-      res => {
-        if (res.data && res.data.code === 2000) {
-          let table_data = res.data.table.table_data || [];
-          let originalResponse = dataReorganization(table_data);
-          this.setState(
-            {
-              columns: originalResponse.columns,
-              originalData: originalResponse.data,
-              columns_backend: originalResponse.columns,
-              plainOptions: originalResponse.plainOptions,
-              img_data: res.data.img_data,
-              png_url: res.data.png_url,
-              pdf_url: res.data.pdf_url,
-              reSet: true,
-              downloadOptions: res.data.table.down_table,
-              tableOptions: res.data.select_content,
-              otuData: res.data.select_content[0]
-            },
-            () => {
-              this.setState({
-                dataSource: originalResponse.data,
-                reSet: false
-              });
-            }
-          );
-
-          this.updateChartMethods(this.state.poll_code, res.data.img_data);
-          this.timer = setInterval(() => {
-            this.updateChartMethods(this.state.poll_code, res.data.img_data);
-          }, 2000);
-        } else {
-          message.error(res.data.message);
-        }
+        );
+      } else {
+        message.error(res.data.message);
       }
-    );
+    });
   };
 
   searchChangeDebounce = debounce(value => {
@@ -386,10 +349,6 @@ class SpeciesClassification extends Component {
         this.searchChange(this.state.searchValue);
       }
     );
-  };
-
-  selectChange = value => {
-    this.state.otuData = value;
   };
 
   selectClick = index => {
@@ -552,55 +511,48 @@ class SpeciesClassification extends Component {
 
   submitClick = () => {};
 
-  updateChart = () => {
-    const chartParam = {
-      ...this.state.chartSet,
-      ...this.state.themeSet,
-      ...this.state.xAxisSet,
-      ...this.state.yAxisSet
-    };
-    chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
-    chartParam["project_id"] = this.state.project_id;
-    handleFetchPostJson(processApi.taxonomyApi, chartParam).then(res => {
-      if (res.data.code === 2000) {
-        this.setState({
-          updateing: true
-        });
-        this.timer = setInterval(() => {
-          this.updateChartMethods(this.state.poll_code, this.state.img_data);
-        }, 2000);
-      } else {
-        message.error(res.data.message);
-      }
-    });
-  };
-
-  pollMethodsCallBack = () => {
-    this.setState({
-      updateing: false
-    });
-    clearInterval(this.timer);
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
-    clearInterval(this.timer);
   }
 
-  // 显示隐藏修改样品名称
-  renameSelect = () => {
-    this.setState(state => ({
-      analysisVisible: state.analysisVisible ? false : true
-    }));
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    // console.log(params);
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.process
+      ? {}
+      : {
+          level: "species",
+          process: "None"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
   };
-  // 显示隐藏修改样品名称
-  showRename = () => {
-    this.setState(state => ({
-      analysisVisible: state.analysisVisible ? false : true
-    }));
+  // 分析记录
+  recordSelect = (type, value) => {
+    // console.log(value);
+    let params = {
+      project_id: this.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    if (type !== "create") {
+      this.setState({
+        recordValue: value
+      });
+    }
+    this.setState({
+      activeKey: "2"
+    });
+    this.sequence(params);
   };
 
-  recordSelect = value => {};
+  // 绘图导出或打印文件
   exportFile = type => {
     if (type === "print") {
       this.chartInstance.print();
@@ -608,38 +560,47 @@ class SpeciesClassification extends Component {
       this.chartInstance.exportChart(downloadType[type]);
     }
   };
-  // 分组方案选择
-  groupSelect = value => {
-    console.log(value);
-    if (value === "new") {
-      this.setState({
-        groupVisible: true
-      });
-    }
-  };
-  showNewGroup = () => {
+  // 新建分组方案回调
+  createPlan = () => {
     this.setState(state => ({
-      groupVisible: state.groupVisible ? false : true
+      newPlan: state.newPlan ? false : true
     }));
   };
+
+  // 运行后分析记录回调
+  runRecord = () => {
+    this.setState(state => ({
+      runRecordValue: state.runRecordValue ? false : true
+    }));
+  };
+
+  // 纵坐标和数据处理
+  // params => value || obj
+  propertionProcess = params => {
+    // console.log(params);
+    this.setState({
+      [params.type]: params.value
+    });
+  };
+
   render() {
     const {
-      tableOptions,
-      otuData,
       columns,
       dataSource,
       plainOptions,
       downloadOptions,
-      img_data,
-      png_url,
-      pdf_url,
-      reSet,
       selected,
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
-      updateing
+      newPlan,
+      recordValue,
+      runRecordValue,
+      resultArr,
+      level,
+      process,
+      activeKey
     } = this.state;
     return (
       <div className="analysis-container">
@@ -666,13 +627,13 @@ class SpeciesClassification extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        long_chapter: long_chapter,
+                        chapter: chapter,
+                        newPlan: newPlan,
                         rename: true,
-                        visible: this.state.analysisVisible,
-                        recordValue: this.state.recordValue,
-                        recordArr: this.state.recordArr,
+                        runRecordValue: runRecordValue,
+                        project_id: this.project_id,
                         recordSelect: this.recordSelect,
-                        renameSelect: this.renameSelect,
-                        showRename: this.showRename,
                         exportFile: this.exportFile,
                         exportArr: exportArr
                       }}
@@ -682,26 +643,6 @@ class SpeciesClassification extends Component {
                     id="highcharts-box"
                     style={{ width: "auto", height: "100%" }}
                   ></div>
-                  {/* {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
-                    />
-                  )}
-                  <div className="image-container">
-                    <div className="image">
-                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
-                    </div>
-                    {updateing && (
-                      <div>
-                        <div className="image-mark"></div>
-                        <div className="image-mark-spin">
-                          <Spin size="large" tip="正在绘图..." />
-                        </div>
-                      </div>
-                    )}
-                  </div> */}
                 </div>
               </TabPane>
               <TabPane
@@ -727,7 +668,14 @@ class SpeciesClassification extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
@@ -735,34 +683,31 @@ class SpeciesClassification extends Component {
                   />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2">
+              <TabPane tab="分析设置" key="2" forceRender={true}>
                 <div className="right-process-overview">
-                  <AnalysisSetComponent
-                    {...{
-                      groupSelect: this.groupSelect,
-                      visible: this.state.groupVisible,
-                      showNewGroup: this.showNewGroup
-                    }}
-                  />
-                  {/* <div className="form-container">
-                    <SelectAnalysisComponent
-                      value={otuData}
-                      selectOptionsArr={tableOptions}
-                      labelName="OTU表格"
-                      selectChange={this.selectChange}
+                  <div className="form-container">
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
                     />
-                  </div> */}
+                  </div>
                   <div className="button-container">
-                    {tableOptions.length === 1 || tableOptions.length === 0 ? (
-                      <Button disabled>运行</Button>
-                    ) : (
-                      <Button
-                        className="form-content-button"
-                        onClick={this.submitClick}
-                      >
-                        运行
-                      </Button>
-                    )}
+                    <Button
+                      // className="form-content-button"
+                      className={`${
+                        resultArr.length ? "button-container-custom" : ""
+                      }`}
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </Button>
                   </div>
                 </div>
               </TabPane>
@@ -963,17 +908,6 @@ class SpeciesClassification extends Component {
                       </div>
                     </Panel>
                   </Collapse>
-                </div>
-                <div className="update-chart-container">
-                  {updateing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 绘图中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
                 </div>
               </TabPane>
             </Tabs>

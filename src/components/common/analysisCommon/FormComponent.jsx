@@ -124,7 +124,10 @@ class RadioWordwrap extends Component {
       radioStyle,
       labelNameStyle,
       radioGroupStyle,
-      radioGroupSubStyle
+      radioGroupSubStyle,
+      radioGroupSubArrStyle,
+      radioGroupSubSpanStyle,
+      radioGroupSubSpanArrStyle
     } = this.props;
     let defaultObj = defaultStatus ? { defaultValue: value } : { value: value };
     return (
@@ -136,12 +139,33 @@ class RadioWordwrap extends Component {
           {
             <Radio.Group onChange={this.onChange} {...defaultObj}>
               {radioArr.map((item, index) => (
-                <span
+                <Radio
+                  value={item.value}
+                  style={{ ...radioGroupSubStyle }}
+                  style={
+                    radioGroupSubArrStyle && radioGroupSubArrStyle.length
+                      ? {
+                          ...radioGroupSubArrStyle[index],
+                          ...radioGroupSubStyle
+                        }
+                      : { ...radioGroupSubStyle }
+                  }
                   key={item.value}
-                  style={{ display: "inline-block", ...radioGroupSubStyle }}
                 >
-                  <Radio value={item.value}>{item.name}</Radio>
-                </span>
+                  <span
+                    style={
+                      radioGroupSubSpanArrStyle &&
+                      radioGroupSubSpanArrStyle.length
+                        ? {
+                            ...radioGroupSubSpanArrStyle[index],
+                            ...radioGroupSubSpanStyle
+                          }
+                        : { ...radioGroupSubSpanStyle }
+                    }
+                  >
+                    {item.name}
+                  </span>
+                </Radio>
               ))}
             </Radio.Group>
           }
