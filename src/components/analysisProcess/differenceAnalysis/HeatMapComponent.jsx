@@ -17,9 +17,29 @@ import {
   SelectIconComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  searchMethod,
+  dataReorganization,
+  debounce,
+  removeColPickMethod
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
+
+/*
+
+
+
+*/
+
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+
+/*
+
+
+*/
+
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -116,13 +136,50 @@ const valueArr = {
   third_color: ["#E76552", "#59DAA7", "#F6BD15"]
 };
 
+const downloadType = {
+  png: {
+    type: "image/png",
+    filename: "column"
+  },
+  pdf: {
+    type: "application/pdf",
+    filename: "column"
+  },
+  svg: {
+    type: "image/svg+xml",
+    filename: "column"
+  }
+};
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  },
+  {
+    value: "打印图表",
+    type: "print"
+  }
+];
+
+const long_chapter = "1_seq_process/1.2_seq_length";
+const chapter = "seq_length";
+
 class HeatMapComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
       reSet: false,
-      treat: "",
-      treat_list: [],
       TopN: "",
       group: "F",
       scale: "row",
@@ -238,6 +295,12 @@ class HeatMapComponent extends Component {
         main_title_color: "#000000"
       },
 
+      recordValue: "",
+      newPlan: true,
+      runRecordValue: true,
+
+      activeKey: "2",
+
       /*
         
       
@@ -262,13 +325,6 @@ class HeatMapComponent extends Component {
   }
 
   componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const treat_list = param_data ? param_data.treat_list : [];
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
-    });
-
     /*
     
     
@@ -425,8 +481,6 @@ class HeatMapComponent extends Component {
     removeColPickMethod();
     window.removeEventListener("resize", this.resizeChange);
   }
-
-  submitClick = () => {};
 
   updateChart = () => {
     this.createHeatMap();
@@ -1322,16 +1376,160 @@ class HeatMapComponent extends Component {
   */
 
   // 显示隐藏修改样品名称
-  showRenameAlert = () => {
+  // showRenameAlert = () => {
+  //   this.setState(state => ({
+  //     analysisVisible: state.analysisVisible ? false : true
+  //   }));
+  // };
+
+  /*
+  
+  
+  
+  
+  
+  
+  
+  
+  */
+
+  submitClick = () => {
+    let obj = {
+      propertion: "TRUE",
+      process: "None",
+      treat: "Treat6",
+      arr: [
+        {
+          group: "G1",
+          status: true,
+          list: [
+            {
+              value: "A01",
+              status: true
+            },
+            {
+              value: "A02",
+              status: true
+            },
+            {
+              value: "A03",
+              status: true
+            }
+          ]
+        },
+        {
+          group: "G2",
+          status: true,
+          list: [
+            { value: "B01", status: true },
+            { value: "B02", status: true },
+            { value: "B03", status: true }
+          ]
+        }
+      ]
+    };
+    handleFetchPostJson(processApi.asequences, {
+      project_id: this.state.project_id,
+      treat: "Treat6",
+      chapter: chapter,
+      smap: ["A01", "A02", "A03", "B01", "B02", "B03"],
+      jmap: obj,
+      propertion: "TRUE",
+      process: "None"
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.runRecord();
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson(processApi.sequence, params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            downloadOptions: res.data.table.down_table,
+            dataSource: originalResponse.data,
+            plotData: res.data.table.plot_data.plot,
+            loading: false
+          },
+          () => {
+            // this.highchartsFn();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 保留分析设置参数
+  saveAnalysisSet = (type, params) => {
+    console.log(params);
+  };
+  // 分析记录
+  recordSelect = (type, value) => {
+    // console.log(value);
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    if (type !== "create") {
+      this.setState({
+        recordValue: value
+      });
+    }
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    if (type === "print") {
+      this.chartInstance.print();
+    } else {
+      this.chartInstance.exportChart(downloadType[type]);
+    }
+  };
+  // 新建分组方案回调
+  createPlan = () => {
     this.setState(state => ({
-      analysisVisible: state.analysisVisible ? false : true
+      newPlan: state.newPlan ? false : true
     }));
   };
 
+  // 运行后分析记录回调
+  runRecord = () => {
+    this.setState(state => ({
+      runRecordValue: state.runRecordValue ? false : true
+    }));
+  };
+
+  /*
+  
+  
+  
+  
+  
+  
+  */
+
   render() {
     const {
-      treat,
-      treat_list,
       TopN,
       scaleOptions,
       scale,
@@ -1343,7 +1541,14 @@ class HeatMapComponent extends Component {
       clustering_method_options,
       chartSet,
       themeSet,
-      clustering_options
+      clustering_options,
+      /*
+      
+      
+      */
+      newPlan,
+      recordValue,
+      runRecordValue
     } = this.state;
 
     return (
@@ -1370,8 +1575,14 @@ class HeatMapComponent extends Component {
                 <div>
                   <AnalysisRecordComponent
                     {...{
-                      visible: this.state.analysisVisible,
-                      showRenameAlert: this.showRenameAlert
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      runRecordValue: runRecordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr
                     }}
                   />
                 </div>
@@ -1425,12 +1636,15 @@ class HeatMapComponent extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <SelectAnalysisComponent
-                      value={treat}
-                      selectOptionsArr={treat_list}
-                      labelName="分组方式"
-                      selectChange={value => this.selectChange("treat", value)}
-                      isValue={true}
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
                     />
 
                     <SelectAnalysisComponent
@@ -1489,13 +1703,13 @@ class HeatMapComponent extends Component {
                       isValue={true}
                     />
                   </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
                   </div>
                 </div>
               </TabPane>

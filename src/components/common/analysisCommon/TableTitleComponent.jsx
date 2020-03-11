@@ -20,7 +20,7 @@ class TableTitleComponent extends Component {
     this.setState({
       checkedList: this.props.plainOptions,
       plainOptions: this.props.plainOptions,
-      downloadOptions: this.props.downloadOptions
+      downloadOptions: this.props.downloadOptions || []
     });
   }
 
@@ -31,7 +31,7 @@ class TableTitleComponent extends Component {
         checkAll: true,
         checkedList: nextProps.plainOptions,
         plainOptions: nextProps.plainOptions,
-        downloadOptions: nextProps.downloadOptions
+        downloadOptions: nextProps.downloadOptions || []
       };
     }
     return null;

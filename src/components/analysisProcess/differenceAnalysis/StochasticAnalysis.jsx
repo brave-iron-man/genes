@@ -830,13 +830,6 @@ class StochasticAnalysis extends Component {
       .attr("font-family", "Arial");
   };
 
-  // 显示隐藏修改样品名称
-  showRenameAlert = () => {
-    this.setState(state => ({
-      analysisVisible: state.analysisVisible ? false : true
-    }));
-  };
-
   render() {
     const {
       classificationLevelOptions,
@@ -879,12 +872,12 @@ class StochasticAnalysis extends Component {
                 key="firstTab"
               >
                 <div>
-                  <AnalysisRecordComponent
+                  {/* <AnalysisRecordComponent
                     {...{
                       visible: this.state.analysisVisible,
                       showRenameAlert: this.showRenameAlert
                     }}
-                  />
+                  /> */}
                 </div>
                 <div
                   className="project-overview"
