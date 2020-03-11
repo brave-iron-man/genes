@@ -500,10 +500,17 @@ class SequentialDenoising extends Component {
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
-    console.log(params);
+    // console.log(params);
     if (!params) return;
     let { arr, ...other } = params;
+    let obj = params.process
+      ? {}
+      : {
+          process: "None",
+          propertion: "FALSE"
+        };
     this.setState({
+      ...obj,
       ...other,
       resultArr: arr
     });
@@ -553,7 +560,7 @@ class SequentialDenoising extends Component {
   // 纵坐标和数据处理
   // params => value || obj
   propertionProcess = params => {
-    console.log(params);
+    // console.log(params);
     this.setState({
       [params.type]: params.value
     });
