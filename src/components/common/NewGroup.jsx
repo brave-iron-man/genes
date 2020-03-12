@@ -399,10 +399,10 @@ export default class NewGroup extends PureComponent {
     sample.push(group[findIndex].arr[index]);
     groupDetail.splice(index, 1);
     group[findIndex].arr.splice(index, 1);
-    group.forEach((item, i) => {
-      group[i].select = false;
-    });
-    group[0].select = true;
+    // group.forEach((item, i) => {
+    //   group[i].select = false;
+    // });
+    // group[0].select = true;
     this.setState({
       groupArr: group,
       sampleArr: sample,
