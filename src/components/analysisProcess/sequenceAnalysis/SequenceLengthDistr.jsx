@@ -168,7 +168,7 @@ class SequentialDenoising extends Component {
           verticalAlign: "middle"
         });
     };
-    this.chartInstance = Highcharts.chart("highcharts-box", {
+    this.chartInstance = Highcharts.chart("highcharts-sequence", {
       chart: {
         type: "column"
         // inverted: true
@@ -629,7 +629,7 @@ class SequentialDenoising extends Component {
                     />
                   </div>
                   <div
-                    id="highcharts-box"
+                    id="highcharts-sequence"
                     style={{ width: "auto", height: "100%" }}
                   ></div>
                 </div>

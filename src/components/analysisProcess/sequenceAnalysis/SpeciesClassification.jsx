@@ -157,15 +157,9 @@ class SpeciesClassification extends Component {
   }
 
   componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const param = {
-      project_id: project_id
-    };
-    // this.annotate({
-    //   project_id: this.project_id
-    // });
-    this.highchartsFn();
+    this.annotatePlot({
+      project_id: this.project_id
+    });
   }
 
   // 绘图方法
@@ -186,7 +180,7 @@ class SpeciesClassification extends Component {
           verticalAlign: "middle"
         });
     };
-    this.chartInstance = Highcharts.chart("highcharts-box", {
+    this.chartInstance = Highcharts.chart("highcharts-species", {
       chart: {
         type: "column"
         // inverted: true
@@ -302,34 +296,6 @@ class SpeciesClassification extends Component {
           fontSize: "15px",
           color: "#303030"
         }
-      }
-    });
-  };
-
-  annotate = params => {
-    this.setState({
-      loading: true
-    });
-    handleFetchPostJson(processApi.annotate, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.table.down_table,
-            dataSource: originalResponse.data,
-            loading: false
-          },
-          () => {
-            this.highchartsFn();
-          }
-        );
-      } else {
-        message.error(res.data.message);
       }
     });
   };
@@ -519,11 +485,74 @@ class SpeciesClassification extends Component {
     }
   };
 
-  submitClick = () => {};
-
   componentWillUnmount() {
     removeColPickMethod();
   }
+  submitClick = () => {
+    let smap = [];
+    let { level, process, treat, resultArr } = this.state;
+    if (!resultArr.length) return;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      level: level,
+      process: process,
+      treat: treat,
+      arr: resultArr
+    };
+    arr = arr.filter((item, index) => item.status === true);
+    arr.forEach((item, index) => {
+      item.list.forEach((val, i) => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+    handleFetchPostJson(processApi.annotate, {
+      project_id: this.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      level: level,
+      process: process
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.runRecord();
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图、表格数据
+  annotatePlot = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson(processApi.annotate_plot, params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            downloadOptions: res.data.table.down_table,
+            dataSource: originalResponse.data,
+            loading: false
+          },
+          () => {
+            this.highchartsFn();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
@@ -559,7 +588,7 @@ class SpeciesClassification extends Component {
     this.setState({
       activeKey: "2"
     });
-    // this.sequence(params);
+    this.annotatePlot(params);
   };
 
   // 绘图导出或打印文件
@@ -655,7 +684,7 @@ class SpeciesClassification extends Component {
                     />
                   </div>
                   <div
-                    id="highcharts-box"
+                    id="highcharts-species"
                     style={{ width: "auto", height: "100%" }}
                   ></div>
                 </div>
@@ -757,17 +786,17 @@ class SpeciesClassification extends Component {
                       }}
                     />
                   </div>
-                  <div className="button-container">
-                    <Button
-                      // className="form-content-button"
-                      className={`${
-                        resultArr.length ? "button-container-custom" : ""
-                      }`}
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </Button>
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    // className="form-content-button"
+                    className={`${
+                      resultArr.length ? "button-container-custom" : ""
+                    }`}
+                    onClick={this.submitClick}
+                  >
+                    运行
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

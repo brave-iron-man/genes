@@ -80,7 +80,7 @@ export default class AnalysisSetComponent extends PureComponent {
           link: res.data.link
         });
       } else {
-        message.error("暂无分组文件！");
+        message.error(res.data.message);
       }
     });
   };
@@ -89,7 +89,11 @@ export default class AnalysisSetComponent extends PureComponent {
   groupDetail = (type, params) => {
     handleFetchPostJson(processApi.group_detail, params).then(res => {
       let obj = {};
-      if (res.data && res.data.code === 2000) {
+      if (
+        res.data &&
+        res.data.code === 2000 &&
+        typeof res.data.detail === "object"
+      ) {
         if (type === "record") {
           obj = {
             planValue: res.data.detail.treat,
@@ -102,8 +106,9 @@ export default class AnalysisSetComponent extends PureComponent {
             arr.push(Object.keys(item)[0]);
           });
           obj = {
-            planArr: arr,
-            planValue: type === "origin" ? arr[0] : arr[arr.length - 1],
+            planArr: arr.reverse(),
+            planValue: type === "origin" ? arr[arr.length - 1] : arr[0],
+            // planValue: type === "origin" ?  arr[0]: arr[arr.length - 1],
             planOrigin: res.data.detail,
             groupArr: groupTranform(
               type === "origin"
@@ -117,7 +122,7 @@ export default class AnalysisSetComponent extends PureComponent {
           });
         }
       } else {
-        message.error("暂无分组方案！");
+        message.error(res.data.message);
       }
       this.setState({
         ...obj,
@@ -180,7 +185,14 @@ export default class AnalysisSetComponent extends PureComponent {
     });
   };
   render() {
-    let { link, groupArr, planArr, planValue, visible } = this.state;
+    let {
+      link,
+      groupArr,
+      planArr,
+      planValue,
+      visible,
+      planOrigin
+    } = this.state;
     return (
       <div className="analysis-set-component">
         <div className="as-component-scheme">
@@ -191,8 +203,8 @@ export default class AnalysisSetComponent extends PureComponent {
               onChange={this.planSelect}
               className="ascs-content-select"
             >
-              {planArr.length &&
-                planArr.reverse().map((value, index) => (
+              {!!planArr.length &&
+                planArr.map((value, index) => (
                   <Select.Option value={value} key={value}>
                     {value}
                   </Select.Option>
@@ -244,8 +256,12 @@ export default class AnalysisSetComponent extends PureComponent {
         <div className={`as-component-group${groupArr.length ? "" : " hide"}`}>
           <span className="title">对应分组</span>
           <div>
-            <ul className="asc-group-ul">
-              {groupArr.length &&
+            <ul
+              className={`asc-group-ul${
+                groupArr.length >= 12 ? " asc-group-ul-scroll" : " "
+              }`}
+            >
+              {!!groupArr.length &&
                 groupArr.map((item, i) => (
                   <Popover
                     key={item.group}
@@ -253,7 +269,7 @@ export default class AnalysisSetComponent extends PureComponent {
                     content={
                       <ul className="analysis-set-popover">
                         {item &&
-                          item.list.length &&
+                          !!item.list.length &&
                           item.list.map((child, j) => (
                             <li
                               className={`as-popover-li${
@@ -299,6 +315,7 @@ export default class AnalysisSetComponent extends PureComponent {
             {...{
               plan: planArr,
               visible: visible,
+              planOrigin: planOrigin,
               createPlan: this.props.createPlan,
               long_chapter: this.props.long_chapter,
               project_id: this.props.project_id,

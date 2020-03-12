@@ -56,7 +56,13 @@
     flex-wrap: wrap;
     width: 263px;
   }
+  .asc-group-ul-scroll {
+    max-height: 168px;
+    overflow: auto;
+    overflow-x: hidden;
+  }
   .ascg-ul-li {
+    // float: left;
     position: relative;
     display: flex;
     justify-content: center;
@@ -69,6 +75,9 @@
     border-radius: 2px;
     cursor: pointer;
     border: 1px solid #e1e1e1;
+  }
+  .ascg-ul-li:nth-child(3n) {
+    margin-right: 0;
   }
   .ascg-ul-li-active {
     color: #1d6af2;
@@ -116,7 +125,8 @@
 .analysis-set-popover {
   display: flex;
   flex-wrap: wrap;
-  width: 218px;
+  // width: 218px;
+  max-width: 218px;
   max-height: 126px;
   overflow: auto;
 }

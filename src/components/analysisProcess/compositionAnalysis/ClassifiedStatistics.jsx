@@ -1,21 +1,22 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message, Spin, Button } from "antd";
+import Highcharts from "highcharts";
+import Exporting from "highcharts/modules/exporting";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import store from "../../../redux/config/Store";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle, plotColor } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
-import Zmage from "react-zmage";
 import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod,
-  pollMethods
+  removeColPickMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -23,14 +24,14 @@ import {
   SelectComponent,
   CheckboxComponent,
   RadioComponent,
+  RadioWordwrap,
   SelectAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import { classifiedStatistics_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
-import md5 from "md5";
 import { handleFetchPostJson } from "../../../request/request";
-
+Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const iconSelectedArr = [
@@ -48,6 +49,26 @@ const iconSelectedArr = [
 
 const barWidthArr = ["0.5", "0.8", "1", "1.2"];
 
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  },
+  {
+    value: "打印图表",
+    type: "print"
+  }
+];
+const long_chapter = "2_compositon/2.1_taxa_stats";
+const chapter = "taxa_stats";
 class ClassifiedStatistics extends Component {
   constructor(props) {
     super(props);
@@ -60,10 +81,6 @@ class ClassifiedStatistics extends Component {
       columns_backend: [],
       originalData: [],
       dataSource: [],
-      img_data: "",
-      png_url: "",
-      pdf_url: "",
-      reSet: false,
       isSpin: false,
       selected: [true, false],
       selectedValue: ["v", "h"],
@@ -99,57 +116,185 @@ class ClassifiedStatistics extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-      updateing: true,
-      treat_list: [],
-      treat: ""
+
+      recordValue: "",
+      newPlan: true,
+      runRecordValue: true,
+      activeKey: "1",
+      level: "species",
+      process: "None",
+      treat: "",
+      resultArr: [],
+      plotData: [],
+      levelArr: [
+        "domain",
+        "phylum",
+        "class",
+        "order",
+        "family",
+        "genus",
+        "species"
+      ]
     };
-    this.timer = null;
+    this.project_id =
+      store.getState().paramData.param_data &&
+      store.getState().paramData.param_data.project_id;
   }
 
   componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const treat_list = param_data ? param_data.treat_list : "";
-    this.state.project_id = project_id;
-    this.state.poll_code = md5(project_id + "_taxa");
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
-    });
+    // const param_data = store.getState().paramData.param_data;
+    // const project_id = param_data ? param_data.project_id : "";
+    // const treat_list = param_data ? param_data.treat_list : "";
+    // this.state.project_id = project_id;
+    // this.setState({
+    //   treat_list: treat_list,
+    //   treat: treat_list[0] ? treat_list[0] : ""
+    // });
 
-    const param = {
-      project_id: project_id,
-      treat: treat_list[0] ? treat_list[0] : ""
-    };
-    this.dataFromRequest(param);
+    // const param = {
+    //   project_id: project_id,
+    //   treat: treat_list[0] ? treat_list[0] : ""
+    // };
+    // this.dataFromRequest(param);
+    this.highchartsFn();
   }
 
-  updateChartMethods = (poll_code, image_url) => {
-    pollMethods(
-      callbackValue => {
-        this.pollMethodsCallBack();
-        if (callbackValue.state === "finish") {
-          this.setState(
-            {
-              reSet: true,
-              png_url: callbackValue.png_url,
-              pdf_url: callbackValue.pdf_url
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-            }
-          );
-        } else {
-          if (callbackValue === "error") {
-            message.error("绘图失败！");
-          }
+  // 绘图方法
+  highchartsFn = index => {
+    Highcharts.error = function(code) {
+      Highcharts.charts[0].renderer
+        .text("绘图失败，请重新绘图！")
+        .attr({
+          fill: "#FF5050",
+          zIndex: 20
+        })
+        .css({
+          fontSize: 20
+        })
+        .add()
+        .align({
+          align: "center",
+          verticalAlign: "middle"
+        });
+    };
+    this.chartInstance = Highcharts.chart("highcharts-statistics", {
+      chart: {
+        type: "column"
+        // inverted: true
+      },
+      credits: {
+        enabled: false
+      },
+      title: {
+        text: "百分比堆叠柱形图",
+        style: {
+          color: "red",
+          fontSize: 16
         }
       },
-      poll_code,
-      image_url
-    );
+      legend: {
+        enabled: false
+      },
+      exporting: {
+        enabled: false
+      },
+      xAxis: {
+        title: {
+          text: "dd",
+          style: {
+            color: "red",
+            fontSize: 16
+          }
+        },
+        labels: {
+          rotation: -45,
+          style: {
+            color: "blue",
+            fontSize: 16,
+            fontFamily: "宋体"
+          }
+        },
+        categories: ["苹果", "橘子", "梨", "葡萄", "香蕉"],
+        lineWidth: 1,
+        gridLineWidth: 1,
+        tickWidth: 1
+      },
+      yAxis: {
+        min: 0,
+        title: {
+          text: "水果消费总量",
+          style: {
+            color: "red",
+            fontSize: 16
+          }
+        },
+        labels: {
+          // rotation: -45,
+          style: {
+            color: "blue",
+            fontSize: 16,
+            fontFamily: "宋体"
+          }
+        },
+        lineWidth: 1,
+        gridLineWidth: 1,
+        tickWidth: 1
+      },
+      tooltip: {
+        pointFormat:
+          '<span style="color:{series.color}">{series.name}</span>: <b>{point.y}</b>' +
+          "({point.percentage:.0f}%)<br/>",
+        shared: true
+      },
+      plotOptions: {
+        column: {
+          stacking: "normal"
+        },
+        series: {
+          pointWidth: 20,
+          pointPadding: 0,
+          groupPadding: 0
+        }
+      },
+      legend: {
+        enabled: true,
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "middle",
+        title: {
+          text: "图例",
+          style: {
+            color: "red",
+            fontSize: 16
+          }
+        },
+        itemStyle: {
+          color: "red",
+          fontWeight: "bold"
+        }
+      },
+      series: [
+        {
+          name: "小张",
+          data: [5, 3, 4, 7, 2]
+        },
+        {
+          name: "小彭",
+          data: [2, 2, 3, 2, 1]
+        },
+        {
+          name: "小潘",
+          data: [3, 4, 4, 2, 5]
+        }
+      ],
+      noData: {
+        style: {
+          fontWeight: "bold",
+          fontSize: "15px",
+          color: "#303030"
+        }
+      }
+    });
   };
 
   dataFromRequest = param => {
@@ -163,24 +308,11 @@ class ClassifiedStatistics extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            img_data: res.data.img_data,
-            png_url: res.data.png_url,
-            pdf_url: res.data.pdf_url,
             downloadOptions: res.data.table.down_table,
-            reSet: true
+            dataSource: originalResponse.data
           },
-          () => {
-            this.setState({
-              dataSource: originalResponse.data,
-              reSet: false
-            });
-          }
+          () => {}
         );
-
-        this.updateChartMethods(this.state.poll_code, res.data.img_data);
-        this.timer = setInterval(() => {
-          this.updateChartMethods(this.state.poll_code, res.data.img_data);
-        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -198,10 +330,6 @@ class ClassifiedStatistics extends Component {
       searchValue: value,
       dataSource: arr
     });
-  };
-
-  selectChange = value => {
-    this.state.treat = value;
   };
 
   checkBoxChange = value => {
@@ -396,69 +524,168 @@ class ClassifiedStatistics extends Component {
     }
   };
 
-  submitClick = () => {
-    const param = {
-      project_id: this.state.project_id,
-      treat: this.state.treat
-    };
-    this.dataFromRequest(param);
-  };
-
-  updateChart = () => {
-    const chartParam = {
-      ...this.state.chartSet,
-      ...this.state.themeSet,
-      ...this.state.xAxisSet,
-      ...this.state.yAxisSet
-    };
-    chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
-    chartParam["project_id"] = this.state.project_id;
-    chartParam["treat"] = this.state.treat;
-    handleFetchPostJson(processApi.taxaApi, chartParam).then(res => {
-      if (res.data.code === 2000) {
-        this.setState({
-          updateing: true
-        });
-        this.timer = setInterval(() => {
-          this.updateChartMethods(this.state.poll_code, this.state.img_data);
-        }, 2000);
-      } else {
-        message.error(res.data.message);
-      }
-    });
-  };
-
-  pollMethodsCallBack = () => {
-    this.setState({
-      updateing: false
-    });
-    clearInterval(this.timer);
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
-    clearInterval(this.timer);
   }
 
+  submitClick = () => {
+    // let smap = [];
+    // let { level, process, treat, resultArr } = this.state;
+    // if (!resultArr.length) return;
+    // let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    // let jmap = {
+    //   level: level,
+    //   process: process,
+    //   treat: treat,
+    //   arr: resultArr
+    // };
+    // arr = arr.filter((item, index) => item.status === true);
+    // arr.forEach((item, index) => {
+    //   item.list.forEach((val, i) => {
+    //     if (val.status) {
+    //       smap.push(val.value);
+    //     }
+    //   });
+    // });
+    // handleFetchPostJson(processApi.annotate, {
+    //   project_id: this.project_id,
+    //   treat: treat,
+    //   chapter: chapter,
+    //   smap: smap,
+    //   jmap: jmap,
+    //   level: level,
+    //   process: process
+    // }).then(res => {
+    //   if (res && res.data.code === 2000) {
+    //     message.success("运行成功！");
+    //     this.runRecord();
+    //   } else {
+    //     message.error(res.data.message);
+    //   }
+    // });
+  };
+
+  // 获取绘图、表格数据
+  annotatePlot = params => {
+    // this.setState({
+    //   loading: true
+    // });
+    // handleFetchPostJson(processApi.annotate_plot, params).then(res => {
+    //   if (res.data && res.data.code === 2000) {
+    //     let table_data = res.data.table.table_data || [];
+    //     let originalResponse = dataReorganization(table_data);
+    //     this.setState(
+    //       {
+    //         columns: originalResponse.columns,
+    //         originalData: originalResponse.data,
+    //         columns_backend: originalResponse.columns,
+    //         plainOptions: originalResponse.plainOptions,
+    //         downloadOptions: res.data.table.down_table,
+    //         dataSource: originalResponse.data,
+    //         loading: false
+    //       },
+    //       () => {
+    //         this.highchartsFn();
+    //       }
+    //     );
+    //   } else {
+    //     message.error(res.data.message);
+    //   }
+    // });
+  };
+
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    // console.log(params);
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.process
+      ? {}
+      : {
+          level: "species",
+          process: "None"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
+  };
+  // 分析记录
+  recordSelect = (type, value) => {
+    // console.log(value);
+    let params = {
+      project_id: this.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    if (type !== "create") {
+      this.setState({
+        recordValue: value
+      });
+    }
+    this.setState({
+      activeKey: "2"
+    });
+    this.annotatePlot(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    if (type === "print") {
+      this.chartInstance.print();
+    } else {
+      this.chartInstance.exportChart(downloadType[type]);
+    }
+  };
+  // 新建分组方案回调
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
+  // 运行后分析记录回调
+  runRecord = () => {
+    this.setState(state => ({
+      runRecordValue: state.runRecordValue ? false : true
+    }));
+  };
+
+  // 分类水平
+  selectChange = value => {
+    this.setState({
+      level: value
+    });
+  };
+  // 数据处理
+  processData = params => {
+    // console.log(params);
+    this.setState({
+      [params.type]: params.value
+    });
+  };
   render() {
     const {
       columns,
       plainOptions,
       dataSource,
       downloadOptions,
-      img_data,
-      png_url,
-      pdf_url,
-      reSet,
       isSpin,
       selected,
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
-      updateing,
-      treat_list,
-      treat
+      newPlan,
+      recordValue,
+      runRecordValue,
+      resultArr,
+      level,
+      process,
+      activeKey,
+      levelArr
     } = this.state;
 
     return (
@@ -483,26 +710,25 @@ class ClassifiedStatistics extends Component {
                 key="firstTab"
               >
                 <div className="project-overview">
-                  {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
+                  <div style={{ marginBottom: 20 }}>
+                    <AnalysisRecordComponent
+                      {...{
+                        long_chapter: long_chapter,
+                        chapter: chapter,
+                        newPlan: newPlan,
+                        rename: true,
+                        runRecordValue: runRecordValue,
+                        project_id: this.project_id,
+                        recordSelect: this.recordSelect,
+                        exportFile: this.exportFile,
+                        exportArr: exportArr
+                      }}
                     />
-                  )}
-                  <div className="image-container">
-                    <div className="image">
-                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
-                    </div>
-                    {updateing && (
-                      <div>
-                        <div className="image-mark"></div>
-                        <div className="image-mark-spin">
-                          <Spin size="large" tip="正在绘图..." />
-                        </div>
-                      </div>
-                    )}
                   </div>
+                  <div
+                    id="highcharts-statistics"
+                    style={{ width: "auto", height: "100%" }}
+                  ></div>
                 </div>
               </TabPane>
               <TabPane
@@ -546,7 +772,14 @@ class ClassifiedStatistics extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={classifiedStatistics_data} />
@@ -555,21 +788,70 @@ class ClassifiedStatistics extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <SelectAnalysisComponent
-                      value={treat}
-                      selectOptionsArr={treat_list}
-                      selectChange={this.selectChange}
-                      labelName="分组方式"
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
+                    <div style={{ marginTop: 25 }}>
+                      <SelectAnalysisComponent
+                        {...{
+                          isValue: true,
+                          value: level,
+                          labelName: "分类水平",
+                          selectOptionsArr: levelArr,
+                          selectChange: this.selectChange
+                        }}
+                      />
+                    </div>
+                    <RadioWordwrap
+                      {...{
+                        type: "process",
+                        labelName: "数据处理",
+                        radioArr: [
+                          { name: "无", value: "None" },
+                          { name: "组内样本求均值", value: "Sepr_Avg" },
+                          { name: "按组求总体平均值", value: "Oa_Avg" }
+                        ],
+                        value: process,
+                        radioStyle: {
+                          marginTop: 25
+                        },
+                        radioGroupStyle: {
+                          marginLeft: 43
+                        },
+                        labelNameStyle: {
+                          color: "rgba(0, 0, 0, 0.4)"
+                        },
+                        radioGroupSubStyle: {
+                          marginBottom: 25
+                        },
+                        radioGroupSubSpanStyle: {
+                          verticalAlign: "middle"
+                        },
+                        radioGroupSubArrStyle: [
+                          { marginRight: 50 },
+                          { marginRight: 0 },
+                          { marginRight: 0 }
+                        ],
+                        radioChange: this.processData
+                      }}
                     />
                   </div>
-                  <div className="button-container">
-                    <Button
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </Button>
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -768,17 +1050,6 @@ class ClassifiedStatistics extends Component {
                       </div>
                     </Panel>
                   </Collapse>
-                </div>
-                <div className="update-chart-container">
-                  {updateing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 绘图中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
                 </div>
               </TabPane>
             </Tabs>
