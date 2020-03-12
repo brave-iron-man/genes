@@ -37,26 +37,56 @@ const { Panel } = Collapse;
 
 const coloArr = [
   {
-    name: "方案一",
+    name: "BrBG",
     value: "first_color",
     icon: "icon-colour"
   },
   {
-    name: "方案二",
+    name: "PiYG",
     value: "second_color",
     icon: "icon-colour"
   },
   {
-    name: "方案三",
+    name: "RdBu",
     value: "third_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "bl2rd",
+    value: "fourth_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "gnbu",
+    value: "fifth_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "matlablike",
+    value: "sixth_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "方案七",
+    value: "seventh_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "方案八",
+    value: "eighth_color",
     icon: "icon-colour"
   }
 ];
 
 const valueArr = {
-  first_color: ["#E76552", "#59DAA7", "#F6BD15"],
-  second_color: ["#E76552", "#59DAA7", "#F6BD15"],
-  third_color: ["#E76552", "#59DAA7", "#F6BD15"]
+  first_color: ["#8C510A", "#F5F1E7", "#01665E"],
+  second_color: ["#C51B7D", "#F8F0F4", "#4D9221"],
+  third_color: ["#B2182B", "#F8EFE9", "#2166AC"],
+  fourth_color: ["#0000FF", "#0CE2F2", "#FF0000"],
+  fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
+  sixth_color: ["#0000AA", "#A1FFDB", "#AA0000"],
+  seventh_color: ["#0000FF", "#ffffff", ",#FF0000"],
+  eighth_color: ["#3399CC", "#ffffff", "#FF6666"]
 };
 
 const exportArr = [
@@ -143,7 +173,7 @@ class StochasticAnalysis extends Component {
       },
       themeSet: {
         main_title: "",
-        main_title_font: "sans",
+        main_title_font: "Arial",
         main_title_size: "14",
         main_title_color: "#000000"
       },
@@ -204,10 +234,9 @@ class StochasticAnalysis extends Component {
           ),
           gridSize_W: Number.parseInt(clientWidth * 0.02),
           gridSize_H: Number.parseInt(clientWidth * 0.02),
-          rect_W: Number.parseInt(clientWidth * 0.15)
+          rect_W: Number.parseInt(clientWidth * 0.1)
         },
         () => {
-          console.log(this.state.record);
           let params =
             this.state.record === ""
               ? {
@@ -255,8 +284,8 @@ class StochasticAnalysis extends Component {
   };
 
   checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
+    const new_columns = [],
+      columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
     this.setState(
       {
@@ -273,6 +302,7 @@ class StochasticAnalysis extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     }
+    this.createHeatMap();
   };
 
   checkboxChartChange = value => {
@@ -281,28 +311,42 @@ class StochasticAnalysis extends Component {
     this.setState({
       chartSet: chartSet
     });
+    if (value) {
+      d3.selectAll(".rect-container")
+        .selectAll("rect")
+        .style("stroke-width", "0.7px");
+    } else {
+      d3.selectAll(".rect-container")
+        .selectAll("rect")
+        .style("stroke-width", "0px");
+    }
   };
 
   inputChartChange = (value, obj_name, name) => {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
+      d3.selectAll(".main-title-text").text(value);
     }
   };
 
   selecteOtherChange = (value, type, obj_name) => {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
-      type === "font"
-        ? (themeSet["main_title_font"] = value)
-        : (themeSet["main_title_size"] = value);
+      if (type === "font") {
+        themeSet["main_title_font"] = value;
+        d3.selectAll(".main-title-text").attr("font-family", value);
+      } else {
+        themeSet["main_title_size"] = value;
+        d3.selectAll(".main-title-text").attr("font-size", value);
+      }
     }
   };
 
   bindColpickMethods = (type, obj_name, name) => {
-    const obj = this.state;
-    const themeSet = this.state.themeSet;
-    const chartSet = this.state.chartSet;
+    const obj = this.state,
+      themeSet = this.state.themeSet,
+      chartSet = this.state.chartSet;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -310,8 +354,10 @@ class StochasticAnalysis extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
+          d3.selectAll(".main-title-text").attr("fill", `#${hex}`);
         } else if (obj_name === "chartSet") {
           chartSet[name] = `#${hex}`;
+          this.createHeatMap();
         }
         this.setState({
           themeSet: themeSet,
@@ -348,9 +394,9 @@ class StochasticAnalysis extends Component {
     window.removeEventListener("resize", this.resizeChange);
   }
 
-  updateChart = () => {
-    this.createHeatMap();
-  };
+  // updateChart = () => {
+  //   this.createHeatMap();
+  // };
 
   /*
   
@@ -397,11 +443,14 @@ class StochasticAnalysis extends Component {
       .data(yLines)
       .enter()
       .append("text")
+      .attr("class", d => {
+        return `y-${d.replace(/[\s*|.]/g, "")}`;
+      })
       .text(d => {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(-10,${i * gridSize_H + gridSize_H / 2 + 5})`;
+        return `translate(-6,${i * gridSize_H + gridSize_H / 2 + 5})`;
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
@@ -416,13 +465,16 @@ class StochasticAnalysis extends Component {
       .data(xLines)
       .enter()
       .append("text")
+      .attr("class", d => {
+        return `x-${d.replace(/[\s*|.]/g, "")}`;
+      })
       .text(d => {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize_W + gridSize_W / 2},${yLines.length *
-          gridSize_H +
-          10})rotate(-90)`;
+        return `translate(${i * gridSize_W +
+          gridSize_W / 2 +
+          5},${yLines.length * gridSize_H + 5})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
@@ -439,25 +491,23 @@ class StochasticAnalysis extends Component {
 
     //右侧矩形的绘制
     //计算矩形的四个点
-    const rect_W = this.state.rect_W;
-    const rect_first = {
-      x: 10,
-      y: -3
-    };
-    const rect_second = {
-      x: 10 + rect_W,
-      y: -3
-    };
-
-    const rect_third = {
-      x: 10 + rect_W,
-      y: yLines.length * gridSize_H + 3
-    };
-
-    const rect_fourth = {
-      x: 10,
-      y: yLines.length * gridSize_H + 3
-    };
+    const rect_W = this.state.rect_W,
+      rect_first = {
+        x: 10,
+        y: -3
+      },
+      rect_second = {
+        x: 10 + rect_W,
+        y: -3
+      },
+      rect_third = {
+        x: 10 + rect_W,
+        y: yLines.length * gridSize_H + 3
+      },
+      rect_fourth = {
+        x: 10,
+        y: yLines.length * gridSize_H + 3
+      };
 
     bar_container
       .append("path")
@@ -538,9 +588,7 @@ class StochasticAnalysis extends Component {
       .attr("height", d => {
         return d.h;
       })
-      // .style("stroke", "black")
       .style("fill", this.state.chartSet.bar_color)
-      // .style("stroke-width", "1.5px")
       .style("cursor", "pointer")
       .on("mouseover", function(e) {
         d3.select(".tips-content1")
@@ -645,8 +693,10 @@ class StochasticAnalysis extends Component {
         d3.select(".data-tips").text(e.day);
         d3.select(".hour-tips").text(e.hour);
         d3.select(".value-tips").text(e.value);
+        d3.select(`.x-${e.hour.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
+        d3.select(`.y-${e.day.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
       })
-      .on("mouseout", function() {
+      .on("mouseout", function(e) {
         d3.select(".tips-content").style("display", "none");
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
@@ -654,6 +704,8 @@ class StochasticAnalysis extends Component {
         d3.selectAll(
           `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
         ).style("opacity", "1");
+        d3.select(`.x-${e.hour.replace(/[\s*|.]/g, "")}`).attr("fill", "black");
+        d3.select(`.y-${e.day.replace(/[\s*|.]/g, "")}`).attr("fill", "black");
       })
       .style("fill", d => {
         return colorScale(d.value);
@@ -669,6 +721,7 @@ class StochasticAnalysis extends Component {
       .append("g")
       .attr("class", "main-title-container")
       .append("text")
+      .attr("class", "main-title-text")
       .attr("transform", `translate(${width / 2} 25)`)
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -838,7 +891,7 @@ class StochasticAnalysis extends Component {
                 ),
                 gridSize_W: Number.parseInt(clientWidth * 0.02),
                 gridSize_H: Number.parseInt(clientWidth * 0.02),
-                rect_W: Number.parseInt(clientWidth * 0.15)
+                rect_W: Number.parseInt(clientWidth * 0.1)
               },
               () => {
                 this.createHeatMap();
@@ -1106,13 +1159,13 @@ class StochasticAnalysis extends Component {
                       isValue={true}
                     />
                   </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
                   </div>
                 </div>
               </TabPane>
@@ -1188,11 +1241,11 @@ class StochasticAnalysis extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                <div className="update-chart-container">
+                {/* <div className="update-chart-container">
                   <div className="button-element" onClick={this.updateChart}>
                     更新绘图
                   </div>
-                </div>
+                </div> */}
               </TabPane>
             </Tabs>
           </div>

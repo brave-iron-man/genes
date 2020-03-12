@@ -9,7 +9,31 @@ import {
 
 const fontSelectOptionsArr = ["sans", "serif", "mono"];
 
-const fontsizeSelectOptionsArr = ["10", "11", "12", "13", "14", "15", "16"];
+const maintitleFont = [
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "微软雅黑", value: "Microsoft Yahei" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" }
+];
+
+const fontsizeSelectOptionsArr = [
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20"
+];
 
 class TitleModalComponent extends Component {
   render() {
@@ -27,7 +51,7 @@ class TitleModalComponent extends Component {
           )}
 
           <SelectOtherComponent
-            fontSelectOptionsArr={fontSelectOptionsArr}
+            fontSelectOptionsArr={maintitleFont}
             fontsizeSelectOptionsArr={fontsizeSelectOptionsArr}
             fontsizeValue={this.props.fontsizeValue}
             fontValue={this.props.fontValue}
