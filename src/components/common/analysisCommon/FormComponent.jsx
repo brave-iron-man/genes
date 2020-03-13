@@ -1,7 +1,8 @@
 import React, { Component } from "react";
-import { Select, Checkbox, Radio, Input } from "antd";
+import { Select, Checkbox, Radio, Input, Icon, Popover } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { IconFontSymbol } from "../IconFontComponent";
+import $ from "jquery";
 
 const fontSize = { fontSize: "45px" };
 const { Option } = Select;
@@ -40,6 +41,274 @@ class SelectIconComponent extends Component {
         <div className="form-element">
           <Select defaultValue={value} onChange={this.selectChange}>
             {selectOptionsArr.map((item, index) => {
+              return (
+                <Option key={index} value={item.value}>
+                  <span style={{ position: "absolute", top: "-7px" }}>
+                    <IconFontSymbol icon={item.icon} style={fontSize} />
+                  </span>
+                  <span style={{ marginRight: "55px" }}></span>
+                  {item.name}
+                </Option>
+              );
+            })}
+          </Select>
+        </div>
+      </div>
+    );
+  }
+}
+
+const valueArr = {
+  first_color: [
+    "#3B4992",
+    "#EE0000",
+    "#008B45",
+    "#631879",
+    "#008280",
+    "#BB0021",
+    "#5F559B",
+    "#A20056",
+    "#808180",
+    "#1B1919",
+    "#3B499290",
+    "#EE000090",
+    "#008B4590",
+    "#63187990",
+    "#00828090",
+    "#BB002190",
+    "#5F559B90",
+    "#A2005690",
+    "#80818090",
+    "#1B191990",
+    "#3B499250",
+    "#EE000050",
+    "#008B4550",
+    "#63187950",
+    "#00828050",
+    "#BB002150",
+    "#5F559B50",
+    "#A2005650",
+    "#80818050",
+    "#1B191950"
+  ],
+  second_color: [
+    "#00468B",
+    "#ED0000",
+    "#42B540",
+    "#0099B4",
+    "#925E9F",
+    "#FDAF91",
+    "#AD002A",
+    "#ADB6B6",
+    "#1B1919",
+    "#00468B90",
+    "#ED000090",
+    "#42B54090",
+    "#0099B490",
+    "#925E9F90",
+    "#FDAF9190",
+    "#AD002A90",
+    "#ADB6B690",
+    "#1B191990",
+    "#00468B50",
+    "#ED000050",
+    "#42B54050",
+    "#0099B450",
+    "#925E9F50",
+    "#FDAF9150",
+    "#AD002A50",
+    "#ADB6B650",
+    "#1B191950"
+  ],
+  third_color: [
+    "#BC3C29",
+    "#0072B5",
+    "#E18727",
+    "#20854E",
+    "#7876B1",
+    "#6F99AD",
+    "#DC91FF",
+    "#EE4C97",
+    "#BC3C2990",
+    "#0072B590",
+    "#E1872790",
+    "#20854E90",
+    "#7876B190",
+    "#6F99AD90",
+    "#DC91FF90",
+    "#EE4C9790",
+    "#BC3C2950",
+    "#0072B550",
+    "#E1872750",
+    "#20854E50",
+    "#7876B150",
+    "#6F99AD50",
+    "#DC91FF50",
+    "#EE4C9750"
+  ],
+  fourth_color: [
+    "#374E55",
+    "#DF8F44",
+    "#00A1D5",
+    "#B24745",
+    "#79AF97",
+    "#6A6599",
+    "#80796B",
+    "#374E5590",
+    "#DF8F4490",
+    "#00A1D590",
+    "#B2474590",
+    "#79AF9790",
+    "#6A659990",
+    "#80796B90",
+    "#374E5550",
+    "#DF8F4450",
+    "#00A1D550",
+    "#B2474550",
+    "#79AF9750",
+    "#6A659950",
+    "#80796B50"
+  ],
+  fifth_color: [
+    "#BF5B17",
+    "#F0027F",
+    "#386CB0",
+    "#FDC086",
+    "#BEAED4",
+    "#7FC97F",
+    "#FB8072",
+    "#666666",
+    "#B5B1B1",
+    "#BF5B1790",
+    "#F0027F90",
+    "#386CB090",
+    "#FDC08690",
+    "#BEAED490",
+    "#7FC97F90",
+    "#FB807290",
+    "#66666690",
+    "#B5B1B190",
+    "#BF5B1750",
+    "#F0027F50",
+    "#386CB050",
+    "#FDC08650",
+    "#BEAED450",
+    "#7FC97F50",
+    "#FB807250",
+    "#66666650",
+    "#B5B1B150"
+  ],
+  sixth_color: [
+    "#FF6600",
+    "#FFFF66",
+    "#009966",
+    "#FF6666",
+    "#666600",
+    "#CCFFCC",
+    "#669933",
+    "#339966",
+    "#FF660090",
+    "#FFFF6690",
+    "#00996690",
+    "#FF666690",
+    "#66660090",
+    "#CCFFCC90",
+    "#66993390",
+    "#33996690",
+    "#FF660050",
+    "#FFFF6650",
+    "#00996650",
+    "#FF666650",
+    "#66660050",
+    "#CCFFCC50",
+    "#66993350",
+    "#33996650"
+  ],
+  seventh_color: [
+    "#E64B35",
+    "#4DBBD5",
+    "#00A087",
+    "#3C5488",
+    "#F39B7F",
+    "#8491B4",
+    "#91D1C2",
+    "#DC0000",
+    "#7E6148",
+    "#CCCCCC",
+    "#E64B3590",
+    "#4DBBD590",
+    "#00A08790",
+    "#3C548890",
+    "#F39B7F90",
+    "#8491B490",
+    "#91D1C290",
+    "#DC000090",
+    "#7E614890",
+    "#CCCCCC90",
+    "#E64B3550",
+    "#4DBBD550",
+    "#00A08750",
+    "#3C548850",
+    "#F39B7F50",
+    "#8491B450",
+    "#91D1C250",
+    "#DC000050",
+    "#7E614850",
+    "#CCCCCC50"
+  ]
+};
+
+const coloArr = [
+  {
+    name: "AAAS",
+    value: "first_color",
+    icon: "icon-aaas"
+  },
+  {
+    name: "Lancet",
+    value: "second_color",
+    icon: "icon-lancet"
+  },
+  {
+    name: "NEJM",
+    value: "third_color",
+    icon: "icon-nejm"
+  },
+  {
+    name: "JAMA",
+    value: "fourth_color",
+    icon: "icon-jama"
+  },
+  {
+    name: "Report",
+    value: "fifth_color",
+    icon: "icon-report"
+  },
+  {
+    name: "DEF",
+    value: "sixth_color",
+    icon: "icon-def-"
+  },
+  {
+    name: "NPG",
+    value: "seventh_color",
+    icon: "icon-npg"
+  }
+];
+
+class SelectIconColumnComponent extends Component {
+  selectChange = value => {
+    this.props.selectChartChange(value);
+  };
+
+  render() {
+    const { value, labelName } = this.props;
+    return (
+      <div className="form-details">
+        <span className="form-label">{labelName}</span>
+        <div className="form-element">
+          <Select defaultValue={value} onChange={this.selectChange}>
+            {coloArr.map((item, index) => {
               return (
                 <Option key={index} value={item.value}>
                   <span style={{ position: "absolute", top: "-7px" }}>
@@ -286,9 +555,19 @@ class RadioAnalysisComponent extends Component {
   };
 
   render() {
-    const { radioList, radioValue, labelName, isValue } = this.props;
+    const {
+      radioList,
+      radioValue,
+      labelName,
+      isValue,
+      isOtherStyle
+    } = this.props;
     return (
-      <div className="element-detail">
+      <div
+        className={
+          isOtherStyle ? "element-detail other-radio-style" : "element-detail"
+        }
+      >
         <span className="form-content-label">{labelName}</span>
         {isValue ? (
           <Radio.Group value={radioValue} onChange={this.radioChange}>
@@ -340,6 +619,57 @@ class InputAddonAnalysisComponent extends Component {
   }
 }
 
+class IconFoldComponent extends Component {
+  foldClick = () => {
+    if (this.props.iconType === "menu-fold") {
+      $(".right-process-content").animate(
+        {
+          width: "430px"
+        },
+        () => {
+          this.props.foldCallBack("menu-unfold");
+        }
+      );
+      $(".left-process-content").animate({
+        width: $(".analysis-process-content").width() - 450 + "px"
+      });
+    } else {
+      $(".right-process-content").animate(
+        {
+          width: "0px"
+        },
+        () => {
+          this.props.foldCallBack("menu-fold");
+        }
+      );
+      $(".left-process-content").animate({
+        width: "100%"
+      });
+    }
+  };
+  render() {
+    return (
+      <Popover
+        content={
+          <span>{this.props.iconType === "menu-unfold" ? "收起" : "展开"}</span>
+        }
+      >
+        <Icon
+          type={this.props.iconType}
+          onClick={this.foldClick}
+          style={{
+            fontSize: "20px",
+            position: "relative",
+            left: "-15px",
+            top: "5px",
+            cursor: "pointer"
+          }}
+        />
+      </Popover>
+    );
+  }
+}
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -351,5 +681,8 @@ export {
   ColpickComponent,
   SelectAnalysisComponent,
   RadioAnalysisComponent,
-  InputAddonAnalysisComponent
+  InputAddonAnalysisComponent,
+  IconFoldComponent,
+  SelectIconColumnComponent,
+  valueArr
 };
