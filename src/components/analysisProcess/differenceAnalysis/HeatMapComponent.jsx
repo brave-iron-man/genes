@@ -37,26 +37,56 @@ const { Panel } = Collapse;
 
 const coloArr = [
   {
-    name: "方案一",
+    name: "BrBG",
     value: "first_color",
     icon: "icon-colour"
   },
   {
-    name: "方案二",
+    name: "PiYG",
     value: "second_color",
     icon: "icon-colour"
   },
   {
-    name: "方案三",
+    name: "RdBu",
     value: "third_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "bl2rd",
+    value: "fourth_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "gnbu",
+    value: "fifth_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "matlablike",
+    value: "sixth_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "方案七",
+    value: "seventh_color",
+    icon: "icon-colour"
+  },
+  {
+    name: "方案八",
+    value: "eighth_color",
     icon: "icon-colour"
   }
 ];
 
 const valueArr = {
-  first_color: ["#E76552", "#59DAA7", "#F6BD15"],
-  second_color: ["#E76552", "#59DAA7", "#F6BD15"],
-  third_color: ["#E76552", "#59DAA7", "#F6BD15"]
+  first_color: ["#8C510A", "#F5F1E7", "#01665E"],
+  second_color: ["#C51B7D", "#F8F0F4", "#4D9221"],
+  third_color: ["#B2182B", "#F8EFE9", "#2166AC"],
+  fourth_color: ["#0000FF", "#0CE2F2", "#FF0000"],
+  fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
+  sixth_color: ["#0000AA", "#A1FFDB", "#AA0000"],
+  seventh_color: ["#0000FF", "#ffffff", ",#FF0000"],
+  eighth_color: ["#3399CC", "#ffffff", "#FF6666"]
 };
 
 const exportArr = [
@@ -197,7 +227,7 @@ class HeatMapComponent extends Component {
       },
       themeSet: {
         main_title: "",
-        main_title_font: "sans",
+        main_title_font: "Arial",
         main_title_size: "14",
         main_title_color: "#000000"
       },
@@ -238,7 +268,10 @@ class HeatMapComponent extends Component {
       groupArr: [],
       uniqueArr: [],
       xLines: [],
-      yLines: []
+      yLines: [],
+
+      xSelectedArr: [],
+      ySelectedArr: []
     };
   }
 
@@ -300,8 +333,8 @@ class HeatMapComponent extends Component {
   };
 
   checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
+    const new_columns = [],
+      columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
     this.setState(
       {
@@ -335,6 +368,7 @@ class HeatMapComponent extends Component {
     const chartSet = this.state.chartSet;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
+      this.createHeatMap();
     }
   };
 
@@ -344,36 +378,55 @@ class HeatMapComponent extends Component {
     this.setState({
       chartSet: chartSet
     });
+    if (value) {
+      d3.selectAll(".rect-container")
+        .selectAll("rect")
+        .style("stroke-width", "0.7px");
+    } else {
+      d3.selectAll(".rect-container")
+        .selectAll("rect")
+        .style("stroke-width", "0px");
+    }
   };
 
   checkboxChartChangeGroup = value => {
     const chartSet = this.state.chartSet;
     chartSet["isGroup"] = value;
-    this.setState({
-      chartSet: chartSet,
-      groupHeight: value ? 20 : -2
-    });
+    this.setState(
+      {
+        chartSet: chartSet,
+        groupHeight: value ? 20 : -2
+      },
+      () => {
+        this.createHeatMap();
+      }
+    );
   };
 
   inputChartChange = (value, obj_name, name) => {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
+      d3.selectAll(".main-title-text").text(value);
     }
   };
 
   selecteOtherChange = (value, type, obj_name) => {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
-      type === "font"
-        ? (themeSet["main_title_font"] = value)
-        : (themeSet["main_title_size"] = value);
+      if (type === "font") {
+        themeSet["main_title_font"] = value;
+        d3.selectAll(".main-title-text").attr("font-family", value);
+      } else {
+        themeSet["main_title_size"] = value;
+        d3.selectAll(".main-title-text").attr("font-size", value);
+      }
     }
   };
 
   bindColpickMethods = (type, obj_name, name) => {
-    const obj = this.state;
-    const themeSet = this.state.themeSet;
+    const obj = this.state,
+      themeSet = this.state.themeSet;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -381,6 +434,7 @@ class HeatMapComponent extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
+          d3.selectAll(".main-title-text").attr("fill", `#${hex}`);
         }
         this.setState({
           themeSet: themeSet
@@ -406,10 +460,6 @@ class HeatMapComponent extends Component {
     removeColPickMethod();
     window.removeEventListener("resize", this.resizeChange);
   }
-
-  updateChart = () => {
-    this.createHeatMap();
-  };
 
   /*
   
@@ -521,11 +571,14 @@ class HeatMapComponent extends Component {
       .data(yLines)
       .enter()
       .append("text")
+      .attr("class", d => {
+        return `y-${d.replace(/[\s*|.]/g, "")}`;
+      })
       .text(d => {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSize + 10 + toRight},${i *
+        return `translate(${xLines.length * gridSize + 5 + toRight},${i *
           gridSize +
           gridSize / 2 +
           toBottom +
@@ -544,6 +597,9 @@ class HeatMapComponent extends Component {
       .data(xLines)
       .enter()
       .append("text")
+      .attr("class", d => {
+        return `x-${d.replace(/[\s*|.]/g, "")}`;
+      })
       .text(d => {
         return d;
       })
@@ -642,8 +698,10 @@ class HeatMapComponent extends Component {
         d3.select(".data-tips").text(e.day);
         d3.select(".hour-tips").text(e.hour);
         d3.select(".value-tips").text(e.value);
+        d3.select(`.x-${e.hour.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
+        d3.select(`.y-${e.day.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
       })
-      .on("mouseout", function() {
+      .on("mouseout", function(e) {
         d3.select(".tips-content").style("display", "none");
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
@@ -651,6 +709,16 @@ class HeatMapComponent extends Component {
         d3.selectAll(
           `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
         ).style("opacity", "1");
+
+        !that.state.xSelectedArr.includes(e.hour.replace(/[\s*|.]/g, "")) &&
+          d3
+            .select(`.x-${e.hour.replace(/[\s*|.]/g, "")}`)
+            .attr("fill", "black");
+
+        !that.state.ySelectedArr.includes(e.day.replace(/[\s*|.]/g, "")) &&
+          d3
+            .select(`.y-${e.day.replace(/[\s*|.]/g, "")}`)
+            .attr("fill", "black");
       })
       .style("fill", d => {
         return colorScale(d.value);
@@ -750,7 +818,7 @@ class HeatMapComponent extends Component {
     const groupScale = d3
       .scaleLinear()
       .domain([0, uniqueArr.length - 1])
-      .range(["#FFB6C1", "#CC66FF", "#DC143C"]);
+      .range(valueArr[chartSet.color_name]);
 
     const group_container = svg
       .append("g")
@@ -836,6 +904,7 @@ class HeatMapComponent extends Component {
       .append("g")
       .attr("class", "main-title-container")
       .append("text")
+      .attr("class", "main-title-text")
       .attr("transform", `translate(${width / 2} 25)`)
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -960,6 +1029,7 @@ class HeatMapComponent extends Component {
         return `yLines_${d.target.id}`;
       })
       .attr("class", "links")
+      .style("cursor", "pointer")
       .style("fill", "none")
       .style("stroke", "#e3e3e3")
       .style("stroke-width", "2px")
@@ -1088,6 +1158,7 @@ class HeatMapComponent extends Component {
         return `xLines_${d.target.id}`;
       })
       .attr("class", "links")
+      .style("cursor", "pointer")
       .style("fill", "none")
       .style("stroke", "#e3e3e3")
       .style("stroke-width", "2px")
@@ -1110,10 +1181,10 @@ class HeatMapComponent extends Component {
     const now_id_item = nodes_arr.filter(items => {
       return `${lines_tip}_${items.id}` === d3.select(self).attr("id");
     })[0];
-    const id_arr = [];
-    const all_arr = [];
-    const selectedX = [];
-    const selectedY = [];
+    const id_arr = [],
+      all_arr = [],
+      selectedX = [],
+      selectedY = [];
     this.getAllChildrenMethod(now_id_item.parent, id_arr, lines_tip);
     this.state.backup_xLines.forEach(item => {
       if (item.isClick) {
@@ -1172,17 +1243,26 @@ class HeatMapComponent extends Component {
       item["isClick"] = false;
     });
 
+    let { xSelectedArr, ySelectedArr } = this.state;
+    if (lines_tip === "xLines") {
+      xSelectedArr.length = 0;
+    } else {
+      ySelectedArr.length = 0;
+    }
+
     id_arr.forEach(item => {
       if (lines_tip === "xLines") {
         if (item.isClick) {
-          d3.select(`#${item.id}`).attr("class", "links");
+          xSelectedArr.length = 0;
+          d3.select(`#${item.id}`).style("stroke", "#e3e3e3");
           this.state.backup_xLines.forEach(data => {
             if (item.id === data.id) {
               data.isClick = false;
             }
           });
         } else {
-          d3.select(`#${item.id}`).attr("class", "links_select");
+          xSelectedArr.push(item.name);
+          d3.select(`#${item.id}`).style("stroke", "red");
           this.state.backup_xLines.forEach(data => {
             if (item.id === data.id) {
               data.isClick = true;
@@ -1191,14 +1271,16 @@ class HeatMapComponent extends Component {
         }
       } else {
         if (item.isClick) {
-          d3.select(`#${item.id}`).attr("class", "links");
+          ySelectedArr.length = 0;
+          d3.select(`#${item.id}`).style("stroke", "#e3e3e3");
           this.state.backup_yLines.forEach(data => {
             if (item.id === data.id) {
               data.isClick = false;
             }
           });
         } else {
-          d3.select(`#${item.id}`).attr("class", "links_select");
+          ySelectedArr.push(item.name);
+          d3.select(`#${item.id}`).style("stroke", "red");
           this.state.backup_yLines.forEach(data => {
             if (item.id === data.id) {
               data.isClick = true;
@@ -1208,15 +1290,36 @@ class HeatMapComponent extends Component {
       }
     });
 
+    this.setState({
+      xSelectedArr: [...new Set(xSelectedArr)],
+      ySelectedArr: [...new Set(ySelectedArr)]
+    });
+
+    this.state.xLines.forEach(item => {
+      xSelectedArr.includes(item)
+        ? d3.selectAll(`.x-${item.replace(/[\s*|.]/g, "")}`).attr("fill", "red")
+        : d3
+            .selectAll(`.x-${item.replace(/[\s*|.]/g, "")}`)
+            .attr("fill", "black");
+    });
+
+    this.state.yLines.forEach(item => {
+      ySelectedArr.includes(item)
+        ? d3.selectAll(`.y-${item.replace(/[\s*|.]/g, "")}`).attr("fill", "red")
+        : d3
+            .selectAll(`.y-${item.replace(/[\s*|.]/g, "")}`)
+            .attr("fill", "black");
+    });
+
     resArr.forEach(item => {
-      d3.select(`#${item.id}`).attr("class", "links");
+      d3.select(`#${item.id}`).style("stroke", "#e3e3e3");
     });
   };
 
   //判断数组是否相同
   arrMethod = (arr1, arr2) => {
-    const new_arr1 = [];
-    const new_arr2 = [];
+    const new_arr1 = [],
+      new_arr2 = [];
     arr1.forEach(item => {
       new_arr1.push(item.id);
     });
@@ -1368,7 +1471,6 @@ class HeatMapComponent extends Component {
         let dataJson = res.data.table;
         let data = dataJsonMethod(dataJson);
         let originalResponse = dataReorganization(dataJson.topn);
-        console.log(data.groupArr);
         this.setState(
           {
             yLines: data.yLabel,
@@ -1788,11 +1890,6 @@ class HeatMapComponent extends Component {
                       </div>
                     </Panel>
                   </Collapse>
-                </div>
-                <div className="update-chart-container">
-                  <div className="button-element" onClick={this.updateChart}>
-                    更新绘图
-                  </div>
                 </div>
               </TabPane>
             </Tabs>
