@@ -122,7 +122,9 @@ export default class AnalysisSetComponent extends PureComponent {
           });
         }
       } else {
-        message.error(res.data.message);
+        message.error(
+          res.data.code === 2000 ? res.data.detail : res.data.message
+        );
       }
       this.setState({
         ...obj,

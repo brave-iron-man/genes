@@ -47,7 +47,7 @@ const iconSelectedArr = [
   }
 ];
 
-const barWidthArr = ["0.5", "0.8", "1", "1.2"];
+const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 const downloadType = {
   png: {
     type: "image/png",
@@ -81,6 +81,28 @@ const exportArr = [
   }
 ];
 
+const legendPos = {
+  right: {
+    layout: "vertical",
+    align: "right",
+    verticalAlign: "middle"
+  },
+  top: {
+    layout: "horizontal",
+    align: "center",
+    verticalAlign: "top"
+  },
+  left: {
+    layout: "vertical",
+    align: "left",
+    verticalAlign: "middle"
+  },
+  bottom: {
+    layout: "horizontal",
+    align: "center",
+    verticalAlign: "bottom"
+  }
+};
 const long_chapter = "1_seq_process/1.3_annotate";
 const chapter = "annotate";
 class SpeciesClassification extends Component {
@@ -103,14 +125,13 @@ class SpeciesClassification extends Component {
         color_name: "Accent",
         type: "v",
         add_grid: true,
-        bar_width: "0.8",
-        legend_pos: "right"
+        bar_padding: 0.1
       },
       themeSet: {
         main_title: "",
         main_title_font: "sans",
         main_title_size: "14",
-        main_title_color: "#000000"
+        main_title_color: "#333333"
       },
       xAxisSet: {
         x_title: "",
@@ -118,9 +139,9 @@ class SpeciesClassification extends Component {
         x_title_size: "14",
         x_text_size: "14",
         x_text_font: "sans",
-        x_text_rotate: "0",
-        x_title_color: "#000000",
-        x_text_color: "#000000"
+        x_text_rotate: "45",
+        x_title_color: "#666666",
+        x_text_color: "#666666"
       },
       yAxisSet: {
         y_title: "",
@@ -128,8 +149,18 @@ class SpeciesClassification extends Component {
         y_title_size: "14",
         y_text_size: "14",
         y_text_font: "sans",
-        y_title_color: "#000000",
-        y_text_color: "#000000"
+        y_title_color: "#666666",
+        y_text_color: "#666666"
+      },
+      legendSet: {
+        l_title: "",
+        l_title_font: "sans",
+        l_title_size: "14",
+        l_text_size: "14",
+        l_text_font: "sans",
+        l_title_color: "#666666",
+        l_text_color: "#666666",
+        legend_pos: "right"
       },
 
       recordValue: "",
@@ -149,7 +180,9 @@ class SpeciesClassification extends Component {
         "family",
         "genus",
         "species"
-      ]
+      ],
+      categories: [],
+      renameVisible: false
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -164,6 +197,7 @@ class SpeciesClassification extends Component {
 
   // 绘图方法
   highchartsFn = index => {
+    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -182,66 +216,74 @@ class SpeciesClassification extends Component {
     };
     this.chartInstance = Highcharts.chart("highcharts-species", {
       chart: {
-        type: "column"
-        // inverted: true
+        type: "column",
+        inverted: chartSet.type === "v" ? false : true
       },
       credits: {
         enabled: false
       },
       title: {
-        text: "百分比堆叠柱形图",
+        text: themeSet.main_title,
         style: {
-          color: "red",
-          fontSize: 16
+          color: themeSet.main_title_color,
+          fontSize: themeSet.main_title_size,
+          fontFamily: themeSet.main_title_font
         }
-      },
-      legend: {
-        enabled: false
       },
       exporting: {
         enabled: false
       },
       xAxis: {
         title: {
-          text: "dd",
+          text: xAxisSet.x_title,
           style: {
-            color: "red",
-            fontSize: 16
+            color: xAxisSet.x_title_color,
+            fontSize: xAxisSet.x_title_size,
+            fontFamily: xAxisSet.x_title_font
           }
         },
         labels: {
-          rotation: -45,
+          rotation: Number(xAxisSet.x_text_rotate),
           style: {
-            color: "blue",
-            fontSize: 16,
-            fontFamily: "宋体"
+            color: xAxisSet.x_text_color,
+            fontSize: xAxisSet.x_text_size,
+            fontFamily: xAxisSet.x_title_font
           }
         },
-        categories: ["苹果", "橘子", "梨", "葡萄", "香蕉"],
+        categories: this.state.categories,
+        // categories: ["苹果", "橘子", "梨", "葡萄", "香蕉"],
         lineWidth: 1,
-        gridLineWidth: 1,
-        tickWidth: 1
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#999999",
+        tickColor: "#999999"
       },
       yAxis: {
         min: 0,
         title: {
-          text: "水果消费总量",
+          text: yAxisSet.y_title,
           style: {
-            color: "red",
-            fontSize: 16
+            color: yAxisSet.y_title_color,
+            fontSize: yAxisSet.y_title_size,
+            fontFamily: yAxisSet.y_text_font
           }
         },
         labels: {
           // rotation: -45,
           style: {
-            color: "blue",
-            fontSize: 16,
-            fontFamily: "宋体"
+            color: yAxisSet.y_text_color,
+            fontSize: yAxisSet.y_text_size,
+            fontFamily: yAxisSet.y_text_font
+          },
+          formatter: function() {
+            return this.value;
           }
         },
         lineWidth: 1,
-        gridLineWidth: 1,
-        tickWidth: 1
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#999999",
+        tickColor: "#999999"
       },
       tooltip: {
         pointFormat:
@@ -254,42 +296,32 @@ class SpeciesClassification extends Component {
           stacking: "normal"
         },
         series: {
-          pointWidth: 20,
-          pointPadding: 0,
+          // pointWidth: 10,
+          pointPadding: chartSet.bar_padding,
           groupPadding: 0
         }
       },
       legend: {
         enabled: true,
-        layout: "vertical",
-        align: "right",
-        verticalAlign: "middle",
+        ...legendPos[legendSet.legend_pos],
+        // layout: "vertical",
+        // align: "right",
+        // verticalAlign: "middle",
         title: {
-          text: "图例",
+          text: legendSet.l_title,
           style: {
-            color: "red",
-            fontSize: 16
+            color: legendSet.l_title_color,
+            fontSize: legendSet.l_title_size,
+            fontFamily: legendSet.l_title_font
           }
         },
         itemStyle: {
-          color: "red",
-          fontWeight: "bold"
+          color: legendSet.l_text_color,
+          fontSize: legendSet.l_text_size,
+          fontFamily: legendSet.l_text_font
         }
       },
-      series: [
-        {
-          name: "小张",
-          data: [5, 3, 4, 7, 2]
-        },
-        {
-          name: "小彭",
-          data: [2, 2, 3, 2, 1]
-        },
-        {
-          name: "小潘",
-          data: [3, 4, 4, 2, 5]
-        }
-      ],
+      series: this.state.plotData,
       noData: {
         style: {
           fontWeight: "bold",
@@ -328,65 +360,134 @@ class SpeciesClassification extends Component {
   };
 
   selectClick = index => {
-    const selected = this.state.selected;
-    const selectedVale = this.state.selectedValue;
-    const chartSet = this.state.chartSet;
+    let { selected, selectedValue, chartSet } = this.state;
     for (let i = 0; i < selected.length; i++) {
-      if (i === index) {
-        selected[i] = true;
-      } else {
-        selected[i] = false;
-      }
+      selected[i] = false;
     }
-    chartSet["type"] = selectedVale[selected.indexOf(true)];
+    selected[index] = true;
+    chartSet["type"] = selectedValue[selected.indexOf(true)];
     this.setState({
-      selected: selected,
-      chartSet: chartSet
+      selected,
+      chartSet
+    });
+    this.chartInstance.update({
+      chart: {
+        inverted: index ? true : false
+      }
     });
   };
 
   selectChartChange = (value, obj_name, name) => {
-    const chartSet = this.state.chartSet;
-    const xAxisSet = this.state.xAxisSet;
-
+    let params = {};
+    const { chartSet, xAxisSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     }
+    if (name === "color_name") return;
+    if (name === "bar_padding") {
+      params = {
+        plotOptions: {
+          series: {
+            pointPadding: value
+          }
+        }
+      };
+    } else if (name === "x_text_rotate") {
+      params = {
+        xAxis: {
+          labels: {
+            rotation: Number(value)
+          }
+        }
+      };
+    }
+    this.setState({
+      chartSet,
+      xAxisSet
+    });
+    this.chartInstance.update(params);
   };
 
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
     chartSet["add_grid"] = value;
     this.setState({
-      chartSet: chartSet
+      chartSet
+    });
+    this.chartInstance.update({
+      xAxis: {
+        gridLineWidth: value ? 1 : 0
+      },
+      yAxis: {
+        gridLineWidth: value ? 1 : 0
+      }
     });
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
-
+    let params = {};
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
+      params = {
+        title: {
+          text: value
+        }
+      };
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-    } else {
+      params = {
+        xAxis: {
+          title: {
+            text: value
+          }
+        }
+      };
+    } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
+      params = {
+        yAxis: {
+          title: {
+            text: value
+          }
+        }
+      };
+    } else {
+      legendSet[name] = value;
+      params = {
+        legend: {
+          title: {
+            text: value
+          }
+        }
+      };
     }
+    this.setState({
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet
+    });
+    this.chartInstance.update(params);
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    let params = {};
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
 
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet["main_title_font"] = value)
         : (themeSet["main_title_size"] = value);
+      params = {
+        title: {
+          style: {
+            [type === "font" ? "fontFamily" : "fontSize"]: value
+          }
+        }
+      };
     } else if (obj_name === "xAxisSet") {
       style === "title"
         ? type === "font"
@@ -397,7 +498,27 @@ class SpeciesClassification extends Component {
           ? (xAxisSet["x_text_font"] = value)
           : (xAxisSet["x_text_size"] = value)
         : "";
-    } else {
+      params =
+        style === "title"
+          ? {
+              xAxis: {
+                title: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            }
+          : {
+              xAxis: {
+                labels: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            };
+    } else if (obj_name === "yAxisSet") {
       style === "title"
         ? type === "font"
           ? (yAxisSet["y_title_font"] = value)
@@ -407,22 +528,85 @@ class SpeciesClassification extends Component {
           ? (yAxisSet["y_text_font"] = value)
           : (yAxisSet["y_text_size"] = value)
         : "";
+
+      params =
+        style === "title"
+          ? {
+              yAxis: {
+                title: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            }
+          : {
+              yAxis: {
+                labels: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            };
+    } else {
+      style === "title"
+        ? type === "font"
+          ? (legendSet["l_title_font"] = value)
+          : (legendSet["l_title_size"] = value)
+        : style === "tag"
+        ? type === "font"
+          ? (legendSet["l_text_font"] = value)
+          : (legendSet["l_text_size"] = value)
+        : "";
+
+      params =
+        style === "title"
+          ? {
+              legend: {
+                title: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            }
+          : {
+              legend: {
+                itemStyle: {
+                  [type === "font" ? "fontFamily" : "fontSize"]: value
+                }
+              }
+            };
     }
+
+    this.setState({
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet
+    });
+    this.chartInstance.update(params);
   };
 
   radioChartChange = value => {
-    const chartSet = this.state.chartSet;
-    chartSet["legend_pos"] = value;
+    const { legendSet } = this.state;
+    legendSet["legend_pos"] = value;
     this.setState({
-      chartSet: chartSet
+      legendSet
+    });
+    this.chartInstance.update({
+      legend: {
+        ...legendPos[value]
+      }
     });
   };
 
   bindColpickMethods = (type, obj_name, name) => {
+    let _this = this;
+    let params = {};
     const obj = this.state;
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -430,17 +614,86 @@ class SpeciesClassification extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
+          params = {
+            title: {
+              style: {
+                color: `#${hex}`
+              }
+            }
+          };
         } else if (obj_name === "xAxisSet") {
           xAxisSet[name] = `#${hex}`;
-        } else {
+          params =
+            name === "x_title_color"
+              ? {
+                  xAxis: {
+                    title: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                }
+              : {
+                  xAxis: {
+                    labels: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                };
+        } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
+          params =
+            name === "y_title_color"
+              ? {
+                  yAxis: {
+                    title: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                }
+              : {
+                  yAxis: {
+                    labels: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                };
+        } else {
+          legendSet[name] = `#${hex}`;
+          params =
+            name === "l_title_color"
+              ? {
+                  legend: {
+                    title: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                }
+              : {
+                  legend: {
+                    itemStyle: {
+                      color: `#${hex}`
+                    }
+                  }
+                };
         }
         this.setState({
-          themeSet: themeSet,
-          xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet
+          themeSet,
+          xAxisSet,
+          yAxisSet,
+          legendSet
         });
         $(el).colpickHide();
+        _this.chartInstance.update(params);
       }
     });
   };
@@ -480,6 +733,20 @@ class SpeciesClassification extends Component {
           "#color-button-yAxis-text",
           "yAxisSet",
           "y_text_color"
+        );
+      });
+    }
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-legend-title",
+          "legendSet",
+          "l_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "l_text_color"
         );
       });
     }
@@ -542,6 +809,8 @@ class SpeciesClassification extends Component {
             plainOptions: originalResponse.plainOptions,
             downloadOptions: res.data.table.down_table,
             dataSource: originalResponse.data,
+            plotData: res.data.table.plot_data.series,
+            categories: res.data.table.plot_data.xAxis,
             loading: false
           },
           () => {
@@ -626,6 +895,14 @@ class SpeciesClassification extends Component {
       [params.type]: params.value
     });
   };
+
+  // 显示隐藏重命名弹框
+  showRename = obj => {
+    console.log(obj);
+    this.setState(state => ({
+      renameVisible: state.renameVisible ? false : true
+    }));
+  };
   render() {
     const {
       columns,
@@ -637,6 +914,7 @@ class SpeciesClassification extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
+      legendSet,
       newPlan,
       recordValue,
       runRecordValue,
@@ -644,7 +922,9 @@ class SpeciesClassification extends Component {
       level,
       process,
       activeKey,
-      levelArr
+      levelArr,
+      renameVisible,
+      categories
     } = this.state;
     return (
       <div className="analysis-container">
@@ -671,6 +951,7 @@ class SpeciesClassification extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        renameVisible: renameVisible,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
@@ -679,7 +960,9 @@ class SpeciesClassification extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        renameArr: categories,
+                        showHideRename: this.showRename
                       }}
                     />
                   </div>
@@ -846,28 +1129,15 @@ class SpeciesClassification extends Component {
                             checked={chartSet.add_grid}
                             checkboxChartChange={this.checkboxChartChange}
                           />
-
-                          <RadioComponent
-                            radioArr={[
-                              { value: "top", name: "上" },
-                              { value: "bottom", name: "下" },
-                              { value: "left", name: "左" },
-                              { value: "right", name: "右" }
-                            ]}
-                            value={chartSet.legend_pos}
-                            labelName="图注位置"
-                            radioChartChange={this.radioChartChange}
-                          />
-
                           <SelectComponent
-                            selectOptionsArr={barWidthArr}
-                            value={chartSet.bar_width}
-                            labelName="条形宽度"
+                            selectOptionsArr={barPaddingArr}
+                            value={chartSet.bar_padding}
+                            labelName="条形间距"
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "bar_width"
+                                "bar_padding"
                               )
                             }
                           />
@@ -993,6 +1263,63 @@ class SpeciesClassification extends Component {
                             );
                           }}
                         />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={legendSet.l_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "legendSet", "l_title")
+                          }
+                          fontsizeValue={legendSet.l_title_size}
+                          fontValue={legendSet.l_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.l_text_color}
+                          color_button={"color-button-legend-text"}
+                          type="tag"
+                          rotateValue={legendSet.l_text_rotate}
+                          fontsizeValue={legendSet.l_text_size}
+                          fontValue={legendSet.l_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <RadioComponent
+                            radioArr={[
+                              { value: "top", name: "上" },
+                              { value: "bottom", name: "下" },
+                              { value: "left", name: "左" },
+                              { value: "right", name: "右" }
+                            ]}
+                            value={legendSet.legend_pos}
+                            labelName="图注位置"
+                            radioChartChange={this.radioChartChange}
+                          />
+                        </div>
                       </div>
                     </Panel>
                   </Collapse>
