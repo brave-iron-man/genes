@@ -49,6 +49,10 @@ const style = {
     color: "rgba(0,0,0,0.6)",
     fontWeight: "bold",
     fontFamily: "PingFang-SC-Bold,PingFang-SC"
+  },
+  error: {
+    marginLeft: 103,
+    color: "#ff5050"
   }
 };
 
@@ -63,7 +67,9 @@ export default class AnalysisSetComponent extends PureComponent {
     recordArr: ["origin"],
     recordValue: "origin",
     newPlan: true,
-    runRecordValue: true
+    runRecordValue: true,
+    renameValue: "",
+    selectValue: ""
   };
   componentDidMount() {
     this.recordList("origin");
@@ -138,6 +144,37 @@ export default class AnalysisSetComponent extends PureComponent {
       recordValue: arr[0]
     });
   };
+
+  // 样品选择
+  renameSelect = value => {
+    this.setState({
+      selectValue: value,
+      renameValue: value
+    });
+  };
+  // 样品重命名
+  renameChange = e => {
+    let value = e.target.value;
+    if (value.length <= 16) {
+      this.setState({
+        renameValue: value.replace(/\s+/g, "")
+      });
+    }
+  };
+
+  // 样品确定
+  renameOk = () => {
+    let { selectValue, renameValue } = this.state;
+    if (!selectValue) {
+      message.warn("请先选择样品名称！");
+      return;
+    } else if (!renameValue) {
+      message.warn("请输入修改后名称！");
+      return;
+    } else {
+      console.log(11);
+    }
+  };
   render() {
     const menu = (
       <Menu>
@@ -148,8 +185,8 @@ export default class AnalysisSetComponent extends PureComponent {
         ))}
       </Menu>
     );
-    const { rename, renameSelect, showRename, visible } = this.props;
-    const { recordArr, recordValue } = this.state;
+    const { rename, showHideRename, renameVisible, renameArr } = this.props;
+    const { recordArr, recordValue, renameValue } = this.state;
     return (
       <div className="analysis-record-component">
         <div style={style.box}>
@@ -193,7 +230,7 @@ export default class AnalysisSetComponent extends PureComponent {
           </div>
           <div style={{ ...style.flex, ...style.alignCenter }}>
             {rename ? (
-              <div onClick={showRename}>
+              <div onClick={showHideRename}>
                 <IconFont
                   icon="icon-edit"
                   style={{ ...style.icon, marginRight: 20 }}
@@ -210,21 +247,37 @@ export default class AnalysisSetComponent extends PureComponent {
           </div>
         </div>
         <Modal
-          visible={visible}
+          visible={renameVisible}
           okText="确认"
           cancelText="取消"
           title="修改样品名称"
-          onCancel={showRename}
+          onOk={this.renameOk}
+          onCancel={showHideRename}
         >
           <div>
             <span style={style.sampleTitle}>选择样品ID</span>
-            <Select style={style.sampleId} onChange={renameSelect}>
-              <Select.Option value="dd">dd</Select.Option>
+            <Select
+              style={style.sampleId}
+              onChange={this.renameSelect}
+              placeholder="请选择"
+            >
+              {renameArr &&
+                !!renameArr.length &&
+                renameArr.map((val, index) => (
+                  <Select.Option value={val} key={val}>
+                    {val}
+                  </Select.Option>
+                ))}
             </Select>
           </div>
           <div style={{ marginTop: 20 }}>
             <span style={style.sampleTitle}>显示名称</span>
-            <Input style={style.sampleName} />
+            <Input
+              value={renameValue}
+              style={style.sampleName}
+              onChange={this.renameChange}
+              placeholder="样品名称(1~16个字符)"
+            />
           </div>
         </Modal>
       </div>

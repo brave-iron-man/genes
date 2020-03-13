@@ -51,6 +51,8 @@ export default {
   del_record: "imdiv/del_record/", // 删除分析记录
   annotate: "imdiv/annotate/", // 序列物种分类学注释分析
   annotate_plot: "imdiv/annotate_plot/", // 序列物种分类学注释绘图
+  taxa_stats: "imdiv/taxa_stats/", // 分类单元数统计分析
+  taxa_stats_plot: "imdiv/taxa_stats_plot/", // 分类单元数统计分析绘图
   /*
 
 

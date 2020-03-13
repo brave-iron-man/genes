@@ -45,7 +45,7 @@ const iconSelectedArr = [
   }
 ];
 
-const barWidthArr = ["0.5", "0.8", "1", "1.2"];
+const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 
 const downloadType = {
   png: {
@@ -82,6 +82,7 @@ const exportArr = [
 
 const long_chapter = "1_seq_process/1.2_seq_length";
 const chapter = "seq_length";
+
 class SequentialDenoising extends Component {
   constructor(props) {
     super(props);
@@ -111,13 +112,13 @@ class SequentialDenoising extends Component {
         color_name: "Accent",
         type: "v",
         add_grid: true,
-        bar_width: "0.8"
+        bar_padding: 0.1
       },
       themeSet: {
         main_title: "",
         main_title_font: "sans",
         main_title_size: "14",
-        main_title_color: "#000000"
+        main_title_color: "#333333"
       },
       xAxisSet: {
         x_title: "",
@@ -125,9 +126,9 @@ class SequentialDenoising extends Component {
         x_title_size: "14",
         x_text_size: "14",
         x_text_font: "sans",
-        x_text_rotate: "0",
-        x_title_color: "#000000",
-        x_text_color: "#000000"
+        x_text_rotate: "45",
+        x_title_color: "#666666",
+        x_text_color: "#666666"
       },
       yAxisSet: {
         y_title: "",
@@ -135,8 +136,8 @@ class SequentialDenoising extends Component {
         y_title_size: "14",
         y_text_size: "14",
         y_text_font: "sans",
-        y_title_color: "#000000",
-        y_text_color: "#000000"
+        y_title_color: "#666666",
+        y_text_color: "#666666"
       }
     };
     this.project_id =
@@ -152,6 +153,7 @@ class SequentialDenoising extends Component {
 
   // 绘图方法
   highchartsFn = index => {
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
     Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -170,18 +172,18 @@ class SequentialDenoising extends Component {
     };
     this.chartInstance = Highcharts.chart("highcharts-sequence", {
       chart: {
-        type: "column"
-        // inverted: true
+        type: "column",
+        inverted: chartSet.type === "v" ? false : true
       },
       credits: {
         enabled: false
       },
       title: {
-        text: "",
+        text: themeSet.main_title,
         style: {
-          color: "red",
-          fontSize: 18,
-          fontFamily: "宋体"
+          color: themeSet.main_title_color,
+          fontSize: themeSet.main_title_size,
+          fontFamily: themeSet.main_title_font
         }
       },
       legend: {
@@ -192,48 +194,61 @@ class SequentialDenoising extends Component {
       },
       xAxis: {
         type: "category",
-        labels: {
-          rotation: -45,
+        title: {
+          text: xAxisSet.x_title,
           style: {
-            color: "blue",
-            fontSize: 16,
-            fontFamily: "宋体"
+            color: xAxisSet.x_title_color,
+            fontSize: xAxisSet.x_title_size,
+            fontFamily: xAxisSet.x_title_font
+          }
+        },
+        labels: {
+          rotation: Number(xAxisSet.x_text_rotate),
+          style: {
+            color: xAxisSet.x_text_color,
+            fontSize: xAxisSet.x_text_size,
+            fontFamily: xAxisSet.x_title_font
           }
         },
         lineWidth: 1,
-        gridLineWidth: 1,
-        visible: true,
-        tickWidth: 1
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#999999",
+        tickColor: "#999999"
       },
       yAxis: {
         title: {
-          text: "",
+          text: yAxisSet.y_title,
           style: {
-            color: "red",
-            fontSize: 16,
-            fontFamily: "宋体"
+            color: yAxisSet.y_title_color,
+            fontSize: yAxisSet.y_title_size,
+            fontFamily: yAxisSet.y_text_font
           }
         },
         labels: {
           style: {
-            color: "blue",
-            fontSize: 16,
-            fontFamily: "宋体"
+            color: yAxisSet.y_text_color,
+            fontSize: yAxisSet.y_text_size,
+            fontFamily: yAxisSet.y_text_font
+          },
+          formatter: function() {
+            return this.value;
           }
         },
         lineWidth: 1,
-        gridLineWidth: 1,
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
         minorGridLineWidth: 0,
-        visible: true,
-        tickWidth: 1
+        tickWidth: 1,
+        lineColor: "#999999",
+        tickColor: "#999999"
       },
       tooltip: {
-        pointFormat: "人口总量: <b>{point.y:.1f} 百万</b>"
+        pointFormat: "<b>{point.y:.1f}</b>"
       },
       plotOptions: {
         series: {
-          pointWidth: 20,
-          pointPadding: 0,
+          // pointWidth: 20,
+          pointPadding: chartSet.bar_padding,
           groupPadding: 0
         }
       },
@@ -280,64 +295,124 @@ class SequentialDenoising extends Component {
   };
 
   selectClick = index => {
-    const selected = this.state.selected;
-    const selectedVale = this.state.selectedValue;
-    const chartSet = this.state.chartSet;
+    let { selected, selectedValue, chartSet } = this.state;
     for (let i = 0; i < selected.length; i++) {
-      if (i === index) {
-        selected[i] = true;
-      } else {
-        selected[i] = false;
-      }
+      selected[i] = false;
     }
-    chartSet["type"] = selectedVale[selected.indexOf(true)];
+    selected[index] = true;
+    chartSet["type"] = selectedValue[selected.indexOf(true)];
     this.setState({
-      selected: selected,
-      chartSet: chartSet
+      selected,
+      chartSet
+    });
+    this.chartInstance.update({
+      chart: {
+        inverted: index ? true : false
+      }
     });
   };
 
   selectChartChange = (value, obj_name, name) => {
-    const chartSet = this.state.chartSet;
-    const xAxisSet = this.state.xAxisSet;
-
+    let params = {};
+    const { chartSet, xAxisSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     }
+    if (name === "color_name") return;
+    if (name === "bar_padding") {
+      params = {
+        plotOptions: {
+          series: {
+            pointPadding: value
+          }
+        }
+      };
+    } else if (name === "x_text_rotate") {
+      params = {
+        xAxis: {
+          labels: {
+            rotation: Number(value)
+          }
+        }
+      };
+    }
+    this.setState({
+      chartSet,
+      xAxisSet
+    });
+    this.chartInstance.update(params);
   };
 
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
     chartSet["add_grid"] = value;
     this.setState({
-      chartSet: chartSet
+      chartSet
+    });
+    this.chartInstance.update({
+      xAxis: {
+        gridLineWidth: value ? 1 : 0
+      },
+      yAxis: {
+        gridLineWidth: value ? 1 : 0
+      }
     });
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    let params = {};
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
+      params = {
+        title: {
+          text: value
+        }
+      };
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
+      params = {
+        xAxis: {
+          title: {
+            text: value
+          }
+        }
+      };
     } else {
       yAxisSet[name] = value;
+      params = {
+        yAxis: {
+          title: {
+            text: value
+          }
+        }
+      };
     }
+    this.setState({
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    });
+    this.chartInstance.update(params);
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    let params = {};
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
 
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet["main_title_font"] = value)
         : (themeSet["main_title_size"] = value);
+      params = {
+        title: {
+          style: {
+            [type === "font" ? "fontFamily" : "fontSize"]: value
+          }
+        }
+      };
     } else if (obj_name === "xAxisSet") {
       style === "title"
         ? type === "font"
@@ -348,6 +423,26 @@ class SequentialDenoising extends Component {
           ? (xAxisSet["x_text_font"] = value)
           : (xAxisSet["x_text_size"] = value)
         : "";
+      params =
+        style === "title"
+          ? {
+              xAxis: {
+                title: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            }
+          : {
+              xAxis: {
+                labels: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            };
     } else {
       style === "title"
         ? type === "font"
@@ -358,14 +453,42 @@ class SequentialDenoising extends Component {
           ? (yAxisSet["y_text_font"] = value)
           : (yAxisSet["y_text_size"] = value)
         : "";
+
+      params =
+        style === "title"
+          ? {
+              yAxis: {
+                title: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            }
+          : {
+              yAxis: {
+                labels: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            };
     }
+
+    this.setState({
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    });
+    this.chartInstance.update(params);
   };
 
   bindColpickMethods = (type, obj_name, name) => {
+    let _this = this;
+    let params = {};
     const obj = this.state;
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -373,17 +496,65 @@ class SequentialDenoising extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
+          params = {
+            title: {
+              style: {
+                color: `#${hex}`
+              }
+            }
+          };
         } else if (obj_name === "xAxisSet") {
           xAxisSet[name] = `#${hex}`;
+          params =
+            name === "x_title_color"
+              ? {
+                  xAxis: {
+                    title: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                }
+              : {
+                  xAxis: {
+                    labels: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                };
         } else {
           yAxisSet[name] = `#${hex}`;
+          params =
+            name === "y_title_color"
+              ? {
+                  yAxis: {
+                    title: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                }
+              : {
+                  yAxis: {
+                    labels: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                };
         }
         this.setState({
-          themeSet: themeSet,
-          xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet
+          themeSet,
+          xAxisSet,
+          yAxisSet
         });
         $(el).colpickHide();
+        _this.chartInstance.update(params);
       }
     });
   };
@@ -538,6 +709,10 @@ class SequentialDenoising extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    if (!this.state.plotData.length) {
+      message.warn("暂无数据！");
+      return;
+    }
     if (type === "print") {
       this.chartInstance.print();
     } else {
@@ -808,14 +983,14 @@ class SequentialDenoising extends Component {
                           />
 
                           <SelectComponent
-                            selectOptionsArr={barWidthArr}
-                            value={chartSet.bar_width}
-                            labelName="条形宽度"
+                            selectOptionsArr={barPaddingArr}
+                            value={chartSet.bar_padding}
+                            labelName="条形间距"
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "bar_width"
+                                "bar_padding"
                               )
                             }
                           />
