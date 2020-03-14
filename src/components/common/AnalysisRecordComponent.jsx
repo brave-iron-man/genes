@@ -79,9 +79,10 @@ export default class AnalysisSetComponent extends PureComponent {
     // console.log(prevState);
     // console.log(this.props);
     let { newPlan, runRecordValue } = this.props;
-    if (newPlan !== prevProps.newPlan) {
-      this.recordList("create");
-    } else if (runRecordValue !== prevProps.runRecordValue) {
+    // if (newPlan !== prevProps.newPlan) {
+    //   this.recordList("create");
+    // } else
+    if (runRecordValue !== prevProps.runRecordValue) {
       this.recordList("record");
     }
   }

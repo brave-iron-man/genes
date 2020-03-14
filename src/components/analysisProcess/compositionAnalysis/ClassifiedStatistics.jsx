@@ -125,7 +125,7 @@ class ClassifiedStatistics extends Component {
         x_title_size: "14",
         x_text_size: "14",
         x_text_font: "sans",
-        x_text_rotate: "45",
+        x_text_rotate: "0",
         x_title_color: "#666666",
         x_text_color: "#666666"
       },
