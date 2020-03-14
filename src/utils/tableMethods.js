@@ -204,40 +204,32 @@ const dataConversion = (originData, dataSource) => {
     item.splice(0, 1);
   }
 
-  for (let i = 0; i < originData.length; i++) {
-    let total = originData[i].reduce((accumulator, curr) => {
-      return accumulator + parseInt(curr);
+  for (let i = 0; i < dataSource.length; i++) {
+    let total = dataSource[i].reduce((accumulator, curr) => {
+      return accumulator + parseFloat(curr);
     }, 0);
     totalArr.push(total);
   }
 
-  for (let i = 0; i < originData.length; i++) {
-    for (let j = 0; j < originData[i].length; j++) {
-      originData[i][j] = Math.floor(
-        (parseInt(originData[i][j]) / totalArr[i]) * 100
-      );
+  for (let i = 0; i < dataSource.length; i++) {
+    for (let j = 0; j < dataSource[i].length; j++) {
+      dataSource[i][j] = (dataSource[i][j] / totalArr[i]) * 100;
     }
   }
 
-  for (let i = 0; i < originData.length; i++) {
-    originData[i].splice(originData[i].length - 1, 1);
+  for (let i = 0; i < dataSource.length; i++) {
+    dataSource[i].splice(dataSource[i].length - 1, 1);
   }
 
-  for (let i = 0; i < originData.length; i++) {
-    let total = originData[i].reduce((accumulator, curr) => {
-      return accumulator + parseInt(curr);
+  for (let i = 0; i < dataSource.length; i++) {
+    let total = dataSource[i].reduce((accumulator, curr) => {
+      return accumulator + parseFloat(curr);
     }, 0);
     totalArr_other.push(total);
   }
 
   for (let i = 0; i < dataSource.length; i++) {
-    for (let j = 0; j < dataSource[i].length; j++) {
-      if (i < dataSource.length - 1) {
-        dataSource[i][j] = Math.floor((dataSource[i][j] / totalArr[j]) * 100);
-      } else {
-        dataSource[i][j] = 100 - totalArr_other[j];
-      }
-    }
+    dataSource[i].push(100 - totalArr_other[i]);
   }
 
   return dataSource;

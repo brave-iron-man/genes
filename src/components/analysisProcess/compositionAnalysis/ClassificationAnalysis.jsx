@@ -2,13 +2,12 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import { dataConversion } from "../../../utils/tableMethods";
 import "../../../style/InteStripBarplot";
-import { Tabs, Icon, Collapse, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import store from "../../../redux/config/Store";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -16,452 +15,68 @@ import {
   dataReorganization,
   searchMethod,
   debounce,
-  removeColPickMethod,
-  pollMethods
+  removeColPickMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   SelectAnalysisComponent,
   RadioAnalysisComponent,
-  SelectComponent,
   CheckboxComponent,
-  RadioComponent
+  RadioComponent,
+  InputAddonAnalysisComponent,
+  SelectIconColumnComponent,
+  valueArr
 } from "../../common/analysisCommon/FormComponent";
 import { classificationAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
-const barWidthArr = ["0.5", "0.8", "1", "1.2"];
-
-const coloArr = [
+const exportArr = [
   {
-    name: "NPG",
-    value: "first_color",
-    icon: "icon-colour"
+    value: "下载 png",
+    type: "png"
   },
   {
-    name: "NEJM",
-    value: "second_color",
-    icon: "icon-colour"
+    value: "下载 pdf",
+    type: "pdf"
   },
   {
-    name: "JAMA",
-    value: "third_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "Lancet",
-    value: "fourth_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "AAAS",
-    value: "fifth_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "D3-1-1",
-    value: "sixth_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "D3-3-1",
-    value: "seventh_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "report",
-    value: "eighth_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "DEF-2",
-    value: "ninth_color",
-    icon: "icon-colour"
+    value: "下载 svg",
+    type: "svg"
   }
 ];
 
-const valueArr = {
-  first_color: [
-    "#E64B35",
-    "#4DBBD5",
-    "#00A087",
-    "#3C5488",
-    "#F39B7F",
-    "#8491B4",
-    "#91D1C2",
-    "#DC0000",
-    "#7E6148",
-    "#B09C85"
-  ],
-  second_color: [
-    "#BC3C29",
-    "#0072B5",
-    "#E18727",
-    "#20854E",
-    "#7876B1",
-    "#6F99AD",
-    "#DC91FF",
-    "#EE4C97"
-  ],
-  third_color: [
-    "#374E55",
-    "#DF8F44",
-    "#00A1D5",
-    "#B24745",
-    "#79AF97",
-    "#6A6599",
-    "#80796B"
-  ],
-  fourth_color: [
-    "#00468B",
-    "#ED0000",
-    "#42B540",
-    "#0099B4",
-    "#925E9F",
-    "#FDAF91",
-    "#AD002A",
-    "#ADB6B6",
-    "#1B1919"
-  ],
-  fifth_color: [
-    "#3B4992",
-    "#EE0000",
-    "#008B45",
-    "#631879",
-    "#008280",
-    "#BB0021",
-    "#5F559B",
-    "#A20056",
-    "#808180",
-    "#1B1919"
-  ],
-  sixth_color: [
-    "#1F77B4",
-    "#7F0EFF",
-    "#2CA02C",
-    "#D62728",
-    "#9467BD",
-    "#8C564B",
-    "#E377C2",
-    "#7F7F7F",
-    "#BCBD22",
-    "#17BECF",
-    "#AEC7E8",
-    "#BB78FF",
-    "#98DF8A",
-    "#9896FF",
-    "#C5B0D5",
-    "#C49C94",
-    "#F7B6D2",
-    "#C7C7C7",
-    "#DBDB8D",
-    "#9EDAE5"
-  ],
-  seventh_color: [
-    "#3182BD",
-    "#E6550D",
-    "#31A354",
-    "#756BB1",
-    "#636363",
-    "#6BAED6",
-    "#FD8D3C",
-    "#74C476",
-    "#9E9AC8",
-    "#969696",
-    "#9ECAE1",
-    "#FDAE6B",
-    "#A1D99B",
-    "#BCBDDC",
-    "#BDBDBD",
-    "#C6DBEF",
-    "#FDD0A2",
-    "#C7E9C0",
-    "#DADAEB",
-    "#D9D9D9"
-  ],
-  eighth_color: [
-    "#BF5B17",
-    "#F0027F",
-    "#386CB0",
-    "#FDC086",
-    "#BEAED4",
-    "#7FC97F",
-    "#FB8072",
-    "#666666",
-    "#B5B1B1"
-  ],
-  ninth_color: [
-    "#FF6600",
-    "#FFFF66",
-    "#009966",
-    "#FF6666",
-    "#666600",
-    "#CCFFCC",
-    "#669933",
-    "#339966"
-  ]
-};
-/*
-
-
-
-*/
-
-const show_data = [
-  ["Sample", "Phylum", "Class", "Order", "Family", "Genus", "Species"],
-  ["A01", "137", "210", "446", "510", "275", "82"],
-  ["A02", "155", "214", "360", "345", "176", "41"],
-  ["A03", "66", "124", "256", "302", "165", "51"],
-  ["A04", "82", "140", "237", "301", "161", "53"],
-  ["A05", "167", "228", "461", "478", "245", "51"],
-  ["A06", "123", "220", "462", "472", "222", "67"],
-  ["B01", "138", "175", "249", "283", "135", "33"],
-  ["B02", "103", "106", "175", "216", "113", "24"],
-  ["B03", "126", "114", "197", "229", "124", "41"],
-  ["B04", "231", "234", "344", "444", "204", "48"],
-  ["B05", "182", "249", "396", "449", "189", "43"],
-  ["B06", "134", "195", "281", "306", "158", "39"],
-  ["C01", "137", "331", "453", "374", "204", "51"],
-  ["C02", "98", "237", "315", "231", "156", "30"],
-  ["C03", "126", "264", "362", "254", "138", "35"],
-  ["C04", "184", "357", "533", "441", "212", "57"],
-  ["C05", "224", "452", "427", "410", "231", "55"],
-  ["C06", "92", "215", "345", "220", "151", "32"],
-  ["D01", "296", "607", "715", "793", "431", "129"],
-  ["D02", "232", "557", "734", "793", "492", "95"],
-  ["D03", "166", "474", "562", "696", "393", "83"],
-  ["D04", "214", "498", "629", "664", "332", "89"],
-  ["D05", "306", "635", "748", "814", "457", "126"],
-  ["D06", "298", "639", "677", "761", "452", "103"]
-];
-
-const polt_data = [
-  [
-    137.0,
-    155.0,
-    66.0,
-    82.0,
-    167.0,
-    123.0,
-    138.0,
-    103.0,
-    126.0,
-    231.0,
-    182.0,
-    134.0,
-    137.0,
-    98.0,
-    126.0,
-    184.0,
-    224.0,
-    92.0,
-    296.0,
-    232.0,
-    166.0,
-    214.0,
-    306.0,
-    298.0
-  ],
-  [
-    210.0,
-    214.0,
-    124.0,
-    140.0,
-    228.0,
-    220.0,
-    175.0,
-    106.0,
-    114.0,
-    234.0,
-    249.0,
-    195.0,
-    331.0,
-    237.0,
-    264.0,
-    357.0,
-    452.0,
-    215.0,
-    607.0,
-    557.0,
-    474.0,
-    498.0,
-    635.0,
-    639.0
-  ],
-  [
-    446.0,
-    360.0,
-    256.0,
-    237.0,
-    461.0,
-    462.0,
-    249.0,
-    175.0,
-    197.0,
-    344.0,
-    396.0,
-    281.0,
-    453.0,
-    315.0,
-    362.0,
-    533.0,
-    427.0,
-    345.0,
-    715.0,
-    734.0,
-    562.0,
-    629.0,
-    748.0,
-    677.0
-  ],
-  [
-    510.0,
-    345.0,
-    302.0,
-    301.0,
-    478.0,
-    472.0,
-    283.0,
-    216.0,
-    229.0,
-    444.0,
-    449.0,
-    306.0,
-    374.0,
-    231.0,
-    254.0,
-    441.0,
-    410.0,
-    220.0,
-    793.0,
-    793.0,
-    696.0,
-    664.0,
-    814.0,
-    761.0
-  ],
-  [
-    275.0,
-    176.0,
-    165.0,
-    161.0,
-    245.0,
-    222.0,
-    135.0,
-    113.0,
-    124.0,
-    204.0,
-    189.0,
-    158.0,
-    204.0,
-    156.0,
-    138.0,
-    212.0,
-    231.0,
-    151.0,
-    431.0,
-    492.0,
-    393.0,
-    332.0,
-    457.0,
-    452.0
-  ],
-  [
-    82.0,
-    41.0,
-    51.0,
-    53.0,
-    51.0,
-    67.0,
-    33.0,
-    24.0,
-    41.0,
-    48.0,
-    43.0,
-    39.0,
-    51.0,
-    30.0,
-    35.0,
-    57.0,
-    55.0,
-    32.0,
-    129.0,
-    95.0,
-    83.0,
-    89.0,
-    126.0,
-    103.0
-  ]
-];
-
-const columns_chart = [
-  "A01",
-  "A02",
-  "A03",
-  "A04",
-  "A05",
-  "A06",
-  "B01",
-  "B02",
-  "B03",
-  "B04",
-  "B05",
-  "B06",
-  "C01",
-  "C02",
-  "C03",
-  "C04",
-  "C05",
-  "C06",
-  "D01",
-  "D02",
-  "D03",
-  "D04",
-  "D05",
-  "D06"
-];
-const samples = ["Phylum", "Class", "Order", "Family", "Genus", "Species"];
-const eventsArr = ["Phylum", "Class", "Order", "Family", "Genus", "Species"];
-
-const dataSource_chart = dataConversion(show_data, polt_data);
+const long_chapter = "2_compositon/2.2_taxa_composition";
+const chapter = "taxa_composition";
 
 class ClassificationAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
       qzv_down_url: "",
-
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
 
-      /*
-      
-      
-      
-      */
-      radioValue: true,
-      groupLevel: "grouped",
-      classificationLevel: "phylum",
+      process: "None",
+      outsort: "inc",
+      top: 20,
+      level: "phylum",
       downloadOptions: [],
       classificationLevelOption: [
         { name: "phylum", value: "phylum" },
         { name: "class", value: "class" },
         { name: "order", value: "order" },
         { name: "family", value: "family" },
-        { name: "genus", value: "genus" }
+        { name: "genus", value: "genus" },
+        { name: "species", value: "species " }
       ],
-      topData: "",
-
-      /*
-      
-      
-      */
 
       searchValue: "",
       plainOptions: [],
@@ -469,7 +84,6 @@ class ClassificationAnalysis extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-
       loading: false,
 
       chartSet: {
@@ -490,7 +104,7 @@ class ClassificationAnalysis extends Component {
         x_title_size: "13",
         x_text_size: "13",
         x_text_font: "Arial",
-        x_text_rotate: "0",
+        x_text_rotate: "90",
         x_title_color: "#000000",
         x_text_color: "#000000"
       },
@@ -504,46 +118,36 @@ class ClassificationAnalysis extends Component {
         y_text_color: "#000000"
       },
 
-      /*
-      
-      */
       treat: "",
-
-      /*
-      
-      
-      
-      
-      */
+      recordValue: "",
+      newPlan: true,
+      runRecordValue: true,
+      activeKey: "1",
+      resultArr: [],
+      record: "",
 
       width: 0,
       height: 0,
       margin: {
         top: 50,
         right: 90,
-        bottom: 50,
+        bottom: 250,
         left: 70
       },
-      dataSource_chart: dataSource_chart,
-      columns_chart: columns_chart,
-      samples: samples,
-      eventsArr: eventsArr
+      dataSource_chart: [],
+      columns_chart: [],
+      samples: [],
+      eventsArr: []
     };
   }
 
   componentDidMount() {
-    window.addEventListener("resize", this.resizeChange);
-    const resize_node = document.getElementById("left-process-content");
-    const { clientWidth, clientHeight } = resize_node;
-    this.setState(
-      {
-        width: clientWidth * 0.9,
-        height: clientHeight * 0.9
-      },
-      () => {
-        this.drawChart();
-      }
-    );
+    window.addEventListener("resize", () => {
+      this.resizeChange();
+    });
+    this.sequence({
+      project_id: this.state.project_id
+    });
   }
 
   resizeChange = () => {
@@ -564,13 +168,6 @@ class ClassificationAnalysis extends Component {
       }
     }
   };
-
-  /*
-  
-  
-  
-  
-  */
 
   searchChangeDebounce = debounce(value => {
     this.searchChange(value);
@@ -599,17 +196,21 @@ class ClassificationAnalysis extends Component {
     );
   };
 
-  radioChange = value => {
-    this.state.radioValue = value;
+  radioChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
   };
 
   selectChange = (name, value) => {
-    this.state[name] = value;
+    this.setState({
+      [name]: value
+    });
   };
 
-  inputChange = e => {
+  inputAnalysisChange = value => {
     this.setState({
-      topData: e.target.value
+      top: value
     });
   };
 
@@ -620,7 +221,14 @@ class ClassificationAnalysis extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
-        this.drawChart();
+        this.setState(
+          {
+            eventsArr: [...this.state.samples]
+          },
+          () => {
+            this.drawChart();
+          }
+        );
       }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
@@ -636,11 +244,11 @@ class ClassificationAnalysis extends Component {
     this.setState({
       chartSet: chartSet
     });
-    if (value) {
-      this.addTrendline(this.state.params_obj, true);
-    } else {
-      this.addTrendline({}, false);
-    }
+    // if (value) {
+    //   this.addTrendline(this.state.params_obj, true);
+    // } else {
+    //   this.addTrendline({}, false);
+    // }
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -820,16 +428,7 @@ class ClassificationAnalysis extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    window.removeEventListener("resize", this.resizeChange);
   }
-
-  /*
-
-
-
-
-
-*/
 
   drawChart = isTransition => {
     const {
@@ -846,11 +445,7 @@ class ClassificationAnalysis extends Component {
       xAxisSet
     } = this.state;
 
-    const color = d3
-      .scaleLinear()
-      .domain([0, samples.length - 1])
-      .range(valueArr[chartSet.color_name]);
-
+    const color = valueArr[chartSet.color_name];
     const eventsArrReverse = eventsArr.reverse();
 
     d3.select(".bar-container")
@@ -863,7 +458,6 @@ class ClassificationAnalysis extends Component {
       .attr("id", "svg")
       .attr("height", height)
       .attr("width", width);
-
     const x = d3
       .scaleBand()
       .domain(columns_chart)
@@ -909,7 +503,7 @@ class ClassificationAnalysis extends Component {
       .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${width / 2} ${height - margin.bottom / 2 + 20})`
+        `translate(${width / 2} ${height - margin.bottom / 2 + 100})`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -969,13 +563,13 @@ class ClassificationAnalysis extends Component {
         sum2 = 0,
         index = i,
         sample = columns_chart[i];
-
       let react_g_other = react_g
         .selectAll(".rect")
         .data(dataSource_chart)
         .enter()
         .append("rect")
         .attr("x", () => {
+          console.log(x(sample));
           return x(sample);
         })
         .attr("width", x.bandwidth())
@@ -983,8 +577,8 @@ class ClassificationAnalysis extends Component {
           return y(0);
         })
         .attr("fill", (d, i) => {
-          colorArr.push(color(i));
-          return color(i);
+          colorArr.push(color[i]);
+          return color[i];
         })
         .attr("class", (d, i) => {
           return `rect_${samples[i]}`;
@@ -992,10 +586,10 @@ class ClassificationAnalysis extends Component {
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
             .style("visibility", "visible")
-            .style("border-color", color(i))
+            .style("border-color", color[i])
             .select(".tips-title")
             .text(columns_chart[index]);
-          d3.select(".color-circle").style("background", color(i));
+          d3.select(".color-circle").style("background", color[i]);
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d[index] + "%");
         })
@@ -1068,13 +662,12 @@ class ClassificationAnalysis extends Component {
     this.setState({
       params_obj: params_obj
     });
-
     //添加趋势线
-    if (chartSet.style) {
-      this.addTrendline(params_obj, true, isTransition);
-    } else {
-      this.addTrendline(params_obj, false, isTransition);
-    }
+    // if (chartSet.style) {
+    //   this.addTrendline(params_obj, true, isTransition);
+    // } else {
+    //   this.addTrendline(params_obj, false, isTransition);
+    // }
 
     //以下是图例的生成
     svg.append("g").attr("class", "legend-container");
@@ -1083,10 +676,7 @@ class ClassificationAnalysis extends Component {
 
   legendMethods = legend_pos => {
     const { height, width, margin, samples, eventsArr, chartSet } = this.state;
-    const color = d3
-      .scaleLinear()
-      .domain([0, samples.length - 1])
-      .range(valueArr[chartSet.color_name]);
+    const color = valueArr[chartSet.color_name];
 
     let legend = d3.select(".legend-container");
     d3.select(".legend-container")
@@ -1148,7 +738,7 @@ class ClassificationAnalysis extends Component {
           .attr("x", 12 * i + 60 * i)
           .attr("width", 12)
           .attr("height", 12)
-          .attr("fill", color(i));
+          .attr("fill", color[i]);
 
         legend_items
           .append("text")
@@ -1209,7 +799,7 @@ class ClassificationAnalysis extends Component {
           .attr("y", 12 * i + 10 * i)
           .attr("width", 12)
           .attr("height", 12)
-          .attr("fill", color(eventsArr.length - 1 - i));
+          .attr("fill", color[eventsArr.length - 1 - i]);
         legend_items
           .append("text")
           .text("test")
@@ -1230,94 +820,94 @@ class ClassificationAnalysis extends Component {
     return newArray;
   };
 
-  addTrendline = (params, isAdd, isTransition) => {
-    if (isAdd) {
-      const leftXArr = [],
-        rightXArr = [],
-        newYSpotArr = this.group(params.YSpotArr, params.samples.length),
-        newYSpotArrBackUp = this.group(params.YSpotArr, params.samples.length),
-        newColorArr = [...new Set(params.colorArr)].reverse(),
-        trendLine_g = params.svg
-          .append("g")
-          .attr("class", "trend-line-container");
+  // addTrendline = (params, isAdd, isTransition) => {
+  //   if (isAdd) {
+  //     const leftXArr = [],
+  //       rightXArr = [],
+  //       newYSpotArr = this.group(params.YSpotArr, params.samples.length),
+  //       newYSpotArrBackUp = this.group(params.YSpotArr, params.samples.length),
+  //       newColorArr = [...new Set(params.colorArr)].reverse(),
+  //       trendLine_g = params.svg
+  //         .append("g")
+  //         .attr("class", "trend-line-container");
 
-      for (let item of params.columns_chart) {
-        leftXArr.push(params.x(item) + params.x.bandwidth());
-        rightXArr.push(params.x(item));
-      }
+  //     for (let item of params.columns_chart) {
+  //       leftXArr.push(params.x(item) + params.x.bandwidth());
+  //       rightXArr.push(params.x(item));
+  //     }
 
-      leftXArr.pop();
-      rightXArr.shift();
-      newYSpotArrBackUp.pop();
-      newYSpotArrBackUp.shift();
+  //     leftXArr.pop();
+  //     rightXArr.shift();
+  //     newYSpotArrBackUp.pop();
+  //     newYSpotArrBackUp.shift();
 
-      newYSpotArrBackUp.forEach(item => {
-        item.forEach(items => {
-          item.push(items);
-        });
-      });
+  //     newYSpotArrBackUp.forEach(item => {
+  //       item.forEach(items => {
+  //         item.push(items);
+  //       });
+  //     });
 
-      const backupArr_beforeflat = newYSpotArrBackUp.flat("Infinity"),
-        newYSpotOtherArr = this.group(
-          backupArr_beforeflat,
-          params.samples.length
-        ),
-        group_obj = {};
+  //     const backupArr_beforeflat = newYSpotArrBackUp.flat("Infinity"),
+  //       newYSpotOtherArr = this.group(
+  //         backupArr_beforeflat,
+  //         params.samples.length
+  //       ),
+  //       group_obj = {};
 
-      newYSpotOtherArr.unshift(newYSpotArr[0]);
-      newYSpotOtherArr.push(newYSpotArr[newYSpotArr.length - 1]);
+  //     newYSpotOtherArr.unshift(newYSpotArr[0]);
+  //     newYSpotOtherArr.push(newYSpotArr[newYSpotArr.length - 1]);
 
-      leftXArr.forEach((item, index) => {
-        let group_detail = `group${index + 1}`;
-        group_obj[group_detail] = {};
-        group_obj[group_detail]["x1"] = item;
-        group_obj[group_detail]["y1"] = newYSpotOtherArr[index * 2];
-        group_obj[group_detail]["x2"] = rightXArr[index];
-        group_obj[group_detail]["y2"] = newYSpotOtherArr[index * 2 + 1];
-        group_obj[group_detail]["x3"] = rightXArr[index];
-        group_obj[group_detail]["y3"] = params.y(0);
-        group_obj[group_detail]["x4"] = item;
-        group_obj[group_detail]["y4"] = params.y(0);
-      });
+  //     leftXArr.forEach((item, index) => {
+  //       let group_detail = `group${index + 1}`;
+  //       group_obj[group_detail] = {};
+  //       group_obj[group_detail]["x1"] = item;
+  //       group_obj[group_detail]["y1"] = newYSpotOtherArr[index * 2];
+  //       group_obj[group_detail]["x2"] = rightXArr[index];
+  //       group_obj[group_detail]["y2"] = newYSpotOtherArr[index * 2 + 1];
+  //       group_obj[group_detail]["x3"] = rightXArr[index];
+  //       group_obj[group_detail]["y3"] = params.y(0);
+  //       group_obj[group_detail]["x4"] = item;
+  //       group_obj[group_detail]["y4"] = params.y(0);
+  //     });
 
-      leftXArr.forEach((item, index) => {
-        let group_detail = group_obj[`group${index + 1}`],
-          y2_arr = group_detail["y2"].reverse(),
-          y1_arr = group_detail["y1"].reverse();
+  //     leftXArr.forEach((item, index) => {
+  //       let group_detail = group_obj[`group${index + 1}`],
+  //         y2_arr = group_detail["y2"].reverse(),
+  //         y1_arr = group_detail["y1"].reverse();
 
-        y1_arr.forEach((items, i) => {
-          let x1 = group_detail["x1"],
-            x2 = group_detail["x2"],
-            x3 = group_detail["x3"],
-            x4 = group_detail["x4"];
-          let y1 = items,
-            y2 = y2_arr[i],
-            y3 = group_detail["y3"],
-            y4 = group_detail["y4"];
+  //       y1_arr.forEach((items, i) => {
+  //         let x1 = group_detail["x1"],
+  //           x2 = group_detail["x2"],
+  //           x3 = group_detail["x3"],
+  //           x4 = group_detail["x4"];
+  //         let y1 = items,
+  //           y2 = y2_arr[i],
+  //           y3 = group_detail["y3"],
+  //           y4 = group_detail["y4"];
 
-          let trendLine_g_other = trendLine_g.append("path");
+  //         let trendLine_g_other = trendLine_g.append("path");
 
-          if (isTransition) {
-            trendLine_g_other
-              .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
-              .attr("fill", newColorArr[i])
-              .attr("class", `path_${params.eventsArrReverse[i]}`)
-              .attr("fill-opacity", 0.2);
-          } else {
-            trendLine_g_other
-              .transition()
-              .duration(1000)
-              .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
-              .attr("fill", newColorArr[i])
-              .attr("class", `path_${params.eventsArrReverse[i]}`)
-              .attr("fill-opacity", 0.2);
-          }
-        });
-      });
-    } else {
-      d3.select(".trend-line-container").remove();
-    }
-  };
+  //         if (isTransition) {
+  //           trendLine_g_other
+  //             .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
+  //             .attr("fill", newColorArr[i])
+  //             .attr("class", `path_${params.eventsArrReverse[i]}`)
+  //             .attr("fill-opacity", 0.2);
+  //         } else {
+  //           trendLine_g_other
+  //             .transition()
+  //             .duration(1000)
+  //             .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
+  //             .attr("fill", newColorArr[i])
+  //             .attr("class", `path_${params.eventsArrReverse[i]}`)
+  //             .attr("fill-opacity", 0.2);
+  //         }
+  //       });
+  //     });
+  //   } else {
+  //     d3.select(".trend-line-container").remove();
+  //   }
+  // };
 
   rotateMethods = (params, rotate) => {
     const { xAxisSet } = this.state;
@@ -1351,6 +941,155 @@ class ClassificationAnalysis extends Component {
   
   
   
+  */
+  submitClick = () => {
+    let smap = [];
+    let { level, process, outsort, top, treat, resultArr } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      level: level,
+      process: process,
+      outsort: outsort,
+      top: top,
+      treat: treat,
+      arr: resultArr
+    };
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+
+    handleFetchPostJson("imdiv/taxa_composition/", {
+      project_id: this.state.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      top: top,
+      level: level,
+      process: process,
+      outsort: outsort
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.runRecord();
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/taxa_com_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const show_data = res.data.table.table_data,
+          plot_data = res.data.table.plot_data.dataSource;
+        let originalResponse = dataReorganization([
+          ...res.data.table.table_data
+        ]);
+        let dataSource_chart = dataConversion(show_data, plot_data);
+        this.setState(
+          {
+            columns_chart: [...res.data.table.plot_data.samples],
+            samples: [...res.data.table.plot_data.columns],
+            dataSource_chart: dataSource_chart,
+            eventsArr: [...res.data.table.plot_data.columns],
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            loading: false
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.scale
+      ? {}
+      : {
+          process: "None",
+          outsort: "inc",
+          top: 20,
+          level: "phylum"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
+  };
+
+  // 分析记录
+  recordSelect = (type, value) => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+      this.setState({
+        record: value
+      });
+    }
+    if (type !== "create") {
+      this.setState({
+        recordValue: value
+      });
+    }
+    this.setState({
+      activeKey: "2"
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "classificationAnalysis`",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
+  runRecord = () => {
+    this.setState(state => ({
+      runRecordValue: state.runRecordValue ? false : true
+    }));
+  };
+
+  /*
+  
+  
+  
   
   
   */
@@ -1358,9 +1097,10 @@ class ClassificationAnalysis extends Component {
   render() {
     const {
       classificationLevelOption,
-      radioValue,
-      classificationLevel,
-      groupLevel,
+      outsort,
+      level,
+      top,
+      process,
       plainOptions,
       dataSource,
       columns,
@@ -1370,8 +1110,9 @@ class ClassificationAnalysis extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-
-      treat
+      newPlan,
+      recordValue,
+      runRecordValue
     } = this.state;
 
     return (
@@ -1395,9 +1136,27 @@ class ClassificationAnalysis extends Component {
                 }
                 key="firstTab"
               >
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      runRecordValue: runRecordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr
+                    }}
+                  />
+                </div>
                 <div
                   className="project-overview"
-                  style={{ height: "600px", overflow: "auto" }}
+                  style={{
+                    height: "700px",
+                    overflow: "auto",
+                    marginTop: "10px"
+                  }}
                 >
                   <div className="chart">
                     <div className="bar-container"></div>
@@ -1424,7 +1183,7 @@ class ClassificationAnalysis extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  {/* <TableTitleComponent
+                  <TableTitleComponent
                     title="各水平微生物分类单元数统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
@@ -1435,13 +1194,20 @@ class ClassificationAnalysis extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
-                  /> */}
+                  />
                 </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
@@ -1449,36 +1215,65 @@ class ClassificationAnalysis extends Component {
                   />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2">
+              <TabPane tab="分析设置" key="2" forceRender={true}>
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
                     <SelectAnalysisComponent
-                      value={classificationLevel}
+                      value={level}
                       selectOptionsArr={classificationLevelOption}
                       labelName="分类水平"
-                      selectChange={value =>
-                        this.selectChange("classificationLevel", value)
-                      }
+                      selectChange={value => this.selectChange("level", value)}
+                      isValue={true}
                     />
-                    <SelectAnalysisComponent
-                      value={groupLevel}
-                      selectOptionsArr={["grouped", "ungrouped"]}
-                      labelName="分组水平"
-                      selectChange={value =>
-                        this.selectChange("groupLevel", value)
-                      }
+
+                    <InputAddonAnalysisComponent
+                      inputValue={top}
+                      inputAnalysisChange={this.inputAnalysisChange}
+                      labelName="丰度取值"
                     />
+
                     <RadioAnalysisComponent
-                      labelName="添加趋势线"
-                      radioValue={radioValue}
+                      labelName="柱形排序"
+                      radioValue={outsort}
                       radioList={[
-                        { value: true, name: "是" },
+                        { value: "inc", name: "按丰度升序" },
                         {
-                          value: false,
-                          name: "否"
+                          value: "dcr",
+                          name: "按丰度降序"
                         }
                       ]}
-                      radioChange={this.radioChange}
+                      radioChange={value => this.radioChange(value, "outsort")}
+                      isValue={true}
+                    />
+
+                    <RadioAnalysisComponent
+                      labelName="数据处理"
+                      radioValue={process}
+                      radioList={[
+                        { value: "None", name: "无处理" },
+                        {
+                          value: "Sepr_Avg",
+                          name: "组内均值"
+                        },
+                        {
+                          value: "Oa_Avg",
+                          name: "按组总体均值"
+                        }
+                      ]}
+                      radioChange={value => this.radioChange(value, "process")}
+                      isValue={true}
+                      isOtherStyle={true}
                     />
                   </div>
                 </div>
@@ -1502,14 +1297,13 @@ class ClassificationAnalysis extends Component {
                     onChange={this.collapseChange}
                   >
                     <Panel
-                      header="图表设置"
+                      header="全局设置"
                       key="chartSet"
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
-                            selectOptionsArr={coloArr}
+                          <SelectIconColumnComponent
                             value={chartSet.color_name}
                             labelName="图表颜色"
                             selectChartChange={value =>
@@ -1530,26 +1324,13 @@ class ClassificationAnalysis extends Component {
 
                           <RadioComponent
                             radioArr={[
-                              { value: "bottom", name: "下" },
+                              // { value: "bottom", name: "下" },
                               { value: "right", name: "右" }
                             ]}
                             value={chartSet.legend_pos}
                             labelName="图注位置"
                             radioChartChange={this.radioChartChange}
                           />
-
-                          {/* <SelectComponent
-                            selectOptionsArr={barWidthArr}
-                            value={chartSet.bar_width}
-                            labelName="条形宽度"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "bar_width"
-                              )
-                            }
-                          /> */}
                         </div>
                       </div>
                     </Panel>

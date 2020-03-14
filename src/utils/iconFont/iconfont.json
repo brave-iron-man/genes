@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "13441435",
+      "name": "aaas",
+      "font_class": "aaas",
+      "unicode": "e6a2",
+      "unicode_decimal": 59042
+    },
+    {
+      "icon_id": "13441427",
+      "name": "lancet",
+      "font_class": "lancet",
+      "unicode": "e6a4",
+      "unicode_decimal": 59044
+    },
+    {
+      "icon_id": "13441323",
+      "name": "nejm",
+      "font_class": "nejm",
+      "unicode": "e6a3",
+      "unicode_decimal": 59043
+    },
+    {
+      "icon_id": "13441325",
+      "name": "jama",
+      "font_class": "jama",
+      "unicode": "e6a5",
+      "unicode_decimal": 59045
+    },
+    {
+      "icon_id": "13441326",
+      "name": "report",
+      "font_class": "report",
+      "unicode": "e6a6",
+      "unicode_decimal": 59046
+    },
+    {
+      "icon_id": "13441327",
+      "name": "def-2",
+      "font_class": "def-",
+      "unicode": "e6a7",
+      "unicode_decimal": 59047
+    },
+    {
+      "icon_id": "13441328",
+      "name": "npg",
+      "font_class": "npg",
+      "unicode": "e6a8",
+      "unicode_decimal": 59048
+    },
+    {
       "icon_id": "13266596",
       "name": "cut",
       "font_class": "cut",

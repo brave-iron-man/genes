@@ -21,7 +21,9 @@ import {
   RadioAnalysisComponent,
   SelectIconComponent,
   CheckboxComponent,
-  ColpickComponent
+  ColpickComponent,
+  IconFoldComponent,
+  RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -37,7 +39,7 @@ const { Panel } = Collapse;
 
 const coloArr = [
   {
-    name: "BrBG",
+    name: "bl2rd",
     value: "first_color",
     icon: "icon-colour"
   },
@@ -52,7 +54,7 @@ const coloArr = [
     icon: "icon-colour"
   },
   {
-    name: "bl2rd",
+    name: "BrBG",
     value: "fourth_color",
     icon: "icon-colour"
   },
@@ -79,10 +81,10 @@ const coloArr = [
 ];
 
 const valueArr = {
-  first_color: ["#8C510A", "#F5F1E7", "#01665E"],
+  first_color: ["#0000FF", "#0CE2F2", "#FF0000"],
   second_color: ["#C51B7D", "#F8F0F4", "#4D9221"],
   third_color: ["#B2182B", "#F8EFE9", "#2166AC"],
-  fourth_color: ["#0000FF", "#0CE2F2", "#FF0000"],
+  fourth_color: ["#8C510A", "#F5F1E7", "#01665E"],
   fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
   sixth_color: ["#0000AA", "#A1FFDB", "#AA0000"],
   seventh_color: ["#0000FF", "#ffffff", ",#FF0000"],
@@ -169,7 +171,8 @@ class StochasticAnalysis extends Component {
       chartSet: {
         color_name: "first_color",
         add_grid: true,
-        bar_color: "#c4c4cc"
+        bar_color: "#c4c4cc",
+        latin_italics: true
       },
       themeSet: {
         main_title: "",
@@ -194,7 +197,7 @@ class StochasticAnalysis extends Component {
       height: 0,
       margin: {
         top: 50,
-        left: 120,
+        left: 150,
         bottom: 50,
         right: 0
       },
@@ -205,50 +208,51 @@ class StochasticAnalysis extends Component {
       yLines: [],
       importanceData: [],
       heatMapData: [],
-      analysisVisible: false
+      analysisVisible: false,
+
+      iconType: "menu-unfold"
     };
   }
 
   componentDidMount() {
-    window.addEventListener("resize", this.resizeChange);
+    window.addEventListener("resize", () => {
+      if (this.state.iconType === "menu-fold") {
+        this.resizeChange(0.022);
+      } else {
+        this.resizeChange(0.02);
+      }
+    });
     this.sequence({
       project_id: this.state.project_id
     });
   }
 
-  resizeChange = () => {
+  resizeChange = gride => {
     const resize_node = document.getElementById("left-process-content");
-    const { clientWidth, clientHeight } = resize_node;
-    const { margin, yLines, xLines } = this.state;
-    if (clientWidth !== null && clientHeight !== null) {
-      this.setState(
-        {
-          width: Number.parseInt(
-            clientWidth * 0.02 * xLines.length +
-              margin.left +
-              margin.right +
-              300
-          ),
-          height: Number.parseInt(
-            clientWidth * 0.02 * yLines.length + margin.top + margin.bottom
-          ),
-          gridSize_W: Number.parseInt(clientWidth * 0.02),
-          gridSize_H: Number.parseInt(clientWidth * 0.02),
-          rect_W: Number.parseInt(clientWidth * 0.1)
-        },
-        () => {
-          let params =
-            this.state.record === ""
-              ? {
-                  project_id: this.state.project_id
-                }
-              : {
-                  project_id: this.state.project_id,
-                  record: this.state.record
-                };
-          this.sequence(params);
-        }
-      );
+    if (resize_node) {
+      const { margin, yLines, xLines } = this.state;
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth !== null && clientHeight !== null) {
+        this.setState(
+          {
+            width: Number.parseInt(
+              clientWidth * gride * xLines.length +
+                margin.left +
+                margin.right +
+                300
+            ),
+            height: Number.parseInt(
+              clientWidth * gride * yLines.length + margin.top + margin.bottom
+            ),
+            gridSize_W: Number.parseInt(clientWidth * gride),
+            gridSize_H: Number.parseInt(clientWidth * gride),
+            rect_W: Number.parseInt(clientWidth * 0.1)
+          },
+          () => {
+            this.createHeatMap();
+          }
+        );
+      }
     }
   };
 
@@ -343,6 +347,17 @@ class StochasticAnalysis extends Component {
     }
   };
 
+  radioChartChange = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["latin_italics"] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+    d3.selectAll(".yLabels-container")
+      .selectAll("text")
+      .attr("font-style", value ? "italic" : "normal");
+  };
+
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state,
       themeSet = this.state.themeSet,
@@ -391,7 +406,6 @@ class StochasticAnalysis extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    window.removeEventListener("resize", this.resizeChange);
   }
 
   // updateChart = () => {
@@ -454,6 +468,7 @@ class StochasticAnalysis extends Component {
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
+      .attr("font-style", chartSet.latin_italics ? "italic" : "normal")
       .attr("font-family", "Arial")
       .attr("font-size", "12px");
 
@@ -873,30 +888,11 @@ class StochasticAnalysis extends Component {
             loading: false
           },
           () => {
-            const resize_node = document.getElementById("left-process-content");
-            const { clientWidth } = resize_node;
-            const { margin, yLines, xLines } = this.state;
-            this.setState(
-              {
-                width: Number.parseInt(
-                  clientWidth * 0.02 * xLines.length +
-                    margin.left +
-                    margin.right +
-                    300
-                ),
-                height: Number.parseInt(
-                  clientWidth * 0.02 * yLines.length +
-                    margin.top +
-                    margin.bottom
-                ),
-                gridSize_W: Number.parseInt(clientWidth * 0.02),
-                gridSize_H: Number.parseInt(clientWidth * 0.02),
-                rect_W: Number.parseInt(clientWidth * 0.1)
-              },
-              () => {
-                this.createHeatMap();
-              }
-            );
+            if (this.state.iconType === "menu-fold") {
+              this.resizeChange(0.022);
+            } else {
+              this.resizeChange(0.02);
+            }
           }
         );
       } else {
@@ -970,6 +966,19 @@ class StochasticAnalysis extends Component {
     }));
   };
 
+  foldCallBack = value => {
+    this.setState({
+      iconType: value
+    });
+    if (value === "menu-unfold") {
+      this.resizeChange(0.02);
+      $(".chart-container").height(500);
+    } else {
+      this.resizeChange(0.022);
+      $(".chart-container").height(700);
+    }
+  };
+
   /*
   
   
@@ -1019,7 +1028,7 @@ class StochasticAnalysis extends Component {
                 }
                 key="firstTab"
               >
-                <div>
+                <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
                       long_chapter: long_chapter,
@@ -1034,7 +1043,7 @@ class StochasticAnalysis extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview"
+                  className="project-overview chart-container"
                   style={{
                     height: "500px",
                     overflow: "auto",
@@ -1052,7 +1061,7 @@ class StochasticAnalysis extends Component {
                         <span className="data-tips"></span>
                       </div>
                       <div>
-                        <span>参数</span>
+                        <span>数值</span>
                         <span className="value-tips"></span>
                       </div>
                     </div>
@@ -1062,7 +1071,7 @@ class StochasticAnalysis extends Component {
                         <span className="data-tips1"></span>
                       </div>
                       <div>
-                        <span>参数</span>
+                        <span>数值</span>
                         <span className="value-tips1"></span>
                       </div>
                     </div>
@@ -1096,6 +1105,10 @@ class StochasticAnalysis extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              iconType={this.state.iconType}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -1180,7 +1193,7 @@ class StochasticAnalysis extends Component {
                     onChange={this.collapseChange}
                   >
                     <Panel
-                      header="图表设置"
+                      header="全局设置"
                       key="chartSet"
                       style={customPanelStyle}
                     >
@@ -1210,6 +1223,15 @@ class StochasticAnalysis extends Component {
                             checkboxName="添加网络线"
                             checked={chartSet.add_grid}
                             checkboxChartChange={this.checkboxChartChange}
+                          />
+                          <RadioComponent
+                            radioArr={[
+                              { value: true, name: "是" },
+                              { value: false, name: "否" }
+                            ]}
+                            value={chartSet.latin_italics}
+                            labelName="拉丁文斜体"
+                            radioChartChange={this.radioChartChange}
                           />
                         </div>
                       </div>
