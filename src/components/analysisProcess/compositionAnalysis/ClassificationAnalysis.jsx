@@ -973,7 +973,10 @@ class ClassificationAnalysis extends Component {
         }
       });
     });
-
+    if (!smap.length) {
+      message.warn("对应分组不能为空！");
+      return;
+    }
     handleFetchPostJson("imdiv/taxa_composition/", {
       project_id: this.state.project_id,
       treat: treat,

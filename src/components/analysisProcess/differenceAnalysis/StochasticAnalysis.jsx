@@ -843,6 +843,10 @@ class StochasticAnalysis extends Component {
         }
       });
     });
+    if (!smap.length) {
+      message.warn("对应分组不能为空！");
+      return;
+    }
     handleFetchPostJson("imdiv/randomforest/", {
       project_id: this.state.project_id,
       treat: treat,

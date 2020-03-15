@@ -126,7 +126,7 @@ class SequentialDenoising extends Component {
         x_title_size: "14",
         x_text_size: "14",
         x_text_font: "sans",
-        x_text_rotate: "45",
+        x_text_rotate: "0",
         x_title_color: "#666666",
         x_text_color: "#666666"
       },
@@ -622,6 +622,10 @@ class SequentialDenoising extends Component {
         }
       });
     });
+    if (!smap.length) {
+      message.warn("对应分组不能为空！");
+      return;
+    }
     handleFetchPostJson(processApi.asequences, {
       project_id: this.project_id,
       treat: treat,
@@ -946,7 +950,7 @@ class SequentialDenoising extends Component {
                     onChange={this.collapseChange}
                   >
                     <Panel
-                      header="图表设置"
+                      header="全局设置"
                       key="chartSet"
                       style={customPanelStyle}
                     >

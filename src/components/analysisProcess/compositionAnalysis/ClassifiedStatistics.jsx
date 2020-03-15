@@ -25,7 +25,9 @@ import {
   CheckboxComponent,
   RadioComponent,
   RadioWordwrap,
-  SelectAnalysisComponent
+  SelectAnalysisComponent,
+  SelectIconColumnComponent,
+  valueArr
 } from "../../common/analysisCommon/FormComponent";
 import { classifiedStatistics_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -108,7 +110,8 @@ class ClassifiedStatistics extends Component {
       selected: [true, false],
       selectedValue: ["v", "h"],
       chartSet: {
-        color_name: "Accent",
+        color_name: "first_color",
+        // color_name: "Accent",
         type: "v",
         add_grid: true,
         bar_padding: 0.1
@@ -125,7 +128,7 @@ class ClassifiedStatistics extends Component {
         x_title_size: "14",
         x_text_size: "14",
         x_text_font: "sans",
-        x_text_rotate: "45",
+        x_text_rotate: "0",
         x_title_color: "#666666",
         x_text_color: "#666666"
       },
@@ -202,8 +205,13 @@ class ClassifiedStatistics extends Component {
     this.chartInstance = Highcharts.chart("highcharts-statistics", {
       chart: {
         type: "column",
+        // animation: false,
+        animation: {
+          easing: "linear"
+        },
         inverted: chartSet.type === "v" ? false : true
       },
+      colors: valueArr[chartSet.color_name],
       credits: {
         enabled: false
       },
@@ -388,8 +396,11 @@ class ClassifiedStatistics extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     }
-    if (name === "color_name") return;
-    if (name === "bar_padding") {
+    if (name === "color_name") {
+      params = {
+        colors: valueArr[value]
+      };
+    } else if (name === "bar_padding") {
       params = {
         plotOptions: {
           series: {
@@ -778,6 +789,10 @@ class ClassifiedStatistics extends Component {
         }
       });
     });
+    if (!smap.length) {
+      message.warn("对应分组不能为空！");
+      return;
+    }
     handleFetchPostJson(processApi.taxa_stats, {
       project_id: this.project_id,
       treat: treat,
@@ -1102,14 +1117,13 @@ class ClassifiedStatistics extends Component {
                     onChange={this.collapseChange}
                   >
                     <Panel
-                      header="图表设置"
+                      header="全局设置"
                       key="chartSet"
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
-                            selectOptionsArr={plotColor}
+                          <SelectIconColumnComponent
                             value={chartSet.color_name}
                             labelName="图表颜色"
                             selectChartChange={value =>
@@ -1120,6 +1134,18 @@ class ClassifiedStatistics extends Component {
                               )
                             }
                           />
+                          {/* <SelectComponent
+                            selectOptionsArr={plotColor}
+                            value={chartSet.color_name}
+                            labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name"
+                              )
+                            }
+                          /> */}
 
                           <div className="form-details">
                             <span className="form-label">图表类型</span>
