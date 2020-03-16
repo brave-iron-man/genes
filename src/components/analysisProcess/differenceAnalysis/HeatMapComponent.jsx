@@ -1655,6 +1655,7 @@ class HeatMapComponent extends Component {
                     reSet={this.state.reSet}
                     dataSource={dataSource}
                     columns={columns}
+                    fileName="heatMap"
                   />
                   <TableComponent
                     columns={columns}

@@ -1050,6 +1050,7 @@ class StochasticAnalysis extends Component {
                     reSet={this.state.reSet}
                     dataSource={dataSource}
                     columns={columns}
+                    fileName="stochastic"
                   />
                   <TableComponent
                     columns={columns}

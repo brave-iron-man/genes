@@ -87,7 +87,7 @@ class TableTitleComponent extends Component {
     let blob = new Blob(["\ufeff" + tsv], { type: "text/tsv" });
     let pom = document.createElement("a");
     pom.setAttribute("href", URL.createObjectURL(blob));
-    pom.setAttribute("download", "table.tsv");
+    pom.setAttribute("download", this.props.fileName + ".tsv");
     if (document.createEvent) {
       var event = document.createEvent("MouseEvents");
       event.initEvent("click", true, true);

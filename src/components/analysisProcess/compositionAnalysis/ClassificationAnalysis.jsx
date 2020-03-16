@@ -1160,6 +1160,7 @@ class ClassificationAnalysis extends Component {
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
+                    fileName="classificationAnalysis"
                   />
                   <TableComponent
                     columns={columns}
