@@ -238,9 +238,9 @@ class InteStripBarplot extends Component {
           submitState: 0,
           error: "",
           dataSource_chart: dataSource,
-          columns_chart: res.data.plot_data.columns,
-          samples: [...res.data.plot_data.samples],
-          eventsArr: [...res.data.plot_data.samples]
+          columns_chart: res.data.plot_data.samples,
+          samples: [...res.data.plot_data.columns],
+          eventsArr: [...res.data.plot_data.columns]
         });
         if (index === 3) {
           this.setState({
@@ -290,9 +290,9 @@ class InteStripBarplot extends Component {
                 isFontweight: true,
                 error: "文件上传成功",
                 dataSource_chart: dataSource,
-                columns_chart: res.data.plot_data.columns,
-                samples: [...res.data.plot_data.samples],
-                eventsArr: [...res.data.plot_data.samples]
+                columns_chart: res.data.plot_data.samples,
+                samples: [...res.data.plot_data.columns],
+                eventsArr: [...res.data.plot_data.columns]
               },
               () => {
                 timer = setTimeout(() => {
@@ -713,9 +713,9 @@ class InteStripBarplot extends Component {
                   submitState: 1,
                   plotTitle: "交互带状条形图",
                   dataSource_chart: dataSource,
-                  columns_chart: res.data.plot_data.columns,
-                  samples: [...res.data.plot_data.samples],
-                  eventsArr: [...res.data.plot_data.samples]
+                  columns_chart: res.data.plot_data.samples,
+                  samples: [...res.data.plot_data.columns],
+                  eventsArr: [...res.data.plot_data.columns]
                 }
               : {
                   submitState: 0
@@ -874,7 +874,7 @@ class InteStripBarplot extends Component {
       .call(
         d3
           .axisLeft(y)
-          .tickFormat(d => d + "%")
+          .tickFormat(d => d)
           .tickSize(3)
       );
     yLines_path
@@ -898,7 +898,7 @@ class InteStripBarplot extends Component {
 
       let react_g_other = react_g
         .selectAll(".rect")
-        .data(dataSource_chart)
+        .data(dataSource_chart[i])
         .enter()
         .append("rect")
         .attr("x", () => {
@@ -909,11 +909,10 @@ class InteStripBarplot extends Component {
           return y(0);
         })
         .attr("fill", (d, i) => {
-          colorArr.push(color(i));
           return color(i);
         })
         .attr("class", (d, i) => {
-          return `rect_${samples[i]}`;
+          return `rect_${samples[i].replace(/[\s*|.]/g, "")}`;
         })
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
@@ -923,7 +922,7 @@ class InteStripBarplot extends Component {
             .text(columns_chart[index]);
           d3.select(".color-circle").style("background", color(i));
           d3.select(".tips-name").text(samples[i] + ":");
-          d3.select(".tips-value").text(d[index] + "%");
+          d3.select(".tips-value").text(d + "%");
         })
         .on("mousemove", function() {
           const id = d3.select(this).attr("id");
@@ -940,20 +939,20 @@ class InteStripBarplot extends Component {
       if (isTransition) {
         react_g_other
           .attr("y", d => {
-            sum = sum + d[index];
+            sum = sum + d;
             YSpotArr.push(y(sum));
             return y(sum);
           })
           .attr("height", (d, i) => {
-            sum2 = sum2 + d[index];
+            sum2 = sum2 + d;
             if (i === 0) {
-              return y(0) - y(d[index]);
+              return y(0) - y(d);
             } else {
-              return y(sum2 - d[index]) - y(sum2);
+              return y(sum2 - d) - y(sum2);
             }
           })
           .attr("id", d => {
-            sum_backup = sum_backup + d[index];
+            sum_backup = sum_backup + d;
             return `${x(sample)}@@${y(sum_backup)}`;
           });
       } else {
@@ -961,20 +960,20 @@ class InteStripBarplot extends Component {
           .transition()
           .duration(800)
           .attr("y", d => {
-            sum = sum + d[index];
+            sum = sum + d;
             YSpotArr.push(y(sum));
             return y(sum);
           })
           .attr("height", (d, i) => {
-            sum2 = sum2 + d[index];
+            sum2 = sum2 + d;
             if (i === 0) {
-              return y(0) - y(d[index]);
+              return y(0) - y(d);
             } else {
-              return y(sum2 - d[index]) - y(sum2);
+              return y(sum2 - d) - y(sum2);
             }
           })
           .attr("id", d => {
-            sum_backup = sum_backup + d[index];
+            sum_backup = sum_backup + d;
             return `${x(sample)}@@${y(sum_backup)}`;
           });
       }
@@ -1016,69 +1015,66 @@ class InteStripBarplot extends Component {
       .remove();
 
     if (legend_pos === "bottom") {
-      d3.select(".legend-container").attr(
-        "transform",
-        `translate(${(width -
-          margin.left -
-          margin.right -
-          60 * (samples.length - 2)) /
-          2},${height - margin.bottom / 2 + 40})`
-      );
-
-      for (let i = 0; i < samples.length; i++) {
-        let legend_items = legend
-          .append("g")
-          .attr("class", "legend-times")
-          .attr("id", samples[i])
-          .style("cursor", "pointer")
-          .on("mouseover", function() {
-            const arr = [...samples];
-            const arr_backup = [...samples];
-            const id = d3.select(this).attr("id");
-            arr.splice(arr.indexOf(id), 1);
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 0);
-            }
-            for (let item of arr_backup) {
-              d3.selectAll(`.path_${item}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0);
-            }
-          })
-          .on("mouseout", function() {
-            const arr = [...samples];
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 1);
-              d3.selectAll(`.path_${item}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0.2);
-            }
-          });
-
-        legend_items
-          .append("rect")
-          .attr("y", 0)
-          .attr("x", 12 * i + 60 * i)
-          .attr("width", 12)
-          .attr("height", 12)
-          .attr("fill", color(i));
-
-        legend_items
-          .append("text")
-          .text("test")
-          .attr("y", 10)
-          .attr("x", 12 * i + 60 * i + 15)
-          .text(samples[i])
-          .attr("fill", "#000000");
-      }
+      // d3.select(".legend-container").attr(
+      //   "transform",
+      //   `translate(${(width -
+      //     margin.left -
+      //     margin.right -
+      //     60 * (samples.length - 2)) /
+      //     2},${height - margin.bottom / 2 + 40})`
+      // );
+      // for (let i = 0; i < samples.length; i++) {
+      //   let legend_items = legend
+      //     .append("g")
+      //     .attr("class", "legend-times")
+      //     .attr("id", samples[i])
+      //     .style("cursor", "pointer")
+      //     .on("mouseover", function() {
+      //       const arr = [...samples];
+      //       const arr_backup = [...samples];
+      //       const id = d3.select(this).attr("id");
+      //       arr.splice(arr.indexOf(id), 1);
+      //       for (let item of arr) {
+      //         d3.selectAll(`.rect_${item}`)
+      //           .transition()
+      //           .duration(1000)
+      //           .style("opacity", 0);
+      //       }
+      //       for (let item of arr_backup) {
+      //         d3.selectAll(`.path_${item}`)
+      //           .transition()
+      //           .duration(1000)
+      //           .attr("fill-opacity", 0);
+      //       }
+      //     })
+      //     .on("mouseout", function() {
+      //       const arr = [...samples];
+      //       for (let item of arr) {
+      //         d3.selectAll(`.rect_${item}`)
+      //           .transition()
+      //           .duration(1000)
+      //           .style("opacity", 1);
+      //         d3.selectAll(`.path_${item}`)
+      //           .transition()
+      //           .duration(1000)
+      //           .attr("fill-opacity", 0.2);
+      //       }
+      //     });
+      //   legend_items
+      //     .append("rect")
+      //     .attr("y", 0)
+      //     .attr("x", 12 * i + 60 * i)
+      //     .attr("width", 12)
+      //     .attr("height", 12)
+      //     .attr("fill", color(i));
+      //   legend_items
+      //     .append("text")
+      //     .text("test")
+      //     .attr("y", 10)
+      //     .attr("x", 12 * i + 60 * i + 15)
+      //     .text(samples[i])
+      //     .attr("fill", "#000000");
+      //}
     } else {
       d3.select(".legend-container").attr(
         "transform",
@@ -1099,13 +1095,13 @@ class InteStripBarplot extends Component {
             const id = d3.select(this).attr("id");
             arr.splice(arr.indexOf(id), 1);
             for (let item of arr) {
-              d3.selectAll(`.rect_${item}`)
+              d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
                 .transition()
                 .duration(1000)
                 .style("opacity", 0);
             }
             for (let item of arr_backup) {
-              d3.selectAll(`.path_${item}`)
+              d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
                 .transition()
                 .duration(1000)
                 .attr("fill-opacity", 0);
@@ -1114,11 +1110,11 @@ class InteStripBarplot extends Component {
           .on("mouseout", function() {
             const arr = [...samples];
             for (let item of arr) {
-              d3.selectAll(`.rect_${item}`)
+              d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
                 .transition()
                 .duration(1000)
                 .style("opacity", 1);
-              d3.selectAll(`.path_${item}`)
+              d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
                 .transition()
                 .duration(1000)
                 .attr("fill-opacity", 0.2);
@@ -1184,47 +1180,65 @@ class InteStripBarplot extends Component {
 
       leftXArr.forEach((item, index) => {
         let group_detail = `group${index + 1}`;
+        let backup1 = [...newYSpotOtherArr[index * 2]].reverse();
+        let backup2 = [...newYSpotOtherArr[index * 2 + 1]].reverse();
+        let y3_detail = [...backup2];
+        let y4_detail = [...backup1];
+
         group_obj[group_detail] = {};
         group_obj[group_detail]["x1"] = item;
-        group_obj[group_detail]["y1"] = newYSpotOtherArr[index * 2];
+        group_obj[group_detail]["y1"] = backup1;
         group_obj[group_detail]["x2"] = rightXArr[index];
-        group_obj[group_detail]["y2"] = newYSpotOtherArr[index * 2 + 1];
+        group_obj[group_detail]["y2"] = backup2;
         group_obj[group_detail]["x3"] = rightXArr[index];
-        group_obj[group_detail]["y3"] = params.y(0);
+        group_obj[group_detail]["y3"] = y3_detail;
         group_obj[group_detail]["x4"] = item;
-        group_obj[group_detail]["y4"] = params.y(0);
+        group_obj[group_detail]["y4"] = y4_detail;
       });
 
       leftXArr.forEach((item, index) => {
         let group_detail = group_obj[`group${index + 1}`];
-        let y2_arr = group_detail["y2"].reverse();
-        let y1_arr = group_detail["y1"].reverse();
+        group_detail["y3"].shift();
+        group_detail["y4"].shift();
+        group_detail["y3"].push(params.y(0));
+        group_detail["y4"].push(params.y(0));
+      });
 
+      leftXArr.forEach((item, index) => {
+        let group_detail = group_obj[`group${index + 1}`];
+        let y1_arr = group_detail["y1"],
+          y2_arr = group_detail["y2"],
+          y3_arr = group_detail["y3"],
+          y4_arr = group_detail["y4"],
+          x1 = group_detail["x1"],
+          x2 = group_detail["x2"],
+          x3 = group_detail["x3"],
+          x4 = group_detail["x4"];
         y1_arr.forEach((items, i) => {
-          let x1 = group_detail["x1"],
-            x2 = group_detail["x2"],
-            x3 = group_detail["x3"],
-            x4 = group_detail["x4"];
           let y1 = items,
             y2 = y2_arr[i],
-            y3 = group_detail["y3"],
-            y4 = group_detail["y4"];
-
+            y3 = y3_arr[i],
+            y4 = y4_arr[i];
           let trendLine_g_other = trendLine_g.append("path");
-
           if (isTransition) {
             trendLine_g_other
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr("class", `path_${params.eventsArrReverse[i]}`)
+              .attr(
+                "class",
+                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
+              )
               .attr("fill-opacity", 0.2);
           } else {
             trendLine_g_other
               .transition()
-              .duration(2000)
+              .duration(1000)
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr("class", `path_${params.eventsArrReverse[i]}`)
+              .attr(
+                "class",
+                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
+              )
               .attr("fill-opacity", 0.2);
           }
         });
@@ -1368,9 +1382,9 @@ class InteStripBarplot extends Component {
                     isFontweight: true,
                     error: "文件上传成功",
                     dataSource_chart: dataSource,
-                    columns_chart: res.data.plot_data.columns,
-                    samples: [...res.data.plot_data.samples],
-                    eventsArr: [...res.data.plot_data.samples]
+                    columns_chart: res.data.plot_data.samples,
+                    samples: [...res.data.plot_data.columns],
+                    eventsArr: [...res.data.plot_data.columns]
                   },
                   () => {
                     timer = setTimeout(() => {

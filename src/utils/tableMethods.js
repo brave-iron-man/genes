@@ -195,14 +195,9 @@ const pollMethods = (callBack, code, image_url) => {
   });
 };
 
-const dataConversion = (originData, dataSource) => {
+const dataConversion = dataSource => {
   let totalArr = []; //所有的和
   let totalArr_other = []; //除了最后一项占比之和
-
-  originData.splice(0, 1);
-  for (let item of originData) {
-    item.splice(0, 1);
-  }
 
   for (let i = 0; i < dataSource.length; i++) {
     let total = dataSource[i].reduce((accumulator, curr) => {

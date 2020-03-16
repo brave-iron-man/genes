@@ -28,25 +28,75 @@ class SelectComponent extends Component {
   }
 }
 
+const heatMapColor = {
+  first_color: ["#D47F1A", "#F5F1E7", "#28A89B"],
+  second_color: ["#C51B7D", "#F8F0F4", "#4D9221"],
+  third_color: ["#B2182B", "#F8EFE9", "#2166AC"],
+  fourth_color: ["#0000FF", "#0CE2F2", "#FF0000"],
+  fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
+  sixth_color: ["#0000FF", "#ffffff", "#FF0000"],
+  seventh_color: ["#3399CC", "#ffffff", "#FF6666"]
+};
+const heatMapcoloArr = [
+  {
+    name: "BrBG",
+    value: "first_color",
+    icon: "icon-brbg"
+  },
+  {
+    name: "PiYG",
+    value: "second_color",
+    icon: "icon-piyg"
+  },
+  {
+    name: "RdBu",
+    value: "third_color",
+    icon: "icon-rdbu"
+  },
+  {
+    name: "bl2rd",
+    value: "fourth_color",
+    icon: "icon-blrd"
+  },
+  {
+    name: "gnbu",
+    value: "fifth_color",
+    icon: "icon-gnbu"
+  },
+  {
+    name: "Gwr-1",
+    value: "sixth_color",
+    icon: "icon-gwr"
+  },
+  {
+    name: "Bwr-1",
+    value: "seventh_color",
+    icon: "icon-bwr"
+  }
+];
+
 class SelectIconComponent extends Component {
   selectChange = value => {
     this.props.selectChartChange(value);
   };
 
   render() {
-    const { selectOptionsArr, value, labelName } = this.props;
+    const { value, labelName } = this.props;
     return (
       <div className="form-details">
         <span className="form-label">{labelName}</span>
         <div className="form-element">
           <Select defaultValue={value} onChange={this.selectChange}>
-            {selectOptionsArr.map((item, index) => {
+            {heatMapcoloArr.map((item, index) => {
               return (
                 <Option key={index} value={item.value}>
-                  <span style={{ position: "absolute", top: "-7px" }}>
-                    <IconFontSymbol icon={item.icon} style={fontSize} />
+                  <span style={{ position: "absolute", top: "-35px" }}>
+                    <IconFontSymbol
+                      icon={item.icon}
+                      style={{ fontSize: "100px" }}
+                    />
                   </span>
-                  <span style={{ marginRight: "55px" }}></span>
+                  <span style={{ marginRight: "110px" }}></span>
                   {item.name}
                 </Option>
               );
@@ -311,10 +361,13 @@ class SelectIconColumnComponent extends Component {
             {coloArr.map((item, index) => {
               return (
                 <Option key={index} value={item.value}>
-                  <span style={{ position: "absolute", top: "-7px" }}>
-                    <IconFontSymbol icon={item.icon} style={fontSize} />
+                  <span style={{ position: "absolute", top: "-35px" }}>
+                    <IconFontSymbol
+                      icon={item.icon}
+                      style={{ fontSize: "100px" }}
+                    />
                   </span>
-                  <span style={{ marginRight: "55px" }}></span>
+                  <span style={{ marginRight: "110px" }}></span>
                   {item.name}
                 </Option>
               );
@@ -684,5 +737,6 @@ export {
   InputAddonAnalysisComponent,
   IconFoldComponent,
   SelectIconColumnComponent,
-  valueArr
+  valueArr,
+  heatMapColor
 };

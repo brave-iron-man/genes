@@ -68,7 +68,6 @@ class ClassificationAnalysis extends Component {
       outsort: "inc",
       top: 20,
       level: "phylum",
-      downloadOptions: [],
       classificationLevelOption: [
         { name: "phylum", value: "phylum" },
         { name: "class", value: "class" },
@@ -104,7 +103,7 @@ class ClassificationAnalysis extends Component {
         x_title_size: "13",
         x_text_size: "13",
         x_text_font: "Arial",
-        x_text_rotate: "90",
+        x_text_rotate: "0",
         x_title_color: "#000000",
         x_text_color: "#000000"
       },
@@ -130,15 +129,17 @@ class ClassificationAnalysis extends Component {
       height: 0,
       margin: {
         top: 50,
-        right: 90,
-        bottom: 250,
+        right: 230,
+        bottom: 70,
         left: 70
       },
       dataSource_chart: [],
       columns_chart: [],
       samples: [],
-      eventsArr: []
+      eventsArr: [],
+      reSet: false
     };
+    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -157,8 +158,8 @@ class ClassificationAnalysis extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.9,
+            width: clientWidth * 1.0,
+            height: clientHeight * 0.8,
             eventsArr: [...this.state.samples]
           },
           () => {
@@ -244,11 +245,11 @@ class ClassificationAnalysis extends Component {
     this.setState({
       chartSet: chartSet
     });
-    // if (value) {
-    //   this.addTrendline(this.state.params_obj, true);
-    // } else {
-    //   this.addTrendline({}, false);
-    // }
+    if (value) {
+      this.addTrendline(this.state.params_obj, true);
+    } else {
+      this.addTrendline({}, false);
+    }
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -428,6 +429,7 @@ class ClassificationAnalysis extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    clearTimeout(this.timeOut);
   }
 
   drawChart = isTransition => {
@@ -444,7 +446,6 @@ class ClassificationAnalysis extends Component {
       yAxisSet,
       xAxisSet
     } = this.state;
-
     const color = valueArr[chartSet.color_name];
     const eventsArrReverse = eventsArr.reverse();
 
@@ -458,6 +459,7 @@ class ClassificationAnalysis extends Component {
       .attr("id", "svg")
       .attr("height", height)
       .attr("width", width);
+
     const x = d3
       .scaleBand()
       .domain(columns_chart)
@@ -474,7 +476,11 @@ class ClassificationAnalysis extends Component {
       .attr("class", "main-title-container")
       .append("text")
       .attr("class", "main-title-text")
-      .attr("transform", `translate(${width / 2} 25)`)
+      .attr(
+        "transform",
+        `translate(${(width - margin.right - margin.left) / 2 +
+          margin.left} 25)`
+      )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
       .attr("font-size", themeSet.main_title_size)
@@ -503,7 +509,8 @@ class ClassificationAnalysis extends Component {
       .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${width / 2} ${height - margin.bottom / 2 + 100})`
+        `translate(${(width - margin.right - margin.left) / 2 +
+          margin.left} ${height - margin.bottom / 2 + 30})`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -542,7 +549,7 @@ class ClassificationAnalysis extends Component {
       .call(
         d3
           .axisLeft(y)
-          .tickFormat(d => d + "%")
+          .tickFormat(d => d)
           .tickSize(3)
       );
     yLines_path
@@ -557,19 +564,20 @@ class ClassificationAnalysis extends Component {
       colorArr = [],
       react_g = svg.append("g");
 
+    let react_g_other;
+
     for (let i = 0; i < columns_chart.length; i++) {
       let sum_backup = 0,
         sum = 0,
         sum2 = 0,
         index = i,
         sample = columns_chart[i];
-      let react_g_other = react_g
+      react_g_other = react_g
         .selectAll(".rect")
-        .data(dataSource_chart)
+        .data(dataSource_chart[i])
         .enter()
         .append("rect")
         .attr("x", () => {
-          console.log(x(sample));
           return x(sample);
         })
         .attr("width", x.bandwidth())
@@ -581,7 +589,7 @@ class ClassificationAnalysis extends Component {
           return color[i];
         })
         .attr("class", (d, i) => {
-          return `rect_${samples[i]}`;
+          return `rect_${samples[i].replace(/[\s*|.]/g, "")}`;
         })
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
@@ -591,7 +599,7 @@ class ClassificationAnalysis extends Component {
             .text(columns_chart[index]);
           d3.select(".color-circle").style("background", color[i]);
           d3.select(".tips-name").text(samples[i] + ":");
-          d3.select(".tips-value").text(d[index] + "%");
+          d3.select(".tips-value").text(d + "%");
         })
         .on("mousemove", function() {
           const id = d3.select(this).attr("id");
@@ -608,41 +616,41 @@ class ClassificationAnalysis extends Component {
       if (isTransition) {
         react_g_other
           .attr("y", d => {
-            sum = sum + d[index];
+            sum = sum + d;
             YSpotArr.push(y(sum));
             return y(sum);
           })
           .attr("height", (d, i) => {
-            sum2 = sum2 + d[index];
+            sum2 = sum2 + d;
             if (i === 0) {
-              return y(0) - y(d[index]);
+              return y(0) - y(d);
             } else {
-              return y(sum2 - d[index]) - y(sum2);
+              return y(sum2 - d) - y(sum2);
             }
           })
           .attr("id", d => {
-            sum_backup = sum_backup + d[index];
+            sum_backup = sum_backup + d;
             return `${x(sample)}@@${y(sum_backup)}`;
           });
       } else {
         react_g_other
           .transition()
-          .duration(800)
+          .duration(1000)
           .attr("y", d => {
-            sum = sum + d[index];
+            sum = sum + d;
             YSpotArr.push(y(sum));
             return y(sum);
           })
           .attr("height", (d, i) => {
-            sum2 = sum2 + d[index];
+            sum2 = sum2 + d;
             if (i === 0) {
-              return y(0) - y(d[index]);
+              return y(0) - y(d);
             } else {
-              return y(sum2 - d[index]) - y(sum2);
+              return y(sum2 - d) - y(sum2);
             }
           })
           .attr("id", d => {
-            sum_backup = sum_backup + d[index];
+            sum_backup = sum_backup + d;
             return `${x(sample)}@@${y(sum_backup)}`;
           });
       }
@@ -663,11 +671,11 @@ class ClassificationAnalysis extends Component {
       params_obj: params_obj
     });
     //添加趋势线
-    // if (chartSet.style) {
-    //   this.addTrendline(params_obj, true, isTransition);
-    // } else {
-    //   this.addTrendline(params_obj, false, isTransition);
-    // }
+    if (chartSet.style) {
+      this.addTrendline(params_obj, true, isTransition);
+    } else {
+      this.addTrendline(params_obj, false, isTransition);
+    }
 
     //以下是图例的生成
     svg.append("g").attr("class", "legend-container");
@@ -675,7 +683,7 @@ class ClassificationAnalysis extends Component {
   };
 
   legendMethods = legend_pos => {
-    const { height, width, margin, samples, eventsArr, chartSet } = this.state;
+    const { width, margin, samples, eventsArr, chartSet } = this.state;
     const color = valueArr[chartSet.color_name];
 
     let legend = d3.select(".legend-container");
@@ -683,130 +691,68 @@ class ClassificationAnalysis extends Component {
       .selectAll("g")
       .remove();
 
-    if (legend_pos === "bottom") {
+    if (legend_pos !== "bottom") {
       d3.select(".legend-container").attr(
         "transform",
-        `translate(${(width -
-          margin.left -
-          margin.right -
-          60 * (samples.length - 2)) /
-          2 -
-          30},${height - margin.bottom / 2 + 40})`
-      );
-
-      for (let i = 0; i < samples.length; i++) {
-        let legend_items = legend
-          .append("g")
-          .attr("class", "legend-times")
-          .attr("id", samples[i])
-          .style("cursor", "pointer")
-          .on("mouseover", function() {
-            const arr = [...samples],
-              arr_backup = [...samples],
-              id = d3.select(this).attr("id");
-            arr.splice(arr.indexOf(id), 1);
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 0);
-            }
-            for (let item of arr_backup) {
-              d3.selectAll(`.path_${item}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0);
-            }
-          })
-          .on("mouseout", function() {
-            const arr = [...samples];
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 1);
-              d3.selectAll(`.path_${item}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0.2);
-            }
-          });
-
-        legend_items
-          .append("rect")
-          .attr("y", 0)
-          .attr("x", 12 * i + 60 * i)
-          .attr("width", 12)
-          .attr("height", 12)
-          .attr("fill", color[i]);
-
-        legend_items
-          .append("text")
-          .text("test")
-          .attr("y", 10)
-          .attr("x", 12 * i + 60 * i + 15)
-          .text(samples[i])
-          .attr("fill", "#000000");
-      }
-    } else {
-      d3.select(".legend-container").attr(
-        "transform",
-        `translate(${width - margin.right / 2 - 40},${(height -
-          margin.bottom -
-          (samples.length - 2) * 12) /
-          2})`
+        `translate(${width - margin.right + 10},50)`
       );
       for (let i = 0; i < eventsArr.length; i++) {
         let legend_items = legend
           .append("g")
           .attr("class", "legend-items")
           .attr("id", eventsArr[i])
-          .style("cursor", "pointer")
-          .on("mouseover", function() {
-            const arr = [...samples],
-              arr_backup = [...samples],
-              id = d3.select(this).attr("id");
-            arr.splice(arr.indexOf(id), 1);
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 0);
-            }
-            for (let item of arr_backup) {
-              d3.selectAll(`.path_${item}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0);
-            }
-          })
-          .on("mouseout", function() {
-            const arr = [...samples];
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 1);
-              d3.selectAll(`.path_${item}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0.2);
-            }
-          });
+          .style("cursor", "pointer");
+
         legend_items
           .append("rect")
           .attr("x", 0)
-          .attr("y", 12 * i + 10 * i)
-          .attr("width", 12)
-          .attr("height", 12)
+          .attr("y", 11 * i + 4 * i)
+          .attr("width", 11)
+          .attr("height", 11)
           .attr("fill", color[eventsArr.length - 1 - i]);
         legend_items
           .append("text")
-          .text("test")
-          .attr("x", 20)
-          .attr("y", 12 * i + 10 * i + 10)
+          .attr("x", 15)
+          .attr("y", 11 * i + 4 * i + 10)
           .text(eventsArr[i])
-          .attr("fill", "#000000");
+          .attr("fill", "#000000")
+          .attr("font-size", "11px");
+
+        this.timeOut = setTimeout(() => {
+          legend_items
+            .on("mouseover", function() {
+              const arr = [...samples],
+                arr_backup = [...samples],
+                id = d3.select(this).attr("id");
+              arr.splice(arr.indexOf(id), 1);
+
+              for (let item of arr) {
+                d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
+                  .transition()
+                  .duration(1000)
+                  .style("opacity", 0.2);
+              }
+              for (let item of arr_backup) {
+                d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
+                  .transition()
+                  .duration(1000)
+                  .attr("fill-opacity", 0);
+              }
+            })
+            .on("mouseout", function() {
+              const arr = [...samples];
+              for (let item of arr) {
+                d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
+                  .transition()
+                  .duration(1000)
+                  .style("opacity", 1);
+                d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
+                  .transition()
+                  .duration(1000)
+                  .attr("fill-opacity", 0.3);
+              }
+            });
+        }, 1000);
       }
     }
   };
@@ -820,94 +766,112 @@ class ClassificationAnalysis extends Component {
     return newArray;
   };
 
-  // addTrendline = (params, isAdd, isTransition) => {
-  //   if (isAdd) {
-  //     const leftXArr = [],
-  //       rightXArr = [],
-  //       newYSpotArr = this.group(params.YSpotArr, params.samples.length),
-  //       newYSpotArrBackUp = this.group(params.YSpotArr, params.samples.length),
-  //       newColorArr = [...new Set(params.colorArr)].reverse(),
-  //       trendLine_g = params.svg
-  //         .append("g")
-  //         .attr("class", "trend-line-container");
+  addTrendline = (params, isAdd, isTransition) => {
+    if (isAdd) {
+      const leftXArr = [],
+        rightXArr = [],
+        newYSpotArr = this.group(params.YSpotArr, params.samples.length),
+        newYSpotArrBackUp = this.group(params.YSpotArr, params.samples.length),
+        newColorArr = [...new Set(params.colorArr)].reverse(),
+        trendLine_g = params.svg
+          .append("g")
+          .attr("class", "trend-line-container");
 
-  //     for (let item of params.columns_chart) {
-  //       leftXArr.push(params.x(item) + params.x.bandwidth());
-  //       rightXArr.push(params.x(item));
-  //     }
+      for (let item of params.columns_chart) {
+        leftXArr.push(params.x(item) + params.x.bandwidth());
+        rightXArr.push(params.x(item));
+      }
+      leftXArr.pop();
+      rightXArr.shift();
+      newYSpotArrBackUp.pop();
+      newYSpotArrBackUp.shift();
 
-  //     leftXArr.pop();
-  //     rightXArr.shift();
-  //     newYSpotArrBackUp.pop();
-  //     newYSpotArrBackUp.shift();
+      newYSpotArrBackUp.forEach(item => {
+        item.forEach(items => {
+          item.push(items);
+        });
+      });
 
-  //     newYSpotArrBackUp.forEach(item => {
-  //       item.forEach(items => {
-  //         item.push(items);
-  //       });
-  //     });
+      const backupArr_beforeflat = newYSpotArrBackUp.flat("Infinity");
+      const newYSpotOtherArr = this.group(
+          backupArr_beforeflat,
+          params.samples.length
+        ),
+        group_obj = {};
 
-  //     const backupArr_beforeflat = newYSpotArrBackUp.flat("Infinity"),
-  //       newYSpotOtherArr = this.group(
-  //         backupArr_beforeflat,
-  //         params.samples.length
-  //       ),
-  //       group_obj = {};
+      newYSpotOtherArr.unshift(newYSpotArr[0]);
+      newYSpotOtherArr.push(newYSpotArr[newYSpotArr.length - 1]);
 
-  //     newYSpotOtherArr.unshift(newYSpotArr[0]);
-  //     newYSpotOtherArr.push(newYSpotArr[newYSpotArr.length - 1]);
+      leftXArr.forEach((item, index) => {
+        let group_detail = `group${index + 1}`;
+        let backup1 = [...newYSpotOtherArr[index * 2]].reverse();
+        let backup2 = [...newYSpotOtherArr[index * 2 + 1]].reverse();
+        let y3_detail = [...backup2];
+        let y4_detail = [...backup1];
 
-  //     leftXArr.forEach((item, index) => {
-  //       let group_detail = `group${index + 1}`;
-  //       group_obj[group_detail] = {};
-  //       group_obj[group_detail]["x1"] = item;
-  //       group_obj[group_detail]["y1"] = newYSpotOtherArr[index * 2];
-  //       group_obj[group_detail]["x2"] = rightXArr[index];
-  //       group_obj[group_detail]["y2"] = newYSpotOtherArr[index * 2 + 1];
-  //       group_obj[group_detail]["x3"] = rightXArr[index];
-  //       group_obj[group_detail]["y3"] = params.y(0);
-  //       group_obj[group_detail]["x4"] = item;
-  //       group_obj[group_detail]["y4"] = params.y(0);
-  //     });
+        group_obj[group_detail] = {};
+        group_obj[group_detail]["x1"] = item;
+        group_obj[group_detail]["y1"] = backup1;
+        group_obj[group_detail]["x2"] = rightXArr[index];
+        group_obj[group_detail]["y2"] = backup2;
+        group_obj[group_detail]["x3"] = rightXArr[index];
+        group_obj[group_detail]["y3"] = y3_detail;
+        group_obj[group_detail]["x4"] = item;
+        group_obj[group_detail]["y4"] = y4_detail;
+      });
 
-  //     leftXArr.forEach((item, index) => {
-  //       let group_detail = group_obj[`group${index + 1}`],
-  //         y2_arr = group_detail["y2"].reverse(),
-  //         y1_arr = group_detail["y1"].reverse();
+      leftXArr.forEach((item, index) => {
+        let group_detail = group_obj[`group${index + 1}`];
+        group_detail["y3"].shift();
+        group_detail["y4"].shift();
+        group_detail["y3"].push(params.y(0));
+        group_detail["y4"].push(params.y(0));
+      });
 
-  //       y1_arr.forEach((items, i) => {
-  //         let x1 = group_detail["x1"],
-  //           x2 = group_detail["x2"],
-  //           x3 = group_detail["x3"],
-  //           x4 = group_detail["x4"];
-  //         let y1 = items,
-  //           y2 = y2_arr[i],
-  //           y3 = group_detail["y3"],
-  //           y4 = group_detail["y4"];
-
-  //         let trendLine_g_other = trendLine_g.append("path");
-
-  //         if (isTransition) {
-  //           trendLine_g_other
-  //             .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
-  //             .attr("fill", newColorArr[i])
-  //             .attr("class", `path_${params.eventsArrReverse[i]}`)
-  //             .attr("fill-opacity", 0.2);
-  //         } else {
-  //           trendLine_g_other
-  //             .transition()
-  //             .duration(1000)
-  //             .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
-  //             .attr("fill", newColorArr[i])
-  //             .attr("class", `path_${params.eventsArrReverse[i]}`)
-  //             .attr("fill-opacity", 0.2);
-  //         }
-  //       });
-  //     });
-  //   } else {
-  //     d3.select(".trend-line-container").remove();
-  //   }
-  // };
+      leftXArr.forEach((item, index) => {
+        let group_detail = group_obj[`group${index + 1}`];
+        let y1_arr = group_detail["y1"],
+          y2_arr = group_detail["y2"],
+          y3_arr = group_detail["y3"],
+          y4_arr = group_detail["y4"],
+          x1 = group_detail["x1"],
+          x2 = group_detail["x2"],
+          x3 = group_detail["x3"],
+          x4 = group_detail["x4"];
+        y1_arr.forEach((items, i) => {
+          let y1 = items,
+            y2 = y2_arr[i],
+            y3 = y3_arr[i],
+            y4 = y4_arr[i];
+          let trendLine_g_other = trendLine_g.append("path");
+          if (isTransition) {
+            trendLine_g_other
+              .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
+              .attr("fill", newColorArr[i])
+              .attr(
+                "class",
+                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
+              )
+              .attr("fill-opacity", 0.3);
+          } else {
+            trendLine_g_other
+              .transition()
+              .duration(1000)
+              .delay(300)
+              .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
+              .attr("fill", newColorArr[i])
+              .attr(
+                "class",
+                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
+              )
+              .attr("fill-opacity", 0.3);
+          }
+        });
+      });
+    } else {
+      d3.select(".trend-line-container").remove();
+    }
+  };
 
   rotateMethods = (params, rotate) => {
     const { xAxisSet } = this.state;
@@ -998,7 +962,7 @@ class ClassificationAnalysis extends Component {
         let originalResponse = dataReorganization([
           ...res.data.table.table_data
         ]);
-        let dataSource_chart = dataConversion(show_data, plot_data);
+        let dataSource_chart = dataConversion(plot_data);
         this.setState(
           {
             columns_chart: [...res.data.table.plot_data.samples],
@@ -1010,10 +974,14 @@ class ClassificationAnalysis extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            loading: false
+            loading: false,
+            reSet: true
           },
           () => {
             this.resizeChange();
+            this.setState({
+              reSet: false
+            });
           }
         );
       } else {
@@ -1107,7 +1075,6 @@ class ClassificationAnalysis extends Component {
       plainOptions,
       dataSource,
       columns,
-      downloadOptions,
       loading,
       chartSet,
       themeSet,
@@ -1117,7 +1084,6 @@ class ClassificationAnalysis extends Component {
       recordValue,
       runRecordValue
     } = this.state;
-
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -1154,14 +1120,14 @@ class ClassificationAnalysis extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview"
+                  className="project-overview chart-container"
                   style={{
-                    height: "700px",
+                    height: "600px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}
                 >
-                  <div className="chart">
+                  <div className="charts">
                     <div className="bar-container"></div>
                     <div className="tool-tips">
                       <div>
@@ -1191,7 +1157,10 @@ class ClassificationAnalysis extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="classificationAnalysis"
                   />
                   <TableComponent
                     columns={columns}
