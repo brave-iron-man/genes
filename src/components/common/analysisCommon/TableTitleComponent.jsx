@@ -80,18 +80,18 @@ class TableTitleComponent extends Component {
     window.location.href = value;
   };
 
-  downloadButton = () => {
+  downloadButton = value => {
     let fields = [];
     this.state.columns.forEach(item => {
       fields.push(item.dataIndex);
     });
-    const json2csvParser = new Parser({ delimiter: "\t" });
-    const tsv = json2csvParser.parse(this.state.dataSource);
+    let json2csvParser = new Parser({ delimiter: "\t" });
+    const data = json2csvParser.parse(this.state.dataSource);
 
-    let blob = new Blob(["\ufeff" + tsv], { type: "text/tsv" });
+    let blob = new Blob([data], { type: `text/${value}` });
     let pom = document.createElement("a");
     pom.setAttribute("href", URL.createObjectURL(blob));
-    pom.setAttribute("download", this.props.fileName + ".tsv");
+    pom.setAttribute("download", this.props.fileName + `.${value}`);
     if (document.createEvent) {
       var event = document.createEvent("MouseEvents");
       event.initEvent("click", true, true);
@@ -139,7 +139,10 @@ class TableTitleComponent extends Component {
     const secondMenu = (
       <Menu>
         <Menu.Item>
-          <a onClick={() => this.downloadButton()}>下载 tsv 文件</a>
+          <a onClick={() => this.downloadButton("tsv")}>下载 tsv 文件</a>
+        </Menu.Item>
+        <Menu.Item>
+          <a onClick={() => this.downloadButton("xls")}>下载 xls 文件</a>
         </Menu.Item>
       </Menu>
     );
