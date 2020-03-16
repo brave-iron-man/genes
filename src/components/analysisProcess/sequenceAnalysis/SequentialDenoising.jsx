@@ -4,25 +4,21 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import {
   SelectComponent,
-  CheckboxComponent,
-  SelectAnalysisComponent
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { customPanelStyle, plotColor } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
-import Zmage from "react-zmage";
 import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod,
-  pollMethods
+  removeColPickMethod
 } from "../../../utils/tableMethods";
 import $ from "jquery";
 import md5 from "md5";
@@ -51,18 +47,13 @@ class SequentialDenoising extends Component {
     super(props);
     this.state = {
       project_id: "",
-      tableFile: "",
       downloadOptions: [],
-      tableOptions: [],
       searchValue: "",
       plainOptions: [],
       columns: [],
       columns_backend: [],
       originalData: [],
       dataSource: [],
-      img_data: "",
-      png_url: "",
-      pdf_url: "",
       reSet: false,
       loading: false,
       selected: [true, false],
@@ -97,10 +88,8 @@ class SequentialDenoising extends Component {
         y_text_font: "sans",
         y_title_color: "#000000",
         y_text_color: "#000000"
-      },
-      updateing: true
+      }
     };
-    this.timer = null;
   }
 
   componentDidMount() {
@@ -113,39 +102,11 @@ class SequentialDenoising extends Component {
     this.dataFromRequest(param);
   }
 
-  updateChartMethods = (poll_code, image_url) => {
-    pollMethods(
-      callbackValue => {
-        this.pollMethodsCallBack();
-        if (callbackValue.state === "finish") {
-          this.setState(
-            {
-              reSet: true,
-              png_url: callbackValue.png_url,
-              pdf_url: callbackValue.pdf_url
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-            }
-          );
-        } else {
-          if (callbackValue === "error") {
-            message.error("绘图失败！");
-          }
-        }
-      },
-      poll_code,
-      image_url
-    );
-  };
-
   dataFromRequest = param => {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.sequentialDenoisingApi, param).then(res => {
+    handleFetchPostJson(processApi.denoise, param).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
         let originalResponse = dataReorganization(table_data);
@@ -155,27 +116,17 @@ class SequentialDenoising extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            reSet: true,
-            img_data: res.data.img_data,
-            png_url: res.data.png_url,
-            pdf_url: res.data.pdf_url,
             downloadOptions: res.data.table.down_table,
-            tableOptions: res.data.select_content,
-            tableFile: res.data.select_content[0],
-            loading: false
+            dataSource: originalResponse.data,
+            loading: false,
+            reSet: true
           },
           () => {
             this.setState({
-              dataSource: originalResponse.data,
               reSet: false
             });
           }
         );
-
-        this.updateChartMethods(this.state.poll_code, res.data.img_data);
-        this.timer = setInterval(() => {
-          this.updateChartMethods(this.state.poll_code, res.data.img_data);
-        }, 2000);
       } else {
         message.error(res.data.message);
       }
@@ -207,23 +158,6 @@ class SequentialDenoising extends Component {
         this.searchChange(this.state.searchValue);
       }
     );
-  };
-
-  selectChange = value => {
-    this.state.tableFile = value;
-  };
-
-  callback = key => {
-    if (key === "secondTab") {
-      this.setState(
-        {
-          reSet: true
-        },
-        () => {
-          this.state.reSet = false;
-        }
-      );
-    }
   };
 
   selectClick = index => {
@@ -377,60 +311,23 @@ class SequentialDenoising extends Component {
 
   submitClick = () => {};
 
-  updateChart = () => {
-    const chartParam = {
-      ...this.state.chartSet,
-      ...this.state.themeSet,
-      ...this.state.xAxisSet,
-      ...this.state.yAxisSet
-    };
-    chartParam["add_grid"] = chartParam.add_grid === true ? "TRUE" : "FALSE";
-    chartParam["project_id"] = this.state.project_id;
-    handleFetchPostJson(processApi.sequencesApi, chartParam).then(res => {
-      if (res.data.code === 2000) {
-        this.setState({
-          updateing: true
-        });
-        this.timer = setInterval(() => {
-          this.updateChartMethods(this.state.poll_code, this.state.img_data);
-        }, 2000);
-      } else {
-        message.error(res.data.message);
-      }
-    });
-  };
-
-  pollMethodsCallBack = () => {
-    this.setState({
-      updateing: false
-    });
-    clearInterval(this.timer);
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
-    clearInterval(this.timer);
   }
 
   render() {
     const {
-      tableOptions,
-      tableFile,
       columns,
       plainOptions,
       dataSource,
       downloadOptions,
-      reSet,
-      img_data,
-      png_url,
-      pdf_url,
       loading,
+      reSet,
       selected,
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet,
-      updateing
+      yAxisSet
     } = this.state;
 
     return (
@@ -441,15 +338,39 @@ class SequentialDenoising extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab">
+              <TabPane
+                tab={
+                  <span>
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
+                    图(Figures)
+                  </span>
+                }
+                key="firstTab"
+              >
+                <div className="project-overview">
+                  <div className="image-container">
+                    <div className="no-image-container">
+                      <img
+                        className="no-image"
+                        src={require("../../../image/no_image.png")}
+                      />
+                      <div className="bottom-text">暂无图片</div>
+                    </div>
+                  </div>
+                </div>
+              </TabPane>
               <TabPane
                 tab={
                   <span>
                     <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
-                    序列去噪/聚类统计
+                    表(Tables)
                   </span>
                 }
-                key="firstTab"
+                key="secondTab"
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
@@ -458,6 +379,8 @@ class SequentialDenoising extends Component {
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
+                    columns={columns}
+                    dataSource={dataSource}
                     reSet={reSet}
                   />
                   <TableComponent
@@ -467,45 +390,10 @@ class SequentialDenoising extends Component {
                   />
                 </div>
               </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    序列分布与统计图
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview">
-                  {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
-                    />
-                  )}
-                  <div className="image-container">
-                    <div className="image">
-                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
-                    </div>
-                    {updateing && (
-                      <div>
-                        <div className="image-mark"></div>
-                        <div className="image-mark-spin">
-                          <Spin size="large" tip="正在绘图..." />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs defaultActiveKey="1">
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={sequentialDenoising_data} />
@@ -513,26 +401,18 @@ class SequentialDenoising extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container">
-                    <SelectAnalysisComponent
-                      value={tableFile}
-                      selectOptionsArr={tableOptions}
-                      selectChange={this.selectChange}
-                      labelName="表格文件"
-                    />
+                  <div style={{ textAlign: "center", color: "#ccc" }}>
+                    暂无数据
                   </div>
-                  <div className="button-container">
-                    {tableOptions.length === 1 || tableOptions.length === 0 ? (
-                      <Button disabled>运行</Button>
-                    ) : (
-                      <Button
-                        className="form-content-button"
-                        onClick={this.submitClick}
-                      >
-                        运行
-                      </Button>
-                    )}
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    disabled
+                    // className="form-content-button"
+                    // onClick={this.submitClick}
+                  >
+                    运行
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -546,7 +426,8 @@ class SequentialDenoising extends Component {
                     onChange={this.collapseChange}
                   >
                     <Panel
-                      header="图表设置"
+                      disabled
+                      header="全局调整"
                       key="chartSet"
                       style={customPanelStyle}
                     >
@@ -598,6 +479,7 @@ class SequentialDenoising extends Component {
                       </div>
                     </Panel>
                     <Panel
+                      disabled
                       header="主标题设置"
                       key="themeSet"
                       style={customPanelStyle}
@@ -623,6 +505,7 @@ class SequentialDenoising extends Component {
                       </div>
                     </Panel>
                     <Panel
+                      disabled
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
@@ -675,6 +558,7 @@ class SequentialDenoising extends Component {
                       </div>
                     </Panel>
                     <Panel
+                      disabled
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
@@ -720,17 +604,14 @@ class SequentialDenoising extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                <div className="update-chart-container">
-                  {updateing ? (
+                {/* <div className="update-chart-container">
                     <div className="button-element">
                       <Icon type="loading" /> 绘图中
                     </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
+                    <div className="button-element" >
                       更新绘图
                     </div>
-                  )}
-                </div>
+                </div> */}
               </TabPane>
             </Tabs>
           </div>

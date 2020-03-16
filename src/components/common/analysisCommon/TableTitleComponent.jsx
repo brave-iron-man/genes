@@ -134,7 +134,7 @@ class TableTitleComponent extends Component {
         </div>
         <div className="search-content">
           <Input
-            placeholder="搜索具体列表"
+            placeholder="搜索内容"
             prefix={<Icon type="search" />}
             onChange={this.searchChange}
           />

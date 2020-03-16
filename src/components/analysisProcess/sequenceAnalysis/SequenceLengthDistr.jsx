@@ -98,6 +98,7 @@ class SequentialDenoising extends Component {
       plotData: [],
       selected: [true, false],
       selectedValue: ["v", "h"],
+      reSet: false,
 
       recordValue: "",
       newPlan: true,
@@ -662,9 +663,13 @@ class SequentialDenoising extends Component {
             downloadOptions: res.data.table.down_table,
             dataSource: originalResponse.data,
             plotData: res.data.table.plot_data.plot,
-            loading: false
+            loading: false,
+            reSet: true
           },
           () => {
+            this.setState({
+              reSet: false
+            });
             this.highchartsFn();
           }
         );
@@ -713,8 +718,8 @@ class SequentialDenoising extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    if (!this.state.plotData.length) {
-      message.warn("暂无数据！");
+    if (!this.state.dataSource.length) {
+      message.error("暂无数据！");
       return;
     }
     if (type === "print") {
@@ -758,6 +763,7 @@ class SequentialDenoising extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
+      reSet,
       newPlan,
       recordValue,
       runRecordValue,
@@ -829,6 +835,9 @@ class SequentialDenoising extends Component {
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
+                    columns={columns}
+                    dataSource={dataSource}
+                    reSet={reSet}
                   />
                   <TableComponent
                     columns={columns}

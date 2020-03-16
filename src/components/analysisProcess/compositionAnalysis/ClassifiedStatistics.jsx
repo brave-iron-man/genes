@@ -94,6 +94,7 @@ const legendPos = {
 };
 const long_chapter = "2_compositon/2.1_taxa_stats";
 const chapter = "taxa_stats";
+
 class ClassifiedStatistics extends Component {
   constructor(props) {
     super(props);
@@ -109,6 +110,7 @@ class ClassifiedStatistics extends Component {
       isSpin: false,
       selected: [true, false],
       selectedValue: ["v", "h"],
+      reSet: false,
       chartSet: {
         color_name: "first_color",
         // color_name: "Accent",
@@ -205,10 +207,6 @@ class ClassifiedStatistics extends Component {
     this.chartInstance = Highcharts.chart("highcharts-statistics", {
       chart: {
         type: "column",
-        // animation: false,
-        animation: {
-          easing: "linear"
-        },
         inverted: chartSet.type === "v" ? false : true
       },
       colors: valueArr[chartSet.color_name],
@@ -830,10 +828,14 @@ class ClassifiedStatistics extends Component {
             dataSource: originalResponse.data,
             plotData: res.data.table.plot_data.series,
             categories: res.data.table.plot_data.xAxis,
-            loading: false
+            loading: false,
+            reSet: true
           },
           () => {
             this.highchartsFn();
+            this.setState({
+              reSet: false
+            });
           }
         );
       } else {
@@ -881,6 +883,10 @@ class ClassifiedStatistics extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    if (!this.state.dataSource.length) {
+      message.error("暂无数据！");
+      return;
+    }
     if (type === "print") {
       this.chartInstance.print();
     } else {
@@ -927,6 +933,7 @@ class ClassifiedStatistics extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
+      reSet,
       newPlan,
       recordValue,
       runRecordValue,
@@ -996,6 +1003,9 @@ class ClassifiedStatistics extends Component {
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
+                    columns={columns}
+                    dataSource={dataSource}
+                    reSet={reSet}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
                   <div style={{ position: "relative", top: "-100px" }}>

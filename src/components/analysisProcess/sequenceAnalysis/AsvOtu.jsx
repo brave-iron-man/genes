@@ -1,5 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Spin } from "antd";
+import {
+  Tabs,
+  Icon,
+  Collapse,
+  message,
+  Spin,
+  Menu,
+  Dropdown,
+  Tooltip
+} from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
@@ -26,7 +35,6 @@ class AsvOtu extends Component {
     super(props);
     this.state = {
       project_id: "",
-      dataFile: "ASV",
       levelingDepth: "",
       downloadOptions: [],
       searchValue: "",
@@ -48,6 +56,10 @@ class AsvOtu extends Component {
       project_id: param_data ? param_data.project_id : ""
     };
     this.dataFromRequest(param);
+    this.abundTable({
+      project_id: param_data.project_id,
+      flat: "unflat"
+    });
   }
 
   dataFromRequest = param => {
@@ -74,6 +86,12 @@ class AsvOtu extends Component {
       } else {
         message.error(res.data.message);
       }
+    });
+  };
+
+  abundTable = params => {
+    handleFetchPostJson(processApi.abund_table, params).then(res => {
+      console.log(res);
     });
   };
 
@@ -124,12 +142,6 @@ class AsvOtu extends Component {
     });
   };
 
-  selectChange = value => {
-    this.setState({
-      dataFile: value
-    });
-  };
-
   inputChange = e => {
     this.setState({
       levelingDepth: e.target.value
@@ -140,7 +152,6 @@ class AsvOtu extends Component {
 
   render() {
     const {
-      dataFile,
       dataSource,
       columns,
       plainOptions,
@@ -149,6 +160,30 @@ class AsvOtu extends Component {
       reSet,
       isSpin
     } = this.state;
+    const menu = (
+      <Menu>
+        <Menu.Item>
+          <div
+            style={{ textAlign: "center", color: "#1d6af2" }}
+            onClick={() => {
+              console.log(1);
+            }}
+          >
+            11111
+          </div>
+        </Menu.Item>
+        <Menu.Item>
+          <div
+            style={{ textAlign: "center" }}
+            onClick={() => {
+              console.log(1);
+            }}
+          >
+            22222
+          </div>
+        </Menu.Item>
+      </Menu>
+    );
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -198,13 +233,47 @@ class AsvOtu extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview">
+                <div className="project-overview left-process-overview asvOtu-project-overview">
+                  <Tooltip
+                    title={
+                      <span>
+                        本表仅展示部分数据，
+                        <br />
+                        可点击下载全部数据
+                      </span>
+                    }
+                    placement="top"
+                    overlayStyle={{ whiteSpace: "nowrap" }}
+                  >
+                    <Dropdown
+                      trigger={["click"]}
+                      overlay={menu}
+                      placement="bottomCenter"
+                      getPopupContainer={() => {
+                        return document.getElementById("asvOtu");
+                      }}
+                    >
+                      <div id="asvOtu">
+                        <IconFont
+                          icon="icon-form"
+                          style={{ marginRight: "5px" }}
+                        />
+                        <span>表格切换</span>
+                        <Icon
+                          type="down"
+                          style={{ marginBottom: -3, fontSize: 12 }}
+                        />
+                      </div>
+                    </Dropdown>
+                  </Tooltip>
                   <TableTitleComponent
                     title="ASV 丰度表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
+                    columns={columns}
+                    dataSource={dataSource}
                     reSet={reSet}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />

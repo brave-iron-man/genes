@@ -101,7 +101,7 @@
     right: 0px;
     display: flex;
     justify-content: flex-end;
-    z-index: 98;
+    z-index: 97;
     .title-text {
       margin-right: 100px;
       padding-top: 5px;
@@ -132,8 +132,31 @@
       }
     }
   }
+  #asvOtu {
+    position: absolute;
+    right: 280px;
+    width: 100px;
+    height: 32px;
+    z-index: 98;
+    border-radius: 2px;
+    background: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+  }
 }
-
+.asvOtu-project-overview {
+  .table-titles-container {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .title-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 .other-table-container {
   width: 70%;
   table {

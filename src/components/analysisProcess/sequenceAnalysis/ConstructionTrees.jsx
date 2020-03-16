@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import { Tabs, Icon, Collapse, Table, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -12,16 +12,32 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const columns = [
+  {
+    title: "名称",
+    dataIndex: "name"
+  },
+  {
+    title: "下载链接",
+    dataIndex: "download"
+  }
+];
 
+// 树名中英转换
+const treeObj = {
+  "unrooted_tree.tre": "无根树文件",
+  "rooted_tree.tre": "有根树文件",
+  "unrooted_tree.qza": "无根树的QIIME2格式文件",
+  "rooted_tree.qza": "有根树的QIIME2格式文件"
+};
 class ConstructionTrees extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      classificationLevel: "phylum",
-      abundanceRatio: ">1%",
       topData: "",
       isImage: false,
-      tree_file_url: ""
+      tree_file_url: "",
+      dataSource: []
     };
   }
 
@@ -31,6 +47,7 @@ class ConstructionTrees extends Component {
       project_id: param_data ? param_data.project_id : ""
     };
     this.dataFromRequest(param);
+    this.getTree(param);
   }
 
   dataFromRequest = param => {
@@ -43,6 +60,26 @@ class ConstructionTrees extends Component {
     });
   };
 
+  // 获取各种树文件
+  getTree = param => {
+    handleFetchPostJson(processApi.tree, param).then(res => {
+      if (res && res.data.code === 2000) {
+        let dataSource = [];
+        res.data.table.forEach((item, index) => {
+          dataSource.push({
+            key: item.name,
+            name: treeObj[item.name],
+            download: <a href={item.url}>{item.name}</a>
+          });
+        });
+        this.setState({
+          dataSource: dataSource
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
   downLoadTreeFile = () => {
     window.location.href = this.state.tree_file_url;
   };
@@ -60,7 +97,7 @@ class ConstructionTrees extends Component {
   submitClick = () => {};
 
   render() {
-    const { classificationLevel, abundanceRatio, isImage } = this.state;
+    const { isImage, dataSource } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -112,6 +149,14 @@ class ConstructionTrees extends Component {
               >
                 <div className="project-overview">
                   <a onClick={this.downLoadTreeFile}>点击下载树文件</a>
+                  <div style={{ marginTop: "20px" }}>
+                    <Table
+                      columns={columns}
+                      dataSource={dataSource}
+                      pagination={false}
+                      bordered={true}
+                    />
+                  </div>
                   <div style={{ marginTop: "20px" }}>
                     <p>
                       树文件以Newick格式保存(

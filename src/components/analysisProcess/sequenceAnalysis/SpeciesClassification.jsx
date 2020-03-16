@@ -123,6 +123,7 @@ class SpeciesClassification extends Component {
       selectedValue: ["v", "h"],
       analysisVisible: false,
       groupVisible: false,
+      reSet: false,
       chartSet: {
         color_name: "first_color",
         // color_name: "Accent",
@@ -822,9 +823,13 @@ class SpeciesClassification extends Component {
             dataSource: originalResponse.data,
             plotData: res.data.table.plot_data.series,
             categories: res.data.table.plot_data.xAxis,
-            loading: false
+            loading: false,
+            reSet: true
           },
           () => {
+            this.setState({
+              reSet: false
+            });
             this.highchartsFn();
           }
         );
@@ -873,6 +878,10 @@ class SpeciesClassification extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    if (!this.state.dataSource.length) {
+      message.error("暂无数据！");
+      return;
+    }
     if (type === "print") {
       this.chartInstance.print();
     } else {
@@ -926,6 +935,7 @@ class SpeciesClassification extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
+      reSet,
       newPlan,
       recordValue,
       runRecordValue,
@@ -999,6 +1009,9 @@ class SpeciesClassification extends Component {
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={reSet}
                   />
                   <TableComponent dataSource={dataSource} columns={columns} />
                 </div>
