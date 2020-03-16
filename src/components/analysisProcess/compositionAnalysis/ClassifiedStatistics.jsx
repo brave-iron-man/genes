@@ -100,7 +100,7 @@ class ClassifiedStatistics extends Component {
     super(props);
     this.state = {
       project_id: "",
-      downloadOptions: [],
+      // downloadOptions: [],
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -824,7 +824,7 @@ class ClassifiedStatistics extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.table.down_table,
+            // downloadOptions: res.data.table.down_table,
             dataSource: originalResponse.data,
             plotData: res.data.table.plot_data.series,
             categories: res.data.table.plot_data.xAxis,
@@ -925,7 +925,7 @@ class ClassifiedStatistics extends Component {
       columns,
       plainOptions,
       dataSource,
-      downloadOptions,
+      // downloadOptions,
       isSpin,
       selected,
       chartSet,
@@ -1002,10 +1002,11 @@ class ClassifiedStatistics extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
+                    // downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
+                    fileName="各水平微生物分类单元数统计表"
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
                   <div style={{ position: "relative", top: "-100px" }}>

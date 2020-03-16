@@ -87,7 +87,7 @@ class SequentialDenoising extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadOptions: [],
+      // downloadOptions: [],
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -660,7 +660,7 @@ class SequentialDenoising extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.table.down_table,
+            // downloadOptions: res.data.table.down_table,
             dataSource: originalResponse.data,
             plotData: res.data.table.plot_data.plot,
             loading: false,
@@ -756,7 +756,7 @@ class SequentialDenoising extends Component {
       columns,
       plainOptions,
       dataSource,
-      downloadOptions,
+      // downloadOptions,
       loading,
       selected,
       chartSet,
@@ -830,14 +830,15 @@ class SequentialDenoising extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="每样本测序量统计表"
+                    title="序列长度表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
+                    // downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
+                    fileName="序列长度表"
                   />
                   <TableComponent
                     columns={columns}

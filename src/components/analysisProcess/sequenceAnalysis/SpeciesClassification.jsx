@@ -112,7 +112,7 @@ class SpeciesClassification extends Component {
     super(props);
     this.state = {
       project_id: "",
-      downloadOptions: [],
+      // downloadOptions: [],
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -819,7 +819,7 @@ class SpeciesClassification extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.table.down_table,
+            // downloadOptions: res.data.table.down_table,
             dataSource: originalResponse.data,
             plotData: res.data.table.plot_data.series,
             categories: res.data.table.plot_data.xAxis,
@@ -928,7 +928,7 @@ class SpeciesClassification extends Component {
       columns,
       dataSource,
       plainOptions,
-      downloadOptions,
+      // downloadOptions,
       selected,
       chartSet,
       themeSet,
@@ -1008,10 +1008,11 @@ class SpeciesClassification extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
+                    // downloadOptions={downloadOptions}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
+                    fileName="物种分类学注释结果统计表"
                   />
                   <TableComponent dataSource={dataSource} columns={columns} />
                 </div>

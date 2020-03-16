@@ -91,6 +91,9 @@ class AsvOtu extends Component {
 
   abundTable = params => {
     handleFetchPostJson(processApi.abund_table, params).then(res => {
+      let download = {
+        down_table: []
+      };
       console.log(res);
     });
   };
@@ -272,12 +275,10 @@ class AsvOtu extends Component {
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     downloadOptions={downloadOptions}
-                    columns={columns}
-                    dataSource={dataSource}
                     reSet={reSet}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
-                  <div style={{ position: "relative", top: "-100px" }}>
+                  {/* <div style={{ position: "relative", top: "-100px" }}>
                     {!isSpin ? (
                       <a onClick={this.downloadMoreFile}>点击下载更多抽平表</a>
                     ) : (
@@ -294,7 +295,7 @@ class AsvOtu extends Component {
                         </span>
                       </div>
                     )}
-                  </div>
+                  </div> */}
                 </div>
               </TabPane>
             </Tabs>
