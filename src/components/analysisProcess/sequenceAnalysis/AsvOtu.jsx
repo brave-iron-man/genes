@@ -29,7 +29,16 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
+const flatArr = [
+  {
+    name: "未抽平丰度信息表",
+    type: "unflat"
+  },
+  {
+    name: "抽平丰度信息表",
+    type: "flat"
+  }
+];
 class AsvOtu extends Component {
   constructor(props) {
     super(props);
@@ -45,36 +54,43 @@ class AsvOtu extends Component {
       dataSource: [],
       isImage: false,
       reSet: false,
-      isSpin: false
+      tab: "unflat"
     };
+    this.project_id =
+      store.getState().paramData.param_data &&
+      store.getState().paramData.param_data.project_id;
   }
 
   componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    this.state.project_id = param_data ? param_data.project_id : "";
-    let param = {
-      project_id: param_data ? param_data.project_id : ""
-    };
-    this.dataFromRequest(param);
     this.abundTable({
-      project_id: param_data.project_id,
+      project_id: this.project_id,
       flat: "unflat"
     });
   }
 
-  dataFromRequest = param => {
-    handleFetchPostJson(processApi.asvOtuApi, param).then(res => {
+  // 获取表格数据
+  abundTable = params => {
+    handleFetchPostJson(processApi.abund_table, params).then(res => {
       if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table_data || [];
+        let download = [];
+        let table_data = res.data.show_data || [];
         let originalResponse = dataReorganization(table_data);
+        res.data.down_file.forEach((item, index) => {
+          download.push({
+            down_format: `丰度信息表(.${item.format})`,
+            down_url: item.url
+          });
+        });
+
         this.setState(
           {
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.down_table,
-            reSet: true
+            downloadOptions: download,
+            reSet: true,
+            tab: params.flat
           },
           () => {
             this.setState({
@@ -86,15 +102,6 @@ class AsvOtu extends Component {
       } else {
         message.error(res.data.message);
       }
-    });
-  };
-
-  abundTable = params => {
-    handleFetchPostJson(processApi.abund_table, params).then(res => {
-      let download = {
-        down_table: []
-      };
-      console.log(res);
     });
   };
 
@@ -125,26 +132,6 @@ class AsvOtu extends Component {
     );
   };
 
-  downloadMoreFile = () => {
-    this.setState({
-      isSpin: true
-    });
-    handleFetchPostJson(processApi.downOtu, {
-      project_id: this.state.project_id
-    }).then(res => {
-      if (res.data && res.data.code === 2000) {
-        this.setState({
-          isSpin: false
-        });
-        window.location.href = res.data.down_link;
-      } else {
-        this.setState({
-          isSpin: false
-        });
-      }
-    });
-  };
-
   inputChange = e => {
     this.setState({
       levelingDepth: e.target.value
@@ -161,30 +148,28 @@ class AsvOtu extends Component {
       isImage,
       downloadOptions,
       reSet,
-      isSpin
+      tab
     } = this.state;
     const menu = (
       <Menu>
-        <Menu.Item>
-          <div
-            style={{ textAlign: "center", color: "#1d6af2" }}
-            onClick={() => {
-              console.log(1);
-            }}
-          >
-            11111
-          </div>
-        </Menu.Item>
-        <Menu.Item>
-          <div
-            style={{ textAlign: "center" }}
-            onClick={() => {
-              console.log(1);
-            }}
-          >
-            22222
-          </div>
-        </Menu.Item>
+        {flatArr.map((item, index) => (
+          <Menu.Item key={item.type}>
+            <div
+              style={{
+                textAlign: "center",
+                color: tab === item.type ? "#1d6af2" : "inherit"
+              }}
+              onClick={() => {
+                this.abundTable({
+                  project_id: this.project_id,
+                  flat: item.type
+                });
+              }}
+            >
+              {item.name}
+            </div>
+          </Menu.Item>
+        ))}
       </Menu>
     );
     return (
@@ -270,7 +255,7 @@ class AsvOtu extends Component {
                     </Dropdown>
                   </Tooltip>
                   <TableTitleComponent
-                    title="ASV 丰度表"
+                    title="丰度信息表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -278,24 +263,6 @@ class AsvOtu extends Component {
                     reSet={reSet}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
-                  {/* <div style={{ position: "relative", top: "-100px" }}>
-                    {!isSpin ? (
-                      <a onClick={this.downloadMoreFile}>点击下载更多抽平表</a>
-                    ) : (
-                      <div>
-                        <Spin />
-                        <span
-                          style={{
-                            marginLeft: "10px",
-                            color: "#1890ff",
-                            fontSize: "12px"
-                          }}
-                        >
-                          正在下载...
-                        </span>
-                      </div>
-                    )}
-                  </div> */}
                 </div>
               </TabPane>
             </Tabs>
