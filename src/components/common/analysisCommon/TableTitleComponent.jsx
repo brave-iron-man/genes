@@ -76,6 +76,10 @@ class TableTitleComponent extends Component {
     this.props.searchChange(e.target.value);
   };
 
+  downloadButton1 = value => {
+    window.location.href = value;
+  };
+
   downloadButton = () => {
     let fields = [];
     this.state.columns.forEach(item => {
@@ -139,6 +143,20 @@ class TableTitleComponent extends Component {
         </Menu.Item>
       </Menu>
     );
+
+    const otherMenu = (
+      <Menu>
+        {this.state.downloadOptions.map(item => {
+          return (
+            <Menu.Item key={item.down_format}>
+              <a onClick={() => this.downloadButton1(item.down_url)}>
+                下载 {item.down_format} 文件
+              </a>
+            </Menu.Item>
+          );
+        })}
+      </Menu>
+    );
     return (
       <div className="table-titles-container">
         <div className="title-text">
@@ -163,7 +181,12 @@ class TableTitleComponent extends Component {
               <Icon type="down" />
             </div>
           </Dropdown>
-          <Dropdown overlay={secondMenu} placement="bottomCenter">
+          <Dropdown
+            overlay={
+              this.state.downloadOptions.length != 0 ? otherMenu : secondMenu
+            }
+            placement="bottomCenter"
+          >
             <div className="drop-tips">
               <IconFont icon="icon-download" style={{ fontSize: "10px" }} />
               <Icon type="down" />
