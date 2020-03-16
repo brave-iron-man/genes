@@ -19,7 +19,8 @@ import {
   SelectIconComponent,
   CheckboxComponent,
   IconFoldComponent,
-  RadioComponent
+  RadioComponent,
+  heatMapColor
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -36,60 +37,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
-const coloArr = [
-  {
-    name: "bl2rd",
-    value: "first_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "PiYG",
-    value: "second_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "RdBu",
-    value: "third_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "BrBG",
-    value: "fourth_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "gnbu",
-    value: "fifth_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "matlablike",
-    value: "sixth_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "方案七",
-    value: "seventh_color",
-    icon: "icon-colour"
-  },
-  {
-    name: "方案八",
-    value: "eighth_color",
-    icon: "icon-colour"
-  }
-];
-
-const valueArr = {
-  first_color: ["#0000FF", "#0CE2F2", "#FF0000"],
-  second_color: ["#C51B7D", "#F8F0F4", "#4D9221"],
-  third_color: ["#B2182B", "#F8EFE9", "#2166AC"],
-  fourth_color: ["#8C510A", "#F5F1E7", "#01665E"],
-  fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
-  sixth_color: ["#0000AA", "#A1FFDB", "#AA0000"],
-  seventh_color: ["#0000FF", "#ffffff", ",#FF0000"],
-  eighth_color: ["#3399CC", "#ffffff", "#FF6666"]
-};
 
 const exportArr = [
   {
@@ -113,7 +60,6 @@ class HeatMapComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadOptions: [],
       plainOptions: [],
       columns: [],
       columns_backend: [],
@@ -276,7 +222,8 @@ class HeatMapComponent extends Component {
       xSelectedArr: [],
       ySelectedArr: [],
 
-      iconType: "menu-unfold"
+      iconType: "menu-unfold",
+      reSet: false
     };
   }
 
@@ -562,7 +509,7 @@ class HeatMapComponent extends Component {
     /*
      正式绘图 
     */
-    const colors = valueArr[chartSet.color_name];
+    const colors = heatMapColor[chartSet.color_name];
 
     d3.selectAll(".charts")
       .select("svg")
@@ -831,7 +778,7 @@ class HeatMapComponent extends Component {
     const groupScale = d3
       .scaleLinear()
       .domain([0, uniqueArr.length - 1])
-      .range(valueArr[chartSet.color_name]);
+      .range(heatMapColor[chartSet.color_name]);
 
     const group_container = svg
       .append("g")
@@ -1498,9 +1445,13 @@ class HeatMapComponent extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            loading: false
+            loading: false,
+            reSet: true
           },
           () => {
+            this.setState({
+              reSet: false
+            });
             if (this.state.iconType === "menu-fold") {
               this.resizeChange(0.022);
             } else {
@@ -1622,7 +1573,6 @@ class HeatMapComponent extends Component {
       columns,
       plainOptions,
       dataSource,
-      downloadOptions,
       loading
     } = this.state;
 
@@ -1702,7 +1652,9 @@ class HeatMapComponent extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
+                    reSet={this.state.reSet}
+                    dataSource={dataSource}
+                    columns={columns}
                   />
                   <TableComponent
                     columns={columns}
@@ -1830,7 +1782,6 @@ class HeatMapComponent extends Component {
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
                           <SelectIconComponent
-                            selectOptionsArr={coloArr}
                             value={chartSet.color_name}
                             labelName="图表颜色"
                             selectChartChange={value =>

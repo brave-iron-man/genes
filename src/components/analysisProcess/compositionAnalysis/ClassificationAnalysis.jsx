@@ -68,7 +68,6 @@ class ClassificationAnalysis extends Component {
       outsort: "inc",
       top: 20,
       level: "phylum",
-      downloadOptions: [],
       classificationLevelOption: [
         { name: "phylum", value: "phylum" },
         { name: "class", value: "class" },
@@ -131,14 +130,16 @@ class ClassificationAnalysis extends Component {
       margin: {
         top: 50,
         right: 230,
-        bottom: 250,
+        bottom: 70,
         left: 70
       },
       dataSource_chart: [],
       columns_chart: [],
       samples: [],
-      eventsArr: []
+      eventsArr: [],
+      reSet: false
     };
+    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -158,7 +159,7 @@ class ClassificationAnalysis extends Component {
         this.setState(
           {
             width: clientWidth * 1.0,
-            height: clientHeight * 0.9,
+            height: clientHeight * 0.8,
             eventsArr: [...this.state.samples]
           },
           () => {
@@ -428,6 +429,7 @@ class ClassificationAnalysis extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    clearTimeout(this.timeOut);
   }
 
   drawChart = isTransition => {
@@ -474,7 +476,11 @@ class ClassificationAnalysis extends Component {
       .attr("class", "main-title-container")
       .append("text")
       .attr("class", "main-title-text")
-      .attr("transform", `translate(${width / 2} 25)`)
+      .attr(
+        "transform",
+        `translate(${(width - margin.right - margin.left) / 2 +
+          margin.left} 25)`
+      )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
       .attr("font-size", themeSet.main_title_size)
@@ -503,7 +509,8 @@ class ClassificationAnalysis extends Component {
       .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${width / 2} ${height - margin.bottom / 2 + 100})`
+        `translate(${(width - margin.right - margin.left) / 2 +
+          margin.left} ${height - margin.bottom / 2 + 30})`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -542,7 +549,7 @@ class ClassificationAnalysis extends Component {
       .call(
         d3
           .axisLeft(y)
-          .tickFormat(d => d + "%")
+          .tickFormat(d => d)
           .tickSize(3)
       );
     yLines_path
@@ -557,13 +564,15 @@ class ClassificationAnalysis extends Component {
       colorArr = [],
       react_g = svg.append("g");
 
+    let react_g_other;
+
     for (let i = 0; i < columns_chart.length; i++) {
       let sum_backup = 0,
         sum = 0,
         sum2 = 0,
         index = i,
         sample = columns_chart[i];
-      let react_g_other = react_g
+      react_g_other = react_g
         .selectAll(".rect")
         .data(dataSource_chart[i])
         .enter()
@@ -626,7 +635,7 @@ class ClassificationAnalysis extends Component {
       } else {
         react_g_other
           .transition()
-          .duration(800)
+          .duration(1000)
           .attr("y", d => {
             sum = sum + d;
             YSpotArr.push(y(sum));
@@ -674,7 +683,7 @@ class ClassificationAnalysis extends Component {
   };
 
   legendMethods = legend_pos => {
-    const { height, width, margin, samples, eventsArr, chartSet } = this.state;
+    const { width, margin, samples, eventsArr, chartSet } = this.state;
     const color = valueArr[chartSet.color_name];
 
     let legend = d3.select(".legend-container");
@@ -682,125 +691,68 @@ class ClassificationAnalysis extends Component {
       .selectAll("g")
       .remove();
 
-    if (legend_pos === "bottom") {
-      // d3.select(".legend-container").attr(
-      //   "transform",
-      //   `translate(${(width -
-      //     margin.left -
-      //     margin.right -
-      //     60 * (samples.length - 2)) /
-      //     2 -
-      //     30},${height - margin.bottom / 2 + 40})`
-      // );
-      // for (let i = 0; i < samples.length; i++) {
-      //   let legend_items = legend
-      //     .append("g")
-      //     .attr("class", "legend-times")
-      //     .attr("id", samples[i])
-      //     .style("cursor", "pointer");
-      // .on("mouseover", function() {
-      //   const arr = [...samples],
-      //     arr_backup = [...samples],
-      //     id = d3.select(this).attr("id");
-      //   arr.splice(arr.indexOf(id), 1);
-      //   for (let item of arr) {
-      //     d3.selectAll(`.rect_${item}`)
-      //       .transition()
-      //       .duration(1000)
-      //       .style("opacity", 0);
-      //   }
-      //   for (let item of arr_backup) {
-      //     d3.selectAll(`.path_${item}`)
-      //       .transition()
-      //       .duration(1000)
-      //       .attr("fill-opacity", 0);
-      //   }
-      // })
-      // .on("mouseout", function() {
-      //   const arr = [...samples];
-      //   for (let item of arr) {
-      //     d3.selectAll(`.rect_${item}`)
-      //       .transition()
-      //       .duration(1000)
-      //       .style("opacity", 1);
-      //     d3.selectAll(`.path_${item}`)
-      //       .transition()
-      //       .duration(1000)
-      //       .attr("fill-opacity", 0.2);
-      //   }
-      // });
-      // legend_items
-      //   .append("rect")
-      //   .attr("y", 0)
-      //   .attr("x", 12 * i + 60 * i)
-      //   .attr("width", 12)
-      //   .attr("height", 12)
-      //   .attr("fill", color[i]);
-      // legend_items
-      //   .append("text")
-      //   .text("test")
-      //   .attr("y", 10)
-      //   .attr("x", 12 * i + 60 * i + 15)
-      //   .text(samples[i])
-      //   .attr("fill", "#000000");
-      // }
-    } else {
+    if (legend_pos !== "bottom") {
       d3.select(".legend-container").attr(
         "transform",
-        `translate(${width - margin.right / 2 - 100},50)`
+        `translate(${width - margin.right + 10},50)`
       );
       for (let i = 0; i < eventsArr.length; i++) {
         let legend_items = legend
           .append("g")
           .attr("class", "legend-items")
           .attr("id", eventsArr[i])
-          .style("cursor", "pointer")
-          .on("mouseover", function() {
-            const arr = [...samples],
-              arr_backup = [...samples],
-              id = d3.select(this).attr("id");
-            arr.splice(arr.indexOf(id), 1);
+          .style("cursor", "pointer");
 
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 0);
-            }
-            for (let item of arr_backup) {
-              d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0);
-            }
-          })
-          .on("mouseout", function() {
-            const arr = [...samples];
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 1);
-              d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0.2);
-            }
-          });
         legend_items
           .append("rect")
           .attr("x", 0)
-          .attr("y", 12 * i + 10 * i)
-          .attr("width", 12)
-          .attr("height", 12)
+          .attr("y", 11 * i + 4 * i)
+          .attr("width", 11)
+          .attr("height", 11)
           .attr("fill", color[eventsArr.length - 1 - i]);
         legend_items
           .append("text")
-          .text("test")
-          .attr("x", 20)
-          .attr("y", 12 * i + 10 * i + 10)
+          .attr("x", 15)
+          .attr("y", 11 * i + 4 * i + 10)
           .text(eventsArr[i])
-          .attr("fill", "#000000");
+          .attr("fill", "#000000")
+          .attr("font-size", "11px");
+
+        this.timeOut = setTimeout(() => {
+          legend_items
+            .on("mouseover", function() {
+              const arr = [...samples],
+                arr_backup = [...samples],
+                id = d3.select(this).attr("id");
+              arr.splice(arr.indexOf(id), 1);
+
+              for (let item of arr) {
+                d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
+                  .transition()
+                  .duration(1000)
+                  .style("opacity", 0.2);
+              }
+              for (let item of arr_backup) {
+                d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
+                  .transition()
+                  .duration(1000)
+                  .attr("fill-opacity", 0);
+              }
+            })
+            .on("mouseout", function() {
+              const arr = [...samples];
+              for (let item of arr) {
+                d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
+                  .transition()
+                  .duration(1000)
+                  .style("opacity", 1);
+                d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
+                  .transition()
+                  .duration(1000)
+                  .attr("fill-opacity", 0.3);
+              }
+            });
+        }, 1000);
       }
     }
   };
@@ -900,18 +852,19 @@ class ClassificationAnalysis extends Component {
                 "class",
                 `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
               )
-              .attr("fill-opacity", 0.2);
+              .attr("fill-opacity", 0.3);
           } else {
             trendLine_g_other
               .transition()
               .duration(1000)
+              .delay(300)
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
               .attr(
                 "class",
                 `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
               )
-              .attr("fill-opacity", 0.2);
+              .attr("fill-opacity", 0.3);
           }
         });
       });
@@ -1021,10 +974,14 @@ class ClassificationAnalysis extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            loading: false
+            loading: false,
+            reSet: true
           },
           () => {
             this.resizeChange();
+            this.setState({
+              reSet: false
+            });
           }
         );
       } else {
@@ -1118,7 +1075,6 @@ class ClassificationAnalysis extends Component {
       plainOptions,
       dataSource,
       columns,
-      downloadOptions,
       loading,
       chartSet,
       themeSet,
@@ -1128,7 +1084,6 @@ class ClassificationAnalysis extends Component {
       recordValue,
       runRecordValue
     } = this.state;
-
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -1167,7 +1122,7 @@ class ClassificationAnalysis extends Component {
                 <div
                   className="project-overview chart-container"
                   style={{
-                    height: "700px",
+                    height: "600px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}
@@ -1202,7 +1157,9 @@ class ClassificationAnalysis extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
                   />
                   <TableComponent
                     columns={columns}

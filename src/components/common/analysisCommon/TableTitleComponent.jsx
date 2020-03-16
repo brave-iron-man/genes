@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Input, Icon, Menu, Dropdown, Checkbox, message } from "antd";
 import { IconFont } from "../IconFontComponent";
+import { Parser } from "json2csv";
 
 const CheckboxGroup = Checkbox.Group;
 
@@ -12,7 +13,9 @@ class TableTitleComponent extends Component {
       indeterminate: false,
       checkAll: true,
       plainOptions: [],
-      downloadOptions: []
+      downloadOptions: [],
+      dataSource: [],
+      columns: []
     };
   }
 
@@ -20,7 +23,9 @@ class TableTitleComponent extends Component {
     this.setState({
       checkedList: this.props.plainOptions,
       plainOptions: this.props.plainOptions,
-      downloadOptions: this.props.downloadOptions || []
+      downloadOptions: this.props.downloadOptions || [],
+      dataSource: this.props.dataSource,
+      columns: this.props.columns
     });
   }
 
@@ -31,7 +36,9 @@ class TableTitleComponent extends Component {
         checkAll: true,
         checkedList: nextProps.plainOptions,
         plainOptions: nextProps.plainOptions,
-        downloadOptions: nextProps.downloadOptions || []
+        downloadOptions: nextProps.downloadOptions || [],
+        dataSource: nextProps.dataSource,
+        columns: nextProps.columns
       };
     }
     return null;
@@ -69,8 +76,25 @@ class TableTitleComponent extends Component {
     this.props.searchChange(e.target.value);
   };
 
-  downloadButton = value => {
-    window.location.href = value;
+  downloadButton = () => {
+    let fields = [];
+    this.state.columns.forEach(item => {
+      fields.push(item.dataIndex);
+    });
+    const json2csvParser = new Parser({ delimiter: "\t" });
+    const tsv = json2csvParser.parse(this.state.dataSource);
+
+    let blob = new Blob(["\ufeff" + tsv], { type: "text/tsv" });
+    let pom = document.createElement("a");
+    pom.setAttribute("href", URL.createObjectURL(blob));
+    pom.setAttribute("download", "table.tsv");
+    if (document.createEvent) {
+      var event = document.createEvent("MouseEvents");
+      event.initEvent("click", true, true);
+      pom.dispatchEvent(event);
+    } else {
+      pom.click();
+    }
   };
 
   handleVisibleChange1 = value => {
@@ -81,13 +105,7 @@ class TableTitleComponent extends Component {
     }
   };
 
-  handleVisibleChange2 = value => {
-    if (value) {
-      if (this.state.downloadOptions.length === 0) {
-        message.info("无数据不可使用！", 1);
-      }
-    }
-  };
+  handleVisibleChange2 = () => {};
 
   render() {
     const firstMenu = (
@@ -116,15 +134,9 @@ class TableTitleComponent extends Component {
     );
     const secondMenu = (
       <Menu>
-        {this.state.downloadOptions.map(item => {
-          return (
-            <Menu.Item key={item.down_format}>
-              <a onClick={() => this.downloadButton(item.down_url)}>
-                下载 {item.down_format} 文件
-              </a>
-            </Menu.Item>
-          );
-        })}
+        <Menu.Item>
+          <a onClick={() => this.downloadButton()}>下载 tsv 文件</a>
+        </Menu.Item>
       </Menu>
     );
     return (
@@ -151,11 +163,7 @@ class TableTitleComponent extends Component {
               <Icon type="down" />
             </div>
           </Dropdown>
-          <Dropdown
-            overlay={secondMenu}
-            placement="bottomCenter"
-            onVisibleChange={this.handleVisibleChange2}
-          >
+          <Dropdown overlay={secondMenu} placement="bottomCenter">
             <div className="drop-tips">
               <IconFont icon="icon-download" style={{ fontSize: "10px" }} />
               <Icon type="down" />

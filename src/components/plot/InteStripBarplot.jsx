@@ -874,7 +874,7 @@ class InteStripBarplot extends Component {
       .call(
         d3
           .axisLeft(y)
-          .tickFormat(d => d + "%")
+          .tickFormat(d => d)
           .tickSize(3)
       );
     yLines_path

@@ -6,6 +6,97 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "13472496",
+      "name": "orange",
+      "font_class": "orange",
+      "unicode": "e6b2",
+      "unicode_decimal": 59058
+    },
+    {
+      "icon_id": "13472497",
+      "name": "blue",
+      "font_class": "blue",
+      "unicode": "e6b3",
+      "unicode_decimal": 59059
+    },
+    {
+      "icon_id": "13472498",
+      "name": "green",
+      "font_class": "green",
+      "unicode": "e6b4",
+      "unicode_decimal": 59060
+    },
+    {
+      "icon_id": "13472499",
+      "name": "red",
+      "font_class": "red",
+      "unicode": "e6b5",
+      "unicode_decimal": 59061
+    },
+    {
+      "icon_id": "13471933",
+      "name": "brbg",
+      "font_class": "brbg",
+      "unicode": "e6a9",
+      "unicode_decimal": 59049
+    },
+    {
+      "icon_id": "13471934",
+      "name": "brre",
+      "font_class": "brre",
+      "unicode": "e6aa",
+      "unicode_decimal": 59050
+    },
+    {
+      "icon_id": "13471935",
+      "name": "bl2rd",
+      "font_class": "blrd",
+      "unicode": "e6ab",
+      "unicode_decimal": 59051
+    },
+    {
+      "icon_id": "13471936",
+      "name": "gnbu",
+      "font_class": "gnbu",
+      "unicode": "e6ac",
+      "unicode_decimal": 59052
+    },
+    {
+      "icon_id": "13471937",
+      "name": "bwr",
+      "font_class": "bwr",
+      "unicode": "e6ad",
+      "unicode_decimal": 59053
+    },
+    {
+      "icon_id": "13471938",
+      "name": "grye",
+      "font_class": "grye",
+      "unicode": "e6ae",
+      "unicode_decimal": 59054
+    },
+    {
+      "icon_id": "13471939",
+      "name": "piyg",
+      "font_class": "piyg",
+      "unicode": "e6af",
+      "unicode_decimal": 59055
+    },
+    {
+      "icon_id": "13471940",
+      "name": "rdbu",
+      "font_class": "rdbu",
+      "unicode": "e6b0",
+      "unicode_decimal": 59056
+    },
+    {
+      "icon_id": "13471941",
+      "name": "gwr",
+      "font_class": "gwr",
+      "unicode": "e6b1",
+      "unicode_decimal": 59057
+    },
+    {
       "icon_id": "13441435",
       "name": "aaas",
       "font_class": "aaas",
