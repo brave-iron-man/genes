@@ -12,7 +12,8 @@ import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import {
   SelectComponent,
   CheckboxComponent,
-  RadioWordwrap
+  RadioWordwrap,
+  ColpickComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { customPanelStyle, plotColor } from "../../../utils/utils";
@@ -110,7 +111,7 @@ class SequentialDenoising extends Component {
       resultArr: [],
 
       chartSet: {
-        color_name: "Accent",
+        color: "#ff5050",
         type: "v",
         add_grid: true,
         bar_padding: 0.1
@@ -247,8 +248,12 @@ class SequentialDenoising extends Component {
         pointFormat: "<b>{point.y:.1f}</b>"
       },
       plotOptions: {
+        // column: {
+        //   colorByPoint: true
+        // },
         series: {
           // pointWidth: 20,
+          color: chartSet.color,
           pointPadding: chartSet.bar_padding,
           groupPadding: 0
         }
@@ -321,7 +326,7 @@ class SequentialDenoising extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     }
-    if (name === "color_name") return;
+    // if (name === "color_name") return;
     if (name === "bar_padding") {
       params = {
         plotOptions: {
@@ -489,13 +494,22 @@ class SequentialDenoising extends Component {
     let _this = this;
     let params = {};
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
-        if (obj_name === "themeSet") {
+        if (obj_name === "chartSet") {
+          chartSet[name] = `#${hex}`;
+          params = {
+            plotOptions: {
+              series: {
+                color: `#${hex}`
+              }
+            }
+          };
+        } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
           params = {
             title: {
@@ -561,6 +575,15 @@ class SequentialDenoising extends Component {
   };
 
   collapseChange = key => {
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet-title",
+          "chartSet",
+          "color"
+        );
+      });
+    }
     if (key.includes("themeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -798,7 +821,13 @@ class SequentialDenoising extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
+                <div
+                  className="project-overview"
+                  style={{
+                    minHeight: "480px",
+                    overflow: "auto"
+                  }}
+                >
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
@@ -813,10 +842,12 @@ class SequentialDenoising extends Component {
                       }}
                     />
                   </div>
-                  <div
-                    id="highcharts-sequence"
-                    style={{ width: "auto", height: "100%" }}
-                  ></div>
+                  <div className="charts">
+                    <div
+                      id="highcharts-sequence"
+                      style={{ width: "auto", height: "100%" }}
+                    ></div>
+                  </div>
                 </div>
               </TabPane>
               <TabPane
@@ -966,7 +997,7 @@ class SequentialDenoising extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
+                          {/* <SelectComponent
                             selectOptionsArr={plotColor}
                             value={chartSet.color_name}
                             labelName="图表颜色"
@@ -977,6 +1008,13 @@ class SequentialDenoising extends Component {
                                 "color_name"
                               )
                             }
+                          /> */}
+                          <ColpickComponent
+                            label_name="图表颜色"
+                            bg_color={chartSet.color}
+                            color_button="color-button-chartSet-title"
+                            // bg_color={xAxisSet.x_title_color}
+                            // color_button={"color-button-xAxis-title"}
                           />
                           <div className="form-details">
                             <span className="form-label">图表类型</span>

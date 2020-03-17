@@ -172,7 +172,8 @@ class ClassifiedStatistics extends Component {
         "genus",
         "species"
       ],
-      categories: []
+      renameArr: [],
+      renameVisible: false
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -187,7 +188,15 @@ class ClassifiedStatistics extends Component {
 
   // 绘图方法
   highchartsFn = index => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      renameArr,
+      plotData
+    } = this.state;
     Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -242,7 +251,7 @@ class ClassifiedStatistics extends Component {
             fontFamily: xAxisSet.x_title_font
           }
         },
-        categories: this.state.categories,
+        categories: renameArr,
         // categories: ["苹果", "橘子", "梨", "葡萄", "香蕉"],
         lineWidth: 1,
         gridLineWidth: chartSet.add_grid ? 1 : 0,
@@ -288,6 +297,7 @@ class ClassifiedStatistics extends Component {
           stacking: "normal"
         },
         series: {
+          borderWidth: 0,
           // pointWidth: 20,
           pointPadding: chartSet.bar_padding,
           groupPadding: 0
@@ -310,7 +320,7 @@ class ClassifiedStatistics extends Component {
           fontFamily: legendSet.l_text_font
         }
       },
-      series: this.state.plotData,
+      series: plotData,
       noData: {
         style: {
           fontWeight: "bold",
@@ -827,7 +837,7 @@ class ClassifiedStatistics extends Component {
             // downloadOptions: res.data.table.down_table,
             dataSource: originalResponse.data,
             plotData: res.data.table.plot_data.series,
-            categories: res.data.table.plot_data.xAxis,
+            renameArr: res.data.table.plot_data.xAxis,
             loading: false,
             reSet: true
           },
@@ -920,6 +930,18 @@ class ClassifiedStatistics extends Component {
       [params.type]: params.value
     });
   };
+
+  // 显示隐藏重命名弹框
+  showRename = obj => {
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      this.chartInstance.update({
+        xAxis: {
+          categories: obj.renameArr
+        }
+      });
+    }
+  };
   render() {
     const {
       columns,
@@ -941,7 +963,9 @@ class ClassifiedStatistics extends Component {
       level,
       process,
       activeKey,
-      levelArr
+      levelArr,
+      renameVisible,
+      renameArr
     } = this.state;
 
     return (
@@ -965,7 +989,13 @@ class ClassifiedStatistics extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
+                <div
+                  className="project-overview"
+                  style={{
+                    minHeight: "480px",
+                    overflow: "auto"
+                  }}
+                >
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
@@ -977,14 +1007,19 @@ class ClassifiedStatistics extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        renameArr,
+                        renameVisible,
+                        showHideRename: this.showRename
                       }}
                     />
                   </div>
-                  <div
-                    id="highcharts-statistics"
-                    style={{ width: "auto", height: "100%" }}
-                  ></div>
+                  <div className="charts">
+                    <div
+                      id="highcharts-statistics"
+                      style={{ width: "auto", height: "100%" }}
+                    ></div>
+                  </div>
                 </div>
               </TabPane>
               <TabPane
