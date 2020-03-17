@@ -185,7 +185,7 @@ class SpeciesClassification extends Component {
         "genus",
         "species"
       ],
-      categories: [],
+      renameArr: [],
       renameVisible: false
     };
     this.project_id =
@@ -201,7 +201,15 @@ class SpeciesClassification extends Component {
 
   // 绘图方法
   highchartsFn = index => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      plotData,
+      renameArr
+    } = this.state;
     Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -255,7 +263,7 @@ class SpeciesClassification extends Component {
             fontFamily: xAxisSet.x_title_font
           }
         },
-        categories: this.state.categories,
+        categories: renameArr,
         // categories: ["苹果", "橘子", "梨", "葡萄", "香蕉"],
         lineWidth: 1,
         gridLineWidth: chartSet.add_grid ? 1 : 0,
@@ -301,6 +309,7 @@ class SpeciesClassification extends Component {
           stacking: "normal"
         },
         series: {
+          borderWidth: 0,
           // pointWidth: 10,
           pointPadding: chartSet.bar_padding,
           groupPadding: 0
@@ -326,7 +335,7 @@ class SpeciesClassification extends Component {
           fontFamily: legendSet.l_text_font
         }
       },
-      series: this.state.plotData,
+      series: plotData,
       noData: {
         style: {
           fontWeight: "bold",
@@ -822,7 +831,7 @@ class SpeciesClassification extends Component {
             // downloadOptions: res.data.table.down_table,
             dataSource: originalResponse.data,
             plotData: res.data.table.plot_data.series,
-            categories: res.data.table.plot_data.xAxis,
+            renameArr: res.data.table.plot_data.xAxis,
             loading: false,
             reSet: true
           },
@@ -918,10 +927,14 @@ class SpeciesClassification extends Component {
 
   // 显示隐藏重命名弹框
   showRename = obj => {
-    console.log(obj);
-    this.setState(state => ({
-      renameVisible: state.renameVisible ? false : true
-    }));
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      this.chartInstance.update({
+        xAxis: {
+          categories: obj.renameArr
+        }
+      });
+    }
   };
   render() {
     const {
@@ -945,7 +958,7 @@ class SpeciesClassification extends Component {
       activeKey,
       levelArr,
       renameVisible,
-      categories
+      renameArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -968,7 +981,13 @@ class SpeciesClassification extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
+                <div
+                  className="project-overview"
+                  style={{
+                    minHeight: "480px",
+                    overflow: "auto"
+                  }}
+                >
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
@@ -982,15 +1001,17 @@ class SpeciesClassification extends Component {
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
                         exportArr: exportArr,
-                        renameArr: categories,
+                        renameArr,
                         showHideRename: this.showRename
                       }}
                     />
                   </div>
-                  <div
-                    id="highcharts-species"
-                    style={{ width: "auto", height: "100%" }}
-                  ></div>
+                  <div className="charts">
+                    <div
+                      id="highcharts-species"
+                      style={{ width: "auto", height: "100%" }}
+                    ></div>
+                  </div>
                 </div>
               </TabPane>
               <TabPane

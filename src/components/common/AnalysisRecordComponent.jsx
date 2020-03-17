@@ -165,6 +165,7 @@ export default class AnalysisSetComponent extends PureComponent {
 
   // 样品确定
   renameOk = () => {
+    let arr = [...this.props.renameArr];
     let { selectValue, renameValue } = this.state;
     if (!selectValue) {
       message.warn("请先选择样品名称！");
@@ -172,9 +173,13 @@ export default class AnalysisSetComponent extends PureComponent {
     } else if (!renameValue) {
       message.warn("请输入修改后名称！");
       return;
-    } else {
-      console.log(11);
     }
+    let index = arr.findIndex((val, i) => val === selectValue);
+    arr[index] = renameValue;
+    this.props.showHideRename({
+      renameVisible: false,
+      renameArr: arr
+    });
   };
   render() {
     const menu = (
@@ -231,7 +236,13 @@ export default class AnalysisSetComponent extends PureComponent {
           </div>
           <div style={{ ...style.flex, ...style.alignCenter }}>
             {rename ? (
-              <div onClick={showHideRename}>
+              <div
+                onClick={() =>
+                  showHideRename({
+                    renameVisible: true
+                  })
+                }
+              >
                 <IconFont
                   icon="icon-edit"
                   style={{ ...style.icon, marginRight: 20 }}
@@ -253,7 +264,11 @@ export default class AnalysisSetComponent extends PureComponent {
           cancelText="取消"
           title="修改样品名称"
           onOk={this.renameOk}
-          onCancel={showHideRename}
+          onCancel={() =>
+            showHideRename({
+              renameVisible: false
+            })
+          }
         >
           <div>
             <span style={style.sampleTitle}>选择样品ID</span>
