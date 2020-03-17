@@ -926,12 +926,14 @@ class HeatMapComponent extends Component {
 
     const outsideArr1 = [];
     function getOutsideArr1(obj) {
-      for (let i = 0; i < obj.length; i++) {
-        let item = obj[i];
-        if (item.children) {
-          getOutsideArr1(item.children);
-        } else {
-          outsideArr1.push(item.name);
+      if (obj !== undefined) {
+        for (let i = 0; i < obj.length; i++) {
+          let item = obj[i];
+          if (item.children) {
+            getOutsideArr1(item.children);
+          } else {
+            outsideArr1.push(item.name);
+          }
         }
       }
     }
@@ -1056,12 +1058,14 @@ class HeatMapComponent extends Component {
 
     const outsideArr2 = [];
     function getOutsideArr2(obj) {
-      for (let i = 0; i < obj.length; i++) {
-        let item = obj[i];
-        if (item.children) {
-          getOutsideArr2(item.children);
-        } else {
-          outsideArr2.push(item.name);
+      if (obj !== undefined) {
+        for (let i = 0; i < obj.length; i++) {
+          let item = obj[i];
+          if (item.children) {
+            getOutsideArr2(item.children);
+          } else {
+            outsideArr2.push(item.name);
+          }
         }
       }
     }

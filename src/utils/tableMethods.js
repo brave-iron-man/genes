@@ -269,8 +269,8 @@ const dataJsonMethod = dataJson => {
   colJSON.name = colJSON.name.toString();
   rowJSON.name = rowJSON.name.toString();
 
-  dataMethods(colJSON.children);
-  dataMethods(rowJSON.children);
+  dataMethods(colJSON.children ? colJSON.children : []);
+  dataMethods(rowJSON.children ? rowJSON.children : []);
 
   function dataMethods(data) {
     for (let i = 0; i < data.length; i++) {
