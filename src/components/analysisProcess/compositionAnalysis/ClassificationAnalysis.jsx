@@ -137,7 +137,9 @@ class ClassificationAnalysis extends Component {
       columns_chart: [],
       samples: [],
       eventsArr: [],
-      reSet: false
+      reSet: false,
+      renameArr: [],
+      renameVisible: false
     };
     this.timeOut = null;
   }
@@ -969,6 +971,7 @@ class ClassificationAnalysis extends Component {
             samples: [...res.data.table.plot_data.columns],
             dataSource_chart: dataSource_chart,
             eventsArr: [...res.data.table.plot_data.columns],
+            renameArr: [...res.data.table.plot_data.samples],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -1057,6 +1060,24 @@ class ClassificationAnalysis extends Component {
     }));
   };
 
+  showRename = obj => {
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      this.setState(
+        {
+          columns_chart: obj.renameArr,
+          renameArr: obj.renameArr,
+          eventsArr: [...this.state.samples]
+        },
+        () => {
+          this.drawChart(true);
+        }
+      );
+    }
+  };
+
+  qzvClick = () => {};
+
   /*
   
   
@@ -1082,7 +1103,9 @@ class ClassificationAnalysis extends Component {
       yAxisSet,
       newPlan,
       recordValue,
-      runRecordValue
+      runRecordValue,
+      renameVisible,
+      renameArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1115,7 +1138,13 @@ class ClassificationAnalysis extends Component {
                       project_id: this.state.project_id,
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
-                      exportArr: exportArr
+                      exportArr: exportArr,
+                      renameVisible,
+                      renameArr,
+                      showHideRename: this.showRename,
+                      rename: true,
+                      qzv: true,
+                      qzvClick: this.qzvClick
                     }}
                   />
                 </div>
