@@ -718,7 +718,7 @@ class StochasticAnalysis extends Component {
     linearGradient
       .append("stop")
       .attr("offset", "0%")
-      .style("stop-color", colors[0]);
+      .style("stop-color", colors[2]);
 
     linearGradient
       .append("stop")
@@ -728,7 +728,7 @@ class StochasticAnalysis extends Component {
     linearGradient
       .append("stop")
       .attr("offset", "100%")
-      .style("stop-color", colors[2]);
+      .style("stop-color", colors[0]);
 
     legend_container
       .append("rect")
@@ -752,11 +752,11 @@ class StochasticAnalysis extends Component {
       .attr("x", 15)
       .attr("y", (d, i) => {
         if (i === 0) {
-          return 10;
+          return 100;
         } else if (i === 1) {
           return 55;
         } else {
-          return 100;
+          return 10;
         }
       })
       .attr("text-anchor", "start")
@@ -778,7 +778,7 @@ class StochasticAnalysis extends Component {
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       level: level,
-      TopN: TopN,
+      TopN: parseInt(TopN),
       group: group,
       scale: scale,
       treat: treat,
@@ -1146,7 +1146,7 @@ class StochasticAnalysis extends Component {
                     />
 
                     <RadioAnalysisComponent
-                      labelName="数据库"
+                      labelName="数据处理"
                       radioValue={group}
                       radioList={[
                         { value: "F", name: "无" },
