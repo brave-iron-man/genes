@@ -4,6 +4,8 @@ import Highcharts from "highcharts";
 import HighchartsMore from "highcharts/highcharts-more";
 import Exporting from "highcharts/modules/exporting";
 import $ from "jquery";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -13,6 +15,13 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import { speciesAccumulationCurve_data } from "../../../utils/collapseData";
+import {
+  checkBoxChangeMethod,
+  searchMethod,
+  dataReorganization,
+  debounce,
+  removeColPickMethod
+} from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 HighchartsMore(Highcharts);
@@ -58,6 +67,13 @@ class SpeciesAccumulationCurve extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadOptions: [],
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
       recordValue: "",
       newPlan: true,
       runRecordValue: true,
@@ -70,9 +86,14 @@ class SpeciesAccumulationCurve extends Component {
       boxplot_data: [],
       chartSet: {
         color: "#1890ff",
-        type: "v",
-        add_grid: true,
-        bar_padding: 0.1
+        boxplotVisible: true,
+        lineVisible: true,
+        arearangeVisible: true,
+        boxplotColor: "#ffff00",
+        lineColor: "#000000",
+        arearangeColor: "#7cb5ec",
+        lineWidth: 1,
+        arearangeOpacity: 0.3
       },
       themeSet: {
         main_title: "",
@@ -148,7 +169,7 @@ class SpeciesAccumulationCurve extends Component {
         }
       },
       xAxis: {
-        // min: 1,
+        min: 1,
         // max: 32,
         title: {
           text: xAxisSet.x_title,
@@ -212,10 +233,11 @@ class SpeciesAccumulationCurve extends Component {
         {
           type: "line",
           name: "回归线",
-          color: "black",
+          color: chartSet.lineColor,
           legend: false,
           zIndex: 1,
           lineWidth: 1,
+          visible: chartSet.lineVisible,
           data: line_data,
           marker: {
             enabled: false
@@ -231,8 +253,10 @@ class SpeciesAccumulationCurve extends Component {
           type: "boxplot",
           name: "物种数箱线图",
           color: "black",
-          fillColor: "yellow",
+          fillColor: chartSet.boxplotColor,
           zIndex: 2,
+
+          visible: chartSet.boxplotVisible,
           data: boxplot_data,
           tooltip: {
             headerFormat: "<em>样本数： {point.key}</em><br/>"
@@ -243,9 +267,10 @@ class SpeciesAccumulationCurve extends Component {
           data: arange_data,
           type: "arearange",
           lineWidth: 0,
+          visible: chartSet.arearangeVisible,
           linkedTo: ":previous", // 与上一个数据列进行关联，或者直接赋值 0
-          color: Highcharts.getOptions().colors[0],
-          fillOpacity: 0.3,
+          color: chartSet.arearangeColor,
+          fillOpacity: 0.5,
           zIndex: 0,
           marker: {
             enabled: false
@@ -264,12 +289,30 @@ class SpeciesAccumulationCurve extends Component {
 
   // 获取数据
   specaccumPlot = params => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(processApi.specaccum_plot, params).then(res => {
       if (res && res.data.code === 2000) {
+        let table = res.data.table.replace(/NaN/g, null);
+        let table_data = res.data.xls.show_data || [];
+        let originalResponse = dataReorganization(table_data);
         this.setState(
           {
-            ...res.data.table,
-            reSet: true
+            ...JSON.parse(table),
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            downloadOptions: [
+              {
+                down_format: "xls",
+                down_url: res.data.xls.down_url
+              }
+            ],
+            dataSource: originalResponse.data,
+            reSet: true,
+            loading: false
           },
           () => {
             this.setState({
@@ -282,6 +325,33 @@ class SpeciesAccumulationCurve extends Component {
         message.error(res.data.message);
       }
     });
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    let arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   selectChartChange = (value, obj_name, name) => {
@@ -664,6 +734,11 @@ class SpeciesAccumulationCurve extends Component {
   };
   render() {
     const {
+      loading,
+      plainOptions,
+      downloadOptions,
+      columns,
+      dataSource,
       chartSet,
       themeSet,
       xAxisSet,
@@ -736,11 +811,26 @@ class SpeciesAccumulationCurve extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  <div className="no-table">
+                  <TableTitleComponent
+                    title="物种累积曲线表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    downloadOptions={downloadOptions}
+                    reSet={reSet}
+                    fileName="物种累积曲线表"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
+                {/* <div className="no-table">
                     <img src={require("../../../image/no_data.png")} />
                     <div className="bottom-text">暂无表格数据</div>
                   </div>
-                </div>
+                </div> */}
               </TabPane>
             </Tabs>
           </div>
