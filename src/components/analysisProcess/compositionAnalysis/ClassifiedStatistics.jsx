@@ -815,6 +815,10 @@ class ClassifiedStatistics extends Component {
         this.setState({
           recordValue: res.data.rnumber
         });
+        this.taxaStatsPlot({
+          project_id: this.project_id,
+          record: res.data.rnumber
+        });
       } else {
         message.error(res.data.message);
       }

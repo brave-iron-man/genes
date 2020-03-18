@@ -809,6 +809,10 @@ class SpeciesClassification extends Component {
         this.setState({
           recordValue: res.data.rnumber
         });
+        this.annotatePlot({
+          project_id: this.project_id,
+          record: res.data.rnumber
+        });
       } else {
         message.error(res.data.message);
       }

@@ -376,6 +376,7 @@ class SpeciesAccumulationCurve extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "type") {
+        return;
       }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
@@ -683,6 +684,10 @@ class SpeciesAccumulationCurve extends Component {
         message.success("运行成功！");
         this.setState({
           recordValue: res.data.rnumber
+        });
+        this.specaccumPlot({
+          project_id: this.project_id,
+          record: res.data.rnumber
         });
       } else {
         message.error(res.data.message);
