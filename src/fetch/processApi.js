@@ -56,6 +56,8 @@ export default {
   annotate_plot: "imdiv/annotate_plot/", // 序列物种分类学注释绘图
   taxa_stats: "imdiv/taxa_stats/", // 分类单元数统计分析
   taxa_stats_plot: "imdiv/taxa_stats_plot/", // 分类单元数统计分析绘图
+  new_specaccum: "imdiv/specaccum/", // 物种累积曲线分析
+  specaccum_plot: "imdiv/specaccum_plot/", // 物种累积曲线绘图
   /*
 
 

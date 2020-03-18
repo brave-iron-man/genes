@@ -1,63 +1,281 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Button } from "antd";
+import Highcharts from "highcharts";
+import HighchartsMore from "highcharts/highcharts-more";
+import Exporting from "highcharts/modules/exporting";
+import $ from "jquery";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
-import Zmage from "react-zmage";
 import { speciesAccumulationCurve_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-
+HighchartsMore(Highcharts);
+Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const downloadType = {
+  png: {
+    type: "image/png",
+    filename: "column"
+  },
+  pdf: {
+    type: "application/pdf",
+    filename: "column"
+  },
+  svg: {
+    type: "image/svg+xml",
+    filename: "column"
+  }
+};
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  },
+  {
+    value: "打印图表",
+    type: "print"
+  }
+];
 
+const long_chapter = "3_alpha_div/3.3_specaccum";
+const chapter = "specaccum";
 class SpeciesAccumulationCurve extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isImage: true,
-      img_data: "",
-      png_url: "",
-      pdf_url: "",
-      reSet: false,
+      recordValue: "",
+      newPlan: true,
+      runRecordValue: true,
+      activeKey: "1",
       treat: "",
-      treat: []
+      resultArr: [],
+      reSet: false,
+      arange_data: [],
+      line_data: [],
+      boxplot_data: [],
+      chartSet: {
+        color: "#1890ff",
+        type: "v",
+        add_grid: true,
+        bar_padding: 0.1
+      },
+      themeSet: {
+        main_title: "",
+        main_title_font: "sans",
+        main_title_size: "14",
+        main_title_color: "#333333"
+      },
+      xAxisSet: {
+        x_title: "",
+        x_title_font: "sans",
+        x_title_size: "14",
+        x_text_size: "14",
+        x_text_font: "sans",
+        x_text_rotate: "0",
+        x_title_color: "#666666",
+        x_text_color: "#666666"
+      },
+      yAxisSet: {
+        y_title: "",
+        y_title_font: "sans",
+        y_title_size: "14",
+        y_text_size: "14",
+        y_text_font: "sans",
+        y_title_color: "#666666",
+        y_text_color: "#666666"
+      }
     };
+    this.project_id =
+      store.getState().paramData.param_data &&
+      store.getState().paramData.param_data.project_id;
   }
 
   componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const treat_list = param_data ? param_data.treat_list : [];
-    this.state.project_id = project_id;
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
+    this.specaccumPlot({
+      project_id: this.project_id
     });
-
-    let param = {
-      project_id: project_id,
-      treat: treat_list[0] ? treat_list[0] : ""
-    };
-    this.dataFromRequest(param);
   }
 
-  dataFromRequest = param => {
-    handleFetchPostJson(processApi.specaccumApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
+  // 绘图方法
+  highchartsFn = () => {
+    let {
+      arange_data,
+      line_data,
+      boxplot_data,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    } = this.state;
+    Highcharts.error = function(code) {
+      Highcharts.charts[0].renderer
+        .text("绘图失败，请重新绘图！")
+        .attr({
+          fill: "#FF5050",
+          zIndex: 20
+        })
+        .css({
+          fontSize: 20
+        })
+        .add()
+        .align({
+          align: "center",
+          verticalAlign: "middle"
+        });
+    };
+    this.chartInstance = Highcharts.chart("highcharts-accumlation", {
+      title: {
+        text: themeSet.main_title,
+        style: {
+          color: themeSet.main_title_color,
+          fontSize: themeSet.main_title_size,
+          fontFamily: themeSet.main_title_font
+        }
+      },
+      xAxis: {
+        // min: 1,
+        // max: 32,
+        title: {
+          text: xAxisSet.x_title,
+          style: {
+            color: xAxisSet.x_title_color,
+            fontSize: xAxisSet.x_title_size,
+            fontFamily: xAxisSet.x_title_font
+          }
+        },
+        labels: {
+          rotation: Number(xAxisSet.x_text_rotate),
+          style: {
+            color: xAxisSet.x_text_color,
+            fontSize: xAxisSet.x_text_size,
+            fontFamily: xAxisSet.x_title_font
+          }
+        },
+        lineWidth: 1,
+        tickWidth: 1,
+        lineColor: "#999999",
+        tickColor: "#999999"
+      },
+      yAxis: {
+        min: 0,
+        title: {
+          text: yAxisSet.y_title,
+          style: {
+            color: yAxisSet.y_title_color,
+            fontSize: yAxisSet.y_title_size,
+            fontFamily: yAxisSet.y_text_font
+          }
+        },
+        labels: {
+          style: {
+            color: yAxisSet.y_text_color,
+            fontSize: yAxisSet.y_text_size,
+            fontFamily: yAxisSet.y_text_font
+          },
+          formatter: function() {
+            return this.value;
+          }
+        },
+        lineWidth: 1,
+        tickWidth: 1,
+        lineColor: "#999999",
+        tickColor: "#999999"
+      },
+      title: {
+        text: ""
+      },
+      legend: {
+        enabled: false
+      },
+      exporting: {
+        enabled: false
+      },
+      credits: {
+        enabled: false
+      },
+      series: [
+        {
+          type: "line",
+          name: "回归线",
+          color: "black",
+          legend: false,
+          zIndex: 1,
+          lineWidth: 1,
+          data: line_data,
+          marker: {
+            enabled: false
+          },
+          states: {
+            hover: {
+              lineWidth: 0
+            }
+          },
+          enableMouseTracking: false
+        },
+        {
+          type: "boxplot",
+          name: "物种数箱线图",
+          color: "black",
+          fillColor: "yellow",
+          zIndex: 2,
+          data: boxplot_data,
+          tooltip: {
+            headerFormat: "<em>样本数： {point.key}</em><br/>"
+          }
+        },
+        {
+          name: "物种数范围",
+          data: arange_data,
+          type: "arearange",
+          lineWidth: 0,
+          linkedTo: ":previous", // 与上一个数据列进行关联，或者直接赋值 0
+          color: Highcharts.getOptions().colors[0],
+          fillOpacity: 0.3,
+          zIndex: 0,
+          marker: {
+            enabled: false
+          }
+        }
+      ],
+      noData: {
+        style: {
+          fontWeight: "bold",
+          fontSize: "15px",
+          color: "#303030"
+        }
+      }
+    });
+  };
+
+  // 获取数据
+  specaccumPlot = params => {
+    handleFetchPostJson(processApi.specaccum_plot, params).then(res => {
+      if (res && res.data.code === 2000) {
         this.setState(
           {
-            img_data: res.data.img_data,
-            png_url: res.data.png_url,
-            pdf_url: res.data.pdf_url,
+            ...res.data.table,
             reSet: true
           },
           () => {
-            this.state.reSet = false;
+            this.setState({
+              reSet: false
+            });
+            this.highchartsFn();
           }
         );
       } else {
@@ -66,27 +284,396 @@ class SpeciesAccumulationCurve extends Component {
     });
   };
 
-  selectChange = value => {
-    this.state.treat = value;
+  selectChartChange = (value, obj_name, name) => {
+    let params = {};
+    const { xAxisSet } = this.state;
+    if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+    }
+    if (name === "x_text_rotate") {
+      params = {
+        xAxis: {
+          labels: {
+            rotation: Number(value)
+          }
+        }
+      };
+    }
+    this.setState({
+      xAxisSet
+    });
+    this.chartInstance.update(params);
+  };
+
+  inputChartChange = (value, obj_name, name) => {
+    let params = {};
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    if (obj_name === "themeSet") {
+      themeSet[name] = value;
+      params = {
+        title: {
+          text: value
+        }
+      };
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+      params = {
+        xAxis: {
+          title: {
+            text: value
+          }
+        }
+      };
+    } else {
+      yAxisSet[name] = value;
+      params = {
+        yAxis: {
+          title: {
+            text: value
+          }
+        }
+      };
+    }
+    this.setState({
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    });
+    this.chartInstance.update(params);
+  };
+
+  selecteOtherChange = (value, type, obj_name, style) => {
+    let params = {};
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+
+    if (obj_name === "themeSet") {
+      type === "font"
+        ? (themeSet["main_title_font"] = value)
+        : (themeSet["main_title_size"] = value);
+      params = {
+        title: {
+          style: {
+            [type === "font" ? "fontFamily" : "fontSize"]: value
+          }
+        }
+      };
+    } else if (obj_name === "xAxisSet") {
+      style === "title"
+        ? type === "font"
+          ? (xAxisSet["x_title_font"] = value)
+          : (xAxisSet["x_title_size"] = value)
+        : style === "tag"
+        ? type === "font"
+          ? (xAxisSet["x_text_font"] = value)
+          : (xAxisSet["x_text_size"] = value)
+        : "";
+      params =
+        style === "title"
+          ? {
+              xAxis: {
+                title: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            }
+          : {
+              xAxis: {
+                labels: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            };
+    } else {
+      style === "title"
+        ? type === "font"
+          ? (yAxisSet["y_title_font"] = value)
+          : (yAxisSet["y_title_size"] = value)
+        : style === "tag"
+        ? type === "font"
+          ? (yAxisSet["y_text_font"] = value)
+          : (yAxisSet["y_text_size"] = value)
+        : "";
+
+      params =
+        style === "title"
+          ? {
+              yAxis: {
+                title: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            }
+          : {
+              yAxis: {
+                labels: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                  }
+                }
+              }
+            };
+    }
+
+    this.setState({
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    });
+    this.chartInstance.update(params);
+  };
+  bindColpickMethods = (type, obj_name, name) => {
+    let _this = this;
+    let params = {};
+    const obj = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "chartSet") {
+          chartSet[name] = `#${hex}`;
+          params = {
+            plotOptions: {
+              series: {
+                color: `#${hex}`
+              }
+            }
+          };
+        } else if (obj_name === "themeSet") {
+          themeSet[name] = `#${hex}`;
+          params = {
+            title: {
+              style: {
+                color: `#${hex}`
+              }
+            }
+          };
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
+          params =
+            name === "x_title_color"
+              ? {
+                  xAxis: {
+                    title: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                }
+              : {
+                  xAxis: {
+                    labels: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                };
+        } else {
+          yAxisSet[name] = `#${hex}`;
+          params =
+            name === "y_title_color"
+              ? {
+                  yAxis: {
+                    title: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                }
+              : {
+                  yAxis: {
+                    labels: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                };
+        }
+        this.setState({
+          themeSet,
+          xAxisSet,
+          yAxisSet
+        });
+        $(el).colpickHide();
+        _this.chartInstance.update(params);
+      }
+    });
+  };
+
+  collapseChange = key => {
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet-title",
+          "chartSet",
+          "color"
+        );
+      });
+    }
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxis-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxis-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxis-text",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
   };
 
   submitClick = () => {
-    let param = {
-      project_id: this.state.project_id,
-      treat: this.state.treat
+    let smap = [];
+    let { treat, resultArr } = this.state;
+    if (!resultArr.length) return;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      treat: treat,
+      arr: resultArr
     };
-    this.dataFromRequest(param);
+    arr = arr.filter((item, index) => item.status === true);
+    arr.forEach((item, index) => {
+      item.list.forEach((val, i) => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+    if (!smap.length) {
+      message.warn("对应分组不能为空！");
+      return;
+    }
+    handleFetchPostJson(processApi.new_specaccum, {
+      project_id: this.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.runRecord();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    // console.log(params);
+    if (!params) return;
+    let { arr, ...other } = params;
+    this.setState({
+      ...other,
+      resultArr: arr
+    });
+  };
+  // 分析记录
+  recordSelect = (type, value) => {
+    // console.log(value);
+    let params = {
+      project_id: this.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    if (type !== "create") {
+      this.setState({
+        recordValue: value
+      });
+    }
+    this.setState({
+      activeKey: "2"
+    });
+    this.specaccumPlot(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const { arange_data, line_data, boxplot_data } = this.state;
+    if (!arange_data.length && !line_data.length && !boxplot_data.length) {
+      message.error("暂无数据！");
+      return;
+    }
+    if (type === "print") {
+      this.chartInstance.print();
+    } else {
+      this.chartInstance.exportChart(downloadType[type]);
+    }
+  };
+  // 新建分组方案回调
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
+  // 运行后分析记录回调
+  runRecord = () => {
+    this.setState(state => ({
+      runRecordValue: state.runRecordValue ? false : true
+    }));
+  };
+
+  // 纵坐标和数据处理
+  // params => value || obj
+  propertionProcess = params => {
+    // console.log(params);
+    this.setState({
+      [params.type]: params.value
+    });
+  };
   render() {
     const {
-      isImage,
-      png_url,
-      pdf_url,
-      img_data,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
       reSet,
-      treat,
-      treat_list
+      newPlan,
+      recordValue,
+      runRecordValue,
+      resultArr,
+      activeKey
     } = this.state;
 
     return (
@@ -97,7 +684,7 @@ class SpeciesAccumulationCurve extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" style={{ height: "100%" }}>
               <TabPane
                 tab={
                   <span>
@@ -110,28 +697,32 @@ class SpeciesAccumulationCurve extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
-                  {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
+                <div
+                  className="project-overview"
+                  style={{
+                    minHeight: "480px",
+                    overflow: "auto"
+                  }}
+                >
+                  <div style={{ marginBottom: 20 }}>
+                    <AnalysisRecordComponent
+                      {...{
+                        long_chapter: long_chapter,
+                        chapter: chapter,
+                        newPlan: newPlan,
+                        runRecordValue: runRecordValue,
+                        project_id: this.project_id,
+                        recordSelect: this.recordSelect,
+                        exportFile: this.exportFile,
+                        exportArr: exportArr
+                      }}
                     />
-                  )}
-                  <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data} />
-                      </div>
-                    ) : (
-                      <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
-                      </div>
-                    )}
+                  </div>
+                  <div className="charts">
+                    <div
+                      id="highcharts-accumlation"
+                      style={{ width: "auto", height: "100%" }}
+                    ></div>
                   </div>
                 </div>
               </TabPane>
@@ -154,7 +745,14 @@ class SpeciesAccumulationCurve extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
@@ -162,55 +760,173 @@ class SpeciesAccumulationCurve extends Component {
                   />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2">
+              <TabPane tab="分析设置" key="2" forceRender={true}>
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <SelectAnalysisComponent
-                      value={treat}
-                      selectOptionsArr={treat_list}
-                      labelName="分组方式"
-                      selectChange={this.selectChange}
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
                     />
                   </div>
                   <div className="button-container">
-                    <div
-                      className="form-content-button"
+                    <Button
+                      // className="form-content-button"
+                      className={`${
+                        resultArr.length ? "button-container-custom" : ""
+                      }`}
                       onClick={this.submitClick}
                     >
                       运行
-                    </div>
+                    </Button>
                   </div>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
-                <div className="right-process-overview">
+                <div className="right-process-overview chart-adjustment-conatiner">
                   <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
+                    onChange={this.collapseChange}
                   >
                     <Panel
-                      header="图表设置"
+                      header="全局设置"
                       key="1"
                       style={customPanelStyle}
                     ></Panel>
                     <Panel
                       header="主标题设置"
                       key="2"
+                      key="themeSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="文本样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "themeSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
                     <Panel
                       header="X轴设置"
                       key="3"
+                      key="xAxisSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          }
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxis-text"}
+                          type="tag"
+                          isRotate={true}
+                          rotateValue={xAxisSet.x_text_rotate}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "tag"
+                            );
+                          }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "xAxisSet",
+                              "x_text_rotate"
+                            )
+                          }
+                        />
+                      </div>
+                    </Panel>
                     <Panel
                       header="Y轴设置"
                       key="4"
+                      key="yAxisSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          }
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={yAxisSet.y_text_color}
+                          color_button={"color-button-yAxis-text"}
+                          type="tag"
+                          rotateValue={yAxisSet.y_text_rotate}
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
+                    </Panel>
                   </Collapse>
                 </div>
               </TabPane>

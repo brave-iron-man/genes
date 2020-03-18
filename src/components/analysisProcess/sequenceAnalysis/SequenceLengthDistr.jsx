@@ -111,7 +111,7 @@ class SequentialDenoising extends Component {
       resultArr: [],
 
       chartSet: {
-        color: "#ff5050",
+        color: "#1890ff",
         type: "v",
         add_grid: true,
         bar_padding: 0.1
