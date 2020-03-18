@@ -181,9 +181,8 @@ class HeatMapComponent extends Component {
         main_title_color: "#000000"
       },
 
-      recordValue: "",
+      recordValue: "origin",
       newPlan: true,
-      runRecordValue: true,
       activeKey: "1",
 
       TopN: 20,
@@ -1430,7 +1429,9 @@ class HeatMapComponent extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
-        this.runRecord();
+        this.setState({
+          recordValue: res.data.rnumber
+        });
       } else {
         message.error(res.data.message);
       }
@@ -1508,7 +1509,7 @@ class HeatMapComponent extends Component {
   };
 
   // 分析记录
-  recordSelect = (type, value) => {
+  recordSelect = value => {
     let params = {
       project_id: this.state.project_id
     };
@@ -1518,13 +1519,9 @@ class HeatMapComponent extends Component {
         record: value
       });
     }
-    if (type !== "create") {
-      this.setState({
-        recordValue: value
-      });
-    }
     this.setState({
-      activeKey: "2"
+      activeKey: "2",
+      recordValue: value
     });
     this.sequence(params);
   };
@@ -1546,12 +1543,6 @@ class HeatMapComponent extends Component {
   createPlan = () => {
     this.setState(state => ({
       newPlan: state.newPlan ? false : true
-    }));
-  };
-
-  runRecord = () => {
-    this.setState(state => ({
-      runRecordValue: state.runRecordValue ? false : true
     }));
   };
 
@@ -1639,7 +1630,6 @@ class HeatMapComponent extends Component {
 
       newPlan,
       recordValue,
-      runRecordValue,
 
       columns,
       plainOptions,
@@ -1676,7 +1666,7 @@ class HeatMapComponent extends Component {
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
-                      runRecordValue: runRecordValue,
+                      recordValue: recordValue,
                       project_id: this.state.project_id,
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
@@ -1761,7 +1751,7 @@ class HeatMapComponent extends Component {
                   <CollapseComponent collapseData={heatMapComponent_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2" forceRender={true}>
+              <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
                     <AnalysisSetComponent

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Button } from "antd";
+import { Tabs, Icon, Collapse, message, Button, Select } from "antd";
 import Highcharts from "highcharts";
 import HighchartsMore from "highcharts/highcharts-more";
 import Exporting from "highcharts/modules/exporting";
@@ -22,6 +22,12 @@ import {
   debounce,
   removeColPickMethod
 } from "../../../utils/tableMethods";
+import {
+  SelectComponent,
+  ColpickComponent,
+  RadioComponent,
+  Transparency
+} from "../../common/analysisCommon/FormComponent";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 HighchartsMore(Highcharts);
@@ -61,6 +67,7 @@ const exportArr = [
   }
 ];
 
+const chartArr = ["boxplot", "line", "arearange"];
 const long_chapter = "3_alpha_div/3.3_specaccum";
 const chapter = "specaccum";
 class SpeciesAccumulationCurve extends Component {
@@ -74,9 +81,8 @@ class SpeciesAccumulationCurve extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
-      recordValue: "",
+      recordValue: "origin",
       newPlan: true,
-      runRecordValue: true,
       activeKey: "1",
       treat: "",
       resultArr: [],
@@ -85,7 +91,8 @@ class SpeciesAccumulationCurve extends Component {
       line_data: [],
       boxplot_data: [],
       chartSet: {
-        color: "#1890ff",
+        type: "boxplot",
+        // color: "#1890ff",
         boxplotVisible: true,
         lineVisible: true,
         arearangeVisible: true,
@@ -93,7 +100,11 @@ class SpeciesAccumulationCurve extends Component {
         lineColor: "#000000",
         arearangeColor: "#7cb5ec",
         lineWidth: 1,
-        arearangeOpacity: 0.3
+        arearangeOpacity: 0.3,
+        boxplotRgba: "rgba(255, 255, 0, 1)",
+        lineRgba: "rgba(0, 0, 0, 1)",
+        boxplotOpacity: 1,
+        lineOpacity: 1
       },
       themeSet: {
         main_title: "",
@@ -132,6 +143,9 @@ class SpeciesAccumulationCurve extends Component {
     });
   }
 
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
   // 绘图方法
   highchartsFn = () => {
     let {
@@ -233,7 +247,7 @@ class SpeciesAccumulationCurve extends Component {
         {
           type: "line",
           name: "回归线",
-          color: chartSet.lineColor,
+          color: chartSet.lineRgba,
           legend: false,
           zIndex: 1,
           lineWidth: 1,
@@ -253,9 +267,8 @@ class SpeciesAccumulationCurve extends Component {
           type: "boxplot",
           name: "物种数箱线图",
           color: "black",
-          fillColor: chartSet.boxplotColor,
+          fillColor: chartSet.boxplotRgba,
           zIndex: 2,
-
           visible: chartSet.boxplotVisible,
           data: boxplot_data,
           tooltip: {
@@ -270,7 +283,7 @@ class SpeciesAccumulationCurve extends Component {
           visible: chartSet.arearangeVisible,
           linkedTo: ":previous", // 与上一个数据列进行关联，或者直接赋值 0
           color: chartSet.arearangeColor,
-          fillOpacity: 0.5,
+          fillOpacity: chartSet.arearangeOpacity,
           zIndex: 0,
           marker: {
             enabled: false
@@ -355,24 +368,32 @@ class SpeciesAccumulationCurve extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
+    console.log(value);
+    console.log(obj_name);
+    console.log(name);
     let params = {};
-    const { xAxisSet } = this.state;
-    if (obj_name === "xAxisSet") {
+    const { chartSet, xAxisSet } = this.state;
+    if (obj_name === "chartSet") {
+      chartSet[name] = value;
+      if (name === "type") {
+      }
+    } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-    }
-    if (name === "x_text_rotate") {
-      params = {
-        xAxis: {
-          labels: {
-            rotation: Number(value)
+      if (name === "x_text_rotate") {
+        params = {
+          xAxis: {
+            labels: {
+              rotation: Number(value)
+            }
           }
-        }
-      };
+        };
+      }
     }
     this.setState({
+      chartSet,
       xAxisSet
     });
-    this.chartInstance.update(params);
+    // this.chartInstance.update(params);
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -508,14 +529,14 @@ class SpeciesAccumulationCurve extends Component {
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "chartSet") {
-          chartSet[name] = `#${hex}`;
-          params = {
-            plotOptions: {
-              series: {
-                color: `#${hex}`
-              }
-            }
-          };
+          // chartSet[name] = `#${hex}`;
+          // params = {
+          //   plotOptions: {
+          //     series: {
+          //       color: `#${hex}`
+          //     }
+          //   }
+          // };
         } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
           params = {
@@ -582,15 +603,15 @@ class SpeciesAccumulationCurve extends Component {
   };
 
   collapseChange = key => {
-    if (key.includes("chartSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#color-button-chartSet-title",
-          "chartSet",
-          "color"
-        );
-      });
-    }
+    // if (key.includes("chartSet")) {
+    //   this.setState({}, () => {
+    //     this.bindColpickMethods(
+    //       "#color-button-chartSet-title",
+    //       "chartSet",
+    //       "color"
+    //     );
+    //   });
+    // }
     if (key.includes("themeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -660,7 +681,9 @@ class SpeciesAccumulationCurve extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
-        this.runRecord();
+        this.setState({
+          recordValue: res.data.rnumber
+        });
       } else {
         message.error(res.data.message);
       }
@@ -678,7 +701,7 @@ class SpeciesAccumulationCurve extends Component {
     });
   };
   // 分析记录
-  recordSelect = (type, value) => {
+  recordSelect = value => {
     // console.log(value);
     let params = {
       project_id: this.project_id
@@ -686,13 +709,9 @@ class SpeciesAccumulationCurve extends Component {
     if (value !== "origin") {
       params.record = value;
     }
-    if (type !== "create") {
-      this.setState({
-        recordValue: value
-      });
-    }
     this.setState({
-      activeKey: "2"
+      activeKey: "2",
+      recordValue: value
     });
     this.specaccumPlot(params);
   };
@@ -714,13 +733,6 @@ class SpeciesAccumulationCurve extends Component {
   createPlan = () => {
     this.setState(state => ({
       newPlan: state.newPlan ? false : true
-    }));
-  };
-
-  // 运行后分析记录回调
-  runRecord = () => {
-    this.setState(state => ({
-      runRecordValue: state.runRecordValue ? false : true
     }));
   };
 
@@ -746,7 +758,6 @@ class SpeciesAccumulationCurve extends Component {
       reSet,
       newPlan,
       recordValue,
-      runRecordValue,
       resultArr,
       activeKey
     } = this.state;
@@ -785,7 +796,7 @@ class SpeciesAccumulationCurve extends Component {
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
-                        runRecordValue: runRecordValue,
+                        recordValue: recordValue,
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
@@ -850,7 +861,7 @@ class SpeciesAccumulationCurve extends Component {
                   />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2" forceRender={true}>
+              <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
                     <AnalysisSetComponent
@@ -890,12 +901,61 @@ class SpeciesAccumulationCurve extends Component {
                   >
                     <Panel
                       header="全局设置"
-                      key="1"
+                      key="chartSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <div className="adjustment-form-container">
+                          <SelectComponent
+                            selectOptionsArr={chartArr}
+                            value={chartSet.type}
+                            labelName="类型切换"
+                            selectChartChange={value =>
+                              this.selectChartChange(value, "chartSet", "type")
+                            }
+                          />
+                          <RadioComponent
+                            radioArr={[
+                              { value: true, name: "是" },
+                              { value: false, name: "否" }
+                            ]}
+                            value={true}
+                            labelName="置信区间"
+                            radioChartChange={() => {}}
+                          />
+                          <ColpickComponent
+                            bg_color="#ff5050"
+                            color_button="color-button-chartSet-box"
+                          />
+                          <Transparency
+                            {...{
+                              min: 0,
+                              max: 1,
+                              step: 0.01,
+                              onChange: value => {
+                                console.log(typeof value);
+                              }
+                            }}
+                          />
+                          <div>
+                            <SelectComponent
+                              selectOptionsArr={[1, 2, 3, 4, 5]}
+                              value={chartSet.lineWidth}
+                              labelName="宽度"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "lineWidth"
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </Panel>
                     <Panel
                       header="主标题设置"
-                      key="2"
                       key="themeSet"
                       style={customPanelStyle}
                     >
@@ -921,7 +981,6 @@ class SpeciesAccumulationCurve extends Component {
                     </Panel>
                     <Panel
                       header="X轴设置"
-                      key="3"
                       key="xAxisSet"
                       style={customPanelStyle}
                     >
@@ -974,7 +1033,6 @@ class SpeciesAccumulationCurve extends Component {
                     </Panel>
                     <Panel
                       header="Y轴设置"
-                      key="4"
                       key="yAxisSet"
                       style={customPanelStyle}
                     >
