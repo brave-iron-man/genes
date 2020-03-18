@@ -900,7 +900,7 @@ class StochasticAnalysis extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "heatMap",
+      prefix: "stochastic",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {

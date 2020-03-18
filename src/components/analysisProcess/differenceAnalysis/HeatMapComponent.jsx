@@ -698,7 +698,7 @@ class HeatMapComponent extends Component {
         `translate(${margin.left +
           gridSize * xLines.length +
           toRight +
-          130},${margin.top + toBottom})`
+          150},${margin.top + toBottom})`
       );
 
     const defs = legend_container.append("defs");
@@ -811,7 +811,7 @@ class HeatMapComponent extends Component {
         `translate(${margin.left +
           gridSize * xLines.length +
           toRight +
-          170},${margin.top + toBottom})`
+          190},${margin.top + toBottom})`
       )
       .style("display", this.state.chartSet.isGroup ? "block" : "none");
 
