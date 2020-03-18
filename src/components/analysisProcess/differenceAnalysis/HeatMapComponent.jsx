@@ -1452,6 +1452,10 @@ class HeatMapComponent extends Component {
         this.setState({
           recordValue: res.data.rnumber
         });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
       } else {
         message.error(res.data.message);
       }
