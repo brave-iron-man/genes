@@ -9,7 +9,7 @@ import {
   message,
   Popover
 } from "antd";
-import { IconFont } from "./IconFontComponent";
+import { IconFont, IconFontSymbol } from "./IconFontComponent";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
 const style = {
@@ -269,9 +269,13 @@ export default class AnalysisSetComponent extends PureComponent {
                     placement="bottom"
                   >
                     <div>
-                      <IconFont
-                        icon="icon-edit"
-                        style={{ ...style.icon, marginRight: 20 }}
+                      <IconFontSymbol
+                        icon="icon-qzv"
+                        style={{
+                          fontSize: "25px",
+                          cursor: "pointer",
+                          marginRight: 20
+                        }}
                       />
                     </div>
                   </Popover>

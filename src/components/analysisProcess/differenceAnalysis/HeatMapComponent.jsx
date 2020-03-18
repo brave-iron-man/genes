@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Checkbox } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -117,6 +117,10 @@ class HeatMapComponent extends Component {
 
       clustering_method_options: [
         {
+          name: "none",
+          value: "none"
+        },
+        {
           name: "ward.D",
           value: "ward.D"
         },
@@ -172,7 +176,9 @@ class HeatMapComponent extends Component {
         add_grid: true,
         isGroup: true,
         clustering: "cols_rows",
-        latin_italics: true
+        latin_italics: true,
+        species_tree: true,
+        sample_tree: true
       },
       themeSet: {
         main_title: "",
@@ -201,7 +207,7 @@ class HeatMapComponent extends Component {
         top: 50,
         left: 10,
         bottom: 50,
-        right: 0
+        right: 150
       },
       gridSize: 0,
       backup_xLines: [],
@@ -314,6 +320,15 @@ class HeatMapComponent extends Component {
     this.setState({
       group: value
     });
+  };
+
+  onChangeCheck = (value, name) => {
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+    this.createHeatMap();
   };
 
   selectChartChange = (value, obj_name, name) => {
@@ -729,7 +744,7 @@ class HeatMapComponent extends Component {
     linearGradient
       .append("stop")
       .attr("offset", "0%")
-      .style("stop-color", colors[0]);
+      .style("stop-color", colors[2]);
 
     linearGradient
       .append("stop")
@@ -739,7 +754,7 @@ class HeatMapComponent extends Component {
     linearGradient
       .append("stop")
       .attr("offset", "100%")
-      .style("stop-color", colors[2]);
+      .style("stop-color", colors[0]);
 
     legend_container
       .append("rect")
@@ -763,11 +778,11 @@ class HeatMapComponent extends Component {
       .attr("x", 15)
       .attr("y", (d, i) => {
         if (i === 0) {
-          return 10;
+          return 100;
         } else if (i === 1) {
           return 55;
         } else {
-          return 100;
+          return 10;
         }
       })
       .attr("text-anchor", "start")
@@ -1015,9 +1030,9 @@ class HeatMapComponent extends Component {
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
 
-    if (chartSet.clustering === "cols") {
-      _transverseFunLine.attr("d", this.transverseFunLine);
-    }
+    // if (chartSet.clustering === "cols") {
+    //   _transverseFunLine.attr("d", this.transverseFunLine);
+    // }
 
     /**
      *
@@ -1146,13 +1161,25 @@ class HeatMapComponent extends Component {
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
 
-    if (chartSet.clustering === "rows") {
-      _portraitFunLine.attr("d", this.portraitFunLine);
+    // if (chartSet.clustering === "rows") {
+    //   _portraitFunLine.attr("d", this.portraitFunLine);
+    // }
+
+    // if (chartSet.clustering === "cols_rows") {
+    //   _portraitFunLine.attr("d", this.portraitFunLine);
+    //   _transverseFunLine.attr("d", this.transverseFunLine);
+    // }
+
+    if (this.state.clustering_method_cols !== "none") {
+      if (chartSet.species_tree) {
+        _transverseFunLine.attr("d", this.transverseFunLine);
+      }
     }
 
-    if (chartSet.clustering === "cols_rows") {
-      _portraitFunLine.attr("d", this.portraitFunLine);
-      _transverseFunLine.attr("d", this.transverseFunLine);
+    if (this.state.clustering_method_rows !== "none") {
+      if (chartSet.sample_tree) {
+        _portraitFunLine.attr("d", this.portraitFunLine);
+      }
     }
   };
 
@@ -1422,7 +1449,7 @@ class HeatMapComponent extends Component {
       jmap: jmap,
       clustering_method_cols: clustering_method_cols,
       clustering_method_rows: clustering_method_rows,
-      TopN: TopN,
+      TopN: parseInt(TopN),
       level: level,
       group: group,
       scale: scale
@@ -1787,7 +1814,7 @@ class HeatMapComponent extends Component {
                     <SelectAnalysisComponent
                       value={clustering_method_cols}
                       selectOptionsArr={clustering_method_options}
-                      labelName="样本聚类方式"
+                      labelName="样本聚类算法"
                       selectChange={value =>
                         this.selectChange("clustering_method_cols", value)
                       }
@@ -1797,7 +1824,7 @@ class HeatMapComponent extends Component {
                     <SelectAnalysisComponent
                       value={clustering_method_rows}
                       selectOptionsArr={clustering_method_options}
-                      labelName="物种聚类方式"
+                      labelName="物种聚类算法"
                       selectChange={value =>
                         this.selectChange("clustering_method_rows", value)
                       }
@@ -1879,7 +1906,45 @@ class HeatMapComponent extends Component {
                             checkboxChartChange={this.checkboxChartChangeGroup}
                           />
 
-                          <SelectComponent
+                          <div className="form-details">
+                            <span className="form-label">显示聚类树</span>
+                            <div className="form-element">
+                              <Checkbox
+                                onChange={e =>
+                                  this.onChangeCheck(
+                                    e.target.checked,
+                                    "species_tree"
+                                  )
+                                }
+                                disabled={
+                                  clustering_method_cols === "none"
+                                    ? true
+                                    : false
+                                }
+                                checked={chartSet.species_tree}
+                              >
+                                物种
+                              </Checkbox>
+                              <Checkbox
+                                onChange={e =>
+                                  this.onChangeCheck(
+                                    e.target.checked,
+                                    "sample_tree"
+                                  )
+                                }
+                                disabled={
+                                  clustering_method_rows === "none"
+                                    ? true
+                                    : false
+                                }
+                                checked={chartSet.sample_tree}
+                              >
+                                样品
+                              </Checkbox>
+                            </div>
+                          </div>
+
+                          {/* <SelectComponent
                             selectOptionsArr={clustering_options}
                             value={chartSet.clustering}
                             labelName="聚类方式"
@@ -1890,7 +1955,7 @@ class HeatMapComponent extends Component {
                                 "clustering"
                               )
                             }
-                          />
+                          /> */}
 
                           <RadioComponent
                             radioArr={[
