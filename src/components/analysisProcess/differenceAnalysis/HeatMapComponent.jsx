@@ -223,7 +223,9 @@ class HeatMapComponent extends Component {
       ySelectedArr: [],
 
       iconType: "menu-unfold",
-      reSet: false
+      reSet: false,
+      renameArr: [],
+      renameVisible: false
     };
   }
 
@@ -506,6 +508,11 @@ class HeatMapComponent extends Component {
       toBottom = xLines_depthNum * treeDepth_num + this.state.groupHeight + 2;
     }
 
+    this.setState({
+      toRight: toRight,
+      toBottom: toBottom
+    });
+
     /*
      正式绘图 
     */
@@ -549,19 +556,26 @@ class HeatMapComponent extends Component {
       .attr("font-family", "Arial")
       .attr("font-size", "12px");
 
+    let newXlinesArr = [];
+    this.state.renameArr.forEach((item, index) => {
+      let obj = {};
+      obj["old"] = xLines[index];
+      obj["new"] = item;
+      newXlinesArr.push(obj);
+    });
     svg
       .append("g")
       .attr("class", "xLabels-container")
       .attr("transform", `translate(${margin.left},${margin.top})`)
       .selectAll(".xLabels")
-      .data(xLines)
+      .data(newXlinesArr)
       .enter()
       .append("text")
       .attr("class", d => {
-        return `x-${d.replace(/[\s*|.]/g, "")}`;
+        return `x-${d.old.replace(/[\s*|.]/g, "")}`;
       })
       .text(d => {
-        return d;
+        return d.new;
       })
       .attr("transform", (d, i) => {
         return `translate(${i * gridSize +
@@ -656,7 +670,9 @@ class HeatMapComponent extends Component {
               "px"
           );
         d3.select(".data-tips").text(e.day);
-        d3.select(".hour-tips").text(e.hour);
+        d3.select(".hour-tips").text(
+          that.state.renameArr[xLines.indexOf(e.hour)]
+        );
         d3.select(".value-tips").text(e.value);
         d3.select(`.x-${e.hour.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
         d3.select(`.y-${e.day.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
@@ -1435,6 +1451,7 @@ class HeatMapComponent extends Component {
           {
             yLines: data.yLabel,
             xLines: data.xLabel,
+            renameArr: data.xLabel,
             heatMapData: data.heatMapData,
             colJSON: data.colJSON,
             rowJSON: data.rowJSON,
@@ -1551,6 +1568,56 @@ class HeatMapComponent extends Component {
     }
   };
 
+  showRename = obj => {
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      let newXlinesArr = [];
+      let xLines = this.state.xLines;
+
+      obj.renameArr.forEach((item, index) => {
+        let obj = {};
+        obj["old"] = xLines[index];
+        obj["new"] = item;
+        newXlinesArr.push(obj);
+      });
+
+      d3.selectAll(".xLabels-container")
+        .selectAll("text")
+        .remove();
+
+      d3.selectAll(".xLabels-container")
+        .selectAll(".xLabels")
+        .data(newXlinesArr)
+        .enter()
+        .append("text")
+        .attr("class", d => {
+          return `x-${d.old.replace(/[\s*|.]/g, "")}`;
+        })
+        .text(d => {
+          return d.new;
+        })
+        .attr("transform", (d, i) => {
+          return `translate(${i * this.state.gridSize +
+            5 +
+            this.state.gridSize / 2 +
+            this.state.toRight},${this.state.yLines.length *
+            this.state.gridSize +
+            6 +
+            this.state.toBottom})rotate(-90)`;
+        })
+        .attr("text-anchor", "end")
+        .attr("fill", "#000000")
+        .attr("font-family", "Arial")
+        .attr("font-size", "12px");
+      this.setState(
+        {
+          renameArr: obj.renameArr
+        },
+        () => {}
+      );
+    }
+  };
+
   /*
   
   */
@@ -1577,7 +1644,9 @@ class HeatMapComponent extends Component {
       columns,
       plainOptions,
       dataSource,
-      loading
+      loading,
+      renameVisible,
+      renameArr
     } = this.state;
 
     return (
@@ -1611,7 +1680,11 @@ class HeatMapComponent extends Component {
                       project_id: this.state.project_id,
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
-                      exportArr: exportArr
+                      exportArr: exportArr,
+                      renameVisible,
+                      renameArr,
+                      showHideRename: this.showRename,
+                      rename: true
                     }}
                   />
                 </div>

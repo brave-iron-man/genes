@@ -1,5 +1,14 @@
 import React, { PureComponent } from "react";
-import { Select, Input, Modal, Dropdown, Menu, Icon, message } from "antd";
+import {
+  Select,
+  Input,
+  Modal,
+  Dropdown,
+  Menu,
+  Icon,
+  message,
+  Popover
+} from "antd";
 import { IconFont } from "./IconFontComponent";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
@@ -191,7 +200,13 @@ export default class AnalysisSetComponent extends PureComponent {
         ))}
       </Menu>
     );
-    const { rename, showHideRename, renameVisible, renameArr } = this.props;
+    const {
+      rename,
+      showHideRename,
+      renameVisible,
+      renameArr,
+      qzv
+    } = this.props;
     const { recordArr, recordValue, renameValue } = this.state;
     return (
       <div className="analysis-record-component">
@@ -234,19 +249,51 @@ export default class AnalysisSetComponent extends PureComponent {
               ))}
             </Select>
           </div>
+
           <div style={{ ...style.flex, ...style.alignCenter }}>
             {rename ? (
-              <div
-                onClick={() =>
-                  showHideRename({
-                    renameVisible: true
-                  })
-                }
-              >
-                <IconFont
-                  icon="icon-edit"
-                  style={{ ...style.icon, marginRight: 20 }}
-                />
+              <div style={{ display: "flex" }}>
+                {qzv ? (
+                  <Popover
+                    content={
+                      <div style={{ width: "200px" }}>
+                        <a onClick={() => this.props.qzvClick()}>
+                          点击下载qzv文件
+                        </a>
+                        ，将文件拖入
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https:/view.qiime2.org/"
+                        >
+                          https:/view.qiime2.org/
+                        </a>
+                        ,可实现可视化
+                      </div>
+                    }
+                    placement="bottom"
+                  >
+                    <div>
+                      <IconFont
+                        icon="icon-edit"
+                        style={{ ...style.icon, marginRight: 20 }}
+                      />
+                    </div>
+                  </Popover>
+                ) : null}
+
+                <div
+                  onClick={() =>
+                    showHideRename({
+                      renameVisible: true
+                    })
+                  }
+                >
+                  <IconFont
+                    icon="icon-edit"
+                    style={{ ...style.icon, marginRight: 20 }}
+                  />
+                </div>
               </div>
             ) : (
               ""

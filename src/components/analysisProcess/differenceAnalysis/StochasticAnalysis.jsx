@@ -157,7 +157,9 @@ class StochasticAnalysis extends Component {
       analysisVisible: false,
 
       iconType: "menu-unfold",
-      reSet: false
+      reSet: false,
+      renameArr: [],
+      renameVisible: false
     };
   }
 
@@ -829,6 +831,8 @@ class StochasticAnalysis extends Component {
           {
             yLines: dataMap.yLabel,
             xLines: dataMap.xLabel,
+            renameArr: dataMap.xLabel,
+            dataOrigonal: data,
             heatMapData: dataMap.heatMapData,
             importanceData: dataMap.importanceData,
             columns: originalResponse.columns,
@@ -934,6 +938,26 @@ class StochasticAnalysis extends Component {
     }
   };
 
+  showRename = obj => {
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      let dataOrigonal = this.state.dataOrigonal;
+      obj.renameArr.forEach((item, index) => {
+        dataOrigonal.matrix[0][index + 1] = item;
+      });
+      let dataMap = dataStochasticMethod(dataOrigonal);
+      this.setState(
+        {
+          xLines: dataMap.xLabel,
+          heatMapData: dataMap.heatMapData
+        },
+        () => {
+          this.createHeatMap();
+        }
+      );
+    }
+  };
+
   /*
   
   
@@ -958,7 +982,9 @@ class StochasticAnalysis extends Component {
       themeSet,
       newPlan,
       recordValue,
-      runRecordValue
+      runRecordValue,
+      renameVisible,
+      renameArr
     } = this.state;
 
     return (
@@ -992,7 +1018,11 @@ class StochasticAnalysis extends Component {
                       project_id: this.state.project_id,
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
-                      exportArr: exportArr
+                      exportArr: exportArr,
+                      renameVisible,
+                      renameArr,
+                      showHideRename: this.showRename,
+                      rename: true
                     }}
                   />
                 </div>
