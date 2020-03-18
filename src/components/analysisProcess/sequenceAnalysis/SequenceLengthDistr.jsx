@@ -101,9 +101,8 @@ class SequentialDenoising extends Component {
       selectedValue: ["v", "h"],
       reSet: false,
 
-      recordValue: "",
+      recordValue: "origin",
       newPlan: true,
-      runRecordValue: true,
       activeKey: "1",
       propertion: "FALSE",
       process: "None",
@@ -661,7 +660,9 @@ class SequentialDenoising extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
-        this.runRecord();
+        this.setState({
+          recordValue: res.data.rnumber
+        });
       } else {
         message.error(res.data.message);
       }
@@ -720,7 +721,7 @@ class SequentialDenoising extends Component {
     });
   };
   // 分析记录
-  recordSelect = (type, value) => {
+  recordSelect = value => {
     // console.log(value);
     let params = {
       project_id: this.project_id
@@ -728,13 +729,9 @@ class SequentialDenoising extends Component {
     if (value !== "origin") {
       params.record = value;
     }
-    if (type !== "create") {
-      this.setState({
-        recordValue: value
-      });
-    }
     this.setState({
-      activeKey: "2"
+      activeKey: "2",
+      recordValue: value
     });
     this.sequence(params);
   };
@@ -755,13 +752,6 @@ class SequentialDenoising extends Component {
   createPlan = () => {
     this.setState(state => ({
       newPlan: state.newPlan ? false : true
-    }));
-  };
-
-  // 运行后分析记录回调
-  runRecord = () => {
-    this.setState(state => ({
-      runRecordValue: state.runRecordValue ? false : true
     }));
   };
 
@@ -789,7 +779,6 @@ class SequentialDenoising extends Component {
       reSet,
       newPlan,
       recordValue,
-      runRecordValue,
       propertion,
       process,
       resultArr,
@@ -834,7 +823,7 @@ class SequentialDenoising extends Component {
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
-                        runRecordValue: runRecordValue,
+                        recordValue: recordValue,
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
@@ -895,7 +884,7 @@ class SequentialDenoising extends Component {
                   <CollapseComponent collapseData={sequentialDenoising_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2" forceRender={true}>
+              <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
                     <AnalysisSetComponent

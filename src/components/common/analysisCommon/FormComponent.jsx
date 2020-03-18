@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Select, Checkbox, Radio, Input, Icon, Popover } from "antd";
+import { Select, Checkbox, Radio, Input, Icon, Popover, Slider } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { IconFontSymbol } from "../IconFontComponent";
 import $ from "jquery";
@@ -752,6 +752,49 @@ class IconFoldComponent extends Component {
     );
   }
 }
+class Transparency extends Component {
+  render() {
+    let { labelNameStyle, iconStyle, sliderStyle, ...others } = this.props;
+    console.log(others);
+    return (
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <span
+          style={{
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            ...labelNameStyle
+          }}
+        >
+          透明度
+        </span>
+        <img
+          src={require("../../../image/opacity.png")}
+          style={{
+            width: 16,
+            height: 16,
+            marginLeft: 37,
+            marginRight: 20,
+            ...iconStyle
+          }}
+          alt="透明度"
+        />
+        <Slider
+          {...others}
+          // min={0}
+          // max={1}
+          // step={0.01}
+          // onChange={value => {
+          //   console.log(typeof value);
+          // }}
+          // step={0.01}
+          // value={}
+          // value={typeof inputValue === 'number' ? inputValue : 0}
+          style={{ width: 182, margin: 0, ...sliderStyle }}
+        />
+      </div>
+    );
+  }
+}
 
 export {
   SelectIconComponent,
@@ -768,5 +811,6 @@ export {
   IconFoldComponent,
   SelectIconColumnComponent,
   valueArr,
-  heatMapColor
+  heatMapColor,
+  Transparency
 };

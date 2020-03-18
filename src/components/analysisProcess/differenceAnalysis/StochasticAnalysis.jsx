@@ -127,9 +127,8 @@ class StochasticAnalysis extends Component {
         main_title_color: "#000000"
       },
 
-      recordValue: "",
+      recordValue: "origin",
       newPlan: true,
-      runRecordValue: true,
       treat: "",
       resultArr: [],
       activeKey: "1",
@@ -809,7 +808,9 @@ class StochasticAnalysis extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
-        this.runRecord();
+        this.setState({
+          recordValue: res.data.rnumber
+        });
       } else {
         message.error(res.data.message);
       }
@@ -879,7 +880,7 @@ class StochasticAnalysis extends Component {
     });
   };
   // 分析记录
-  recordSelect = (type, value) => {
+  recordSelect = value => {
     let params = {
       project_id: this.state.project_id
     };
@@ -887,13 +888,9 @@ class StochasticAnalysis extends Component {
       params.record = value;
       this.setState({ record: value });
     }
-    if (type !== "create") {
-      this.setState({
-        recordValue: value
-      });
-    }
     this.setState({
-      activeKey: "2"
+      activeKey: "2",
+      recordValue: value
     });
     this.sequence(params);
   };
@@ -915,13 +912,6 @@ class StochasticAnalysis extends Component {
   createPlan = () => {
     this.setState(state => ({
       newPlan: state.newPlan ? false : true
-    }));
-  };
-
-  // 运行后分析记录回调
-  runRecord = () => {
-    this.setState(state => ({
-      runRecordValue: state.runRecordValue ? false : true
     }));
   };
 
@@ -982,7 +972,6 @@ class StochasticAnalysis extends Component {
       themeSet,
       newPlan,
       recordValue,
-      runRecordValue,
       renameVisible,
       renameArr
     } = this.state;
@@ -1014,7 +1003,7 @@ class StochasticAnalysis extends Component {
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
-                      runRecordValue: runRecordValue,
+                      recordValue: recordValue,
                       project_id: this.state.project_id,
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
@@ -1109,7 +1098,7 @@ class StochasticAnalysis extends Component {
                   <CollapseComponent collapseData={stochasticAnalysis_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2" forceRender={true}>
+              <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
                     <AnalysisSetComponent

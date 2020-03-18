@@ -76,10 +76,10 @@ export default class AnalysisSetComponent extends PureComponent {
     recordArr: ["origin"],
     recordValue: "origin",
     newPlan: true,
-    runRecordValue: true,
     renameValue: "",
     selectValue: ""
   };
+
   componentDidMount() {
     this.recordList("origin");
   }
@@ -87,11 +87,11 @@ export default class AnalysisSetComponent extends PureComponent {
     // console.log(prevProps);
     // console.log(prevState);
     // console.log(this.props);
-    let { newPlan, runRecordValue } = this.props;
+    let { newPlan, recordValue } = this.props;
     // if (newPlan !== prevProps.newPlan) {
     //   this.recordList("create");
     // } else
-    if (runRecordValue !== prevProps.runRecordValue) {
+    if (prevProps.recordValue !== recordValue) {
       this.recordList("record");
     }
   }
@@ -102,20 +102,15 @@ export default class AnalysisSetComponent extends PureComponent {
       long_chapter: this.props.long_chapter
     }).then(res => {
       let params = {};
-      if (res && res.data.code === 2000) {
-        params.recordValue =
-          type === "origin" || type === "create"
-            ? "origin"
-            : res.data.record[res.data.record.length - 1];
-        params.recordArr = ["origin", ...res.data.record];
-        if (type === "create" || type === "record") {
-          this.props.recordSelect(type, params.recordValue);
-        }
+      if (type !== "origin") {
+        params = {
+          recordValue: this.props.recordValue
+        };
       }
       this.setState({
         ...params,
-        runRecordValue: this.props.runRecordValue,
-        newPlan: this.props.newPlan
+        recordArr: ["origin", ...res.data.record]
+        // newPlan: this.props.newPlan
       });
     });
   };
@@ -141,7 +136,7 @@ export default class AnalysisSetComponent extends PureComponent {
     this.setState({
       recordValue: value
     });
-    this.props.recordSelect("origin", value);
+    this.props.recordSelect(value);
   };
 
   // 删除当前分析记录
