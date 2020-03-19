@@ -603,26 +603,13 @@ class ColpickComponent extends Component {
               style={{ background: bg_color }}
             ></div>
             <div className="color-rgba">{colorRgb(bg_color)}</div>
-            {disabled ? (
-              <div
-                className="color-button"
-                style={{
-                  pointerEvents: "none"
-                }}
-              >
-                <img
-                  src={require("../../../image/color_template.png")}
-                  alt=""
-                />
-              </div>
-            ) : (
-              <div className="color-button" id={color_button}>
-                <img
-                  src={require("../../../image/color_template.png")}
-                  alt=""
-                />
-              </div>
-            )}
+            <div
+              className="color-button"
+              id={color_button}
+              style={disabled ? { pointerEvents: "none" } : {}}
+            >
+              <img src={require("../../../image/color_template.png")} alt="" />
+            </div>
           </div>
         </div>
       </div>

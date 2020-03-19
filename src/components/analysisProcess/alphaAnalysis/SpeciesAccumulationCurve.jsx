@@ -26,7 +26,8 @@ import {
   SelectComponent,
   ColpickComponent,
   RadioComponent,
-  Transparency
+  Transparency,
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -128,6 +129,7 @@ class SpeciesAccumulationCurve extends Component {
       opacity: 1,
       chartSet: {
         type: "boxplot",
+        add_grid: true,
         boxplotVisible: true,
         lineVisible: true,
         arearangeVisible: true,
@@ -239,6 +241,7 @@ class SpeciesAccumulationCurve extends Component {
         },
         lineWidth: 1,
         tickWidth: 1,
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
         lineColor: "#999999",
         tickColor: "#999999"
       },
@@ -264,6 +267,7 @@ class SpeciesAccumulationCurve extends Component {
         },
         lineWidth: 1,
         tickWidth: 1,
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
         lineColor: "#999999",
         tickColor: "#999999"
       },
@@ -405,6 +409,21 @@ class SpeciesAccumulationCurve extends Component {
     );
   };
 
+  checkboxChartChange = value => {
+    const { chartSet } = this.state;
+    chartSet["add_grid"] = value;
+    this.setState({
+      chartSet
+    });
+    this.chartInstance.update({
+      xAxis: {
+        gridLineWidth: value ? 1 : 0
+      },
+      yAxis: {
+        gridLineWidth: value ? 1 : 0
+      }
+    });
+  };
   selectChartChange = (value, obj_name, name) => {
     // console.log(value);
     // console.log(obj_name);
@@ -1059,10 +1078,16 @@ class SpeciesAccumulationCurve extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加网络线"
+                            checked={chartSet.add_grid}
+                            checkboxChartChange={this.checkboxChartChange}
+                          />
                           <SelectComponent
                             selectOptionsArr={chartArr}
                             value={chartSet.type}
-                            labelName="类型切换"
+                            labelName="图形选择"
                             selectChartChange={value =>
                               this.selectChartChange(value, "chartSet", "type")
                             }
@@ -1073,7 +1098,7 @@ class SpeciesAccumulationCurve extends Component {
                               { value: false, name: "否" }
                             ]}
                             value={visible}
-                            labelName="显示图形"
+                            labelName="图形显示"
                             radioChartChange={this.radioChartChange}
                           />
                           <ColpickComponent
