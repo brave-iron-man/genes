@@ -13,13 +13,17 @@ class SelectComponent extends Component {
   };
 
   render() {
-    const { selectOptionsArr, value, labelName } = this.props;
+    const { selectOptionsArr, value, labelName, disabled } = this.props;
 
     return (
       <div className="form-details">
         <span className="form-label">{labelName}</span>
         <div className="form-element">
-          <Select defaultValue={value} onChange={this.selectChange}>
+          <Select
+            defaultValue={value}
+            onChange={this.selectChange}
+            disabled={disabled}
+          >
             {renderOptionMethod(selectOptionsArr)}
           </Select>
         </div>
@@ -583,7 +587,7 @@ class SelectOtherComponent extends Component {
 
 class ColpickComponent extends Component {
   render() {
-    const { bg_color, color_button, label_name } = this.props;
+    const { bg_color, color_button, label_name, disabled } = this.props;
     return (
       <div className="form-details">
         <span
@@ -599,9 +603,26 @@ class ColpickComponent extends Component {
               style={{ background: bg_color }}
             ></div>
             <div className="color-rgba">{colorRgb(bg_color)}</div>
-            <div className="color-button" id={color_button}>
-              <img src={require("../../../image/color_template.png")} alt="" />
-            </div>
+            {disabled ? (
+              <div
+                className="color-button"
+                style={{
+                  pointerEvents: "none"
+                }}
+              >
+                <img
+                  src={require("../../../image/color_template.png")}
+                  alt=""
+                />
+              </div>
+            ) : (
+              <div className="color-button" id={color_button}>
+                <img
+                  src={require("../../../image/color_template.png")}
+                  alt=""
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -755,7 +776,6 @@ class IconFoldComponent extends Component {
 class Transparency extends Component {
   render() {
     let { labelNameStyle, iconStyle, sliderStyle, ...others } = this.props;
-    console.log(others);
     return (
       <div style={{ display: "flex", alignItems: "center" }}>
         <span

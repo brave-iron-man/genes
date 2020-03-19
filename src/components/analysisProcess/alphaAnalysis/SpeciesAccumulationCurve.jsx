@@ -67,7 +67,40 @@ const exportArr = [
   }
 ];
 
-const chartArr = ["boxplot", "line", "arearange"];
+const chartType = {
+  boxplot: {
+    visible: "boxplotVisible",
+    color: "boxplotColor",
+    opacity: "boxplotOpacity",
+    rgba: "boxplotRgba"
+  },
+  line: {
+    visible: "lineVisible",
+    color: "lineColor",
+    opacity: "lineOpacity",
+    rgba: "lineRgba"
+  },
+  arearange: {
+    visible: "arearangeVisible",
+    color: "arearangeColor",
+    opacity: "arearangeOpacity",
+    rgba: "arearangeRgba"
+  }
+};
+const chartArr = [
+  {
+    name: "盒形图",
+    value: "boxplot"
+  },
+  {
+    name: "趋势线",
+    value: "line"
+  },
+  {
+    name: "置信区间",
+    value: "arearange"
+  }
+];
 const long_chapter = "3_alpha_div/3.3_specaccum";
 const chapter = "specaccum";
 class SpeciesAccumulationCurve extends Component {
@@ -90,9 +123,11 @@ class SpeciesAccumulationCurve extends Component {
       arange_data: [],
       line_data: [],
       boxplot_data: [],
+      visible: true,
+      color: "#ffff00",
+      opacity: 1,
       chartSet: {
         type: "boxplot",
-        // color: "#1890ff",
         boxplotVisible: true,
         lineVisible: true,
         arearangeVisible: true,
@@ -100,9 +135,10 @@ class SpeciesAccumulationCurve extends Component {
         lineColor: "#000000",
         arearangeColor: "#7cb5ec",
         lineWidth: 1,
-        arearangeOpacity: 0.3,
+        arearangeRgba: "rgba(124, 181, 236, 0.3)",
         boxplotRgba: "rgba(255, 255, 0, 1)",
         lineRgba: "rgba(0, 0, 0, 1)",
+        arearangeOpacity: 0.3,
         boxplotOpacity: 1,
         lineOpacity: 1
       },
@@ -282,8 +318,10 @@ class SpeciesAccumulationCurve extends Component {
           lineWidth: 0,
           visible: chartSet.arearangeVisible,
           linkedTo: ":previous", // 与上一个数据列进行关联，或者直接赋值 0
-          color: chartSet.arearangeColor,
-          fillOpacity: chartSet.arearangeOpacity,
+          // color: "rgba(0, 0, 0, 0)",
+          // fillColor: "rgba(0, 0, 0, 0.1)",
+          fillColor: chartSet.arearangeRgba,
+          // fillOpacity: chartSet.arearangeOpacity,
           zIndex: 0,
           marker: {
             enabled: false
@@ -368,15 +406,38 @@ class SpeciesAccumulationCurve extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    console.log(value);
-    console.log(obj_name);
-    console.log(name);
+    // console.log(value);
+    // console.log(obj_name);
+    // console.log(name);
     let params = {};
     const { chartSet, xAxisSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "type") {
+        this.setState({
+          visible: chartSet[chartType[value].visible],
+          color: chartSet[chartType[value].color],
+          opacity: chartSet[chartType[value].opacity]
+        });
         return;
+      } else if (name === "lineWidth") {
+        params = {
+          series: [
+            {
+              type: "line",
+              name: "回归线",
+              lineWidth: value
+            },
+            {
+              type: "boxplot",
+              name: "回归线"
+            },
+            {
+              name: "物种数范围",
+              type: "arearange"
+            }
+          ]
+        };
       }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
@@ -394,7 +455,7 @@ class SpeciesAccumulationCurve extends Component {
       chartSet,
       xAxisSet
     });
-    // this.chartInstance.update(params);
+    this.chartInstance.update(params);
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -519,8 +580,74 @@ class SpeciesAccumulationCurve extends Component {
     });
     this.chartInstance.update(params);
   };
+
+  radioChartChange = value => {
+    let params = {};
+    let { chartSet } = this.state;
+    chartSet[chartType[chartSet.type].visible] = value;
+    this.setState({
+      visible: value,
+      chartSet
+    });
+    params = {
+      series: [
+        {
+          type: "line",
+          name: "回归线",
+          visible: chartSet.lineVisible
+        },
+        {
+          type: "boxplot",
+          name: "回归线",
+          visible: chartSet.boxplotVisible
+        },
+        {
+          name: "物种数范围",
+          type: "arearange",
+          visible: chartSet.arearangeVisible
+        }
+      ]
+    };
+    this.chartInstance.update(params);
+  };
+
+  transparencyChange = value => {
+    let params = {};
+    let { chartSet } = this.state;
+    let color = chartSet[chartType[chartSet.type].rgba];
+    let index = color.lastIndexOf(",");
+    color = color.substr(0, index) + ", " + value + ")";
+    chartSet[chartType[chartSet.type].opacity] = value;
+    chartSet[chartType[chartSet.type].rgba] = color;
+    this.setState({
+      opacity: value,
+      chartSet
+    });
+    params = {
+      series: [
+        {
+          type: "line",
+          name: "回归线",
+          color: chartSet.lineRgba
+        },
+        {
+          type: "boxplot",
+          name: "回归线",
+          fillColor: chartSet.boxplotRgba
+        },
+        {
+          name: "物种数范围",
+          type: "arearange",
+          fillColor: chartSet.arearangeRgba
+        }
+      ]
+    };
+    this.chartInstance.update(params);
+  };
+
   bindColpickMethods = (type, obj_name, name) => {
     let _this = this;
+    let colors = {};
     let params = {};
     const obj = this.state;
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
@@ -530,14 +657,30 @@ class SpeciesAccumulationCurve extends Component {
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "chartSet") {
-          // chartSet[name] = `#${hex}`;
-          // params = {
-          //   plotOptions: {
-          //     series: {
-          //       color: `#${hex}`
-          //     }
-          //   }
-          // };
+          colors.color = `#${hex}`;
+          chartSet[chartType[chartSet.type].color] = `#${hex}`;
+          chartSet[chartType[chartSet.type].rgba] = `rgba(${rgb.r}, ${rgb.g}, ${
+            rgb.b
+          }, ${chartSet[chartType[chartSet.type].opacity]})`;
+          params = {
+            series: [
+              {
+                type: "line",
+                name: "回归线",
+                color: chartSet.lineRgba
+              },
+              {
+                type: "boxplot",
+                name: "回归线",
+                fillColor: chartSet.boxplotRgba
+              },
+              {
+                name: "物种数范围",
+                type: "arearange",
+                fillColor: chartSet.arearangeRgba
+              }
+            ]
+          };
         } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
           params = {
@@ -593,6 +736,8 @@ class SpeciesAccumulationCurve extends Component {
                 };
         }
         this.setState({
+          ...colors,
+          chartSet,
           themeSet,
           xAxisSet,
           yAxisSet
@@ -604,15 +749,15 @@ class SpeciesAccumulationCurve extends Component {
   };
 
   collapseChange = key => {
-    // if (key.includes("chartSet")) {
-    //   this.setState({}, () => {
-    //     this.bindColpickMethods(
-    //       "#color-button-chartSet-title",
-    //       "chartSet",
-    //       "color"
-    //     );
-    //   });
-    // }
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet-type",
+          "chartSet",
+          "color"
+        );
+      });
+    }
     if (key.includes("themeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -764,7 +909,10 @@ class SpeciesAccumulationCurve extends Component {
       newPlan,
       recordValue,
       resultArr,
-      activeKey
+      activeKey,
+      visible,
+      color,
+      opacity
     } = this.state;
 
     return (
@@ -924,29 +1072,35 @@ class SpeciesAccumulationCurve extends Component {
                               { value: true, name: "是" },
                               { value: false, name: "否" }
                             ]}
-                            value={true}
-                            labelName="置信区间"
-                            radioChartChange={() => {}}
+                            value={visible}
+                            labelName="显示图形"
+                            radioChartChange={this.radioChartChange}
                           />
                           <ColpickComponent
-                            bg_color="#ff5050"
-                            color_button="color-button-chartSet-box"
+                            disabled={visible ? false : true}
+                            bg_color={color}
+                            color_button="color-button-chartSet-type"
                           />
                           <Transparency
                             {...{
                               min: 0,
                               max: 1,
                               step: 0.01,
-                              onChange: value => {
-                                console.log(typeof value);
-                              }
+                              value: opacity,
+                              disabled: visible ? false : true,
+                              onChange: this.transparencyChange
                             }}
                           />
-                          <div>
+                          <div
+                            className={`${
+                              chartSet.type === "line" ? "" : "hide"
+                            }`}
+                          >
                             <SelectComponent
                               selectOptionsArr={[1, 2, 3, 4, 5]}
                               value={chartSet.lineWidth}
                               labelName="宽度"
+                              disabled={visible ? false : true}
                               selectChartChange={value =>
                                 this.selectChartChange(
                                   value,
