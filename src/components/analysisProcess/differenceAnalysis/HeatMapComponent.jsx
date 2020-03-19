@@ -28,7 +28,8 @@ import {
   dataReorganization,
   debounce,
   removeColPickMethod,
-  dataJsonMethod
+  dataJsonMethod,
+  stripscript
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -552,7 +553,7 @@ class HeatMapComponent extends Component {
       .enter()
       .append("text")
       .attr("class", d => {
-        return `y-${d.replace(/[\s*|.]/g, "")}`;
+        return `y-${stripscript(d)}`;
       })
       .text(d => {
         return d;
@@ -586,7 +587,7 @@ class HeatMapComponent extends Component {
       .enter()
       .append("text")
       .attr("class", d => {
-        return `x-${d.old.replace(/[\s*|.]/g, "")}`;
+        return `x-${stripscript(d.old)}`;
       })
       .text(d => {
         return d.new;
@@ -688,8 +689,8 @@ class HeatMapComponent extends Component {
           that.state.renameArr[xLines.indexOf(e.hour)]
         );
         d3.select(".value-tips").text(e.value);
-        d3.select(`.x-${e.hour.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
-        d3.select(`.y-${e.day.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
+        d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
+        d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
       })
       .on("mouseout", function(e) {
         d3.select(".tips-content").style("display", "none");
@@ -700,15 +701,11 @@ class HeatMapComponent extends Component {
           `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
         ).style("opacity", "1");
 
-        !that.state.xSelectedArr.includes(e.hour.replace(/[\s*|.]/g, "")) &&
-          d3
-            .select(`.x-${e.hour.replace(/[\s*|.]/g, "")}`)
-            .attr("fill", "black");
+        !that.state.xSelectedArr.includes(stripscript(e.hour)) &&
+          d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "black");
 
-        !that.state.ySelectedArr.includes(e.day.replace(/[\s*|.]/g, "")) &&
-          d3
-            .select(`.y-${e.day.replace(/[\s*|.]/g, "")}`)
-            .attr("fill", "black");
+        !that.state.ySelectedArr.includes(stripscript(e.day)) &&
+          d3.select(`.y-${stripscript(e.day)}`).attr("fill", "black");
       })
       .style("fill", d => {
         return colorScale(d.value);
@@ -1303,18 +1300,14 @@ class HeatMapComponent extends Component {
 
     this.state.xLines.forEach(item => {
       xSelectedArr.includes(item)
-        ? d3.selectAll(`.x-${item.replace(/[\s*|.]/g, "")}`).attr("fill", "red")
-        : d3
-            .selectAll(`.x-${item.replace(/[\s*|.]/g, "")}`)
-            .attr("fill", "black");
+        ? d3.selectAll(`.x-${stripscript(item)}`).attr("fill", "red")
+        : d3.selectAll(`.x-${stripscript(item)}`).attr("fill", "black");
     });
 
     this.state.yLines.forEach(item => {
       ySelectedArr.includes(item)
-        ? d3.selectAll(`.y-${item.replace(/[\s*|.]/g, "")}`).attr("fill", "red")
-        : d3
-            .selectAll(`.y-${item.replace(/[\s*|.]/g, "")}`)
-            .attr("fill", "black");
+        ? d3.selectAll(`.y-${stripscript(item)}`).attr("fill", "red")
+        : d3.selectAll(`.y-${stripscript(item)}`).attr("fill", "black");
     });
 
     resArr.forEach(item => {
@@ -1613,7 +1606,7 @@ class HeatMapComponent extends Component {
         .enter()
         .append("text")
         .attr("class", d => {
-          return `x-${d.old.replace(/[\s*|.]/g, "")}`;
+          return `x-${stripscript(d.old)}`;
         })
         .text(d => {
           return d.new;

@@ -13,7 +13,8 @@ import {
   dataReorganization,
   debounce,
   removeColPickMethod,
-  dataStochasticMethod
+  dataStochasticMethod,
+  stripscript
 } from "../../../utils/tableMethods";
 import {
   SelectAnalysisComponent,
@@ -406,7 +407,7 @@ class StochasticAnalysis extends Component {
       .enter()
       .append("text")
       .attr("class", d => {
-        return `y-${d.replace(/[\s*|.]/g, "")}`;
+        return `y-${stripscript(d)}`;
       })
       .text(d => {
         return d;
@@ -429,7 +430,7 @@ class StochasticAnalysis extends Component {
       .enter()
       .append("text")
       .attr("class", d => {
-        return `x-${d.replace(/[\s*|.]/g, "")}`;
+        return `x-${stripscript(d)}`;
       })
       .text(d => {
         return d;
@@ -656,8 +657,8 @@ class StochasticAnalysis extends Component {
         d3.select(".data-tips").text(e.day);
         d3.select(".hour-tips").text(e.hour);
         d3.select(".value-tips").text(e.value);
-        d3.select(`.x-${e.hour.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
-        d3.select(`.y-${e.day.replace(/[\s*|.]/g, "")}`).attr("fill", "red");
+        d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
+        d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
       })
       .on("mouseout", function(e) {
         d3.select(".tips-content").style("display", "none");
@@ -667,8 +668,8 @@ class StochasticAnalysis extends Component {
         d3.selectAll(
           `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
         ).style("opacity", "1");
-        d3.select(`.x-${e.hour.replace(/[\s*|.]/g, "")}`).attr("fill", "black");
-        d3.select(`.y-${e.day.replace(/[\s*|.]/g, "")}`).attr("fill", "black");
+        d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "black");
+        d3.select(`.y-${stripscript(e.day)}`).attr("fill", "black");
       })
       .style("fill", d => {
         return colorScale(d.value);
