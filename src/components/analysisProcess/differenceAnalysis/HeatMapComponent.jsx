@@ -475,7 +475,7 @@ class HeatMapComponent extends Component {
     /*
       横向树状图所需要的变量
     */
-    const yLines_treeRoot = d3.hierarchy(rowJSON);
+    const yLines_treeRoot = d3.hierarchy(rowJSON !== null ? rowJSON : []);
     d3.tree(yLines_treeRoot);
     //nodes
     const yLines_nodes = yLines_treeRoot.descendants();
@@ -493,7 +493,7 @@ class HeatMapComponent extends Component {
     /*
       纵向树状图所需要的变量 
      */
-    const xLines_treeRoot = d3.hierarchy(colJSON);
+    const xLines_treeRoot = d3.hierarchy(colJSON !== null ? colJSON : []);
     d3.tree(xLines_treeRoot);
     //nodes
     const xLines_nodes = xLines_treeRoot.descendants();
@@ -964,8 +964,9 @@ class HeatMapComponent extends Component {
         }
       }
     }
-
-    getOutsideArr1(rowJSON.children);
+    if (rowJSON !== null) {
+      getOutsideArr1(rowJSON.children);
+    }
 
     const outsideX1 = [];
     for (let i = 0; i < outsideArr1.length; i++) {
@@ -1096,7 +1097,10 @@ class HeatMapComponent extends Component {
         }
       }
     }
-    getOutsideArr2(colJSON.children);
+
+    if (colJSON !== null) {
+      getOutsideArr2(colJSON.children);
+    }
 
     const outsideX2 = [];
     for (let i = 0; i < outsideArr2.length; i++) {
@@ -1158,24 +1162,15 @@ class HeatMapComponent extends Component {
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
 
-    // if (chartSet.clustering === "rows") {
-    //   _portraitFunLine.attr("d", this.portraitFunLine);
-    // }
-
-    // if (chartSet.clustering === "cols_rows") {
-    //   _portraitFunLine.attr("d", this.portraitFunLine);
-    //   _transverseFunLine.attr("d", this.transverseFunLine);
-    // }
-
     if (this.state.clustering_method_cols !== "none") {
-      if (chartSet.species_tree) {
-        _transverseFunLine.attr("d", this.transverseFunLine);
+      if (chartSet.sample_tree) {
+        _portraitFunLine.attr("d", this.portraitFunLine);
       }
     }
 
     if (this.state.clustering_method_rows !== "none") {
-      if (chartSet.sample_tree) {
-        _portraitFunLine.attr("d", this.portraitFunLine);
+      if (chartSet.species_tree) {
+        _transverseFunLine.attr("d", this.transverseFunLine);
       }
     }
   };
@@ -1910,7 +1905,7 @@ class HeatMapComponent extends Component {
                                   )
                                 }
                                 disabled={
-                                  clustering_method_cols === "none"
+                                  clustering_method_rows === "none"
                                     ? true
                                     : false
                                 }
@@ -1926,7 +1921,7 @@ class HeatMapComponent extends Component {
                                   )
                                 }
                                 disabled={
-                                  clustering_method_rows === "none"
+                                  clustering_method_cols === "none"
                                     ? true
                                     : false
                                 }

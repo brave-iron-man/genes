@@ -229,7 +229,7 @@ class InteStripBarplot extends Component {
         var data = columnsData(res.data);
         let originData = [...res.data.show_data];
         let dataSource = [...res.data.plot_data.dataSource];
-        dataSource = dataConversion(originData, dataSource);
+        dataSource = dataConversion(dataSource);
 
         this.setState({
           dataSource: data.data,
@@ -704,7 +704,7 @@ class InteStripBarplot extends Component {
             var data = columnsData(res.data);
             let originData = [...res.data.show_data];
             let dataSource = [...res.data.plot_data.dataSource];
-            dataSource = dataConversion(originData, dataSource);
+            dataSource = dataConversion(dataSource);
 
             let params = type
               ? {
@@ -895,7 +895,6 @@ class InteStripBarplot extends Component {
       let sum2 = 0;
       let index = i;
       let sample = columns_chart[i];
-
       let react_g_other = react_g
         .selectAll(".rect")
         .data(dataSource_chart[i])
@@ -909,6 +908,7 @@ class InteStripBarplot extends Component {
           return y(0);
         })
         .attr("fill", (d, i) => {
+          colorArr.push(color(i));
           return color(i);
         })
         .attr("class", (d, i) => {
@@ -1015,66 +1015,6 @@ class InteStripBarplot extends Component {
       .remove();
 
     if (legend_pos === "bottom") {
-      // d3.select(".legend-container").attr(
-      //   "transform",
-      //   `translate(${(width -
-      //     margin.left -
-      //     margin.right -
-      //     60 * (samples.length - 2)) /
-      //     2},${height - margin.bottom / 2 + 40})`
-      // );
-      // for (let i = 0; i < samples.length; i++) {
-      //   let legend_items = legend
-      //     .append("g")
-      //     .attr("class", "legend-times")
-      //     .attr("id", samples[i])
-      //     .style("cursor", "pointer")
-      //     .on("mouseover", function() {
-      //       const arr = [...samples];
-      //       const arr_backup = [...samples];
-      //       const id = d3.select(this).attr("id");
-      //       arr.splice(arr.indexOf(id), 1);
-      //       for (let item of arr) {
-      //         d3.selectAll(`.rect_${item}`)
-      //           .transition()
-      //           .duration(1000)
-      //           .style("opacity", 0);
-      //       }
-      //       for (let item of arr_backup) {
-      //         d3.selectAll(`.path_${item}`)
-      //           .transition()
-      //           .duration(1000)
-      //           .attr("fill-opacity", 0);
-      //       }
-      //     })
-      //     .on("mouseout", function() {
-      //       const arr = [...samples];
-      //       for (let item of arr) {
-      //         d3.selectAll(`.rect_${item}`)
-      //           .transition()
-      //           .duration(1000)
-      //           .style("opacity", 1);
-      //         d3.selectAll(`.path_${item}`)
-      //           .transition()
-      //           .duration(1000)
-      //           .attr("fill-opacity", 0.2);
-      //       }
-      //     });
-      //   legend_items
-      //     .append("rect")
-      //     .attr("y", 0)
-      //     .attr("x", 12 * i + 60 * i)
-      //     .attr("width", 12)
-      //     .attr("height", 12)
-      //     .attr("fill", color(i));
-      //   legend_items
-      //     .append("text")
-      //     .text("test")
-      //     .attr("y", 10)
-      //     .attr("x", 12 * i + 60 * i + 15)
-      //     .text(samples[i])
-      //     .attr("fill", "#000000");
-      //}
     } else {
       d3.select(".legend-container").attr(
         "transform",
@@ -1369,7 +1309,7 @@ class InteStripBarplot extends Component {
                 var data = columnsData(res.data);
                 let originData = [...res.data.show_data];
                 let dataSource = [...res.data.plot_data.dataSource];
-                dataSource = dataConversion(originData, dataSource);
+                dataSource = dataConversion(dataSource);
 
                 this.setState(
                   {
