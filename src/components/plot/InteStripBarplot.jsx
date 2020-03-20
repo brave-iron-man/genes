@@ -1177,7 +1177,6 @@ class InteStripBarplot extends Component {
 
       newYSpotOtherArr.unshift(newYSpotArr[0]);
       newYSpotOtherArr.push(newYSpotArr[newYSpotArr.length - 1]);
-
       leftXArr.forEach((item, index) => {
         let group_detail = `group${index + 1}`;
         let backup1 = [...newYSpotOtherArr[index * 2]].reverse();
