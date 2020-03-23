@@ -88,7 +88,7 @@ class TableTitleComponent extends Component {
     let json2csvParser = new Parser({ delimiter: "\t" });
     const data = json2csvParser.parse(this.state.dataSource);
 
-    let blob = new Blob([data], { type: `text/${value}` });
+    let blob = new Blob([data.replace(/\"/g, "")], { type: `text/${value}` });
     let pom = document.createElement("a");
     pom.setAttribute("href", URL.createObjectURL(blob));
     pom.setAttribute("download", this.props.fileName + `.${value}`);

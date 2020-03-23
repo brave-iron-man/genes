@@ -95,7 +95,7 @@ class SparseCurve extends Component {
         top: 80,
         right: 300,
         bottom: 80,
-        left: 80
+        left: 100
       },
       chartData: [],
       x_max_value: 0,
@@ -422,8 +422,7 @@ class SparseCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${height / 2}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
