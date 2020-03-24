@@ -291,7 +291,7 @@ class ClassificationAnalysis extends Component {
           xAxisSet["x_title_font"] = value;
           xTitleText.attr("font-family", value);
         } else {
-          xAxisSet[".x_title_size"] = value;
+          xAxisSet["x_title_size"] = value;
           xTitleText.attr("font-size", value);
         }
       } else {

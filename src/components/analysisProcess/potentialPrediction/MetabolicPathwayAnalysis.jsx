@@ -108,6 +108,7 @@ class MetabolicPathwayAnalysis extends Component {
       allNameArr.push(item.name);
       obj["group"] = item.group;
       obj["value"] = item.value;
+      obj["name"] = item.name;
       allValueArr.push(obj);
       groupArr.push(item.group);
     });
@@ -203,7 +204,7 @@ class MetabolicPathwayAnalysis extends Component {
           xAxisSet["x_title_font"] = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet[".x_title_size"] = value;
+          xAxisSet["x_title_size"] = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
@@ -531,6 +532,8 @@ class MetabolicPathwayAnalysis extends Component {
           : xScale(0) - xScale(item.value);
       obj["height"] = barHeight;
       obj["group"] = item.group;
+      obj["name"] = item.name;
+      obj["value"] = item.value;
       rectArr.push(obj);
     });
 
@@ -551,6 +554,23 @@ class MetabolicPathwayAnalysis extends Component {
         return valueArr[chartSet.color_name][groupArr.indexOf(d.group)];
       })
       .attr("stroke", "#000000")
+      .attr("cursor", "pointer")
+      .on("mouseover", function(e) {
+        d3.select(".tips-content1")
+          .style("display", "block")
+          .style(
+            "left",
+            e.value < 0
+              ? leftWidth + margin.left + xScale(0) + 5 + "px"
+              : leftWidth + margin.left + e.width + xScale(0) + 5 + "px"
+          )
+          .style("top", margin.top + e.y + 5 + "px");
+        d3.select(".data-tips1").text(e.name);
+        d3.select(".value-tips1").text(e.value);
+      })
+      .on("mouseout", function() {
+        d3.select(".tips-content1").style("display", "none");
+      })
       .transition()
       .duration(1000)
       .attr("x", d => {

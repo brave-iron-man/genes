@@ -37,7 +37,7 @@ const fontsizeSelectOptionsArr = [
 
 class TitleModalComponent extends Component {
   render() {
-    const { modalTitle, type, isRotate } = this.props;
+    const { modalTitle, type, isRotate, isImage } = this.props;
     return (
       <div className="modal-container modal-top-border">
         <div className="modal-title">{modalTitle}</div>
@@ -51,7 +51,9 @@ class TitleModalComponent extends Component {
           )}
 
           <SelectOtherComponent
-            fontSelectOptionsArr={maintitleFont}
+            fontSelectOptionsArr={
+              isImage ? fontSelectOptionsArr : maintitleFont
+            }
             fontsizeSelectOptionsArr={fontsizeSelectOptionsArr}
             fontsizeValue={this.props.fontsizeValue}
             fontValue={this.props.fontValue}

@@ -1,87 +1,168 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Select, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, Modal, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
-import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
+import arrayMove from "array-move";
+import {
+  RadioAnalysisComponent,
+  CheckboxComponent,
+  SelectComponent,
+  InputComponent
+} from "../../common/analysisCommon/FormComponent";
+import { removeColPickMethod } from "../../../utils/tableMethods";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
+import SortContainer from "../../common/analysisCommon/SortContainer";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import store from "../../../redux/config/Store";
-import {
-  checkBoxChangeMethod,
-  searchMethod,
-  dataReorganization,
-  debounce
-} from "../../../utils/tableMethods";
-import Zmage from "react-zmage";
 import { alphaIndex_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
+import Zmage from "react-zmage";
+import $ from "jquery";
+import { Legend } from "highcharts";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const optionsWithDisabled = [
+  { label: "Chao1", value: "Chao1", disabled: false },
+  { label: "Faith_pd", value: "Faith_pd", disabled: false },
+  { label: "Goods_coverage", value: "Goods_coverage", disabled: false },
+  { label: "Shannon", value: "Shannon", disabled: false },
+  { label: "Simpson", value: "Simpson", disabled: false },
+  { label: "Peilou_e", value: "Peilou_e", disabled: false },
+  { label: "Observed_species", value: "Observed_species", disabled: false }
+];
+
+const allSelected = [
+  "Chao1",
+  "Faith_pd",
+  "Goods_coverage",
+  "Shannon",
+  "Simpson",
+  "Peilou_e",
+  "Observed_species"
+];
+
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
+const long_chapter = "3_alpha_div/3.1_index";
+const chapter = "index";
 
 class AlphaIndex extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadOptions: [],
-      searchValue: "",
-      plainOptions: [],
-      columns: [],
-      columns_backend: [],
-      originalData: [],
-      dataSource: [],
-      isImage: true,
+      checkGroup: [],
+      modalVisible: false,
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
+
+      chartSet: {
+        color_name: "AAAS", //NPG
+        add_grid: true,
+        box_width: ""
+      },
+      themeSet: {
+        main_title: "",
+        main_title_font: "serif",
+        main_title_size: "13",
+        main_title_color: "#000000",
+        subtitle_font: "serif",
+        subtitle_size: "13",
+        subtitle_color: "#000000"
+      },
+      xAxisSet: {
+        x_title: "",
+        x_title_font: "serif",
+        x_title_size: "13",
+        x_text_size: "13",
+        x_text_font: "serif",
+        x_text_rotate: "90",
+        x_title_color: "#000000",
+        x_text_color: "#000000"
+      },
+      yAxisSet: {
+        y_title: "",
+        y_title_font: "serif",
+        y_title_size: "13",
+        y_text_size: "13",
+        y_text_font: "serif",
+        y_title_color: "#000000",
+        y_text_color: "#000000",
+        y_text_rotate: "90"
+      },
+      legendSet: {
+        legend_title: "",
+        legend_title_font: "serif",
+        legend_title_size: "13",
+        legend_title_color: "#000000",
+        legend_text_font: "serif",
+        legend_text_size: "13",
+        legend_text_color: "#000000"
+      },
+
+      recordValue: "origin",
+      newPlan: true,
+      treat: "",
+      resultArr: [],
+      activeKey: "1",
+      kw: "1",
+      dunn: "1",
+      index: "",
+      record_id: "",
+      reSet: false,
+      tag: true,
+      optionsWithDisabled: [
+        { label: "Chao1", value: "Chao1", disabled: false },
+        { label: "Faith_pd", value: "Faith_pd", disabled: false },
+        { label: "Goods_coverage", value: "Goods_coverage", disabled: false },
+        { label: "Shannon", value: "Shannon", disabled: false },
+        { label: "Simpson", value: "Simpson", disabled: false },
+        { label: "Peilou_e", value: "Peilou_e", disabled: false },
+        {
+          label: "Observed_species",
+          value: "Observed_species",
+          disabled: false
+        }
+      ],
       img_data: "",
       png_url: "",
       pdf_url: "",
-      reSet: false,
-      treat: "",
-      treat_list: []
+      svg_url: ""
     };
   }
 
   componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const treat_list = param_data ? param_data.treat_list : [];
-    this.state.project_id = project_id;
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
-    });
-
-    let param = {
-      project_id: project_id,
-      treat: treat_list[0] ? treat_list[0] : ""
-    };
-    this.dataFromRequest(param);
-  }
-
-  dataFromRequest = param => {
-    handleFetchPostJson(processApi.alphaIndexApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
+    handleFetchPostJson("imdiv/faith_pd/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        const optionsWithDisabled = this.state.optionsWithDisabled;
+        optionsWithDisabled[1]["disabled"] = !res.data.tag;
         this.setState(
           {
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            img_data: res.data.img_data,
-            png_url: res.data.png_url,
-            pdf_url: res.data.pdf_url,
-            downloadOptions: res.data.table.down_table,
-            reSet: true
+            optionsWithDisabled: optionsWithDisabled
           },
           () => {
-            this.setState({
-              dataSource: originalResponse.data,
-              reSet: false
+            this.sequence({
+              project_id: this.state.project_id
             });
           }
         );
@@ -89,64 +170,474 @@ class AlphaIndex extends Component {
         message.error(res.data.message);
       }
     });
-  };
+  }
 
-  searchChangeDebounce = debounce(value => {
-    this.searchChange(value);
-  });
-
-  searchChange = value => {
-    const arr = [];
-    searchMethod(this.state.originalData, this.state.columns, value, arr);
+  onCheckBoxGroupChange = groupArr => {
     this.setState({
-      searchValue: value,
-      dataSource: arr
+      checkGroup: groupArr,
+      index: groupArr.toString()
     });
   };
 
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
-      },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
+  allSelectButton = () => {
+    this.setState({
+      checkGroup: allSelected,
+      index: allSelected.toString()
+    });
   };
 
-  selectChange = value => {
-    this.state.treat = value;
+  modalClick = () => {
+    if (this.state.checkGroup.length > 1) {
+      this.setState({
+        modalVisible: true
+      });
+    } else {
+      message.warning("请选择分组！");
+    }
+  };
+
+  canCelButton = () => {
+    this.setState({
+      checkGroup: [],
+      index: ""
+    });
+  };
+
+  onOk = () => {
+    this.setState({ modalVisible: false });
+  };
+
+  canCelModalButton = () => {
+    this.setState({ modalVisible: false });
+  };
+
+  onSortEnd = ({ oldIndex, newIndex }) => {
+    this.setState({
+      checkGroup: arrayMove(this.state.checkGroup, oldIndex, newIndex),
+      index: arrayMove(this.state.checkGroup, oldIndex, newIndex).toString()
+    });
+  };
+
+  radioChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  selectChartChange = (value, obj_name, name) => {
+    const chartSet = this.state.chartSet,
+      xAxisSet = this.state.xAxisSet;
+    if (obj_name === "chartSet") {
+      chartSet[name] = value;
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+    }
+  };
+
+  checkboxChartChange = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["add_grid"] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+  };
+
+  inputChartChange = (value, obj_name, name) => {
+    const themeSet = this.state.themeSet,
+      xAxisSet = this.state.xAxisSet,
+      yAxisSet = this.state.yAxisSet,
+      chartSet = this.state.chartSet,
+      legendSet = this.state.legendSet;
+
+    if (obj_name === "themeSet") {
+      themeSet[name] = value;
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+    } else if (obj_name === "yAxisSet") {
+      yAxisSet[name] = value;
+    } else if (obj_name === "chartSet") {
+      chartSet[name] = value;
+    } else {
+      legendSet[name] = value;
+    }
+  };
+
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    if (obj_name === "themeSet") {
+      if (style === "title") {
+        if (type === "font") {
+          themeSet["main_title_font"] = value;
+        } else {
+          themeSet["main_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          themeSet["subtitle_font"] = value;
+        } else {
+          themeSet["subtitle_size"] = value;
+        }
+      }
+    } else if (obj_name === "xAxisSet") {
+      if (style === "title") {
+        if (type === "font") {
+          xAxisSet["x_title_font"] = value;
+        } else {
+          xAxisSet["x_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          xAxisSet["x_text_font"] = value;
+        } else {
+          xAxisSet["x_text_size"] = value;
+        }
+      }
+    } else if (obj_name === "yAxisSet") {
+      if (style === "title") {
+        if (type === "font") {
+          yAxisSet["y_title_font"] = value;
+        } else {
+          yAxisSet["y_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          yAxisSet["y_text_font"] = value;
+        } else {
+          yAxisSet["y_text_size"] = value;
+        }
+      }
+    } else {
+      if (style === "title") {
+        if (type === "font") {
+          legendSet["legend_title_font"] = value;
+        } else {
+          legendSet["legend_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          legendSet["legend_text_font"] = value;
+        } else {
+          legendSet["legend_text_size"] = value;
+        }
+      }
+    }
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          themeSet[name] = `#${hex}`;
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
+        } else if (obj_name === "yAxisSet") {
+          yAxisSet[name] = `#${hex}`;
+        } else {
+          legendSet[name] = `#${hex}`;
+        }
+        this.setState({
+          themeSet: themeSet,
+          xAxisSet: xAxisSet,
+          yAxisSet: yAxisSet,
+          legendSet: legendSet
+        });
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button",
+          "themeSet",
+          "main_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-sub-button",
+          "themeSet",
+          "subtitle_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxis-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxis-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxis-text",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
+
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-legend-title",
+          "legendSet",
+          "legend_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "legend_text_color"
+        );
+      });
+    }
   };
 
   submitClick = () => {
-    let param = {
-      project_id: this.state.project_id,
-      treat: this.state.treat
+    let smap = [];
+    let {
+      index,
+      kw,
+      dunn,
+      treat,
+      resultArr,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      checkGroup
+    } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      index: index,
+      kw: kw,
+      dunn: dunn,
+      treat: treat,
+      arr: resultArr,
+      checkGroup: checkGroup
     };
-    this.dataFromRequest(param);
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+    if (!smap.length) {
+      message.warn("对应分组不能为空！");
+      return;
+    }
+    if (checkGroup.length == 0) {
+      message.warn("请选择分组详情！");
+      return;
+    }
+    let isGroup = false,
+      isSamples = false;
+    if (arr.length >= 2) {
+      isGroup = true;
+    }
+    arr.forEach(item => {
+      item["statusArr"] = [];
+      item.list.forEach(data => {
+        if (data.status) {
+          item["statusArr"].push(true);
+        }
+      });
+    });
+    isSamples = arr.every(item => {
+      return item.statusArr.length >= 3;
+    });
+
+    let chartObj = Object.assign(
+      {},
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet
+    );
+
+    if (isSamples && isGroup) {
+      handleFetchPostJson("imdiv/index/", {
+        project_id: this.state.project_id,
+        treat: treat,
+        chapter: chapter,
+        smap: smap,
+        jmap: jmap,
+        index: index,
+        kw: kw,
+        dunn: dunn,
+        plot_para: chartObj
+      }).then(res => {
+        if (res && res.data.code === 2000) {
+          message.success("运行成功！");
+          this.setState({
+            recordValue: res.data.rnumber
+          });
+          this.sequence({
+            project_id: this.state.project_id,
+            record_id: res.data.rnumber
+          });
+        } else {
+          message.error(res.data.message);
+        }
+      });
+    } else {
+      message.warning("组数必须大于等于2，每组的样本数必须大于等于3");
+    }
   };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/index_record/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          img_data: res.data.show_data.img_data,
+          png_url: res.data.show_data.png_url,
+          pdf_url: res.data.show_data.pdf_url,
+          svg_url: res.data.show_data.svg_url
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.scale
+      ? {}
+      : {
+          kw: "1",
+          dunn: "1",
+          index: "",
+          checkGroup: []
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
+  };
+  // 分析记录
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record_id = value;
+      this.setState({ record_id: value });
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    window.location.href = this.state[`${type}_url`];
+  };
+  // 新建分组方案回调
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
+  updateChart = () => {
+    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    let params = {
+      project_id: this.state.project_id,
+      record_id: this.state.record_id,
+      plot_para: Object.assign(
+        {},
+        chartSet,
+        themeSet,
+        xAxisSet,
+        yAxisSet,
+        legendSet
+      )
+    };
+    handleFetchPostJson("imdiv/index_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          img_data: res.data.show_data.img_data,
+          png_url: res.data.show_data.png_url,
+          pdf_url: res.data.show_data.pdf_url,
+          svg_url: res.data.show_data.svg_url
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
 
   render() {
     const {
-      columns,
-      plainOptions,
-      dataSource,
-      isImage,
-      downloadOptions,
-      img_data,
-      png_url,
-      pdf_url,
-      reSet,
-      treat,
-      treat_list
+      checkGroup,
+      modalVisible,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      kw,
+      dunn,
+      newPlan,
+      recordValue,
+      img_data
     } = this.state;
 
     return (
       <div className="analysis-container">
+        <Modal
+          visible={modalVisible}
+          okText="确认"
+          cancelText="取消"
+          title="作图顺序调整"
+          onOk={this.onOk}
+          onCancel={this.canCelModalButton}
+        >
+          <div className="modal-container">
+            <div style={{ marginBottom: "20px" }}>拖动标签排序</div>
+            <SortContainer
+              arr={this.state.checkGroup}
+              axis="y"
+              onSortEnd={this.onSortEnd}
+            />
+          </div>
+        </Modal>
         <HeaderComponent
           firstTitle="Alpha多样性分析"
           secondTitle="Alpha多样性指数"
@@ -166,28 +657,26 @@ class AlphaIndex extends Component {
                 }
                 key="firstTab"
               >
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      rename: false
+                    }}
+                  />
+                </div>
                 <div className="project-overview">
-                  {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
-                    />
-                  )}
                   <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data} />
-                      </div>
-                    ) : (
-                      <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
-                      </div>
-                    )}
+                    <div className="image">
+                      <Zmage src={img_data} />
+                    </div>
                   </div>
                 </div>
               </TabPane>
@@ -200,21 +689,19 @@ class AlphaIndex extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title="菌群微生物多样性指数表"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
-                  />
-                  <TableComponent columns={columns} dataSource={dataSource} />
-                </div>
+                <div className="project-overview left-process-overview"></div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={alphaIndex_data} />
@@ -223,76 +710,363 @@ class AlphaIndex extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <SelectAnalysisComponent
-                      value={treat}
-                      selectOptionsArr={treat_list}
-                      labelName="分组方式"
-                      selectChange={this.selectChange}
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
+                    <div className="form-details">
+                      <span className="form-content-label checkbox-group-label">
+                        分组详情
+                      </span>
+                      <Checkbox.Group
+                        options={this.state.optionsWithDisabled}
+                        disabled={false}
+                        value={checkGroup}
+                        onChange={this.onCheckBoxGroupChange}
+                        className="check-box-group-detail"
+                      />
+                    </div>
+                    <div
+                      className="form-details"
+                      style={{
+                        display: "flex",
+                        marginTop: "10px",
+                        marginLeft: "100px",
+                        marginBottom: "20px"
+                      }}
+                    >
+                      <div
+                        className={
+                          checkGroup.length != allSelected.length
+                            ? "button-select left-button"
+                            : "button-disabled left-button"
+                        }
+                        onClick={this.allSelectButton}
+                      >
+                        <IconFont icon="icon-select1" />
+                        <span className="button-label">全选</span>
+                      </div>
+                      <div
+                        className={
+                          checkGroup.length > 1
+                            ? "button-select middle-button"
+                            : "button-disabled middle-button"
+                        }
+                        onClick={this.modalClick}
+                      >
+                        <IconFont icon="icon-select1" />
+                        <span className="button-label">作图顺序</span>
+                      </div>
+                      <div
+                        className="button-select right-button"
+                        onClick={this.canCelButton}
+                      >
+                        <IconFont icon="icon-select1" />
+                        <span className="button-label">重新选择</span>
+                      </div>
+                    </div>
+
+                    <RadioAnalysisComponent
+                      labelName="显著性分析"
+                      radioValue={kw}
+                      radioList={[
+                        { value: "1", name: "是" },
+                        {
+                          value: "0",
+                          name: "否"
+                        }
+                      ]}
+                      radioChange={value => this.radioChange(value, "kw")}
+                      isValue={true}
+                    />
+
+                    <RadioAnalysisComponent
+                      labelName="事后检查"
+                      radioValue={dunn}
+                      radioList={[
+                        { value: "1", name: "是" },
+                        {
+                          value: "0",
+                          name: "否"
+                        }
+                      ]}
+                      radioChange={value => this.radioChange(value, "dunn")}
+                      isValue={true}
                     />
                   </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
                   </div>
-                  {/* <div className="form-container">
-                    <div className="element-detail">
-                      <span className="form-content-label">指数表</span>
-                      <Select defaultValue="table1">
-                        <Option value="table1">table1</Option>
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">分组方案</span>
-                      <Select defaultValue="GROUP">
-                        <Option value="GROUP">GROUP</Option>
-                      </Select>
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">指数类型</span>
-                      <Select defaultValue="Sobs">
-                        <Option value="Sobs">Sobs</Option>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="button-container">
-                    <div className="form-content-button">运行</div>
-                  </div> */}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
-                <div className="right-process-overview">
+                <div className="right-process-overview chart-adjustment-conatiner">
                   <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
+                    onChange={this.collapseChange}
                   >
                     <Panel
-                      header="图表设置"
-                      key="1"
+                      header="全局设置"
+                      key="chartSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <div className="adjustment-form-container">
+                          <SelectComponent
+                            labelName="图表颜色"
+                            selectOptionsArr={["AAAS", "NPG"]}
+                            value={chartSet.color_name}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name"
+                              )
+                            }
+                          />
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加网格线"
+                            checked={chartSet.add_grid}
+                            checkboxChartChange={this.checkboxChartChange}
+                          />
+
+                          <InputComponent
+                            labelName="面板宽度"
+                            placeholder=""
+                            inputChartChange={value =>
+                              this.inputChartChange(
+                                value,
+                                "chartSet",
+                                "box_width"
+                              )
+                            }
+                          />
+                        </div>
+                      </div>
+                    </Panel>
                     <Panel
                       header="主标题设置"
-                      key="2"
+                      key="themeSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="主标题样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "themeSet",
+                              "title"
+                            );
+                          }}
+                          isImage={true}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="副标题样式"
+                          bg_color={themeSet.subtitle_color}
+                          color_button={"color-sub-button"}
+                          fontsizeValue={themeSet.subtitle_size}
+                          fontValue={themeSet.subtitle_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "themeSet",
+                              "tag"
+                            );
+                          }}
+                          type="tag"
+                          isImage={true}
+                        />
+                      </div>
+                    </Panel>
                     <Panel
                       header="X轴设置"
-                      key="3"
+                      key="xAxisSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          }
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "title"
+                            );
+                          }}
+                          isImage={true}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxis-text"}
+                          type="tag"
+                          isRotate={true}
+                          rotateValue={xAxisSet.x_text_rotate}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "tag"
+                            );
+                          }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "xAxisSet",
+                              "x_text_rotate"
+                            )
+                          }
+                          isImage={true}
+                        />
+                      </div>
+                    </Panel>
                     <Panel
                       header="Y轴设置"
-                      key="4"
+                      key="yAxisSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          }
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "title"
+                            );
+                          }}
+                          isImage={true}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={yAxisSet.y_text_color}
+                          color_button={"color-button-yAxis-text"}
+                          type="tag"
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                          isImage={true}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={legendSet.legend_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title"
+                            )
+                          }
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                          isImage={true}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.legend_text_color}
+                          color_button={"color-button-legend-text"}
+                          type="tag"
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "tag"
+                            );
+                          }}
+                          isImage={true}
+                        />
+                      </div>
+                    </Panel>
                   </Collapse>
+                </div>
+                <div
+                  className="update-chart-container"
+                  style={{ paddingBottom: "10px" }}
+                >
+                  <div className="button-element" onClick={this.updateChart}>
+                    更新绘图
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

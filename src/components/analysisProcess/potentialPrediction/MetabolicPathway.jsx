@@ -350,7 +350,7 @@ class MetabolicPathway extends Component {
           xAxisSet["x_title_font"] = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet[".x_title_size"] = value;
+          xAxisSet["x_title_size"] = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
