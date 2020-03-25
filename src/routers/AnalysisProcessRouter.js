@@ -107,7 +107,9 @@ const AsyncStochasticAnalysis = asyncProcessComponent(() =>
 const AsyncNetworkIntroduce = asyncProcessComponent(() =>
   import("../components/analysisProcess/networkAnalysis/NetworkIntroduce")
 );
-
+const AsyncCreateNetwork = asyncProcessComponent(() =>
+  import("../components/analysisProcess/networkAnalysis/CreateNetwork")
+);
 const AsyncConstructionNetwork = asyncProcessComponent(() =>
   import("../components/analysisProcess/networkAnalysis/ConstructionNetwork")
 );
@@ -117,7 +119,9 @@ const AsyncTopologicalIndex = asyncProcessComponent(() =>
 const AsyncDominantSpecies = asyncProcessComponent(() =>
   import("../components/analysisProcess/networkAnalysis/DominantSpecies")
 );
-
+const AsyncZipiPage = asyncProcessComponent(() =>
+  import("../components/analysisProcess/networkAnalysis/ZipiPage")
+);
 const AsyncPotentialIntroduce = asyncProcessComponent(() =>
   import("../components/analysisProcess/potentialPrediction/PotentialIntroduce")
 );
@@ -325,6 +329,11 @@ class AnalysisRouter extends React.Component {
           component={AsyncConstructionNetwork}
         />
         <Route
+          path="/analysisProcess/networkAnalysis/createNetwork"
+          exact
+          component={AsyncCreateNetwork}
+        />
+        <Route
           path="/analysisProcess/networkAnalysis/topologicalIndex"
           exact
           component={AsyncTopologicalIndex}
@@ -333,6 +342,11 @@ class AnalysisRouter extends React.Component {
           path="/analysisProcess/networkAnalysis/dominantSpecies"
           exact
           component={AsyncDominantSpecies}
+        />
+        <Route
+          path="/analysisProcess/networkAnalysis/zipiPage"
+          exact
+          component={AsyncZipiPage}
         />
         <Route
           path="/analysisProcess/potentialPrediction/potentialIntroduce"

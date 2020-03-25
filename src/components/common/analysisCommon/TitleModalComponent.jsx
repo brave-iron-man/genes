@@ -37,48 +37,36 @@ const fontsizeSelectOptionsArr = [
 
 const imageFontsizeSelectOptionsArr = [
   {
-    name: "5",
-    value: "0.5"
-  },
-  {
-    name: "6",
-    value: "0.6"
-  },
-  {
-    name: "7",
-    value: "0.7"
-  },
-  {
     name: "8",
-    value: "0.8"
+    value: "8"
   },
   {
     name: "9",
-    value: "0.9"
+    value: "9"
   },
   {
     name: "10",
-    value: "1"
+    value: "10"
   },
   {
     name: "11",
-    value: "1.1"
+    value: "11"
   },
   {
     name: "12",
-    value: "1.2"
+    value: "12"
   },
   {
     name: "13",
-    value: "1.3"
+    value: "13"
   },
   {
     name: "14",
-    value: "1.4"
+    value: "14"
   },
   {
     name: "15",
-    value: "1.5"
+    value: "15"
   }
 ];
 

@@ -448,8 +448,8 @@ class SparseCurve extends Component {
       })
       .y(function(d) {
         return yScale(d.y);
-      })
-      .curve(d3.curveCatmullRom.alpha(0.5));
+      });
+    // .curve(d3.curveCatmullRom.alpha(0.5));
 
     let line_container = svg.append("g").attr("class", "line-container");
 

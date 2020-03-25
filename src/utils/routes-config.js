@@ -419,21 +419,33 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/constructionNetwork",
+        path: "/createNetwork",
         name: "关联网络的构建",
+        key: "createNetwork",
+        selected: false
+      },
+      {
+        path: "/constructionNetwork",
+        name: "关联网络的绘制",
         key: "constructionNetwork",
         selected: false
       },
       {
         path: "/topologicalIndex",
-        name: "拓扑指数与hubs物种",
+        name: "拓扑指数",
         key: "topologicalIndex",
         selected: false
       },
       {
         path: "/dominantSpecies",
-        name: "优势物种子网络展示",
+        name: "度分布",
         key: "dominantSpecies",
+        selected: false
+      },
+      {
+        path: "/zipiPage",
+        name: "ZIPI图",
+        key: "zipiPage",
         selected: false
       }
     ]

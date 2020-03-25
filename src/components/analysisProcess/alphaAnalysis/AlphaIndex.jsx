@@ -119,20 +119,20 @@ class AlphaIndex extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "serif",
-        main_title_size: "0.5",
+        main_title_size: "8",
         main_title_color: "#000000",
         subtitle_font: "serif",
-        subtitle_size: "0.5",
+        subtitle_size: "8",
         subtitle_color: "#000000"
       },
       xAxisSet: {
-        x_text_size: "0.5",
+        x_text_size: "8",
         x_text_font: "serif",
         x_text_rotate: "90",
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_text_size: "0.5",
+        y_text_size: "8",
         y_text_font: "serif",
         y_text_color: "#000000",
         y_text_rotate: "90"
@@ -140,10 +140,10 @@ class AlphaIndex extends Component {
       legendSet: {
         legend_title: "",
         legend_title_font: "serif",
-        legend_title_size: "0.5",
+        legend_title_size: "8",
         legend_title_color: "#000000",
         legend_text_font: "serif",
-        legend_text_size: "0.5",
+        legend_text_size: "8",
         legend_text_color: "#000000"
       },
       recordValue: "origin",
@@ -659,6 +659,7 @@ class AlphaIndex extends Component {
     };
     handleFetchPostJson("imdiv/index_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
+        message.success("绘制成功！");
         this.setState({});
       } else {
         message.error(res.data.message);
@@ -716,7 +717,7 @@ class AlphaIndex extends Component {
 
     return (
       <div className="analysis-container">
-        <Modal
+        {/* <Modal
           visible={modalVisible}
           okText="确认"
           cancelText="取消"
@@ -732,14 +733,14 @@ class AlphaIndex extends Component {
               onSortEnd={this.onSortEnd}
             />
           </div>
-        </Modal>
+        </Modal> */}
         <HeaderComponent
           firstTitle="Alpha多样性分析"
           secondTitle="Alpha多样性指数"
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab">
+            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
                   <span>
