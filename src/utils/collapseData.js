@@ -384,6 +384,22 @@ export const stochasticAnalysis_data = [
   }
 ];
 
+export const createNetwork_data = [
+  {
+    title: "功能简介",
+    content:
+      "在微生物生态学的关联网络图中，每个点可称为一个node(或vertex)，它可以代表群落中的一个ASV/OTU,又或是一个分类单元；两个点之间的连接线可称为edge，代表所连接的两个点之间的正相关或负相关的分布趋势。通过关联分析的方法，寻找特定微生物群落在时空变化，环境过程驱动下所呈现的共现(Co-occurrence)或互斥(Co-exclusion)的固有模式"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识前10个节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。客户可使用.gml文件在gephi、Cytoscape软件中打开，通过改变节点颜色来注释该节点的各种拓扑学属性。",
+      table_notes: "无"
+    }
+  }
+];
+
 export const constructionNetwork_data = [
   {
     title: "功能简介",
@@ -418,6 +434,22 @@ export const topologicalIndex_data = [
 ];
 
 export const dominantSpecies_data = [
+  {
+    title: "功能简介",
+    content:
+      "一部分研究可能只关注网络中的优势物种，因此可以依据节点(ASV/OTU)的丰度，提取平均丰度前50(默认值)的节点构建优势物种子网络，并依据不同的研究目的，对节点使用不同的填充或着色方式。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "网络的度分布：节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，图中只显示了样本平均丰度前50的ASV/OTU，以不同的颜色标识前10个(或以内)节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const zipiPage_data = [
   {
     title: "功能简介",
     content:

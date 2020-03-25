@@ -1,5 +1,15 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, Modal, message } from "antd";
+import {
+  Tabs,
+  Icon,
+  Collapse,
+  Checkbox,
+  Modal,
+  message,
+  Menu,
+  Dropdown,
+  Tooltip
+} from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import arrayMove from "array-move";
@@ -9,7 +19,15 @@ import {
   SelectComponent,
   InputComponent
 } from "../../common/analysisCommon/FormComponent";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  checkBoxChangeMethod,
+  dataReorganization,
+  searchMethod,
+  debounce
+} from "../../../utils/tableMethods";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SortContainer from "../../common/analysisCommon/SortContainer";
 import { IconFont } from "../../common/IconFontComponent";
@@ -21,20 +39,9 @@ import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
 import Zmage from "react-zmage";
 import $ from "jquery";
-import { Legend } from "highcharts";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
-const optionsWithDisabled = [
-  { label: "Chao1", value: "Chao1", disabled: false },
-  { label: "Faith_pd", value: "Faith_pd", disabled: false },
-  { label: "Goods_coverage", value: "Goods_coverage", disabled: false },
-  { label: "Shannon", value: "Shannon", disabled: false },
-  { label: "Simpson", value: "Simpson", disabled: false },
-  { label: "Peilou_e", value: "Peilou_e", disabled: false },
-  { label: "Observed_species", value: "Observed_species", disabled: false }
-];
 
 const allSelected = [
   "Chao1",
@@ -42,7 +49,7 @@ const allSelected = [
   "Goods_coverage",
   "Shannon",
   "Simpson",
-  "Peilou_e",
+  "Pielou_e",
   "Observed_species"
 ];
 
@@ -61,6 +68,37 @@ const exportArr = [
   }
 ];
 
+const flatArr = [
+  {
+    name: "指数表",
+    type: "3.1_index"
+  },
+  {
+    name: "Chao1事后检验表",
+    type: "Chao1_poc-test_Pvalue"
+  },
+  {
+    name: "Goods_coverage事后检验表",
+    type: "Goods_coverage_poc-test_Pvalue"
+  },
+  {
+    name: "Shannon事后检验表",
+    type: "Shannon_poc-test_Pvalue"
+  },
+  {
+    name: "Simpson事后检验表",
+    type: "Simpson_poc-test_Pvalue"
+  },
+  {
+    name: "Pielou_e事后检验表",
+    type: "Pielou_e_poc-test_Pvalue"
+  },
+  {
+    name: "Observed_species事后检验表",
+    type: "Observed_species_poc-test_Pvalue"
+  }
+];
+
 const long_chapter = "3_alpha_div/3.1_index";
 const chapter = "index";
 
@@ -73,51 +111,41 @@ class AlphaIndex extends Component {
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       chartSet: {
         color_name: "AAAS", //NPG
         add_grid: true,
-        box_width: ""
+        box_width: "0.8"
       },
       themeSet: {
         main_title: "",
         main_title_font: "serif",
-        main_title_size: "13",
+        main_title_size: "8",
         main_title_color: "#000000",
         subtitle_font: "serif",
-        subtitle_size: "13",
+        subtitle_size: "8",
         subtitle_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
-        x_title_font: "serif",
-        x_title_size: "13",
-        x_text_size: "13",
+        x_text_size: "8",
         x_text_font: "serif",
         x_text_rotate: "90",
-        x_title_color: "#000000",
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
-        y_title_font: "serif",
-        y_title_size: "13",
-        y_text_size: "13",
+        y_text_size: "8",
         y_text_font: "serif",
-        y_title_color: "#000000",
         y_text_color: "#000000",
         y_text_rotate: "90"
       },
       legendSet: {
         legend_title: "",
         legend_title_font: "serif",
-        legend_title_size: "13",
+        legend_title_size: "8",
         legend_title_color: "#000000",
         legend_text_font: "serif",
-        legend_text_size: "13",
+        legend_text_size: "8",
         legend_text_color: "#000000"
       },
-
       recordValue: "origin",
       newPlan: true,
       treat: "",
@@ -125,8 +153,7 @@ class AlphaIndex extends Component {
       activeKey: "1",
       kw: "1",
       dunn: "1",
-      index: "",
-      record_id: "",
+      index: [],
       reSet: false,
       tag: true,
       optionsWithDisabled: [
@@ -135,7 +162,7 @@ class AlphaIndex extends Component {
         { label: "Goods_coverage", value: "Goods_coverage", disabled: false },
         { label: "Shannon", value: "Shannon", disabled: false },
         { label: "Simpson", value: "Simpson", disabled: false },
-        { label: "Peilou_e", value: "Peilou_e", disabled: false },
+        { label: "Pielou_e", value: "Pielou_e", disabled: false },
         {
           label: "Observed_species",
           value: "Observed_species",
@@ -145,7 +172,17 @@ class AlphaIndex extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      svg_url: ""
+      svg_url: "",
+      tab: "3.1_index",
+      reSet: false,
+      table_data: {},
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false
     };
   }
 
@@ -172,17 +209,67 @@ class AlphaIndex extends Component {
     });
   }
 
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  determineClick = type => {
+    if (this.state.table_data[type] === undefined) {
+      message.warning("暂无此表格!");
+    }
+    const originalResponse = dataReorganization(this.state.table_data[type]);
+    this.setState(
+      {
+        reSet: true,
+        columns: originalResponse.columns,
+        originalData: originalResponse.data,
+        columns_backend: originalResponse.columns,
+        plainOptions: originalResponse.plainOptions,
+        dataSource: originalResponse.data,
+        tab: type
+      },
+      () => {
+        this.setState({
+          reSet: false
+        });
+      }
+    );
+  };
+
   onCheckBoxGroupChange = groupArr => {
     this.setState({
       checkGroup: groupArr,
-      index: groupArr.toString()
+      index: groupArr
     });
   };
 
   allSelectButton = () => {
     this.setState({
       checkGroup: allSelected,
-      index: allSelected.toString()
+      index: allSelected
     });
   };
 
@@ -199,7 +286,7 @@ class AlphaIndex extends Component {
   canCelButton = () => {
     this.setState({
       checkGroup: [],
-      index: ""
+      index: []
     });
   };
 
@@ -214,7 +301,7 @@ class AlphaIndex extends Component {
   onSortEnd = ({ oldIndex, newIndex }) => {
     this.setState({
       checkGroup: arrayMove(this.state.checkGroup, oldIndex, newIndex),
-      index: arrayMove(this.state.checkGroup, oldIndex, newIndex).toString()
+      index: arrayMove(this.state.checkGroup, oldIndex, newIndex)
     });
   };
 
@@ -244,19 +331,13 @@ class AlphaIndex extends Component {
 
   inputChartChange = (value, obj_name, name) => {
     const themeSet = this.state.themeSet,
-      xAxisSet = this.state.xAxisSet,
-      yAxisSet = this.state.yAxisSet,
       chartSet = this.state.chartSet,
       legendSet = this.state.legendSet;
 
     if (obj_name === "themeSet") {
       themeSet[name] = value;
-    } else if (obj_name === "xAxisSet") {
-      xAxisSet[name] = value;
-    } else if (obj_name === "yAxisSet") {
-      yAxisSet[name] = value;
     } else if (obj_name === "chartSet") {
-      chartSet[name] = value;
+      chartSet[name] = value !== "" ? value : "0.8";
     } else {
       legendSet[name] = value;
     }
@@ -279,32 +360,16 @@ class AlphaIndex extends Component {
         }
       }
     } else if (obj_name === "xAxisSet") {
-      if (style === "title") {
-        if (type === "font") {
-          xAxisSet["x_title_font"] = value;
-        } else {
-          xAxisSet["x_title_size"] = value;
-        }
+      if (type === "font") {
+        xAxisSet["x_text_font"] = value;
       } else {
-        if (type === "font") {
-          xAxisSet["x_text_font"] = value;
-        } else {
-          xAxisSet["x_text_size"] = value;
-        }
+        xAxisSet["x_text_size"] = value;
       }
     } else if (obj_name === "yAxisSet") {
-      if (style === "title") {
-        if (type === "font") {
-          yAxisSet["y_title_font"] = value;
-        } else {
-          yAxisSet["y_title_size"] = value;
-        }
+      if (type === "font") {
+        yAxisSet["y_text_font"] = value;
       } else {
-        if (type === "font") {
-          yAxisSet["y_text_font"] = value;
-        } else {
-          yAxisSet["y_text_size"] = value;
-        }
+        yAxisSet["y_text_size"] = value;
       }
     } else {
       if (style === "title") {
@@ -369,11 +434,6 @@ class AlphaIndex extends Component {
     if (key.includes("xAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-xAxis-title",
-          "xAxisSet",
-          "x_title_color"
-        );
-        this.bindColpickMethods(
           "#color-button-xAxis-text",
           "xAxisSet",
           "x_text_color"
@@ -382,11 +442,6 @@ class AlphaIndex extends Component {
     }
     if (key.includes("yAxisSet")) {
       this.setState({}, () => {
-        this.bindColpickMethods(
-          "#color-button-yAxis-title",
-          "yAxisSet",
-          "y_title_color"
-        );
         this.bindColpickMethods(
           "#color-button-yAxis-text",
           "yAxisSet",
@@ -496,7 +551,7 @@ class AlphaIndex extends Component {
           });
           this.sequence({
             project_id: this.state.project_id,
-            record_id: res.data.rnumber
+            record: res.data.rnumber
           });
         } else {
           message.error(res.data.message);
@@ -514,12 +569,30 @@ class AlphaIndex extends Component {
     });
     handleFetchPostJson("imdiv/index_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({
-          img_data: res.data.show_data.img_data,
-          png_url: res.data.show_data.png_url,
-          pdf_url: res.data.show_data.pdf_url,
-          svg_url: res.data.show_data.svg_url
-        });
+        const index_data = res.data.table["3.1_index"];
+        const originalResponse = dataReorganization(index_data);
+        this.setState(
+          {
+            img_data: res.data.show_data.img_data,
+            png_url: res.data.show_data.png_url,
+            pdf_url: res.data.show_data.pdf_url,
+            svg_url: res.data.show_data.svg_url,
+            table_data: res.data.table,
+            tab: "3.1_index",
+            reSet: true,
+            loading: false,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -530,12 +603,12 @@ class AlphaIndex extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.scale
+    let obj = params.kw
       ? {}
       : {
           kw: "1",
           dunn: "1",
-          index: "",
+          index: [],
           checkGroup: []
         };
     this.setState({
@@ -550,8 +623,7 @@ class AlphaIndex extends Component {
       project_id: this.state.project_id
     };
     if (value !== "origin") {
-      params.record_id = value;
-      this.setState({ record_id: value });
+      params.record = value;
     }
     this.setState({
       activeKey: "2",
@@ -575,7 +647,7 @@ class AlphaIndex extends Component {
     const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     let params = {
       project_id: this.state.project_id,
-      record_id: this.state.record_id,
+      record: this.state.recordValue,
       plot_para: Object.assign(
         {},
         chartSet,
@@ -587,12 +659,8 @@ class AlphaIndex extends Component {
     };
     handleFetchPostJson("imdiv/index_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({
-          img_data: res.data.show_data.img_data,
-          png_url: res.data.show_data.png_url,
-          pdf_url: res.data.show_data.pdf_url,
-          svg_url: res.data.show_data.svg_url
-        });
+        message.success("绘制成功！");
+        this.setState({});
       } else {
         message.error(res.data.message);
       }
@@ -616,12 +684,40 @@ class AlphaIndex extends Component {
       dunn,
       newPlan,
       recordValue,
-      img_data
+      img_data,
+      tab,
+      reSet,
+      dataSource,
+      columns,
+      loading,
+      plainOptions
     } = this.state;
+
+    const menu = (
+      <Menu>
+        {flatArr.map(item => (
+          <Menu.Item
+            key={item.type}
+            onClick={() => {
+              this.determineClick(item.type);
+            }}
+          >
+            <div
+              style={{
+                textAlign: "center",
+                color: tab === item.type ? "#1d6af2" : "inherit"
+              }}
+            >
+              {item.name}
+            </div>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
 
     return (
       <div className="analysis-container">
-        <Modal
+        {/* <Modal
           visible={modalVisible}
           okText="确认"
           cancelText="取消"
@@ -637,7 +733,7 @@ class AlphaIndex extends Component {
               onSortEnd={this.onSortEnd}
             />
           </div>
-        </Modal>
+        </Modal> */}
         <HeaderComponent
           firstTitle="Alpha多样性分析"
           secondTitle="Alpha多样性指数"
@@ -675,7 +771,7 @@ class AlphaIndex extends Component {
                 <div className="project-overview">
                   <div className="image-container">
                     <div className="image">
-                      <Zmage src={img_data} />
+                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
                     </div>
                   </div>
                 </div>
@@ -689,7 +785,56 @@ class AlphaIndex extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview asvOtu-project-overview">
+                  <Tooltip
+                    title={
+                      <span>
+                        本表仅展示部分数据，
+                        <br />
+                        可点击下载全部数据
+                      </span>
+                    }
+                    placement="top"
+                    overlayStyle={{ whiteSpace: "nowrap" }}
+                  >
+                    <Dropdown
+                      trigger={["click"]}
+                      overlay={menu}
+                      placement="bottomCenter"
+                      getPopupContainer={() => {
+                        return document.getElementById("asvOtu");
+                      }}
+                    >
+                      <div id="asvOtu">
+                        <IconFont
+                          icon="icon-form"
+                          style={{ marginRight: "5px" }}
+                        />
+                        <span>表格切换</span>
+                        <Icon
+                          type="down"
+                          style={{ marginBottom: -3, fontSize: 12 }}
+                        />
+                      </div>
+                    </Dropdown>
+                  </Tooltip>
+
+                  <TableTitleComponent
+                    title="统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={reSet}
+                    fileName={tab}
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -849,7 +994,7 @@ class AlphaIndex extends Component {
 
                           <InputComponent
                             labelName="面板宽度"
-                            placeholder=""
+                            placeholder="[0.01-2.00] 两位小数"
                             inputChartChange={value =>
                               this.inputChartChange(
                                 value,
@@ -879,6 +1024,7 @@ class AlphaIndex extends Component {
                             )
                           }
                           fontsizeValue={themeSet.main_title_size}
+                          isImage={true}
                           fontValue={themeSet.main_title_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
@@ -888,7 +1034,6 @@ class AlphaIndex extends Component {
                               "title"
                             );
                           }}
-                          isImage={true}
                         />
 
                         <TitleModalComponent
@@ -897,6 +1042,8 @@ class AlphaIndex extends Component {
                           color_button={"color-sub-button"}
                           fontsizeValue={themeSet.subtitle_size}
                           fontValue={themeSet.subtitle_font}
+                          type="tag"
+                          isImage={true}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -905,8 +1052,6 @@ class AlphaIndex extends Component {
                               "tag"
                             );
                           }}
-                          type="tag"
-                          isImage={true}
                         />
                       </div>
                     </Panel>
@@ -917,26 +1062,6 @@ class AlphaIndex extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
-                          modalTitle="标题样式"
-                          bg_color={xAxisSet.x_title_color}
-                          color_button={"color-button-xAxis-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(value, "xAxisSet", "x_title")
-                          }
-                          fontsizeValue={xAxisSet.x_title_size}
-                          fontValue={xAxisSet.x_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "xAxisSet",
-                              "title"
-                            );
-                          }}
-                          isImage={true}
-                        />
-
-                        <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={xAxisSet.x_text_color}
                           color_button={"color-button-xAxis-text"}
@@ -945,6 +1070,7 @@ class AlphaIndex extends Component {
                           rotateValue={xAxisSet.x_text_rotate}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}
+                          isImage={true}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -960,7 +1086,6 @@ class AlphaIndex extends Component {
                               "x_text_rotate"
                             )
                           }
-                          isImage={true}
                         />
                       </div>
                     </Panel>
@@ -971,32 +1096,15 @@ class AlphaIndex extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
-                          modalTitle="标题样式"
-                          bg_color={yAxisSet.y_title_color}
-                          color_button={"color-button-yAxis-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(value, "yAxisSet", "y_title")
-                          }
-                          fontsizeValue={yAxisSet.y_title_size}
-                          fontValue={yAxisSet.y_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "yAxisSet",
-                              "title"
-                            );
-                          }}
-                          isImage={true}
-                        />
-
-                        <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={yAxisSet.y_text_color}
                           color_button={"color-button-yAxis-text"}
                           type="tag"
+                          isRotate={true}
+                          rotateValue={yAxisSet.y_text_rotate}
                           fontsizeValue={yAxisSet.y_text_size}
                           fontValue={yAxisSet.y_text_font}
+                          isImage={true}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -1005,7 +1113,13 @@ class AlphaIndex extends Component {
                               "tag"
                             );
                           }}
-                          isImage={true}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "yAxisSet",
+                              "y_text_rotate"
+                            )
+                          }
                         />
                       </div>
                     </Panel>
@@ -1028,6 +1142,7 @@ class AlphaIndex extends Component {
                           }
                           fontsizeValue={legendSet.legend_title_size}
                           fontValue={legendSet.legend_title_font}
+                          isImage={true}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -1036,7 +1151,6 @@ class AlphaIndex extends Component {
                               "title"
                             );
                           }}
-                          isImage={true}
                         />
 
                         <TitleModalComponent
@@ -1046,6 +1160,7 @@ class AlphaIndex extends Component {
                           type="tag"
                           fontsizeValue={legendSet.legend_text_size}
                           fontValue={legendSet.legend_text_font}
+                          isImage={true}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -1054,7 +1169,6 @@ class AlphaIndex extends Component {
                               "tag"
                             );
                           }}
-                          isImage={true}
                         />
                       </div>
                     </Panel>
