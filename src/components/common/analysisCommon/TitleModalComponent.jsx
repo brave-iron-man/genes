@@ -35,6 +35,53 @@ const fontsizeSelectOptionsArr = [
   "20"
 ];
 
+const imageFontsizeSelectOptionsArr = [
+  {
+    name: "5",
+    value: "0.5"
+  },
+  {
+    name: "6",
+    value: "0.6"
+  },
+  {
+    name: "7",
+    value: "0.7"
+  },
+  {
+    name: "8",
+    value: "0.8"
+  },
+  {
+    name: "9",
+    value: "0.9"
+  },
+  {
+    name: "10",
+    value: "1"
+  },
+  {
+    name: "11",
+    value: "1.1"
+  },
+  {
+    name: "12",
+    value: "1.2"
+  },
+  {
+    name: "13",
+    value: "1.3"
+  },
+  {
+    name: "14",
+    value: "1.4"
+  },
+  {
+    name: "15",
+    value: "1.5"
+  }
+];
+
 class TitleModalComponent extends Component {
   render() {
     const { modalTitle, type, isRotate, isImage } = this.props;
@@ -54,7 +101,9 @@ class TitleModalComponent extends Component {
             fontSelectOptionsArr={
               isImage ? fontSelectOptionsArr : maintitleFont
             }
-            fontsizeSelectOptionsArr={fontsizeSelectOptionsArr}
+            fontsizeSelectOptionsArr={
+              isImage ? imageFontsizeSelectOptionsArr : fontsizeSelectOptionsArr
+            }
             fontsizeValue={this.props.fontsizeValue}
             fontValue={this.props.fontValue}
             selecteOtherChange={this.props.selecteOtherChange}

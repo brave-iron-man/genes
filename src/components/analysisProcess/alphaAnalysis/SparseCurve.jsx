@@ -879,7 +879,7 @@ class SparseCurve extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.scale
+    let obj = params.type
       ? {}
       : {
           index: "Chao1",
