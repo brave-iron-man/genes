@@ -19,10 +19,8 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import {
   SelectAnalysisComponent,
   RadioAnalysisComponent,
-  CheckboxComponent,
-  RadioComponent,
-  InputAddonAnalysisComponent,
   SelectIconColumnComponent,
+  SelectComponent,
   valueArr
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
@@ -39,7 +37,8 @@ class MetabolicPathway extends Component {
     super(props);
     this.state = {
       chartSet: {
-        color_name: "first_color"
+        color_name: "first_color",
+        panel_color: "#cccccc"
       },
       themeSet: {
         main_title: "",
@@ -89,6 +88,7 @@ class MetabolicPathway extends Component {
       newChartData: [],
       maxLength: 0,
       maxLength_num: 10,
+      type: "group",
       chartData: [
         {
           group: "A",
@@ -282,6 +282,12 @@ class MetabolicPathway extends Component {
     }
   };
 
+  radioChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
   /*
   
 
@@ -289,26 +295,19 @@ class MetabolicPathway extends Component {
 
 
 
-
-
-  
-  
-  
-  
-  
   */
 
   selectChartChange = (value, obj_name, name) => {
     const chartSet = this.state.chartSet;
-    const xAxisSet = this.state.xAxisSet;
-
+    chartSet[name] = value;
     if (obj_name === "chartSet") {
-      chartSet[name] = value;
       if (name === "color_name") {
         this.creatMetabolicPathway();
+      } else {
+        d3.select(".right-rect-container")
+          .selectAll("rect")
+          .attr("fill", value);
       }
-    } else if (obj_name === "xAxisSet") {
-      xAxisSet[name] = value;
     }
   };
 
@@ -882,7 +881,7 @@ class MetabolicPathway extends Component {
       .attr("width", d => {
         return d.rectWidth + "px";
       })
-      .attr("fill", "#cccccc");
+      .attr("fill", chartSet.panel_color);
 
     svg
       .append("g")
@@ -905,7 +904,7 @@ class MetabolicPathway extends Component {
         return d.rectOriginY + d.rectHeight / 2 + 5;
       })
       .attr("text-anchor", "middle")
-      .attr("fill", "#000000")
+      .attr("fill", "#FFFFFF")
       .attr("font-family", "Arial")
       .attr("font-size", "15px");
   };
@@ -917,7 +916,7 @@ class MetabolicPathway extends Component {
       yAxisSet,
       xAxisSet,
 
-      plot_type
+      type
     } = this.state;
 
     return (
@@ -981,7 +980,32 @@ class MetabolicPathway extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={"1"}
+                      selectOptionsArr={[
+                        { name: "基于2.7.1的分析记录", value: "1" }
+                      ]}
+                      labelName="分析数据"
+                      // selectChange={value => this.selectChange("index", value)}
+                      isValue={true}
+                    />
+                    <RadioAnalysisComponent
+                      labelName="显示类型"
+                      radioValue={type}
+                      radioList={[
+                        { value: "group", name: "数量统计图" },
+                        {
+                          value: "sample",
+                          name: "丰度统计图"
+                        }
+                      ]}
+                      radioChange={value => this.radioChange(value, "type")}
+                      isValue={true}
+                    />
+                  </div>
+                </div>
                 <div className="button-container">
                   <div
                     className="form-content-button"
@@ -1016,6 +1040,24 @@ class MetabolicPathway extends Component {
                                 value,
                                 "chartSet",
                                 "color_name"
+                              )
+                            }
+                          />
+
+                          <SelectComponent
+                            labelName="面板颜色"
+                            selectOptionsArr={[
+                              { name: "默认", value: "#cccccc" },
+                              { name: "橙色", value: "#FF6600" },
+                              { name: "绿色", value: "#009966" },
+                              { name: "蓝色", value: "#3B4992" }
+                            ]}
+                            value={chartSet.panel_color}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "panel_color"
                               )
                             }
                           />
