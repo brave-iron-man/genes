@@ -25,12 +25,13 @@ import {
   MultiCheckboxComponent,
   MultiSelectComponent,
   Transparency,
-  SelectComponent
+  SelectComponent,
+  SelectAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import { pcoaAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import apiData from "../../../utils/params";
+// import apiData from "../../../utils/params";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -87,40 +88,56 @@ const iconSelectedArr = [
 
 const symbolArr = [
   {
-    name: <IconFont icon="icon-round" style={{ color: "#ccc" }} />,
+    name: (
+      <IconFont
+        icon="icon-round"
+        style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
+      />
+    ),
     value: "circle"
+  },
+  {
+    name: (
+      <IconFont
+        icon="icon-square"
+        style={{ color: "#ccc", fontSize: 12, marginLeft: 2 }}
+      />
+    ),
+    value: "square"
+  },
+  {
+    name: (
+      <IconFont icon="icon-triangle" style={{ color: "#ccc", fontSize: 13 }} />
+    ),
+    value: "triangle"
   },
   {
     name: <IconFont icon="icon-symbolcross" style={{ color: "#ccc" }} />,
     value: "cross"
   },
   {
-    name: <IconFont icon="icon-symboldiamond" style={{ color: "#ccc" }} />,
-    value: "diamond"
-  },
-  {
-    name: <IconFont icon="icon-square" style={{ color: "#ccc" }} />,
-    value: "square"
-  },
-  {
-    name: <IconFont icon="icon-symbolstar" style={{ color: "#ccc" }} />,
+    name: (
+      <IconFont
+        icon="icon-symbolstar"
+        style={{ color: "#ccc", fontSize: 18 }}
+      />
+    ),
     value: "star"
   },
   {
-    name: <IconFont icon="icon-triangle" style={{ color: "#ccc" }} />,
-    value: "triangle"
+    name: (
+      <IconFont
+        icon="icon-symboldiamond"
+        style={{ color: "#ccc", fontSize: 20, marginLeft: -2 }}
+      />
+    ),
+    value: "diamond"
   },
   {
     name: <IconFont icon="icon-symbolwye" style={{ color: "#ccc" }} />,
     value: "wye"
   }
 ];
-const legendClass = {
-  ".subsymbol-pca0": ".icon-pca0",
-  ".subsymbol-pca1": ".icon-pca1",
-  ".subsymbol-pca2": ".icon-pca2",
-  ".subsymbol-pca3": ".icon-pca3"
-};
 const symbolIcon = {
   circle: d3.symbolCircle,
   cross: d3.symbolCross,
@@ -129,6 +146,12 @@ const symbolIcon = {
   star: d3.symbolStar,
   triangle: d3.symbolTriangle,
   wye: d3.symbolWye
+};
+const legendClass = {
+  // ".subsymbol-pca0": ".icon-pca0",
+  // ".subsymbol-pca1": ".icon-pca1",
+  // ".subsymbol-pca2": ".icon-pca2",
+  // ".subsymbol-pca3": ".icon-pca3"
 };
 const addLine = {
   PC1_PC2: "PC2_PC1",
@@ -189,10 +212,10 @@ class PcoaAnalysis extends Component {
       loading: false,
 
       symbolObj: {
-        A: d3.symbolCircle,
-        B: d3.symbolCircle,
-        C: d3.symbolCircle,
-        D: d3.symbolCircle
+        // A: d3.symbolCircle,
+        // B: d3.symbolCircle,
+        // C: d3.symbolCircle,
+        // D: d3.symbolCircle
       },
       chartSet: {
         color_name: "first_color",
@@ -243,24 +266,37 @@ class PcoaAnalysis extends Component {
       ],
       selected: [true, false, false],
       // opacity: 0.2,
-      groupArr: ["PC1", "PC2", "PC3"],
-      selectLeftArr: [
+      groupArr: [
         {
-          name: "A",
-          value: ".subsymbol-pca0"
+          name: "PCo1",
+          value: "PC1"
         },
         {
-          name: "B",
-          value: ".subsymbol-pca1"
+          name: "PCo2",
+          value: "PC2"
         },
         {
-          name: "C",
-          value: ".subsymbol-pca2"
-        },
-        {
-          name: "D",
-          value: ".subsymbol-pca3"
+          name: "PCo3",
+          value: "PC3"
         }
+      ],
+      selectLeftArr: [
+        // {
+        //   name: "A",
+        //   value: ".subsymbol-pca0"
+        // },
+        // {
+        //   name: "B",
+        //   value: ".subsymbol-pca1"
+        // },
+        // {
+        //   name: "C",
+        //   value: ".subsymbol-pca2"
+        // },
+        // {
+        //   name: "D",
+        //   value: ".subsymbol-pca3"
+        // }
       ],
       selectLeftValue: "A",
       selectRightValue: "circle",
@@ -268,7 +304,8 @@ class PcoaAnalysis extends Component {
       startIndex: 0,
       endIndex: 1,
       // inverted: false,
-      title: JSON.parse(JSON.stringify(apiData)).var,
+      title: [],
+      // title: JSON.parse(JSON.stringify(apiData)).var,
       initialData: [],
       // initialData: JSON.parse(JSON.stringify(apiData)).list,
 
@@ -276,7 +313,9 @@ class PcoaAnalysis extends Component {
       newPlan: true,
       activeKey: "1",
       treat: "",
-      resultArr: []
+      resultArr: [],
+      method: "weighted_unifrac",
+      c_level: "0.95"
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -284,95 +323,52 @@ class PcoaAnalysis extends Component {
   }
 
   componentDidMount() {
-    let data = JSON.parse(JSON.stringify(apiData)).list;
-    let arr = JSON.parse(JSON.stringify(apiData)).list;
-    data.forEach((item, index) => {
-      Object.keys(data[index].line).forEach((key, i) => {
-        data[index].line[key].hull.forEach((val, j) => {
-          arr[index].line[addLine[key]] = {
-            hull: [],
-            ellipse: []
-          };
-        });
-      });
-    });
-    data.forEach((item, index) => {
-      Object.keys(data[index].line).forEach((key, i) => {
-        data[index].line[key].hull.forEach((val, j) => {
-          arr[index].line[addLine[key]].hull.push(
-            JSON.parse(JSON.stringify(val)).reverse()
-          );
-        });
-        data[index].line[key].ellipse.forEach((val, j) => {
-          arr[index].line[addLine[key]].ellipse.push(
-            JSON.parse(JSON.stringify(val)).reverse()
-          );
-        });
-      });
-    });
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const treat_list = param_data ? param_data.treat_list : [];
-    this.state.project_id = project_id;
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
-    });
+    // let data = JSON.parse(JSON.stringify(apiData)).list;
+    // let arr = JSON.parse(JSON.stringify(apiData)).list;
+    // data.forEach((item, index) => {
+    //   Object.keys(data[index].line).forEach((key, i) => {
+    //     data[index].line[key].hull.forEach((val, j) => {
+    //       arr[index].line[addLine[key]] = {
+    //         hull: [],
+    //         ellipse: []
+    //       };
+    //     });
+    //   });
+    // });
+    // data.forEach((item, index) => {
+    //   Object.keys(data[index].line).forEach((key, i) => {
+    //     data[index].line[key].hull.forEach((val, j) => {
+    //       arr[index].line[addLine[key]].hull.push(
+    //         JSON.parse(JSON.stringify(val)).reverse()
+    //       );
+    //     });
+    //     data[index].line[key].ellipse.forEach((val, j) => {
+    //       arr[index].line[addLine[key]].ellipse.push(
+    //         JSON.parse(JSON.stringify(val)).reverse()
+    //       );
+    //     });
+    //   });
+    // });
 
-    let param = {
-      project_id: project_id,
-      method: this.state.analysisMethod,
-      style: this.state.graphicStyle,
-      treat: treat_list[0] ? treat_list[0] : ""
-    };
-    this.dataFromRequest(param);
-    const container = document.getElementById("pcoa-container");
-    this.setState(
+    // const container = document.getElementById("pcoa-container");
+    // this.setState(
+    //   {
+    //     initialData: arr,
+    // width: container.clientWidth,
+    // height: container.clientHeight
+    //   },
+    //   () => {
+    //     this.drawPCA();
+    //   }
+    // );
+    this.container = document.getElementById("pcoa-container");
+    this.pcoaPlot(
       {
-        initialData: arr,
-        width: container.clientWidth,
-        height: container.clientHeight
+        project_id: this.project_id
       },
-      () => {
-        this.drawPCA();
-      }
+      "origin"
     );
   }
-
-  dataFromRequest = param => {
-    this.setState({
-      loading: true
-    });
-    handleFetchPostJson(processApi.bdivApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.table.down_table,
-            qzv_down_url: res.data.qzv_data.down_url,
-            reSet: true,
-            loading: false
-          },
-          () => {
-            this.setState({
-              dataSource: originalResponse.data,
-              reSet: false
-            });
-          }
-        );
-      } else {
-        message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
-      }
-    });
-  };
 
   searchChangeDebounce = debounce(value => {
     this.searchChange(value);
@@ -388,7 +384,9 @@ class PcoaAnalysis extends Component {
   };
 
   selectChange = (name, value) => {
-    this.state[name] = value;
+    this.setState({
+      [name]: value
+    });
   };
 
   checkBoxChange = value => {
@@ -408,18 +406,183 @@ class PcoaAnalysis extends Component {
     window.location.href = this.state.qzv_down_url;
   };
 
+  // 更新绘图
+  chartUpate = () => {
+    let {
+      type,
+      title,
+      startIndex,
+      endIndex,
+      initialData,
+      checkedArr,
+      chartSet,
+      symbolObj,
+      xAxisSet,
+      yAxisSet
+    } = this.state;
+    this.processData();
+    // 画X轴
+    d3.select(".xAxis-pca").call(this.xAxis);
+    // 画Y轴
+    d3.select(".yAxis-pca").call(this.yAxis);
+    d3.select(".x-title-pca text").text(
+      `${xAxisSet.x_title}[${title[startIndex]}]`
+    );
+    d3.select(".y-title-pca text").text(
+      `${yAxisSet.y_title}[${title[endIndex]}]`
+    );
+    d3.select(".line-xcenter-pca line")
+      .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
+      .attr("y1", this.yScale(0) + padding.top)
+      .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+      .attr("y2", this.yScale(0) + padding.top);
+
+    d3.select(".line-ycenter-pca line")
+      .attr("x1", this.xScale(0) + padding.left)
+      .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
+      .attr("x2", this.xScale(0) + padding.left)
+      .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
+
+    d3.select(".line-xAxis-pca line")
+      .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
+      .attr("y1", this.yScale(this.yDomain[1]) + padding.top)
+      .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+      .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
+
+    d3.select(".line-yAxis-pca line")
+      .attr("x1", this.xScale(this.xDomain[1]) + padding.left)
+      .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
+      .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+      .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
+
+    initialData.forEach((item, index) => {
+      // 椭圆
+      d3.select(`.polygon-pca${index}`)
+        .transition()
+        .duration(1000)
+        .ease(d3.easeLinear)
+        .attr("points", this.ellipseTrans(item.line[type].ellipse).join(" "));
+
+      // 连线
+      let lUpdate = d3.selectAll(`.subline-pca${index}`).data(item.data);
+      let lEnter = lUpdate.enter();
+      let lExit = lUpdate.exit();
+      lUpdate
+        .transition()
+        .duration(1000)
+        .ease(d3.easeLinear)
+        .attr("x1", this.xScale(item.center[0][startIndex]) + padding.left)
+        .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
+        .attr("x2", d => {
+          return this.xScale(Number(d[startIndex + 1])) + padding.left;
+        })
+        .attr("y2", d => {
+          return this.yScale(Number(d[endIndex + 1])) + padding.top;
+        });
+      lEnter
+        .append("line")
+        .transition()
+        .duration(1000)
+        .ease(d3.easeLinear)
+        .attr("x1", this.xScale(item.center[0][startIndex]) + padding.left)
+        .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
+        .attr("x2", d => {
+          return this.xScale(Number(d[startIndex + 1])) + padding.left;
+        })
+        .attr("y2", d => {
+          return this.yScale(Number(d[endIndex + 1])) + padding.top;
+        })
+        .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
+        .attr("class", `subline-pca${index} subline-pca`)
+        .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
+        .attr("stroke-opacity", 0.3);
+      lExit.remove();
+
+      // symbol
+      let sUpdate = d3.selectAll(`.subsymbol-pca${index}`).data(item.data);
+      let sEnter = sUpdate.enter();
+      let sExit = sUpdate.exit();
+      sUpdate
+        .transition()
+        .duration(1000)
+        .ease(d3.easeLinear)
+        .attr("transform", (d, i) => {
+          return (
+            "translate(" +
+            (this.xScale(Number(d[startIndex + 1])) + padding.left) +
+            ", " +
+            (this.yScale(Number(d[endIndex + 1])) + padding.top) +
+            ")"
+          );
+        });
+      sEnter
+        .append("path")
+        .attr(
+          "d",
+          d3
+            .symbol()
+            .type(symbolObj[item.group])
+            .size(50)
+        )
+        .transition()
+        .duration(1000)
+        .ease(d3.easeLinear)
+        .attr("color", `${valueArr[chartSet.color_name][index]}`)
+        .attr("group", item.group)
+        .attr("fill", `${valueArr[chartSet.color_name][index]}`)
+        .attr("class", `subsymbol-pca${index} subsymbol-pca`)
+        .attr("transform", (d, i) => {
+          return (
+            "translate(" +
+            (this.xScale(Number(d[startIndex + 1])) + padding.left) +
+            ", " +
+            (this.yScale(Number(d[endIndex + 1])) + padding.top) +
+            ")"
+          );
+        });
+      sExit.remove();
+
+      // 外围连线
+      let visible = d3.select(".hull-pca").attr("visible");
+      let empty = d3.selectAll(".hull-pca polygon").empty();
+      if (visible === "true" && empty) {
+        d3.select(".hull-pca")
+          .attr("visible", "true")
+          .append("polygon")
+          .attr("points", this.ellipseTrans(item.line[type].hull).join(" "))
+          .transition()
+          .duration(300)
+          .ease(d3.easeLinear)
+          .attr("class", `subhull-pca${index} subhull-pca`)
+          .attr("fill", `${valueArr[chartSet.color_name][index]}`)
+          .attr("fill-opacity", chartSet.opacity)
+          .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
+          .attr("stroke-opacity", 0.6)
+          .attr("stroke-width", 1)
+          .attr("visibility", "visible")
+          .style("stroke-dasharray", "5 5 20");
+      } else if (!empty) {
+        d3.select(`.subhull-pca${index}`)
+          .transition()
+          .duration(1000)
+          .ease(d3.easeLinear)
+          .attr("points", this.ellipseTrans(item.line[type].hull).join(" "));
+      }
+    });
+  };
+
   selectChartChange = (value, obj_name, name) => {
     let {
       chartSet,
       initialData,
       type,
       startIndex,
-      endIndex,
-      xAxisSet,
-      yAxisSet,
-      title,
-      checkedArr,
-      symbolObj
+      endIndex
+      // xAxisSet,
+      // yAxisSet,
+      // title,
+      // checkedArr,
+      // symbolObj
       // inverted
     } = this.state;
     if (obj_name === "chartSet") {
@@ -454,176 +617,185 @@ class PcoaAnalysis extends Component {
         } else {
           startIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
           type = value + "_" + chartSet.yValue;
+          this.setState(
+            {
+              type,
+              startIndex
+            },
+            () => {
+              this.chartUpate();
+            }
+          );
           // inverted =
           //   value === "PC3" || (value === "PC2" && chartSet.yValue === "PC1")
           //     ? true
           //     : false;
-          this.processData(type);
-          // 画X轴
-          d3.select(".xAxis-pca").call(this.xAxis);
-          // 画Y轴
-          d3.select(".yAxis-pca").call(this.yAxis);
-          d3.select(".x-title-pca text").text(
-            `${xAxisSet.x_title}[${title[startIndex]}]`
-          );
-          d3.select(".y-title-pca text").text(
-            `${yAxisSet.y_title}[${title[endIndex]}]`
-          );
-          d3.select(".line-xcenter-pca line")
-            .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
-            .attr("y1", this.yScale(0) + padding.top)
-            .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-            .attr("y2", this.yScale(0) + padding.top);
+          // this.processData(type);
+          // // 画X轴
+          // d3.select(".xAxis-pca").call(this.xAxis);
+          // // 画Y轴
+          // d3.select(".yAxis-pca").call(this.yAxis);
+          // d3.select(".x-title-pca text").text(
+          //   `${xAxisSet.x_title}[${title[startIndex]}]`
+          // );
+          // d3.select(".y-title-pca text").text(
+          //   `${yAxisSet.y_title}[${title[endIndex]}]`
+          // );
+          // d3.select(".line-xcenter-pca line")
+          //   .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
+          //   .attr("y1", this.yScale(0) + padding.top)
+          //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+          //   .attr("y2", this.yScale(0) + padding.top);
 
-          d3.select(".line-ycenter-pca line")
-            .attr("x1", this.xScale(0) + padding.left)
-            .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
-            .attr("x2", this.xScale(0) + padding.left)
-            .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
+          // d3.select(".line-ycenter-pca line")
+          //   .attr("x1", this.xScale(0) + padding.left)
+          //   .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
+          //   .attr("x2", this.xScale(0) + padding.left)
+          //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
 
-          d3.select(".line-xAxis-pca line")
-            .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
-            .attr("y1", this.yScale(this.yDomain[1]) + padding.top)
-            .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-            .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
+          // d3.select(".line-xAxis-pca line")
+          //   .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
+          //   .attr("y1", this.yScale(this.yDomain[1]) + padding.top)
+          //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+          //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
 
-          d3.select(".line-yAxis-pca line")
-            .attr("x1", this.xScale(this.xDomain[1]) + padding.left)
-            .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
-            .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-            .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
+          // d3.select(".line-yAxis-pca line")
+          //   .attr("x1", this.xScale(this.xDomain[1]) + padding.left)
+          //   .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
+          //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+          //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
 
-          initialData.forEach((item, index) => {
-            // 椭圆
-            d3.select(`.polygon-pca${index}`)
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr(
-                "points",
-                this.ellipseTrans(item.line[type].ellipse).join(" ")
-              );
+          // initialData.forEach((item, index) => {
+          //   // 椭圆
+          //   d3.select(`.polygon-pca${index}`)
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr(
+          //       "points",
+          //       this.ellipseTrans(item.line[type].ellipse).join(" ")
+          //     );
 
-            // 连线
-            let lUpdate = d3.selectAll(`.subline-pca${index}`).data(item.data);
-            let lEnter = lUpdate.enter();
-            let lExit = lUpdate.exit();
-            lUpdate
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr(
-                "x1",
-                this.xScale(item.center[0][startIndex]) + padding.left
-              )
-              .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
-              .attr("x2", d => {
-                return this.xScale(Number(d[startIndex + 1])) + padding.left;
-              })
-              .attr("y2", d => {
-                return this.yScale(Number(d[endIndex + 1])) + padding.top;
-              });
-            lEnter
-              .append("line")
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr(
-                "x1",
-                this.xScale(item.center[0][startIndex]) + padding.left
-              )
-              .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
-              .attr("x2", d => {
-                return this.xScale(Number(d[startIndex + 1])) + padding.left;
-              })
-              .attr("y2", d => {
-                return this.yScale(Number(d[endIndex + 1])) + padding.top;
-              })
-              .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
-              .attr("class", `subline-pca${index} subline-pca`)
-              .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
-              .attr("stroke-opacity", 0.3);
-            lExit.remove();
+          //   // 连线
+          //   let lUpdate = d3.selectAll(`.subline-pca${index}`).data(item.data);
+          //   let lEnter = lUpdate.enter();
+          //   let lExit = lUpdate.exit();
+          //   lUpdate
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr(
+          //       "x1",
+          //       this.xScale(item.center[0][startIndex]) + padding.left
+          //     )
+          //     .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
+          //     .attr("x2", d => {
+          //       return this.xScale(Number(d[startIndex + 1])) + padding.left;
+          //     })
+          //     .attr("y2", d => {
+          //       return this.yScale(Number(d[endIndex + 1])) + padding.top;
+          //     });
+          //   lEnter
+          //     .append("line")
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr(
+          //       "x1",
+          //       this.xScale(item.center[0][startIndex]) + padding.left
+          //     )
+          //     .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
+          //     .attr("x2", d => {
+          //       return this.xScale(Number(d[startIndex + 1])) + padding.left;
+          //     })
+          //     .attr("y2", d => {
+          //       return this.yScale(Number(d[endIndex + 1])) + padding.top;
+          //     })
+          //     .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
+          //     .attr("class", `subline-pca${index} subline-pca`)
+          //     .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
+          //     .attr("stroke-opacity", 0.3);
+          //   lExit.remove();
 
-            // symbol
-            let sUpdate = d3
-              .selectAll(`.subsymbol-pca${index}`)
-              .data(item.data);
-            let sEnter = sUpdate.enter();
-            let sExit = sUpdate.exit();
-            sUpdate
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr("transform", (d, i) => {
-                return (
-                  "translate(" +
-                  (this.xScale(Number(d[startIndex + 1])) + padding.left) +
-                  ", " +
-                  (this.yScale(Number(d[endIndex + 1])) + padding.top) +
-                  ")"
-                );
-              });
-            sEnter
-              .append("path")
-              .attr(
-                "d",
-                d3
-                  .symbol()
-                  .type(symbolObj[item.group])
-                  .size(50)
-              )
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr("color", `${valueArr[chartSet.color_name][index]}`)
-              .attr("group", item.group)
-              .attr("fill", `${valueArr[chartSet.color_name][index]}`)
-              .attr("class", `subsymbol-pca${index} subsymbol-pca`)
-              .attr("transform", (d, i) => {
-                return (
-                  "translate(" +
-                  (this.xScale(Number(d[startIndex + 1])) + padding.left) +
-                  ", " +
-                  (this.yScale(Number(d[endIndex + 1])) + padding.top) +
-                  ")"
-                );
-              });
-            sExit.remove();
+          //   // symbol
+          //   let sUpdate = d3
+          //     .selectAll(`.subsymbol-pca${index}`)
+          //     .data(item.data);
+          //   let sEnter = sUpdate.enter();
+          //   let sExit = sUpdate.exit();
+          //   sUpdate
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr("transform", (d, i) => {
+          //       return (
+          //         "translate(" +
+          //         (this.xScale(Number(d[startIndex + 1])) + padding.left) +
+          //         ", " +
+          //         (this.yScale(Number(d[endIndex + 1])) + padding.top) +
+          //         ")"
+          //       );
+          //     });
+          //   sEnter
+          //     .append("path")
+          //     .attr(
+          //       "d",
+          //       d3
+          //         .symbol()
+          //         .type(symbolObj[item.group])
+          //         .size(50)
+          //     )
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr("color", `${valueArr[chartSet.color_name][index]}`)
+          //     .attr("group", item.group)
+          //     .attr("fill", `${valueArr[chartSet.color_name][index]}`)
+          //     .attr("class", `subsymbol-pca${index} subsymbol-pca`)
+          //     .attr("transform", (d, i) => {
+          //       return (
+          //         "translate(" +
+          //         (this.xScale(Number(d[startIndex + 1])) + padding.left) +
+          //         ", " +
+          //         (this.yScale(Number(d[endIndex + 1])) + padding.top) +
+          //         ")"
+          //       );
+          //     });
+          //   sExit.remove();
 
-            // 外围连线
-            let visible = d3.select(".hull-pca").attr("visible");
-            let empty = d3.selectAll(".hull-pca polygon").empty();
-            if (visible === "true" && empty) {
-              d3.select(".hull-pca")
-                .attr("visible", "true")
-                .append("polygon")
-                .attr(
-                  "points",
-                  this.ellipseTrans(item.line[type].hull).join(" ")
-                )
-                .transition()
-                .duration(300)
-                .ease(d3.easeLinear)
-                .attr("class", `subhull-pca${index} subhull-pca`)
-                .attr("fill", `${valueArr[chartSet.color_name][index]}`)
-                .attr("fill-opacity", chartSet.opacity)
-                .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
-                .attr("stroke-opacity", 0.6)
-                .attr("stroke-width", 1)
-                .attr("visibility", "visible")
-                .style("stroke-dasharray", "5 5 20");
-            } else if (!empty) {
-              d3.select(`.subhull-pca${index}`)
-                .transition()
-                .duration(1000)
-                .ease(d3.easeLinear)
-                .attr(
-                  "points",
-                  this.ellipseTrans(item.line[type].hull).join(" ")
-                );
-            }
-          });
+          //   // 外围连线
+          //   let visible = d3.select(".hull-pca").attr("visible");
+          //   let empty = d3.selectAll(".hull-pca polygon").empty();
+          //   if (visible === "true" && empty) {
+          //     d3.select(".hull-pca")
+          //       .attr("visible", "true")
+          //       .append("polygon")
+          //       .attr(
+          //         "points",
+          //         this.ellipseTrans(item.line[type].hull).join(" ")
+          //       )
+          //       .transition()
+          //       .duration(300)
+          //       .ease(d3.easeLinear)
+          //       .attr("class", `subhull-pca${index} subhull-pca`)
+          //       .attr("fill", `${valueArr[chartSet.color_name][index]}`)
+          //       .attr("fill-opacity", chartSet.opacity)
+          //       .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
+          //       .attr("stroke-opacity", 0.6)
+          //       .attr("stroke-width", 1)
+          //       .attr("visibility", "visible")
+          //       .style("stroke-dasharray", "5 5 20");
+          //   } else if (!empty) {
+          //     d3.select(`.subhull-pca${index}`)
+          //       .transition()
+          //       .duration(1000)
+          //       .ease(d3.easeLinear)
+          //       .attr(
+          //         "points",
+          //         this.ellipseTrans(item.line[type].hull).join(" ")
+          //       );
+          //   }
+          // });
         }
       } else {
         if (value === chartSet.xValue) {
@@ -637,181 +809,190 @@ class PcoaAnalysis extends Component {
           //   (chartSet.xValue === "PC2" && value === "PC1")
           //     ? true
           //     : false;
-          this.processData(type);
-          // 画X轴
-          d3.select(".xAxis-pca").call(this.xAxis);
-          // 画Y轴
-          d3.select(".yAxis-pca").call(this.yAxis);
-          d3.select(".x-title-pca text").text(
-            `${xAxisSet.x_title}[${title[startIndex]}]`
-          );
-          d3.select(".y-title-pca text").text(
-            `${yAxisSet.y_title}[${title[endIndex]}]`
-          );
-          d3.select(".line-xcenter-pca line")
-            .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
-            .attr("y1", this.yScale(0) + padding.top)
-            .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-            .attr("y2", this.yScale(0) + padding.top);
-
-          d3.select(".line-ycenter-pca line")
-            .attr("x1", this.xScale(0) + padding.left)
-            .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
-            .attr("x2", this.xScale(0) + padding.left)
-            .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
-          d3.select(".line-xAxis-pca line")
-            .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
-            .attr("y1", this.yScale(this.yDomain[1]) + padding.top)
-            .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-            .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
-
-          d3.select(".line-yAxis-pca line")
-            .attr("x1", this.xScale(this.xDomain[1]) + padding.left)
-            .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
-            .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-            .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
-
-          initialData.forEach((item, index) => {
-            // 椭圆
-            d3.select(`.polygon-pca${index}`)
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr(
-                "points",
-                this.ellipseTrans(item.line[type].ellipse).join(" ")
-              );
-
-            // 连线
-            let lUpdate = d3.selectAll(`.subline-pca${index}`).data(item.data);
-            let lEnter = lUpdate.enter();
-            let lExit = lUpdate.exit();
-
-            lUpdate
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr(
-                "x1",
-                this.xScale(item.center[0][startIndex]) + padding.left
-              )
-              .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
-              .attr("x2", d => {
-                return this.xScale(Number(d[startIndex + 1])) + padding.left;
-              })
-              .attr("y2", d => {
-                return this.yScale(Number(d[endIndex + 1])) + padding.top;
-              });
-            lEnter
-              .append("line")
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr(
-                "x1",
-                this.xScale(item.center[0][startIndex]) + padding.left
-              )
-              .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
-              .attr("x2", d => {
-                return this.xScale(Number(d[startIndex + 1])) + padding.left;
-              })
-              .attr("y2", d => {
-                return this.yScale(Number(d[endIndex + 1])) + padding.top;
-              })
-              .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
-              .attr("class", `subline-pca${index} subline-pca`)
-              .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
-              .attr("stroke-opacity", 0.3);
-            lExit.remove();
-
-            // symbol
-            let sUpdate = d3
-              .selectAll(`.subsymbol-pca${index}`)
-              .data(item.data);
-            let sEnter = sUpdate.enter();
-            let sExit = sUpdate.exit();
-            sUpdate
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr("transform", (d, i) => {
-                return (
-                  "translate(" +
-                  (this.xScale(Number(d[startIndex + 1])) + padding.left) +
-                  ", " +
-                  (this.yScale(Number(d[endIndex + 1])) + padding.top) +
-                  ")"
-                );
-              });
-            sEnter
-              .append("path")
-              .transition()
-              .duration(1000)
-              .ease(d3.easeLinear)
-              .attr(
-                "d",
-                d3
-                  .symbol()
-                  .type(symbolObj[item.group])
-                  .size(50)
-              )
-              .attr("color", `${valueArr[chartSet.color_name][index]}`)
-              .attr("group", item.group)
-              .attr("fill", `${valueArr[chartSet.color_name][index]}`)
-              .attr("class", `subsymbol-pca${index} subsymbol-pca`)
-              .attr("transform", (d, i) => {
-                return (
-                  "translate(" +
-                  (this.xScale(Number(d[startIndex + 1])) + padding.left) +
-                  ", " +
-                  (this.yScale(Number(d[endIndex + 1])) + padding.top) +
-                  ")"
-                );
-              });
-            sExit.remove();
-
-            // 外围连线
-            let visible = d3.select(".hull-pca").attr("visible");
-            let empty = d3.selectAll(".hull-pca polygon").empty();
-            if (visible === "true" && empty) {
-              d3.select(".hull-pca")
-                .attr("visible", "true")
-                .append("polygon")
-                .attr(
-                  "points",
-                  this.ellipseTrans(item.line[type].hull).join(" ")
-                )
-                .transition()
-                .duration(300)
-                .ease(d3.easeLinear)
-                .attr("class", `subhull-pca${index} subhull-pca`)
-                .attr("fill", `${valueArr[chartSet.color_name][index]}`)
-                .attr("fill-opacity", chartSet.opacity)
-                .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
-                .attr("stroke-opacity", 0.6)
-                .attr("stroke-width", 1)
-                .attr("visibility", "visible")
-                .style("stroke-dasharray", "5 5 20");
-            } else if (!empty) {
-              d3.select(`.subhull-pca${index}`)
-                .transition()
-                .duration(1000)
-                .ease(d3.easeLinear)
-                .attr(
-                  "points",
-                  this.ellipseTrans(item.line[type].hull).join(" ")
-                );
+          this.setState(
+            {
+              type,
+              endIndex
+            },
+            () => {
+              this.chartUpate();
             }
-          });
+          );
+          // this.processData(type);
+          // // 画X轴
+          // d3.select(".xAxis-pca").call(this.xAxis);
+          // // 画Y轴
+          // d3.select(".yAxis-pca").call(this.yAxis);
+          // d3.select(".x-title-pca text").text(
+          //   `${xAxisSet.x_title}[${title[startIndex]}]`
+          // );
+          // d3.select(".y-title-pca text").text(
+          //   `${yAxisSet.y_title}[${title[endIndex]}]`
+          // );
+          // d3.select(".line-xcenter-pca line")
+          //   .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
+          //   .attr("y1", this.yScale(0) + padding.top)
+          //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+          //   .attr("y2", this.yScale(0) + padding.top);
+
+          // d3.select(".line-ycenter-pca line")
+          //   .attr("x1", this.xScale(0) + padding.left)
+          //   .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
+          //   .attr("x2", this.xScale(0) + padding.left)
+          //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
+          // d3.select(".line-xAxis-pca line")
+          //   .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
+          //   .attr("y1", this.yScale(this.yDomain[1]) + padding.top)
+          //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+          //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
+
+          // d3.select(".line-yAxis-pca line")
+          //   .attr("x1", this.xScale(this.xDomain[1]) + padding.left)
+          //   .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
+          //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+          //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top);
+
+          // initialData.forEach((item, index) => {
+          //   // 椭圆
+          //   d3.select(`.polygon-pca${index}`)
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr(
+          //       "points",
+          //       this.ellipseTrans(item.line[type].ellipse).join(" ")
+          //     );
+
+          //   // 连线
+          //   let lUpdate = d3.selectAll(`.subline-pca${index}`).data(item.data);
+          //   let lEnter = lUpdate.enter();
+          //   let lExit = lUpdate.exit();
+
+          //   lUpdate
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr(
+          //       "x1",
+          //       this.xScale(item.center[0][startIndex]) + padding.left
+          //     )
+          //     .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
+          //     .attr("x2", d => {
+          //       return this.xScale(Number(d[startIndex + 1])) + padding.left;
+          //     })
+          //     .attr("y2", d => {
+          //       return this.yScale(Number(d[endIndex + 1])) + padding.top;
+          //     });
+          //   lEnter
+          //     .append("line")
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr(
+          //       "x1",
+          //       this.xScale(item.center[0][startIndex]) + padding.left
+          //     )
+          //     .attr("y1", this.yScale(item.center[0][endIndex]) + padding.top)
+          //     .attr("x2", d => {
+          //       return this.xScale(Number(d[startIndex + 1])) + padding.left;
+          //     })
+          //     .attr("y2", d => {
+          //       return this.yScale(Number(d[endIndex + 1])) + padding.top;
+          //     })
+          //     .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
+          //     .attr("class", `subline-pca${index} subline-pca`)
+          //     .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
+          //     .attr("stroke-opacity", 0.3);
+          //   lExit.remove();
+
+          //   // symbol
+          //   let sUpdate = d3
+          //     .selectAll(`.subsymbol-pca${index}`)
+          //     .data(item.data);
+          //   let sEnter = sUpdate.enter();
+          //   let sExit = sUpdate.exit();
+          //   sUpdate
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr("transform", (d, i) => {
+          //       return (
+          //         "translate(" +
+          //         (this.xScale(Number(d[startIndex + 1])) + padding.left) +
+          //         ", " +
+          //         (this.yScale(Number(d[endIndex + 1])) + padding.top) +
+          //         ")"
+          //       );
+          //     });
+          //   sEnter
+          //     .append("path")
+          //     .transition()
+          //     .duration(1000)
+          //     .ease(d3.easeLinear)
+          //     .attr(
+          //       "d",
+          //       d3
+          //         .symbol()
+          //         .type(symbolObj[item.group])
+          //         .size(50)
+          //     )
+          //     .attr("color", `${valueArr[chartSet.color_name][index]}`)
+          //     .attr("group", item.group)
+          //     .attr("fill", `${valueArr[chartSet.color_name][index]}`)
+          //     .attr("class", `subsymbol-pca${index} subsymbol-pca`)
+          //     .attr("transform", (d, i) => {
+          //       return (
+          //         "translate(" +
+          //         (this.xScale(Number(d[startIndex + 1])) + padding.left) +
+          //         ", " +
+          //         (this.yScale(Number(d[endIndex + 1])) + padding.top) +
+          //         ")"
+          //       );
+          //     });
+          //   sExit.remove();
+
+          //   // 外围连线
+          //   let visible = d3.select(".hull-pca").attr("visible");
+          //   let empty = d3.selectAll(".hull-pca polygon").empty();
+          //   if (visible === "true" && empty) {
+          //     d3.select(".hull-pca")
+          //       .attr("visible", "true")
+          //       .append("polygon")
+          //       .attr(
+          //         "points",
+          //         this.ellipseTrans(item.line[type].hull).join(" ")
+          //       )
+          //       .transition()
+          //       .duration(300)
+          //       .ease(d3.easeLinear)
+          //       .attr("class", `subhull-pca${index} subhull-pca`)
+          //       .attr("fill", `${valueArr[chartSet.color_name][index]}`)
+          //       .attr("fill-opacity", chartSet.opacity)
+          //       .attr("stroke", `${valueArr[chartSet.color_name][index]}`)
+          //       .attr("stroke-opacity", 0.6)
+          //       .attr("stroke-width", 1)
+          //       .attr("visibility", "visible")
+          //       .style("stroke-dasharray", "5 5 20");
+          //   } else if (!empty) {
+          //     d3.select(`.subhull-pca${index}`)
+          //       .transition()
+          //       .duration(1000)
+          //       .ease(d3.easeLinear)
+          //       .attr(
+          //         "points",
+          //         this.ellipseTrans(item.line[type].hull).join(" ")
+          //       );
+          // }
+          // });
         }
       }
     }
     chartSet[name] = value;
     this.setState({
-      chartSet,
-      startIndex,
-      endIndex,
-      type
+      chartSet
+      // startIndex,
+      // endIndex,
+      // type
       // inverted
     });
   };
@@ -1090,8 +1271,8 @@ class PcoaAnalysis extends Component {
   };
 
   // 返回X、Y轴的区间
-  processData = type => {
-    let { width, height, initialData } = this.state;
+  processData = () => {
+    let { width, height, initialData, type } = this.state;
     // console.log(data);
     // console.log(type);
     let arr = [];
@@ -1511,7 +1692,7 @@ class PcoaAnalysis extends Component {
     // let xAxis = d3.axisBottom().scale(this.xScale);
     // // y轴
     // let yAxis = d3.axisLeft().scale(this.yScale);
-    this.processData(type);
+    this.processData();
     // 画X轴
     svg
       .append("g")
@@ -1724,9 +1905,40 @@ class PcoaAnalysis extends Component {
       _this.visibilityFn(i, bool);
     });
   };
+
+  // 数据格式转换
+  dataTransform = data => {
+    let arr = JSON.parse(JSON.stringify(data));
+    data.forEach((item, index) => {
+      Object.keys(data[index].line).forEach((key, i) => {
+        data[index].line[key].hull.forEach((val, j) => {
+          arr[index].line[addLine[key]] = {
+            hull: [],
+            ellipse: []
+          };
+        });
+      });
+    });
+    data.forEach((item, index) => {
+      Object.keys(data[index].line).forEach((key, i) => {
+        data[index].line[key].hull.forEach((val, j) => {
+          arr[index].line[addLine[key]].hull.push(
+            JSON.parse(JSON.stringify(val)).reverse()
+          );
+        });
+        data[index].line[key].ellipse.forEach((val, j) => {
+          arr[index].line[addLine[key]].ellipse.push(
+            JSON.parse(JSON.stringify(val)).reverse()
+          );
+        });
+      });
+    });
+    return arr;
+  };
+
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr } = this.state;
+    let { treat, resultArr, method, c_level } = this.state;
     if (!resultArr.length) return;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
@@ -1745,24 +1957,92 @@ class PcoaAnalysis extends Component {
       message.warn("对应分组不能为空！");
       return;
     }
-    handleFetchPostJson(processApi.new_specaccum, {
+    handleFetchPostJson(processApi.pcoa, {
       project_id: this.project_id,
       treat: treat,
       chapter: chapter,
       smap: smap,
-      jmap: jmap
+      jmap: jmap,
+      method: method,
+      c_level: c_level
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
         this.setState({
           recordValue: res.data.rnumber
         });
-        this.specaccumPlot({
-          project_id: this.project_id,
-          record: res.data.rnumber
-        });
+        this.pcoaPlot(
+          {
+            project_id: this.project_id,
+            record: res.data.rnumber
+          },
+          "exist"
+        );
       } else {
         message.error(res.data.message);
+      }
+    });
+  };
+
+  pcoaPlot = (params, type) => {
+    let { symbolObj, selectLeftArr, selectLeftValue } = this.state;
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson(processApi.pcoa_plot, params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        // let table_data = res.data.table.table_data || [];
+        // let originalResponse = dataReorganization(table_data);
+        // this.setState(
+        //   {
+        //     columns: originalResponse.columns,
+        //     originalData: originalResponse.data,
+        //     columns_backend: originalResponse.columns,
+        //     plainOptions: originalResponse.plainOptions,
+        //     downloadOptions: res.data.table.down_table,
+        //     qzv_down_url: res.data.qzv_data.down_url,
+        //     reSet: true,
+        //     loading: false
+        //   },
+        //   () => {
+        //     this.setState({
+        //       dataSource: originalResponse.data,
+        //       reSet: false
+        //     });
+        //   }
+        // );
+
+        res.data.table.list.forEach((item, index) => {
+          legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
+          symbolObj[item.group] = d3.symbolCircle;
+          selectLeftArr.push({
+            name: item.group,
+            value: `.subsymbol-pca${index}`
+          });
+        });
+        this.setState(
+          {
+            symbolObj,
+            selectLeftArr,
+            title: res.data.table.var,
+            width: this.container.clientWidth,
+            height: this.container.clientHeight,
+            selectLeftValue: res.data.table.list[0].group,
+            initialData: this.dataTransform(res.data.table.list)
+          },
+          () => {
+            if (type === "exist") {
+              this.chartUpate();
+            } else {
+              this.drawPCA();
+            }
+          }
+        );
+      } else {
+        message.error(res.data.message);
+        this.setState({
+          loading: false
+        });
       }
     });
   };
@@ -1790,7 +2070,7 @@ class PcoaAnalysis extends Component {
       activeKey: "2",
       recordValue: value
     });
-    this.specaccumPlot(params);
+    this.pcoaPlot(params, "exist");
   };
 
   // 绘图导出或打印文件
@@ -1834,7 +2114,9 @@ class PcoaAnalysis extends Component {
       groupArr,
       selectLeftValue,
       selectRightValue,
-      selectLeftArr
+      selectLeftArr,
+      method,
+      c_level
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1951,6 +2233,31 @@ class PcoaAnalysis extends Component {
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
+                    />
+                    <div style={{ marginTop: 15 }}>
+                      <SelectAnalysisComponent
+                        value={method}
+                        selectOptionsArr={[
+                          "weighted_unifrac",
+                          "jaccard",
+                          "unweighted_unifrac",
+                          "bray_curtis"
+                        ]}
+                        labelName="距离算法"
+                        selectChange={value =>
+                          this.selectChange("method", value)
+                        }
+                        isValue={true}
+                      />
+                    </div>
+                    <SelectAnalysisComponent
+                      value={c_level}
+                      selectOptionsArr={["0.95", "0.9", "0.8", "0.7"]}
+                      labelName="椭圆置信度"
+                      selectChange={value =>
+                        this.selectChange("c_level", value)
+                      }
+                      isValue={true}
                     />
                   </div>
                   <div className="button-container">

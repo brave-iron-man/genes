@@ -58,6 +58,8 @@ export default {
   taxa_stats_plot: "imdiv/taxa_stats_plot/", // 分类单元数统计分析绘图
   new_specaccum: "imdiv/specaccum/", // 物种累积曲线分析
   specaccum_plot: "imdiv/specaccum_plot/", // 物种累积曲线绘图
+  pcoa: "imdiv/pcoa/", // 距离矩阵与PCoA分析运行
+  pcoa_plot: "imdiv/pcoa_plot/", // 距离矩阵与PCoA分析获取数据
   /*
 
 
