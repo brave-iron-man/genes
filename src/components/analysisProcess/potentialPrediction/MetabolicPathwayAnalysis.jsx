@@ -1,17 +1,21 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Select } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  renderOptionMethod
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   SelectIconColumnComponent,
-  valueArr
+  valueArr,
+  SelectAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { metabolicPathwayAnalysis_data } from "../../../utils/collapseData";
@@ -23,6 +27,7 @@ import { metabolicPathwayAnalysisData } from "./metabolicPathwayAnalysisData";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const { Option } = Select;
 
 class MetabolicPathwayAnalysis extends Component {
   constructor(props) {
@@ -715,7 +720,28 @@ class MetabolicPathwayAnalysis extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container"></div>
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={"1"}
+                      selectOptionsArr={[
+                        { name: "基于2.7.1的分析记录", value: "1" }
+                      ]}
+                      labelName="分析数据"
+                      // selectChange={value => this.selectChange("index", value)}
+                      isValue={true}
+                    />
+
+                    <div className="form-details other-select">
+                      <span className="form-content-label">比较组别</span>
+                      <Select defaultValue={""} onChange={this.selectChange}>
+                        {renderOptionMethod([])}
+                      </Select>
+                      &nbsp; vs &nbsp;
+                      <Select defaultValue={""} onChange={this.selectChange}>
+                        {renderOptionMethod([])}
+                      </Select>
+                    </div>
+                  </div>
                 </div>
                 <div className="button-container">
                   <div

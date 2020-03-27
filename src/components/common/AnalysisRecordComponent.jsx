@@ -298,7 +298,7 @@ export default class AnalysisSetComponent extends PureComponent {
               ""
             )}
             <Dropdown overlay={menu} placement="bottomCenter">
-              <div style={style.icon}>
+              <div style={style.icon} className="picrust-other">
                 <IconFont icon="icon-download" />
               </div>
             </Dropdown>

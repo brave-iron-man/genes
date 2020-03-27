@@ -114,7 +114,6 @@ class SparseCurve extends Component {
       newPlan: true,
       activeKey: "1",
       resultArr: [],
-      record: "",
 
       renameArr: [],
       renameVisible: false
