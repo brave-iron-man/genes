@@ -13,14 +13,21 @@ class SelectComponent extends Component {
   };
 
   render() {
-    const { selectOptionsArr, value, labelName, disabled } = this.props;
-
+    const {
+      selectOptionsArr,
+      value,
+      labelName,
+      disabled,
+      defaulBool
+    } = this.props;
+    let changeValue = defaulBool ? { value: value } : { defaultValue: value };
     return (
       <div className="form-details">
         <span className="form-label">{labelName}</span>
         <div className="form-element">
           <Select
-            defaultValue={value}
+            // defaultValue={value}
+            {...changeValue}
             onChange={this.selectChange}
             disabled={disabled}
           >
@@ -413,6 +420,62 @@ class SelectIconColumnComponent extends Component {
   }
 }
 
+class MultiCheckboxComponent extends Component {
+  render() {
+    const {
+      labelName,
+      checkedArr,
+      checkedContainer,
+      labelNameStyle,
+      checkedStyle,
+      checkedItemStyle,
+      checkboxStyle,
+      checkedTxtStyle,
+      checkboxChartChange
+    } = this.props;
+
+    return (
+      <div style={{ display: "flex", ...checkedContainer }}>
+        <span
+          style={{
+            whiteSpace: "nowrap",
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            fontFamily: "PingFang-SC-Medium, PingFang-SC",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div style={{ display: "flex", marginLeft: 24, ...checkedStyle }}>
+          <span style={{ ...checkedItemStyle }}>
+            {checkedArr.map((item, index) => (
+              <Checkbox
+                onChange={e => checkboxChartChange(e.target.checked, index)}
+                checked={item.checked}
+                key={item.txt + index}
+                style={{ marginLeft: 0, ...checkboxStyle }}
+              >
+                <span
+                  style={{
+                    fontWeight: 500,
+                    fontFamily: "PingFang-SC-Medium, PingFang-SC",
+                    color: "rgba(0, 0, 0, 0.4)",
+                    fontWeight: 500,
+                    checkedTxtStyle
+                  }}
+                >
+                  {item.txt}
+                </span>
+              </Checkbox>
+            ))}
+          </span>
+        </div>
+      </div>
+    );
+  }
+}
+
 class CheckboxComponent extends Component {
   onChange = e => {
     this.props.checkboxChartChange(e.target.checked);
@@ -762,9 +825,18 @@ class IconFoldComponent extends Component {
 }
 class Transparency extends Component {
   render() {
-    let { labelNameStyle, iconStyle, sliderStyle, ...others } = this.props;
+    let {
+      labelName,
+      transparencyStyle,
+      labelNameStyle,
+      iconStyle,
+      sliderStyle,
+      ...others
+    } = this.props;
     return (
-      <div style={{ display: "flex", alignItems: "center" }}>
+      <div
+        style={{ display: "flex", alignItems: "center", ...transparencyStyle }}
+      >
         <span
           style={{
             color: "rgba(0, 0, 0, 0.6)",
@@ -772,7 +844,7 @@ class Transparency extends Component {
             ...labelNameStyle
           }}
         >
-          透明度
+          {labelName ? labelName : "透明度"}
         </span>
         <img
           src={require("../../../image/opacity.png")}
@@ -803,6 +875,82 @@ class Transparency extends Component {
   }
 }
 
+class MultiSelectComponent extends Component {
+  render() {
+    const {
+      labelName,
+      selectLeftArr,
+      selectRightArr,
+      selectLeftValue,
+      selectRightValue,
+      selectContainer,
+      labelNameStyle,
+      selectStyle,
+      selectLeftStyle,
+      selectRightStyle,
+      selectLeftChange,
+      selectRightChange
+    } = this.props;
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          ...selectContainer
+        }}
+      >
+        <span
+          style={{
+            whiteSpace: "nowrap",
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            fontFamily: "PingFang-SC-Medium, PingFang-SC",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div
+          style={{
+            display: "flex",
+
+            marginLeft: 24,
+            ...selectStyle
+          }}
+        >
+          <Select
+            value={selectLeftValue}
+            onChange={selectLeftChange}
+            style={{ width: 120, ...selectLeftStyle }}
+          >
+            {selectLeftArr.map((item, index) => (
+              <Option
+                value={typeof item !== "object" ? item : item.value}
+                key={typeof item !== "object" ? item : item.value}
+              >
+                {typeof item !== "object" ? item : item.name}
+              </Option>
+            ))}
+          </Select>
+          <Select
+            value={selectRightValue}
+            onChange={selectRightChange}
+            style={{ width: 87, marginLeft: 12, ...selectRightStyle }}
+          >
+            {selectRightArr.map((item, index) => (
+              <Option
+                value={typeof item !== "object" ? item : item.value}
+                key={typeof item !== "object" ? item : item.value}
+              >
+                {typeof item !== "object" ? item : item.name}
+              </Option>
+            ))}
+          </Select>
+        </div>
+      </div>
+    );
+  }
+}
 export {
   SelectIconComponent,
   SelectComponent,
@@ -819,5 +967,7 @@ export {
   SelectIconColumnComponent,
   valueArr,
   heatMapColor,
-  Transparency
+  Transparency,
+  MultiCheckboxComponent,
+  MultiSelectComponent
 };

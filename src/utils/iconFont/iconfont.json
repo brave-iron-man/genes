@@ -6,6 +6,132 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "13738419",
+      "name": "symboldiamond",
+      "font_class": "symboldiamond",
+      "unicode": "e6c5",
+      "unicode_decimal": 59077
+    },
+    {
+      "icon_id": "13738420",
+      "name": "symbolwye",
+      "font_class": "symbolwye",
+      "unicode": "e6c6",
+      "unicode_decimal": 59078
+    },
+    {
+      "icon_id": "13738421",
+      "name": "symbolstar",
+      "font_class": "symbolstar",
+      "unicode": "e6c7",
+      "unicode_decimal": 59079
+    },
+    {
+      "icon_id": "13738422",
+      "name": "symbolcross",
+      "font_class": "symbolcross",
+      "unicode": "e6c8",
+      "unicode_decimal": 59080
+    },
+    {
+      "icon_id": "13663519",
+      "name": "g_group_connection",
+      "font_class": "g_group_connection",
+      "unicode": "e6c2",
+      "unicode_decimal": 59074
+    },
+    {
+      "icon_id": "13663520",
+      "name": "g_scatter_plot",
+      "font_class": "g_scatter_plot",
+      "unicode": "e6c3",
+      "unicode_decimal": 59075
+    },
+    {
+      "icon_id": "13663521",
+      "name": "g_confidence_ellipse",
+      "font_class": "g_confidence_ellipse",
+      "unicode": "e6c4",
+      "unicode_decimal": 59076
+    },
+    {
+      "icon_id": "13661671",
+      "name": "scatter_plot",
+      "font_class": "scatter_plot1",
+      "unicode": "e6bf",
+      "unicode_decimal": 59071
+    },
+    {
+      "icon_id": "13661672",
+      "name": "group_connection",
+      "font_class": "group_connection",
+      "unicode": "e6c0",
+      "unicode_decimal": 59072
+    },
+    {
+      "icon_id": "13661673",
+      "name": "confidence_ellipse",
+      "font_class": "confidence_ellipse",
+      "unicode": "e6c1",
+      "unicode_decimal": 59073
+    },
+    {
+      "icon_id": "13609793",
+      "name": "customer_service",
+      "font_class": "customer_service",
+      "unicode": "e6b7",
+      "unicode_decimal": 59063
+    },
+    {
+      "icon_id": "13609794",
+      "name": "mailbox",
+      "font_class": "mailbox",
+      "unicode": "e6b8",
+      "unicode_decimal": 59064
+    },
+    {
+      "icon_id": "13609795",
+      "name": "reselect",
+      "font_class": "reselect",
+      "unicode": "e6b9",
+      "unicode_decimal": 59065
+    },
+    {
+      "icon_id": "13609796",
+      "name": "phone",
+      "font_class": "phone",
+      "unicode": "e6ba",
+      "unicode_decimal": 59066
+    },
+    {
+      "icon_id": "13609797",
+      "name": "project_center",
+      "font_class": "project_center",
+      "unicode": "e6bb",
+      "unicode_decimal": 59067
+    },
+    {
+      "icon_id": "13609798",
+      "name": "Item_list",
+      "font_class": "Item_list",
+      "unicode": "e6bc",
+      "unicode_decimal": 59068
+    },
+    {
+      "icon_id": "13609799",
+      "name": "code",
+      "font_class": "code",
+      "unicode": "e6bd",
+      "unicode_decimal": 59069
+    },
+    {
+      "icon_id": "13609800",
+      "name": "image",
+      "font_class": "image1",
+      "unicode": "e6be",
+      "unicode_decimal": 59070
+    },
+    {
       "icon_id": "13531437",
       "name": "qzv",
       "font_class": "qzv",
