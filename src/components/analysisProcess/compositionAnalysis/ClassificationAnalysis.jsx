@@ -1041,7 +1041,7 @@ class ClassificationAnalysis extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "classificationAnalysis`",
+      prefix: "classificationAnalysis",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {

@@ -135,7 +135,7 @@ class SparseCurve extends Component {
         this.setState(
           {
             width: clientWidth,
-            height: clientHeight
+            height: clientHeight * 0.8
           },
           () => {
             this.createSparseCurve();
@@ -911,11 +911,11 @@ class SparseCurve extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const svg = document.querySelector("#svg");
+    const svg = document.querySelector("#sparse-curve");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "sparseCurve`",
+      prefix: "sparseCurve",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {

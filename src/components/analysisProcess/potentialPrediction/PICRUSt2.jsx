@@ -4,10 +4,7 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import {
-  SelectAnalysisComponent,
-  RadioAnalysisComponent
-} from "../../common/analysisCommon/FormComponent";
+import { RadioAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { PICRUSt2_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -37,44 +34,50 @@ const exportArr = [
   }
 ];
 
+const metaCyc_name = [
+  "基于EC归一化数据的非分层的样本代谢通路丰度表",
+  "非分层的样本预测宏基因组EC归一化丰度表"
+];
+const kegg_name = [
+  "基于KO归一化数据的非分层的样本代谢通路丰度表",
+  "非分层的样本预测宏基因组KO归一化丰度表"
+];
+const cog_name = ["非分层的样本预测宏基因组COG归一化丰度表"];
+
 class PICRUSt2 extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      strat: true,
       database: "MetaCyc",
-
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       treat: "",
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       resultArr: [],
-
       renameArr: [],
-      renameVisible: false
-      // dataSource: [],
-      // loading: false,
-      // columns: [
-      //   {
-      //     title: "表格名称",
-      //     dataIndex: "intro"
-      //   },
-      //   {
-      //     title: "下载链接",
-      //     dataIndex: "name",
-      //     render: (text, record) => {
-      //       return (
-      //         <div>
-      //           <a onClick={() => this.uploadClick(record.down_url)}>{text}</a>
-      //         </div>
-      //       );
-      //     }
-      //   }
-      // ]
+      renameVisible: false,
+      dataSource: [],
+      loading: false,
+      columns: [
+        {
+          title: "表格名称",
+          dataIndex: "intro"
+        },
+        {
+          title: "下载链接",
+          dataIndex: "name",
+          render: text => {
+            return (
+              <div>
+                <a onClick={() => this.uploadClick(text)}>{text}</a>
+              </div>
+            );
+          }
+        }
+      ]
     };
   }
 
@@ -90,11 +93,10 @@ class PICRUSt2 extends Component {
 
   submitClick = () => {
     let smap = [];
-    let { database, strat, treat, resultArr } = this.state;
+    let { database, treat, resultArr } = this.state;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       database: database,
-      strat: strat,
       treat: treat,
       arr: resultArr
     };
@@ -116,8 +118,7 @@ class PICRUSt2 extends Component {
       chapter: chapter,
       smap: smap,
       jmap: jmap,
-      database: database,
-      strat: strat
+      database: database
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
@@ -141,7 +142,26 @@ class PICRUSt2 extends Component {
     });
     handleFetchPostJson("imdiv/pic2_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        console.log(res.data);
+        const file_data = res.data.file_data || [];
+        const newData = [];
+        file_data.forEach((item, index) => {
+          if (item != "") {
+            const obj = {};
+            if (this.state.database === "MetaCyc") {
+              obj["intro"] = metaCyc_name[index];
+            } else if (this.state.database === "KEGG") {
+              obj["intro"] = kegg_name[index];
+            } else {
+              obj["intro"] = cog_name[index];
+            }
+            obj["name"] = item;
+            newData.push(obj);
+          }
+        });
+        this.setState({
+          dataSource: newData,
+          loading: false
+        });
       } else {
         message.error(res.data.message);
       }
@@ -155,8 +175,7 @@ class PICRUSt2 extends Component {
     let obj = params.database
       ? {}
       : {
-          database: "MetaCyc",
-          strat: true
+          database: "MetaCyc"
         };
     this.setState({
       ...obj,
@@ -186,14 +205,46 @@ class PICRUSt2 extends Component {
     }));
   };
 
+  uploadClick = value => {
+    let params;
+    if (this.state.recordValue !== "origin") {
+      params = {
+        project_: this.state.project_id,
+        record: this.state.recordValue,
+        file_name: value
+      };
+    } else {
+      params = {
+        project_: this.state.project_id,
+        file_name: value
+      };
+    }
+
+    handleFetchPostJson("imdiv/pic2_file/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let file_url = res.data.file_data.file_url;
+        window.location.href = file_url;
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
   render() {
-    const { strat, database, newPlan, recordValue } = this.state;
+    const {
+      database,
+      newPlan,
+      recordValue,
+      columns,
+      dataSource,
+      loading
+    } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent firstTitle="功能潜能预测" secondTitle="PICRUSt2分析" />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+            <Tabs onChange={this.callback}>
               {/* <TabPane
                 tab={
                   <span>
@@ -246,14 +297,14 @@ class PICRUSt2 extends Component {
                 <div className="project-overview left-process-overview">
                   <div className="table-paginaion-container1">
                     <div className="table-container1">
-                      {/* <Table
+                      <Table
                         bordered={true}
                         pagination={false}
                         columns={columns}
                         dataSource={dataSource}
                         rowKey={(record, index) => `tableKey${index}`}
                         loading={loading}
-                      /> */}
+                      />
                     </div>
                   </div>
                 </div>
@@ -303,20 +354,6 @@ class PICRUSt2 extends Component {
                         }
                       ]}
                       radioChange={value => this.radioChange(value, "database")}
-                      isValue={true}
-                    />
-
-                    <RadioAnalysisComponent
-                      labelName="分层分析"
-                      radioValue={strat}
-                      radioList={[
-                        { value: true, name: "是" },
-                        {
-                          value: false,
-                          name: "否"
-                        }
-                      ]}
-                      radioChange={value => this.radioChange(value, "strat")}
                       isValue={true}
                     />
                   </div>

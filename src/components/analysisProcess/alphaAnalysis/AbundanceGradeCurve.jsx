@@ -59,7 +59,7 @@ class AbundanceGradeCurve extends Component {
     this.state = {
       chartSet: {
         color_name: "first_color",
-        add_grid: true,
+        add_grid: false,
         bar_width: "0.8",
         display_method: "group"
       },
@@ -147,7 +147,7 @@ class AbundanceGradeCurve extends Component {
         this.setState(
           {
             width: clientWidth,
-            height: clientHeight
+            height: clientHeight * 0.8
           },
           () => {
             this.createLineCurve();
@@ -810,7 +810,7 @@ class AbundanceGradeCurve extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "abundanceGradeCurve`",
+      prefix: "abundanceGradeCurve",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {

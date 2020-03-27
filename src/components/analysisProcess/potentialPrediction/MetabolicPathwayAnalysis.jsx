@@ -8,6 +8,10 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
+  checkBoxChangeMethod,
+  dataReorganization,
+  searchMethod,
+  debounce,
   removeColPickMethod,
   renderOptionMethod
 } from "../../../utils/tableMethods";
@@ -22,17 +26,36 @@ import { metabolicPathwayAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import $ from "jquery";
-
-import { metabolicPathwayAnalysisData } from "./metabolicPathwayAnalysisData";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const { Option } = Select;
+
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
+const long_chapter = "7_function/7.4_path_comparison";
+const chapter = "path_comparison";
 
 class MetabolicPathwayAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
       chartSet: {
         color_name: "first_color"
       },
@@ -94,57 +117,55 @@ class MetabolicPathwayAnalysis extends Component {
       allNameArr: [],
       allValueArr: [],
       groupArr: [],
-      maxLength_num: 10
+      maxLength_num: 10,
+
+      grp_up: "请选择",
+      grp_up_arr: [],
+      grp_down: "请选择",
+      grp_down_arr: [],
+      base_record: "origin",
+      recordArr: [],
+
+      activeKey: "1",
+      newPlan: true,
+      recordValue: "origin",
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false,
+      chartData: []
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    let allNameLengthArr = [],
-      allValueArr = [],
-      leftWidth = 0,
-      minScale = 0,
-      maxScale = 0,
-      allNameArr = [],
-      groupArr = [];
-    metabolicPathwayAnalysisData.forEach(item => {
-      let obj = {};
-      allNameLengthArr.push(item.name.length);
-      allNameArr.push(item.name);
-      obj["group"] = item.group;
-      obj["value"] = item.value;
-      obj["name"] = item.name;
-      allValueArr.push(obj);
-      groupArr.push(item.group);
-    });
+    this.getTreatData(this.state.base_record);
 
-    leftWidth = d3.max(allNameLengthArr, d => {
-      return d;
-    });
-
-    minScale = d3.min(allValueArr, d => {
-      return d.value;
-    });
-
-    maxScale = d3.max(allValueArr, d => {
-      return d.value;
-    });
-
-    this.setState(
-      {
-        leftWidth: leftWidth * this.state.maxLength_num,
-        minScale: Math.round(minScale),
-        maxScale: Math.floor(maxScale),
-        chartData: metabolicPathwayAnalysisData,
-        rightRectHeight: this.state.barHeight * allValueArr.length + 4,
-        allNameArr: allNameArr,
-        allValueArr: allValueArr,
-        groupArr: [...new Set(groupArr)]
-      },
-      () => {
-        this.resizeChange();
+    handleFetchPostJson("imdiv/pic2_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const recordArr = [...res.data.record];
+        recordArr.unshift("origin");
+        this.setState(
+          {
+            recordArr: recordArr
+          },
+          () => {
+            this.sequence({
+              project_id: this.state.project_id
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
       }
-    );
+    });
   }
 
   resizeChange = () => {
@@ -165,6 +186,106 @@ class MetabolicPathwayAnalysis extends Component {
         );
       }
     }
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  selectChangeOther = (value, name) => {
+    if (value !== "请选择") {
+      if (name === "grp_up" && value === this.state.grp_down) {
+        message.warning("前后选择的组别不能相同");
+      } else if (name === "grp_down" && value === this.state.grp_up) {
+        message.warning("前后选择的组别不能相同");
+      } else {
+        this.setState({
+          [name]: value
+        });
+      }
+    } else {
+      this.setState({
+        [name]: value
+      });
+    }
+  };
+
+  getTreatData = value => {
+    let params;
+    if (value === "origin") {
+      params = {
+        project_id: this.state.project_id
+      };
+    } else {
+      params = {
+        project_id: this.state.project_id,
+        base_record: value
+      };
+    }
+
+    handleFetchPostJson("imdiv/pic2_treat/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        if (value === "origin") {
+          const groupList = res.data.treat_detail;
+          const detailArr = ["请选择"];
+          groupList[0][Object.keys(groupList[0])[0]].forEach(item => {
+            detailArr.push(Object.keys(item)[0]);
+          });
+
+          this.setState({
+            grp_up_arr: detailArr,
+            grp_down_arr: detailArr
+          });
+        } else {
+          const detailArr = ["请选择"];
+          if (res.data.treat_detail.arr) {
+            res.data.treat_detail.arr.forEach(item => {
+              detailArr.push(item.group);
+            });
+          }
+          this.setState({
+            grp_up_arr: detailArr,
+            grp_down_arr: detailArr
+          });
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  selectChange = (name, value) => {
+    this.setState(
+      {
+        [name]: value
+      },
+      () => {
+        this.getTreatData(value);
+      }
+    );
   };
 
   selectChartChange = (value, obj_name, name) => {
@@ -650,8 +771,167 @@ class MetabolicPathwayAnalysis extends Component {
     removeColPickMethod();
   }
 
+  submitClick = () => {
+    if (this.state.grp_down === "请选择" || this.state.grp_up === "请选择") {
+      message.warning("请选择比较组别!");
+      return false;
+    }
+    handleFetchPostJson("imdiv/path_com/", {
+      project_id: this.state.project_id,
+      chapter: "path_comparison",
+      grp_up: this.state.grp_up,
+      grp_down: this.state.grp_down,
+      base_record: this.state.base_record
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/pathcom_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const metabolicPathwayAnalysisData =
+          [...res.data.table.plot_data] || [];
+        const table_data = [...res.data.table.table_data];
+        const originalResponse = dataReorganization(table_data);
+
+        let allNameLengthArr = [],
+          allValueArr = [],
+          leftWidth = 0,
+          minScale = 0,
+          maxScale = 0,
+          allNameArr = [],
+          groupArr = [];
+        metabolicPathwayAnalysisData.forEach(item => {
+          let obj = {};
+          allNameLengthArr.push(item.name.length);
+          allNameArr.push(item.name);
+          obj["group"] = item.group;
+          obj["value"] = item.value;
+          obj["name"] = item.name;
+          allValueArr.push(obj);
+          groupArr.push(item.group);
+        });
+
+        leftWidth = d3.max(allNameLengthArr, d => {
+          return d;
+        });
+
+        minScale = d3.min(allValueArr, d => {
+          return d.value;
+        });
+
+        maxScale = d3.max(allValueArr, d => {
+          return d.value;
+        });
+
+        /*
+        
+        
+        
+        
+        
+        */
+        this.setState(
+          {
+            loading: false,
+            reSet: true,
+            leftWidth: leftWidth * this.state.maxLength_num,
+            minScale: Math.round(minScale),
+            maxScale: Math.floor(maxScale),
+            chartData: metabolicPathwayAnalysisData,
+            rightRectHeight: this.state.barHeight * allValueArr.length + 4,
+            allNameArr: allNameArr,
+            allValueArr: allValueArr,
+            groupArr: [...new Set(groupArr)],
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            base_record: res.data.base_record,
+            grp_down: res.data.grp_down,
+            grp_up: res.data.grp_up
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange();
+            this.getTreatData(res.data.base_record);
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#metabolicPathwayAnalysis");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "metabolicPathway",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      recordArr,
+      base_record,
+
+      newPlan,
+      recordValue,
+
+      dataSource,
+      columns,
+      loading,
+      plainOptions,
+      grp_up_arr,
+      grp_down_arr,
+      grp_up,
+      grp_down
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -674,6 +954,22 @@ class MetabolicPathwayAnalysis extends Component {
                 }
                 key="firstTab"
               >
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      rename: false,
+                      qzv: false
+                    }}
+                  />
+                </div>
                 <div
                   className="project-overview chart-container"
                   style={{
@@ -705,12 +1001,35 @@ class MetabolicPathwayAnalysis extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="代谢通路差异分析表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="metabolicPathwayAnalysis"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
@@ -722,23 +1041,30 @@ class MetabolicPathwayAnalysis extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <SelectAnalysisComponent
-                      value={"1"}
-                      selectOptionsArr={[
-                        { name: "基于2.7.1的分析记录", value: "1" }
-                      ]}
+                      value={base_record}
+                      selectOptionsArr={recordArr}
                       labelName="分析数据"
-                      // selectChange={value => this.selectChange("index", value)}
+                      selectChange={value =>
+                        this.selectChange("base_record", value)
+                      }
                       isValue={true}
+                      isdropdownMatchSelectWidth={true}
                     />
 
                     <div className="form-details other-select">
                       <span className="form-content-label">比较组别</span>
-                      <Select defaultValue={""} onChange={this.selectChange}>
-                        {renderOptionMethod([])}
+                      <Select
+                        value={grp_up}
+                        onChange={e => this.selectChangeOther(e, "grp_up")}
+                      >
+                        {renderOptionMethod(grp_up_arr)}
                       </Select>
                       &nbsp; vs &nbsp;
-                      <Select defaultValue={""} onChange={this.selectChange}>
-                        {renderOptionMethod([])}
+                      <Select
+                        value={grp_down}
+                        onChange={e => this.selectChangeOther(e, "grp_down")}
+                      >
+                        {renderOptionMethod(grp_down_arr)}
                       </Select>
                     </div>
                   </div>

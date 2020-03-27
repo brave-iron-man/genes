@@ -622,16 +622,30 @@ class SelectAnalysisComponent extends Component {
     this.props.selectChange(value);
   };
   render() {
-    const { value, selectOptionsArr, labelName, isValue } = this.props;
+    const {
+      value,
+      selectOptionsArr,
+      labelName,
+      isValue,
+      isdropdownMatchSelectWidth
+    } = this.props;
     return (
       <div className="element-detail">
         <span className="form-content-label">{labelName}</span>
         {isValue ? (
-          <Select value={value} onChange={this.selectChange}>
+          <Select
+            value={value}
+            onChange={this.selectChange}
+            dropdownMatchSelectWidth={isdropdownMatchSelectWidth ? false : true}
+          >
             {renderOptionMethod(selectOptionsArr)}
           </Select>
         ) : (
-          <Select defaultValue={value} onChange={this.selectChange}>
+          <Select
+            defaultValue={value}
+            onChange={this.selectChange}
+            dropdownMatchSelectWidth={isdropdownMatchSelectWidth ? false : true}
+          >
             {renderOptionMethod(selectOptionsArr)}
           </Select>
         )}

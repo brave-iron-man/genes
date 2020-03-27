@@ -1,17 +1,16 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message, Radio } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
-  searchMethod,
   dataReorganization,
+  searchMethod,
   debounce,
   removeColPickMethod
 } from "../../../utils/tableMethods";
@@ -28,9 +27,28 @@ import { metabolicPathway_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
+const long_chapter = "7_function/7.3_path_stats";
+const chapter = "path_stats";
 
 class MetabolicPathway extends Component {
   constructor(props) {
@@ -80,122 +98,38 @@ class MetabolicPathway extends Component {
         left: 50,
         right: 10
       },
-      scale_num: 100, //竖直白色条纹的距离
+      groupTextMaxLength: 0,
+      scale_num: 5, //竖直白色条纹的距离
       translate_num: 10, //第一条竖线距左端的距离
       scale: 5,
+      scale_max: 0,
       lineHeight: 2,
       cellHeight: 15,
       newChartData: [],
       maxLength: 0,
-      maxLength_num: 10,
-      type: "group",
-      chartData: [
-        {
-          group: "A",
-          detail: [
-            {
-              name: "one",
-              value: 2
-            },
-            {
-              name: "two",
-              value: 3
-            },
-            {
-              name: "three",
-              value: 2
-            },
-            {
-              name: "four",
-              value: 4
-            }
-          ]
-        },
-        {
-          group: "B",
-          detail: [
-            {
-              name: "ive",
-              value: 6
-            },
-            {
-              name: "sx",
-              value: 8
-            },
-            {
-              name: "sen",
-              value: 3
-            },
-            {
-              name: "eht",
-              value: 4
-            }
-          ]
-        },
-        {
-          group: "C",
-          detail: [
-            {
-              name: "fe-ff",
-              value: 4
-            },
-            {
-              name: "s-32",
-              value: 1
-            },
-            {
-              name: "se-12",
-              value: 5
-            },
-            {
-              name: "eit-44",
-              value: 2
-            }
-          ]
-        },
-        {
-          group: "D",
-          detail: [
-            {
-              name: "sae-ff",
-              value: 10
-            },
-            {
-              name: "si-32",
-              value: 9
-            },
-            {
-              name: "sev12",
-              value: 6
-            },
-            {
-              name: "eight",
-              value: 5
-            }
-          ]
-        },
-        {
-          group: "E",
-          detail: [
-            {
-              name: "121212-ff",
-              value: 7
-            },
-            {
-              name: "sixdsf",
-              value: 14
-            },
-            {
-              name: "sev",
-              value: 12
-            },
-            {
-              name: "eig1",
-              value: 10
-            }
-          ]
-        }
-      ]
+      maxLength_num: 6,
+
+      chapter: "path_stats",
+      base_record: "origin",
+      method: "abund",
+      recordVaue: "origin",
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
+      recordArr: [],
+      activeKey: "1",
+      newPlan: true,
+      chartData: [],
+      recordValue: "origin",
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false
     };
   }
 
@@ -204,43 +138,26 @@ class MetabolicPathway extends Component {
       this.resizeChange();
     });
 
-    const { chartData } = this.state;
-    const newChartData = [],
-      allValueArr = [];
-    chartData.forEach(item => {
-      item.detail.forEach(data => {
-        newChartData.push(data.value);
-        allValueArr.push(data.name.length);
-      });
-    });
-
-    const num = d3.max(newChartData, d => {
-      return d;
-    });
-
-    const maxLength = d3.max(allValueArr, d => {
-      return d;
-    });
-
-    //求出刻度的最大值
-    const scale_max = Math.floor(num / 5 + 1) * 5;
-    //求出所有被五整除的数字
-    const scale_arr = [];
-    for (let i = 0; i <= scale_max; i++) {
-      if (i % 5 == 0) {
-        scale_arr.push(i);
+    handleFetchPostJson("imdiv/pic2_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const recordArr = [...res.data.record];
+        recordArr.unshift("origin");
+        this.setState(
+          {
+            recordArr: recordArr
+          },
+          () => {
+            this.sequence({
+              project_id: this.state.project_id
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
       }
-    }
-    this.setState(
-      {
-        scale_arr: scale_arr,
-        newChartData: newChartData,
-        maxLength: maxLength
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
+    });
   }
 
   resizeChange = () => {
@@ -255,16 +172,18 @@ class MetabolicPathway extends Component {
         lineHeight,
         scale_arr,
         maxLength,
-        maxLength_num
+        maxLength_num,
+        groupTextMaxLength
       } = this.state;
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
             width:
-              clientWidth * 0.15 * (1 + scale_arr.length) +
+              clientWidth * 0.15 * scale_arr.length +
               margin.left +
               margin.right +
-              maxLength * maxLength_num,
+              maxLength * maxLength_num +
+              groupTextMaxLength,
             height:
               newChartData.length * lineHeight +
               newChartData.length * cellHeight +
@@ -272,7 +191,7 @@ class MetabolicPathway extends Component {
               (chartData.length - 1) * cellHeight +
               margin.top +
               margin.bottom,
-            scale_num: clientWidth * 0.13
+            scale_num: clientWidth * 0.1
           },
           () => {
             this.creatMetabolicPathway();
@@ -288,11 +207,40 @@ class MetabolicPathway extends Component {
     });
   };
 
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
   /*
-  
-
-
-
 
 
   */
@@ -485,7 +433,9 @@ class MetabolicPathway extends Component {
       scale_num,
       translate_num,
       maxLength,
-      maxLength_num
+      maxLength_num,
+      scale_max,
+      groupTextMaxLength
     } = this.state;
 
     const rect_height =
@@ -503,7 +453,7 @@ class MetabolicPathway extends Component {
     const svg = d3
       .select(".charts")
       .append("svg")
-      .attr("id", "heatmap_chart")
+      .attr("id", "metabolicPathway")
       .attr("width", width)
       .attr("height", height);
 
@@ -727,7 +677,8 @@ class MetabolicPathway extends Component {
         obj["rectOriginY"] =
           item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight - 3;
         obj["rectHeight"] = 8;
-        obj["rectWidth"] = translate_num * data.value;
+        obj["rectWidth"] =
+          (data.value / scale_max) * (scale_num * (scale_arr.length - 1));
         obj["colorIndex"] = index;
         obj["name"] = data.name;
 
@@ -878,9 +829,7 @@ class MetabolicPathway extends Component {
       .attr("height", d => {
         return d.rectHeight + "px";
       })
-      .attr("width", d => {
-        return d.rectWidth + "px";
-      })
+      .attr("width", groupTextMaxLength)
       .attr("fill", chartSet.panel_color);
 
     svg
@@ -898,7 +847,7 @@ class MetabolicPathway extends Component {
         return d.text;
       })
       .attr("x", d => {
-        return d.rectOriginX + d.rectWidth / 2;
+        return d.rectOriginX + groupTextMaxLength / 2;
       })
       .attr("y", d => {
         return d.rectOriginY + d.rectHeight / 2 + 5;
@@ -909,14 +858,169 @@ class MetabolicPathway extends Component {
       .attr("font-size", "15px");
   };
 
+  submitClick = () => {
+    if (this.state.base_record === "origin") {
+      message.warning("请选择分析记录号");
+      return false;
+    }
+    handleFetchPostJson("imdiv/path_stats/", {
+      project_id: this.state.project_id,
+      chapter: "path_stats",
+      method: this.state.method,
+      base_record: this.state.base_record
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/path_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const table_data = [...res.data.table.table_data];
+        const chartData = [...res.data.table.plot_data] || [];
+        const originalResponse = dataReorganization(table_data);
+        const newChartData = [],
+          allValueArr = [],
+          groupText = [];
+        chartData.forEach(item => {
+          item.detail.forEach(data => {
+            newChartData.push(data.value);
+            allValueArr.push(data.name.length);
+            groupText.push(item.group.length);
+          });
+        });
+
+        const num = d3.max(newChartData, d => {
+          return d;
+        });
+
+        const maxLength = d3.max(allValueArr, d => {
+          return d;
+        });
+
+        const groupTextMaxLength = d3.max(groupText, d => {
+          return d;
+        });
+
+        let scale_other = 0;
+        if (num > 100000) {
+          scale_other = 40000;
+        } else if (num <= 100000 && num >= 50000) {
+          scale_other = 20000;
+        } else if (num < 50000 && num >= 10000) {
+          scale_other = 6000;
+        } else if (num < 10000 && num >= 1000) {
+          scale_other = 1000;
+        } else if (num >= 200 && num < 1000) {
+          scale_other = 100;
+        } else if (num < 200 && num >= 60) {
+          scale_other = 50;
+        } else if (num >= 20 && num < 60) {
+          scale_other = 10;
+        } else {
+          scale_other = 5;
+        }
+
+        //求出刻度的最大值
+        const scale_max = Math.floor(num / scale_other + 1) * scale_other;
+        //求出所有被五整除的数字
+        const scale_arr = [];
+        for (let i = 0; i <= scale_max; i++) {
+          if (i % scale_other == 0) {
+            scale_arr.push(i);
+          }
+        }
+
+        this.setState(
+          {
+            base_record: res.data.base_record,
+            method: res.data.method,
+            scale_arr: scale_arr,
+            newChartData: newChartData,
+            maxLength: maxLength,
+            scale_max: scale_max,
+            groupTextMaxLength: groupTextMaxLength * 8,
+            chartData: [...res.data.table.plot_data],
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            loading: false,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#metabolicPathway");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "metabolicPathway",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
   render() {
     const {
       chartSet,
       themeSet,
       yAxisSet,
       xAxisSet,
+      recordArr,
+      base_record,
+      method,
+      newPlan,
+      recordValue,
 
-      type
+      dataSource,
+      columns,
+      loading,
+      plainOptions
     } = this.state;
 
     return (
@@ -937,6 +1041,22 @@ class MetabolicPathway extends Component {
                 }
                 key="firstTab"
               >
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      rename: false,
+                      qzv: false
+                    }}
+                  />
+                </div>
                 <div
                   className="project-overview chart-container"
                   style={{
@@ -968,12 +1088,35 @@ class MetabolicPathway extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="代谢通路统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="metabolicPathway"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={metabolicPathway_data} />
@@ -983,25 +1126,26 @@ class MetabolicPathway extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <SelectAnalysisComponent
-                      value={"1"}
-                      selectOptionsArr={[
-                        { name: "基于2.7.1的分析记录", value: "1" }
-                      ]}
+                      value={base_record}
+                      selectOptionsArr={recordArr}
                       labelName="分析数据"
-                      // selectChange={value => this.selectChange("index", value)}
+                      selectChange={value =>
+                        this.selectChange("base_record", value)
+                      }
                       isValue={true}
+                      isdropdownMatchSelectWidth={true}
                     />
                     <RadioAnalysisComponent
                       labelName="显示类型"
-                      radioValue={type}
+                      radioValue={method}
                       radioList={[
-                        { value: "group", name: "数量统计图" },
+                        { value: "abund", name: "丰度统计图" },
                         {
-                          value: "sample",
-                          name: "丰度统计图"
+                          value: "occur",
+                          name: "数量统计图"
                         }
                       ]}
-                      radioChange={value => this.radioChange(value, "type")}
+                      radioChange={value => this.radioChange(value, "method")}
                       isValue={true}
                     />
                   </div>
