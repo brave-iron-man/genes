@@ -1,5 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Button } from "antd";
+import {
+  Tabs,
+  Icon,
+  Collapse,
+  message,
+  Button,
+  Tooltip,
+  Dropdown,
+  Menu
+} from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -158,6 +167,18 @@ const addLine = {
   PC2_PC3: "PC3_PC2",
   PC1_PC3: "PC3_PC1"
 };
+
+const flatArr = [
+  {
+    name: "距离矩阵表",
+    type: "matrixTable"
+  },
+  {
+    name: "主坐标样本得分表",
+    type: "sampleTable"
+  }
+];
+
 const long_chapter = "4_beta_div/4.1_pcoa";
 const chapter = "pcoa";
 let padding = { top: 60, right: 150, bottom: 60, left: 80 };
@@ -165,49 +186,13 @@ class PcoaAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
-      qzv_down_url: "",
-      analysisMethod: "jaccard",
-      downloadOptions: [],
-      analysisMethodOptions: [
-        {
-          name: "jaccard",
-          value: "jaccard"
-        },
-        {
-          name: "bray_curtis",
-          value: "bray_curtis"
-        },
-        {
-          name: "unweighted_unifrac",
-          value: "unweighted_unifrac"
-        },
-        {
-          name: "weighted_unifrac",
-          value: "weighted_unifrac"
-        }
-      ],
-      graphicStyle: "common",
-      graphicStyleOptions: [
-        {
-          name: "common",
-          value: "common"
-        },
-        {
-          name: "ellipse",
-          value: "ellipse"
-        },
-        {
-          name: "hull",
-          value: "hull"
-        }
-      ],
       searchValue: "",
       plainOptions: [],
       columns: [],
       dataSource: [],
       columns_backend: [],
       originalData: [],
+      tableTitle: "距离矩阵表",
       reSet: false,
       loading: false,
 
@@ -308,13 +293,16 @@ class PcoaAnalysis extends Component {
       // title: JSON.parse(JSON.stringify(apiData)).var,
       initialData: [],
       // initialData: JSON.parse(JSON.stringify(apiData)).list,
+      tab: "matrixTable",
+      matrixTable: {},
+      sampleTable: {},
 
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       treat: "",
       resultArr: [],
-      method: "weighted_unifrac",
+      dist: "weighted_unifrac",
       c_level: "0.95"
     };
     this.project_id =
@@ -401,9 +389,6 @@ class PcoaAnalysis extends Component {
         this.searchChange(this.state.searchValue);
       }
     );
-  };
-  downloadMoreFile = () => {
-    window.location.href = this.state.qzv_down_url;
   };
 
   // 更新绘图
@@ -1938,7 +1923,7 @@ class PcoaAnalysis extends Component {
 
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr, method, c_level } = this.state;
+    let { treat, resultArr, dist, c_level } = this.state;
     if (!resultArr.length) return;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
@@ -1963,7 +1948,7 @@ class PcoaAnalysis extends Component {
       chapter: chapter,
       smap: smap,
       jmap: jmap,
-      method: method,
+      dist: dist,
       c_level: c_level
     }).then(res => {
       if (res && res.data.code === 2000) {
@@ -1999,8 +1984,6 @@ class PcoaAnalysis extends Component {
         //     originalData: originalResponse.data,
         //     columns_backend: originalResponse.columns,
         //     plainOptions: originalResponse.plainOptions,
-        //     downloadOptions: res.data.table.down_table,
-        //     qzv_down_url: res.data.qzv_data.down_url,
         //     reSet: true,
         //     loading: false
         //   },
@@ -2011,7 +1994,10 @@ class PcoaAnalysis extends Component {
         //     });
         //   }
         // );
-
+        let matrixData = res.data.table.table_data || [];
+        let sampleData = res.data.show_data || [];
+        let originalMatrix = dataReorganization(matrixData);
+        let originalSample = dataReorganization(sampleData);
         res.data.table.list.forEach((item, index) => {
           legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
           symbolObj[item.group] = d3.symbolCircle;
@@ -2022,13 +2008,24 @@ class PcoaAnalysis extends Component {
         });
         this.setState(
           {
+            c_level: res.data.c_level,
+            dist: res.data.dist,
             symbolObj,
             selectLeftArr,
+            loading: false,
+            reSet: true,
             title: res.data.table.var,
             width: this.container.clientWidth,
             height: this.container.clientHeight,
             selectLeftValue: res.data.table.list[0].group,
-            initialData: this.dataTransform(res.data.table.list)
+            initialData: this.dataTransform(res.data.table.list),
+            columns: originalMatrix.columns,
+            originalData: originalMatrix.data,
+            dataSource: originalMatrix.data,
+            columns_backend: originalMatrix.columns,
+            plainOptions: originalMatrix.plainOptions,
+            matrixTable: originalMatrix,
+            sampleTable: originalSample
           },
           () => {
             if (type === "exist") {
@@ -2036,6 +2033,9 @@ class PcoaAnalysis extends Component {
             } else {
               this.drawPCA();
             }
+            this.setState({
+              reSet: false
+            });
           }
         );
       } else {
@@ -2049,7 +2049,6 @@ class PcoaAnalysis extends Component {
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
-    // console.log(params);
     if (!params) return;
     let { arr, ...other } = params;
     this.setState({
@@ -2103,21 +2102,56 @@ class PcoaAnalysis extends Component {
       dataSource,
       columns,
       reSet,
-      downloadOptions,
-      loading,
+      activeKey,
       newPlan,
       recordValue,
       resultArr,
       checkedArr,
       selected,
-      // opacity,
       groupArr,
       selectLeftValue,
       selectRightValue,
       selectLeftArr,
-      method,
-      c_level
+      dist,
+      c_level,
+      tab,
+      tableTitle
     } = this.state;
+    const menu = (
+      <Menu>
+        {flatArr.map((item, index) => (
+          <Menu.Item key={item.type}>
+            <div
+              style={{
+                textAlign: "center",
+                color: tab === item.type ? "#1d6af2" : "inherit"
+              }}
+              onClick={() => {
+                this.setState(
+                  {
+                    reSet: true,
+                    tab: item.type,
+                    tableTitle: item.name,
+                    columns: this.state[item.type].columns,
+                    originalData: this.state[item.type].data,
+                    dataSource: this.state[item.type].data,
+                    columns_backend: this.state[item.type].columns,
+                    plainOptions: this.state[item.type].plainOptions
+                  },
+                  () => {
+                    this.setState({
+                      reSet: false
+                    });
+                  }
+                );
+              }}
+            >
+              {item.name}
+            </div>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -2181,40 +2215,63 @@ class PcoaAnalysis extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview">
+                <div className="project-overview left-process-overview asvOtu-project-overview">
+                  <Tooltip
+                    title={
+                      <span>
+                        本表仅展示部分数据，
+                        <br />
+                        可点击下载全部数据
+                      </span>
+                    }
+                    placement="top"
+                    overlayStyle={{ whiteSpace: "nowrap" }}
+                  >
+                    <Dropdown
+                      trigger={["click"]}
+                      overlay={menu}
+                      placement="bottomCenter"
+                      getPopupContainer={() => {
+                        return document.getElementById("asvOtu");
+                      }}
+                    >
+                      <div id="asvOtu">
+                        <IconFont
+                          icon="icon-form"
+                          style={{ marginRight: "5px" }}
+                        />
+                        <span>表格切换</span>
+                        <Icon
+                          type="down"
+                          style={{ marginBottom: -3, fontSize: 12 }}
+                        />
+                      </div>
+                    </Dropdown>
+                  </Tooltip>
                   <TableTitleComponent
-                    title="距离矩阵表"
+                    title={tableTitle}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    reSet={reSet}
-                    downloadOptions={downloadOptions}
-                  />
-                  <TableComponent
                     columns={columns}
                     dataSource={dataSource}
-                    loading={loading}
+                    reSet={reSet}
+                    fileName={tableTitle}
                   />
-                  <div style={{ position: "relative", top: "-100px" }}>
-                    <a onClick={this.downloadMoreFile}>点击下载qzv文件</a>
-                    <p style={{ marginTop: "10px" }}>
-                      将该文件拖入
-                      <a
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        href="https://view.qiime2.org/"
-                      >
-                        https://view.qiime2.org/
-                      </a>
-                      ，可实现可视化
-                    </p>
-                  </div>
+                  <TableComponent columns={columns} dataSource={dataSource} />
                 </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1">
+            <Tabs
+              activeKey={activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={pcoaAnalysis_data} />
@@ -2236,7 +2293,7 @@ class PcoaAnalysis extends Component {
                     />
                     <div style={{ marginTop: 15 }}>
                       <SelectAnalysisComponent
-                        value={method}
+                        value={dist}
                         selectOptionsArr={[
                           "weighted_unifrac",
                           "jaccard",
@@ -2244,9 +2301,7 @@ class PcoaAnalysis extends Component {
                           "bray_curtis"
                         ]}
                         labelName="距离算法"
-                        selectChange={value =>
-                          this.selectChange("method", value)
-                        }
+                        selectChange={value => this.selectChange("dist", value)}
                         isValue={true}
                       />
                     </div>
