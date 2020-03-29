@@ -717,7 +717,7 @@ class AlphaIndex extends Component {
 
     return (
       <div className="analysis-container">
-        {/* <Modal
+        <Modal
           visible={modalVisible}
           okText="确认"
           cancelText="取消"
@@ -733,7 +733,7 @@ class AlphaIndex extends Component {
               onSortEnd={this.onSortEnd}
             />
           </div>
-        </Modal> */}
+        </Modal>
         <HeaderComponent
           firstTitle="Alpha多样性分析"
           secondTitle="Alpha多样性指数"
