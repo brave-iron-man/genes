@@ -347,7 +347,7 @@ class SparseCurve extends Component {
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, y_max_value + 100]);
+      .domain([0, y_max_value < 1 ? y_max_value + 0.1 : y_max_value]);
 
     const xAxis = d3
       .axisBottom(xScale)
@@ -513,17 +513,17 @@ class SparseCurve extends Component {
         return `line-legend${i}`;
       })
       .attr("x", (d, i) => {
-        if (i <= 19) {
+        if (i <= 24) {
           return 0;
-        } else if (i > 19) {
+        } else if (i > 24) {
           return 90;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 19) {
-          return 20 * i + 2 + 20;
-        } else if (i > 19) {
-          return 20 * (i - 20) + 2 + 20;
+        if (i <= 24) {
+          return 15 * i + 2;
+        } else if (i > 24) {
+          return 15 * (i - 25) + 2;
         }
       })
       .style("cursor", "pointer")
@@ -563,17 +563,17 @@ class SparseCurve extends Component {
         return `box-legend${i}`;
       })
       .attr("cx", (d, i) => {
-        if (i <= 19) {
+        if (i <= 24) {
           return 35;
-        } else if (i > 19) {
+        } else if (i > 24) {
           return 125;
         }
       })
       .attr("cy", (d, i) => {
-        if (i <= 19) {
-          return 20 * i + 5 + 20;
-        } else if (i > 19) {
-          return 20 * (i - 20) + 5 + 20;
+        if (i <= 24) {
+          return 15 * i + 5;
+        } else if (i > 24) {
+          return 15 * (i - 25) + 5;
         }
       })
       .attr("r", "5")
@@ -612,17 +612,17 @@ class SparseCurve extends Component {
         return d.line;
       })
       .attr("x", (d, i) => {
-        if (i <= 19) {
+        if (i <= 24) {
           return 50;
-        } else if (i > 19) {
+        } else if (i > 24) {
           return 145;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 19) {
-          return 20 * i + 5 + 20 + 5;
-        } else if (i > 19) {
-          return 20 * (i - 20) + 5 + 20 + 5;
+        if (i <= 24) {
+          return 15 * i + 3 + 5;
+        } else if (i > 24) {
+          return 15 * (i - 25) + 5 + 3;
         }
       })
       .attr("text-anchor", "start")

@@ -1,24 +1,17 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import {
-  checkBoxChangeMethod,
-  searchMethod,
-  dataReorganization,
-  debounce
-} from "../../../utils/tableMethods";
+import { removeColPickMethod } from "../../../utils/tableMethods";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
-import Zmage from "react-zmage";
 import { differenceAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -27,227 +20,189 @@ class DifferenceAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
-      analysisMethod: "jaccard",
-      downloadOptions: [],
-      analysisMethodOptions: [
-        {
-          name: "jaccard",
-          value: "jaccard"
-        },
-        {
-          name: "bray_curtis",
-          value: "bray_curtis"
-        },
-        {
-          name: "unweighted_unifrac",
-          value: "unweighted_unifrac"
-        },
-        {
-          name: "weighted_unifrac",
-          value: "weighted_unifrac"
-        }
-      ],
-      checkMethod: "anosim",
-      checkMethodOptions: [
-        {
-          name: "anosim",
-          value: "anosim"
-        },
-        {
-          name: "permanova",
-          value: "permanova"
-        },
-        {
-          name: "permdisp",
-          value: "permdisp"
-        }
-      ],
-      sampleSelection: "",
-      sampleSelectionOptions: [],
-      plainOptions: [],
-      columns: [],
-      searchValue: "",
-      plainOptions: [],
-      columns: [],
-      columns_backend: [],
-      originalData: [],
-      dataSource: [],
-      isImage: true,
-      reSet: false,
-      png_url: "",
-      pdf_url: "",
-      img_data: "",
-      loading: false,
-      treat: "",
-      treat_list: []
-    };
-  }
-
-  componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const treat_list = param_data ? param_data.treat_list : [];
-    this.state.project_id = project_id;
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
-    });
-
-    let param = {
-      project_id: project_id,
-      method: this.state.analysisMethod,
-      checkout: this.state.checkMethod,
-      treat: treat_list[0] ? treat_list[0] : ""
-    };
-    this.getSampleList(param, true);
-  }
-
-  getSampleList = (param, type) => {
-    let sampleSelectionOptions = [];
-    handleFetchPostJson(processApi.sampleList, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        res.data.sample_list.map(item => {
-          const obj = {};
-          obj["name"] = item;
-          obj["value"] = item;
-          sampleSelectionOptions.push(obj);
-        });
-        this.setState({
-          sampleSelectionOptions: sampleSelectionOptions,
-          sampleSelection: res.data.sample_list[0]
-        });
-        let param_data = {
-          project_id: param.project_id,
-          method: param.method,
-          checkout: param.checkout,
-          sample: res.data.sample_list[0],
-          treat: this.state.treat
-        };
-        if (type) {
-          this.dataFromRequest(param_data);
-        }
-      } else {
-        message.error(res.data.message);
+      chartSet: {
+        color_name: "first_color"
+      },
+      themeSet: {
+        main_title: "",
+        main_title_font: "Arial",
+        main_title_size: "12",
+        main_title_color: "#000000"
+      },
+      xAxisSet: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_size: "12",
+        x_text_size: "12",
+        x_text_font: "Arial",
+        x_title_color: "#000000",
+        x_text_color: "#000000"
+      },
+      yAxisSet: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: "12",
+        y_text_size: "12",
+        y_text_font: "Arial",
+        y_title_color: "#000000",
+        y_text_color: "#000000"
       }
-    });
+    };
+  }
+
+  componentDidMount() {}
+
+  inputChartChange = (value, obj_name, name) => {
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    if (obj_name === "themeSet") {
+      themeSet[name] = value;
+      // d3.select(".main-title-text").text(value);
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+      // d3.select(".xAxis-title-text").text(value);
+    } else {
+      yAxisSet[name] = value;
+      // d3.select(".yAxis-title-text").text(value);
+    }
   };
 
-  dataFromRequest = param => {
-    this.setState({
-      loading: true
-    });
-    handleFetchPostJson(processApi.group_significanceApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            img_data: res.data.img_data,
-            png_url: res.data.png_url,
-            pdf_url: res.data.pdf_url,
-            downloadOptions: res.data.table.down_table,
-            reSet: true,
-            loading: false
-          },
-          () => {
-            this.setState({
-              dataSource: originalResponse.data,
-              reSet: false
-            });
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+
+    if (obj_name === "themeSet") {
+      // let main_title_text = d3.select(".main-title-text");
+      if (type === "font") {
+        themeSet["main_title_font"] = value;
+        // main_title_text.attr("font-family", value);
+      } else {
+        themeSet["main_title_size"] = value;
+        // main_title_text.attr("font-size", value);
+      }
+    } else if (obj_name === "xAxisSet") {
+      if (style === "title") {
+        // let xAxis_title_text = d3.select(".xAxis-title-text");
+        if (type === "font") {
+          xAxisSet["x_title_font"] = value;
+          // xAxis_title_text.attr("font-family", value);
+        } else {
+          xAxisSet["x_title_size"] = value;
+          // xAxis_title_text.attr("font-size", value);
+        }
+      } else {
+        // let xAxis_text = d3.selectAll(".xAxis-text");
+        if (type === "font") {
+          xAxisSet["x_text_font"] = value;
+          // xAxis_text.attr("font-family", value);
+        } else {
+          xAxisSet["x_text_size"] = value;
+          // xAxis_text.attr("font-size", value);
+        }
+      }
+    } else {
+      if (style === "title") {
+        // let yAxis_title_text = d3.select(".yAxis-title-text");
+        if (type === "font") {
+          yAxisSet["y_title_font"] = value;
+          // yAxis_title_text.attr("font-family", value);
+        } else {
+          yAxisSet["y_title_size"] = value;
+          // yAxis_title_text.attr("font-size", value);
+        }
+      } else {
+        // let yAxis_text = d3.selectAll(".yAxis-text");
+        if (type === "font") {
+          yAxisSet["y_text_font"] = value;
+          // yAxis_text.attr("font-family", value);
+        } else {
+          yAxisSet["y_text_size"] = value;
+          // yAxis_text.attr("font-size", value);
+        }
+      }
+    }
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          themeSet[name] = `#${hex}`;
+          // d3.select(".main-title-text").attr("fill", `#${hex}`);
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
+          if (name === "x_title_color") {
+            // d3.select(".xAxis-title-text").attr("fill", `#${hex}`);
+          } else {
+            // d3.selectAll(".xAxis-text").attr("fill", `#${hex}`);
           }
-        );
-      } else {
-        message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
-      }
-    });
-  };
-
-  searchChangeDebounce = debounce(value => {
-    this.searchChange(value);
-  });
-
-  searchChange = value => {
-    const arr = [];
-    searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.setState({
-      searchValue: value,
-      dataSource: arr
-    });
-  };
-
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
-      },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
-  };
-
-  selectChange = (name, value) => {
-    this.setState(
-      {
-        [name]: value
-      },
-      () => {
-        if (name !== "sampleSelection") {
-          let param = {
-            project_id: this.state.project_id,
-            method: this.state.analysisMethod,
-            checkout: this.state.checkMethod,
-            treat: this.state.treat
-          };
-          this.getSampleList(param, false);
+        } else {
+          yAxisSet[name] = `#${hex}`;
+          if (name === "y_title_color") {
+            // d3.select(".yAxis-title-text").attr("fill", `#${hex}`);
+          } else {
+            // d3.selectAll(".yAxis-text").attr("fill", `#${hex}`);
+          }
         }
+        this.setState({
+          themeSet: themeSet,
+          xAxisSet: xAxisSet,
+          yAxisSet: yAxisSet
+        });
+        $(el).colpickHide();
       }
-    );
+    });
   };
 
-  submitClick = () => {
-    let param_data = {
-      project_id: this.state.project_id,
-      method: this.state.analysisMethod,
-      checkout: this.state.checkMethod,
-      sample: this.state.sampleSelection,
-      treat: this.state.treat
-    };
-    this.dataFromRequest(param_data);
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxis-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxis-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxis-text",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
   };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
 
   render() {
-    const {
-      analysisMethodOptions,
-      checkMethodOptions,
-      sampleSelectionOptions,
-      analysisMethod,
-      checkMethod,
-      sampleSelection,
-      columns,
-      plainOptions,
-      dataSource,
-      isImage,
-      downloadOptions,
-      img_data,
-      png_url,
-      pdf_url,
-      reSet,
-      loading,
-      treat,
-      treat_list
-    } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
 
     return (
       <div className="analysis-container">
@@ -270,30 +225,7 @@ class DifferenceAnalysis extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
-                  {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
-                    />
-                  )}
-                  <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data} />
-                      </div>
-                    ) : (
-                      <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <div className="project-overview"></div>
               </TabPane>
               <TabPane
                 tab={
@@ -304,21 +236,7 @@ class DifferenceAnalysis extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title="差异检验统计表"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
-                    reSet={reSet}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
-                </div>
+                <div className="project-overview left-process-overview"></div>
               </TabPane>
             </Tabs>
           </div>
@@ -330,85 +248,144 @@ class DifferenceAnalysis extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview">
-                  <div className="form-container">
-                    <SelectAnalysisComponent
-                      value={treat}
-                      selectOptionsArr={treat_list}
-                      labelName="分组方式"
-                      selectChange={value => this.selectChange("treat", value)}
-                      isValue={true}
-                    />
-
-                    <SelectAnalysisComponent
-                      value={analysisMethod}
-                      selectOptionsArr={analysisMethodOptions}
-                      labelName="分析方法"
-                      selectChange={value =>
-                        this.selectChange("analysisMethod", value)
-                      }
-                      isValue={true}
-                    />
-
-                    <SelectAnalysisComponent
-                      value={checkMethod}
-                      selectOptionsArr={checkMethodOptions}
-                      labelName="检验方法"
-                      selectChange={value =>
-                        this.selectChange("checkMethod", value)
-                      }
-                      isValue={true}
-                    />
-
-                    <SelectAnalysisComponent
-                      value={sampleSelection}
-                      selectOptionsArr={sampleSelectionOptions}
-                      labelName="样本选择"
-                      selectChange={value =>
-                        this.selectChange("sampleSelection", value)
-                      }
-                      isValue={true}
-                    />
-                  </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
+                <div className="right-process-overview"></div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
                   </div>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
-                <div className="right-process-overview">
+                <div className="right-process-overview chart-adjustment-conatiner">
                   <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
+                    onChange={this.collapseChange}
                   >
                     <Panel
                       header="图表设置"
-                      key="1"
+                      key="chartSet"
                       style={customPanelStyle}
                     ></Panel>
                     <Panel
                       header="主标题设置"
-                      key="2"
+                      key="themeSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="文本样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "themeSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
                     <Panel
                       header="X轴设置"
-                      key="3"
+                      key="xAxisSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          }
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxis-text"}
+                          type="tag"
+                          isRotate={false}
+                          rotateValue={xAxisSet.x_text_rotate}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
+                    </Panel>
                     <Panel
                       header="Y轴设置"
-                      key="4"
+                      key="yAxisSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          }
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={yAxisSet.y_text_color}
+                          color_button={"color-button-yAxis-text"}
+                          type="tag"
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
+                    </Panel>
                   </Collapse>
                 </div>
               </TabPane>

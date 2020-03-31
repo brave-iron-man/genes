@@ -188,7 +188,7 @@ class TopologicalIndex extends Component {
                 key="firstTab"
               >
                 <div className="project-overview">
-                  {img_data !== "" && (
+                  {/* {img_data !== "" && (
                     <DownloadComponent
                       png_url={png_url}
                       pdf_url={pdf_url}
@@ -199,7 +199,7 @@ class TopologicalIndex extends Component {
                     <div className="image">
                       <Zmage src={img_data} />
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </TabPane>
               <TabPane

@@ -1024,7 +1024,6 @@ class DifferentialPathway extends Component {
                       key="xAxisSet"
                       style={customPanelStyle}
                     >
-                      {" "}
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="标题样式"
@@ -1070,7 +1069,6 @@ class DifferentialPathway extends Component {
                       key="yAxisSet"
                       style={customPanelStyle}
                     >
-                      {" "}
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="标题样式"
