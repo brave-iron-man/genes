@@ -89,7 +89,7 @@ class AbundanceGradeCurve extends Component {
         y_text_color: "#000000"
       },
 
-      grid_color: "#e6e6e6",
+      grid_color: "#000000",
       width: 0,
       height: 0,
       margin: {
@@ -409,12 +409,12 @@ class AbundanceGradeCurve extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-5, x_max_value + 10]);
+      .domain([0, x_max_value + 10]);
 
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([-0.1, y_max_value]);
+      .domain([-0.5, y_max_value]);
 
     const xAxis = d3
       .axisBottom(xScale)

@@ -347,16 +347,18 @@ class SparseCurve extends Component {
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, y_max_value + 10]);
+      .domain([0, y_max_value + 100]);
 
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
-      .tickPadding(6);
+      .tickPadding(6)
+      .tickSizeOuter(0);
     const yAxis = d3
       .axisLeft(yScale)
       .ticks(6)
-      .tickPadding(6);
+      .tickPadding(6)
+      .tickSizeOuter(0);
 
     svg
       .append("g")
@@ -743,7 +745,7 @@ class SparseCurve extends Component {
       )
       .attr("stroke", valueArr[chartSet.color_name][index])
       .attr("stroke-width", 1)
-      .attr("fill", "none")
+      .attr("fill", "#ffffff")
       .style("cursor", "pointer");
   };
 
