@@ -165,44 +165,41 @@ let lineShapeArr = [
     value: "0",
     name: (
       <img
-        src={require("../../../image/plot_line.png")}
-        style={{ width: 100 }}
+        src={require("../../../image/straigh_line.png")}
+        style={{ width: 180 }}
       />
     )
   },
   {
-    value: "5 5",
+    value: "10 10",
     name: (
       <img
-        src={require("../../../image/plot_spacing.png")}
-        style={{ width: 100 }}
+        src={require("../../../image/short_straight_line.png")}
+        style={{ width: 180 }}
       />
     )
   },
   {
     value: "2 2",
     name: (
-      <img
-        src={require("../../../image/plot_dot.png")}
-        style={{ width: 100 }}
-      />
+      <img src={require("../../../image/point.png")} style={{ width: 180 }} />
     )
   },
   {
     value: "10 10 2 2",
     name: (
       <img
-        src={require("../../../image/plot_dot_line.png")}
-        style={{ width: 100 }}
+        src={require("../../../image/dash_dot.png")}
+        style={{ width: 180 }}
       />
     )
   },
   {
-    value: "10 2 2 10",
+    value: "20 10 2 2",
     name: (
       <img
-        src={require("../../../image/plot_square.png")}
-        style={{ width: 100 }}
+        src={require("../../../image/long_dash.png")}
+        style={{ width: 180 }}
       />
     )
   }
@@ -1861,8 +1858,8 @@ class PcoaAnalysis extends Component {
         }
       });
     });
-    if (smap.length < 3) {
-      message.warn("总样品数不能少于3个！");
+    if (arr.length <= 1 || smap.length < 3) {
+      message.warn("分组不能少于两个且总样品数不能少于3个！");
       return;
     }
     handleFetchPostJson(processApi.pcoa, {
@@ -1893,13 +1890,9 @@ class PcoaAnalysis extends Component {
   };
 
   pcoaPlot = (params, type) => {
-    let {
-      symbolObj,
-      selectLeftArr,
-      checkedArr,
-      selected,
-      iconSelectedArr
-    } = this.state;
+    let symbolObj = {};
+    let selectLeftArr = [];
+    let { checkedArr, selected, iconSelectedArr } = this.state;
     this.setState({
       loading: true
     });
