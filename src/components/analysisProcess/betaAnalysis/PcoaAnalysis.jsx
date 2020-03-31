@@ -371,18 +371,25 @@ class PcoaAnalysis extends Component {
 
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
+    clearTimeout(this.timer);
   }
 
   resizeFn = () => {
-    this.setState(
-      {
-        width: this.container.clientWidth,
-        height: this.container.clientHeight
-      },
-      () => {
+    this.setState({
+      update: true,
+      width: this.container.clientWidth,
+      height: this.container.clientHeight
+    });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+      if (this.state.update) {
         this.chartUpdate();
       }
-    );
+      this.setState({
+        update: false
+      });
+    }, 1000);
   };
 
   searchChangeDebounce = debounce(value => {
@@ -1867,7 +1874,7 @@ class PcoaAnalysis extends Component {
       method: method,
       c_level: c_level
     }).then(res => {
-      if (res && res.data.code === 2000) {
+      if (res && res.data && res.data.code === 2000) {
         message.success("运行成功！");
         this.setState({
           recordValue: res.data.rnumber
