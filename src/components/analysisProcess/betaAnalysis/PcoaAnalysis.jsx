@@ -1257,11 +1257,13 @@ class PcoaAnalysis extends Component {
     let tEnter = tUpdate.enter();
     let tExit = tUpdate.exit();
 
-    tUpdate.attr("transform", (d, i) => {
-      return (
-        "translate(" + (width - 120) + ", " + (padding.top + 7 + 20 * i) + ")"
-      );
-    });
+    tUpdate
+      .attr("transform", (d, i) => {
+        return (
+          "translate(" + (width - 120) + ", " + (padding.top + 7 + 20 * i) + ")"
+        );
+      })
+      .text(d => d.group);
 
     tEnter
       .append("text")
