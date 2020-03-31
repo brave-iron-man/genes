@@ -868,7 +868,7 @@ class AlphaIndex extends Component {
                     />
                     <div className="form-details">
                       <span className="form-content-label checkbox-group-label">
-                        分组详情
+                        指数选择
                       </span>
                       <Checkbox.Group
                         options={this.state.optionsWithDisabled}
@@ -994,7 +994,7 @@ class AlphaIndex extends Component {
 
                           <InputComponent
                             labelName="面板宽度"
-                            placeholder="[0.01-2.00] 两位小数"
+                            placeholder="[0.01-2.00] 两位小数,默认为0.8"
                             inputChartChange={value =>
                               this.inputChartChange(
                                 value,
