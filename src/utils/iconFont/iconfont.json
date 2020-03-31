@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "13801109",
+      "name": "straigh_line ",
+      "font_class": "straigh_line",
+      "unicode": "e6c9",
+      "unicode_decimal": 59081
+    },
+    {
       "icon_id": "13738419",
       "name": "symboldiamond",
       "font_class": "symboldiamond",

@@ -515,6 +515,7 @@ class MultiCheckboxComponent extends Component {
                 onChange={e => checkboxChartChange(e.target.checked, index)}
                 checked={item.checked}
                 key={item.txt + index}
+                disabled={item.disabled}
                 style={{ marginLeft: 0, ...checkboxStyle }}
               >
                 <span

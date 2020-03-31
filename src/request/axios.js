@@ -82,9 +82,9 @@ instance.interceptors.response.use(
           pathname: "/login"
         });
       } else if (error.response.status === 500) {
-        history.push({
-          pathname: "/login"
-        });
+        // history.push({
+        //   pathname: "/login"
+        // });
       } else if (
         error.response.status === 404 ||
         error.response.status === 403

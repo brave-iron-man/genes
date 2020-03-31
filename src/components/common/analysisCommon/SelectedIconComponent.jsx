@@ -67,7 +67,14 @@ class SelectedIcon extends Component {
                     style={{ width: "35px", height: "35px" }}
                   />
                 ) : (
-                  <IconFontSymbol icon={item.icon} style={fontSize} />
+                  <IconFontSymbol
+                    icon={item.icon}
+                    style={
+                      item.disabled
+                        ? { ...fontSize, cursor: "not-allowed" }
+                        : fontSize
+                    }
+                  />
                 )}
               </div>
             </Popover>
