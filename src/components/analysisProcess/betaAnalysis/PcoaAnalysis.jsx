@@ -40,7 +40,6 @@ import {
 import { pcoaAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-// import apiData from "../../../utils/params";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -221,7 +220,7 @@ let themeSet = {
 };
 
 let xAxisSet = {
-  x_title: "PC1",
+  x_title: "PCo1",
   x_title_font: "Arial",
   x_title_size: "13",
   x_text_size: "13",
@@ -231,7 +230,7 @@ let xAxisSet = {
   x_text_color: "#000000"
 };
 let yAxisSet = {
-  y_title: "PC2",
+  y_title: "PCo2",
   y_title_font: "Arial",
   y_title_size: "13",
   y_text_size: "13",

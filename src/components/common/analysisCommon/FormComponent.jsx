@@ -1,5 +1,14 @@
 import React, { Component } from "react";
-import { Select, Checkbox, Radio, Input, Icon, Popover, Slider } from "antd";
+import {
+  Select,
+  Checkbox,
+  Radio,
+  Input,
+  Icon,
+  Popover,
+  Slider,
+  Tooltip
+} from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { IconFontSymbol } from "../IconFontComponent";
 import $ from "jquery";
@@ -547,7 +556,9 @@ class RadioWordwrap extends Component {
       radioGroupSubStyle,
       radioGroupSubArrStyle,
       radioGroupSubSpanStyle,
-      radioGroupSubSpanArrStyle
+      radioGroupSubSpanArrStyle,
+      tooltipIconStyle,
+      tooltipIconTitle
     } = this.props;
     let defaultObj = defaultStatus ? { defaultValue: value } : { value: value };
     return (
@@ -590,6 +601,18 @@ class RadioWordwrap extends Component {
             </Radio.Group>
           }
         </div>
+        <Tooltip placement="top" title={tooltipIconTitle}>
+          <Icon
+            type="question-circle"
+            style={{
+              display: "none",
+              marginBottom: -5,
+              fontSize: 16,
+              color: "rgba(0,0,0,0.2)",
+              ...tooltipIconStyle
+            }}
+          />
+        </Tooltip>
       </div>
     );
   }
@@ -966,6 +989,75 @@ class MultiSelectComponent extends Component {
     );
   }
 }
+
+class InputAddonComponent extends Component {
+  render() {
+    const {
+      labelName,
+      labelNameStyle,
+      inputAddonStyle,
+      inputStyle,
+      inputValue,
+      defaulBool,
+      ...other
+    } = this.props;
+    let value = defaulBool ? {defaultValue: inputValue}: {value: inputValue};
+    return (
+      <div
+        style={{ display: "flex", alignItems: "center", ...inputAddonStyle }}
+      >
+        <span
+          style={{
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <Input
+          {...value}
+          {...other}
+          style={{ width: 218, marginLeft: 10, ...inputStyle }}
+        />
+      </div>
+    );
+  }
+}
+
+class SelectOwnComponent extends Component {
+  render() {
+    const {
+      selectArr,
+      labelName,
+      labelNameStyle,
+      selectBoxStyle,
+      selectStyle,
+      defaultBool,
+      selectValue,
+      selectChange
+    } = this.props;
+    let value = defaultBool
+      ? { defaultValue: selectValue }
+      : { value: selectValue };
+    return (
+      <div style={{ display: "flex", alignItems: "center", ...selectBoxStyle }}>
+        <span style={{ ...labelNameStyle }}>{labelName}：</span>
+        <Select style={{ width: 210, marginLeft: 14, ...selectStyle }} {...value} onChange={selectChange}>
+          {selectArr.map((item, index) => 
+            <Option
+              value={typeof item === "object" ? item.value : item}
+              key={typeof item === "object" ? item.value : item}
+            >
+              {typeof item === "object" ? item.name : item}
+            </Option>
+          )}
+        </Select>
+      </div>
+    );
+  }
+}
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -984,5 +1076,7 @@ export {
   heatMapColor,
   Transparency,
   MultiCheckboxComponent,
-  MultiSelectComponent
+  MultiSelectComponent,
+  InputAddonComponent,
+  SelectOwnComponent
 };

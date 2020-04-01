@@ -60,6 +60,10 @@ export default {
   specaccum_plot: "imdiv/specaccum_plot/", // 物种累积曲线绘图
   pcoa: "imdiv/pcoa/", // 距离矩阵与PCoA分析运行
   pcoa_plot: "imdiv/pcoa_plot/", // 距离矩阵与PCoA分析获取数据
+  pic_rlist: "imdiv/pic2_rlist/", // 基于7.1章节分析记录的分组信息获取
+  fun_plot: "imdiv/fun_plot/", // 功能单元PCoA分析获取数据
+  fun_pcoa: "imdiv/fun_pcoa/", // 功能单元PCoA分析运行
+
   /*
 
 
