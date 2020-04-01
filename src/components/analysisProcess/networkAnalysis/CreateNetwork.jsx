@@ -1,10 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Radio } from "antd";
+import * as d3 from "d3";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
+import {
+  SelectAnalysisComponent,
+  ColpickComponent
+} from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import store from "../../../redux/config/Store";
@@ -16,12 +20,14 @@ import $ from "jquery";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
+const colorArr = ["#3B4992", "#EE0000", "#008B45"];
+
 class CreateNetwork extends Component {
   constructor(props) {
     super(props);
     this.state = {
       chartSet: {
-        color_name: "first_color"
+        line_color: "#000000"
       },
       themeSet: {
         main_title: "",
@@ -46,23 +52,120 @@ class CreateNetwork extends Component {
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
-      }
+      },
+
+      width: 0,
+      height: 0,
+      margin: {
+        top: 100,
+        right: 100,
+        bottom: 100,
+        left: 100
+      },
+      yScale_max: 0,
+      xScale_max: 0,
+      lineArr: [
+        { name: "p=0.001", value: 140 },
+        { name: "p=0.01", value: 120 },
+        { name: "p=0.05", value: 100 }
+      ],
+      chartData: [
+        [0.01, 380],
+        [0.03, 370],
+        [0.05, 400],
+        [0.07, 410],
+        [0.09, 390],
+        [0.11, 400],
+        [0.13, 360],
+        [0.15, 340],
+        [0.17, 320],
+        [0.19, 310],
+        [0.21, 300],
+        [0.23, 370],
+        [0.25, 360],
+        [0.27, 350],
+        [0.29, 340],
+        [0.31, 330],
+        [0.33, 320],
+        [0.35, 310],
+        [0.37, 300],
+        [0.39, 290],
+        [0.41, 270],
+        [0.43, 260],
+        [0.45, 230],
+        [0.47, 220],
+        [0.49, 200],
+        [0.51, 190],
+        [0.53, 180],
+        [0.55, 170],
+        [0.57, 180],
+        [0.59, 200],
+        [0.61, 210],
+        [0.63, 200],
+        [0.65, 250],
+        [0.67, 240],
+        [0.69, 230],
+        [0.71, 200],
+        [0.73, 190],
+        [0.75, 170],
+        [0.77, 150],
+        [0.79, 140],
+        [0.81, 130],
+        [0.83, 120],
+        [0.85, 110]
+      ]
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    const { chartData } = this.state;
+    const xScale_max = d3.max(chartData, d => {
+      return d[0];
+    });
+    const yScale_max = d3.max(chartData, d => {
+      return d[1];
+    });
+    this.setState(
+      {
+        xScale_max: xScale_max,
+        yScale_max: yScale_max
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  }
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 0.9,
+            height: clientHeight
+          },
+          () => {
+            this.createNetwork();
+          }
+        );
+      }
+    }
+  };
 
   inputChartChange = (value, obj_name, name) => {
     const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
-      // d3.select(".main-title-text").text(value);
+      d3.select(".main-title-text").text(value);
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-      // d3.select(".xAxis-title-text").text(value);
+      d3.select(".xAxis-title-text").text(value);
     } else {
       yAxisSet[name] = value;
-      // d3.select(".yAxis-title-text").text(value);
+      d3.select(".yAxis-title-text").text(value);
     }
   };
 
@@ -70,52 +173,52 @@ class CreateNetwork extends Component {
     const { themeSet, xAxisSet, yAxisSet } = this.state;
 
     if (obj_name === "themeSet") {
-      // let main_title_text = d3.select(".main-title-text");
+      let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
         themeSet["main_title_font"] = value;
-        // main_title_text.attr("font-family", value);
+        main_title_text.attr("font-family", value);
       } else {
         themeSet["main_title_size"] = value;
-        // main_title_text.attr("font-size", value);
+        main_title_text.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
-        // let xAxis_title_text = d3.select(".xAxis-title-text");
+        let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
           xAxisSet["x_title_font"] = value;
-          // xAxis_title_text.attr("font-family", value);
+          xAxis_title_text.attr("font-family", value);
         } else {
           xAxisSet["x_title_size"] = value;
-          // xAxis_title_text.attr("font-size", value);
+          xAxis_title_text.attr("font-size", value);
         }
       } else {
-        // let xAxis_text = d3.selectAll(".xAxis-text");
+        let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
           xAxisSet["x_text_font"] = value;
-          // xAxis_text.attr("font-family", value);
+          xAxis_text.attr("font-family", value);
         } else {
           xAxisSet["x_text_size"] = value;
-          // xAxis_text.attr("font-size", value);
+          xAxis_text.attr("font-size", value);
         }
       }
     } else {
       if (style === "title") {
-        // let yAxis_title_text = d3.select(".yAxis-title-text");
+        let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
           yAxisSet["y_title_font"] = value;
-          // yAxis_title_text.attr("font-family", value);
+          yAxis_title_text.attr("font-family", value);
         } else {
           yAxisSet["y_title_size"] = value;
-          // yAxis_title_text.attr("font-size", value);
+          yAxis_title_text.attr("font-size", value);
         }
       } else {
-        // let yAxis_text = d3.selectAll(".yAxis-text");
+        let yAxis_text = d3.selectAll(".yAxis-text");
         if (type === "font") {
           yAxisSet["y_text_font"] = value;
-          // yAxis_text.attr("font-family", value);
+          yAxis_text.attr("font-family", value);
         } else {
           yAxisSet["y_text_size"] = value;
-          // yAxis_text.attr("font-size", value);
+          yAxis_text.attr("font-size", value);
         }
       }
     }
@@ -123,7 +226,7 @@ class CreateNetwork extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, chartSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -131,23 +234,27 @@ class CreateNetwork extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
-          // d3.select(".main-title-text").attr("fill", `#${hex}`);
+          d3.select(".main-title-text").attr("fill", `#${hex}`);
+        } else if (obj_name === "chartSet") {
+          chartSet[name] = `#${hex}`;
+          this.createNetwork();
         } else if (obj_name === "xAxisSet") {
           xAxisSet[name] = `#${hex}`;
           if (name === "x_title_color") {
-            // d3.select(".xAxis-title-text").attr("fill", `#${hex}`);
+            d3.select(".xAxis-title-text").attr("fill", `#${hex}`);
           } else {
-            // d3.selectAll(".xAxis-text").attr("fill", `#${hex}`);
+            d3.selectAll(".xAxis-text").attr("fill", `#${hex}`);
           }
         } else {
           yAxisSet[name] = `#${hex}`;
           if (name === "y_title_color") {
-            // d3.select(".yAxis-title-text").attr("fill", `#${hex}`);
+            d3.select(".yAxis-title-text").attr("fill", `#${hex}`);
           } else {
-            // d3.selectAll(".yAxis-text").attr("fill", `#${hex}`);
+            d3.selectAll(".yAxis-text").attr("fill", `#${hex}`);
           }
         }
         this.setState({
+          chartSet: chartSet,
           themeSet: themeSet,
           xAxisSet: xAxisSet,
           yAxisSet: yAxisSet
@@ -195,11 +302,279 @@ class CreateNetwork extends Component {
         );
       });
     }
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet",
+          "chartSet",
+          "line_color"
+        );
+      });
+    }
   };
 
   componentWillUnmount() {
     removeColPickMethod();
   }
+
+  createNetwork = () => {
+    const {
+      chartData,
+      width,
+      height,
+      xScale_max,
+      yScale_max,
+      margin,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    } = this.state;
+
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
+    const svg = d3
+      .select(".charts")
+      .append("svg")
+      .attr("id", "createNetwork")
+      .attr("width", width)
+      .attr("height", height);
+
+    const xScale = d3
+      .scaleLinear()
+      .range([margin.left, width - margin.right])
+      .domain([0, xScale_max + 0.05]);
+
+    const yScale = d3
+      .scaleLinear()
+      .range([height - margin.bottom, margin.top])
+      .domain([0, yScale_max + 100]);
+
+    const xAxis = d3
+      .axisBottom(xScale)
+      .ticks(6)
+      .tickSize(5)
+      .tickSizeOuter(-(height - margin.top - margin.bottom));
+    const yAxis = d3
+      .axisLeft(yScale)
+      .ticks(6)
+      .tickSize(5)
+      .tickSizeOuter(-(width - margin.left - margin.right));
+
+    svg
+      .append("g")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .attr("class", "xAxis-container")
+      .call(xAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "xAxis-text")
+          .attr("fill", xAxisSet.x_text_color)
+          .attr("font-size", xAxisSet.x_text_size)
+          .attr("font-family", xAxisSet.x_title_font);
+      });
+
+    svg
+      .append("g")
+      .attr("transform", `translate(${margin.left},0)`)
+      .attr("class", "yAxis-container")
+      .call(yAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "yAxis-text")
+          .attr("fill", yAxisSet.y_text_color)
+          .attr("font-size", yAxisSet.y_text_size)
+          .attr("font-family", yAxisSet.y_text_font);
+      });
+
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .attr(
+        "transform",
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
+      )
+      .append("text")
+      .text(themeSet.main_title)
+      .attr("class", "main-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-size", themeSet.main_title_size)
+      .attr("font-family", themeSet.main_title_font);
+
+    svg
+      .append("g")
+      .attr("class", "xAxis-title-container")
+      .attr(
+        "transform",
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
+      )
+      .append("text")
+      .text(xAxisSet.x_title)
+      .attr("class", "xAxis-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-size", themeSet.main_title_size)
+      .attr("font-family", themeSet.main_title_font);
+
+    svg
+      .append("g")
+      .attr("class", "yAxis-title-container")
+      .attr(
+        "transform",
+        `translate(${margin.left / 2},${(height - margin.top) / 2 +
+          margin.bottom / 2}) rotate(-90)`
+      )
+      .append("text")
+      .text(yAxisSet.y_title)
+      .attr("class", "yAxis-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-size", themeSet.main_title_size)
+      .attr("font-family", themeSet.main_title_font);
+
+    let lineGen = d3
+      .line()
+      .x(function(d) {
+        return xScale(d.x);
+      })
+      .y(function(d) {
+        return yScale(d.y);
+      });
+
+    const newChartData = [];
+    chartData.forEach(item => {
+      let obj = {};
+      obj["x"] = item[0];
+      obj["y"] = item[1];
+      newChartData.push(obj);
+    });
+
+    svg
+      .append("g")
+      .attr("class", "line-container")
+      .append("path")
+      .attr("d", lineGen(newChartData))
+      .attr("stroke", chartSet.line_color)
+      .attr("stroke-width", "2")
+      // .style("stroke-dasharray", "1000,1000")
+      .attr("fill", "none")
+      .style("cursor", "pointer");
+    // .transition()
+    // .duration(4000)
+    // .styleTween("stroke-dashoffset", function() {
+    //   return d3.interpolateNumber(2000, 0);
+    // });
+
+    svg
+      .append("g")
+      .attr("class", "spot-rect-container")
+      .selectAll("rect-detail")
+      .data(newChartData)
+      .enter()
+      .append("rect")
+      .attr("x", d => {
+        return xScale(d.x) - 3;
+      })
+      .attr("y", d => {
+        return yScale(d.y) - 3;
+      })
+      .attr("width", 6)
+      .attr("height", 6)
+      .attr("fill", chartSet.line_color);
+
+    // svg
+    //   .append("g")
+    //   .attr("class", "spot-circle-container")
+    //   .selectAll("circle-detail")
+    //   .data(newChartData)
+    //   .enter()
+    //   .append("circle")
+    //   .attr("cx", d => {
+    //     return xScale(d.x);
+    //   })
+    //   .attr("cy", d => {
+    //     return yScale(d.y);
+    //   })
+    //   .attr("r", 3)
+    //   .attr("fill", "#000000");
+
+    svg
+      .append("g")
+      .attr("class", "dash-container")
+      .selectAll(".dash-detail")
+      .data(this.state.lineArr)
+      .enter()
+      .append("line")
+      .attr("x1", xScale(chartData[0][0]))
+      .attr("y1", d => {
+        return yScale(d.value);
+      })
+      .attr("x2", xScale(chartData[chartData.length - 1][0]))
+      .attr("y2", d => {
+        return yScale(d.value);
+      })
+      .style("stroke-dasharray", "10,10")
+      .attr("stroke", (d, i) => {
+        return colorArr[i];
+      })
+      .attr("stroke-width", "2");
+
+    const legend_container = svg.append("g").attr("class", "legend-container");
+
+    legend_container
+      .append("path")
+      .attr(
+        "d",
+        `M${width - margin.right - 150} ${margin.top}L${width -
+          margin.right -
+          150} ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
+      )
+      .attr("stroke", "#000000")
+      .attr("fill", "none");
+
+    legend_container
+      .selectAll(".legend-detail-line")
+      .data(this.state.lineArr)
+      .enter()
+      .append("line")
+      .attr("class", "line-details")
+      .attr("x1", width - margin.right - 130)
+      .attr("y1", (d, i) => {
+        return margin.top + 20 * i + 20;
+      })
+      .attr("x2", width - margin.right - 80)
+      .attr("y2", (d, i) => {
+        return margin.top + 20 * i + 20;
+      })
+      .attr("stroke", (d, i) => {
+        return colorArr[i];
+      })
+      .style("stroke-dasharray", "5,5")
+      .attr("stroke-width", "2");
+
+    legend_container
+      .selectAll(".legend-detail-text")
+      .data(this.state.lineArr)
+      .enter()
+      .append("text")
+      .attr("class", "line-details-text")
+      .text(d => {
+        return d.name;
+      })
+      .attr("x", (d, i) => {
+        return width - margin.right - 80;
+      })
+      .attr("y", (d, i) => {
+        return margin.top + 20 * i + 20 + 4;
+      })
+      .attr("font-size", "13px")
+      .attr("text-anchor", "start");
+  };
 
   render() {
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
@@ -211,7 +586,7 @@ class CreateNetwork extends Component {
           secondTitle="关联网络的构建"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div className="left-process-content" id="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
@@ -225,7 +600,16 @@ class CreateNetwork extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview"></div>
+                <div
+                  className="project-overview chart-container"
+                  style={{
+                    height: "500px",
+                    overflow: "auto",
+                    marginTop: "10px"
+                  }}
+                >
+                  <div className="charts"></div>
+                </div>
               </TabPane>
               <TabPane
                 tab={
@@ -275,17 +659,11 @@ class CreateNetwork extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          {/* <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          /> */}
+                          <ColpickComponent
+                            bg_color={chartSet.line_color}
+                            color_button={"color-button-chartSet"}
+                            label_name="图表颜色"
+                          />
                         </div>
                       </div>
                     </Panel>

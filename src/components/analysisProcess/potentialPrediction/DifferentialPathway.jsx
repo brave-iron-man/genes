@@ -1,31 +1,64 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Select } from "antd";
 import "../../../style/InteStripBarplot";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  renderOptionMethod,
+  checkBoxChangeMethod,
+  dataReorganization,
+  searchMethod,
+  debounce
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   SelectIconColumnComponent,
+  InputAddonAnalysisComponent,
+  SelectAnalysisComponent,
   valueArr
 } from "../../common/analysisCommon/FormComponent";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import { differentialPathway_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
+const long_chapter = "7_function/7.5_path2taxa";
+const chapter = "path2taxa";
+
 class DifferentialPathway extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
       chartSet: {
         color_name: "first_color"
       },
@@ -41,7 +74,7 @@ class DifferentialPathway extends Component {
         x_title_size: "12",
         x_text_size: "12",
         x_text_font: "Arial",
-        x_text_rotate: "0",
+        x_text_rotate: "60",
         x_title_color: "#000000",
         x_text_color: "#000000"
       },
@@ -63,241 +96,58 @@ class DifferentialPathway extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000"
       },
-
-      /*
-      
-
-
-      */
+      path_list: [],
+      treat: "",
+      recordValue: "origin",
+      newPlan: true,
+      activeKey: "1",
+      resultArr: [],
+      topn: 20,
+      level: "genus",
+      pathway: "1CMET2-PWY",
+      renameArr: [],
+      renameVisible: false,
       width: 0,
       height: 0,
       margin: {
         top: 100,
-        right: 240,
+        right: 300,
         bottom: 100,
         left: 120
       },
-      chartData: [
-        {
-          group: "MBa",
-          matrix: [
-            [
-              "smaples",
-              "other",
-              "klebsiella",
-              "Leptothrix",
-              "Stenotrophomonas",
-              "Akkermansia",
-              "Pseudomonas",
-              "Proteus",
-              "Herbaspirillum",
-              "Parabacteroides",
-              "unclassified enterobacteriaceae",
-              "Bacteroides"
-            ],
-            ["A1", 200, 0, 100, 50, 60, 10, 200, 10, 60, 200, 0],
-            ["A2", 100, 200, 300, 400, 500, 0, 0, 500, 70, 900, 200],
-            ["A3", 0, 600, 0, 50, 600, 900, 0, 100, 400, 500, 0],
-            ["A4", 0, 500, 200, 500, 200, 0, 200, 10, 300, 40, 200.343],
-            [
-              "A5",
-              92.34,
-              43.3,
-              567.43,
-              53.32,
-              100.345,
-              0,
-              122.344,
-              21.453,
-              122.545,
-              664.23,
-              55.33
-            ]
-          ]
-        },
-        {
-          group: "MBb",
-          matrix: [
-            [
-              "smaples",
-              "other",
-              "klebsiella",
-              "Leptothrix",
-              "Stenotrophomonas",
-              "Akkermansia",
-              "Pseudomonas",
-              "Proteus",
-              "Herbaspirillum",
-              "Parabacteroides",
-              "unclassified enterobacteriaceae",
-              "Bacteroides"
-            ],
-            ["B1", 0, 100, 0, 50, 60, 0, 200, 100, 0, 200, 0],
-            ["B2", 100, 200, 0, 0, 0, 200, 0, 0, 700, 0, 200],
-            ["B3", 200, 60, 0, 500, 0, 0, 200, 100, 0, 500, 0],
-            ["B4", 0, 500, 0, 0, 0, 600, 0, 0, 300, 0, 0],
-            [
-              "B5",
-              92.34,
-              43.3,
-              567.43,
-              53.32,
-              0,
-              433.22,
-              122.344,
-              0,
-              122.545,
-              0,
-              0
-            ]
-          ]
-        },
-        {
-          group: "MBt",
-          matrix: [
-            [
-              "smaples",
-              "other",
-              "klebsiella",
-              "Leptothrix",
-              "Stenotrophomonas",
-              "Akkermansia",
-              "Pseudomonas",
-              "Proteus",
-              "Herbaspirillum",
-              "Parabacteroides",
-              "unclassified enterobacteriaceae",
-              "Bacteroides"
-            ],
-            ["T1", 0, 0, 80, 50, 600, 10, 200, 0, 600, 0, 80],
-            ["T2", 100, 200, 300, 0, 500, 200, 400, 0, 700, 0, 200],
-            ["T3", 0, 600, 0, 500, 0, 900, 20, 100, 0, 50, 100],
-            ["T4", 100, 500, 200, 500, 0, 600, 200, 0, 300, 0, 200.343],
-            [
-              "T5",
-              92.34,
-              43.3,
-              567.43,
-              53.32,
-              100.345,
-              0,
-              0,
-              21.453,
-              122.545,
-              0,
-              55.33
-            ]
-          ]
-        },
-        {
-          group: "MBf",
-          matrix: [
-            [
-              "smaples",
-              "other",
-              "klebsiella",
-              "Leptothrix",
-              "Stenotrophomonas",
-              "Akkermansia",
-              "Pseudomonas",
-              "Proteus",
-              "Herbaspirillum",
-              "Parabacteroides",
-              "unclassified enterobacteriaceae",
-              "Bacteroides"
-            ],
-            ["F1", 0, 0, 80, 500, 600, 0, 20, 0, 600, 200, 0],
-            ["F2", 100, 0, 30, 400, 500, 20, 40, 500, 70, 0, 0],
-            ["F3", 0, 600, 10, 500, 600, 900, 200, 0, 40, 500, 100],
-            ["F4", 100, 50, 200, 9, 0, 0, 0, 100, 300, 400, 0],
-            [
-              "F5",
-              92.34,
-              43.3,
-              0,
-              53.32,
-              0,
-              433.22,
-              0,
-              21.453,
-              122.545,
-              0,
-              55.33
-            ]
-          ]
-        }
-      ]
+      chartData: [],
+      reSet: false,
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    const chartData = this.state.chartData;
-    const chart_columns = [...chartData[0].matrix[0]],
-      samples = [],
-      newDataArr = [],
-      groupArr = [],
-      groupName = [],
-      groupAndSamples = [];
-    chart_columns.splice(0, 1);
-    chartData.forEach(item => {
-      let obj = {};
-      obj["group"] = item.group;
-      obj["length"] = item.matrix.length - 1;
-      groupArr.push(obj);
-      item.matrix.forEach((data, index) => {
-        let object = [];
-        if (index !== 0) {
-          samples.push(data[0]);
-          let dataBackup = [...data];
-          dataBackup.splice(0, 1);
-          newDataArr.push(dataBackup);
-          groupName.push(item.group);
-
-          object["sample"] = data[0];
-          object["group"] = item.group;
-
-          groupAndSamples.push(object);
-        }
-      });
-    });
-
-    const sumArr = [];
-    newDataArr.forEach(item => {
-      let sum = item.reduce(function(prev, cur) {
-        return prev + cur;
-      }, 0);
-      sumArr.push(sum);
-    });
-    const maxScale = d3.max(sumArr, item => {
-      return item;
-    });
-
-    this.setState(
-      {
-        samples: samples,
-        chart_columns: chart_columns,
-        newDataArr: newDataArr,
-        maxScale: maxScale,
-        groupArr: groupArr,
-        groupName: [...new Set(groupName)],
-        groupAndSamples: groupAndSamples
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
+    this.sequence({ project_id: this.state.project_id });
   }
 
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
+      const chart_columns = this.state.chart_columns;
+      const margin = this.state.margin;
+      if (chart_columns.length > 25) {
+        margin["right"] = 480;
+      } else {
+        margin["right"] = 300;
+      }
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.9
+            width: chart_columns.length > 25 ? clientWidth * 1.2 : clientWidth,
+            height: clientHeight
           },
           () => {
             this.createDifferentialPathway();
@@ -307,10 +157,105 @@ class DifferentialPathway extends Component {
     }
   };
 
+  getPathwayList = () => {
+    handleFetchPostJson("imdiv/path_list/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          path_list: res.data.path_list
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  inputAnalysisChange = value => {
+    this.setState({
+      topn: value
+    });
+  };
+
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  onChange = value => {
+    this.setState({
+      pathway: value
+    });
+  };
+
+  onSearch = value => {
+    this.setState({
+      pathway: value
+    });
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
   selectChartChange = (value, obj_name, name) => {
-    const chartSet = this.state.chartSet;
-    chartSet[name] = value;
-    this.createDifferentialPathway();
+    const { chartSet, xAxisSet } = this.state;
+    if (obj_name === "chartSet") {
+      chartSet[name] = value;
+      this.createDifferentialPathway();
+    } else {
+      xAxisSet[name] = value;
+      if (value === "45") {
+        d3.select(".xAxis-container")
+          .selectAll("text")
+          .attr("text-anchor", "start")
+          .attr("transform", `rotate(${value} ${0} ${0})`);
+      } else if (value === "0") {
+        d3.select(".xAxis-container")
+          .selectAll("text")
+          .attr("text-anchor", "middle")
+          .attr("transform", `rotate(${value} ${0} ${0})`);
+      } else if (value === "90") {
+        d3.select(".xAxis-container")
+          .selectAll("text")
+          .attr("text-anchor", "start")
+          .attr("transform", `rotate(${value} 2 32)`);
+      } else if (value === "30") {
+        d3.select(".xAxis-container")
+          .selectAll("text")
+          .attr("text-anchor", "start")
+          .attr("transform", `rotate(${value} 0 26)`);
+      } else {
+        d3.select(".xAxis-container")
+          .selectAll("text")
+          .attr("text-anchor", "start")
+          .attr("transform", `rotate(${value} 0 30)`);
+      }
+    }
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -538,13 +483,12 @@ class DifferentialPathway extends Component {
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, maxScale + 1000]);
+      .domain([0, maxScale + 100]);
 
     const xScale = d3
       .scaleBand()
       .domain(samples)
-      .rangeRound([margin.left, width - margin.right])
-      .padding(0);
+      .rangeRound([margin.left, width - margin.right]);
 
     const yAxis = d3
       .axisLeft(yScale)
@@ -615,6 +559,33 @@ class DifferentialPathway extends Component {
           .attr("font-size", xAxisSet.x_text_size)
           .attr("font-family", xAxisSet.x_title_font);
       });
+
+    if (xAxisSet.x_text_rotate === "45") {
+      d3.select(".xAxis-container")
+        .selectAll("text")
+        .attr("text-anchor", "start")
+        .attr("transform", `rotate(${xAxisSet.x_text_rotate} ${0} ${0})`);
+    } else if (xAxisSet.x_text_rotate === "0") {
+      d3.select(".xAxis-container")
+        .selectAll("text")
+        .attr("text-anchor", "middle")
+        .attr("transform", `rotate(${xAxisSet.x_text_rotate} ${0} ${0})`);
+    } else if (xAxisSet.x_text_rotate === "90") {
+      d3.select(".xAxis-container")
+        .selectAll("text")
+        .attr("text-anchor", "start")
+        .attr("transform", `rotate(${xAxisSet.x_text_rotate} 2 32)`);
+    } else if (xAxisSet.x_text_rotate === "30") {
+      d3.select(".xAxis-container")
+        .selectAll("text")
+        .attr("text-anchor", "start")
+        .attr("transform", `rotate(${xAxisSet.x_text_rotate} 0 26)`);
+    } else {
+      d3.select(".xAxis-container")
+        .selectAll("text")
+        .attr("text-anchor", "start")
+        .attr("transform", `rotate(${xAxisSet.x_text_rotate} 0 30)`);
+    }
 
     svg
       .append("g")
@@ -804,9 +775,19 @@ class DifferentialPathway extends Component {
       .data(chart_columns)
       .enter()
       .append("rect")
-      .attr("x", 0)
+      .attr("x", (d, i) => {
+        if (i <= 24) {
+          return 0;
+        } else if (i > 24) {
+          return 210;
+        }
+      })
       .attr("y", (d, i) => {
-        return i * 15;
+        if (i <= 24) {
+          return 15 * i + 8;
+        } else if (i > 24) {
+          return 15 * (i - 25) + 8;
+        }
       })
       .attr("height", 8)
       .attr("width", 15)
@@ -823,9 +804,19 @@ class DifferentialPathway extends Component {
       .text(d => {
         return d;
       })
-      .attr("x", 20)
+      .attr("x", (d, i) => {
+        if (i <= 24) {
+          return 20;
+        } else if (i > 24) {
+          return 230;
+        }
+      })
       .attr("y", (d, i) => {
-        return i * 15 + 8;
+        if (i <= 24) {
+          return 15 * i + 15;
+        } else if (i > 24) {
+          return 15 * (i - 25) + 15;
+        }
       })
       .attr("text-anchor", "start")
       .attr("fill", legendSet.legend_text_color)
@@ -846,15 +837,36 @@ class DifferentialPathway extends Component {
 
     let group_legend_container = legend_container
       .append("g")
-      .attr("transform", "translate(0,250)");
+      .attr(
+        "transform",
+        `translate(0,${chart_columns.length > 20 ? 400 : 350})`
+      );
+
+    group_legend_container
+      .append("g")
+      .attr("class", "legend-group-title")
+      .append("text")
+      .text("group")
+      .attr("fill", legendSet.legend_text_color);
+
     group_legend_container
       .selectAll("group-legend-detail")
       .data(groupName)
       .enter()
       .append("rect")
-      .attr("x", 0)
+      .attr("x", (d, i) => {
+        if (i <= 24) {
+          return 0;
+        } else if (i > 24) {
+          return 30;
+        }
+      })
       .attr("y", (d, i) => {
-        return i * 15;
+        if (i <= 24) {
+          return i * 15 + 10;
+        } else if (i > 24) {
+          return (i - 25) * 15 + 10;
+        }
       })
       .attr("height", 8)
       .attr("width", 15)
@@ -871,9 +883,19 @@ class DifferentialPathway extends Component {
       .text(d => {
         return d;
       })
-      .attr("x", 20)
+      .attr("x", (d, i) => {
+        if (i <= 24) {
+          return 20;
+        } else if (i > 24) {
+          return 50;
+        }
+      })
       .attr("y", (d, i) => {
-        return i * 15 + 8;
+        if (i <= 24) {
+          return i * 15 + 18;
+        } else {
+          return (i - 25) * 15 + 18;
+        }
       })
       .attr("text-anchor", "start")
       .attr("fill", legendSet.legend_text_color)
@@ -885,8 +907,216 @@ class DifferentialPathway extends Component {
     removeColPickMethod();
   }
 
+  submitClick = () => {
+    let smap = [];
+    let { topn, level, pathway, treat, resultArr } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      topn: topn,
+      level: level,
+      pathway: pathway,
+      treat: treat,
+      arr: resultArr
+    };
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+    if (!smap.length) {
+      message.warn("对应分组不能为空！");
+      return;
+    }
+    if (topn == "") {
+      message.warn("物种数目不能为空");
+      return;
+    }
+    if (topn.toString() > 50) {
+      message.warn("物种数目不能超过50");
+      return;
+    }
+
+    handleFetchPostJson("imdiv/path2taxa/", {
+      project_id: this.state.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      topn: topn.toString(),
+      level: level,
+      pathway: pathway
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const table_data = [...res.data.table.table_data];
+        const chartData = [...res.data.table.plot_data];
+        const chart_columns = [...chartData[0].matrix[0]],
+          samples = [],
+          newDataArr = [],
+          groupArr = [],
+          groupName = [],
+          groupAndSamples = [];
+        const originalResponse = dataReorganization(table_data);
+        chart_columns.splice(0, 1);
+        chartData.forEach(item => {
+          let obj = {};
+          obj["group"] = item.group;
+          obj["length"] = item.matrix.length - 1;
+          groupArr.push(obj);
+          item.matrix.forEach((data, index) => {
+            let object = [];
+            if (index !== 0) {
+              samples.push(data[0]);
+              let dataBackup = [...data];
+              dataBackup.splice(0, 1);
+              newDataArr.push(dataBackup);
+              groupName.push(item.group);
+              object["sample"] = data[0];
+              object["group"] = item.group;
+              groupAndSamples.push(object);
+            }
+          });
+        });
+
+        const sumArr = [];
+        newDataArr.forEach(item => {
+          let sum = item.reduce(function(prev, cur) {
+            return prev + cur;
+          }, 0);
+          sumArr.push(sum);
+        });
+        const maxScale = d3.max(sumArr, item => {
+          return item;
+        });
+
+        this.setState(
+          {
+            samples: samples,
+            chart_columns: chart_columns,
+            newDataArr: newDataArr,
+            maxScale: maxScale,
+            groupArr: groupArr,
+            groupName: [...new Set(groupName)],
+            groupAndSamples: groupAndSamples,
+            chartData: chartData,
+            loading: false,
+            reSet: true,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange();
+            this.getPathwayList();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.topn
+      ? {}
+      : {
+          topn: 20,
+          level: "genus",
+          pathway: "1CMET2-PWY"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
+  };
+
+  // 分析记录
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#differentialPathway-plot");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "differentialPathway",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      newPlan,
+      recordValue,
+      renameVisible,
+      renameArr,
+      topn,
+      level,
+      path_list,
+      pathway,
+      dataSource,
+      columns,
+      loading,
+      plainOptions
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -909,6 +1139,24 @@ class DifferentialPathway extends Component {
                 }
                 key="firstTab"
               >
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      renameVisible,
+                      renameArr,
+                      rename: false,
+                      qzv: false
+                    }}
+                  />
+                </div>
                 <div
                   className="project-overview chart-container"
                   style={{
@@ -941,19 +1189,100 @@ class DifferentialPathway extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="abundanceGradeCurve"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={differentialPathway_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
+
+                    <div className="element-detail">
+                      <span className="form-content-label input-label">
+                        通路选择
+                      </span>
+                      <Select
+                        showSearch
+                        placeholder="请选择通路"
+                        optionFilterProp="children"
+                        onChange={this.onChange}
+                        onSearch={this.onSearch}
+                        filterOption={(input, option) =>
+                          option.props.children
+                            .toLowerCase()
+                            .indexOf(input.toLowerCase()) >= 0
+                        }
+                        value={pathway}
+                        dropdownMatchSelectWidth={false}
+                      >
+                        {renderOptionMethod(path_list)}
+                      </Select>
+                    </div>
+
+                    <SelectAnalysisComponent
+                      value={level}
+                      selectOptionsArr={[
+                        "phylum",
+                        "class",
+                        "order",
+                        "family",
+                        "genus",
+                        "species"
+                      ]}
+                      labelName="分类水平"
+                      selectChange={value => this.selectChange("level", value)}
+                      isValue={true}
+                    />
+
+                    <InputAddonAnalysisComponent
+                      inputValue={topn}
+                      inputAnalysisChange={this.inputAnalysisChange}
+                      labelName="物种数目"
+                      placeholder="小于等于50"
+                    />
+                  </div>
+                </div>
                 <div className="button-container">
                   <div
                     className="form-content-button"
@@ -1049,7 +1378,7 @@ class DifferentialPathway extends Component {
                           bg_color={xAxisSet.x_text_color}
                           color_button={"color-button-xAxis-text"}
                           type="tag"
-                          isRotate={false}
+                          isRotate={true}
                           rotateValue={xAxisSet.x_text_rotate}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}
@@ -1061,6 +1390,13 @@ class DifferentialPathway extends Component {
                               "tag"
                             );
                           }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "xAxisSet",
+                              "x_text_rotate"
+                            )
+                          }
                         />
                       </div>
                     </Panel>
