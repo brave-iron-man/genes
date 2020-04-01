@@ -570,31 +570,31 @@ class AbundanceGradeCurve extends Component {
       .enter()
       .append("line")
       .attr("x1", (d, i) => {
-        if (i <= 19) {
+        if (i <= 24) {
           return 0;
-        } else if (i > 19) {
+        } else if (i > 24) {
           return 60;
         }
       })
       .attr("y1", (d, i) => {
-        if (i <= 19) {
-          return i * 20 + 2;
-        } else if (i > 19) {
-          return (i - 20) * 20 + 2;
+        if (i <= 24) {
+          return i * 18 + 2;
+        } else if (i > 24) {
+          return (i - 25) * 18 + 2;
         }
       })
       .attr("x2", (d, i) => {
-        if (i <= 19) {
+        if (i <= 24) {
           return 20;
-        } else if (i > 19) {
+        } else if (i > 24) {
           return 80;
         }
       })
       .attr("y2", (d, i) => {
-        if (i <= 19) {
-          return i * 20 + 2;
-        } else if (i > 19) {
-          return (i - 20) * 20 + 2;
+        if (i <= 24) {
+          return i * 18 + 2;
+        } else if (i > 24) {
+          return (i - 25) * 18 + 2;
         }
       })
       .attr("stroke", (d, i) => {
@@ -611,24 +611,24 @@ class AbundanceGradeCurve extends Component {
         return d;
       })
       .attr("x", (d, i) => {
-        if (i <= 19) {
+        if (i <= 24) {
           return 30;
-        } else if (i > 19) {
+        } else if (i > 24) {
           return 90;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 19) {
-          return i * 20 + 6;
-        } else if (i > 19) {
-          return (i - 20) * 20 + 6;
+        if (i <= 24) {
+          return i * 18 + 6;
+        } else if (i > 24) {
+          return (i - 25) * 18 + 6;
         }
       })
       .style("cursor", "pointer")
       .attr("text-anchor", "start")
       .attr("fill", "#000000")
       .attr("font-family", "Arial")
-      .attr("font-size", "15px")
+      .attr("font-size", "13px")
       .on("mouseover", function(e) {
         const newArr = [];
         if (chartSet.display_method === "group") {
