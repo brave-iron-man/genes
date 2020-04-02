@@ -7,14 +7,14 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectIconColumnComponent,
-  SelectAnalysisComponent,
-  valueArr
+  valueArr,
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { zipiPage_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
 
@@ -26,7 +26,9 @@ class ZipiPage extends Component {
     super(props);
     this.state = {
       chartSet: {
-        color_name: "first_color"
+        color_name: "first_color",
+        dashed: true,
+        text: true
       },
       themeSet: {
         main_title: "",
@@ -66,6 +68,8 @@ class ZipiPage extends Component {
       yScale_min: 0,
       max_size: 0,
       max_r: 5,
+      line: [0.6, 2.5],
+      words: ["Module hubs", "Networks hubs", "Peripherals", "Connectors"],
       chartData: [
         {
           group: "Bacteroidetes",
@@ -289,17 +293,30 @@ class ZipiPage extends Component {
             height: clientHeight
           },
           () => {
-            // this.zipiPage();
+            this.zipiPage();
           }
         );
       }
     }
   };
 
+  checkboxChartChange = (name, value) => {
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.zipiPage();
+      }
+    );
+  };
+
   selectChartChange = (value, obj_name, name) => {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
-    // this.zipiPage();
+    this.zipiPage();
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -466,7 +483,9 @@ class ZipiPage extends Component {
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      line,
+      words
     } = this.state;
     d3.selectAll(".charts")
       .select("svg")
@@ -581,7 +600,7 @@ class ZipiPage extends Component {
       .enter()
       .append("circle")
       .attr("class", d => {
-        return `circle-details-${d.group}`;
+        return `circle-details-${stripscript(d.group)}`;
       })
       .attr("cx", d => {
         return xScale(d.pi_value);
@@ -594,7 +613,99 @@ class ZipiPage extends Component {
       })
       .attr("fill", d => {
         return valueArr[chartSet.color_name][groupArr.indexOf(d.group)];
+      })
+      .attr("cursor", "pointer")
+      .on("mouseover", function(e) {
+        d3.select(".tips-content1")
+          .style("display", "block")
+          .style("left", xScale(e.pi_value) + 15 + "px")
+          .style("top", yScale(e.zi_value) - 40 + "px");
+        d3.select(".data-tips1").text(e.pi_value);
+        d3.select(".value-tips1").text(e.zi_value);
+        d3.select(".group-tips1").text(e.group);
+      })
+      .on("mouseout", function() {
+        d3.select(".tips-content1").style("display", "none");
       });
+
+    const lineArr = [];
+    lineArr[0] = {};
+    lineArr[1] = {};
+    lineArr[0]["x1"] = xScale(line[0]);
+    lineArr[0]["y1"] = height - margin.bottom;
+    lineArr[0]["x2"] = xScale(line[0]);
+    lineArr[0]["y2"] = margin.top;
+    lineArr[1]["x1"] = margin.left;
+    lineArr[1]["y1"] = yScale(line[1]);
+    lineArr[1]["x2"] = width - margin.right;
+    lineArr[1]["y2"] = yScale(line[1]);
+
+    svg
+      .append("g")
+      .attr("class", "line-container")
+      .selectAll(".line-details")
+      .data(lineArr)
+      .enter()
+      .append("line")
+      .attr("class", "line-details")
+      .attr("x1", d => {
+        return d.x1;
+      })
+      .attr("y1", d => {
+        return d.y1;
+      })
+      .attr("x2", d => {
+        return d.x2;
+      })
+      .attr("y2", d => {
+        return d.y2;
+      })
+      .attr("stroke", "#000000")
+      .style("stroke-dasharray", "5,5")
+      .attr("stroke-width", "1")
+      .attr("opacity", chartSet.dashed ? "1" : "0");
+
+    const wordsArr = [];
+    wordsArr[0] = {};
+    wordsArr[1] = {};
+    wordsArr[2] = {};
+    wordsArr[3] = {};
+
+    wordsArr[0]["x"] = margin.left + 10;
+    wordsArr[0]["y"] = margin.top + 20;
+    wordsArr[1]["x"] = width - margin.right - 10;
+    wordsArr[1]["y"] = margin.top + 20;
+    wordsArr[2]["x"] = margin.left + 10;
+    wordsArr[2]["y"] = height - margin.bottom - 10;
+    wordsArr[3]["x"] = width - margin.right - 10;
+    wordsArr[3]["y"] = height - margin.bottom - 10;
+
+    svg
+      .append("g")
+      .attr("class", "words-container")
+      .selectAll(".words-details")
+      .data(wordsArr)
+      .enter()
+      .append("text")
+      .attr("class", "words-details")
+      .text((d, i) => {
+        return words[i];
+      })
+      .attr("x", d => {
+        return d.x;
+      })
+      .attr("y", d => {
+        return d.y;
+      })
+      .attr("text-anchor", (d, i) => {
+        if (i == 0 || i == 2) {
+          return "start";
+        } else {
+          return "end";
+        }
+      })
+      .attr("fill", "#000000")
+      .attr("opacity", !chartSet.dashed ? "0" : chartSet.text ? "1" : "0");
 
     const legend_container = svg
       .append("g")
@@ -632,9 +743,15 @@ class ZipiPage extends Component {
       .on("mouseover", e => {
         groupArr.forEach(item => {
           if (e === item) {
-            d3.selectAll(`.circle-details-${e}`).attr("opacity", "1");
+            d3.selectAll(`.circle-details-${stripscript(e)}`).attr(
+              "opacity",
+              "1"
+            );
           } else {
-            d3.selectAll(`.circle-details-${item}`).attr("opacity", "0.1");
+            d3.selectAll(`.circle-details-${stripscript(item)}`).attr(
+              "opacity",
+              "0.2"
+            );
           }
         });
       })
@@ -680,7 +797,22 @@ class ZipiPage extends Component {
                     marginTop: "10px"
                   }}
                 >
-                  <div className="charts"></div>
+                  <div className="charts">
+                    <div className="tips-content1">
+                      <div>
+                        <span>pi</span>
+                        <span className="data-tips1"></span>
+                      </div>
+                      <div>
+                        <span>zi</span>
+                        <span className="value-tips1"></span>
+                      </div>
+                      <div>
+                        <span>group</span>
+                        <span className="group-tips1"></span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </TabPane>
               <TabPane
@@ -741,6 +873,25 @@ class ZipiPage extends Component {
                                 "color_name"
                               )
                             }
+                          />
+
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加虚线"
+                            checked={chartSet.dashed}
+                            checkboxChartChange={value =>
+                              this.checkboxChartChange("dashed", value)
+                            }
+                          />
+
+                          <CheckboxComponent
+                            labelName=""
+                            checkboxName="添加文字"
+                            checked={chartSet.text}
+                            checkboxChartChange={value =>
+                              this.checkboxChartChange("text", value)
+                            }
+                            disabled={!chartSet.dashed}
                           />
                         </div>
                       </div>

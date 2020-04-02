@@ -1,11 +1,14 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Select } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  renderOptionMethod
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   SelectAnalysisComponent,
@@ -15,10 +18,30 @@ import store from "../../../redux/config/Store";
 import { differenceAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
+const long_chapter = "4_beta_div/4.4_group_diff";
+const chapter = "group_diff";
 
 class DifferenceAnalysis extends Component {
   constructor(props) {
@@ -88,7 +111,18 @@ class DifferenceAnalysis extends Component {
           matrix: [4, 3.7, 3.6, 3.4, 3.2],
           otherSpot: [2.3, 2.5]
         }
-      ]
+      ],
+
+      method: "bray_curtis",
+      test: "permanova",
+
+      treat: "",
+      recordValue: "origin",
+      newPlan: true,
+      activeKey: "1",
+      resultArr: [],
+      renameArr: [],
+      renameVisible: false
     };
   }
 
@@ -137,11 +171,17 @@ class DifferenceAnalysis extends Component {
             height: clientHeight * 0.85
           },
           () => {
-            // this.differenceAnalysis();
+            this.differenceAnalysis();
           }
         );
       }
     }
+  };
+
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -226,7 +266,7 @@ class DifferenceAnalysis extends Component {
           d3.select(".main-title-text").attr("fill", `#${hex}`);
         } else if (obj_name === "chartSet") {
           chartSet[name] = `#${hex}`;
-          // this.differenceAnalysis();
+          this.differenceAnalysis();
         } else if (obj_name === "xAxisSet") {
           xAxisSet[name] = `#${hex}`;
           if (name === "x_title_color") {
@@ -604,8 +644,133 @@ class DifferenceAnalysis extends Component {
     return pathStr;
   };
 
+  submitClick = () => {
+    let smap = [];
+    let { method, test, treat, resultArr } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      treat: treat,
+      arr: resultArr,
+      method: method,
+      test: test
+    };
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+
+    handleFetchPostJson("imdiv/path2taxa/", {
+      project_id: this.state.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      method: method,
+      test: test
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({}, () => {
+          this.setState({
+            reSet: false
+          });
+          this.resizeChange();
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.method
+      ? {}
+      : {
+          method: "bray_curtis",
+          test: "permanova"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
+  };
+
+  // 分析记录
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#createNetwork");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "differentialAnalysis",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      newPlan,
+      recordValue,
+      renameVisible,
+      renameArr,
+      method,
+      test
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -628,6 +793,34 @@ class DifferenceAnalysis extends Component {
                 }
                 key="firstTab"
               >
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      renameVisible,
+                      renameArr,
+                      rename: false,
+                      qzv: false
+                    }}
+                  />
+                </div>
+                <div
+                  style={{ position: "absolute", top: "63px", left: "320px" }}
+                >
+                  <span style={{ marginRight: "10px", fontSize: "15px" }}>
+                    选择组别：
+                  </span>
+                  <Select value={"A"}>
+                    {renderOptionMethod(["A", "B", "C", "D", "E"])}
+                  </Select>
+                </div>
                 <div
                   className="project-overview chart-container"
                   style={{
@@ -653,14 +846,63 @@ class DifferenceAnalysis extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={differenceAnalysis_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={method}
+                      selectOptionsArr={[
+                        "jaccard",
+                        "abund_jaccard",
+                        "bray_curtis",
+                        "canberra",
+                        "unweighted_unifrac",
+                        "weighted_unifrac"
+                      ]}
+                      labelName="距离算法"
+                      selectChange={value => this.selectChange("method", value)}
+                      isValue={true}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={test}
+                      selectOptionsArr={[
+                        "permanova",
+                        "anosim",
+                        "permdisp",
+                        "adonis"
+                      ]}
+                      labelName="检验方法"
+                      selectChange={value => this.selectChange("test", value)}
+                      isValue={true}
+                    />
+                  </div>
+                </div>
                 <div className="button-container">
                   <div
                     className="form-content-button"

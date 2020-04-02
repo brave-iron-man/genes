@@ -1,13 +1,15 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Input } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectAnalysisComponent,
-  ColpickComponent
+  ColpickComponent,
+  InputAddonAnalysisComponent,
+  RadioAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -15,17 +17,40 @@ import store from "../../../redux/config/Store";
 import { createNetwork_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
 const colorArr = ["#3B4992", "#EE0000", "#008B45"];
+
+const long_chapter = "6_network/6.1_construction";
+const chapter = "construction";
 
 class CreateNetwork extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
       chartSet: {
         line_color: "#000000"
       },
@@ -113,7 +138,21 @@ class CreateNetwork extends Component {
         [0.81, 130],
         [0.83, 120],
         [0.85, 110]
-      ]
+      ],
+
+      otu_size: 10,
+      otu_freq: "",
+      auto_r: true,
+      pos_r: 0.6,
+      neg_r: 0.6,
+
+      treat: "",
+      recordValue: "origin",
+      newPlan: true,
+      activeKey: "1",
+      resultArr: [],
+      renameArr: [],
+      renameVisible: false
     };
   }
 
@@ -153,6 +192,18 @@ class CreateNetwork extends Component {
         );
       }
     }
+  };
+
+  inputAnalysisChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  radioChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -576,8 +627,143 @@ class CreateNetwork extends Component {
       .attr("text-anchor", "start");
   };
 
+  // otu_size: 10,
+  // otu_freq: "",
+  // auto_r: true,
+  // pos_r: 0.6,
+  // neg_r: 0.6,
+
+  submitClick = () => {
+    let smap = [];
+    let { method, test, treat, resultArr } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      treat: treat,
+      arr: resultArr,
+      method: method,
+      test: test
+    };
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+
+    handleFetchPostJson("imdiv/path2taxa/", {
+      project_id: this.state.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      method: method,
+      test: test
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({}, () => {
+          this.setState({
+            reSet: false
+          });
+          this.resizeChange();
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.method
+      ? {}
+      : {
+          method: "bray_curtis",
+          test: "permanova"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
+  };
+
+  // 分析记录
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#createNetwork");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "createNetwork",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      newPlan,
+      recordValue,
+      renameVisible,
+      renameArr,
+
+      otu_size,
+      otu_freq,
+      auto_r,
+      pos_r,
+      neg_r
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -600,6 +786,24 @@ class CreateNetwork extends Component {
                 }
                 key="firstTab"
               >
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      renameVisible,
+                      renameArr,
+                      rename: false,
+                      qzv: false
+                    }}
+                  />
+                </div>
                 <div
                   className="project-overview chart-container"
                   style={{
@@ -625,14 +829,100 @@ class CreateNetwork extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={createNetwork_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
+                    <span
+                      className="form-content-label input-label"
+                      style={{ marginBottom: "10px" }}
+                    >
+                      数据过滤
+                    </span>
+                    <InputAddonAnalysisComponent
+                      inputValue={otu_size}
+                      inputAnalysisChange={value => {
+                        this.inputAnalysisChange("otu_size", value);
+                      }}
+                      labelName="物种"
+                      leftTip="丰度低于"
+                      placeholder="[3,30]"
+                    />
+                    <InputAddonAnalysisComponent
+                      inputValue={otu_freq}
+                      inputAnalysisChange={value => {
+                        this.inputAnalysisChange("otu_freq", value);
+                      }}
+                      labelName=""
+                      leftTip="频数低于"
+                      placeholder="[5,20]"
+                    />
+
+                    <span
+                      className="form-content-label input-label"
+                      style={{ marginBottom: "10px" }}
+                    >
+                      相似度阈值
+                    </span>
+
+                    <RadioAnalysisComponent
+                      labelName=""
+                      radioValue={auto_r}
+                      radioList={[
+                        { value: true, name: "自动取值" },
+                        {
+                          value: false,
+                          name: "手动输入"
+                        }
+                      ]}
+                      radioChange={value => this.radioChange(value, "auto_r")}
+                      isValue={true}
+                    />
+                    <InputAddonAnalysisComponent
+                      inputValue={pos_r}
+                      inputAnalysisChange={value => {
+                        this.inputAnalysisChange("pos_r", value);
+                      }}
+                      labelName=""
+                      leftTip="正向关"
+                      placeholder="[0.6,1]"
+                      isDisabled={auto_r}
+                    />
+                    <InputAddonAnalysisComponent
+                      inputValue={neg_r}
+                      inputAnalysisChange={value => {
+                        this.inputAnalysisChange("neg_r", value);
+                      }}
+                      labelName=""
+                      leftTip="负相关"
+                      placeholder="[0.6,1]"
+                      isDisabled={auto_r}
+                    />
+                  </div>
+                </div>
                 <div className="button-container">
                   <div
                     className="form-content-button"
