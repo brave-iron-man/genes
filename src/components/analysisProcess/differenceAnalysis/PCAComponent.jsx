@@ -43,7 +43,7 @@ import {
 import { pcoaAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import { taxa_score } from "../../../utils/taxaScore"
+import { taxa_score } from "../../../utils/taxaScore";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -244,8 +244,9 @@ let yAxisSet = {
   y_title_color: "#000000",
   y_text_color: "#000000"
 };
-const long_chapter = "4_beta_div/4.1_pcoa";
-const chapter = "pcoa";
+
+const long_chapter = "5_comparison/5.3_pca";
+const chapter = "pca";
 let padding = { top: 60, right: 150, bottom: 60, left: 80 };
 let scatterPadding = {
   top: 50,
@@ -267,8 +268,7 @@ class PcoaAnalysis extends Component {
       reSet: false,
       loading: false,
 
-      symbolObj: {
-      },
+      symbolObj: {},
       chartSet: {
         ...chartSet
       },
@@ -339,7 +339,7 @@ class PcoaAnalysis extends Component {
       activeKey: "1",
       treat: "",
       resultArr: [],
-      method: "weighted_unifrac",
+      level: "genus",
       c_level: "0.95"
     };
     this.project_id =
@@ -381,30 +381,60 @@ class PcoaAnalysis extends Component {
     }, 1000);
   };
 
+  // 图形类别
   chartTypeChange = value => {
-    let obj = value === "PCA" ? {
-
-    }: {
-    };
-    
-    this.setState({
-      chartSet: { ...chartSet },
-      themeSet: { ...themeSet },
-      xAxisSet: { ...xAxisSet },
-      yAxisSet: { ...yAxisSet },
-    })
-    d3.select(".svg-scatter").style("display", value === "scatter" ? "block": "none");
-    d3.select(".svg-pca").style("display", value === "PCA" ? "block": "none");
+    let obj = {};
+    let { checkedArr, selected, selectLeftArr, symbolObj } = this.state;
     if (value === "PCA") {
-      this.chartUpdate();
-    } else {
-      if (d3.select(".svg-scatter").empty()) {
-        this.drawScatter();
-      } else {
-        this.scatterUpate();
+      checkedArr.forEach((item, index) => {
+        checkedArr[index].checked = false;
+        selected[index] = false;
+      });
+      selected[0] = true;
+      for (let i in symbolObj) {
+        symbolObj[i] = d3.symbolCircle;
       }
+      obj = {
+        checkedArr,
+        selected,
+        symbolObj,
+        axisType: "PC1_PC2",
+        selectRightValue: "circle",
+        selectLeftValue: selectLeftArr[0].name
+      };
     }
-  }
+
+    this.setState(
+      {
+        ...obj,
+        startIndex: 0,
+        endIndex: 1,
+        chartSet: {
+          ...chartSet,
+          selectValue: value
+        },
+        themeSet: { ...themeSet },
+        xAxisSet: { ...xAxisSet },
+        yAxisSet: { ...yAxisSet }
+      },
+      () => {
+        if (value === "PCA") {
+          this.chartUpdate();
+        } else {
+          if (d3.select(".svg-scatter").empty()) {
+            this.drawScatter();
+          } else {
+            this.scatterUpdate();
+          }
+        }
+      }
+    );
+    d3.select(".svg-scatter").style(
+      "display",
+      value === "scatter" ? "block" : "none"
+    );
+    d3.select(".svg-pca").style("display", value === "PCA" ? "block" : "none");
+  };
   searchChangeDebounce = debounce(value => {
     this.searchChange(value);
   });
@@ -589,7 +619,11 @@ class PcoaAnalysis extends Component {
               startIndex
             },
             () => {
-              this.chartUpdate();
+              if (chartSet.selectValue === "PCA") {
+                this.chartUpdate();
+              } else {
+                this.scatterUpdate();
+              }
             }
           );
         }
@@ -606,13 +640,17 @@ class PcoaAnalysis extends Component {
               endIndex
             },
             () => {
-              this.chartUpdate();
+              if (chartSet.selectValue === "PCA") {
+                this.chartUpdate();
+              } else {
+                this.scatterUpdate();
+              }
             }
           );
         }
       } else {
         this.setState({}, () => {
-          this.chartUpdate();
+          this.scatterUpdate();
         });
       }
     }
@@ -624,6 +662,7 @@ class PcoaAnalysis extends Component {
 
   inputChartChange = (value, obj_name, name) => {
     const {
+      chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
@@ -633,13 +672,27 @@ class PcoaAnalysis extends Component {
     } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
-      d3.select(".t-title-pca text").text(value);
+      if (chartSet.selectValue === "PCA") {
+        d3.select(".t-title-pca text").text(value);
+      } else {
+        d3.select(".t-title-scatter text").text(value);
+      }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-      d3.select(".x-title-pca text").text(`${value}[${title[startIndex]}]`);
+      if (chartSet.selectValue === "PCA") {
+        d3.select(".x-title-pca text").text(`${value}[${title[startIndex]}]`);
+      } else {
+        d3.select(".x-title-scatter text").text(
+          `${value}[${title[startIndex]}]`
+        );
+      }
     } else {
       yAxisSet[name] = value;
-      d3.select(".y-title-pca text").text(`${value}[${title[endIndex]}]`);
+      if (chartSet.selectValue === "PCA") {
+        d3.select(".y-title-pca text").text(`${value}[${title[endIndex]}]`);
+      } else {
+        d3.select(".y-title-scatter text").text(`${value}[${title[endIndex]}]`);
+      }
     }
     this.setState({
       themeSet,
@@ -649,7 +702,7 @@ class PcoaAnalysis extends Component {
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
     let tTitle = d3.select(".t-title-pca text");
     let xTitle = d3.select(".x-title-pca text");
     let yTitle = d3.select(".y-title-pca text");
@@ -659,45 +712,85 @@ class PcoaAnalysis extends Component {
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
-        tTitle.attr("font-family", value);
+        if (chartSet.selectValue === "PCA") {
+          tTitle.attr("font-family", value);
+        } else {
+          d3.select(".t-title-scatter text").attr("font-family", value);
+        }
       } else {
         themeSet["main_title_size"] = value;
-        tTitle.attr("font-size", value);
+        if (chartSet.selectValue === "PCA") {
+          tTitle.attr("font-size", value);
+        } else {
+          d3.select(".t-title-scatter text").attr("font-size", value);
+        }
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
           xAxisSet["x_title_font"] = value;
-          xTitle.attr("font-family", value);
+          if (chartSet.selectValue === "PCA") {
+            xTitle.attr("font-family", value);
+          } else {
+            d3.select(".x-title-scatter text").attr("font-family", value);
+          }
         } else {
           xAxisSet["x_title_size"] = value;
-          xTitle.attr("font-size", value);
+          if (chartSet.selectValue === "PCA") {
+            xTitle.attr("font-size", value);
+          } else {
+            d3.select(".x-title-scatter text").attr("font-size", value);
+          }
         }
       } else {
         if (type === "font") {
           xAxisSet["x_text_font"] = value;
-          xStyle.attr("font-family", value);
+          if (chartSet.selectValue === "PCA") {
+            xStyle.attr("font-family", value);
+          } else {
+            d3.selectAll(".xAxis-scatter text").attr("font-family", value);
+          }
         } else {
           xAxisSet["x_text_size"] = value;
-          xStyle.attr("font-size", value);
+          if (chartSet.selectValue === "PCA") {
+            xStyle.attr("font-size", value);
+          } else {
+            d3.selectAll(".xAxis-scatter text").attr("font-size", value);
+          }
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
           yAxisSet["y_title_font"] = value;
-          yTitle.attr("font-family", value);
+          if (chartSet.selectValue === "PCA") {
+            yTitle.attr("font-family", value);
+          } else {
+            d3.select(".y-title-scatter text").attr("font-family", value);
+          }
         } else {
           yAxisSet["y_title_size"] = value;
-          yTitle.attr("font-size", value);
+          if (chartSet.selectValue === "PCA") {
+            yTitle.attr("font-size", value);
+          } else {
+            d3.select(".y-title-scatter text").attr("font-size", value);
+          }
         }
       } else {
         if (type === "font") {
           yAxisSet["y_text_font"] = value;
-          yStyle.attr("font-family", value);
+          if (chartSet.selectValue === "PCA") {
+            yStyle.attr("font-family", value);
+          } else {
+            d3.selectAll(".yAxis-scatter text").attr("font-family", value);
+          }
         } else {
           yAxisSet["y_text_size"] = value;
-          yStyle.attr("font-size", value);
+          if (chartSet.selectValue === "PCA") {
+            yStyle.attr("font-size", value);
+          } else {
+            d3.selectAll(".yAxis-scatter text").attr("font-size", value);
+          }
         }
       }
     }
@@ -710,7 +803,7 @@ class PcoaAnalysis extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -879,17 +972,19 @@ class PcoaAnalysis extends Component {
     );
   };
 
-  scatterRangeChange = e => {
-    if (!e.target.value || e.target.value <= 20 && rangeRe.test(e.target.value)) {
+  scatterRangeChange = (e, name) => {
+    const { chartSet } = this.state;
+    if (
+      !e.target.value ||
+      (e.target.value <= 20 && rangeRe.test(e.target.value))
+    ) {
+      chartSet[name] = e.target.value;
       this.setState({
-        chartSet: {
-          scatterRange: e.target.value
-        }
-      })
-      // d3.selectAllll(".symbol-scatter path").attr("d", d3.symbol().type())
+        chartSet
+      });
+      this.scatterUpdate();
     }
-    
-  }
+  };
 
   selectLeftChange = value => {
     const { chartSet } = this.state;
@@ -920,9 +1015,14 @@ class PcoaAnalysis extends Component {
   // 透明度
   transparencyChange = value => {
     const { chartSet } = this.state;
-    chartSet.opacity = value;
-    d3.selectAll(".ellipse-pca polygon").attr("fill-opacity", value);
-    d3.selectAll(".hull-pca polygon").attr("fill-opacity", value);
+    if (chartSet.selectValue === "PCA") {
+      chartSet.opacity = value;
+      d3.selectAll(".ellipse-pca polygon").attr("fill-opacity", value);
+      d3.selectAll(".hull-pca polygon").attr("fill-opacity", value);
+    } else {
+      chartSet.scatterOpacity = value;
+      d3.selectAll(".symbol-scatter path").attr("fill-opacity", value);
+    }
     this.setState({
       chartSet
     });
@@ -1884,10 +1984,9 @@ class PcoaAnalysis extends Component {
     return arr;
   };
 
-
   // 画散点图
   drawScatter = () => {
-    const {width, height } = this.state;
+    const { width, height } = this.state;
     let svg = d3
       .select("#pcoa-container")
       .append("svg")
@@ -1896,41 +1995,32 @@ class PcoaAnalysis extends Component {
       .attr("height", height);
 
     // 画X轴
-    svg
-    .append("g")
-    .attr("class", "xAxis-scatter");
+    svg.append("g").attr("class", "xAxis-scatter");
 
     // 画Y轴
-    svg
-      .append("g")
-      .attr("class", "yAxis-scatter"); 
+    svg.append("g").attr("class", "yAxis-scatter");
 
     // X轴的最外线
     let lineXAxis = svg
-     .append("g")
-     .attr("class", "line-xAxis-scatter")
-     .append("line");  
+      .append("g")
+      .attr("class", "line-xAxis-scatter")
+      .append("line");
 
     // Y轴的最外线
     let lineYAxis = svg
-     .append("g")
-     .attr("class", "line-yAxis-scatter")
-     .append("line");  
-
-    svg
-     .append("g")
-     .attr("class", "symbol-sample-scatter");
-
-     svg
       .append("g")
-      .attr("class", "symbol-scatter")
+      .attr("class", "line-yAxis-scatter")
+      .append("line");
 
-    
+    svg.append("g").attr("class", "symbol-sample-scatter");
+
+    svg.append("g").attr("class", "symbol-scatter");
+
     svg
       .append("g")
       .attr("class", "t-title-scatter")
       .append("text");
-   
+
     svg
       .append("g")
       .attr("class", "x-title-scatter")
@@ -1939,11 +2029,11 @@ class PcoaAnalysis extends Component {
     svg
       .append("g")
       .attr("class", "y-title-scatter")
-      .append("text");  
-    this.scatterUpate();
+      .append("text");
+    this.scatterUpdate();
   };
   // 散点图数据处理
-  scatterData = (params) => {
+  scatterData = params => {
     const { startIndex, endIndex, width, height } = this.state;
     let arr = [];
     params.forEach((item, index) => {
@@ -1984,19 +2074,26 @@ class PcoaAnalysis extends Component {
     d3.select(".xAxis-scatter")
       .attr(
         "transform",
-        "translate(" + scatterPadding.left + ", " + (height - scatterPadding.top) + ")"
+        "translate(" +
+          scatterPadding.left +
+          ", " +
+          (height - scatterPadding.top) +
+          ")"
       )
       .call(sxAxis);
 
     // 画Y轴
     d3.select(".yAxis-scatter")
-      .attr("transform", "translate(" + scatterPadding.left + ", " + scatterPadding.top + ")")
+      .attr(
+        "transform",
+        "translate(" + scatterPadding.left + ", " + scatterPadding.top + ")"
+      )
       .call(syAxis);
-  }
+  };
 
   // X轴、Y轴最外线
   scatterLineOuter = () => {
-      d3.select(".line-xAxis-scatter line")
+    d3.select(".line-xAxis-scatter line")
       .attr("x1", this.sxScale(this.sxDomain[0]) + scatterPadding.left)
       .attr("y1", this.syScale(this.syDomain[1]) + scatterPadding.top)
       .attr("x2", this.sxScale(this.sxDomain[1]) + scatterPadding.left)
@@ -2004,21 +2101,23 @@ class PcoaAnalysis extends Component {
       .attr("stroke", "currentColor")
       .attr("stroke-width", 1);
 
-      d3.select(".line-yAxis-scatter line")
+    d3.select(".line-yAxis-scatter line")
       .attr("x1", this.sxScale(this.sxDomain[1]) + scatterPadding.left)
       .attr("y1", this.syScale(this.syDomain[0]) + scatterPadding.top)
       .attr("x2", this.sxScale(this.sxDomain[1]) + scatterPadding.left)
       .attr("y2", this.syScale(this.syDomain[1]) + scatterPadding.top)
       .attr("stroke", "currentColor")
       .attr("stroke-width", 1);
-    }
+  };
 
   // 散点图更新
-  scatterUpate = () => {
+  scatterUpdate = () => {
     const { chartSet, taxaScore, startIndex, endIndex } = this.state;
     this.scatterData(taxaScore);
 
-    let textUpate = d3.select(".symbol-sample-scatter").selectAll("text")
+    let textUpate = d3
+      .select(".symbol-sample-scatter")
+      .selectAll("text")
       .data(taxaScore);
     let textEnter = textUpate.enter();
     let textExit = textUpate.exit();
@@ -2038,7 +2137,9 @@ class PcoaAnalysis extends Component {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
       .attr("visibility", function(d, i) {
-        return Number(chartSet.scatterRange) && i <= chartSet.scatterRange ? "visible" : "hidden";
+        return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
+          ? "visible"
+          : "hidden";
       })
       .attr("text-anchor", "middle")
       .attr("dy", -8);
@@ -2059,15 +2160,18 @@ class PcoaAnalysis extends Component {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
       .attr("visibility", function(d, i) {
-        return Number(chartSet.scatterRange) && i <= chartSet.scatterRange ? "visible" : "hidden";
+        return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
+          ? "visible"
+          : "hidden";
       })
       .attr("text-anchor", "middle")
       .attr("dy", -8);
 
     textExit.remove();
-    let update = d3.select(".symbol-scatter")
-    .selectAll("path")
-    .data(taxaScore);
+    let update = d3
+      .select(".symbol-scatter")
+      .selectAll("path")
+      .data(taxaScore);
     let enter = update.enter();
     let exit = update.exit();
     update
@@ -2132,31 +2236,31 @@ class PcoaAnalysis extends Component {
     this.sxAxisTitle();
     this.syAxisTitle();
     this.scatterMouse();
-  }
+  };
 
   // 散点鼠标事件
   scatterMouse = () => {
     const { startIndex, endIndex } = this.state;
     d3.selectAll(".symbol-scatter path")
-    .on("mouseover", function(d, i) {
-      d3.select(this).attr("d", d3.symbol().size(100));
-      d3.select(".svgtooltip")
-        .html(
-          `<div>X轴：${d[startIndex + 1]}</div><div>Y轴：${
-            d[endIndex + 1]
-          }</div><div>sample: ${d[0]}</div>`
-        )
-        .style("left", `${d3.event.pageX + 15}px`)
-        .style("top", `${d3.event.pageY - 27}px`)
-        .style("background", "rgba(255, 255,  255, .8)")
-        .style("visibility", "visible")
-        .style("border-color", d3.select(this).attr("color"));
-    })
-    .on("mouseout", function(d, i) {
-      d3.select(this).attr("d", d3.symbol().size(50));
-      d3.select(".svgtooltip").style("visibility", "hidden");
-    });
-  }
+      .on("mouseover", function(d, i) {
+        d3.select(this).attr("d", d3.symbol().size(100));
+        d3.select(".svgtooltip")
+          .html(
+            `<div>X轴：${d[startIndex + 1]}</div><div>Y轴：${
+              d[endIndex + 1]
+            }</div><div>sample: ${d[0]}</div>`
+          )
+          .style("left", `${d3.event.pageX + 15}px`)
+          .style("top", `${d3.event.pageY - 27}px`)
+          .style("background", "rgba(255, 255,  255, .8)")
+          .style("visibility", "visible")
+          .style("border-color", d3.select(this).attr("color"));
+      })
+      .on("mouseout", function(d, i) {
+        d3.select(this).attr("d", d3.symbol().size(50));
+        d3.select(".svgtooltip").style("visibility", "hidden");
+      });
+  };
 
   // X轴坐标样式
   sxAxisStyle = () => {
@@ -2181,10 +2285,14 @@ class PcoaAnalysis extends Component {
   // 主题标题
   sthemeTitle = () => {
     const { width, themeSet } = this.state;
-      d3.select("t-title-scatter")
+    d3.select(".t-title-scatter")
       .select("text")
       .text(`${themeSet.main_title}`)
-      .attr("x", (width - scatterPadding.left - scatterPadding.right) / 2 + scatterPadding.left)
+      .attr(
+        "x",
+        (width - scatterPadding.left - scatterPadding.right) / 2 +
+          scatterPadding.left
+      )
       .attr("y", 40)
       .attr("text-anchor", "middle")
       .attr("fill", `${themeSet.main_title_color}`)
@@ -2194,10 +2302,14 @@ class PcoaAnalysis extends Component {
   // X轴标题
   sxAxisTitle = () => {
     const { width, height, title, startIndex, xAxisSet } = this.state;
-      d3.select(".x-title-scatter")
+    d3.select(".x-title-scatter")
       .select("text")
       .text(`${xAxisSet.x_title}[${title[startIndex]}]`)
-      .attr("x", (width - scatterPadding.left - scatterPadding.right) / 2 + scatterPadding.left)
+      .attr(
+        "x",
+        (width - scatterPadding.left - scatterPadding.right) / 2 +
+          scatterPadding.left
+      )
       .attr("y", `${height - 10}`)
       .attr("text-anchor", "middle")
       .attr("fill", `${xAxisSet.x_title_color}`)
@@ -2207,7 +2319,7 @@ class PcoaAnalysis extends Component {
   // Y轴标题
   syAxisTitle = () => {
     const { title, endIndex, yAxisSet } = this.state;
-      d3.select(".y-title-scatter")
+    d3.select(".y-title-scatter")
       .select("text")
       .text(`${yAxisSet.y_title}[${title[endIndex]}]`)
       .attr("x", "10")
@@ -2223,7 +2335,7 @@ class PcoaAnalysis extends Component {
 
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr, method, c_level } = this.state;
+    let { treat, resultArr, level, c_level } = this.state;
     if (!resultArr.length) return;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
@@ -2248,7 +2360,7 @@ class PcoaAnalysis extends Component {
       chapter: chapter,
       smap: smap,
       jmap: jmap,
-      method: method,
+      level: level,
       c_level: c_level
     }).then(res => {
       if (res && res.data && res.data.code === 2000) {
@@ -2320,7 +2432,7 @@ class PcoaAnalysis extends Component {
             xAxisSet: { ...xAxisSet },
             yAxisSet: { ...yAxisSet },
             c_level: res.data.c_level,
-            method: res.data.dist,
+            level: "genus",
             lineAdd: res.data.table.line_add,
             chartType: res.data.table.type,
             xyAxis: res.data.table.axis,
@@ -2350,7 +2462,6 @@ class PcoaAnalysis extends Component {
             this.setState({
               reSet: false
             });
-            
           }
         );
       } else {
@@ -2428,13 +2539,13 @@ class PcoaAnalysis extends Component {
       selectLeftValue,
       selectRightValue,
       selectLeftArr,
-      method,
+      level,
       c_level,
       tab,
       tableTitle,
       xyAxis,
       chartType,
-      iconSelectedArr,
+      iconSelectedArr
     } = this.state;
     const menu = (
       <Menu>
@@ -2516,25 +2627,25 @@ class PcoaAnalysis extends Component {
                       }}
                     />
                   </div>
-                 <div>
-                   <SelectOwnComponent 
-                    {...{
-                      labelName: "图形类别",
-                      selectValue: chartSet.selectValue,
-                      selectArr: [
-                        {
-                          value: "PCA",
-                          name: "PCA图"
-                        },
-                        {
-                          value: "scatter",
-                          name: "载荷图"
-                        }
-                      ],
-                      selectChange: this.chartTypeChange
-                    }}
-                   />
-                 </div>
+                  <div>
+                    <SelectOwnComponent
+                      {...{
+                        labelName: "图形类别",
+                        selectValue: chartSet.selectValue,
+                        selectArr: [
+                          {
+                            value: "PCA",
+                            name: "PCA图"
+                          },
+                          {
+                            value: "scatter",
+                            name: "载荷图"
+                          }
+                        ],
+                        selectChange: this.chartTypeChange
+                      }}
+                    />
+                  </div>
                   <div
                     id="pcoa-container"
                     style={{
@@ -2637,16 +2748,18 @@ class PcoaAnalysis extends Component {
                     />
                     <div style={{ marginTop: 15 }}>
                       <SelectAnalysisComponent
-                        value={method}
+                        value={level}
                         selectOptionsArr={[
-                          "weighted_unifrac",
-                          "jaccard",
-                          "unweighted_unifrac",
-                          "bray_curtis"
+                          "phylum",
+                          "class",
+                          "order",
+                          "family",
+                          "genus",
+                          "species"
                         ]}
-                        labelName="距离算法"
+                        labelName="分类水平"
                         selectChange={value =>
-                          this.selectChange("method", value)
+                          this.selectChange("level", value)
                         }
                         isValue={true}
                       />
@@ -2690,7 +2803,13 @@ class PcoaAnalysis extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <div style={chartSet.selectValue === "scatter" ? {display: "none"}: {}}>
+                          <div
+                            style={
+                              chartSet.selectValue === "scatter"
+                                ? { display: "none" }
+                                : {}
+                            }
+                          >
                             <SelectIconColumnComponent
                               value={chartSet.color_name}
                               labelName="图表颜色"
@@ -2701,7 +2820,7 @@ class PcoaAnalysis extends Component {
                                   "color_name"
                                 )
                               }
-                            />  
+                            />
                             <MultiCheckboxComponent
                               {...{
                                 labelName: "图表样式",
@@ -2717,7 +2836,14 @@ class PcoaAnalysis extends Component {
                               }}
                             />
                           </div>
-                          <div className="form-details" style={chartSet.selectValue === "scatter" ? {display: "none"}: {}}>
+                          <div
+                            className="form-details"
+                            style={
+                              chartSet.selectValue === "scatter"
+                                ? { display: "none" }
+                                : {}
+                            }
+                          >
                             <span
                               className="form-label"
                               style={{ verticalAlign: "super" }}
@@ -2732,14 +2858,21 @@ class PcoaAnalysis extends Component {
                               />
                             </div>
                           </div>
-                          <div style={chartSet.selectValue === "PCA" ? {display: "none"}: {}}>
+                          <div
+                            style={
+                              chartSet.selectValue === "PCA"
+                                ? { display: "none" }
+                                : {}
+                            }
+                          >
                             <InputAddonComponent
                               {...{
                                 labelName: "显示物种名",
                                 addonBefore: "TOP",
                                 placeholder: "范围1-20",
                                 inputValue: chartSet.scatterRange,
-                                onChange: this.scatterRangeChange,
+                                onChange: e =>
+                                  this.scatterRangeChange(e, "scatterRange"),
                                 inputAddonStyle: {
                                   marginTop: 15,
                                   marginBottom: 30
@@ -2760,7 +2893,13 @@ class PcoaAnalysis extends Component {
                               }
                             />
                           </div>
-                         <div style={chartSet.selectValue === "scatter" ? {display: "none"}: {}}>
+                          <div
+                            style={
+                              chartSet.selectValue === "scatter"
+                                ? { display: "none" }
+                                : {}
+                            }
+                          >
                             <MultiSelectComponent
                               {...{
                                 labelName: "点的形状",
@@ -2794,8 +2933,14 @@ class PcoaAnalysis extends Component {
                                 )
                               }
                             />
-                         </div>
-                         <div style={chartSet.selectValue === "PCA" ? {display: "none"}: {}}>
+                          </div>
+                          <div
+                            style={
+                              chartSet.selectValue === "PCA"
+                                ? { display: "none" }
+                                : {}
+                            }
+                          >
                             <ColpickComponent
                               label_name="颜色"
                               bg_color={chartSet.scatterColor}
@@ -2807,9 +2952,17 @@ class PcoaAnalysis extends Component {
                               min: 0,
                               max: 1,
                               step: 0.01,
-                              value: chartSet.opacity,
+                              value:
+                                chartSet.selectValue === "PCA"
+                                  ? chartSet.opacity
+                                  : chartSet.scatterOpacity,
                               labelName: "填充透明度",
-                              disabled: chartType === "three" ? false : true,
+                              disabled:
+                                chartSet.selectValue === "scatter"
+                                  ? false
+                                  : chartType === "three"
+                                  ? false
+                                  : true,
                               onChange: this.transparencyChange,
                               iconStyle: {
                                 marginLeft: 10
