@@ -5,12 +5,16 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
+import {
+  SelectAnalysisComponent,
+  MultiSelectComponent,
+  ColpickComponent
+} from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { dominantSpecies_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
 
@@ -18,12 +22,81 @@ const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const colorArr = ["#3B4992", "#EE0000"];
 
+const symbolArr = [
+  {
+    name: (
+      <IconFont
+        icon="icon-round"
+        style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
+      />
+    ),
+    value: "circle"
+  },
+  {
+    name: (
+      <IconFont
+        icon="icon-square"
+        style={{ color: "#ccc", fontSize: 12, marginLeft: 2 }}
+      />
+    ),
+    value: "square"
+  },
+  {
+    name: (
+      <IconFont icon="icon-triangle" style={{ color: "#ccc", fontSize: 13 }} />
+    ),
+    value: "triangle"
+  },
+  {
+    name: <IconFont icon="icon-symbolcross" style={{ color: "#ccc" }} />,
+    value: "cross"
+  },
+  {
+    name: (
+      <IconFont
+        icon="icon-symbolstar"
+        style={{ color: "#ccc", fontSize: 18 }}
+      />
+    ),
+    value: "star"
+  },
+  {
+    name: (
+      <IconFont
+        icon="icon-symboldiamond"
+        style={{ color: "#ccc", fontSize: 20, marginLeft: -2 }}
+      />
+    ),
+    value: "diamond"
+  },
+  {
+    name: <IconFont icon="icon-symbolwye" style={{ color: "#ccc" }} />,
+    value: "wye"
+  }
+];
+
+const symbolIcon = {
+  circle: d3.symbolCircle,
+  cross: d3.symbolCross,
+  diamond: d3.symbolDiamond,
+  square: d3.symbolSquare,
+  star: d3.symbolStar,
+  triangle: d3.symbolTriangle,
+  wye: d3.symbolWye
+};
+
 class DominantSpecies extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      legendColor: [],
+      shapeArr: [],
+      selectLeftArr: [],
+      shapeColor: colorArr[0],
       chartSet: {
-        color_name: "first_color"
+        color_name: "first_color",
+        selectLeftValue: "",
+        selectRightValue: "circle"
       },
       themeSet: {
         main_title: "",
@@ -113,7 +186,7 @@ class DominantSpecies extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    const { chartData } = this.state;
+    const { chartData, chartSet, shapeArr, legendColor } = this.state;
     const xScaleArr = [],
       yScaleArr = [],
       groupArr = [];
@@ -131,11 +204,28 @@ class DominantSpecies extends Component {
       return d;
     });
 
+    chartSet["selectLeftValue"] = [...new Set(groupArr)][0];
+    const newGroup = [...new Set(groupArr)];
+    newGroup.forEach((item, index) => {
+      const obj = {},
+        colorObj = {};
+      obj["name"] = item;
+      obj["shape"] = "circle";
+      colorObj["name"] = item;
+      colorObj["color"] = colorArr[index];
+      shapeArr.push(obj);
+      legendColor.push(colorObj);
+    });
+
     this.setState(
       {
         xScale_max: xScale_max,
         yScale_max: yScale_max,
-        groupArr: [...new Set(groupArr)]
+        groupArr: [...new Set(groupArr)],
+        selectLeftArr: [...new Set(groupArr)],
+        chartSet: chartSet,
+        shapeArr: shapeArr,
+        legendColor: legendColor
       },
       () => {
         this.resizeChange();
@@ -159,6 +249,40 @@ class DominantSpecies extends Component {
         );
       }
     }
+  };
+
+  selectLeftChange = value => {
+    const { chartSet, legendColor } = this.state;
+    let shapeColor = "";
+    chartSet["selectLeftValue"] = value;
+    legendColor.forEach(item => {
+      if (item.name === value) {
+        shapeColor = item.color;
+      }
+    });
+    this.setState({
+      chartSet: chartSet,
+      shapeColor: shapeColor
+    });
+  };
+
+  selectRightChange = value => {
+    const { chartSet, shapeArr } = this.state;
+    chartSet["selectRightValue"] = value;
+    shapeArr.forEach(item => {
+      if (chartSet.selectLeftValue === item.name) {
+        item.shape = value;
+      }
+    });
+    this.setState(
+      {
+        chartSet: chartSet,
+        shapeArr: shapeArr
+      },
+      () => {
+        this.dominantSpecies();
+      }
+    );
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -232,7 +356,7 @@ class DominantSpecies extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendColor, chartSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -241,6 +365,21 @@ class DominantSpecies extends Component {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
           d3.select(".main-title-text").attr("fill", `#${hex}`);
+        } else if (obj_name === "chartSet") {
+          legendColor.forEach(item => {
+            if (item.name === chartSet.selectLeftValue) {
+              item.color = `#${hex}`;
+            }
+          });
+          this.setState(
+            {
+              shapeColor: `#${hex}`,
+              legendColor: legendColor
+            },
+            () => {
+              this.dominantSpecies();
+            }
+          );
         } else if (obj_name === "xAxisSet") {
           xAxisSet[name] = `#${hex}`;
           if (name === "x_title_color") {
@@ -304,6 +443,15 @@ class DominantSpecies extends Component {
         );
       });
     }
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet",
+          "chartSet",
+          "line_color"
+        );
+      });
+    }
   };
 
   componentWillUnmount() {
@@ -322,7 +470,9 @@ class DominantSpecies extends Component {
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      shapeArr,
+      legendColor
     } = this.state;
     d3.selectAll(".charts")
       .select("svg")
@@ -430,22 +580,56 @@ class DominantSpecies extends Component {
       .attr("font-size", themeSet.main_title_size)
       .attr("font-family", themeSet.main_title_font);
 
+    chartData.forEach(item => {
+      shapeArr.forEach(data => {
+        if (data.name === item.group) {
+          item["shape"] = data.shape;
+        }
+      });
+      legendColor.forEach(data => {
+        if (data.name === item.group) {
+          item["color"] = data.color;
+        }
+      });
+    });
+
     svg
       .append("g")
       .attr("class", "circle-container")
       .selectAll(".circle-detail")
       .data(chartData)
       .enter()
-      .append("circle")
-      .attr("cx", d => {
-        return xScale(d.count);
+      .append("path")
+      .attr("class", d => {
+        return `circle-details-${stripscript(d.group)}`;
       })
-      .attr("cy", d => {
-        return yScale(d.value);
+      .attr(
+        "d",
+        d3
+          .symbol()
+          .type(d => {
+            return symbolIcon[d.shape];
+          })
+          .size(50)
+      )
+      .attr("transform", (d, i) => {
+        return `translate(${xScale(d.count)},${yScale(d.value)})`;
       })
-      .attr("r", "3")
       .attr("fill", d => {
-        return colorArr[groupArr.indexOf(d.group)];
+        return d.color;
+      })
+      .attr("cursor", "pointer")
+      .on("mouseover", function(e) {
+        d3.select(".tips-content1")
+          .style("display", "block")
+          .style("left", xScale(e.count) + 15 + "px")
+          .style("top", yScale(e.value) - 40 + "px");
+        d3.select(".data-tips1").text(e.count);
+        d3.select(".value-tips1").text(e.value);
+        d3.select(".group-tips1").text(e.group);
+      })
+      .on("mouseout", function() {
+        d3.select(".tips-content1").style("display", "none");
       });
 
     const legend_container = svg
@@ -456,42 +640,85 @@ class DominantSpecies extends Component {
         `translate(${width - margin.right + 20},${margin.top + 50})`
       );
 
+    legendColor.forEach(item => {
+      shapeArr.forEach(data => {
+        if (item.name === data.name) {
+          data["color"] = item.color;
+        }
+      });
+    });
+
     legend_container
       .append("g")
       .attr("class", "legend-circle")
       .selectAll(".legend-circle-detail")
-      .data(groupArr)
+      .data(shapeArr)
       .enter()
-      .append("circle")
-      .attr("cx", 30)
-      .attr("cy", (d, i) => {
-        return 30 + i * 40;
+      .append("path")
+      .attr(
+        "d",
+        d3
+          .symbol()
+          .type(d => {
+            return symbolIcon[d.shape];
+          })
+          .size(50)
+      )
+      .attr("transform", (d, i) => {
+        return `translate(30,${30 + i * 40})`;
       })
-      .attr("r", "3")
-      .attr("fill", (d, i) => {
-        return colorArr[i];
+      .attr("fill", d => {
+        return d.color;
       });
 
     legend_container
       .append("g")
       .attr("class", "legend-text")
       .selectAll(".legend-text-detail")
-      .data(groupArr)
+      .data(shapeArr)
       .enter()
       .append("text")
       .text(d => {
-        return d;
+        return d.name;
       })
       .attr("x", 40)
       .attr("y", (d, i) => {
-        return 34 + i * 40;
+        return 34 + i * 42;
       })
       .attr("font-size", "13px")
-      .attr("text-anchor", "start");
+      .attr("text-anchor", "start")
+      .attr("cursor", "pointer")
+      .on("mouseover", e => {
+        shapeArr.forEach(item => {
+          if (e.name === item.name) {
+            d3.selectAll(`.circle-details-${stripscript(e.name)}`).attr(
+              "opacity",
+              "1"
+            );
+          } else {
+            d3.selectAll(`.circle-details-${stripscript(item.name)}`).attr(
+              "opacity",
+              "0.2"
+            );
+          }
+        });
+      })
+      .on("mouseout", e => {
+        d3.select(".circle-container")
+          .selectAll("path")
+          .attr("opacity", "1");
+      });
   };
 
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      selectLeftArr,
+      shapeColor
+    } = this.state;
 
     return (
       <div className="analysis-container">
@@ -522,7 +749,22 @@ class DominantSpecies extends Component {
                     marginTop: "10px"
                   }}
                 >
-                  <div className="charts"></div>
+                  <div className="charts">
+                    <div className="tips-content1">
+                      <div>
+                        <span>count</span>
+                        <span className="data-tips1"></span>
+                      </div>
+                      <div>
+                        <span>value</span>
+                        <span className="value-tips1"></span>
+                      </div>
+                      <div>
+                        <span>group</span>
+                        <span className="group-tips1"></span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </TabPane>
               <TabPane
@@ -575,7 +817,37 @@ class DominantSpecies extends Component {
                       header="图表设置"
                       key="chartSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "点的形状",
+                            selectLeftValue: chartSet.selectLeftValue,
+                            selectRightValue: chartSet.selectRightValue,
+                            selectLeftArr: selectLeftArr,
+                            selectRightArr: symbolArr,
+                            selectContainer: {
+                              margin: "15px 0"
+                            },
+                            selectLeftChange: this.selectLeftChange,
+                            selectRightChange: this.selectRightChange,
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            bg_color={shapeColor}
+                            color_button={"color-button-chartSet"}
+                            label_name="图表颜色"
+                          />
+                        </div>
+                      </div>
+                    </Panel>
                     <Panel
                       header="主标题设置"
                       key="themeSet"

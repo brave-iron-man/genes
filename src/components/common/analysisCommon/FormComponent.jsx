@@ -651,13 +651,17 @@ class CheckboxComponent extends Component {
   };
 
   render() {
-    const { labelName, checkboxName, checked } = this.props;
+    const { labelName, checkboxName, checked, disabled } = this.props;
 
     return (
       <div className="form-details">
         <span className="form-label">{labelName}</span>
         <div className="form-element">
-          <Checkbox onChange={this.onChange} checked={checked}>
+          <Checkbox
+            onChange={this.onChange}
+            checked={checked}
+            disabled={disabled ? disabled : false}
+          >
             {checkboxName}
           </Checkbox>
         </div>
@@ -946,7 +950,9 @@ class RadioAnalysisComponent extends Component {
   }
 }
 
-const tipsElement = <span>Top</span>;
+const tipsElement = text => {
+  return <span>{text}</span>;
+};
 
 class InputAddonAnalysisComponent extends Component {
   onChange = e => {
@@ -954,17 +960,24 @@ class InputAddonAnalysisComponent extends Component {
   };
 
   render() {
-    const { inputValue, labelName, placeholder } = this.props;
+    const {
+      inputValue,
+      labelName,
+      placeholder,
+      leftTip,
+      isDisabled
+    } = this.props;
 
     return (
       <div className="element-detail">
         <span className="form-content-label input-label">{labelName}</span>
         <Input
           type="text"
-          addonBefore={tipsElement}
+          addonBefore={tipsElement(leftTip ? leftTip : "Top")}
           onChange={this.onChange}
           value={inputValue}
           placeholder={placeholder ? placeholder : ""}
+          disabled={isDisabled ? true : false}
         />
       </div>
     );
@@ -1161,7 +1174,9 @@ class InputAddonComponent extends Component {
       defaulBool,
       ...other
     } = this.props;
-    let value = defaulBool ? {defaultValue: inputValue}: {value: inputValue};
+    let value = defaulBool
+      ? { defaultValue: inputValue }
+      : { value: inputValue };
     return (
       <div
         style={{ display: "flex", alignItems: "center", ...inputAddonStyle }}
@@ -1203,15 +1218,19 @@ class SelectOwnComponent extends Component {
     return (
       <div style={{ display: "flex", alignItems: "center", ...selectBoxStyle }}>
         <span style={{ ...labelNameStyle }}>{labelName}：</span>
-        <Select style={{ width: 210, marginLeft: 14, ...selectStyle }} {...value} onChange={selectChange}>
-          {selectArr.map((item, index) => 
+        <Select
+          style={{ width: 210, marginLeft: 14, ...selectStyle }}
+          {...value}
+          onChange={selectChange}
+        >
+          {selectArr.map((item, index) => (
             <Option
               value={typeof item === "object" ? item.value : item}
               key={typeof item === "object" ? item.value : item}
             >
               {typeof item === "object" ? item.name : item}
             </Option>
-          )}
+          ))}
         </Select>
       </div>
     );
