@@ -19,152 +19,123 @@ import Zmage from "react-zmage";
 import { topologicalIndex_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
+const long_chapter = "6_network/6.3_topology";
+const chapter = "topology";
 
 class TopologicalIndex extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadOptions: [],
-      plainOptions: [],
-      columns: [],
-      columns_backend: [],
-      dataSource: [],
-      originalData: [],
-      searchValue: "",
-      png_url: "",
-      pdf_url: "",
-      img_data: "",
-      reSet: false,
-      loading: false,
-      treat: "",
-      treat_list: [],
-      plot_type: "degree",
-      tableTitle: "网络水平的拓扑指数表"
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
+
+      recordArr: [],
+      activeKey: "1",
+      newPlan: true,
+      recordValue: "origin"
     };
   }
 
-  componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const treat_list = param_data ? param_data.treat_list : [];
-    this.state.project_id = project_id;
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
+  componentDidMount() {}
+
+  submitClick = () => {
+    return false;
+
+    if (this.state.base_record === "origin") {
+      message.warning("请选择分析记录号");
+      return false;
+    }
+    handleFetchPostJson("imdiv/path_stats/", {
+      project_id: this.state.project_id,
+      chapter: "path_stats",
+      method: this.state.method,
+      base_record: this.state.base_record
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        message.error(res.data.message);
+      }
     });
+  };
 
-    let param = {
-      project_id: project_id,
-      plot_type: this.state.plot_type,
-      treat: treat_list[0] ? treat_list[0] : ""
-    };
-    this.dataFromRequest(param);
-  }
-
-  dataFromRequest = param => {
+  // 获取绘图数据
+  sequence = params => {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.topologicalIndexApi, param).then(res => {
+    handleFetchPostJson("imdiv/path_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.table.down_table,
-            img_data: res.data.img_data,
-            png_url: res.data.png_url,
-            pdf_url: res.data.pdf_url ? res.data.pdf_url : "",
-            reSet: true,
-            loading: false,
-            tableTitle:
-              param.plot_type === "degree"
-                ? "网络水平的拓扑指数表"
-                : "节点的Zi值和Pi值表"
-          },
-          () => {
-            this.setState({
-              dataSource: originalResponse.data,
-              reSet: false
-            });
-          }
-        );
+        this.setState({}, () => {
+          this.setState({
+            reSet: false
+          });
+          this.resizeChange();
+        });
       } else {
         message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
       }
     });
   };
 
-  searchChangeDebounce = debounce(value => {
-    this.searchChange(value);
-  });
-
-  searchChange = value => {
-    const arr = [];
-    searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.setState({
-      searchValue: value,
-      dataSource: arr
-    });
-  };
-
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
-      },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
-  };
-
-  radioChange = e => {
-    this.state.plot_type = e.target.value;
-  };
-
-  selectChange = value => {
-    this.state.treat = value;
-  };
-
-  submitClick = () => {
-    let param = {
-      project_id: this.state.project_id,
-      plot_type: this.state.plot_type,
-      treat: this.state.treat
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
     };
-    this.dataFromRequest(param);
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#metabolicPathway");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "metabolicPathway",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
   };
 
   render() {
-    const {
-      columns,
-      plainOptions,
-      dataSource,
-      downloadOptions,
-      png_url,
-      pdf_url,
-      img_data,
-      reSet,
-      loading,
-      treat,
-      treat_list,
-      plot_type,
-      tableTitle
-    } = this.state;
+    const { recordArr, base_record, newPlan, recordValue } = this.state;
 
     return (
       <div className="analysis-container">
@@ -187,20 +158,23 @@ class TopologicalIndex extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
-                  {/* {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
-                    />
-                  )}
-                  <div className="image-container">
-                    <div className="image">
-                      <Zmage src={img_data} />
-                    </div>
-                  </div> */}
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      rename: false,
+                      qzv: false
+                    }}
+                  />
                 </div>
+                <div className="project-overview"></div>
               </TabPane>
               <TabPane
                 tab={
@@ -211,27 +185,19 @@ class TopologicalIndex extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    //title="网络水平的拓扑指数表, 节点的Zi值和Pi值表"
-                    title={tableTitle}
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
-                    reSet={reSet}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
-                </div>
+                <div className="project-overview left-process-overview"></div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={topologicalIndex_data} />
@@ -241,36 +207,19 @@ class TopologicalIndex extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <SelectAnalysisComponent
-                      value={treat}
-                      selectOptionsArr={treat_list}
-                      labelName="分组方式"
+                      value={""}
+                      selectOptionsArr={[]}
+                      labelName="网络数据"
                       selectChange={this.selectChange}
                     />
-
-                    <div className="element-detail">
-                      <span
-                        className="form-content-label radio-label"
-                        style={{ top: "-20px" }}
-                      >
-                        图表类型
-                      </span>
-                      <Radio.Group
-                        defaultValue={plot_type}
-                        onChange={this.radioChange}
-                        className="radio-container"
-                      >
-                        <Radio value={"degree"}>网络的度分布</Radio>
-                        <Radio value={"zipi"}>Zi-Pi散点图</Radio>
-                      </Radio.Group>
-                    </div>
                   </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
                   </div>
                 </div>
               </TabPane>

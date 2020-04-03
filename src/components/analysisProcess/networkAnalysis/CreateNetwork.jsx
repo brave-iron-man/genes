@@ -634,6 +634,8 @@ class CreateNetwork extends Component {
   // neg_r: 0.6,
 
   submitClick = () => {
+    return false;
+
     let smap = [];
     let { method, test, treat, resultArr } = this.state;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
@@ -901,26 +903,28 @@ class CreateNetwork extends Component {
                       radioChange={value => this.radioChange(value, "auto_r")}
                       isValue={true}
                     />
-                    <InputAddonAnalysisComponent
-                      inputValue={pos_r}
-                      inputAnalysisChange={value => {
-                        this.inputAnalysisChange("pos_r", value);
-                      }}
-                      labelName=""
-                      leftTip="正向关"
-                      placeholder="[0.6,1]"
-                      isDisabled={auto_r}
-                    />
-                    <InputAddonAnalysisComponent
-                      inputValue={neg_r}
-                      inputAnalysisChange={value => {
-                        this.inputAnalysisChange("neg_r", value);
-                      }}
-                      labelName=""
-                      leftTip="负相关"
-                      placeholder="[0.6,1]"
-                      isDisabled={auto_r}
-                    />
+                    {!auto_r && (
+                      <InputAddonAnalysisComponent
+                        inputValue={pos_r}
+                        inputAnalysisChange={value => {
+                          this.inputAnalysisChange("pos_r", value);
+                        }}
+                        labelName=""
+                        leftTip="正向关"
+                        placeholder="[0.6,1]"
+                      />
+                    )}
+                    {!auto_r && (
+                      <InputAddonAnalysisComponent
+                        inputValue={neg_r}
+                        inputAnalysisChange={value => {
+                          this.inputAnalysisChange("neg_r", value);
+                        }}
+                        labelName=""
+                        leftTip="负相关"
+                        placeholder="[0.6,1]"
+                      />
+                    )}
                   </div>
                 </div>
                 <div className="button-container">

@@ -645,6 +645,8 @@ class DifferenceAnalysis extends Component {
   };
 
   submitClick = () => {
+    return false;
+
     let smap = [];
     let { method, test, treat, resultArr } = this.state;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];

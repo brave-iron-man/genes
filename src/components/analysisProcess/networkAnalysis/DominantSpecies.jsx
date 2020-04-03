@@ -16,6 +16,7 @@ import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -85,10 +86,32 @@ const symbolIcon = {
   wye: d3.symbolWye
 };
 
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
+const long_chapter = "6_network/6.4_degree";
+const chapter = "degree";
+
 class DominantSpecies extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
+
       legendColor: [],
       shapeArr: [],
       selectLeftArr: [],
@@ -180,7 +203,12 @@ class DominantSpecies extends Component {
           value: 30,
           group: "Random network"
         }
-      ]
+      ],
+
+      recordArr: [],
+      activeKey: "1",
+      newPlan: true,
+      recordValue: "origin"
     };
   }
 
@@ -710,6 +738,81 @@ class DominantSpecies extends Component {
       });
   };
 
+  submitClick = () => {
+    return false;
+
+    if (this.state.base_record === "origin") {
+      message.warning("请选择分析记录号");
+      return false;
+    }
+    handleFetchPostJson("imdiv/path_stats/", {
+      project_id: this.state.project_id,
+      chapter: "path_stats",
+      method: this.state.method,
+      base_record: this.state.base_record
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/path_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({}, () => {
+          this.setState({
+            reSet: false
+          });
+          this.resizeChange();
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#metabolicPathway");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "metabolicPathway",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
   render() {
     const {
       chartSet,
@@ -717,7 +820,12 @@ class DominantSpecies extends Component {
       xAxisSet,
       yAxisSet,
       selectLeftArr,
-      shapeColor
+      shapeColor,
+
+      recordArr,
+      base_record,
+      newPlan,
+      recordValue
     } = this.state;
 
     return (
@@ -741,6 +849,22 @@ class DominantSpecies extends Component {
                 }
                 key="firstTab"
               >
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      rename: false,
+                      qzv: false
+                    }}
+                  />
+                </div>
                 <div
                   className="project-overview chart-container"
                   style={{
@@ -786,14 +910,34 @@ class DominantSpecies extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={dominantSpecies_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={base_record}
+                      selectOptionsArr={recordArr}
+                      labelName="网络数据"
+                      selectChange={value =>
+                        this.selectChange("base_record", value)
+                      }
+                      isValue={true}
+                      isdropdownMatchSelectWidth={true}
+                    />
+                  </div>
+                </div>
                 <div className="button-container">
                   <div
                     className="form-content-button"

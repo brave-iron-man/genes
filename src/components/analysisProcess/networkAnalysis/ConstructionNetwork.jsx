@@ -7,7 +7,9 @@ import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectAnalysisComponent,
-  SelectComponent
+  SelectComponent,
+  InputAddonAnalysisComponent,
+  RadioAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -16,24 +18,38 @@ import Zmage from "react-zmage";
 import { constructionNetwork_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
+const long_chapter = "6_network/6.2_network_plot";
+const chapter = "network_plot";
+
 class ConstructionNetwork extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
-      png_url: "",
-      pdf_url: "",
-      img_data: "",
-      gml_link: "",
-      reSet: false,
-      treat: "",
-      treat_list: [],
-      plot_type: "module",
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
 
       chartSet: {
         color_name: "AAAS" //NPG
@@ -71,69 +87,17 @@ class ConstructionNetwork extends Component {
         legend_text_font: "Arial",
         legend_text_size: "12",
         legend_text_color: "#000000"
-      }
+      },
+
+      recordArr: [],
+      activeKey: "1",
+      newPlan: true,
+      chartData: [],
+      recordValue: "origin"
     };
   }
 
-  componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const treat_list = param_data ? param_data.treat_list : [];
-    this.state.project_id = project_id;
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
-    });
-
-    let param = {
-      project_id: project_id,
-      plot_type: this.state.plot_type,
-      treat: treat_list[0] ? treat_list[0] : ""
-    };
-    this.dataFromRequest(param);
-  }
-
-  dataFromRequest = param => {
-    handleFetchPostJson(processApi.constructionNetworkApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        this.setState(
-          {
-            img_data: res.data.img_data,
-            png_url: res.data.png_url,
-            pdf_url: res.data.pdf_url,
-            gml_link: res.data.table.down_table[0].down_url,
-            reSet: true
-          },
-          () => {
-            this.state.reSet = false;
-          }
-        );
-      } else {
-        message.error(res.data.message);
-      }
-    });
-  };
-
-  radioChange = e => {
-    this.state.plot_type = e.target.value;
-  };
-
-  selectChange = value => {
-    this.state.treat = value;
-  };
-
-  downloadTables = () => {
-    window.location.href = this.state.gml_link;
-  };
-
-  submitClick = () => {
-    let param = {
-      project_id: this.state.project_id,
-      plot_type: this.state.plot_type,
-      treat: this.state.treat
-    };
-    this.dataFromRequest(param);
-  };
+  componentDidMount() {}
 
   selectChartChange = (value, obj_name, name) => {
     const { chartSet, xAxisSet } = this.state;
@@ -298,21 +262,93 @@ class ConstructionNetwork extends Component {
     removeColPickMethod();
   }
 
+  submitClick = () => {
+    return false;
+
+    if (this.state.base_record === "origin") {
+      message.warning("请选择分析记录号");
+      return false;
+    }
+    handleFetchPostJson("imdiv/path_stats/", {
+      project_id: this.state.project_id,
+      chapter: "path_stats",
+      method: this.state.method,
+      base_record: this.state.base_record
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/path_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({}, () => {
+          this.setState({
+            reSet: false
+          });
+          this.resizeChange();
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#metabolicPathway");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "metabolicPathway",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
   render() {
     const {
-      png_url,
-      pdf_url,
-      img_data,
-      reSet,
-      treat,
-      treat_list,
-      plot_type,
-
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
+
+      recordArr,
+      base_record,
+      newPlan,
+      recordValue
     } = this.state;
 
     return (
@@ -336,20 +372,23 @@ class ConstructionNetwork extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
-                  {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
-                    />
-                  )}
-                  <div className="image-container">
-                    <div className="image">
-                      <Zmage src={img_data} />
-                    </div>
-                  </div>
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      rename: false,
+                      qzv: false
+                    }}
+                  />
                 </div>
+                <div className="project-overview"></div>
               </TabPane>
               <TabPane
                 tab={
@@ -360,19 +399,19 @@ class ConstructionNetwork extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview">
-                  <a onClick={this.downloadTables}>关联网络gml文件下载</a>
-                  <div style={{ marginTop: "20px" }}>
-                    <p>
-                      gml文件可导入gephi软件和Cytoscape软件供其他个性化的操作。
-                    </p>
-                  </div>
-                </div>
+                <div className="project-overview left-process-overview"></div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={constructionNetwork_data} />
@@ -382,34 +421,74 @@ class ConstructionNetwork extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <SelectAnalysisComponent
-                      value={treat}
-                      selectOptionsArr={treat_list}
-                      labelName="分组方式"
-                      selectChange={this.selectChange}
+                      value={base_record}
+                      selectOptionsArr={recordArr}
+                      labelName="网络数据"
+                      selectChange={value =>
+                        this.selectChange("base_record", value)
+                      }
+                      isValue={true}
+                      isdropdownMatchSelectWidth={true}
                     />
-
-                    <div className="element-detail">
-                      <span className="form-content-label radio-label">
-                        图表类型
-                      </span>
-                      <Radio.Group
-                        defaultValue={plot_type}
-                        onChange={this.radioChange}
-                        className="radio-container"
-                      >
-                        <Radio value={"module"}>模块化的关联网络图</Radio>
-                        <Radio value={"group"}>分组关联网络图</Radio>
-                        <Radio value={"phylum"}>门水平关联网络图</Radio>
-                      </Radio.Group>
-                    </div>
+                    <InputAddonAnalysisComponent
+                      inputValue={""}
+                      inputAnalysisChange={value => {
+                        // this.inputAnalysisChange("otu_freq", value);
+                      }}
+                      labelName="丰度数目"
+                    />
+                    <RadioAnalysisComponent
+                      labelName="模块注释"
+                      radioValue={""}
+                      radioList={[{ value: "", name: "显示" }]}
+                      radioChange={value => this.radioChange(value, "")}
+                      isValue={true}
+                    />
+                    <InputAddonAnalysisComponent
+                      inputValue={""}
+                      inputAnalysisChange={value => {
+                        // this.inputAnalysisChange("otu_freq", value);
+                      }}
+                      labelName="模块节点数目"
+                    />
+                    <RadioAnalysisComponent
+                      labelName="物种注释"
+                      radioValue={""}
+                      radioList={[{ value: "", name: "显示" }]}
+                      radioChange={value => this.radioChange(value, "")}
+                      isValue={true}
+                    />
+                    <SelectAnalysisComponent
+                      value={""}
+                      selectOptionsArr={[]}
+                      labelName="分类水平"
+                      selectChange={value =>
+                        this.selectChange("base_record", value)
+                      }
+                      isValue={true}
+                    />
+                    <InputAddonAnalysisComponent
+                      inputValue={""}
+                      inputAnalysisChange={value => {
+                        // this.inputAnalysisChange("otu_freq", value);
+                      }}
+                      labelName="分类数目"
+                    />
+                    <RadioAnalysisComponent
+                      labelName="分类注释"
+                      radioValue={""}
+                      radioList={[{ value: "", name: "显示" }]}
+                      radioChange={value => this.radioChange(value, "")}
+                      isValue={true}
+                    />
                   </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
                   </div>
                 </div>
               </TabPane>

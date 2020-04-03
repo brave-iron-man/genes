@@ -984,6 +984,30 @@ class InputAddonAnalysisComponent extends Component {
   }
 }
 
+class InputAnalysisComponent extends Component {
+  onChange = e => {
+    this.props.inputAnalysisChange(e.target.value);
+  };
+
+  render() {
+    const { inputValue, labelName, placeholder, isDisabled } = this.props;
+
+    return (
+      <div className="element-detail">
+        <span className="form-content-label input-label">{labelName}</span>
+        <Input
+          type="text"
+          onChange={this.onChange}
+          value={inputValue}
+          placeholder={placeholder ? placeholder : ""}
+          disabled={isDisabled ? true : false}
+          className="input-analysis"
+        />
+      </div>
+    );
+  }
+}
+
 class IconFoldComponent extends Component {
   foldClick = () => {
     if (this.props.iconType === "menu-fold") {
@@ -1257,5 +1281,6 @@ export {
   MultiCheckboxComponent,
   MultiSelectComponent,
   InputAddonComponent,
-  SelectOwnComponent
+  SelectOwnComponent,
+  InputAnalysisComponent
 };

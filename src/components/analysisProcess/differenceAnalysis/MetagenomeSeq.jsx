@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Select, Input } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -12,47 +12,53 @@ import {
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   SelectAnalysisComponent,
-  SelectComponent
+  SelectComponent,
+  InputAnalysisComponent,
+  InputAddonAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { MetagenomeSeq_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+
+const long_chapter = "5_comparison/5.4_metagenomeseq";
+const chapter = "metagenomeseq";
+
 class MetagenomeSeq extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
-      dataType: "",
-      downloadOptions: [],
-      dataTypeOptions: [],
-      upType: "",
-      upTypeOptionds: [],
-      searchValue: "",
-      plainOptions: [],
-      columns: [],
-      columns_backend: [],
-      originalData: [],
-      dataSource: [],
-      isImage: true,
-      png_url: "",
-      pdf_url: "",
-      img_data: "",
-      reSet: false,
-      loading: false,
-      treat: "",
-      treat_list: [],
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
 
       chartSet: {
         color_name: "AAAS" //NPG
@@ -90,193 +96,19 @@ class MetagenomeSeq extends Component {
         legend_text_font: "Arial",
         legend_text_size: "12",
         legend_text_color: "#000000"
-      }
-    };
-  }
-
-  componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const treat_list = param_data ? param_data.treat_list : [];
-    this.state.project_id = project_id;
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
-    });
-
-    let param = {
-      project_id: project_id
-    };
-    this.getVsListData(param);
-  }
-
-  getVsListData = param => {
-    let dataTypeOptions = [],
-      upTypeOptionds = [
-        { name: "", value: "" },
-        { name: "", value: "" }
-      ];
-    handleFetchPostJson(processApi.vslistApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        res.data.vs_list.map(item => {
-          let obj = {};
-          obj["name"] = item;
-          obj["value"] = item;
-          dataTypeOptions.push(obj);
-        });
-
-        upTypeOptionds[0]["name"] = res.data.vs_list[0].split("_")[0];
-        upTypeOptionds[0]["value"] = res.data.vs_list[0].split("_")[0];
-        upTypeOptionds[1]["name"] = res.data.vs_list[0].split("_")[2];
-        upTypeOptionds[1]["value"] = res.data.vs_list[0].split("_")[2];
-
-        this.setState({
-          dataTypeOptions: dataTypeOptions,
-          dataType: res.data.vs_list[0],
-          upTypeOptionds: upTypeOptionds,
-          upType: upTypeOptionds[0]["value"]
-        });
-
-        let param_data = {
-          project_id: store.getState().paramData.param_data.project_id,
-          compare_type: res.data.vs_list[0],
-          sample: upTypeOptionds[0]["value"],
-          treat: this.state.treat
-        };
-
-        this.dataFromRequest(param_data);
-      } else {
-        message.error(res.data.message);
-      }
-    });
-  };
-
-  dataFromRequest = param => {
-    this.setState({
-      loading: true
-    });
-    handleFetchPostJson(processApi.metaSeqApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            downloadOptions: res.data.table.down_table,
-            png_url: res.data.png_url,
-            pdf_url: res.data.pdf_url,
-            img_data: res.data.img_data,
-            reSet: true,
-            loading: false
-          },
-          () => {
-            this.setState({
-              dataSource: originalResponse.data,
-              reSet: false
-            });
-          }
-        );
-      } else {
-        message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
-      }
-    });
-  };
-
-  searchChangeDebounce = debounce(value => {
-    this.searchChange(value);
-  });
-
-  searchChange = value => {
-    const arr = [];
-    searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.setState({
-      searchValue: value,
-      dataSource: arr
-    });
-  };
-
-  selectChange = (name, value) => {
-    if (name === "dataType") {
-      let upTypeOptionds = [
-        { name: "", value: "" },
-        { name: "", value: "" }
-      ];
-      upTypeOptionds[0]["name"] = value.split("_")[0];
-      upTypeOptionds[0]["value"] = value.split("_")[0];
-      upTypeOptionds[1]["name"] = value.split("_")[2];
-      upTypeOptionds[1]["value"] = value.split("_")[2];
-      this.setState({
-        [name]: value,
-        upType: upTypeOptionds[0].value,
-        upTypeOptionds: upTypeOptionds
-      });
-    }
-    if (name === "treat") {
-      let dataTypeOptions = [],
-        upTypeOptionds = [
-          { name: "", value: "" },
-          { name: "", value: "" }
-        ];
-      handleFetchPostJson(processApi.vslistApi, {
-        project_id: this.state.project_id,
-        treat: value
-      }).then(res => {
-        if (res.data && res.data.code === 2000) {
-          res.data.vs_list.map(item => {
-            let obj = {};
-            obj["name"] = item;
-            obj["value"] = item;
-            dataTypeOptions.push(obj);
-          });
-
-          upTypeOptionds[0]["name"] = res.data.vs_list[0].split("_")[0];
-          upTypeOptionds[0]["value"] = res.data.vs_list[0].split("_")[0];
-          upTypeOptionds[1]["name"] = res.data.vs_list[0].split("_")[2];
-          upTypeOptionds[1]["value"] = res.data.vs_list[0].split("_")[2];
-
-          this.setState({
-            dataTypeOptions: dataTypeOptions,
-            dataType: res.data.vs_list[0],
-            upTypeOptionds: upTypeOptionds,
-            upType: upTypeOptionds[0]["value"]
-          });
-        }
-      });
-    }
-    this.setState({
-      [name]: value
-    });
-  };
-
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
       },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
-  };
 
-  submitClick = () => {
-    let param_data = {
-      project_id: this.state.project_id,
-      compare_type: this.state.dataType,
-      sample: this.state.upType,
-      treat: this.state.treat
+      treat: "",
+      recordValue: "origin",
+      newPlan: true,
+      activeKey: "1",
+      resultArr: [],
+      renameArr: [],
+      renameVisible: false
     };
-    this.dataFromRequest(param_data);
-  };
+  }
+
+  componentDidMount() {}
 
   selectChartChange = (value, obj_name, name) => {
     const { chartSet, xAxisSet } = this.state;
@@ -441,30 +273,132 @@ class MetagenomeSeq extends Component {
     removeColPickMethod();
   }
 
+  submitClick = () => {
+    return false;
+    let smap = [];
+    let { method, test, treat, resultArr } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      treat: treat,
+      arr: resultArr,
+      method: method,
+      test: test
+    };
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+
+    handleFetchPostJson("imdiv/path2taxa/", {
+      project_id: this.state.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      method: method,
+      test: test
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 获取绘图数据
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({}, () => {
+          this.setState({
+            reSet: false
+          });
+          this.resizeChange();
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.method
+      ? {}
+      : {
+          method: "bray_curtis",
+          test: "permanova"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
+  };
+
+  // 分析记录
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const svg = document.querySelector("#createNetwork");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "createNetwork",
+      type: type,
+      size: [this.state.width, this.state.height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
   render() {
     const {
-      dataTypeOptions,
-      upTypeOptionds,
-      dataType,
-      upType,
-      columns,
-      dataSource,
-      plainOptions,
-      isImage,
-      downloadOptions,
-      png_url,
-      pdf_url,
-      img_data,
-      reSet,
-      loading,
-      treat,
-      treat_list,
-
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
+      newPlan,
+      recordValue,
+      renameVisible,
+      renameArr
     } = this.state;
 
     return (
@@ -488,30 +422,25 @@ class MetagenomeSeq extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
-                  {img_data !== "" && (
-                    <DownloadComponent
-                      png_url={png_url}
-                      pdf_url={pdf_url}
-                      reSet={reSet}
-                    />
-                  )}
-                  <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <Zmage src={img_data} />
-                      </div>
-                    ) : (
-                      <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
-                      </div>
-                    )}
-                  </div>
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      renameVisible,
+                      renameArr,
+                      rename: false,
+                      qzv: false
+                    }}
+                  />
                 </div>
+                <div className="project-overview"></div>
               </TabPane>
               <TabPane
                 tab={
@@ -522,26 +451,19 @@ class MetagenomeSeq extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title="样本组两两比较的metagenomeSeq检验结果"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
-                    reSet={reSet}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
-                </div>
+                <div className="project-overview left-process-overview"></div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={MetagenomeSeq_data} />
@@ -550,39 +472,96 @@ class MetagenomeSeq extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <SelectAnalysisComponent
-                      value={treat}
-                      selectOptionsArr={treat_list}
-                      labelName="分组方式"
-                      selectChange={value => this.selectChange("treat", value)}
-                      isValue={true}
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
                     />
 
                     <SelectAnalysisComponent
-                      value={dataType}
-                      selectOptionsArr={dataTypeOptions}
-                      labelName="比较类型"
-                      selectChange={value =>
-                        this.selectChange("dataType", value)
-                      }
+                      value={"A"}
+                      selectOptionsArr={["A", "B", "C", "D", "E", "F"]}
+                      labelName="上调组"
+                      // selectChange={value => this.selectChange("method", value)}
                       isValue={true}
                     />
 
+                    <InputAnalysisComponent
+                      inputValue={""}
+                      inputAnalysisChange={value => {
+                        // this.inputAnalysisChange("pos_r", value);
+                      }}
+                      labelName=""
+                      placeholder="ASV/OTU出现频率"
+                    />
+
                     <SelectAnalysisComponent
-                      value={upType}
-                      selectOptionsArr={upTypeOptionds}
-                      labelName="上调样本"
-                      selectChange={value => this.selectChange("upType", value)}
+                      value={"B"}
+                      selectOptionsArr={["A", "B", "C", "D", "E", "F"]}
+                      labelName="下调组"
+                      // selectChange={value => this.selectChange("method", value)}
                       isValue={true}
                     />
-                  </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
+
+                    <span
+                      className="form-content-label input-label"
+                      style={{
+                        marginBottom: "10px",
+                        color: "#000000",
+                        opacity: "0.65"
+                      }}
                     >
-                      运行
+                      注释水平及数目
+                    </span>
+
+                    <div className="element-detail">
+                      <span className="form-content-label">顶部</span>
+                      <Select
+                        value={""}
+                        onChange={value => this.selectChange("", value)}
+                        className="metagen-select"
+                      >
+                        {renderOptionMethod([])}
+                      </Select>
+                      <Input
+                        value=""
+                        onChange={e => {
+                          // this.inputAnalysisChange("pos_r", e.target.value);
+                        }}
+                        className="metagen-input"
+                      />
                     </div>
+                    <div className="element-detail">
+                      <span className="form-content-label">底部</span>
+                      <Select
+                        value={""}
+                        onChange={value => this.selectChange("", value)}
+                        className="metagen-select"
+                      >
+                        {renderOptionMethod([])}
+                      </Select>
+                      <Input
+                        value=""
+                        onChange={e => {
+                          // this.inputAnalysisChange("pos_r", e.target.value);
+                        }}
+                        className="metagen-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
                   </div>
                 </div>
               </TabPane>
