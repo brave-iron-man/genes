@@ -369,6 +369,12 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
+        path: "/flower",
+        name: "ASV/OTU花瓣图",
+        key: "flower",
+        selected: false
+      },
+      {
         path: "/heatMap",
         name: "物种组成热图",
         key: "heatMap",

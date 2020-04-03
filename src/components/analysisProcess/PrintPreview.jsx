@@ -186,6 +186,11 @@ class PrintPreview extends Component {
               key: "fifth_node_one",
               color: "rgba(0, 0, 0, 0.6)"
             },
+            // {
+            //   title: "ASV/OTU花瓣图",
+            //   key: "fifth_node_zero",
+            //   color: "rgba(0, 0, 0, 0.6)"
+            // },
             {
               title: "物种组成热图",
               key: "fifth_node_two",
