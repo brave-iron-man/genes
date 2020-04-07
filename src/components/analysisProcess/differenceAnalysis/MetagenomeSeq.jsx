@@ -427,7 +427,7 @@ class MetagenomeSeq extends Component {
                     {...{
                       long_chapter: long_chapter,
                       chapter: chapter,
-                      newPlan: newPlan,
+                      // newPlan: newPlan,
                       recordValue: recordValue,
                       project_id: this.state.project_id,
                       recordSelect: this.recordSelect,

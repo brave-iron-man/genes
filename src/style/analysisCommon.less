@@ -59,8 +59,14 @@
       margin-right: 10px;
       padding: 0 20px;
       height: 100%;
-      width: calc(~"100% - 450px");
+      width: calc(~"100% - 465px");
       padding-bottom: 30px;
+
+      .krona-content {
+        .picrust-other {
+          display: none !important;
+        }
+      }
 
       .tips-content {
         background: rgba(0, 0, 0, 0.6);
@@ -124,7 +130,7 @@
 
     .right-process-content {
       background: #fff;
-      width: 430px;
+      width: 445px;
       padding: 0 20px;
       padding-bottom: 20px;
       height: 100%;
@@ -187,6 +193,16 @@
           padding-left: 10px;
           margin-bottom: 20px;
           margin-top: 20px;
+
+          .lefse-content {
+            .ascs-content-group {
+              display: none !important;
+            }
+            .ascs-content-download {
+              display: none !important;
+            }
+          }
+
           .element-detail {
             margin-bottom: 20px;
           }
@@ -212,7 +228,7 @@
               top: -30px;
             }
             .ant-radio-group {
-              width: 280px;
+              width: 270px;
               .ant-radio-wrapper {
                 margin-bottom: 10px;
               }
@@ -417,14 +433,20 @@
         .form-label,
         .form-label-width {
           display: inline-block;
-          width: 80px;
+          width: 90px;
           text-align: left;
           font-family: PingFang-SC-Medium, PingFang-SC;
           font-weight: 500;
           color: rgba(0, 0, 0, 0.6);
         }
+<<<<<<< HEAD
         .form-label-width {
           width: 100px;
+=======
+        .form-label-addon {
+          position: relative;
+          top: 6px;
+>>>>>>> 26f39eafa9cb09bee0dea648935edf38651f23c0
         }
         .form-element {
           display: inline-block;
@@ -434,7 +456,10 @@
             color: rgba(0, 0, 0, 0.8);
             width: 220px;
           }
-          .ant-input {
+          .ant-input-other {
+            width: 220px;
+          }
+          .addon-ant-input-other {
             width: 220px;
           }
           .ant-checkbox-wrapper {

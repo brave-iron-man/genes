@@ -1,113 +1,146 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Select } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import { renderOptionMethod } from "../../../utils/tableMethods";
+import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const long_chapter = "2_compositon/2.5_krona";
+const chapter = "krona";
 
 class Krona extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "",
-      samlple: "All",
-      collapseData: [
-        {
-          title: "功能简介",
-          content:
-            "使用Krona软件 (https://github.com/marbl/Krona/wiki)进行群落分类学组成的交互展示。"
-        },
-        {
-          title: "图表注解",
-          content: {
-            graphic_annotation:
-              "该网页文件对样本分类学组成进行交互展示，圆圈从内到外依次代表门、纲、目、科、属五个分类水平，扇形的大小反映了不同分类单元的相对丰度高低，并给出具体数值。在每个分类水平，各分类单元以不同的颜色加以区分。网页左上方提供了图形的可视化选项，可通过点击相应按钮调整图形的尺寸和显示的分类水平深度等。点击图形中某一分类单元，将在网页右上方显示它在各分类层次中所占的比例。",
-            table_notes: "无"
-          }
-        }
-      ],
       html_file: "",
-      select_list: [],
+      iconType: "menu-unfold",
+      project_id:
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id,
+
       treat: "",
-      treat_list: []
+      recordValue: "origin",
+      newPlan: true,
+      activeKey: "2",
+      resultArr: [],
+      renameArr: [],
+      renameVisible: false
     };
   }
 
   componentDidMount() {
-    const param_data = store.getState().paramData.param_data;
-    const project_id = param_data ? param_data.project_id : "";
-    const treat_list = param_data ? param_data.treat_list : [];
-    this.state.project_id = project_id;
-    this.setState({
-      treat_list: treat_list,
-      treat: treat_list[0] ? treat_list[0] : ""
+    this.sequence({
+      project_id: this.state.project_id
     });
-
-    let param = {
-      project_id: project_id,
-      samlple: this.state.samlple,
-      treat: treat_list[0] ? treat_list[0] : ""
-    };
-    this.dataFromRequest(param);
   }
 
-  dataFromRequest = (param, isTreat) => {
-    handleFetchPostJson(processApi.kronaApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        this.setState({
-          select_list: res.data.select_list,
-          html_file: res.data.html_file
-        });
-        if (isTreat) {
-          this.setState({
-            samlple: res.data.select_list[0]
-          });
+  foldCallBack = value => {
+    this.setState({
+      iconType: value
+    });
+  };
+
+  submitClick = () => {
+    let smap = [];
+    let { treat, resultArr } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      treat: treat,
+      arr: resultArr
+    };
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
         }
+      });
+    });
+
+    handleFetchPostJson("imdiv/krona/", {
+      project_id: this.state.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
       } else {
         message.error(res.data.message);
       }
     });
   };
 
-  selectChange1 = (value, name) => {
-    this.setState({
-      treat: value
+  // 获取绘图数据
+  sequence = params => {
+    handleFetchPostJson("imdiv/krona_record/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        console.log(res.data);
+        this.setState({
+          html_file: res.data.html
+        });
+      } else {
+        message.error(res.data.message);
+      }
     });
-    let param = {
-      project_id: this.state.project_id,
-      samlple: "All",
-      treat: value
-    };
-    this.dataFromRequest(param, true);
   };
 
-  selectChange = (value, name) => {
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = {};
     this.setState({
-      samlple: value
+      ...obj,
+      ...other,
+      resultArr: arr
     });
-    let param = {
-      project_id: this.state.project_id,
-      samlple: value,
-      treat: this.state.treat
+  };
+
+  // 分析记录
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
     };
-    this.dataFromRequest(param);
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
   };
 
   render() {
     const {
-      collapseData,
       html_file,
-      samlple,
-      select_list,
-      treat,
-      treat_list
+      newPlan,
+      recordValue,
+      renameVisible,
+      renameArr
     } = this.state;
 
     return (
@@ -116,87 +149,80 @@ class Krona extends Component {
           firstTitle="物种组成分析"
           secondTitle="Krona物种组成图"
         />
-        <div
-          className="analysis-process-content1"
-          style={{ position: "relative" }}
-        >
-          <div className="project-overview select-krona-container">
-            <span style={{ marginRight: "10px" }}>选择页面</span>
-            <Select
-              value={samlple}
-              onChange={value => this.selectChange(value, "sample")}
-              style={{ width: "80px", height: "32px" }}
+        <div className="analysis-process-content">
+          <div className="left-process-content">
+            <div
+              style={{ marginBottom: "15px", marginTop: "15px" }}
+              className="krona-content"
             >
-              {renderOptionMethod(select_list)}
-            </Select>
-          </div>
+              <AnalysisRecordComponent
+                {...{
+                  long_chapter: long_chapter,
+                  chapter: chapter,
+                  newPlan: newPlan,
+                  recordValue: recordValue,
+                  project_id: this.state.project_id,
+                  recordSelect: this.recordSelect,
+                  exportArr: [],
+                  renameVisible,
+                  renameArr,
+                  rename: false,
+                  qzv: false
+                }}
+              />
+            </div>
 
-          <div className="project-overview select-krona-container-other">
-            <span style={{ marginRight: "10px" }}>分组方式</span>
-            <Select
-              value={treat}
-              onChange={value => this.selectChange1(value, "treat")}
-              style={{ width: "80px", height: "32px" }}
-            >
-              {renderOptionMethod(treat_list)}
-            </Select>
-          </div>
-
-          <div className="iframe-container">
-            <iframe
-              src={html_file}
-              width="100%"
-              height="1300px"
-              frameBorder="0"
-            ></iframe>
-          </div>
-          {/* <div className="left-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    结果统计图
-                  </span>
-                }
-                key="1"
-              >
-                <div className="project-overview">
-                  <iframe
-                    src="http://www.baidu.com"
-                    height="500px"
-                    width="100%"
-                    frameBorder="0"
-                  ></iframe>
-                </div>
-              </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
-                    结果统计表
-                  </span>
-                }
-                key="2"
-              >
-                <div className="project-overview left-process-overview">
-                  无表格展示
-                </div>
-              </TabPane>
-            </Tabs>
+            <div className="iframe-container">
+              <iframe
+                src={html_file}
+                width="100%"
+                height="1300px"
+                frameBorder="0"
+              ></iframe>
+            </div>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <IconFoldComponent
+              iconType={this.state.iconType}
+              foldCallBack={this.foldCallBack}
+            />
+            <Tabs
+              activeKey={this.state.activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={collapseData} />
+                  {/* <CollapseComponent collapseData={collapseData} /> */}
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div className="form-container">
+                    <AnalysisSetComponent
+                      {...{
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
+                  </div>
+                </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview">
@@ -218,12 +244,12 @@ class Krona extends Component {
                       style={customPanelStyle}
                     ></Panel>
                     <Panel
-                      header="Y轴设置"
+                      header="X轴设置"
                       key="3"
                       style={customPanelStyle}
                     ></Panel>
                     <Panel
-                      header="Z轴设置"
+                      header="Y轴设置"
                       key="4"
                       style={customPanelStyle}
                     ></Panel>
@@ -231,7 +257,7 @@ class Krona extends Component {
                 </div>
               </TabPane>
             </Tabs>
-          </div> */}
+          </div>
         </div>
       </div>
     );
