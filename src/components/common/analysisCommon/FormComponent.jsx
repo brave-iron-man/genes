@@ -27,12 +27,15 @@ class SelectComponent extends Component {
       value,
       labelName,
       disabled,
-      defaulBool
+      defaulBool,
+      labelClass
     } = this.props;
     let changeValue = defaulBool ? { value: value } : { defaultValue: value };
     return (
       <div className="form-details">
-        <span className="form-label">{labelName}</span>
+        <span className={labelClass ? "form-label-width" : "form-label"}>
+          {labelName}
+        </span>
         <div className="form-element">
           <Select
             // defaultValue={value}
@@ -734,8 +737,7 @@ class RadioWordwrap extends Component {
             <Radio.Group onChange={this.onChange} {...defaultObj}>
               {radioArr.map((item, index) => (
                 <Radio
-                  value={item.value}
-                  style={{ ...radioGroupSubStyle }}
+                  value={typeof item === "object" ? item.value : item}
                   style={
                     radioGroupSubArrStyle && radioGroupSubArrStyle.length
                       ? {
@@ -744,7 +746,7 @@ class RadioWordwrap extends Component {
                         }
                       : { ...radioGroupSubStyle }
                   }
-                  key={item.value}
+                  key={typeof item === "object" ? item.value : item}
                 >
                   <span
                     style={
@@ -757,7 +759,7 @@ class RadioWordwrap extends Component {
                         : { ...radioGroupSubSpanStyle }
                     }
                   >
-                    {item.name}
+                    {typeof item === "object" ? item.name : item}
                   </span>
                 </Radio>
               ))}
@@ -837,11 +839,17 @@ class SelectOtherComponent extends Component {
 
 class ColpickComponent extends Component {
   render() {
-    const { bg_color, color_button, label_name, disabled } = this.props;
+    const {
+      bg_color,
+      color_button,
+      label_name,
+      disabled,
+      labelClass
+    } = this.props;
     return (
       <div className="form-details">
         <span
-          className="form-label"
+          className={labelClass ? "form-label-width" : "form-label"}
           style={{ position: "relative", top: "-11px" }}
         >
           {label_name ? label_name : "颜色"}
@@ -1124,7 +1132,9 @@ class MultiSelectComponent extends Component {
       selectLeftStyle,
       selectRightStyle,
       selectLeftChange,
-      selectRightChange
+      selectRightChange,
+      selectLeftDisabled,
+      selectRightDisabled
     } = this.props;
     return (
       <div
@@ -1156,6 +1166,7 @@ class MultiSelectComponent extends Component {
           <Select
             value={selectLeftValue}
             onChange={selectLeftChange}
+            disabled={selectLeftDisabled}
             style={{ width: 120, ...selectLeftStyle }}
           >
             {selectLeftArr.map((item, index) => (
@@ -1170,6 +1181,7 @@ class MultiSelectComponent extends Component {
           <Select
             value={selectRightValue}
             onChange={selectRightChange}
+            disabled={selectRightDisabled}
             style={{ width: 87, marginLeft: 12, ...selectRightStyle }}
           >
             {selectRightArr.map((item, index) => (
@@ -1209,7 +1221,7 @@ class InputAddonComponent extends Component {
           style={{
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
-            labelNameStyle
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -1261,6 +1273,124 @@ class SelectOwnComponent extends Component {
   }
 }
 
+class LabelSwitchComponent extends Component {
+  render() {
+    const {
+      labelStyle,
+      labelName,
+      labelNameStyle,
+      checkboxStyle,
+      checkboxValueStyle,
+      checkboxValue,
+      checkboxChange,
+      defaulBool,
+      checked,
+      disabled
+    } = this.props;
+    let checkedValue = defaulBool
+      ? {
+          defaultChecked: checked
+        }
+      : {
+          checked: checked
+        };
+    return (
+      <div style={{ display: "flex", labelStyle }}>
+        <span style={{ ...labelNameStyle }}>{labelName}</span>
+        <Checkbox
+          style={{ ...checkboxStyle }}
+          {...checkedValue}
+          disabled={disabled}
+          onChange={checkboxChange}
+        >
+          <span style={{ ...checkboxValueStyle }}>{checkboxValue}</span>
+        </Checkbox>
+      </div>
+    );
+  }
+}
+
+class SelectColor extends Component {
+  render() {
+    const {
+      selectColorStyle,
+      labelNameStyle,
+      labelName,
+      selectStyle,
+      selectArr,
+      colorBoxStyle,
+      colorStyle,
+      defaultBool,
+      selectValue,
+      disabled,
+      selectColor,
+      selectChange
+    } = this.props;
+    let value = defaultBool
+      ? {
+          defaultValue: selectValue
+        }
+      : {
+          value: selectValue
+        };
+    return (
+      <div style={{ display: "flex", alignItems: "center", selectColorStyle }}>
+        <span
+          style={{
+            fontFamily: "PingFang-SC-Medium, PingFang-SC",
+            fontWeight: 500,
+            color: "rgba(0, 0, 0, 0.6)",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <Select
+          style={{
+            marginLeft: 52,
+            width: 170,
+            marginRight: 20,
+            ...selectStyle
+          }}
+          {...value}
+          disabled={disabled}
+          onChange={selectChange}
+        >
+          {selectArr.map((item, index) => (
+            <Option
+              value={typeof item === "object" ? item.value : item}
+              key={typeof item === "object" ? item.value : item}
+            >
+              {typeof item === "object" ? item.name : item}
+            </Option>
+          ))}
+        </Select>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            border: "1px solid #ccc",
+            borderRadius: 2,
+            width: 30,
+            height: 30,
+            ...colorBoxStyle
+          }}
+        >
+          <div
+            style={{
+              width: 20,
+              height: 20,
+              borderRadius: 2,
+              background: `${selectColor ? selectColor : "#000000"}`,
+              ...colorStyle
+            }}
+          ></div>
+        </div>
+      </div>
+    );
+  }
+}
 export {
   SelectIconComponent,
   SelectComponent,
@@ -1282,5 +1412,7 @@ export {
   MultiSelectComponent,
   InputAddonComponent,
   SelectOwnComponent,
-  InputAnalysisComponent
+  InputAnalysisComponent,
+  LabelSwitchComponent,
+  SelectColor
 };

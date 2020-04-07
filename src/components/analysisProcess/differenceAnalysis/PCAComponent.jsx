@@ -43,7 +43,6 @@ import {
 import { pcoaAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import { taxa_score } from "../../../utils/taxaScore";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -139,12 +138,16 @@ const addLine = {
 
 const flatArr = [
   {
-    name: "距离矩阵表",
+    name: "主成分得分表",
     type: "matrixTable"
   },
   {
-    name: "主坐标样本得分表",
+    name: "otu表",
     type: "sampleTable"
+  },
+  {
+    name: "物种得分表",
+    type: "taxaTable"
   }
 ];
 const groupArr = [
@@ -264,7 +267,7 @@ class PcoaAnalysis extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      tableTitle: "距离矩阵表",
+      tableTitle: "主成分得分表",
       reSet: false,
       loading: false,
 
@@ -332,7 +335,7 @@ class PcoaAnalysis extends Component {
       chartType: "one",
       xyAxis: false,
 
-      taxaScore: JSON.parse(JSON.stringify(taxa_score)),
+      taxaScore: [],
 
       recordValue: "origin",
       newPlan: true,
@@ -349,7 +352,7 @@ class PcoaAnalysis extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("pcoa-container");
-    this.pcoaPlot(
+    this.pcaPlot(
       {
         project_id: this.project_id
       },
@@ -1959,12 +1962,6 @@ class PcoaAnalysis extends Component {
           hull: [],
           ellipse: []
         };
-        // data[index].line[key].hull.forEach((val, j) => {
-        // arr[index].line[addLine[key]] = {
-        //   hull: [],
-        //   ellipse: []
-        // };
-        // });
       });
     });
     data.forEach((item, index) => {
@@ -2354,7 +2351,7 @@ class PcoaAnalysis extends Component {
       message.warn("分组不能少于两个且总样品数不能少于3个！");
       return;
     }
-    handleFetchPostJson(processApi.pcoa, {
+    handleFetchPostJson(processApi.pca_run, {
       project_id: this.project_id,
       treat: treat,
       chapter: chapter,
@@ -2368,7 +2365,7 @@ class PcoaAnalysis extends Component {
         this.setState({
           recordValue: res.data.rnumber
         });
-        this.pcoaPlot(
+        this.pcaPlot(
           {
             project_id: this.project_id,
             record: res.data.rnumber
@@ -2381,19 +2378,25 @@ class PcoaAnalysis extends Component {
     });
   };
 
-  pcoaPlot = (params, type) => {
+  pcaPlot = (params, type) => {
     let symbolObj = {};
     let selectLeftArr = [];
     let { checkedArr, selected, iconSelectedArr, chartSet } = this.state;
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.pcoa_plot, params).then(res => {
+    handleFetchPostJson(processApi.pca_plot, params).then(res => {
       if (res.data && res.data.code === 2000) {
         let matrixData = res.data.table.table_data || [];
         let sampleData = res.data.show_data || [];
+        let taxaData = res.data.table.taxa_score || [];
         let originalMatrix = dataReorganization(matrixData);
         let originalSample = dataReorganization(sampleData);
+        let originTaxa = dataReorganization(taxaData);
+        let taxaScore = [
+          ...JSON.parse(JSON.stringify(res.data.table.taxa_score))
+        ];
+        taxaScore.shift();
         res.data.table.list.forEach((item, index) => {
           legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
           symbolObj[item.group] = d3.symbolCircle;
@@ -2415,6 +2418,7 @@ class PcoaAnalysis extends Component {
           res.data.table.type !== "three" ? true : false;
         this.setState(
           {
+            taxaScore,
             selected,
             symbolObj,
             selectLeftArr,
@@ -2447,7 +2451,8 @@ class PcoaAnalysis extends Component {
             columns_backend: originalMatrix.columns,
             plainOptions: originalMatrix.plainOptions,
             matrixTable: originalMatrix,
-            sampleTable: originalSample
+            sampleTable: originalSample,
+            taxaTable: originTaxa
           },
           () => {
             if (type === "exist") {
@@ -2495,7 +2500,7 @@ class PcoaAnalysis extends Component {
       activeKey: "2",
       recordValue: value
     });
-    this.pcoaPlot(params, "exist");
+    this.pcaPlot(params, "exist");
   };
 
   // 绘图导出或打印文件

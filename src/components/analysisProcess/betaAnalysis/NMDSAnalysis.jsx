@@ -335,7 +335,7 @@ class PcoaAnalysis extends Component {
       c_level: "0.95",
       dimension: "2",
       stress: true,
-      stressValue: "Stress = 0.0717",
+      stressValue: "",
       centerTab: "firstTab"
     };
     this.project_id =
@@ -345,13 +345,13 @@ class PcoaAnalysis extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("pcoa-container");
-    this.pcoaPlot(
+    this.nmdsPlot(
       {
         project_id: this.project_id
       },
       "origin"
     );
-    $(window).bind("resize", this.resizeFn);
+    // $(window).bind("resize", this.resizeFn);
   }
 
   componentWillUnmount() {
@@ -428,7 +428,6 @@ class PcoaAnalysis extends Component {
   // 更新绘图
   chartUpdate = () => {
     let {
-      title,
       startIndex,
       endIndex,
       chartSet,
@@ -467,7 +466,7 @@ class PcoaAnalysis extends Component {
           xyArr.indexOf(xAxisSet.x_title) !== -1
             ? chartSet.xValue
             : xAxisSet.x_title
-        }[${title[startIndex]}]`
+        }`
       )
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
       .attr("y", `${height - 10}`)
@@ -482,7 +481,7 @@ class PcoaAnalysis extends Component {
           xyArr.indexOf(yAxisSet.y_title) !== -1
             ? chartSet.yValue
             : yAxisSet.y_title
-        }[${title[endIndex]}]`
+        }`
       )
       .attr("x", "10")
       .attr("y", "51%")
@@ -616,23 +615,16 @@ class PcoaAnalysis extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const {
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      title,
-      startIndex,
-      endIndex
-    } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, startIndex, endIndex } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.select(".t-title-pca text").text(value);
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-      d3.select(".x-title-pca text").text(`${value}[${title[startIndex]}]`);
+      d3.select(".x-title-pca text").text(`${value}`);
     } else {
       yAxisSet[name] = value;
-      d3.select(".y-title-pca text").text(`${value}[${title[endIndex]}]`);
+      d3.select(".y-title-pca text").text(`${value}`);
     }
     this.setState({
       themeSet,
@@ -1656,7 +1648,7 @@ class PcoaAnalysis extends Component {
       .attr("class", "x-title-pca");
     xAxisTitle
       .append("text")
-      .text(`${xAxisSet.x_title}[${title[startIndex]}]`)
+      .text(`${xAxisSet.x_title}`)
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
       .attr("y", `${height - 10}`)
       .attr("text-anchor", "middle")
@@ -1666,14 +1658,14 @@ class PcoaAnalysis extends Component {
   };
   // Y轴标题
   yAxisTitle = () => {
-    const { title, endIndex, yAxisSet } = this.state;
+    const { endIndex, yAxisSet } = this.state;
     let yAxisTitle = d3
       .select(".svg-pca")
       .append("g")
       .attr("class", "y-title-pca");
     yAxisTitle
       .append("text")
-      .text(`${yAxisSet.y_title}[${title[endIndex]}]`)
+      .text(`${yAxisSet.y_title}`)
       .attr("x", "10")
       .attr("y", "51%")
       .attr("dominant-baseline", "middle")
@@ -1844,12 +1836,6 @@ class PcoaAnalysis extends Component {
           hull: [],
           ellipse: []
         };
-        // data[index].line[key].hull.forEach((val, j) => {
-        // arr[index].line[addLine[key]] = {
-        //   hull: [],
-        //   ellipse: []
-        // };
-        // });
       });
     });
     data.forEach((item, index) => {
@@ -1890,8 +1876,7 @@ class PcoaAnalysis extends Component {
       message.warn("分组不能少于两个且总样品数不能少于3个！");
       return;
     }
-    return;
-    handleFetchPostJson(processApi.pcoa, {
+    handleFetchPostJson(processApi.nmds_run, {
       project_id: this.project_id,
       k: dimension,
       treat,
@@ -1906,7 +1891,7 @@ class PcoaAnalysis extends Component {
         this.setState({
           recordValue: res.data.rnumber
         });
-        this.pcoaPlot(
+        this.nmdsPlot(
           {
             project_id: this.project_id,
             record: res.data.rnumber
@@ -1919,14 +1904,14 @@ class PcoaAnalysis extends Component {
     });
   };
 
-  pcoaPlot = (params, type) => {
+  nmdsPlot = (params, type) => {
     let symbolObj = {};
     let selectLeftArr = [];
     let { checkedArr, selected, iconSelectedArr } = this.state;
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.pcoa_plot, params).then(res => {
+    handleFetchPostJson(processApi.nmds_plot, params).then(res => {
       if (res.data && res.data.code === 2000) {
         let matrixData = res.data.table.table_data || [];
         let sampleData = res.data.show_data || [];
@@ -1965,16 +1950,17 @@ class PcoaAnalysis extends Component {
             startIndex: 0,
             endIndex: 1,
             iconSelectedArr,
+            method: res.data.method,
+            c_level: res.data.c_level,
+            dimension: res.data.k,
+            stressValue: `Stress = ${res.data.table.stress[0]}`,
             chartSet: { ...chartSet },
             themeSet: { ...themeSet },
             xAxisSet: { ...xAxisSet },
             yAxisSet: { ...yAxisSet },
-            c_level: res.data.c_level,
-            method: res.data.dist,
             lineAdd: res.data.table.line_add,
             chartType: res.data.table.type,
             xyAxis: res.data.table.axis,
-            title: res.data.table.var,
             width: this.container.clientWidth,
             height: this.container.clientHeight,
             selectLeftValue: res.data.table.list[0].group,
@@ -2029,7 +2015,7 @@ class PcoaAnalysis extends Component {
       activeKey: "2",
       recordValue: value
     });
-    this.pcoaPlot(params, "exist");
+    this.nmdsPlot(params, "exist");
   };
 
   // 绘图导出或打印文件

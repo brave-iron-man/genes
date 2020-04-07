@@ -1,15 +1,23 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Radio, message, Button } from "antd";
+import { Tabs, Icon, Collapse, Radio, message, Button, Checkbox } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
+import {
+  SelectAnalysisComponent,
+  SelectComponent,
+  Transparency,
+  ColpickComponent,
+  MultiSelectComponent,
+  LabelSwitchComponent
+} from "../../common/analysisCommon/FormComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import { veenComponent_data } from "../../../utils/collapseData";
@@ -38,8 +46,53 @@ const exportArr = [
     type: "svg"
   }
 ];
+const fontFamilyArr = [
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "微软雅黑", value: "Microsoft Yahei" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" }
+];
+
+const fontSizeArr = [
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20"
+];
+
+const chartSet = {
+  flowerWidth: "5",
+  opacity: 1,
+  flowerColor: "#000000"
+};
+
+const themeSet = {
+  main_title: "",
+  main_title_font: "Arial",
+  main_title_size: "13",
+  main_title_color: "#000000"
+};
+
+const labelSet = {
+  selectLeftValue: "Arial",
+  selectRightValue: "13",
+  checked: true
+};
 const long_chapter = "5_comparison/5.1_venn";
 const chapter = "venn";
+
 class FlowerComponent extends Component {
   constructor(props) {
     super(props);
@@ -49,6 +102,16 @@ class FlowerComponent extends Component {
       columns: [],
       dataSource: [],
       reSet: false,
+
+      chartSet: {
+        ...chartSet
+      },
+      themeSet: {
+        ...themeSet
+      },
+      labelSet: {
+        ...labelSet
+      },
 
       recordValue: "origin",
       newPlan: true,
@@ -121,6 +184,300 @@ class FlowerComponent extends Component {
         this.searchChange(this.state.searchValue);
       }
     );
+  };
+
+  selectChartChange = (value, obj_name, name) => {
+    // let { chartSet, initialData, axisType, startIndex, endIndex } = this.state;
+    // if (obj_name === "chartSet") {
+    //   if (name === "color_name") {
+    //     initialData.forEach((item, index) => {
+    //       d3.selectAll(`.polygon-pca${index}`)
+    //         .attr("fill", `${valueArr[value][index]}`)
+    //         .attr("stroke", `${valueArr[value][index]}`);
+    //       d3.selectAll(`.subhull-pca${index}`)
+    //         .attr("fill", `${valueArr[value][index]}`)
+    //         .attr("stroke", `${valueArr[value][index]}`);
+    //       d3.selectAll(`.subline-pca${index}`).attr(
+    //         "stroke",
+    //         `${valueArr[value][index]}`
+    //       );
+    //       d3.selectAll(`.subsymbol-pca${index}`)
+    //         .attr("fill", `${valueArr[value][index]}`)
+    //         .attr("color", `${valueArr[value][index]}`);
+    //       d3.select(`.icon-pca${index}`).attr(
+    //         "fill",
+    //         `${valueArr[value][index]}`
+    //       );
+    //     });
+    //   } else if (name === "xValue") {
+    //     if (value === chartSet.yValue) {
+    //       message.warn("X轴不能和Y轴的值相同！");
+    //       return;
+    //     } else {
+    //       startIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
+    //       axisType = value + "_" + chartSet.yValue;
+    //       this.setState(
+    //         {
+    //           axisType,
+    //           startIndex
+    //         },
+    //         () => {
+    //           this.chartUpdate();
+    //         }
+    //       );
+    //     }
+    //   } else if (name === "yValue") {
+    //     if (value === chartSet.xValue) {
+    //       message.warn("Y轴不能和X轴的值相同！");
+    //       return;
+    //     } else {
+    //       endIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
+    //       axisType = chartSet.xValue + "_" + value;
+    //       this.setState(
+    //         {
+    //           axisType,
+    //           endIndex
+    //         },
+    //         () => {
+    //           this.chartUpdate();
+    //         }
+    //       );
+    //     }
+    //   } else {
+    //     this.setState({}, () => {
+    //       this.chartUpdate();
+    //     });
+    //   }
+    // }
+    // chartSet[name] = value;
+    // this.setState({
+    //   chartSet
+    // });
+  };
+
+  transparencyChange = value => {};
+
+  inputChartChange = (value, obj_name, name) => {
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      title,
+      startIndex,
+      endIndex
+    } = this.state;
+    // if (obj_name === "themeSet") {
+    //   themeSet[name] = value;
+    //   if (chartSet.selectValue === "PCA") {
+    //     d3.select(".t-title-pca text").text(value);
+    //   } else {
+    //     d3.select(".t-title-scatter text").text(value);
+    //   }
+    // } else if (obj_name === "xAxisSet") {
+    //   xAxisSet[name] = value;
+    //   if (chartSet.selectValue === "PCA") {
+    //     d3.select(".x-title-pca text").text(`${value}[${title[startIndex]}]`);
+    //   } else {
+    //     d3.select(".x-title-scatter text").text(
+    //       `${value}[${title[startIndex]}]`
+    //     );
+    //   }
+    // } else {
+    //   yAxisSet[name] = value;
+    //   if (chartSet.selectValue === "PCA") {
+    //     d3.select(".y-title-pca text").text(`${value}[${title[endIndex]}]`);
+    //   } else {
+    //     d3.select(".y-title-scatter text").text(`${value}[${title[endIndex]}]`);
+    //   }
+    // }
+    // this.setState({
+    //   themeSet,
+    //   xAxisSet,
+    //   yAxisSet
+    // });
+  };
+
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    let tTitle = d3.select(".t-title-pca text");
+    let xTitle = d3.select(".x-title-pca text");
+    let yTitle = d3.select(".y-title-pca text");
+    let xStyle = d3.selectAll(".xAxis-pca text");
+    let yStyle = d3.selectAll(".yAxis-pca text");
+
+    if (obj_name === "themeSet") {
+      if (type === "font") {
+        themeSet["main_title_font"] = value;
+        if (chartSet.selectValue === "PCA") {
+          tTitle.attr("font-family", value);
+        } else {
+          d3.select(".t-title-scatter text").attr("font-family", value);
+        }
+      } else {
+        themeSet["main_title_size"] = value;
+        if (chartSet.selectValue === "PCA") {
+          tTitle.attr("font-size", value);
+        } else {
+          d3.select(".t-title-scatter text").attr("font-size", value);
+        }
+      }
+    } else if (obj_name === "xAxisSet") {
+      if (style === "title") {
+        if (type === "font") {
+          xAxisSet["x_title_font"] = value;
+          if (chartSet.selectValue === "PCA") {
+            xTitle.attr("font-family", value);
+          } else {
+            d3.select(".x-title-scatter text").attr("font-family", value);
+          }
+        } else {
+          xAxisSet["x_title_size"] = value;
+          if (chartSet.selectValue === "PCA") {
+            xTitle.attr("font-size", value);
+          } else {
+            d3.select(".x-title-scatter text").attr("font-size", value);
+          }
+        }
+      } else {
+        if (type === "font") {
+          xAxisSet["x_text_font"] = value;
+          if (chartSet.selectValue === "PCA") {
+            xStyle.attr("font-family", value);
+          } else {
+            d3.selectAll(".xAxis-scatter text").attr("font-family", value);
+          }
+        } else {
+          xAxisSet["x_text_size"] = value;
+          if (chartSet.selectValue === "PCA") {
+            xStyle.attr("font-size", value);
+          } else {
+            d3.selectAll(".xAxis-scatter text").attr("font-size", value);
+          }
+        }
+      }
+    } else {
+      if (style === "title") {
+        if (type === "font") {
+          yAxisSet["y_title_font"] = value;
+          if (chartSet.selectValue === "PCA") {
+            yTitle.attr("font-family", value);
+          } else {
+            d3.select(".y-title-scatter text").attr("font-family", value);
+          }
+        } else {
+          yAxisSet["y_title_size"] = value;
+          if (chartSet.selectValue === "PCA") {
+            yTitle.attr("font-size", value);
+          } else {
+            d3.select(".y-title-scatter text").attr("font-size", value);
+          }
+        }
+      } else {
+        if (type === "font") {
+          yAxisSet["y_text_font"] = value;
+          if (chartSet.selectValue === "PCA") {
+            yStyle.attr("font-family", value);
+          } else {
+            d3.selectAll(".yAxis-scatter text").attr("font-family", value);
+          }
+        } else {
+          yAxisSet["y_text_size"] = value;
+          if (chartSet.selectValue === "PCA") {
+            yStyle.attr("font-size", value);
+          } else {
+            d3.selectAll(".yAxis-scatter text").attr("font-size", value);
+          }
+        }
+      }
+    }
+    this.setState({
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    });
+  };
+
+  selectLeftChange = e => {};
+
+  selectRightChange = e => {};
+
+  lableChange = () => {};
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          themeSet[name] = `#${hex}`;
+          d3.select(".t-title-pca text").attr("fill", `#${hex}`);
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
+          if (name === "x_title_color") {
+            d3.select(".x-title-pca text").attr("fill", `#${hex}`);
+          } else {
+            d3.selectAll(".xAxis-pca text").attr("fill", `#${hex}`);
+          }
+        } else {
+          yAxisSet[name] = `#${hex}`;
+          if (name === "y_title_color") {
+            d3.select(".y-title-pca text").attr("fill", `#${hex}`);
+          } else {
+            d3.selectAll(".yAxis-pca text").attr("fill", `#${hex}`);
+          }
+        }
+        this.setState({
+          themeSet,
+          xAxisSet,
+          yAxisSet
+        });
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxis-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxis-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxis-text",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
   };
 
   drawFlower = () => {
@@ -528,7 +885,10 @@ class FlowerComponent extends Component {
       activeKey,
       newPlan,
       recordValue,
-      resultArr
+      resultArr,
+      chartSet,
+      themeSet,
+      labelSet
     } = this.state;
 
     return (
@@ -653,7 +1013,7 @@ class FlowerComponent extends Component {
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
-                <div className="right-process-overview">
+                <div className="right-process-overview chart-adjustment-conatiner">
                   <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
@@ -665,22 +1025,223 @@ class FlowerComponent extends Component {
                       header="全局设置"
                       key="chartSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <div className="adjustment-form-container">
+                          <SelectComponent
+                            selectOptionsArr={[
+                              "5",
+                              "10",
+                              "15",
+                              "20",
+                              "30",
+                              "40",
+                              "50",
+                              "60",
+                              "70"
+                            ]}
+                            value={chartSet.flowerWidth}
+                            labelName="线条形状"
+                            defaulBool={true}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "flowerWidth"
+                              )
+                            }
+                          />
+                          <ColpickComponent
+                            label_name="颜色"
+                            bg_color={chartSet.flowerColor}
+                            color_button="color-button-chartSet-flower"
+                          />
+
+                          <Transparency
+                            {...{
+                              min: 0,
+                              max: 1,
+                              step: 0.01,
+                              value: chartSet.opacity,
+                              labelName: "填充透明度",
+                              onChange: this.transparencyChange,
+                              iconStyle: {
+                                marginLeft: 10
+                              },
+                              transparencyStyle: {
+                                marginTop: 30,
+                                marginBottom: 15
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </Panel>
                     <Panel
                       header="主标题设置"
                       key="themeSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="文本样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "themeSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
                     <Panel
-                      header="X轴设置"
-                      key="xAxisSet"
+                      header="标签设置"
+                      key="labelSet"
                       style={customPanelStyle}
-                    ></Panel>
-                    <Panel
-                      header="Y轴设置"
-                      key="4"
-                      style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <LabelSwitchComponent
+                          {...{
+                            labelName: "显示类别设置",
+                            checked: labelSet.checked,
+                            checkboxChange: this.lableChange,
+                            labelNameStyle: {
+                              fontSiZe: 14,
+                              fontFamily: "PingFang-SC-Bold, PingFang-SC",
+                              fontWeight: "bold",
+                              color: "rgba(0, 0, 0, 0.6)",
+                              marginRight: 5
+                            }
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "字体",
+                            selectLeftValue: labelSet.selectLeftValue,
+                            selectRightValue: labelSet.selectRightValue,
+                            selectLeftArr: fontFamilyArr,
+                            selectRightArr: fontSizeArr,
+                            selectContainer: {
+                              margin: "15px 0"
+                            },
+                            selectLeftChange: this.selectLeftChange,
+                            selectRightChange: this.selectRightChange,
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectStyle: {
+                              marginLeft: 52
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            label_name="颜色"
+                            bg_color={chartSet.flowerColor}
+                            color_button="color-button-chartSet-flower"
+                          />
+                        </div>
+                        <LabelSwitchComponent
+                          {...{
+                            labelName: "显示类别设置",
+                            checked: labelSet.checked,
+                            checkboxChange: this.lableChange,
+                            labelNameStyle: {
+                              fontSiZe: 14,
+                              fontFamily: "PingFang-SC-Bold, PingFang-SC",
+                              fontWeight: "bold",
+                              color: "rgba(0, 0, 0, 0.6)",
+                              marginRight: 5
+                            }
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "字体",
+                            selectLeftValue: labelSet.selectLeftValue,
+                            selectRightValue: labelSet.selectRightValue,
+                            selectLeftArr: fontFamilyArr,
+                            selectRightArr: fontSizeArr,
+                            selectContainer: {
+                              margin: "15px 0"
+                            },
+                            selectLeftChange: this.selectLeftChange,
+                            selectRightChange: this.selectRightChange,
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectStyle: {
+                              marginLeft: 52
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            label_name="颜色"
+                            bg_color={chartSet.flowerColor}
+                            color_button="color-button-chartSet-flower"
+                          />
+                        </div>
+                        <LabelSwitchComponent
+                          {...{
+                            labelName: "显示类别设置",
+                            checked: labelSet.checked,
+                            checkboxChange: this.lableChange,
+                            labelNameStyle: {
+                              fontSiZe: 14,
+                              fontFamily: "PingFang-SC-Bold, PingFang-SC",
+                              fontWeight: "bold",
+                              color: "rgba(0, 0, 0, 0.6)",
+                              marginRight: 5
+                            }
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "字体",
+                            selectLeftValue: labelSet.selectLeftValue,
+                            selectRightValue: labelSet.selectRightValue,
+                            selectLeftArr: fontFamilyArr,
+                            selectRightArr: fontSizeArr,
+                            selectContainer: {
+                              margin: "15px 0"
+                            },
+                            selectLeftChange: this.selectLeftChange,
+                            selectRightChange: this.selectRightChange,
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectStyle: {
+                              marginLeft: 52
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            label_name="颜色"
+                            bg_color={chartSet.flowerColor}
+                            color_button="color-button-chartSet-flower"
+                          />
+                        </div>
+                      </div>
+                    </Panel>
                   </Collapse>
                 </div>
               </TabPane>

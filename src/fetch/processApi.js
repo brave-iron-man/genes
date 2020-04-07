@@ -63,6 +63,12 @@ export default {
   pic_rlist: "imdiv/pic2_rlist/", // 基于7.1章节分析记录的分组信息获取
   fun_plot: "imdiv/fun_plot/", // 功能单元PCoA分析获取数据
   fun_pcoa: "imdiv/fun_pcoa/", // 功能单元PCoA分析运行
+  nmds_run: "imdiv/nmds/", // NMDS分析 运行
+  nmds_plot: "imdiv/nmds_plot/", // NMDS分析 获取数据
+  pca_run: "imdiv/pca/", // PCA分析 运行
+  pca_plot: "imdiv/pca_plot/", // PCA分析 获取数据
+  oplsda_run: "imdiv/oplsda/", // OPLS-DA分析 运行
+  oplsda_plot: "imdiv/oplsda_plot/", // OPLS-DA分析 获取数据
 
   /*
 
