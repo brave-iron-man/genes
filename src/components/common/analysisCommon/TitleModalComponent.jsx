@@ -4,7 +4,8 @@ import {
   InputComponent,
   SelectOtherComponent,
   ColpickComponent,
-  SelectComponent
+  SelectComponent,
+  RadioComponent
 } from "./FormComponent";
 
 const fontSelectOptionsArr = ["sans", "serif", "mono"];
@@ -72,7 +73,14 @@ const imageFontsizeSelectOptionsArr = [
 
 class TitleModalComponent extends Component {
   render() {
-    const { modalTitle, type, isRotate, isImage } = this.props;
+    const {
+      modalTitle,
+      type,
+      isRotate,
+      isImage,
+      isLegend_pos,
+      legend_pos
+    } = this.props;
     return (
       <div className="modal-container modal-top-border">
         <div className="modal-title">{modalTitle}</div>
@@ -108,6 +116,19 @@ class TitleModalComponent extends Component {
               selectOptionsArr={["0", "30", "45", "60", "90"]}
               value={this.props.rotateValue}
               selectChartChange={this.props.selectChartChange}
+            />
+          )}
+          {isLegend_pos === true && (
+            <RadioComponent
+              radioArr={[
+                { value: "top", name: "上" },
+                { value: "bottom", name: "下" },
+                { value: "left", name: "左" },
+                { value: "right", name: "右" }
+              ]}
+              value={legend_pos}
+              labelName="图注位置"
+              radioChartChange={this.props.radioChartChange}
             />
           )}
         </div>

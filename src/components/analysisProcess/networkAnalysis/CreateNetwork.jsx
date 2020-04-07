@@ -89,56 +89,8 @@ class CreateNetwork extends Component {
       },
       yScale_max: 0,
       xScale_max: 0,
-      lineArr: [
-        { name: "p=0.001", value: 140 },
-        { name: "p=0.01", value: 120 },
-        { name: "p=0.05", value: 100 }
-      ],
-      chartData: [
-        [0.01, 380],
-        [0.03, 370],
-        [0.05, 400],
-        [0.07, 410],
-        [0.09, 390],
-        [0.11, 400],
-        [0.13, 360],
-        [0.15, 340],
-        [0.17, 320],
-        [0.19, 310],
-        [0.21, 300],
-        [0.23, 370],
-        [0.25, 360],
-        [0.27, 350],
-        [0.29, 340],
-        [0.31, 330],
-        [0.33, 320],
-        [0.35, 310],
-        [0.37, 300],
-        [0.39, 290],
-        [0.41, 270],
-        [0.43, 260],
-        [0.45, 230],
-        [0.47, 220],
-        [0.49, 200],
-        [0.51, 190],
-        [0.53, 180],
-        [0.55, 170],
-        [0.57, 180],
-        [0.59, 200],
-        [0.61, 210],
-        [0.63, 200],
-        [0.65, 250],
-        [0.67, 240],
-        [0.69, 230],
-        [0.71, 200],
-        [0.73, 190],
-        [0.75, 170],
-        [0.77, 150],
-        [0.79, 140],
-        [0.81, 130],
-        [0.83, 120],
-        [0.85, 110]
-      ],
+      lineArr: [],
+      chartData: [],
 
       otu_size: 10,
       otu_freq: "",
@@ -157,23 +109,10 @@ class CreateNetwork extends Component {
   }
 
   componentDidMount() {
+    this.sequence({
+      project_id: this.state.project_id
+    });
     window.addEventListener("resize", this.resizeChange);
-    const { chartData } = this.state;
-    const xScale_max = d3.max(chartData, d => {
-      return d[0];
-    });
-    const yScale_max = d3.max(chartData, d => {
-      return d[1];
-    });
-    this.setState(
-      {
-        xScale_max: xScale_max,
-        yScale_max: yScale_max
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
   }
 
   resizeChange = () => {
@@ -382,9 +321,7 @@ class CreateNetwork extends Component {
       yAxisSet
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -444,8 +381,9 @@ class CreateNetwork extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -460,9 +398,9 @@ class CreateNetwork extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -477,8 +415,9 @@ class CreateNetwork extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -490,10 +429,10 @@ class CreateNetwork extends Component {
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
 
@@ -569,7 +508,7 @@ class CreateNetwork extends Component {
       .attr("y2", d => {
         return yScale(d.value);
       })
-      .style("stroke-dasharray", "10,10")
+      .style("stroke-dasharray", "5,5")
       .attr("stroke", (d, i) => {
         return colorArr[i];
       })
@@ -581,9 +520,9 @@ class CreateNetwork extends Component {
       .append("path")
       .attr(
         "d",
-        `M${width - margin.right - 150} ${margin.top}L${width -
-          margin.right -
-          150} ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
+        `M${width - margin.right - 150} ${margin.top}L${
+          width - margin.right - 150
+        } ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
       )
       .attr("stroke", "#000000")
       .attr("fill", "none");
@@ -634,16 +573,25 @@ class CreateNetwork extends Component {
   // neg_r: 0.6,
 
   submitClick = () => {
-    return false;
-
     let smap = [];
-    let { method, test, treat, resultArr } = this.state;
+    let {
+      otu_size,
+      otu_freq,
+      auto_r,
+      pos_r,
+      neg_r,
+      treat,
+      resultArr
+    } = this.state;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
       arr: resultArr,
-      method: method,
-      test: test
+      otu_size: otu_size,
+      otu_freq: otu_freq,
+      auto_r: auto_r,
+      pos_r: pos_r,
+      neg_r: neg_r
     };
     arr = arr.filter(item => item.status === true);
     arr.forEach(item => {
@@ -654,14 +602,17 @@ class CreateNetwork extends Component {
       });
     });
 
-    handleFetchPostJson("imdiv/path2taxa/", {
+    handleFetchPostJson("imdiv/construction/", {
       project_id: this.state.project_id,
       treat: treat,
       chapter: chapter,
       smap: smap,
       jmap: jmap,
-      method: method,
-      test: test
+      otu_size: otu_size,
+      otu_freq: otu_freq,
+      auto_r: auto_r,
+      pos_r: pos_r,
+      neg_r: neg_r
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
@@ -683,14 +634,26 @@ class CreateNetwork extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
+    handleFetchPostJson("imdiv/construction_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({}, () => {
-          this.setState({
-            reSet: false
-          });
-          this.resizeChange();
+        const chartData = [...res.data.table.chartData];
+        const xScale_max = d3.max(chartData, d => {
+          return d[0];
         });
+        const yScale_max = d3.max(chartData, d => {
+          return d[1];
+        });
+        this.setState(
+          {
+            xScale_max: xScale_max,
+            yScale_max: yScale_max,
+            chartData: chartData,
+            lineArr: [...res.data.table.lineValue]
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -704,8 +667,11 @@ class CreateNetwork extends Component {
     let obj = params.method
       ? {}
       : {
-          method: "bray_curtis",
-          test: "permanova"
+          otu_size: 10,
+          otu_freq: "",
+          auto_r: true,
+          pos_r: 0.6,
+          neg_r: 0.6
         };
     this.setState({
       ...obj,

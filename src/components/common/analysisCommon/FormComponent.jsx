@@ -787,13 +787,79 @@ class InputComponent extends Component {
   };
 
   render() {
-    const { labelName, placeholder } = this.props;
+    const { labelName, placeholder, addonBefore } = this.props;
+    const tipsElement = text => {
+      return <span>{text}</span>;
+    };
     return (
-      <div className="form-details">
-        <span className="form-label">{labelName}</span>
-        <div className="form-element">
-          <Input onChange={this.onChange} placeholder={placeholder} />
-        </div>
+      <div>
+        {addonBefore ? (
+          <div className="form-details">
+            <span className="form-label form-label-addon">{labelName}</span>
+            <div className="form-element">
+              <Input
+                onChange={this.onChange}
+                placeholder={placeholder}
+                addonBefore={tipsElement(addonBefore)}
+                className="addon-ant-input-other"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="form-details">
+            <span className="form-label">{labelName}</span>
+            <div className="form-element">
+              <Input
+                onChange={this.onChange}
+                placeholder={placeholder}
+                className="ant-input-other"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+}
+
+class InputOtherComponent extends Component {
+  onChange = e => {
+    this.props.inputChartChange(e.target.value);
+  };
+
+  render() {
+    const { labelName, placeholder, value, addonBefore } = this.props;
+    const tipsElement = text => {
+      return <span>{text}</span>;
+    };
+    return (
+      <div>
+        {addonBefore ? (
+          <div className="form-details">
+            <span className="form-label form-label-addon">{labelName}</span>
+            <div className="form-element">
+              <Input
+                onChange={this.onChange}
+                placeholder={placeholder}
+                addonBefore={tipsElement(addonBefore)}
+                className="addon-ant-input-other"
+                value={value}
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="form-details">
+            <span className="form-label">{labelName}</span>
+            <div className="form-element">
+              <Input
+                onChange={this.onChange}
+                placeholder={placeholder}
+                className="ant-input-other"
+                value={value}
+              />
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -994,7 +1060,7 @@ class InputAnalysisComponent extends Component {
 
     return (
       <div className="element-detail">
-        <span className="form-content-label input-label">{labelName}</span>
+        <span className="form-content-label">{labelName}</span>
         <Input
           type="text"
           onChange={this.onChange}
@@ -1013,14 +1079,14 @@ class IconFoldComponent extends Component {
     if (this.props.iconType === "menu-fold") {
       $(".right-process-content").animate(
         {
-          width: "430px"
+          width: "445px"
         },
         () => {
           this.props.foldCallBack("menu-unfold");
         }
       );
       $(".left-process-content").animate({
-        width: $(".analysis-process-content").width() - 450 + "px"
+        width: $(".analysis-process-content").width() - 465 + "px"
       });
     } else {
       $(".right-process-content").animate(
@@ -1282,5 +1348,6 @@ export {
   MultiSelectComponent,
   InputAddonComponent,
   SelectOwnComponent,
-  InputAnalysisComponent
+  InputAnalysisComponent,
+  InputOtherComponent
 };
