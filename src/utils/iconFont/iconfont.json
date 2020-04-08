@@ -6,9 +6,30 @@
   "description": "",
   "glyphs": [
     {
-      "icon_id": "13801109",
-      "name": "straigh_line ",
-      "font_class": "straigh_line",
+      "icon_id": "13963314",
+      "name": "g_venn_diagram",
+      "font_class": "g_venn_diagram",
+      "unicode": "e6ca",
+      "unicode_decimal": 59082
+    },
+    {
+      "icon_id": "13962830",
+      "name": "venn_diagram",
+      "font_class": "venn_diagram",
+      "unicode": "e6cb",
+      "unicode_decimal": 59083
+    },
+    {
+      "icon_id": "13962851",
+      "name": "g_sawtooth",
+      "font_class": "g_sawtooth",
+      "unicode": "e6cc",
+      "unicode_decimal": 59084
+    },
+    {
+      "icon_id": "13961817",
+      "name": "sawtooth",
+      "font_class": "sawtooth",
       "unicode": "e6c9",
       "unicode_decimal": 59081
     },

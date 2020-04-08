@@ -1,9 +1,10 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
+import $ from "jquery";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, reD } from "../../../utils/utils";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -17,8 +18,18 @@ import {
   MultiSelectComponent,
   Transparency,
   SelectComponent,
-  SelectAnalysisComponent
+  SelectAnalysisComponent,
+  RadioWordwrap,
+  ColpickComponent,
+  InputAddonComponent
 } from "../../common/analysisCommon/FormComponent";
+import {
+  checkBoxChangeMethod,
+  searchMethod,
+  dataReorganization,
+  debounce,
+  removeColPickMethod
+} from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 
@@ -38,15 +49,75 @@ const exportArr = [
     type: "svg"
   }
 ];
+const fontFamilyArr = [
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "微软雅黑", value: "Microsoft Yahei" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" }
+];
+
+const fontsizeArr = [
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20"
+];
 
 const chartSet = {
-  color_name: "first_color"
+  // color_name: "first_color"
+  color_species: "AAAS",
+  color_group: "AAAS",
+  bar_value: "yes",
+  species: "10",
+  object_name: "yes"
 };
 const themeSet = {
   main_title: "",
   main_title_font: "Arial",
   main_title_size: "13",
-  main_title_color: "#000000"
+  main_title_color: "#000000",
+  main_text: "",
+  main_text_font: "Arial",
+  main_text_size: "13",
+  main_text_color: "#000000"
+};
+const xAxisSet = {
+  x_title_font: "Arial",
+  x_title_size: "13",
+  x_title_color: "#000000"
+};
+const yAxisSet = {
+  y_title_font: "Arial",
+  y_title_size: "13",
+  y_title_color: "#000000"
+};
+const legendSet = {
+  l_title: "",
+  l_title_font: "Arial",
+  l_title_size: "13",
+  l_title_color: "#000000",
+  l_text: "",
+  l_text_font: "Arial",
+  l_text_size: "13",
+  l_text_color: "#000000",
+  species_family: "Arial",
+  species_size: "13",
+  group_family: "Arial",
+  group_size: "13",
+  color_species: "#000000",
+  color_group: "#000000"
 };
 const long_chapter = "4_beta_div/4.3_hclust";
 const chapter = "3_hclust";
@@ -61,7 +132,15 @@ class UPGMA extends Component {
       themeSet: {
         ...themeSet
       },
-
+      xAxisSet: {
+        ...xAxisSet
+      },
+      yAxisSet: {
+        ...yAxisSet
+      },
+      legendSet: {
+        ...legendSet
+      },
       checkedArr: [
         {
           checked: false,
@@ -89,80 +168,23 @@ class UPGMA extends Component {
   }
 
   componentDidMount() {}
-
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
   selectChange = (name, value) => {
     this.setState({
       [name]: value
     });
   };
   selectChartChange = (value, obj_name, name) => {
-    let { chartSet, initialData, axisType, startIndex, endIndex } = this.state;
+    let { chartSet } = this.state;
     if (obj_name === "chartSet") {
-      if (name === "color_name") {
-        initialData.forEach((item, index) => {
-          d3.selectAll(`.polygon-pca${index}`)
-            .attr("fill", `${valueArr[value][index]}`)
-            .attr("stroke", `${valueArr[value][index]}`);
-
-          d3.selectAll(`.subhull-pca${index}`)
-            .attr("fill", `${valueArr[value][index]}`)
-            .attr("stroke", `${valueArr[value][index]}`);
-
-          d3.selectAll(`.subline-pca${index}`).attr(
-            "stroke",
-            `${valueArr[value][index]}`
-          );
-
-          d3.selectAll(`.subsymbol-pca${index}`)
-            .attr("fill", `${valueArr[value][index]}`)
-            .attr("color", `${valueArr[value][index]}`);
-
-          d3.select(`.icon-pca${index}`).attr(
-            "fill",
-            `${valueArr[value][index]}`
-          );
-        });
-      } else if (name === "xValue") {
-        if (value === chartSet.yValue) {
-          message.warn("X轴不能和Y轴的值相同！");
-          return;
-        } else {
-          startIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
-          axisType = value + "_" + chartSet.yValue;
-          this.setState(
-            {
-              axisType,
-              startIndex
-            },
-            () => {
-              this.chartUpdate();
-            }
-          );
-        }
-      } else if (name === "yValue") {
-        if (value === chartSet.xValue) {
-          message.warn("Y轴不能和X轴的值相同！");
-          return;
-        } else {
-          endIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
-          axisType = chartSet.xValue + "_" + value;
-          this.setState(
-            {
-              axisType,
-              endIndex
-            },
-            () => {
-              this.chartUpdate();
-            }
-          );
-        }
-      } else {
-        this.setState({}, () => {
-          this.chartUpdate();
-        });
+      if (name === "species" && value.length && !reD.test(value)) {
+        return;
       }
+      chartSet[name] = value;
     }
-    chartSet[name] = value;
+
     this.setState({
       chartSet
     });
@@ -170,147 +192,93 @@ class UPGMA extends Component {
 
   // 图表样式
   checkboxChartChange = (checked, index) => {
-    let { checkedArr, initialData } = this.state;
+    let { checkedArr } = this.state;
     checkedArr[index].checked = checked;
-    if (!index) {
-      d3.selectAll(".x-grid-pca").attr(
-        "visibility",
-        checked ? "visible" : "hidden"
-      );
-      d3.selectAll(".y-grid-pca").attr(
-        "visibility",
-        checked ? "visible" : "hidden"
-      );
-      d3.selectAll(".line-xAxis-pca line").attr(
-        "visibility",
-        checkedArr[2].checked ? "visible" : checked ? "visible" : "hidden"
-      );
-      d3.selectAll(".line-yAxis-pca line").attr(
-        "visibility",
-        checkedArr[2].checked ? "visible" : checked ? "visible" : "hidden"
-      );
-    } else if (index === 1) {
-      if (checked) {
-        this.lineFn();
-      } else {
-        d3.select(".line-pca")
-          .attr("visible", "false")
-          .selectAll(".subline-pca")
-          .attr("visibility", "hidden");
-      }
-    } else {
-      d3.selectAll(".line-xAxis-pca line").attr(
-        "visibility",
-        checkedArr[0].checked ? "visible" : checked ? "visible" : "hidden"
-      );
-      d3.selectAll(".line-yAxis-pca line").attr(
-        "visibility",
-        checkedArr[0].checked ? "visible" : checked ? "visible" : "hidden"
-      );
-      d3.select(".line-xcenter-pca line").attr(
-        "visibility",
-        checked ? "visible" : "hidden"
-      );
-      d3.select(".line-ycenter-pca line").attr(
-        "visibility",
-        checked ? "visible" : "hidden"
-      );
-    }
-
     this.setState({
       checkedArr
     });
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const {
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      title,
-      startIndex,
-      endIndex
-    } = this.state;
+    const { themeSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
-      d3.select(".t-title-pca text").text(value);
-    } else if (obj_name === "xAxisSet") {
-      xAxisSet[name] = value;
-      d3.select(".x-title-pca text").text(`${value}[${title[startIndex]}]`);
-    } else {
-      yAxisSet[name] = value;
-      d3.select(".y-title-pca text").text(`${value}[${title[endIndex]}]`);
+    } else if (obj_name === "legendSet") {
+      legendSet[name] = value;
     }
     this.setState({
       themeSet,
-      xAxisSet,
-      yAxisSet
+      legendSet
     });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
-    let tTitle = d3.select(".t-title-pca text");
-    let xTitle = d3.select(".x-title-pca text");
-    let yTitle = d3.select(".y-title-pca text");
-    let xStyle = d3.selectAll(".xAxis-pca text");
-    let yStyle = d3.selectAll(".yAxis-pca text");
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
 
     if (obj_name === "themeSet") {
-      if (type === "font") {
-        themeSet["main_title_font"] = value;
-        tTitle.attr("font-family", value);
-      } else {
-        themeSet["main_title_size"] = value;
-        tTitle.attr("font-size", value);
-      }
-    } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
-          xTitle.attr("font-family", value);
+          themeSet["main_title_font"] = value;
         } else {
-          xAxisSet["x_title_size"] = value;
-          xTitle.attr("font-size", value);
+          themeSet["main_title_size"] = value;
         }
       } else {
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
-          xStyle.attr("font-family", value);
+          themeSet["main_text_font"] = value;
         } else {
-          xAxisSet["x_text_size"] = value;
-          xStyle.attr("font-size", value);
+          themeSet["main_text_size"] = value;
         }
+      }
+    } else if (obj_name === "xAxisSet") {
+      if (type === "font") {
+        xAxisSet["x_title_font"] = value;
+      } else {
+        xAxisSet["x_title_size"] = value;
+      }
+    } else if (obj_name === "yAxisSet") {
+      if (type === "font") {
+        yAxisSet["y_title_font"] = value;
+      } else {
+        yAxisSet["y_title_size"] = value;
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
-          yTitle.attr("font-family", value);
+          legendSet["l_title_font"] = value;
         } else {
-          yAxisSet["y_title_size"] = value;
-          yTitle.attr("font-size", value);
+          legendSet["l_title_size"] = value;
+        }
+      } else if (style === "tag") {
+        if (type === "font") {
+          legendSet["l_text_font"] = value;
+        } else {
+          legendSet["l_text_size"] = value;
+        }
+      } else if (style === "species") {
+        if (type === "font") {
+          legendSet.species_family = value;
+        } else {
+          legendSet.species_size = value;
         }
       } else {
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
-          yStyle.attr("font-family", value);
+          legendSet.group_family = value;
         } else {
-          yAxisSet["y_text_size"] = value;
-          yStyle.attr("font-size", value);
+          legendSet.group_size = value;
         }
       }
     }
     this.setState({
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      legendSet
     });
   };
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -318,26 +286,18 @@ class UPGMA extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
-          d3.select(".t-title-pca text").attr("fill", `#${hex}`);
         } else if (obj_name === "xAxisSet") {
           xAxisSet[name] = `#${hex}`;
-          if (name === "x_title_color") {
-            d3.select(".x-title-pca text").attr("fill", `#${hex}`);
-          } else {
-            d3.selectAll(".xAxis-pca text").attr("fill", `#${hex}`);
-          }
-        } else {
+        } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
-          if (name === "y_title_color") {
-            d3.select(".y-title-pca text").attr("fill", `#${hex}`);
-          } else {
-            d3.selectAll(".yAxis-pca text").attr("fill", `#${hex}`);
-          }
+        } else {
+          legendSet[name] = `#${hex}`;
         }
         this.setState({
           themeSet,
           xAxisSet,
-          yAxisSet
+          yAxisSet,
+          legendSet
         });
         $(el).colpickHide();
       }
@@ -348,37 +308,56 @@ class UPGMA extends Component {
     if (key.includes("themeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button",
+          "#color-button-theme-title",
           "themeSet",
           "main_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-theme-text",
+          "themeSet",
+          "main_text_color"
         );
       });
     }
     if (key.includes("xAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-xAxis-title",
+          "#color-button-xAxis",
           "xAxisSet",
           "x_title_color"
-        );
-        this.bindColpickMethods(
-          "#color-button-xAxis-text",
-          "xAxisSet",
-          "x_text_color"
         );
       });
     }
     if (key.includes("yAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-yAxis-title",
+          "#color-button-yAxis",
           "yAxisSet",
           "y_title_color"
         );
+      });
+    }
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-yAxis-text",
-          "yAxisSet",
-          "y_text_color"
+          "#color-button-legend-title",
+          "legendSet",
+          "l_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "l_text_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-species",
+          "legendSet",
+          "color_species"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-group",
+          "legendSet",
+          "color_group"
         );
       });
     }
@@ -524,6 +503,8 @@ class UPGMA extends Component {
     });
   };
 
+  updateChart = () => {};
+
   // 保留分析设置参数
   saveAnalysisSet = params => {
     if (!params) return;
@@ -583,7 +564,10 @@ class UPGMA extends Component {
       checkedArr,
       reSet,
       chartSet,
-      themeSet
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet
     } = this.state;
 
     return (
@@ -794,6 +778,7 @@ class UPGMA extends Component {
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
+                    onChange={this.collapseChange}
                   >
                     <Panel
                       header="全局设置"
@@ -802,7 +787,31 @@ class UPGMA extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
+                          <SelectComponent
+                            labelName="物种颜色"
+                            selectOptionsArr={["AAAS", "NPG"]}
+                            value={chartSet.color_species}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_species"
+                              )
+                            }
+                          />
+                          <SelectComponent
+                            labelName="分组颜色"
+                            selectOptionsArr={["AAAS", "NPG"]}
+                            value={chartSet.color_group}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_group"
+                              )
+                            }
+                          />
+                          {/* <SelectIconColumnComponent
                             value={chartSet.color_name}
                             labelName="图表颜色"
                             selectChartChange={value =>
@@ -812,19 +821,74 @@ class UPGMA extends Component {
                                 "color_name"
                               )
                             }
-                          />
-                          <MultiCheckboxComponent
+                          /> */}
+                          <RadioWordwrap
                             {...{
-                              labelName: "图表样式",
-                              checkedArr: checkedArr,
-                              checkedContainer: {
+                              labelName: "柱状图",
+                              value: chartSet.bar_value,
+                              radioChange: value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "bar_value"
+                                ),
+                              radioArr: [
+                                { name: "显示", value: "yes" },
+                                { name: "不显示", value: "no" }
+                              ],
+                              labelNameStyle: {
+                                fontFamily: "PingFang-SC-Medium, PingFang-SC",
+                                fontWeight: 500,
+                                color: "rgba(0, 0, 0, 0.6)",
+                                marginRight: 48
+                              },
+                              radioStyle: {
                                 marginTop: 15
+                              }
+                            }}
+                          />
+                          <InputAddonComponent
+                            {...{
+                              labelName: "物种数",
+                              inputValue: chartSet.species,
+                              placeholder: "取值范围：5-50",
+                              onChange: e =>
+                                this.selectChartChange(
+                                  e.target.value,
+                                  "chartSet",
+                                  "species"
+                                ),
+                              inputAddonStyle: {
+                                marginTop: 30
                               },
-                              checkboxStyle: {
-                                marginRight: 5,
-                                marginBottom: 15
+                              inputStyle: {
+                                marginLeft: 48
+                              }
+                            }}
+                          />
+                          <RadioWordwrap
+                            {...{
+                              labelName: "物种名斜体",
+                              value: chartSet.object_name,
+                              radioChange: value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "object_name"
+                                ),
+                              radioArr: [
+                                { name: "是", value: "yes" },
+                                { name: "否", value: "no" }
+                              ],
+                              labelNameStyle: {
+                                fontFamily: "PingFang-SC-Medium, PingFang-SC",
+                                fontWeight: 500,
+                                color: "rgba(0, 0, 0, 0.6)",
+                                marginRight: 20
                               },
-                              checkboxChartChange: this.checkboxChartChange
+                              radioStyle: {
+                                marginTop: 30
+                              }
                             }}
                           />
                         </div>
@@ -837,9 +901,9 @@ class UPGMA extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
-                          modalTitle="文本样式"
+                          modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
-                          color_button={"color-button"}
+                          color_button={"color-button-theme-title"}
                           inputChartChange={value =>
                             this.inputChartChange(
                               value,
@@ -850,7 +914,34 @@ class UPGMA extends Component {
                           fontsizeValue={themeSet.main_title_size}
                           fontValue={themeSet.main_title_font}
                           selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(value, type, "themeSet");
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "themeSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="副标题样式"
+                          bg_color={themeSet.main_text_color}
+                          color_button={"color-button-theme-text"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_text"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_text_size}
+                          fontValue={themeSet.main_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "themeSet",
+                              "tag"
+                            );
                           }}
                         />
                       </div>
@@ -859,13 +950,171 @@ class UPGMA extends Component {
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          type="tag"
+                          modalTitle="标签格式"
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxis"}
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "xAxisSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
                     <Panel
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          type="tag"
+                          modalTitle="标签格式"
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxis"}
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "yAxisSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="分组图例"
+                          bg_color={legendSet.l_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "legendSet", "l_title")
+                          }
+                          fontsizeValue={legendSet.l_title_size}
+                          fontValue={legendSet.l_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "标签字体",
+                            selectLeftValue: legendSet.species_family,
+                            selectRightValue: legendSet.species_size,
+                            selectLeftArr: fontFamilyArr,
+                            selectRightArr: fontsizeArr,
+                            selectLeftChange: value =>
+                              this.selecteOtherChange(
+                                value,
+                                "font",
+                                "legendSet",
+                                "species"
+                              ),
+                            selectRightChange: value =>
+                              this.selecteOtherChange(
+                                value,
+                                "size",
+                                "legendSet",
+                                "species"
+                              ),
+                            selectStyle: {
+                              marginLeft: 34
+                            },
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            bg_color={legendSet.color_species}
+                            color_button={"color-button-legend-species"}
+                            label_name="颜色"
+                          />
+                        </div>
+                        <TitleModalComponent
+                          modalTitle="物种图例"
+                          bg_color={legendSet.l_title_color}
+                          color_button={"color-button-legend-text"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "legendSet", "l_text")
+                          }
+                          fontsizeValue={legendSet.l_text_size}
+                          fontValue={legendSet.l_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "标签字体",
+                            selectLeftValue: legendSet.group_family,
+                            selectRightValue: legendSet.group_size,
+                            selectLeftArr: fontFamilyArr,
+                            selectRightArr: fontsizeArr,
+                            selectLeftChange: value =>
+                              this.selecteOtherChange(
+                                value,
+                                "font",
+                                "legendSet",
+                                "group"
+                              ),
+                            selectRightChange: value =>
+                              this.selecteOtherChange(
+                                value,
+                                "size",
+                                "legendSet",
+                                "group"
+                              ),
+                            selectStyle: {
+                              marginLeft: 34
+                            },
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            bg_color={legendSet.color_group}
+                            color_button={"color-button-legend-group"}
+                            label_name="颜色"
+                          />
+                        </div>
+                      </div>
+                    </Panel>
                   </Collapse>
+                </div>
+                <div
+                  className="update-chart-container"
+                  style={{ paddingBottom: "10px" }}
+                >
+                  <div className="button-element" onClick={this.updateChart}>
+                    更新绘图
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

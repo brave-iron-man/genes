@@ -18,7 +18,8 @@ import {
   InputAddonComponent,
   RadioWordwrap,
   SelectComponent,
-  CheckboxComponent
+  CheckboxComponent,
+  SelectColpickComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -66,7 +67,9 @@ const flatArr = [
 
 const chartSet = {
   color_name: "AAAS",
-  com_experience: false
+  com_experience: false,
+  color_shape: "#000000",
+  shape: "星形"
 };
 const themeSet = {
   main_title: "",
@@ -235,19 +238,18 @@ class GraPhlAn extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, legendSet } = this.state;
+    const { chartSet, themeSet, legendSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
-        if (obj_name === "themeSet") {
+        if (obj_name === "chartSet") {
+          chartSet[name] = `#${hex}`;
+        } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
         } else {
           legendSet[name] = `#${hex}`;
-          if (name === "l_title_color") {
-          } else {
-          }
         }
         this.setState({
           themeSet,
@@ -259,6 +261,15 @@ class GraPhlAn extends Component {
   };
 
   collapseChange = key => {
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chart",
+          "chartSet",
+          "color_shape"
+        );
+      });
+    }
     if (key.includes("themeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -816,6 +827,20 @@ class GraPhlAn extends Component {
                                   value,
                                   "chartSet",
                                   "com_experience"
+                                )
+                            }}
+                          />
+                          <SelectColpickComponent
+                            {...{
+                              colorId: "color-button-chart",
+                              labelName: "形状颜色",
+                              selectValue: chartSet.shape,
+                              selectArr: ["星形", "三角形"],
+                              selectChange: value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "shape"
                                 )
                             }}
                           />

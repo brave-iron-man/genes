@@ -1113,7 +1113,10 @@ class SpeciesAccumulationCurve extends Component {
                               step: 0.01,
                               value: opacity,
                               disabled: visible ? false : true,
-                              onChange: this.transparencyChange
+                              onChange: this.transparencyChange,
+                              iconStyle: {
+                                marginLeft: 48
+                              }
                             }}
                           />
                           <div

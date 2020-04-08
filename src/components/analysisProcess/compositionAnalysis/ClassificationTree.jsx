@@ -59,9 +59,29 @@ const chartSet = {
   species: true,
   other_color: "#000000"
 };
-const themeSet = {};
-const unitSet = {};
-const legendSet = {};
+const themeSet = {
+  main_title: "",
+  main_title_font: "Arial",
+  main_title_size: "13",
+  main_title_color: "#000000"
+};
+const unitSet = {
+  u_level: "none",
+  u_amount: "20",
+  u_title_font: "Arial",
+  u_title_size: "13",
+  u_title_color: "#000000"
+};
+const legendSet = {
+  l_title_one: "",
+  l_title_two: "",
+  l_title_font: "Arial",
+  l_title_size: "13",
+  l_title_color: "#000000",
+  l_text_font: "Arial",
+  l_text_size: "13",
+  l_text_color: "#000000"
+};
 const long_chapter = "2_compositon/2.3_taxa_tree";
 const chapter = "taxa_tree";
 class ClassificationTree extends Component {
@@ -162,43 +182,58 @@ class ClassificationTree extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, legendSet } = this.state;
+    console.log(1);
+    const { themeSet, legendSet, unitSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
+    } else if (obj_name === "unitSet") {
+      if (value.length && !reD.test(value)) {
+        return;
+      }
+      unitSet[name] = value;
     } else {
       legendSet[name] = value;
     }
     this.setState({
       themeSet,
-      legendSet
+      legendSet,
+      unitSet
     });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, legendSet } = this.state;
+    console.log(2);
+    const { unitSetthemeSet, unitSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
       } else {
         themeSet["main_title_size"] = value;
       }
+    } else if (obj_name === "unitSet") {
+      if (type === "font") {
+        unitSet["u_title_font"] = value;
+      } else {
+        unitSet["u_title_size"] = value;
+      }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["x_title_font"] = value;
+          legendSet["l_title_font"] = value;
         } else {
-          legendSet["x_title_size"] = value;
+          legendSet["l_title_size"] = value;
         }
       } else {
         if (type === "font") {
-          legendSet["x_text_font"] = value;
+          legendSet["l_text_font"] = value;
         } else {
-          legendSet["x_text_size"] = value;
+          legendSet["l_text_size"] = value;
         }
       }
     }
     this.setState({
       themeSet,
+      unitSet,
       legendSet
     });
   };
@@ -211,15 +246,15 @@ class ClassificationTree extends Component {
       livePreview: true,
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
+        console.log(3);
         if (obj_name === "chartSet") {
           chartSet[name] = `#${hex}`;
         } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
+        } else if (obj_name === "unitSet") {
+          themeSet[name] = `#${hex}`;
         } else {
           legendSet[name] = `#${hex}`;
-          if (name === "l_title_color") {
-          } else {
-          }
         }
         this.setState({
           chartSet,
@@ -247,6 +282,15 @@ class ClassificationTree extends Component {
           "#color-button",
           "themeSet",
           "main_title_color"
+        );
+      });
+    }
+    if (key.includes("unitSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-unit",
+          "unitSet",
+          "u_title_color"
         );
       });
     }
@@ -745,18 +789,157 @@ class ClassificationTree extends Component {
                       header="主标题设置"
                       key="themeSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="文本样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "themeSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
                     <Panel
                       header="分类单元标签设置"
                       key="unitSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <div className="adjustment-form-container">
+                          <SelectComponent
+                            selectOptionsArr={[
+                              "none",
+                              "phylum",
+                              "class",
+                              "order",
+                              "family",
+                              "genus",
+                              "species"
+                            ]}
+                            value={unitSet.u_level}
+                            labelName="水平"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "unitSet",
+                                "u_level"
+                              )
+                            }
+                          />
+                        </div>
+                        <InputAddonComponent
+                          {...{
+                            labelName: "数目",
+                            onChange: e =>
+                              this.inputChartChange(
+                                e.target.value,
+                                "unitSet",
+                                "u_amount"
+                              ),
+                            value: unitSet.u_amount,
+                            inputStyle: {
+                              width: 220,
+                              marginLeft: 62
+                            }
+                          }}
+                        />
+                        <TitleModalComponent
+                          type="tag"
+                          bg_color={unitSet.u_title_color}
+                          color_button={"color-button-unit"}
+                          fontsizeValue={unitSet.u_title_size}
+                          fontValue={unitSet.u_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "unitSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
                     <Panel
                       header="图例设置"
                       key="legendSet"
                       style={customPanelStyle}
-                    ></Panel>
+                    >
+                      <div className="chart-adjustment-detail">
+                        <div style={{ marginBottom: 20 }}>
+                          <InputAddonComponent
+                            {...{
+                              labelName: "标题1",
+                              placeholder: "请输入分组/物种的标题",
+                              onChange: e =>
+                                this.inputChartChange(
+                                  e.target.value,
+                                  "legendSet",
+                                  "l_title_one"
+                                ),
+                              value: legendSet.l_title_one,
+                              inputStyle: {
+                                width: 220,
+                                marginLeft: 54
+                              }
+                            }}
+                          />
+                        </div>
+                        <InputAddonComponent
+                          {...{
+                            labelName: "标题2",
+                            placeholder: "请输入分类水平的标题",
+                            onChange: e =>
+                              this.inputChartChange(
+                                e.target.value,
+                                "legendSet",
+                                "l_title_two"
+                              ),
+                            value: legendSet.l_title_two,
+                            inputStyle: {
+                              width: 220,
+                              marginLeft: 54
+                            }
+                          }}
+                        />
+                        <TitleModalComponent
+                          type="tag"
+                          bg_color={legendSet.l_title_color}
+                          color_button={"color-button-legend-title"}
+                          fontsizeValue={legendSet.l_title_size}
+                          fontValue={legendSet.l_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "legendSet");
+                          }}
+                        />
+                        <TitleModalComponent
+                          type="tag"
+                          modalTitle="标签样式"
+                          bg_color={legendSet.l_text_color}
+                          color_button={"color-button-legend-text"}
+                          fontsizeValue={legendSet.l_text_size}
+                          fontValue={legendSet.l_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "legendSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
                   </Collapse>
+                </div>
+                <div
+                  className="update-chart-container"
+                  style={{ paddingBottom: "10px" }}
+                >
+                  <div className="button-element" onClick={this.updateChart}>
+                    更新绘图
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

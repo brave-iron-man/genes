@@ -941,6 +941,110 @@ class ColpickComponent extends Component {
   }
 }
 
+class SelectColpickComponent extends Component {
+  render() {
+    const {
+      selectColpickStyle,
+      labelNameStyle,
+      labelName,
+      defaulBool,
+      selectValue,
+      selectChange,
+      disabled,
+      selectBoxStyle,
+      selectStyle,
+      selectArr,
+      colorStyle,
+      colorBgStyle,
+      colorBgValue,
+      colorImgStyle,
+      colorType,
+      colorDisabled,
+      colorId
+    } = this.props;
+    const value = defaulBool
+      ? {
+          defaultValue: selectValue
+        }
+      : {
+          value: selectValue
+        };
+    return (
+      <div
+        style={{ display: "flex", alignItems: "center", ...selectColpickStyle }}
+      >
+        <span
+          style={{
+            fontFamily: "PingFang-SC-Medium, PingFang-SC",
+            fontWeight: 500,
+            color: "rgba(0, 0, 0, 0.6)",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div style={{ display: "flex", marginLeft: 34, ...selectBoxStyle }}>
+          <Select
+            {...value}
+            style={{
+              width: 150,
+              marginRight: 9,
+              fontWeight: "normal",
+              ...selectStyle
+            }}
+            disabled={disabled}
+            onChange={selectChange}
+          >
+            {selectArr.map((item, index) => (
+              <Option
+                value={typeof item === "object" ? item.value : item}
+                key={typeof item === "object" ? item.value : item}
+              >
+                {typeof item === "object" ? item.name : item}
+              </Option>
+            ))}
+          </Select>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 60,
+              height: 32,
+              border: "1px solid #d9d9d9",
+              borderRadius: 4,
+              cursor: "pointer",
+              pointerEvents: colorDisabled ? "none" : "auto",
+              ...colorStyle
+            }}
+          >
+            {!colorType || colorType === "img" ? (
+              <img
+                id={colorId}
+                src={require("../../../image/color_template.png")}
+                style={{ colorImgStyle }}
+              />
+            ) : colorType === "bg" ? (
+              <div
+                id={colorId}
+                style={{
+                  width: 30,
+                  height: 20,
+                  borderRadius: 4,
+                  background: colorBgValue,
+                  ...colorBgStyle
+                }}
+              ></div>
+            ) : (
+              ""
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
 class SelectAnalysisComponent extends Component {
   selectChange = value => {
     this.props.selectChange(value);
@@ -1224,7 +1328,6 @@ class MultiSelectComponent extends Component {
         <div
           style={{
             display: "flex",
-
             marginLeft: 24,
             ...selectStyle
           }}
@@ -1233,7 +1336,7 @@ class MultiSelectComponent extends Component {
             value={selectLeftValue}
             onChange={selectLeftChange}
             disabled={selectLeftDisabled}
-            style={{ width: 120, ...selectLeftStyle }}
+            style={{ width: 120, fontWeight: "normal", ...selectLeftStyle }}
           >
             {selectLeftArr.map((item, index) => (
               <Option
@@ -1248,7 +1351,12 @@ class MultiSelectComponent extends Component {
             value={selectRightValue}
             onChange={selectRightChange}
             disabled={selectRightDisabled}
-            style={{ width: 87, marginLeft: 12, ...selectRightStyle }}
+            style={{
+              width: 87,
+              marginLeft: 12,
+              fontWeight: "normal",
+              ...selectRightStyle
+            }}
           >
             {selectRightArr.map((item, index) => (
               <Option
@@ -1376,87 +1484,6 @@ class LabelSwitchComponent extends Component {
   }
 }
 
-class SelectColor extends Component {
-  render() {
-    const {
-      selectColorStyle,
-      labelNameStyle,
-      labelName,
-      selectStyle,
-      selectArr,
-      colorBoxStyle,
-      colorStyle,
-      defaultBool,
-      selectValue,
-      disabled,
-      selectColor,
-      selectChange
-    } = this.props;
-    let value = defaultBool
-      ? {
-          defaultValue: selectValue
-        }
-      : {
-          value: selectValue
-        };
-    return (
-      <div style={{ display: "flex", alignItems: "center", selectColorStyle }}>
-        <span
-          style={{
-            fontFamily: "PingFang-SC-Medium, PingFang-SC",
-            fontWeight: 500,
-            color: "rgba(0, 0, 0, 0.6)",
-            ...labelNameStyle
-          }}
-        >
-          {labelName}
-        </span>
-        <Select
-          style={{
-            marginLeft: 52,
-            width: 170,
-            marginRight: 20,
-            ...selectStyle
-          }}
-          {...value}
-          disabled={disabled}
-          onChange={selectChange}
-        >
-          {selectArr.map((item, index) => (
-            <Option
-              value={typeof item === "object" ? item.value : item}
-              key={typeof item === "object" ? item.value : item}
-            >
-              {typeof item === "object" ? item.name : item}
-            </Option>
-          ))}
-        </Select>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            border: "1px solid #ccc",
-            borderRadius: 2,
-            width: 30,
-            height: 30,
-            ...colorBoxStyle
-          }}
-        >
-          <div
-            style={{
-              width: 20,
-              height: 20,
-              borderRadius: 2,
-              background: `${selectColor ? selectColor : "#000000"}`,
-              ...colorStyle
-            }}
-          ></div>
-        </div>
-      </div>
-    );
-  }
-}
 export {
   SelectIconComponent,
   SelectComponent,
@@ -1480,6 +1507,6 @@ export {
   SelectOwnComponent,
   InputAnalysisComponent,
   LabelSwitchComponent,
-  SelectColor,
-  InputOtherComponent
+  InputOtherComponent,
+  SelectColpickComponent
 };

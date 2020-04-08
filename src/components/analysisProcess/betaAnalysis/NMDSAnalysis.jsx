@@ -2360,6 +2360,9 @@ class PcoaAnalysis extends Component {
                                 marginRight: 5,
                                 marginBottom: 15
                               },
+                              checkedStyle: {
+                                marginLeft: 33
+                              },
                               checkboxChartChange: this.checkboxChartChange
                             }}
                           />
@@ -2390,6 +2393,9 @@ class PcoaAnalysis extends Component {
                               },
                               selectLeftChange: this.selectLeftChange,
                               selectRightChange: this.selectRightChange,
+                              selectStyle: {
+                                marginLeft: 34
+                              },
                               selectLeftStyle: {
                                 fontWeight: "normal"
                               },
@@ -2423,7 +2429,7 @@ class PcoaAnalysis extends Component {
                               disabled: chartType === "three" ? false : true,
                               onChange: this.transparencyChange,
                               iconStyle: {
-                                marginLeft: 10
+                                marginLeft: 20
                               },
                               transparencyStyle: {
                                 marginTop: 30,

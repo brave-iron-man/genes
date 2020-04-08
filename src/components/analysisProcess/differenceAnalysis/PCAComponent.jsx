@@ -2833,6 +2833,9 @@ class PcoaAnalysis extends Component {
                                 checkedContainer: {
                                   marginTop: 15
                                 },
+                                checkedStyle: {
+                                  marginLeft: 33
+                                },
                                 checkboxStyle: {
                                   marginRight: 5,
                                   marginBottom: 15
@@ -2881,6 +2884,9 @@ class PcoaAnalysis extends Component {
                                 inputAddonStyle: {
                                   marginTop: 15,
                                   marginBottom: 30
+                                },
+                                inputStyle: {
+                                  marginLeft: 20
                                 }
                               }}
                             />
@@ -2889,6 +2895,7 @@ class PcoaAnalysis extends Component {
                               value={chartSet.scatterSymbol}
                               labelName="点的形状"
                               defaulBool={true}
+                              selectStyle={{ marginLeft: 34 }}
                               selectChartChange={value =>
                                 this.selectChartChange(
                                   value,
@@ -2917,6 +2924,9 @@ class PcoaAnalysis extends Component {
                                 },
                                 selectLeftChange: this.selectLeftChange,
                                 selectRightChange: this.selectRightChange,
+                                selectStyle: {
+                                  marginLeft: 34
+                                },
                                 selectLeftStyle: {
                                   fontWeight: "normal"
                                 },
@@ -2970,7 +2980,7 @@ class PcoaAnalysis extends Component {
                                   : true,
                               onChange: this.transparencyChange,
                               iconStyle: {
-                                marginLeft: 10
+                                marginLeft: 20
                               },
                               transparencyStyle: {
                                 marginTop: 30,
