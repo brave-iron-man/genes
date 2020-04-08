@@ -16,9 +16,18 @@ import store from "../../../redux/config/Store";
 import { zipiPage_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  dataReorganization,
+  searchMethod,
+  debounce,
+  removeColPickMethod,
+  stripscript
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -84,7 +93,7 @@ class ZipiPage extends Component {
       height: 0,
       margin: {
         top: 100,
-        right: 180,
+        right: 230,
         bottom: 100,
         left: 100
       },
@@ -95,221 +104,56 @@ class ZipiPage extends Component {
       max_r: 5,
       line: [0.6, 2.5],
       words: ["Module hubs", "Networks hubs", "Peripherals", "Connectors"],
-      chartData: [
-        {
-          group: "Bacteroidetes",
-          zi_value: 2,
-          pi_value: 0.1,
-          size: 1000
-        },
-        {
-          group: "Proteobacteria",
-          zi_value: 1,
-          pi_value: 0.15,
-          size: 1008
-        },
-        {
-          group: "Firmicutes",
-          zi_value: 3,
-          pi_value: 0.25,
-          size: 1010
-        },
-        {
-          group: "Verrucomicrobia",
-          zi_value: 1.5,
-          pi_value: 0.28,
-          size: 1018
-        },
-        {
-          group: "Actinobacteria",
-          zi_value: 1.25,
-          pi_value: 0.3,
-          size: 1038
-        },
-        {
-          group: "Acidobacteria",
-          zi_value: 1.02,
-          pi_value: 0.35,
-          size: 1138
-        },
-        {
-          group: "Cyanobacteria",
-          zi_value: 1.19,
-          pi_value: 0.4,
-          size: 1138
-        },
-        {
-          group: "Verrucomicrobia",
-          zi_value: -1.2,
-          pi_value: 0.45,
-          size: 1008
-        },
-        {
-          group: "Actinobacteria",
-          zi_value: -1.25,
-          pi_value: 0.58,
-          size: 1098
-        },
-        {
-          group: "Acidobacteria",
-          zi_value: -1.02,
-          pi_value: 0.6,
-          size: 1008
-        },
-        {
-          group: "Cyanobacteria",
-          zi_value: -1.19,
-          pi_value: 0.7,
-          size: 1138
-        },
-
-        {
-          group: "Bacteroidetes",
-          zi_value: -2.3,
-          pi_value: 0.39,
-          size: 1010
-        },
-        {
-          group: "Proteobacteria",
-          zi_value: -1,
-          pi_value: 0.25,
-          size: 1108
-        },
-        {
-          group: "Firmicutes",
-          zi_value: -1,
-          pi_value: 0.25,
-          size: 1010
-        },
-        {
-          group: "Verrucomicrobia",
-          zi_value: -1.5,
-          pi_value: 0.68,
-          size: 1018
-        },
-        {
-          group: "Actinobacteria",
-          zi_value: -1.25,
-          pi_value: 0.32,
-          size: 1028
-        },
-        {
-          group: "Acidobacteria",
-          zi_value: -1.02,
-          pi_value: 0.65,
-          size: 1138
-        },
-        {
-          group: "Cyanobacteria",
-          zi_value: -1.19,
-          pi_value: 0.4,
-          size: 1108
-        },
-        {
-          group: "Verrucomicrobia",
-          zi_value: -0.2,
-          pi_value: 0.55,
-          size: 1018
-        },
-        {
-          group: "Actinobacteria",
-          zi_value: -1.05,
-          pi_value: 0.58,
-          size: 1008
-        },
-        {
-          group: "Acidobacteria",
-          zi_value: -1.12,
-          pi_value: 0.65,
-          size: 1018
-        },
-        {
-          group: "Cyanobacteria",
-          zi_value: -2.19,
-          pi_value: 0.47,
-          size: 1038
-        },
-        {
-          group: "Cyanobacteria",
-          zi_value: 1.19,
-          pi_value: 0.1,
-          size: 1108
-        },
-        {
-          group: "Verrucomicrobia",
-          zi_value: -2,
-          pi_value: 0.1,
-          size: 1018
-        },
-        {
-          group: "Actinobacteria",
-          zi_value: 3.05,
-          pi_value: 0.1,
-          size: 1008
-        },
-        {
-          group: "Acidobacteria",
-          zi_value: -1.12,
-          pi_value: 0.1,
-          size: 1018
-        },
-        {
-          group: "Cyanobacteria",
-          zi_value: 0.19,
-          pi_value: 0.1,
-          size: 1038
-        }
-      ],
+      chartData: [],
 
       recordArr: [],
+      base_record: "origin",
+      top: "5",
+      level: "phylum",
+
       activeKey: "1",
       newPlan: true,
-      recordValue: "origin"
+      recordValue: "origin",
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false,
+      updateing: false
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    const { chartData } = this.state;
-    const groupArr = [],
-      xScaleArr = [],
-      yScaleArr = [],
-      sizeArr = [];
-    chartData.forEach(item => {
-      groupArr.push(item.group);
-      xScaleArr.push(item.pi_value);
-      yScaleArr.push(item.zi_value);
-      sizeArr.push(item.size);
-    });
 
-    const yScale_max = d3.max(yScaleArr, d => {
-      return d;
-    });
-
-    const xScale_max = d3.max(xScaleArr, d => {
-      return d;
-    });
-
-    const yScale_min = d3.min(yScaleArr, d => {
-      return d;
-    });
-
-    const max_size = d3.max(sizeArr, d => {
-      return d;
-    });
-
-    this.setState(
-      {
-        groupArr: [...new Set(groupArr)],
-        yScale_max: yScale_max,
-        xScale_max: xScale_max,
-        yScale_min: yScale_min,
-        max_size: max_size
-      },
-      () => {
-        this.resizeChange();
+    handleFetchPostJson("imdiv/con_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        const recordArr = this.state.recordArr;
+        const record = [...res.data.record];
+        record.forEach(item => {
+          recordArr.push(item.record);
+        });
+        recordArr.unshift("origin");
+        this.setState(
+          {
+            recordArr: recordArr
+          },
+          () => {
+            this.sequence({
+              project_id: this.state.project_id
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
       }
-    );
+    });
   }
 
   resizeChange = () => {
@@ -328,6 +172,45 @@ class ZipiPage extends Component {
         );
       }
     }
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  inputAnalysisChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
   };
 
   checkboxChartChange = (name, value) => {
@@ -517,20 +400,18 @@ class ZipiPage extends Component {
       line,
       words
     } = this.state;
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
-      .attr("id", "createNetwork")
+      .attr("id", "metabolicPathway")
       .attr("width", width)
       .attr("height", height);
 
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([0, xScale_max + 0.1]);
+      .domain([-0.02, xScale_max + 0.1]);
 
     const yScale = d3
       .scaleLinear()
@@ -578,8 +459,9 @@ class ZipiPage extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -594,9 +476,9 @@ class ZipiPage extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -611,8 +493,9 @@ class ZipiPage extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -645,7 +528,7 @@ class ZipiPage extends Component {
         return valueArr[chartSet.color_name][groupArr.indexOf(d.group)];
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style("left", xScale(e.pi_value) + 15 + "px")
@@ -654,7 +537,7 @@ class ZipiPage extends Component {
         d3.select(".value-tips1").text(e.zi_value);
         d3.select(".group-tips1").text(e.group);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       });
 
@@ -786,9 +669,7 @@ class ZipiPage extends Component {
         });
       })
       .on("mouseout", e => {
-        d3.select(".circle-container")
-          .selectAll("circle")
-          .attr("opacity", "1");
+        d3.select(".circle-container").selectAll("circle").attr("opacity", "1");
       })
       .attr("text-anchor", "start")
       .attr("fill", "#000000")
@@ -796,22 +677,26 @@ class ZipiPage extends Component {
   };
 
   submitClick = () => {
-    return false;
-
     if (this.state.base_record === "origin") {
       message.warning("请选择分析记录号");
       return false;
     }
-    handleFetchPostJson("imdiv/path_stats/", {
+    this.setState({
+      updateing: true
+    });
+
+    handleFetchPostJson("imdiv/zipi/", {
       project_id: this.state.project_id,
-      chapter: "path_stats",
-      method: this.state.method,
-      base_record: this.state.base_record
+      chapter: chapter,
+      base_record: this.state.base_record,
+      top: parseFloat(this.state.top),
+      level: this.state.level
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
@@ -828,14 +713,69 @@ class ZipiPage extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson("imdiv/path_plot/", params).then(res => {
+    handleFetchPostJson("imdiv/zipi_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({}, () => {
-          this.setState({
-            reSet: false
-          });
-          this.resizeChange();
+        const chartData = [...res.data.table.plot_data],
+          line = res.data.table.line,
+          words = res.data.table.words;
+        const table_data = [...res.data.table.table_data];
+        const originalResponse = dataReorganization(table_data);
+        const groupArr = [],
+          xScaleArr = [],
+          yScaleArr = [],
+          sizeArr = [];
+        chartData.forEach(item => {
+          groupArr.push(item.group);
+          xScaleArr.push(item.pi_value);
+          yScaleArr.push(item.zi_value);
+          sizeArr.push(item.size);
         });
+
+        const yScale_max = d3.max(yScaleArr, d => {
+          return d;
+        });
+
+        const xScale_max = d3.max(xScaleArr, d => {
+          return d;
+        });
+
+        const yScale_min = d3.min(yScaleArr, d => {
+          return d;
+        });
+
+        const max_size = d3.max(sizeArr, d => {
+          return d;
+        });
+
+        this.setState(
+          {
+            groupArr: [...new Set(groupArr)],
+            yScale_max: yScale_max,
+            xScale_max: xScale_max,
+            yScale_min: yScale_min,
+            max_size: max_size,
+            chartData: chartData,
+            line: line,
+            words: words,
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            top: res.data.top,
+            level: res.data.level,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            loading: false,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -862,7 +802,7 @@ class ZipiPage extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "metabolicPathway",
+      prefix: "ZIPI图",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {
@@ -879,7 +819,14 @@ class ZipiPage extends Component {
       recordArr,
       base_record,
       newPlan,
-      recordValue
+      recordValue,
+      level,
+      top,
+      dataSource,
+      columns,
+      loading,
+      plainOptions,
+      updateing
     } = this.state;
 
     return (
@@ -954,7 +901,23 @@ class ZipiPage extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="ZIPI统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="ZIPI统计表"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -983,36 +946,48 @@ class ZipiPage extends Component {
                         this.selectChange("base_record", value)
                       }
                       isValue={true}
+                      isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
                     />
 
                     <SelectAnalysisComponent
-                      value={""}
-                      selectOptionsArr={[]}
+                      value={level}
+                      selectOptionsArr={[
+                        "phylum",
+                        "class",
+                        "order",
+                        "family",
+                        "genus",
+                        "species"
+                      ]}
                       labelName="分类单元"
-                      selectChange={value =>
-                        this.selectChange("base_record", value)
-                      }
+                      selectChange={value => this.selectChange("level", value)}
                       isValue={true}
                     />
 
                     <InputAddonAnalysisComponent
-                      inputValue={""}
+                      inputValue={top}
                       inputAnalysisChange={value => {
-                        // this.inputAnalysisChange("otu_freq", value);
+                        this.inputAnalysisChange("top", value);
                       }}
-                      labelName=""
+                      labelName="单元数目"
                       placeholder="1~10范围内的整数"
                     />
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

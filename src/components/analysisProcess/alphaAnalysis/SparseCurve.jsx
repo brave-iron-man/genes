@@ -329,9 +329,7 @@ class SparseCurve extends Component {
       yAxisSet
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -354,11 +352,7 @@ class SparseCurve extends Component {
       .ticks(6)
       .tickPadding(6)
       .tickSizeOuter(0);
-    const yAxis = d3
-      .axisLeft(yScale)
-      .ticks(6)
-      .tickPadding(6)
-      .tickSizeOuter(0);
+    const yAxis = d3.axisLeft(yScale).ticks(6).tickPadding(6).tickSizeOuter(0);
 
     svg
       .append("g")
@@ -390,8 +384,9 @@ class SparseCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -406,9 +401,9 @@ class SparseCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -435,19 +430,19 @@ class SparseCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
     // .curve(d3.curveCatmullRom.alpha(0.5));
@@ -539,12 +534,10 @@ class SparseCurve extends Component {
       .attr("stroke", (d, i) => {
         return valueArr[chartSet.color_name][i];
       })
-      .on("click", function(e) {
+      .on("click", function (e) {
         const index = parseInt(d3.select(this).attr("index"));
         if (d3.select(this).attr("isClick") === "true") {
-          d3.select(this)
-            .attr("isClick", "false")
-            .attr("fill", "#ffffff");
+          d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
           d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
         } else {
           d3.select(this)
@@ -588,12 +581,10 @@ class SparseCurve extends Component {
       .attr("stroke", (d, i) => {
         return valueArr[chartSet.color_name][i];
       })
-      .on("click", function(e) {
+      .on("click", function (e) {
         const index = parseInt(d3.select(this).attr("index"));
         if (d3.select(this).attr("isClick") === "true") {
-          d3.select(this)
-            .attr("isClick", "false")
-            .attr("fill", "#ffffff");
+          d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
           d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
         } else {
           d3.select(this)
@@ -917,7 +908,7 @@ class SparseCurve extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "sparseCurve",
+      prefix: "稀疏曲线",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {

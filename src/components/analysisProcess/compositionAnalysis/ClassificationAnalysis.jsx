@@ -450,9 +450,7 @@ class ClassificationAnalysis extends Component {
     const color = valueArr[chartSet.color_name];
     const eventsArrReverse = eventsArr.reverse();
 
-    d3.select(".bar-container")
-      .select("svg")
-      .remove();
+    d3.select(".bar-container").select("svg").remove();
 
     const svg = d3
       .select(".bar-container")
@@ -479,8 +477,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} 25)`
+        `translate(${
+          (width - margin.right - margin.left) / 2 + margin.left
+        } 25)`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -510,8 +509,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} ${height - margin.bottom / 2 + 30})`
+        `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
+          height - margin.bottom / 2 + 30
+        })`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -525,13 +525,9 @@ class ClassificationAnalysis extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container")
-      .select("path")
-      .attr("stroke", "#999999");
+    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
 
-    d3.select(".xaxis-container")
-      .selectAll("line")
-      .attr("stroke-width", "0");
+    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -602,7 +598,7 @@ class ClassificationAnalysis extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d + "%");
         })
-        .on("mousemove", function() {
+        .on("mousemove", function () {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -688,9 +684,7 @@ class ClassificationAnalysis extends Component {
     const color = valueArr[chartSet.color_name];
 
     let legend = d3.select(".legend-container");
-    d3.select(".legend-container")
-      .selectAll("g")
-      .remove();
+    d3.select(".legend-container").selectAll("g").remove();
 
     if (legend_pos !== "bottom") {
       d3.select(".legend-container").attr(
@@ -721,7 +715,7 @@ class ClassificationAnalysis extends Component {
 
         this.timeOut = setTimeout(() => {
           legend_items
-            .on("mouseover", function() {
+            .on("mouseover", function () {
               const arr = [...samples],
                 arr_backup = [...samples],
                 id = d3.select(this).attr("id");
@@ -740,7 +734,7 @@ class ClassificationAnalysis extends Component {
                   .attr("fill-opacity", 0);
               }
             })
-            .on("mouseout", function() {
+            .on("mouseout", function () {
               const arr = [...samples];
               for (let item of arr) {
                 d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
@@ -1041,7 +1035,7 @@ class ClassificationAnalysis extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "classificationAnalysis",
+      prefix: "分类学组成分析",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {
@@ -1183,7 +1177,7 @@ class ClassificationAnalysis extends Component {
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="classificationAnalysis"
+                    fileName="各水平微生物分类单元数统计表"
                   />
                   <TableComponent
                     columns={columns}

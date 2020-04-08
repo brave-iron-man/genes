@@ -34,7 +34,7 @@ const checkBoxChangeMethod = (value, columns, new_columns) => {
 //防抖的方法
 const debounce = (func, wait = 300) => {
   let timeout; // 定时器变量
-  return function(event) {
+  return function (event) {
     clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
     event.persist && event.persist(); //保留对事件的引用
     //const event = e && {...e}   //深拷贝事件对象
@@ -134,16 +134,39 @@ const formatDate = now => {
   );
 };
 
-const renderOptionMethod = tableOptions => {
+const splitParams = str => {
+  if (!str) return;
+  let index = str.lastIndexOf("-");
+  return str.substr(0, index + 4);
+};
+
+const renderOptionMethod = (tableOptions, isSplitParams) => {
   return tableOptions.map((item, index) => {
-    return (
-      <Option
-        key={index}
-        value={item.value || item.value === "" ? item.value : item}
-      >
-        {item.name ? item.name : item}
-      </Option>
-    );
+    if (!isSplitParams) {
+      return (
+        <Option
+          key={index}
+          value={item.value || item.value === "" ? item.value : item}
+        >
+          {item.name ? item.name : item}
+        </Option>
+      );
+    } else {
+      return (
+        <Option
+          key={index}
+          value={item.value || item.value === "" ? item.value : item}
+        >
+          {item.name
+            ? item.name === "origin"
+              ? item.name
+              : splitParams(item.name)
+            : item === "origin"
+            ? item
+            : splitParams(item)}
+        </Option>
+      );
+    }
   });
 };
 

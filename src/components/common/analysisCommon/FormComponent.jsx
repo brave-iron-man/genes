@@ -1055,7 +1055,8 @@ class SelectAnalysisComponent extends Component {
       selectOptionsArr,
       labelName,
       isValue,
-      isdropdownMatchSelectWidth
+      isdropdownMatchSelectWidth,
+      isSplitParams
     } = this.props;
     return (
       <div className="element-detail">
@@ -1066,7 +1067,9 @@ class SelectAnalysisComponent extends Component {
             onChange={this.selectChange}
             dropdownMatchSelectWidth={isdropdownMatchSelectWidth ? false : true}
           >
-            {renderOptionMethod(selectOptionsArr)}
+            {isSplitParams
+              ? renderOptionMethod(selectOptionsArr, isSplitParams)
+              : renderOptionMethod(selectOptionsArr)}
           </Select>
         ) : (
           <Select
@@ -1074,7 +1077,9 @@ class SelectAnalysisComponent extends Component {
             onChange={this.selectChange}
             dropdownMatchSelectWidth={isdropdownMatchSelectWidth ? false : true}
           >
-            {renderOptionMethod(selectOptionsArr)}
+            {isSplitParams
+              ? renderOptionMethod(selectOptionsArr, isSplitParams)
+              : renderOptionMethod(selectOptionsArr)}
           </Select>
         )}
       </div>
@@ -1328,7 +1333,7 @@ class MultiSelectComponent extends Component {
         <div
           style={{
             display: "flex",
-            marginLeft: 24,
+            marginLeft: 35,
             ...selectStyle
           }}
         >

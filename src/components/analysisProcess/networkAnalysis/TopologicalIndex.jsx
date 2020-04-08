@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Radio } from "antd";
+import { Tabs, Icon, Collapse, message, Menu, Dropdown, Tooltip } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -24,18 +24,19 @@ import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
-const exportArr = [
+const exportArr = [];
+const flatArr = [
   {
-    value: "下载 png",
-    type: "png"
+    name: "网络水平的拓扑指数表",
+    type: "network_topo"
   },
   {
-    value: "下载 pdf",
-    type: "pdf"
+    name: "子网络的网络水平拓扑指数表",
+    type: "subnetwork_topo"
   },
   {
-    value: "下载 svg",
-    type: "svg"
+    name: "节点水平的拓扑指数表",
+    type: "node_topo"
   }
 ];
 
@@ -51,31 +52,104 @@ class TopologicalIndex extends Component {
         store.getState().paramData.param_data.project_id,
 
       recordArr: [],
+      base_record: "origin",
       activeKey: "1",
       newPlan: true,
-      recordValue: "origin"
+      recordValue: "origin",
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false,
+      updateing: false,
+
+      tag: true
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    handleFetchPostJson("imdiv/con_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        const recordArr = this.state.recordArr;
+        const record = [...res.data.record];
+        record.forEach(item => {
+          recordArr.push(item.record);
+        });
+        recordArr.unshift("origin");
+        this.setState(
+          {
+            recordArr: recordArr
+          },
+          () => {
+            this.sequence({
+              project_id: this.state.project_id
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  }
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
 
   submitClick = () => {
-    return false;
-
     if (this.state.base_record === "origin") {
       message.warning("请选择分析记录号");
       return false;
     }
-    handleFetchPostJson("imdiv/path_stats/", {
+
+    this.setState({
+      updateing: true
+    });
+    handleFetchPostJson("imdiv/topology/", {
       project_id: this.state.project_id,
-      chapter: "path_stats",
-      method: this.state.method,
+      chapter: chapter,
       base_record: this.state.base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
@@ -92,14 +166,31 @@ class TopologicalIndex extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson("imdiv/path_plot/", params).then(res => {
+    handleFetchPostJson("imdiv/topo_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({}, () => {
-          this.setState({
-            reSet: false
-          });
-          this.resizeChange();
-        });
+        const network_topo = res.data.table["network_topo"];
+        const originalResponse = dataReorganization(network_topo);
+
+        this.setState(
+          {
+            table_data: res.data.table,
+            tab: "network_topo",
+            reSet: true,
+            loading: false,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -120,22 +211,64 @@ class TopologicalIndex extends Component {
     this.sequence(params);
   };
 
-  // 绘图导出或打印文件
-  exportFile = type => {
-    const svg = document.querySelector("#metabolicPathway");
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "metabolicPathway",
-      type: type,
-      size: [this.state.width, this.state.height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+  determineClick = type => {
+    if (this.state.table_data[type] === undefined) {
+      message.warning("暂无此表格!");
+    }
+    const originalResponse = dataReorganization(this.state.table_data[type]);
+    this.setState(
+      {
+        reSet: true,
+        columns: originalResponse.columns,
+        originalData: originalResponse.data,
+        columns_backend: originalResponse.columns,
+        plainOptions: originalResponse.plainOptions,
+        dataSource: originalResponse.data,
+        tab: type
+      },
+      () => {
+        this.setState({
+          reSet: false
+        });
+      }
+    );
   };
 
   render() {
-    const { recordArr, base_record, newPlan, recordValue } = this.state;
+    const {
+      recordArr,
+      base_record,
+      newPlan,
+      recordValue,
+      dataSource,
+      columns,
+      loading,
+      plainOptions,
+      updateing,
+      tab
+    } = this.state;
+
+    const menu = (
+      <Menu>
+        {flatArr.map(item => (
+          <Menu.Item
+            key={item.type}
+            onClick={() => {
+              this.determineClick(item.type);
+            }}
+          >
+            <div
+              style={{
+                textAlign: "center",
+                color: tab === item.type ? "#1d6af2" : "inherit"
+              }}
+            >
+              {item.name}
+            </div>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
 
     return (
       <div className="analysis-container">
@@ -146,7 +279,7 @@ class TopologicalIndex extends Component {
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
-              <TabPane
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -158,7 +291,18 @@ class TopologicalIndex extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
+                <div className="project-overview"></div>
+              </TabPane> */}
+              <TabPane
+                tab={
+                  <span>
+                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
+                    表(Tables)
+                  </span>
+                }
+                key="secondTab"
+              >
+                <div style={{ marginBottom: "15px" }} className="picrust2">
                   <AnalysisRecordComponent
                     {...{
                       long_chapter: long_chapter,
@@ -174,18 +318,55 @@ class TopologicalIndex extends Component {
                     }}
                   />
                 </div>
-                <div className="project-overview"></div>
-              </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview asvOtu-project-overview">
+                  <Tooltip
+                    title={
+                      <span>
+                        本表仅展示部分数据，
+                        <br />
+                        可点击下载全部数据
+                      </span>
+                    }
+                    placement="top"
+                    overlayStyle={{ whiteSpace: "nowrap" }}
+                  >
+                    <Dropdown
+                      trigger={["click"]}
+                      overlay={menu}
+                      placement="bottomCenter"
+                      getPopupContainer={() => {
+                        return document.getElementById("asvOtu");
+                      }}
+                    >
+                      <div id="asvOtu">
+                        <IconFont
+                          icon="icon-form"
+                          style={{ marginRight: "5px" }}
+                        />
+                        <span>表格切换</span>
+                        <Icon
+                          type="down"
+                          style={{ marginBottom: -3, fontSize: 12 }}
+                        />
+                      </div>
+                    </Dropdown>
+                  </Tooltip>
+                  <TableTitleComponent
+                    title="拓扑分析统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="拓扑分析统计表"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -207,20 +388,31 @@ class TopologicalIndex extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <SelectAnalysisComponent
-                      value={""}
-                      selectOptionsArr={[]}
+                      value={base_record}
+                      selectOptionsArr={recordArr}
                       labelName="网络数据"
-                      selectChange={this.selectChange}
+                      selectChange={value =>
+                        this.selectChange("base_record", value)
+                      }
+                      isValue={true}
+                      isSplitParams={true}
+                      isdropdownMatchSelectWidth={true}
                     />
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
