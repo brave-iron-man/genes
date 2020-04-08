@@ -20,7 +20,8 @@ import {
   SelectColpickComponent,
   MultiSelectComponent,
   Transparency,
-  LabelSwitchComponent
+  LabelSwitchComponent,
+  RadioWordwrap
 } from "../../common/analysisCommon/FormComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
@@ -114,10 +115,38 @@ const labelSet = {
   number_color: "#000000",
   center_family: "Arial",
   center_size: "13",
-  center_color: "#000000",
-  checked: true
+  center_color: "#000000"
 };
 
+const labelArr = [
+  {
+    labelName: "显示类别设置",
+    family: "Arial",
+    size: "13",
+    color: "#000000",
+    left: "class_family",
+    right: "class_size",
+    class: "color-button-labelSet-class"
+  },
+  {
+    labelName: "显示数值设置",
+    family: "Arial",
+    size: "13",
+    color: "#000000",
+    left: "number_family",
+    right: "number_size",
+    class: "color-button-labelSet-number"
+  },
+  {
+    labelName: "显示中心设置",
+    family: "Arial",
+    size: "13",
+    color: "#000000",
+    left: "center_family",
+    right: "cente_size",
+    class: "color-button-labelSet-cente"
+  }
+];
 const long_chapter = "5_comparison/5.1_venn";
 const chapter = "venn";
 
@@ -161,12 +190,14 @@ class FlowerComponent extends Component {
         }
       ],
       selected: [true, false],
+      labelSelect: [true, true, true],
 
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       treat: "",
-      resultArr: []
+      resultArr: [],
+      method: "venn"
     };
 
     this.project_id =
@@ -245,6 +276,12 @@ class FlowerComponent extends Component {
     });
   };
 
+  radioChange = value => {
+    this.setState({
+      method: value
+    });
+  };
+
   transparencyChange = value => {
     let { chartSet } = this.state;
     chartSet.opacity = value;
@@ -289,7 +326,13 @@ class FlowerComponent extends Component {
     });
   };
 
-  lableChange = () => {};
+  lableChange = (value, index) => {
+    let { labelSelect } = this.state;
+    labelSelect[index] = value;
+    this.setState({
+      labelSelect
+    });
+  };
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
@@ -489,7 +532,9 @@ class FlowerComponent extends Component {
       numberSet,
       labelSet,
       iconSelectedArr,
-      selected
+      selected,
+      labelSelect,
+      method
     } = this.state;
 
     return (
@@ -599,6 +644,26 @@ class FlowerComponent extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
+                    <RadioWordwrap
+                      {...{
+                        labelName: "图表类型",
+                        value: method,
+                        radioArr: [
+                          {
+                            value: "venn",
+                            name: "韦恩图"
+                          },
+                          {
+                            value: "flower",
+                            name: "花瓣图"
+                          }
+                        ],
+                        radioGroupStyle: {
+                          marginLeft: 44
+                        },
+                        radioChange: this.radioChange
                       }}
                     />
                   </div>
@@ -814,8 +879,9 @@ class FlowerComponent extends Component {
                         <LabelSwitchComponent
                           {...{
                             labelName: "显示类别设置",
-                            checked: labelSet.checked,
-                            checkboxChange: this.lableChange,
+                            checked: labelSelect[0],
+                            checkboxChange: e =>
+                              this.lableChange(e.target.checked, 0),
                             labelNameStyle: {
                               fontSiZe: 14,
                               fontFamily: "PingFang-SC-Bold, PingFang-SC",
@@ -828,6 +894,8 @@ class FlowerComponent extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "字体",
+                            selectLeftDisabled: !labelSelect[0],
+                            selectRightDisabled: !labelSelect[0],
                             selectLeftValue: labelSet.class_family,
                             selectRightValue: labelSet.class_size,
                             selectLeftArr: fontFamilyArr,
@@ -861,6 +929,7 @@ class FlowerComponent extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             label_name="颜色"
+                            disabled={!labelSelect[0]}
                             bg_color={labelSet.class_color}
                             color_button="color-button-labelSet-class"
                           />
@@ -868,8 +937,9 @@ class FlowerComponent extends Component {
                         <LabelSwitchComponent
                           {...{
                             labelName: "显示数值设置",
-                            checked: labelSet.checked,
-                            checkboxChange: this.lableChange,
+                            checked: labelSelect[1],
+                            checkboxChange: e =>
+                              this.lableChange(e.target.checked, 1),
                             labelNameStyle: {
                               fontSiZe: 14,
                               fontFamily: "PingFang-SC-Bold, PingFang-SC",
@@ -882,6 +952,8 @@ class FlowerComponent extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "字体",
+                            selectLeftDisabled: !labelSelect[1],
+                            selectRightDisabled: !labelSelect[1],
                             selectLeftValue: labelSet.number_family,
                             selectRightValue: labelSet.number_size,
                             selectLeftArr: fontFamilyArr,
@@ -915,6 +987,7 @@ class FlowerComponent extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             label_name="颜色"
+                            disabled={!labelSelect[1]}
                             bg_color={labelSet.number_color}
                             color_button="color-button-labelSet-number"
                           />
@@ -922,8 +995,9 @@ class FlowerComponent extends Component {
                         <LabelSwitchComponent
                           {...{
                             labelName: "显示中心设置",
-                            checked: labelSet.checked,
-                            checkboxChange: this.lableChange,
+                            checked: labelSelect[2],
+                            checkboxChange: e =>
+                              this.lableChange(e.target.checked, 2),
                             labelNameStyle: {
                               fontSiZe: 14,
                               fontFamily: "PingFang-SC-Bold, PingFang-SC",
@@ -936,6 +1010,8 @@ class FlowerComponent extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "字体",
+                            selectLeftDisabled: !labelSelect[2],
+                            selectRightDisabled: !labelSelect[2],
                             selectLeftValue: labelSet.center_family,
                             selectRightValue: labelSet.center_size,
                             selectLeftArr: fontFamilyArr,
@@ -969,6 +1045,7 @@ class FlowerComponent extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             label_name="颜色"
+                            disabled={!labelSelect[2]}
                             bg_color={labelSet.center_color}
                             color_button="color-button-labelSet-center"
                           />
