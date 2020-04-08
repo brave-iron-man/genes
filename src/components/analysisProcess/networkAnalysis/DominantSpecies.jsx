@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message, Radio } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
@@ -14,9 +14,18 @@ import store from "../../../redux/config/Store";
 import { dominantSpecies_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
-import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
+import {
+  checkBoxChangeMethod,
+  dataReorganization,
+  searchMethod,
+  debounce,
+  removeColPickMethod,
+  stripscript
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -156,109 +165,54 @@ class DominantSpecies extends Component {
       },
       yScale_max: 0,
       xScale_max: 0,
-      groupArr: [],
-      chartData: [
-        {
-          count: 1,
-          value: 10,
-          group: "Empirical network"
-        },
-        {
-          count: 2,
-          value: 15,
-          group: "Random network"
-        },
-        {
-          count: 3,
-          value: 20,
-          group: "Random network"
-        },
-        {
-          count: 4,
-          value: 25,
-          group: "Empirical network"
-        },
-        {
-          count: 5,
-          value: 20,
-          group: "Random network"
-        },
-        {
-          count: 6,
-          value: 15,
-          group: "Empirical network"
-        },
-        {
-          count: 7,
-          value: 15,
-          group: "Random network"
-        },
-        {
-          count: 8,
-          value: 15,
-          group: "Empirical network"
-        },
-        {
-          count: 9,
-          value: 30,
-          group: "Random network"
-        }
-      ],
+      chartData: [],
 
+      base_record: "origin",
       recordArr: [],
+
       activeKey: "1",
       newPlan: true,
-      recordValue: "origin"
+      recordValue: "origin",
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false,
+      updateing: false
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    const { chartData, chartSet, shapeArr, legendColor } = this.state;
-    const xScaleArr = [],
-      yScaleArr = [],
-      groupArr = [];
-    chartData.forEach(item => {
-      xScaleArr.push(item.count);
-      yScaleArr.push(item.value);
-      groupArr.push(item.group);
-    });
 
-    const xScale_max = d3.max(xScaleArr, d => {
-      return d;
-    });
-
-    const yScale_max = d3.max(yScaleArr, d => {
-      return d;
-    });
-
-    chartSet["selectLeftValue"] = [...new Set(groupArr)][0];
-    const newGroup = [...new Set(groupArr)];
-    newGroup.forEach((item, index) => {
-      const obj = {},
-        colorObj = {};
-      obj["name"] = item;
-      obj["shape"] = "circle";
-      colorObj["name"] = item;
-      colorObj["color"] = colorArr[index];
-      shapeArr.push(obj);
-      legendColor.push(colorObj);
-    });
-
-    this.setState(
-      {
-        xScale_max: xScale_max,
-        yScale_max: yScale_max,
-        groupArr: [...new Set(groupArr)],
-        selectLeftArr: [...new Set(groupArr)],
-        chartSet: chartSet,
-        shapeArr: shapeArr,
-        legendColor: legendColor
-      },
-      () => {
-        this.resizeChange();
+    handleFetchPostJson("imdiv/con_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        const recordArr = this.state.recordArr;
+        const record = [...res.data.record];
+        record.forEach(item => {
+          recordArr.push(item.record);
+        });
+        recordArr.unshift("origin");
+        this.setState(
+          {
+            recordArr: recordArr
+          },
+          () => {
+            this.sequence({
+              project_id: this.state.project_id
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
       }
-    );
+    });
   }
 
   resizeChange = () => {
@@ -277,6 +231,39 @@ class DominantSpecies extends Component {
         );
       }
     }
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
   };
 
   selectLeftChange = value => {
@@ -491,24 +478,20 @@ class DominantSpecies extends Component {
       width,
       height,
       margin,
-      groupArr,
       xScale_max,
       yScale_max,
       chartData,
-      chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
       shapeArr,
       legendColor
     } = this.state;
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
-      .attr("id", "createNetwork")
+      .attr("id", "metabolicPathway")
       .attr("width", width)
       .attr("height", height);
 
@@ -564,8 +547,9 @@ class DominantSpecies extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -580,9 +564,9 @@ class DominantSpecies extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -597,8 +581,9 @@ class DominantSpecies extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -647,7 +632,7 @@ class DominantSpecies extends Component {
         return d.color;
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style("left", xScale(e.count) + 15 + "px")
@@ -656,7 +641,7 @@ class DominantSpecies extends Component {
         d3.select(".value-tips1").text(e.value);
         d3.select(".group-tips1").text(e.group);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       });
 
@@ -732,29 +717,28 @@ class DominantSpecies extends Component {
         });
       })
       .on("mouseout", e => {
-        d3.select(".circle-container")
-          .selectAll("path")
-          .attr("opacity", "1");
+        d3.select(".circle-container").selectAll("path").attr("opacity", "1");
       });
   };
 
   submitClick = () => {
-    return false;
-
     if (this.state.base_record === "origin") {
       message.warning("请选择分析记录号");
       return false;
     }
-    handleFetchPostJson("imdiv/path_stats/", {
+    this.setState({
+      updateing: true
+    });
+    handleFetchPostJson("imdiv/degree/", {
       project_id: this.state.project_id,
-      chapter: "path_stats",
-      method: this.state.method,
+      chapter: chapter,
       base_record: this.state.base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
@@ -771,14 +755,70 @@ class DominantSpecies extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson("imdiv/path_plot/", params).then(res => {
+    handleFetchPostJson("imdiv/degree_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({}, () => {
-          this.setState({
-            reSet: false
-          });
-          this.resizeChange();
+        const { chartSet } = this.state;
+        const table_data = [...res.data.table.table_data];
+        const originalResponse = dataReorganization(table_data);
+        const shapeArr = [];
+        const legendColor = [];
+        const chartData = [...res.data.table.plot_data];
+        const xScaleArr = [],
+          yScaleArr = [],
+          groupArr = [];
+        chartData.forEach(item => {
+          xScaleArr.push(item.count);
+          yScaleArr.push(item.value);
+          groupArr.push(item.group);
         });
+
+        const xScale_max = d3.max(xScaleArr, d => {
+          return d;
+        });
+
+        const yScale_max = d3.max(yScaleArr, d => {
+          return d;
+        });
+
+        chartSet["selectLeftValue"] = [...new Set(groupArr)][0];
+        const newGroup = [...new Set(groupArr)];
+        newGroup.forEach((item, index) => {
+          const obj = {},
+            colorObj = {};
+          obj["name"] = item;
+          obj["shape"] = "circle";
+          colorObj["name"] = item;
+          colorObj["color"] = colorArr[index];
+          shapeArr.push(obj);
+          legendColor.push(colorObj);
+        });
+
+        this.setState(
+          {
+            xScale_max: xScale_max,
+            yScale_max: yScale_max,
+            selectLeftArr: [...new Set(groupArr)],
+            chartSet: chartSet,
+            shapeArr: shapeArr,
+            legendColor: legendColor,
+            chartData: chartData,
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            loading: false,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -805,7 +845,7 @@ class DominantSpecies extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "metabolicPathway",
+      prefix: "度分布",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {
@@ -825,7 +865,13 @@ class DominantSpecies extends Component {
       recordArr,
       base_record,
       newPlan,
-      recordValue
+      recordValue,
+
+      dataSource,
+      columns,
+      loading,
+      plainOptions,
+      updateing
     } = this.state;
 
     return (
@@ -901,10 +947,21 @@ class DominantSpecies extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  <div className="no-table">
-                    <img src={require("../../../image/no_data.png")} />
-                    <div className="bottom-text">暂无表格数据</div>
-                  </div>
+                  <TableTitleComponent
+                    title="度分布统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="度分布统计表"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
                 </div>
               </TabPane>
             </Tabs>
@@ -929,22 +986,29 @@ class DominantSpecies extends Component {
                     <SelectAnalysisComponent
                       value={base_record}
                       selectOptionsArr={recordArr}
-                      labelName="网络数据"
+                      labelName="分析数据"
                       selectChange={value =>
                         this.selectChange("base_record", value)
                       }
                       isValue={true}
+                      isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
                     />
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

@@ -396,9 +396,7 @@ class AbundanceGradeCurve extends Component {
       grid_color
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -438,9 +436,7 @@ class AbundanceGradeCurve extends Component {
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
           .attr("font-family", xAxisSet.x_title_font);
-        g.selectAll(".tick")
-          .selectAll("line")
-          .attr("stroke", grid_color);
+        g.selectAll(".tick").selectAll("line").attr("stroke", grid_color);
       });
     svg
       .append("g")
@@ -454,7 +450,7 @@ class AbundanceGradeCurve extends Component {
           .attr("font-size", yAxisSet.y_text_size)
           .attr("font-family", yAxisSet.y_text_font);
         g.selectAll(".tick")
-          .filter(function(d, i) {
+          .filter(function (d, i) {
             return i !== 0;
           })
           .selectAll("line")
@@ -466,8 +462,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -482,9 +479,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -499,8 +496,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -512,19 +510,19 @@ class AbundanceGradeCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(0);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
 
@@ -629,7 +627,7 @@ class AbundanceGradeCurve extends Component {
       .attr("fill", "#000000")
       .attr("font-family", "Arial")
       .attr("font-size", "13px")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         const newArr = [];
         if (chartSet.display_method === "group") {
           colorGroupArr.forEach(item => {
@@ -650,7 +648,7 @@ class AbundanceGradeCurve extends Component {
           d3.selectAll(`.line-detail-${item}`).attr("opacity", 0.1);
         });
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         if (chartSet.display_method === "group") {
           colorGroupArr.forEach(item => {
             d3.selectAll(`.line-detail-${item}`).attr("opacity", 1);
@@ -810,7 +808,7 @@ class AbundanceGradeCurve extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "abundanceGradeCurve",
+      prefix: "丰度等级曲线",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {
@@ -905,14 +903,14 @@ class AbundanceGradeCurve extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="统计表"
+                    title="丰度等级统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="abundanceGradeCurve"
+                    fileName="丰度等级统计表"
                   />
                   <TableComponent
                     columns={columns}

@@ -470,9 +470,7 @@ class DifferentialPathway extends Component {
 
     const colorArr = valueArr[chartSet.color_name];
 
-    d3.selectAll(".bar-container")
-      .select("svg")
-      .remove();
+    d3.selectAll(".bar-container").select("svg").remove();
     const svg = d3
       .select(".bar-container")
       .append("svg")
@@ -592,8 +590,9 @@ class DifferentialPathway extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -608,9 +607,9 @@ class DifferentialPathway extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -1003,7 +1002,7 @@ class DifferentialPathway extends Component {
 
         const sumArr = [];
         newDataArr.forEach(item => {
-          let sum = item.reduce(function(prev, cur) {
+          let sum = item.reduce(function (prev, cur) {
             return prev + cur;
           }, 0);
           sumArr.push(sum);
@@ -1083,7 +1082,7 @@ class DifferentialPathway extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "differentialPathway",
+      prefix: "差异通路的物种组成",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {
@@ -1191,14 +1190,14 @@ class DifferentialPathway extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="统计表"
+                    title="差异通路的物种组成统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="abundanceGradeCurve"
+                    fileName="差异通路的物种组成统计表"
                   />
                   <TableComponent
                     columns={columns}

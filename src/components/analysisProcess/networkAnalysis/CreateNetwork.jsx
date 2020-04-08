@@ -615,14 +615,14 @@ class CreateNetwork extends Component {
       neg_r: neg_r
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success("运行成功！");
+        message.success("运行成功，稍后手动刷新");
         this.setState({
-          recordValue: res.data.rnumber
+          //recordValue: res.data.rnumber
         });
-        this.sequence({
-          project_id: this.state.project_id,
-          record: res.data.rnumber
-        });
+        // this.sequence({
+        //   project_id: this.state.project_id,
+        //   record: res.data.rnumber
+        // });
       } else {
         message.error(res.data.message);
       }
@@ -701,7 +701,7 @@ class CreateNetwork extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "createNetwork",
+      prefix: "关联网格",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {
@@ -792,7 +792,12 @@ class CreateNetwork extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <div className="no-table">
+                    <img src={require("../../../image/no_data.png")} />
+                    <div className="bottom-text">暂无表格数据</div>
+                  </div>
+                </div>
               </TabPane>
             </Tabs>
           </div>

@@ -6,6 +6,10 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
+  checkBoxChangeMethod,
+  dataReorganization,
+  searchMethod,
+  debounce,
   removeColPickMethod,
   renderOptionMethod
 } from "../../../utils/tableMethods";
@@ -20,6 +24,8 @@ import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -90,28 +96,7 @@ class DifferenceAnalysis extends Component {
       rectWidth: 40, //中间矩形的宽度值
       yScale_max: 0,
       allGroup: [],
-      chartData: [
-        {
-          group: "A (n=28)",
-          matrix: [1, 0.9, 0.5, 0.4, 0.2],
-          otherSpot: [1.2, 0.1]
-        },
-        {
-          group: "B (n=64)",
-          matrix: [2, 1.8, 1.5, 1.4, 1.2],
-          otherSpot: [0.8, 0.9]
-        },
-        {
-          group: "C (n=64)",
-          matrix: [3, 2.8, 2.6, 2.3, 2.2],
-          otherSpot: [1.2, 1.4]
-        },
-        {
-          group: "D (n=64)",
-          matrix: [4, 3.7, 3.6, 3.4, 3.2],
-          otherSpot: [2.3, 2.5]
-        }
-      ],
+      chartData: [],
 
       method: "bray_curtis",
       test: "permanova",
@@ -122,42 +107,28 @@ class DifferenceAnalysis extends Component {
       activeKey: "1",
       resultArr: [],
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+
+      groupSelect: [],
+      selectValue: "",
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false,
+      updateing: false
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    const { chartData } = this.state;
-    const allValue = [],
-      allGroup = [];
-    chartData.forEach(item => {
-      let obj = {};
-      obj["x"] = item.group;
-      obj["y1"] = item.matrix[0];
-      obj["y2"] = item.matrix[1];
-      obj["y3"] = item.matrix[2];
-      obj["y4"] = item.matrix[3];
-      obj["y5"] = item.matrix[4];
-      item["boxValue"] = obj;
-      allGroup.push(item.group);
-      item.matrix.forEach(data => {
-        allValue.push(data);
-      });
+    this.sequence({
+      project_id: this.state.project_id
     });
-
-    const yScale_max = d3.max(allValue, d => {
-      return d;
-    });
-    this.setState(
-      {
-        yScale_max: yScale_max,
-        allGroup: allGroup
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
   }
 
   resizeChange = () => {
@@ -176,6 +147,33 @@ class DifferenceAnalysis extends Component {
         );
       }
     }
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   selectChange = (name, value) => {
@@ -358,9 +356,7 @@ class DifferenceAnalysis extends Component {
       xAxisSet,
       yAxisSet
     } = this.state;
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -379,11 +375,7 @@ class DifferenceAnalysis extends Component {
       .rangeRound([margin.left, width - margin.right])
       .padding(0);
 
-    const yAxis = d3
-      .axisLeft(yScale)
-      .ticks(6)
-      .tickPadding(6)
-      .tickSizeOuter(0);
+    const yAxis = d3.axisLeft(yScale).ticks(6).tickPadding(6).tickSizeOuter(0);
 
     const xAxis = d3
       .axisBottom(xScale)
@@ -422,8 +414,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -438,9 +431,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -455,8 +448,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -645,8 +639,6 @@ class DifferenceAnalysis extends Component {
   };
 
   submitClick = () => {
-    return false;
-
     let smap = [];
     let { method, test, treat, resultArr } = this.state;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
@@ -665,7 +657,7 @@ class DifferenceAnalysis extends Component {
       });
     });
 
-    handleFetchPostJson("imdiv/path2taxa/", {
+    handleFetchPostJson("imdiv/group_diff/", {
       project_id: this.state.project_id,
       treat: treat,
       chapter: chapter,
@@ -694,18 +686,103 @@ class DifferenceAnalysis extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
+    handleFetchPostJson("imdiv/diff_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({}, () => {
-          this.setState({
-            reSet: false
-          });
-          this.resizeChange();
+        const plot_data = [...res.data.table.plot_data];
+        const groupSelect = [];
+        const table_data = [...res.data.table.table_data];
+        const originalResponse = dataReorganization(table_data);
+
+        plot_data.forEach(item => {
+          groupSelect.push(Object.keys(item).toString());
         });
+
+        const chartData = [...plot_data[0][groupSelect[0]]];
+        const allValue = [],
+          allGroup = [];
+        chartData.forEach(item => {
+          let obj = {};
+          obj["x"] = item.group;
+          obj["y1"] = item.matrix[0];
+          obj["y2"] = item.matrix[1];
+          obj["y3"] = item.matrix[2];
+          obj["y4"] = item.matrix[3];
+          obj["y5"] = item.matrix[4];
+          item["boxValue"] = obj;
+          allGroup.push(item.group);
+          item.matrix.forEach(data => {
+            allValue.push(data);
+          });
+        });
+
+        const yScale_max = d3.max(allValue, d => {
+          return d;
+        });
+        this.setState(
+          {
+            yScale_max: yScale_max,
+            allGroup: allGroup,
+            groupSelect: groupSelect,
+            selectValue: groupSelect[0],
+            plot_data: plot_data,
+            chartData: chartData,
+
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            loading: false,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
     });
+  };
+
+  groupSelectMethod = value => {
+    const plot_data = this.state.plot_data,
+      groupSelect = this.state.groupSelect;
+    const chartData = [...plot_data[groupSelect.indexOf(value)][value]];
+    const allValue = [],
+      allGroup = [];
+    chartData.forEach(item => {
+      let obj = {};
+      obj["x"] = item.group;
+      obj["y1"] = item.matrix[0];
+      obj["y2"] = item.matrix[1];
+      obj["y3"] = item.matrix[2];
+      obj["y4"] = item.matrix[3];
+      obj["y5"] = item.matrix[4];
+      item["boxValue"] = obj;
+      allGroup.push(item.group);
+      item.matrix.forEach(data => {
+        allValue.push(data);
+      });
+    });
+
+    const yScale_max = d3.max(allValue, d => {
+      return d;
+    });
+    this.setState(
+      {
+        yScale_max: yScale_max,
+        allGroup: allGroup,
+        chartData: chartData,
+        selectValue: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   // 保留分析设置参数
@@ -746,7 +823,7 @@ class DifferenceAnalysis extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "differentialAnalysis",
+      prefix: "组间差异显著性分析",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {
@@ -771,7 +848,14 @@ class DifferenceAnalysis extends Component {
       renameVisible,
       renameArr,
       method,
-      test
+      test,
+      groupSelect,
+      selectValue,
+      dataSource,
+      columns,
+      loading,
+      plainOptions,
+      updateing
     } = this.state;
 
     return (
@@ -819,8 +903,8 @@ class DifferenceAnalysis extends Component {
                   <span style={{ marginRight: "10px", fontSize: "15px" }}>
                     选择组别：
                   </span>
-                  <Select value={"A"}>
-                    {renderOptionMethod(["A", "B", "C", "D", "E"])}
+                  <Select value={selectValue} onChange={this.groupSelectMethod}>
+                    {renderOptionMethod(groupSelect)}
                   </Select>
                 </div>
                 <div
@@ -843,7 +927,23 @@ class DifferenceAnalysis extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="组间差异显著性分析统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="组间差异显著性分析统计表"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
