@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Radio } from "antd";
+import { Tabs, Icon, Collapse, message, Input } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
@@ -9,7 +9,8 @@ import {
   SelectAnalysisComponent,
   SelectComponent,
   InputAddonAnalysisComponent,
-  RadioAnalysisComponent
+  RadioAnalysisComponent,
+  RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -52,124 +53,124 @@ class ConstructionNetwork extends Component {
         store.getState().paramData.param_data.project_id,
 
       chartSet: {
-        color_name: "AAAS" //NPG
+        node_col: "AAAS", //NPG
+        edge_col: "BrBG",
+        anno_col: "module",
+        top_mod: "10",
+        level: "phylum",
+        top_tax: "10"
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
-        main_title_size: "12",
-        main_title_color: "#000000"
-      },
-      xAxisSet: {
-        x_title: "",
-        x_title_font: "Arial",
-        x_title_size: "12",
-        x_text_size: "12",
-        x_text_font: "Arial",
-        x_text_rotate: "60",
-        x_title_color: "#000000",
-        x_text_color: "#000000"
-      },
-      yAxisSet: {
-        y_title: "",
-        y_title_font: "Arial",
-        y_title_size: "12",
-        y_text_size: "12",
-        y_text_font: "Arial",
-        y_title_color: "#000000",
-        y_text_color: "#000000"
+        m_title_text: "Network Plot",
+        m_title_family: "Arial",
+        m_title_size: "12",
+        m_title_col: "#000000"
       },
       legendSet: {
-        legend_title: "",
-        legend_title_font: "Arial",
-        legend_title_size: "12",
-        legend_title_color: "#000000",
-        legend_text_font: "Arial",
-        legend_text_size: "12",
-        legend_text_color: "#000000"
+        l_title_text: "",
+        l_title_family: "Arial",
+        l_title_size: "12",
+        l_title_col: "#000000",
+        l_label_family: "Arial",
+        l_label_size: "12",
+        l_label_col: "#000000"
       },
 
+      base_record: "origin",
       recordArr: [],
       activeKey: "1",
       newPlan: true,
       chartData: [],
-      recordValue: "origin"
+      recordValue: "origin",
+
+      topn: ""
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    handleFetchPostJson("imdiv/con_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        const recordArr = this.state.recordArr;
+        const record = [...res.data.record];
+        record.forEach(item => {
+          recordArr.push(item.record);
+        });
+        recordArr.unshift("origin");
+        this.setState(
+          {
+            recordArr: recordArr
+          },
+          () => {
+            // this.sequence({
+            //   project_id: this.state.project_id
+            // });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  }
+
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
 
   selectChartChange = (value, obj_name, name) => {
-    const { chartSet, xAxisSet } = this.state;
+    const { chartSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
-    } else {
-      xAxisSet[name] = value;
     }
+  };
+
+  radioChartChange = value => {
+    const { chartSet } = this.state;
+    chartSet["anno_col"] = value;
+    this.setState({
+      chartSet: chartSet
+    });
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, chartSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
-    } else if (obj_name === "xAxisSet") {
-      xAxisSet[name] = value;
-    } else if (obj_name === "yAxisSet") {
-      yAxisSet[name] = value;
+    } else if (obj_name === "chartSet") {
+      chartSet[name] = value;
     } else {
       legendSet[name] = value;
     }
+    this.setState({
+      chartSet: chartSet,
+      themeSet: themeSet
+    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, legendSet } = this.state;
 
     if (obj_name === "themeSet") {
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet["m_title_family"] = value;
       } else {
-        themeSet["main_title_size"] = value;
-      }
-    } else if (obj_name === "xAxisSet") {
-      if (style === "title") {
-        if (type === "font") {
-          xAxisSet["x_title_font"] = value;
-        } else {
-          xAxisSet["x_title_size"] = value;
-        }
-      } else {
-        if (type === "font") {
-          xAxisSet["x_text_font"] = value;
-        } else {
-          xAxisSet["x_text_size"] = value;
-        }
-      }
-    } else if (obj_name === "yAxisSet") {
-      if (style === "title") {
-        if (type === "font") {
-          yAxisSet["y_title_font"] = value;
-        } else {
-          yAxisSet["y_title_size"] = value;
-        }
-      } else {
-        if (type === "font") {
-          yAxisSet["y_text_font"] = value;
-        } else {
-          yAxisSet["y_text_size"] = value;
-        }
+        themeSet["m_title_size"] = value;
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
+          legendSet["l_title_family"] = value;
         } else {
-          legendSet["legend_title_size"] = value;
+          legendSet["l_title_size"] = value;
         }
       } else {
         if (type === "font") {
-          legendSet["legend_text_font"] = value;
+          legendSet["l_label_family"] = value;
         } else {
-          legendSet["legend_text_size"] = value;
+          legendSet["l_label_size"] = value;
         }
       }
     }
@@ -177,7 +178,7 @@ class ConstructionNetwork extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, legendSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -185,17 +186,11 @@ class ConstructionNetwork extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
-        } else if (obj_name === "xAxisSet") {
-          xAxisSet[name] = `#${hex}`;
-        } else if (obj_name === "yAxisSet") {
-          yAxisSet[name] = `#${hex}`;
         } else {
           legendSet[name] = `#${hex}`;
         }
         this.setState({
           themeSet: themeSet,
-          xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet,
           legendSet: legendSet
         });
         $(el).colpickHide();
@@ -206,39 +201,7 @@ class ConstructionNetwork extends Component {
   collapseChange = key => {
     if (key.includes("themeSet")) {
       this.setState({}, () => {
-        this.bindColpickMethods(
-          "#color-button",
-          "themeSet",
-          "main_title_color"
-        );
-      });
-    }
-    if (key.includes("xAxisSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#color-button-xAxis-title",
-          "xAxisSet",
-          "x_title_color"
-        );
-        this.bindColpickMethods(
-          "#color-button-xAxis-text",
-          "xAxisSet",
-          "x_text_color"
-        );
-      });
-    }
-    if (key.includes("yAxisSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#color-button-yAxis-title",
-          "yAxisSet",
-          "y_title_color"
-        );
-        this.bindColpickMethods(
-          "#color-button-yAxis-text",
-          "yAxisSet",
-          "y_text_color"
-        );
+        this.bindColpickMethods("#color-button", "themeSet", "m_title_col");
       });
     }
 
@@ -247,12 +210,12 @@ class ConstructionNetwork extends Component {
         this.bindColpickMethods(
           "#color-button-legend-title",
           "legendSet",
-          "legend_title_color"
+          "l_title_col"
         );
         this.bindColpickMethods(
           "#color-button-legend-text",
           "legendSet",
-          "legend_text_color"
+          "l_label_col"
         );
       });
     }
@@ -341,14 +304,12 @@ class ConstructionNetwork extends Component {
     const {
       chartSet,
       themeSet,
-      xAxisSet,
-      yAxisSet,
       legendSet,
-
       recordArr,
       base_record,
       newPlan,
-      recordValue
+      recordValue,
+      topn
     } = this.state;
 
     return (
@@ -428,58 +389,15 @@ class ConstructionNetwork extends Component {
                         this.selectChange("base_record", value)
                       }
                       isValue={true}
+                      isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
                     />
                     <InputAddonAnalysisComponent
-                      inputValue={""}
+                      inputValue={topn}
                       inputAnalysisChange={value => {
                         // this.inputAnalysisChange("otu_freq", value);
                       }}
                       labelName="丰度数目"
-                    />
-                    <RadioAnalysisComponent
-                      labelName="模块注释"
-                      radioValue={""}
-                      radioList={[{ value: "", name: "显示" }]}
-                      radioChange={value => this.radioChange(value, "")}
-                      isValue={true}
-                    />
-                    <InputAddonAnalysisComponent
-                      inputValue={""}
-                      inputAnalysisChange={value => {
-                        // this.inputAnalysisChange("otu_freq", value);
-                      }}
-                      labelName="模块节点数目"
-                    />
-                    <RadioAnalysisComponent
-                      labelName="物种注释"
-                      radioValue={""}
-                      radioList={[{ value: "", name: "显示" }]}
-                      radioChange={value => this.radioChange(value, "")}
-                      isValue={true}
-                    />
-                    <SelectAnalysisComponent
-                      value={""}
-                      selectOptionsArr={[]}
-                      labelName="分类水平"
-                      selectChange={value =>
-                        this.selectChange("base_record", value)
-                      }
-                      isValue={true}
-                    />
-                    <InputAddonAnalysisComponent
-                      inputValue={""}
-                      inputAnalysisChange={value => {
-                        // this.inputAnalysisChange("otu_freq", value);
-                      }}
-                      labelName="分类数目"
-                    />
-                    <RadioAnalysisComponent
-                      labelName="分类注释"
-                      radioValue={""}
-                      radioList={[{ value: "", name: "显示" }]}
-                      radioChange={value => this.radioChange(value, "")}
-                      isValue={true}
                     />
                   </div>
                 </div>
@@ -511,16 +429,131 @@ class ConstructionNetwork extends Component {
                         <div className="adjustment-form-container">
                           <SelectComponent
                             labelName="图表颜色"
-                            selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_name}
+                            selectOptionsArr={[
+                              "NPG",
+                              "NEJM",
+                              "JAMA",
+                              "Lancet",
+                              "AAAS",
+                              "report",
+                              "DEF"
+                            ]}
+                            value={chartSet.node_col}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "color_name"
+                                "node_col"
                               )
                             }
                           />
+
+                          <SelectComponent
+                            labelName="线条颜色"
+                            selectOptionsArr={[
+                              "BrBG",
+                              "PiYG",
+                              "RdBu",
+                              "bl2rd",
+                              "gnbu",
+                              "matlablike",
+                              "Gwr",
+                              "Bwr"
+                            ]}
+                            value={chartSet.edge_col}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "edge_col"
+                              )
+                            }
+                          />
+
+                          <RadioComponent
+                            radioArr={[
+                              { value: "module", name: "模块化" },
+                              { value: "taxon", name: "按物种" },
+                              { value: "group", name: "按分组" }
+                            ]}
+                            value={chartSet.anno_col}
+                            labelName="注释方式"
+                            radioChartChange={this.radioChartChange}
+                          />
+
+                          {chartSet.anno_col === "module" && (
+                            <div className="form-details">
+                              <span
+                                className="form-label"
+                                style={{ position: "relative", top: "6px" }}
+                              >
+                                模块节点数目
+                              </span>
+                              <div className="form-element">
+                                <Input
+                                  type="text"
+                                  addonBefore={<span>Top</span>}
+                                  onChange={e =>
+                                    this.inputChartChange(
+                                      e.target.value,
+                                      "chartSet",
+                                      "top_mod"
+                                    )
+                                  }
+                                  value={chartSet.top_mod}
+                                  placeholder="1~20之间的整数"
+                                />
+                              </div>
+                            </div>
+                          )}
+
+                          {chartSet.anno_col === "taxon" && (
+                            <div>
+                              <SelectComponent
+                                labelName="分类单元水平"
+                                selectOptionsArr={[
+                                  "phylum",
+                                  "class",
+                                  "order",
+                                  "family",
+                                  "genus",
+                                  "species"
+                                ]}
+                                value={chartSet.level}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "level"
+                                  )
+                                }
+                              />
+
+                              <div className="form-details">
+                                <span
+                                  className="form-label"
+                                  style={{ position: "relative", top: "6px" }}
+                                >
+                                  分类单元数目
+                                </span>
+                                <div className="form-element">
+                                  <Input
+                                    type="text"
+                                    addonBefore={<span>Top</span>}
+                                    onChange={e =>
+                                      this.inputChartChange(
+                                        e.target.value,
+                                        "chartSet",
+                                        "top_tax"
+                                      )
+                                    }
+                                    value={chartSet.top_tax}
+                                    placeholder="1~20之间的整数"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </Panel>
@@ -532,18 +565,20 @@ class ConstructionNetwork extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="主标题样式"
-                          bg_color={themeSet.main_title_color}
+                          bg_color={themeSet.m_title_col}
                           color_button={"color-button"}
+                          isValue={true}
+                          inputValue={themeSet.m_title_text}
                           inputChartChange={value =>
                             this.inputChartChange(
                               value,
                               "themeSet",
-                              "main_title"
+                              "m_title_text"
                             )
                           }
-                          fontsizeValue={themeSet.main_title_size}
+                          fontsizeValue={themeSet.m_title_size}
                           isImage={true}
-                          fontValue={themeSet.main_title_font}
+                          fontValue={themeSet.m_title_family}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -555,101 +590,7 @@ class ConstructionNetwork extends Component {
                         />
                       </div>
                     </Panel>
-                    <Panel
-                      header="X轴设置"
-                      key="xAxisSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail">
-                        <TitleModalComponent
-                          modalTitle="标题样式"
-                          bg_color={xAxisSet.x_title_color}
-                          color_button={"color-button-xAxis-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(value, "xAxisSet", "x_title")
-                          }
-                          fontsizeValue={xAxisSet.x_title_size}
-                          fontValue={xAxisSet.x_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "xAxisSet",
-                              "title"
-                            );
-                          }}
-                        />
 
-                        <TitleModalComponent
-                          modalTitle="标签样式"
-                          bg_color={xAxisSet.x_text_color}
-                          color_button={"color-button-xAxis-text"}
-                          type="tag"
-                          isRotate={true}
-                          rotateValue={xAxisSet.x_text_rotate}
-                          fontsizeValue={xAxisSet.x_text_size}
-                          fontValue={xAxisSet.x_text_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "xAxisSet",
-                              "tag"
-                            );
-                          }}
-                          selectChartChange={value =>
-                            this.selectChartChange(
-                              value,
-                              "xAxisSet",
-                              "x_text_rotate"
-                            )
-                          }
-                        />
-                      </div>
-                    </Panel>
-                    <Panel
-                      header="Y轴设置"
-                      key="yAxisSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail">
-                        <TitleModalComponent
-                          modalTitle="标题样式"
-                          bg_color={yAxisSet.y_title_color}
-                          color_button={"color-button-yAxis-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(value, "yAxisSet", "y_title")
-                          }
-                          fontsizeValue={yAxisSet.y_title_size}
-                          fontValue={yAxisSet.y_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "yAxisSet",
-                              "title"
-                            );
-                          }}
-                        />
-
-                        <TitleModalComponent
-                          modalTitle="标签样式"
-                          bg_color={yAxisSet.y_text_color}
-                          color_button={"color-button-yAxis-text"}
-                          type="tag"
-                          fontsizeValue={yAxisSet.y_text_size}
-                          fontValue={yAxisSet.y_text_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "yAxisSet",
-                              "tag"
-                            );
-                          }}
-                        />
-                      </div>
-                    </Panel>
                     <Panel
                       header="图例设置"
                       key="legendSet"
@@ -658,17 +599,17 @@ class ConstructionNetwork extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="标题样式"
-                          bg_color={legendSet.legend_title_color}
+                          bg_color={legendSet.l_title_col}
                           color_button={"color-button-legend-title"}
                           inputChartChange={value =>
                             this.inputChartChange(
                               value,
                               "legendSet",
-                              "legend_title"
+                              "l_title_text"
                             )
                           }
-                          fontsizeValue={legendSet.legend_title_size}
-                          fontValue={legendSet.legend_title_font}
+                          fontsizeValue={legendSet.l_title_size}
+                          fontValue={legendSet.l_title_family}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -681,11 +622,11 @@ class ConstructionNetwork extends Component {
 
                         <TitleModalComponent
                           modalTitle="标签样式"
-                          bg_color={legendSet.legend_text_color}
+                          bg_color={legendSet.l_label_col}
                           color_button={"color-button-legend-text"}
                           type="tag"
-                          fontsizeValue={legendSet.legend_text_size}
-                          fontValue={legendSet.legend_text_font}
+                          fontsizeValue={legendSet.l_label_size}
+                          fontValue={legendSet.l_label_family}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
