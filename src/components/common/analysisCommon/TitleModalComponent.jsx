@@ -2,6 +2,7 @@ import React, { Component } from "react";
 
 import {
   InputComponent,
+  InputOtherComponent,
   SelectOtherComponent,
   ColpickComponent,
   SelectComponent,
@@ -79,19 +80,29 @@ class TitleModalComponent extends Component {
       isRotate,
       isImage,
       isLegend_pos,
-      legend_pos
+      legend_pos,
+      isValue,
+      inputValue
     } = this.props;
     return (
       <div className="modal-container modal-top-border">
         <div className="modal-title">{modalTitle}</div>
         <div className="adjustment-form-container">
-          {type !== "tag" && (
-            <InputComponent
-              labelName="标题"
-              placeholder="请输入图表的标题"
-              inputChartChange={this.props.inputChartChange}
-            />
-          )}
+          {type !== "tag" &&
+            (isValue ? (
+              <InputOtherComponent
+                labelName="标题"
+                placeholder="请输入图标的标题"
+                inputChartChange={this.props.inputChartChange}
+                value={inputValue}
+              />
+            ) : (
+              <InputComponent
+                labelName="标题"
+                placeholder="请输入图表的标题"
+                inputChartChange={this.props.inputChartChange}
+              />
+            ))}
 
           <SelectOtherComponent
             fontSelectOptionsArr={
