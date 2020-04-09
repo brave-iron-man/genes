@@ -51,7 +51,14 @@ class SelectedIcon extends Component {
                       style={{ width: "35px", height: "35px" }}
                     />
                   ) : (
-                    <IconFontSymbol icon={item.iconActive} style={fontSize} />
+                    <IconFontSymbol
+                      icon={item.iconActive}
+                      style={
+                        item.disabled
+                          ? { ...fontSize, cursor: "not-allowed" }
+                          : fontSize
+                      }
+                    />
                   )
                 ) : isImageContainer ? (
                   <img

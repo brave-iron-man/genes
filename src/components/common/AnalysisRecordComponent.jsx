@@ -1,4 +1,4 @@
-import React, { PureComponent } from "react";
+import React, { PureComponent, Component } from "react";
 import {
   Select,
   Input,
@@ -71,7 +71,7 @@ const splitParams = str => {
   let index = str.lastIndexOf("-");
   return str.substr(0, index + 4);
 };
-export default class AnalysisSetComponent extends PureComponent {
+export default class AnalysisSetComponent extends Component {
   state = {
     recordArr: ["origin"],
     recordValue: "origin",

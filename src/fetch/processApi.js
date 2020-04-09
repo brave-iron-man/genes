@@ -69,7 +69,8 @@ export default {
   pca_plot: "imdiv/pca_plot/", // PCA分析 获取数据
   oplsda_run: "imdiv/oplsda/", // OPLS-DA分析 运行
   oplsda_plot: "imdiv/oplsda_plot/", // OPLS-DA分析 获取数据
-
+  venn_run: "imdiv/venn/", // ASV/OTU韦恩图运行
+  venn_plot: "imdiv/venn_plot/", // ASV/OTU韦恩图 获取数据
   /*
 
 

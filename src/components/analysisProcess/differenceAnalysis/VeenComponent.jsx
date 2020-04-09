@@ -14,6 +14,7 @@ import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import {
   SelectIconColumnComponent,
   valueArr,
+  valueRgbArr,
   SelectOtherComponent,
   ColpickComponent,
   SelectComponent,
@@ -41,20 +42,6 @@ import "../../../style/venn";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const exportArr = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 pdf",
-    type: "pdf"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
-  }
-];
 const fontFamilyArr = [
   { name: "Arial", value: "Arial" },
   { name: "Times New Roman", value: "Times New Roman" },
@@ -84,8 +71,9 @@ const fontSizeArr = [
 const chartSet = {
   color_name: "first_color",
   flowerWidth: "5",
-  flowerColor: "#000000",
-  opacity: 0.8
+  flowerColor: "rgb(241, 43, 11)",
+  opacity: 0.5,
+  plot_mode: "classic"
 };
 
 const classSet = {
@@ -108,14 +96,14 @@ const numberSet = {};
 
 const labelSet = {
   class_family: "Arial",
-  class_size: "13",
+  class_size: "12",
   class_color: "#000000",
   number_family: "Arial",
-  number_size: "13",
+  number_size: "12",
   number_color: "#000000",
   center_family: "Arial",
-  center_size: "13",
-  center_color: "#000000"
+  center_size: "12",
+  center_color: "#fff"
 };
 
 const labelArr = [
@@ -180,24 +168,59 @@ class FlowerComponent extends Component {
           icon: "icon-g_venn_diagram",
           iconActive: "icon-venn_diagram",
           name: "经典韦恩图",
-          disabled: false
+          disabled: true
         },
         {
           icon: "icon-g_sawtooth",
           iconActive: "icon-sawtooth",
           name: "齿轮韦恩图",
+          disabled: true
+        }
+      ],
+      radioArr: [
+        {
+          value: "venn",
+          name: "韦恩图",
+          disabled: false
+        },
+        {
+          value: "flower",
+          name: "花瓣图",
           disabled: false
         }
       ],
       selected: [true, false],
-      labelSelect: [true, true, true],
+      labelSelect: [
+        {
+          checked: true,
+          disabled: false
+        },
+        {
+          checked: true,
+          disabled: false
+        },
+        {
+          checked: true,
+          disabled: false
+        }
+      ],
+      exportArr: [
+        {
+          value: "下载 png",
+          type: "png"
+        },
+        {
+          value: "下载 svg",
+          type: "svg"
+        }
+      ],
 
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       treat: "",
       resultArr: [],
-      method: "venn"
+      method: "flower"
     };
 
     this.project_id =
@@ -206,13 +229,23 @@ class FlowerComponent extends Component {
   }
 
   componentDidMount() {
-    this.container = document.getElementById("flower-container");
-    this.setState({
-      width: this.container.clientWidth,
-      height: this.container.clientHeight
-    });
+    this.container = document.getElementById("flower-venn");
+    this.setState(
+      {
+        width: this.container.clientWidth,
+        height: this.container.clientHeight
+      },
+      () => {
+        this.drawFlower();
+      }
+    );
+    this.vennPlot(
+      {
+        project_id: this.project_id
+      },
+      "origin"
+    );
     $(window).bind("resize", this.resizeFn);
-    this.vennFn();
   }
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
@@ -264,79 +297,199 @@ class FlowerComponent extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    let { chartSet, classSet } = this.state;
+    let { chartSet, classSet, labelSet, method } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     } else if (obj_name === "classSet") {
       classSet[name] = value;
+    } else if (obj_name === "labelSet") {
+      labelSet[name] = value;
     }
-    this.setState({
-      chartSet,
-      classSet
-    });
+    this.setState(
+      {
+        chartSet,
+        classSet,
+        labelSet
+      },
+      () => {
+        if (method === "flower") {
+          this.flowerUpdate();
+        } else {
+          this.vennFn();
+        }
+      }
+    );
   };
 
   radioChange = value => {
-    this.setState({
-      method: value
-    });
+    let { iconSelectedArr, exportArr, labelSelect } = this.state;
+    if (value === "flower") {
+      iconSelectedArr.forEach((item, index) => {
+        iconSelectedArr[index].disabled = true;
+      });
+      labelSelect.forEach((item, i) => {
+        labelSelect[i].checked = true;
+        labelSelect[i].disabled = false;
+      });
+      exportArr.push({
+        value: "下载 pdf",
+        type: "pdf"
+      });
+    } else {
+      iconSelectedArr.forEach((item, index) => {
+        iconSelectedArr[index].disabled = false;
+      });
+      labelSelect.forEach((item, i) => {
+        labelSelect[i].checked = false;
+        labelSelect[i].disabled = true;
+      });
+      exportArr.pop();
+    }
+    this.setState(
+      {
+        method: value,
+        iconSelectedArr,
+        exportArr,
+        labelSelect,
+        chartSet: {
+          ...chartSet
+        },
+        classSet: {
+          ...classSet
+        },
+        themeSet: {
+          ...themeSet
+        },
+        numberSet: {
+          ...numberSet
+        },
+        labelSet: {
+          ...labelSet
+        }
+      },
+      () => {
+        if (value === "flower") {
+          this.flowerUpdate();
+        } else {
+          this.vennFn();
+        }
+      }
+    );
   };
 
   transparencyChange = value => {
     let { chartSet } = this.state;
     chartSet.opacity = value;
-    this.setState({
-      chartSet
-    });
+    this.setState(
+      {
+        chartSet
+      },
+      () => {
+        this.flowerUpdate();
+      }
+    );
   };
 
   selectClick = index => {
-    const { iconSelectedArr, selected } = this.state;
-    if (!iconSelectedArr[index]) return;
+    const { chartSet, iconSelectedArr, selected, method } = this.state;
+    if (method === "flower" || !iconSelectedArr[index]) return;
     selected.forEach((item, i) => {
       selected[i] = false;
     });
     selected[index] = true;
-    this.setState([iconSelectedArr, selected]);
+    chartSet.plot_mode = index ? "edwards" : "classic";
+    this.setState(
+      {
+        iconSelectedArr,
+        selected,
+        chartSet
+      },
+      () => {
+        this.vennFn();
+      }
+    );
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { chartSet, themeSet } = this.state;
+    const { chartSet, themeSet, method } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     }
-    this.setState({
-      themeSet
-    });
+    this.setState(
+      {
+        themeSet
+      },
+      () => {
+        if (method === "venn") {
+          this.vennFn();
+        } else {
+          this.flowerUpdate();
+        }
+      }
+    );
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { chartSet, themeSet, classSet, labelSet, numberSet } = this.state;
-
+    const {
+      chartSet,
+      themeSet,
+      classSet,
+      labelSet,
+      numberSet,
+      method
+    } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
       } else {
         themeSet["main_title_size"] = value;
       }
+    } else if (obj_name === "classSet") {
+      if (type === "font") {
+        classSet["family"] = value;
+      } else {
+        classSet["size"] = value;
+      }
     }
 
-    this.setState({
-      themeSet
-    });
+    this.setState(
+      {
+        themeSet,
+        classSet
+      },
+      () => {
+        if (method === "venn") {
+          this.vennFn();
+        } else {
+          this.flowerUpdate();
+        }
+      }
+    );
   };
 
   lableChange = (value, index) => {
     let { labelSelect } = this.state;
-    labelSelect[index] = value;
-    this.setState({
-      labelSelect
-    });
+    labelSelect[index].checked = value;
+    this.setState(
+      {
+        labelSelect
+      },
+      () => {
+        this.flowerUpdate();
+      }
+    );
   };
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { chartSet, classSet, themeSet, labelSet, numberSet } = this.state;
+    const {
+      chartSet,
+      classSet,
+      themeSet,
+      labelSet,
+      numberSet,
+      method
+    } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -351,13 +504,22 @@ class FlowerComponent extends Component {
         } else {
           labelSet[name] = `#${hex}`;
         }
-        this.setState({
-          chartSet,
-          themeSet,
-          classSet,
-          labelSet,
-          numberSet
-        });
+        this.setState(
+          {
+            chartSet,
+            themeSet,
+            classSet,
+            labelSet,
+            numberSet
+          },
+          () => {
+            if (method === "venn") {
+              this.vennFn();
+            } else {
+              this.flowerUpdate();
+            }
+          }
+        );
         $(el).colpickHide();
       }
     });
@@ -421,42 +583,43 @@ class FlowerComponent extends Component {
   //绘图venn
   vennFn = () => {
     const _this = this;
-    $("#veen-container").jvenn({
-      displayMode: "classic",
-      // displayMode: this.state.plot_style,
+    const { chartSet, classSet, themeSet, labelSet } = this.state;
+    $("#venn-container").jvenn({
+      displayMode: chartSet.plot_mode,
       displayStat: false,
       displaySwitch: false,
       shortNumber: false,
-      fontSize: "14px",
-      // fontSize: this.state.num_fontsize + "px",
-      color: "#666666",
-      // color: "#" + this.state.num_fontcolor,
-      fontFamily: "Arial",
-      // fontFamily: this.state.num_font,
-      classFontSize: "14px",
-      // classFontSize: this.state.class_fontsize + "px",
-      classFontFamily: "Arial",
-      // classFontFamily: this.state.class_font,
+      title: themeSet.main_title,
+      titleSize: themeSet.main_title_size + "px",
+      titleFamily: themeSet.main_title_font,
+      titleColor: themeSet.main_title_color,
+      fontSize: classSet.size + "px",
+      color: classSet.sample_color,
+      fontFamily: classSet.family,
+      classFontSize: classSet.size + "px",
+      classFontFamily: classSet.family,
       exporting: true,
-      colors: [
-        "rgba(0, 102, 0, .5)",
-        "rgba(90, 155, 212, .5)",
-        "rgba(241, 90, 96, .5)",
-        "rgba(250, 220, 91, .5)",
-        "rgba(255, 117, 0, .5)",
-        "rgba(192, 152, 83, .5)"
-      ],
+      colors: valueRgbArr[chartSet.color_name],
+      labelColors: valueRgbArr[chartSet.color_name],
+      // colors: [
+      //   "rgba(0, 102, 0)",
+      //   "rgba(90, 155, 212)",
+      //   "rgba(241, 90, 96)",
+      //   "rgba(250, 220, 91)",
+      //   "rgba(255, 117, 0)",
+      //   "rgba(192, 152, 83)"
+      // ],
       // colors: this.state.colors,
       // series: this.state.series,
       // labelColors: this.state.labelColors,
-      labelColors: [
-        "rgba(0, 102, 0)",
-        "rgba(90, 155, 212)",
-        "rgba(241, 90, 96)",
-        "rgba(250, 220, 91)",
-        "rgba(255, 117, 0)",
-        "rgba(192, 152, 83)"
-      ],
+      // labelColors: [
+      //   "rgba(0, 102, 0)",
+      //   "rgba(90, 155, 212)",
+      //   "rgba(241, 90, 96)",
+      //   "rgba(250, 220, 91)",
+      //   "rgba(255, 117, 0)",
+      //   "rgba(192, 152, 83)"
+      // ],
       fnClickCallback: function() {
         // var value = "";
         // this.list.forEach(val => {
@@ -467,9 +630,445 @@ class FlowerComponent extends Component {
         // });
       }
     });
+    $("#venn-container-module-export").css("visibility", "hidden");
   };
 
-  submitClick = () => {};
+  drawFlower = () => {
+    let {
+      width,
+      height,
+      chartSet,
+      themeSet,
+      labelSet,
+      labelSelect
+    } = this.state;
+    let svg = d3
+      .select("#flower-container")
+      .append("svg")
+      .attr("width", "100%")
+      .attr("height", "100%");
+    this.colors = [
+      "rgb(241, 43, 11)",
+      "rgb(237, 42, 20)",
+      "rgb(217, 34, 67)",
+      "rgb(198, 27, 114)",
+      "rgb(178, 20, 161)",
+      "rgb(166, 15, 189)",
+      "rgb(0, 128, 0)",
+      "rgb(38, 147, 0)",
+      "rgb(102, 179, 0)",
+      "rgb(153, 204, 0)",
+      "rgb(204, 230, 0)",
+      "rgb(242, 249, 0)",
+      "rgb(255, 192, 203)",
+      "rgb(230, 173, 208)",
+      "rgb(191, 144, 216)",
+      "rgb(128, 96, 229)",
+      "rgb(64, 48, 242)",
+      "rgb(13, 10, 252)",
+      "rgb(0, 255, 220)",
+      "rgb(0, 217, 225)"
+    ];
+    this.groupArr = [
+      "NB",
+      "NEWBALAN",
+      "GROUP",
+      "SOURCE",
+      "BOOK",
+      "SOUNDDDD",
+      "LEARN",
+      "s100",
+      "S500",
+      "S50",
+      "AAAA",
+      "BBBB",
+      "AAABBB",
+      "CCC",
+      "DDDDDDDD",
+      "WORLDHel",
+      "HELLO",
+      "NAME",
+      "COMPUTE",
+      "DEST"
+    ];
+    this.sampleArr = [
+      70,
+      10,
+      50,
+      100,
+      800,
+      300,
+      505,
+      20,
+      5,
+      9,
+      15,
+      30,
+      60,
+      20,
+      1,
+      2,
+      3,
+      8,
+      40,
+      90
+    ];
+    this.data = d3.range(20);
+    svg
+      .append("g")
+      .attr("class", "t-title-flower")
+      .append("text")
+      .attr("text-anchor", "middle");
+
+    let g = svg
+      .append("g")
+      .attr("class", "g-flower")
+      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`);
+
+    this.flowerUpdate();
+
+    g.append("g")
+      .attr("class", "circle")
+      .append("circle")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("r", parseInt(width / 38.4))
+      .attr("fill", chartSet.flowerColor)
+      .attr("fill-opacity", chartSet.opacity)
+      .attr("stroke", chartSet.flowerColor)
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("stroke-opacity", 0.8);
+
+    d3.select(".circle")
+      .append("text")
+      .text("111")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("font-size", labelSet.center_size)
+      .attr("font-family", labelSet.center_family)
+      .attr("fill", labelSet.center_color)
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("dy", 3);
+
+    this.mouseFn();
+  };
+
+  // 花瓣图
+  flowerUpdate = () => {
+    let _this = this;
+    let {
+      width,
+      height,
+      chartSet,
+      themeSet,
+      labelSet,
+      labelSelect
+    } = this.state;
+    d3.select(".g-flower").attr(
+      "transform",
+      `translate(${width / 2}, ${height / 2 + 20})`
+    );
+    d3.select(".t-title-flower text")
+      .text(themeSet.main_title)
+      .attr(
+        "transform",
+        `translate(${width / 2}, ${
+          parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
+        })`
+      )
+      .attr("font-size", themeSet.main_title_size)
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-family", themeSet.main_title_font);
+
+    let update = d3
+      .select(".g-flower")
+      .selectAll(".g-subflower")
+      .data(this.data)
+      .attr("transform", (d, i) => {
+        return `rotate(${(360 * i) / this.data.length}) translate(${parseInt(
+          width / 13.5
+        )}, 0)`;
+      })
+      .attr("index", (d, i) => i);
+
+    let enter = update.enter();
+    let exit = update.exit();
+
+    update
+      .selectAll(".g-ellipse-subflower")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("rx", parseInt(width / 10))
+      .attr("ry", chartSet.flowerWidth)
+      .attr("fill", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return _this.colors[index];
+      })
+      .attr("fill-opacity", 0.3)
+      .attr("stroke", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return _this.colors[index];
+      })
+      .attr("stroke-opacity", 0.4);
+
+    update
+      .selectAll(".g-textsample-subflower")
+      .text(function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return _this.sampleArr[index];
+      })
+      .attr("font-size", labelSet.number_size)
+      .attr("font-family", labelSet.number_family)
+      .attr("fill", labelSet.number_color)
+      .attr("text-anchor", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / _this.data.length;
+        return deg > 90 && deg <= 270 ? "start" : "end";
+      })
+      .attr("dominant-baseline", "middle")
+      .attr("transform", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / _this.data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / _this.data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 12)
+          : parseInt(width / 12);
+      })
+      .attr("visibility", labelSelect[1].checked ? "visible" : "hidden")
+      .attr("dy", 2);
+
+    update
+      .selectAll(".g-textgroup-subflower")
+      .text(function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return _this.groupArr[index];
+      })
+      .attr("font-size", labelSet.class_size)
+      .attr("font-family", labelSet.class_family)
+      .attr("fill", labelSet.class_color)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("transform", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / _this.data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .attr("dy", 2)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / _this.data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 9)
+          : parseInt(width / 9);
+      })
+      .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
+      .attr("text-anchor", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / _this.data.length;
+        return deg > 90 && deg <= 270 ? "end" : "start";
+      });
+
+    let entered = enter
+      .append("g")
+      .attr("class", "g-subflower")
+      .attr("transform", (d, i) => {
+        return `rotate(${(360 * i) / this.data.length}) translate(${parseInt(
+          width / 13.5
+        )}, 0)`;
+      })
+      .attr("index", (d, i) => i);
+
+    entered
+      .append("ellipse")
+      .attr("class", "g-ellipse-subflower")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("rx", parseInt(width / 10))
+      .attr("ry", chartSet.flowerWidth)
+      .attr("fill", (d, i) => {
+        return this.colors[i];
+      })
+      .attr("fill-opacity", 0.3)
+      .attr("stroke", (d, i) => {
+        return this.colors[i];
+      })
+      .attr("stroke-opacity", 0.4);
+
+    entered
+      .append("text")
+      .attr("class", "g-textsample-subflower")
+      .text((d, i) => {
+        return this.sampleArr[i];
+      })
+      .attr("font-size", labelSet.number_size)
+      .attr("font-family", labelSet.number_family)
+      .attr("fill", labelSet.number_color)
+      .attr("text-anchor", (d, i) => {
+        let deg = (360 * i) / this.data.length;
+        return deg > 90 && deg <= 270 ? "start" : "end";
+      })
+      .attr("dominant-baseline", "middle")
+      .attr("transform", (d, i) => {
+        let deg = (360 * i) / this.data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", (d, i) => {
+        let deg = (360 * i) / this.data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 12)
+          : parseInt(width / 12);
+      })
+      .attr("visibility", labelSelect[1].checked ? "visible" : "hidden")
+      .attr("dy", 2);
+    entered
+      .append("text")
+      .attr("class", "g-textgroup-subflower")
+      .text((d, i) => {
+        return this.groupArr[i];
+      })
+      .attr("font-size", labelSet.class_size)
+      .attr("font-family", labelSet.class_family)
+      .attr("fill", labelSet.class_color)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("transform", (d, i) => {
+        let deg = (360 * i) / this.data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .attr("dy", 2)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", (d, i) => {
+        let deg = (360 * i) / this.data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 9)
+          : parseInt(width / 9);
+      })
+      .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
+      .attr("text-anchor", (d, i) => {
+        let deg = (360 * i) / this.data.length;
+        return deg > 90 && deg <= 270 ? "end" : "start";
+      });
+
+    exit.remove();
+
+    d3.select(".circle circle")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("r", parseInt(width / 38.4))
+      .attr("fill", chartSet.flowerColor)
+      .attr("fill-opacity", chartSet.opacity)
+      .attr("stroke", chartSet.flowerColor)
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("stroke-opacity", 0.8);
+
+    d3.select(".circle text")
+      .text("111")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("font-size", labelSet.center_size)
+      .attr("font-family", labelSet.center_family)
+      .attr("fill", labelSet.center_color)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("dy", 3);
+    this.mouseFn();
+  };
+
+  mouseFn = () => {
+    d3.selectAll(".g-ellipse-subflower, .g-textsample-subflower")
+      .on("mouseover", function(d, i) {
+        d3.selectAll(".g-subflower").attr("opacity", 0.5);
+        d3.select(this.parentNode).attr("opacity", 1);
+      })
+      .on("mouseout", function(d, i) {
+        d3.selectAll(".g-subflower").attr("opacity", 1);
+      });
+    d3.select(".circle")
+      .on("mouseover", function(d, i) {
+        d3.selectAll(".g-subflower").attr("opacity", 0.5);
+      })
+      .on("mouseout", function(d, i) {
+        d3.selectAll(".g-subflower").attr("opacity", 1);
+      });
+  };
+  submitClick = () => {
+    return;
+    let smap = [];
+    let { treat, resultArr, level, c_level } = this.state;
+    if (!resultArr.length) return;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      treat: treat,
+      arr: resultArr
+    };
+    arr = arr.filter((item, index) => item.status === true);
+    arr.forEach((item, index) => {
+      item.list.forEach((val, i) => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+    if (arr.length <= 1) {
+      message.warn("分组不能少于两个！");
+      return;
+    }
+    handleFetchPostJson(processApi.venn_run, {
+      project_id: this.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      level: level,
+      c_level: c_level
+    }).then(res => {
+      if (res && res.data && res.data.code === 2000) {
+        message.success("运行成功！");
+        this.setState({
+          recordValue: res.data.rnumber
+        });
+        // this.vennPlot(
+        //   {
+        //     project_id: this.project_id,
+        //     record: res.data.rnumber
+        //   },
+        //   "exist"
+        // );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  vennPlot = (params, type) => {
+    handleFetchPostJson(processApi.venn_plot, params).then(res => {
+      console.log(res);
+    });
+  };
   // 保留分析设置参数
   saveAnalysisSet = params => {
     if (!params) return;
@@ -497,17 +1096,25 @@ class FlowerComponent extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height } = this.state;
-    const svg = document.querySelector("#svg");
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "距离矩阵与PCoA分析",
-      type: type,
-      size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    const { width, height, method } = this.state;
+    if (method === "venn") {
+      if (type === "png") {
+        $("#venn-container-format-png").click();
+      } else {
+        $("#venn-container-format-svg").click();
+      }
+    } else {
+      const svg = document.querySelector("#svg");
+      const xml = new XMLSerializer().serializeToString(svg);
+      handleFetchPostJson("transformer/svg", {
+        source: xml,
+        prefix: "ASV/OTU花瓣图",
+        type: type,
+        size: [width, height]
+      }).then(res => {
+        window.location.href = res.data.file_url;
+      });
+    }
   };
   // 新建分组方案回调
   createPlan = () => {
@@ -534,14 +1141,16 @@ class FlowerComponent extends Component {
       iconSelectedArr,
       selected,
       labelSelect,
-      method
+      method,
+      radioArr,
+      exportArr
     } = this.state;
 
     return (
       <div className="analysis-container">
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
-          secondTitle="ASV/OTU花瓣图"
+          secondTitle="ASV/OTU韦恩图"
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -581,15 +1190,30 @@ class FlowerComponent extends Component {
                         exportArr: exportArr
                       }}
                     />
-                    <div id="veen-container"></div>
                   </div>
                   <div
-                    id="flower-container"
+                    id="flower-venn"
                     style={{
                       width: "100%",
                       height: "calc(100% - 52px)"
                     }}
-                  ></div>
+                  >
+                    <div
+                      id="flower-container"
+                      style={{ height: "100%" }}
+                      className={method === "flower" ? "" : "hide"}
+                    ></div>
+                    <div
+                      id="venn-container"
+                      style={{
+                        position: "relative",
+                        left: "50%",
+                        top: "50%",
+                        transform: "translate(-50%, -50%)"
+                      }}
+                      className={method === "venn" ? "" : "hide"}
+                    ></div>
+                  </div>
                 </div>
               </TabPane>
               <TabPane
@@ -648,18 +1272,9 @@ class FlowerComponent extends Component {
                     />
                     <RadioWordwrap
                       {...{
-                        labelName: "图表类型",
+                        labelName: "绘图类型",
                         value: method,
-                        radioArr: [
-                          {
-                            value: "venn",
-                            name: "韦恩图"
-                          },
-                          {
-                            value: "flower",
-                            name: "花瓣图"
-                          }
-                        ],
+                        radioArr: radioArr,
                         radioGroupStyle: {
                           marginLeft: 44
                         },
@@ -722,16 +1337,19 @@ class FlowerComponent extends Component {
                             value={chartSet.flowerWidth}
                             labelName="花瓣宽度"
                             defaulBool={true}
-                            selectChartChange={value =>
+                            disabled={method === "flower" ? false : true}
+                            selectChartChange={value => {
+                              if (method !== "flower") return;
                               this.selectChartChange(
                                 value,
                                 "chartSet",
                                 "flowerWidth"
-                              )
-                            }
+                              );
+                            }}
                           />
 
                           <ColpickComponent
+                            disabled={method === "flower" ? false : true}
                             label_name="中心颜色"
                             bg_color={chartSet.flowerColor}
                             color_button="color-button-chartSet-flower"
@@ -747,6 +1365,7 @@ class FlowerComponent extends Component {
                               iconStyle: {
                                 marginLeft: 48
                               },
+                              disabled: method === "flower" ? false : true,
                               transparencyStyle: {
                                 marginTop: 30,
                                 marginBottom: 15
@@ -787,6 +1406,10 @@ class FlowerComponent extends Component {
                               selectRightValue: classSet.size,
                               selectLeftArr: fontFamilyArr,
                               selectRightArr: fontSizeArr,
+                              selectLeftDisabled:
+                                method === "venn" ? false : true,
+                              selectRightDisabled:
+                                method === "venn" ? false : true,
                               selectLeftChange: value =>
                                 this.selecteOtherChange(
                                   value,
@@ -818,6 +1441,8 @@ class FlowerComponent extends Component {
                               selectColpickStyle: {
                                 marginBottom: 30
                               },
+                              disabled: method === "venn" ? false : true,
+                              colorDisabled: method === "venn" ? false : true,
                               selectChange: value =>
                                 this.selectChartChange(
                                   value,
@@ -834,6 +1459,8 @@ class FlowerComponent extends Component {
                               colorBgValue: classSet.sampleBg_color,
                               selectValue: classSet.sampleBg,
                               selectArr: ["A", "B"],
+                              disabled: method === "venn" ? false : true,
+                              colorDisabled: method === "venn" ? false : true,
                               selectChange: value =>
                                 this.selectChartChange(
                                   value,
@@ -879,7 +1506,8 @@ class FlowerComponent extends Component {
                         <LabelSwitchComponent
                           {...{
                             labelName: "显示类别设置",
-                            checked: labelSelect[0],
+                            checked: labelSelect[0].checked,
+                            disabled: labelSelect[0].disabled,
                             checkboxChange: e =>
                               this.lableChange(e.target.checked, 0),
                             labelNameStyle: {
@@ -894,8 +1522,8 @@ class FlowerComponent extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "字体",
-                            selectLeftDisabled: !labelSelect[0],
-                            selectRightDisabled: !labelSelect[0],
+                            selectLeftDisabled: !labelSelect[0].checked,
+                            selectRightDisabled: !labelSelect[0].checked,
                             selectLeftValue: labelSet.class_family,
                             selectRightValue: labelSet.class_size,
                             selectLeftArr: fontFamilyArr,
@@ -929,7 +1557,7 @@ class FlowerComponent extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             label_name="颜色"
-                            disabled={!labelSelect[0]}
+                            disabled={!labelSelect[0].checked}
                             bg_color={labelSet.class_color}
                             color_button="color-button-labelSet-class"
                           />
@@ -937,7 +1565,8 @@ class FlowerComponent extends Component {
                         <LabelSwitchComponent
                           {...{
                             labelName: "显示数值设置",
-                            checked: labelSelect[1],
+                            checked: labelSelect[1].checked,
+                            disabled: labelSelect[1].disabled,
                             checkboxChange: e =>
                               this.lableChange(e.target.checked, 1),
                             labelNameStyle: {
@@ -952,8 +1581,8 @@ class FlowerComponent extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "字体",
-                            selectLeftDisabled: !labelSelect[1],
-                            selectRightDisabled: !labelSelect[1],
+                            selectLeftDisabled: !labelSelect[1].checked,
+                            selectRightDisabled: !labelSelect[1].checked,
                             selectLeftValue: labelSet.number_family,
                             selectRightValue: labelSet.number_size,
                             selectLeftArr: fontFamilyArr,
@@ -987,7 +1616,7 @@ class FlowerComponent extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             label_name="颜色"
-                            disabled={!labelSelect[1]}
+                            disabled={!labelSelect[1].checked}
                             bg_color={labelSet.number_color}
                             color_button="color-button-labelSet-number"
                           />
@@ -995,7 +1624,8 @@ class FlowerComponent extends Component {
                         <LabelSwitchComponent
                           {...{
                             labelName: "显示中心设置",
-                            checked: labelSelect[2],
+                            checked: labelSelect[2].checked,
+                            disabled: labelSelect[2].disabled,
                             checkboxChange: e =>
                               this.lableChange(e.target.checked, 2),
                             labelNameStyle: {
@@ -1010,8 +1640,8 @@ class FlowerComponent extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "字体",
-                            selectLeftDisabled: !labelSelect[2],
-                            selectRightDisabled: !labelSelect[2],
+                            selectLeftDisabled: !labelSelect[2].checked,
+                            selectRightDisabled: !labelSelect[2].checked,
                             selectLeftValue: labelSet.center_family,
                             selectRightValue: labelSet.center_size,
                             selectLeftArr: fontFamilyArr,
@@ -1045,7 +1675,7 @@ class FlowerComponent extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             label_name="颜色"
-                            disabled={!labelSelect[2]}
+                            disabled={!labelSelect[2].checked}
                             bg_color={labelSet.center_color}
                             color_button="color-button-labelSet-center"
                           />

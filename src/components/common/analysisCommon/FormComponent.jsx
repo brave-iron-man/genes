@@ -519,7 +519,64 @@ const valueArr = {
     "#CCCCCC10"
   ]
 };
-
+const valueRgbArr = {
+  first_color: [
+    "rgba(59, 73, 146, 1)",
+    "rgba(238, 0, 0, 1)",
+    "rgba(0, 139, 69, 1)",
+    "rgba(99, 24, 121, 1)",
+    "rgba(0, 130, 128, 1)",
+    "rgba(187, 0, 33, 1)"
+  ],
+  second_color: [
+    "rgba(0, 70, 139, 1)",
+    "rgba(237, 0, 0, 1)",
+    "rgba(66, 181, 64, 1)",
+    "rgba(0, 153, 180, 1)",
+    "rgba(146, 94, 159, 1)",
+    "rgba(253, 175, 145, 1)"
+  ],
+  third_color: [
+    "rgba(188, 60, 41, 1)",
+    "rgba(0, 114, 181, 1)",
+    "rgba(225, 135, 39, 1)",
+    "rgba(32, 133, 78, 1)",
+    "rgba(120, 118, 177, 1)",
+    "rgba(111, 153, 173, 1)"
+  ],
+  fourth_color: [
+    "rgba(55, 78, 85, 1)",
+    "rgba(223, 143, 68, 1)",
+    "rgba(0, 161, 213, 1)",
+    "rgba(178, 71, 69, 1)",
+    "rgba(121, 175, 151, 1)",
+    "rgba(106, 101, 153, 1)"
+  ],
+  fifth_color: [
+    "rgba(191, 91, 23, 1)",
+    "rgba(240, 2, 127, 1)",
+    "rgba(56, 108, 176, 1)",
+    "rgba(253, 192, 134, 1)",
+    "rgba(190, 174, 212, 1)",
+    "rgba(127, 201, 127, 1)"
+  ],
+  sixth_color: [
+    "rgba(255, 102, 0, 1)",
+    "rgba(255, 255, 102, 1)",
+    "rgba(0, 153, 102, 1)",
+    "rgba(255, 102, 102, 1)",
+    "rgba(102, 102, 0, 1)",
+    "rgba(204, 255, 204, 1)"
+  ],
+  seventh_color: [
+    "rgba(230, 75, 53, 1)",
+    "rgba(77, 187, 213, 1)",
+    "rgba(0, 160, 135, 1)",
+    "rgba(60, 84, 136, 1)",
+    "rgba(243, 155, 127, 1)",
+    "rgba(132, 145, 180, 1)"
+  ]
+};
 const coloArr = [
   {
     name: "AAAS",
@@ -737,6 +794,7 @@ class RadioWordwrap extends Component {
             <Radio.Group onChange={this.onChange} {...defaultObj}>
               {radioArr.map((item, index) => (
                 <Radio
+                  disabled={item && item.disabled}
                   value={typeof item === "object" ? item.value : item}
                   style={
                     radioGroupSubArrStyle && radioGroupSubArrStyle.length
@@ -1504,6 +1562,7 @@ export {
   IconFoldComponent,
   SelectIconColumnComponent,
   valueArr,
+  valueRgbArr,
   heatMapColor,
   Transparency,
   MultiCheckboxComponent,

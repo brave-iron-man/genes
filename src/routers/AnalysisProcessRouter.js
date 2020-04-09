@@ -86,9 +86,6 @@ const AsyncAnalysisIntroduce = asyncProcessComponent(() =>
 const AsyncVeenComponent = asyncProcessComponent(() =>
   import("../components/analysisProcess/differenceAnalysis/VeenComponent")
 );
-const AsyncFlowerComponent = asyncProcessComponent(() =>
-  import("../components/analysisProcess/differenceAnalysis/FlowerComponent")
-);
 const AsyncHeatMapComponent = asyncProcessComponent(() =>
   import("../components/analysisProcess/differenceAnalysis/HeatMapComponent")
 );
@@ -290,11 +287,6 @@ class AnalysisRouter extends React.Component {
           path="/analysisProcess/differenceAnalysis/veen"
           exact
           component={AsyncVeenComponent}
-        />
-        <Route
-          path="/analysisProcess/differenceAnalysis/flower"
-          exact
-          component={AsyncFlowerComponent}
         />
         <Route
           path="/analysisProcess/differenceAnalysis/heatMap"

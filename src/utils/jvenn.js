@@ -33,6 +33,7 @@ const jvenndownloadIcon =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAUCAYAAACEYr13AAABDklEQVQ4T+2TsU7DMBCG/QeEmDP5ffIEDAkDEoIB2wPyBBvDSbDRBXWIjyViqFSx9LHyAJkQgkNGtGpD0kSwdKg33/3+5Lv/Dqp1mNkrpZ7a8XgXEe+cm67nsAeoHehBCOEewF2XbUMxEXn4LiGE8AjgZujBel5EJs6521UPmDkOyPUYCICpMSYO3EYTEUJgAFcDkGdrrV1qNlwgokRrXQE474G8GGMuAUgnIAbzPD/IsmwG4LQFmdd1fUZEn1t3ISaJ6FBr/Qrg5GeJFmma5kVRfLR/9muQlgIiOtJaL+ISRpC19r2rrF5AFFdVddw0jXjv3/oauxUwytKyLC/GCLs0SZIImHllyV9A/wZ8ASlvfx7cfxlRAAAAAElFTkSuQmCC";
 (function($) {
   $.fn.jvenn = function(options) {
+    // font-family不能是中文，否则下载就会报错
     var defaults = {
       series: [
         {
@@ -75,6 +76,10 @@ const jvenndownloadIcon =
         }
         alert(value);
       },
+      title: options.title ? options.title : "",
+      titleFamily: options.titleFamily ? options.titleFamily : "Arial",
+      titleSize: options.titleSize ? options.titleSize : "12px",
+      titleColor: options.titleColor ? options.titleColor : "#333",
       disableClick: false,
       useValues: false,
       exporting: true,
@@ -1519,19 +1524,24 @@ const jvenndownloadIcon =
     }
 
     function changeOpacity(rgba, opacity) {
-      var colorStr = rgba.slice(rgba.indexOf("(") + 1, rgba.indexOf(")"));
-      var colorArr = colorStr.split(",");
-      return (
-        "rgba(" +
-        colorArr[0] +
-        "," +
-        colorArr[1] +
-        "," +
-        colorArr[2] +
-        "," +
-        opacity +
-        ")"
-      );
+      if (rgba.indexOf("rgba(") !== -1) {
+        var colorStr = rgba.slice(rgba.indexOf("(") + 1, rgba.indexOf(")"));
+        var colorArr = colorStr.split(",");
+        return (
+          "rgba(" +
+          colorArr[0] +
+          "," +
+          colorArr[1] +
+          "," +
+          colorArr[2] +
+          "," +
+          opacity +
+          ")"
+        );
+      } else {
+        return rgba;
+      }
+     
     }
 
     function getOpacity(rgba) {
@@ -1798,7 +1808,6 @@ const jvenndownloadIcon =
 
     function placeClassicVenn(vennSize) {
       var grey = "rgba(0,0,0,0.1)";
-
       if (vennSize === 6) {
         drawTriangle(
           0,
@@ -4944,16 +4953,16 @@ const jvenndownloadIcon =
       div_export +=
         '<div id="' +
         cpref +
-        '-format-png" style="padding: 0px 10px; background: none repeat scroll 0% 0% transparent; color: rgb(48, 48, 48); font-size: 12px;">PNG 图片</div>';
+        '-format-png" style="cursor: pointer; padding: 0px 10px; background: none repeat scroll 0% 0% transparent; color: rgb(48, 48, 48); font-size: 12px;">PNG 图片</div>';
       div_export +=
         '<div id="' +
         cpref +
-        '-format-svg" style="padding: 0px 10px; background: none repeat scroll 0% 0% transparent; color: rgb(48, 48, 48); font-size: 12px;">SVG 文件</div>';
+        '-format-svg" style="cursor: pointer; padding: 0px 10px; background: none repeat scroll 0% 0% transparent; color: rgb(48, 48, 48); font-size: 12px;">SVG 文件</div>';
       if (type === "list") {
         div_export +=
           '<div id="' +
           cpref +
-          '-format-csv" style="padding: 0px 10px; background: none repeat scroll 0% 0% transparent; color: rgb(48, 48, 48); font-size: 12px;">Download CSV lists</div>';
+          '-format-csv" style="cursor: pointer; padding: 0px 10px; background: none repeat scroll 0% 0% transparent; color: rgb(48, 48, 48); font-size: 12px;">Download CSV lists</div>';
       }
       div_export += "</div>";
       div_export += "</div>";
@@ -5458,12 +5467,27 @@ const jvenndownloadIcon =
       ).appendTo("body");
       // var div_content = '<div id="'+cpref+'-frame" style="position: relative; left: 0pt; top: 5pt; width: 500px; height: "'+(445+extraheight)+'px;">';
       // div_content += '<div id="'+cpref+'-canvasEllipse" width="500px" height="'+(415+extraheight)+'px;"></div>';
+      var style =
+        "color: " +
+        defaults.titleColor +
+        "; font-family: " +
+        defaults.titleFamily +
+        "; font-size: " +
+        defaults.titleSize;
       var div_content =
         '<div id="' +
         cpref +
-        '-frame" style="position: relative; left: 0pt; top: 5pt; height: 100%">';
+        '-frame" style="position: relative; left: 0px; top: 5px; height: 100%">';
       div_content +=
         '<div id="' + cpref + '-canvasEllipse" style="height: 100%;"></div>';
+      div_content +=
+        '<div id="' +
+        cpref +
+        '-label-title" class="title-label" style="' +
+        style +
+        '; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);">' +
+        defaults.title +
+        "</div>";
       div_content +=
         '<div class="number-black" style="position: absolute; left: -1000px; top: -2200px;" id="' +
         cpref +
@@ -5717,27 +5741,27 @@ const jvenndownloadIcon =
         cpref +
         '-resultC111111"></div>';
       div_content +=
-        '<div style="position: absolute; left: -1000px; top: -1000px;" id="' +
+        '<div style="position: absolute; left: -1000px; top: -1000px;" class="venn-label" id="' +
         cpref +
         '-label1"></div>';
       div_content +=
-        '<div style="position: absolute; left: -1000px; top: -1000px;" id="' +
+        '<div style="position: absolute; left: -1000px; top: -1000px;" class="venn-label" id="' +
         cpref +
         '-label2"></div>';
       div_content +=
-        '<div style="position: absolute; left: -1000px; top: -1000px;" id="' +
+        '<div style="position: absolute; left: -1000px; top: -1000px;" class="venn-label" id="' +
         cpref +
         '-label3"></div>';
       div_content +=
-        '<div style="position: absolute; left: -1000px; top: -1000px;" id="' +
+        '<div style="position: absolute; left: -1000px; top: -1000px;" class="venn-label" id="' +
         cpref +
         '-label4"></div>';
       div_content +=
-        '<div style="position: absolute; left: -1000px; top: -1000px;" id="' +
+        '<div style="position: absolute; left: -1000px; top: -1000px;" class="venn-label" id="' +
         cpref +
         '-label5"></div>';
       div_content +=
-        '<div style="position: absolute; left: -1000px; top: -1000px;" id="' +
+        '<div style="position: absolute; left: -1000px; top: -1000px;" class="venn-label" id="' +
         cpref +
         '-label6"></div>';
       div_content += "</div>";
@@ -5760,6 +5784,12 @@ const jvenndownloadIcon =
           "font-family": opts.classFontFamily,
           "font-size": opts.classFontSize
         });
+      });
+
+      $(".title-label").css({
+        "font-family": opts.titleFamily,
+        "font-size": opts.titleSize,
+        color: opts.titleColor
       });
       var type = getVennType();
       if (type[0] === "list") {
