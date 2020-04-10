@@ -70,19 +70,19 @@ const fontSizeArr = [
 
 const chartSet = {
   color_name: "first_color",
-  flowerWidth: "5",
+  flowerWidth: "10",
   flowerColor: "rgb(241, 43, 11)",
   opacity: 0.5,
-  plot_mode: "classic"
+  plot_mode: "flower"
 };
 
 const classSet = {
   family: "Arial",
   size: "13",
-  sample: "A",
-  sampleBg: "A",
-  sample_color: "#000000",
-  sampleBg_color: "#000000"
+  sample: "",
+  sampleBg: "",
+  sample_color: valueRgbArr.first_color[0],
+  sampleBg_color: valueRgbArr.first_color[0]
 };
 
 const themeSet = {
@@ -103,7 +103,8 @@ const labelSet = {
   number_color: "#000000",
   center_family: "Arial",
   center_size: "12",
-  center_color: "#fff"
+  center_color: "#fff",
+  center_txt: ""
 };
 
 const labelArr = [
@@ -143,9 +144,13 @@ class FlowerComponent extends Component {
     super(props);
     this.state = {
       tableTitle: "样本(组)ASV/OTU统计表",
+      searchValue: "",
       plainOptions: [],
       columns: [],
       dataSource: [],
+      downloadOptions: [],
+      columns_backend: [],
+      originalData: [],
       reSet: false,
 
       chartSet: {
@@ -168,13 +173,19 @@ class FlowerComponent extends Component {
           icon: "icon-g_venn_diagram",
           iconActive: "icon-venn_diagram",
           name: "经典韦恩图",
-          disabled: true
+          disabled: false
         },
         {
           icon: "icon-g_sawtooth",
           iconActive: "icon-sawtooth",
           name: "齿轮韦恩图",
-          disabled: true
+          disabled: false
+        },
+        {
+          icon: "icon-g_flower",
+          iconActive: "icon-flower",
+          name: "花瓣图",
+          disabled: false
         }
       ],
       radioArr: [
@@ -189,7 +200,7 @@ class FlowerComponent extends Component {
           disabled: false
         }
       ],
-      selected: [true, false],
+      selected: [false, false, true],
       labelSelect: [
         {
           checked: true,
@@ -212,15 +223,23 @@ class FlowerComponent extends Component {
         {
           value: "下载 svg",
           type: "svg"
+        },
+        {
+          value: "下载 pdf",
+          type: "pdf"
         }
       ],
+      selectArr: [],
+      colors: [...valueRgbArr.first_color],
+      labelColors: [...valueRgbArr.first_color],
+      venn_data: [],
+      flower_data: [],
 
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       treat: "",
-      resultArr: [],
-      method: "flower"
+      resultArr: []
     };
 
     this.project_id =
@@ -230,15 +249,6 @@ class FlowerComponent extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("flower-venn");
-    this.setState(
-      {
-        width: this.container.clientWidth,
-        height: this.container.clientHeight
-      },
-      () => {
-        this.drawFlower();
-      }
-    );
     this.vennPlot(
       {
         project_id: this.project_id
@@ -263,7 +273,11 @@ class FlowerComponent extends Component {
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        // this.flowerUpdate();
+        if (this.state.chartSet.plot_mode === "flower") {
+          this.flowerUpdate();
+        } else {
+          this.vennFn();
+        }
       }
       this.setState({
         update: false
@@ -297,11 +311,27 @@ class FlowerComponent extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    let { chartSet, classSet, labelSet, method } = this.state;
+    let {
+      chartSet,
+      classSet,
+      labelSet,
+      colors,
+      selectArr,
+      labelColors
+    } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
+      if (name === "color_name") {
+        colors = [...valueRgbArr[value]];
+      }
     } else if (obj_name === "classSet") {
       classSet[name] = value;
+      let index = selectArr.indexOf(value);
+      if (name === "sample") {
+        classSet.sample_color = labelColors[index];
+      } else {
+        classSet.sampleBg_color = colors[index];
+      }
     } else if (obj_name === "labelSet") {
       labelSet[name] = value;
     }
@@ -309,66 +339,11 @@ class FlowerComponent extends Component {
       {
         chartSet,
         classSet,
-        labelSet
+        labelSet,
+        colors
       },
       () => {
-        if (method === "flower") {
-          this.flowerUpdate();
-        } else {
-          this.vennFn();
-        }
-      }
-    );
-  };
-
-  radioChange = value => {
-    let { iconSelectedArr, exportArr, labelSelect } = this.state;
-    if (value === "flower") {
-      iconSelectedArr.forEach((item, index) => {
-        iconSelectedArr[index].disabled = true;
-      });
-      labelSelect.forEach((item, i) => {
-        labelSelect[i].checked = true;
-        labelSelect[i].disabled = false;
-      });
-      exportArr.push({
-        value: "下载 pdf",
-        type: "pdf"
-      });
-    } else {
-      iconSelectedArr.forEach((item, index) => {
-        iconSelectedArr[index].disabled = false;
-      });
-      labelSelect.forEach((item, i) => {
-        labelSelect[i].checked = false;
-        labelSelect[i].disabled = true;
-      });
-      exportArr.pop();
-    }
-    this.setState(
-      {
-        method: value,
-        iconSelectedArr,
-        exportArr,
-        labelSelect,
-        chartSet: {
-          ...chartSet
-        },
-        classSet: {
-          ...classSet
-        },
-        themeSet: {
-          ...themeSet
-        },
-        numberSet: {
-          ...numberSet
-        },
-        labelSet: {
-          ...labelSet
-        }
-      },
-      () => {
-        if (value === "flower") {
+        if (chartSet.plot_mode === "flower") {
           this.flowerUpdate();
         } else {
           this.vennFn();
@@ -391,27 +366,72 @@ class FlowerComponent extends Component {
   };
 
   selectClick = index => {
-    const { chartSet, iconSelectedArr, selected, method } = this.state;
-    if (method === "flower" || !iconSelectedArr[index]) return;
+    const {
+      chartSet,
+      selected,
+      exportArr,
+      labelSelect,
+      flower_data,
+      venn_data
+    } = this.state;
+    if (index !== 2 && !venn_data.length) return;
     selected.forEach((item, i) => {
       selected[i] = false;
     });
     selected[index] = true;
-    chartSet.plot_mode = index ? "edwards" : "classic";
+    chartSet.plot_mode = index === 2 ? "flower" : index ? "edwards" : "classic";
+    if (index === 2) {
+      labelSelect.forEach((item, i) => {
+        labelSelect[i].checked = true;
+        labelSelect[i].disabled = false;
+      });
+      exportArr.push({
+        value: "下载 pdf",
+        type: "pdf"
+      });
+    } else {
+      labelSelect.forEach((item, i) => {
+        labelSelect[i].checked = false;
+        labelSelect[i].disabled = true;
+      });
+      exportArr.pop();
+    }
+
     this.setState(
       {
-        iconSelectedArr,
         selected,
-        chartSet
+        labelSelect,
+        chartSet: {
+          ...chartSet,
+          color_name: "first_color",
+          flowerWidth: "10",
+          flowerColor: "rgb(241, 43, 11)",
+          opacity: 0.5
+        },
+        classSet: {
+          ...classSet,
+          sample: flower_data[0].sample,
+          sampleBg: flower_data[0].sample
+        },
+        themeSet: {
+          ...themeSet
+        },
+        labelSet: {
+          ...labelSet
+        }
       },
       () => {
-        this.vennFn();
+        if (index === 2) {
+          this.flowerUpdate();
+        } else {
+          this.vennFn();
+        }
       }
     );
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { chartSet, themeSet, method } = this.state;
+    const { chartSet, themeSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     }
@@ -420,7 +440,7 @@ class FlowerComponent extends Component {
         themeSet
       },
       () => {
-        if (method === "venn") {
+        if (chartSet.plot_mode !== "flower") {
           this.vennFn();
         } else {
           this.flowerUpdate();
@@ -430,14 +450,7 @@ class FlowerComponent extends Component {
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const {
-      chartSet,
-      themeSet,
-      classSet,
-      labelSet,
-      numberSet,
-      method
-    } = this.state;
+    const { chartSet, themeSet, classSet, labelSet, numberSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
@@ -458,7 +471,7 @@ class FlowerComponent extends Component {
         classSet
       },
       () => {
-        if (method === "venn") {
+        if (chartSet.plot_mode !== "flower") {
           this.vennFn();
         } else {
           this.flowerUpdate();
@@ -488,7 +501,9 @@ class FlowerComponent extends Component {
       themeSet,
       labelSet,
       numberSet,
-      method
+      selectArr,
+      colors,
+      labelColors
     } = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -501,6 +516,13 @@ class FlowerComponent extends Component {
           themeSet[name] = `#${hex}`;
         } else if (obj_name === "classSet") {
           classSet[name] = `#${hex}`;
+          if (name === "sample_color") {
+            let index = selectArr.indexOf(classSet.sample);
+            labelColors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
+          } else {
+            let index = selectArr.indexOf(classSet.sampleBg);
+            colors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
+          }
         } else {
           labelSet[name] = `#${hex}`;
         }
@@ -510,10 +532,12 @@ class FlowerComponent extends Component {
             themeSet,
             classSet,
             labelSet,
-            numberSet
+            numberSet,
+            colors,
+            labelColors
           },
           () => {
-            if (method === "venn") {
+            if (chartSet.plot_mode !== "flower") {
               this.vennFn();
             } else {
               this.flowerUpdate();
@@ -583,7 +607,15 @@ class FlowerComponent extends Component {
   //绘图venn
   vennFn = () => {
     const _this = this;
-    const { chartSet, classSet, themeSet, labelSet } = this.state;
+    const {
+      chartSet,
+      classSet,
+      themeSet,
+      labelSet,
+      colors,
+      labelColors,
+      venn_data
+    } = this.state;
     $("#venn-container").jvenn({
       displayMode: chartSet.plot_mode,
       displayStat: false,
@@ -594,13 +626,15 @@ class FlowerComponent extends Component {
       titleFamily: themeSet.main_title_font,
       titleColor: themeSet.main_title_color,
       fontSize: classSet.size + "px",
-      color: classSet.sample_color,
+      color: "#333",
+      // color: classSet.sample_color,
       fontFamily: classSet.family,
       classFontSize: classSet.size + "px",
       classFontFamily: classSet.family,
       exporting: true,
-      colors: valueRgbArr[chartSet.color_name],
-      labelColors: valueRgbArr[chartSet.color_name],
+      colors: colors,
+      labelColors: labelColors,
+      series: venn_data,
       // colors: [
       //   "rgba(0, 102, 0)",
       //   "rgba(90, 155, 212)",
@@ -640,13 +674,20 @@ class FlowerComponent extends Component {
       chartSet,
       themeSet,
       labelSet,
-      labelSelect
+      labelSelect,
+      flower_data
     } = this.state;
     let svg = d3
       .select("#flower-container")
       .append("svg")
+      .attr("id", "svg")
       .attr("width", "100%")
       .attr("height", "100%");
+
+    this.scaleSequential = d3
+      .scaleSequential()
+      .domain([0, flower_data.length])
+      .interpolator(d3.interpolateRainbow);
     this.colors = [
       "rgb(241, 43, 11)",
       "rgb(237, 42, 20)",
@@ -742,7 +783,7 @@ class FlowerComponent extends Component {
 
     d3.select(".circle")
       .append("text")
-      .text("111")
+      .text(labelSet.center_txt)
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -766,7 +807,8 @@ class FlowerComponent extends Component {
       chartSet,
       themeSet,
       labelSet,
-      labelSelect
+      labelSelect,
+      flower_data
     } = this.state;
     d3.select(".g-flower").attr(
       "transform",
@@ -787,9 +829,9 @@ class FlowerComponent extends Component {
     let update = d3
       .select(".g-flower")
       .selectAll(".g-subflower")
-      .data(this.data)
+      .data(flower_data)
       .attr("transform", (d, i) => {
-        return `rotate(${(360 * i) / this.data.length}) translate(${parseInt(
+        return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
           width / 13.5
         )}, 0)`;
       })
@@ -807,12 +849,13 @@ class FlowerComponent extends Component {
       .attr("ry", chartSet.flowerWidth)
       .attr("fill", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        return _this.colors[index];
+        // return _this.colors[index];
+        return _this.scaleSequential(index);
       })
       .attr("fill-opacity", 0.3)
       .attr("stroke", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        return _this.colors[index];
+        return _this.scaleSequential(index);
       })
       .attr("stroke-opacity", 0.4);
 
@@ -820,20 +863,20 @@ class FlowerComponent extends Component {
       .selectAll(".g-textsample-subflower")
       .text(function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        return _this.sampleArr[index];
+        return flower_data[index].value;
       })
       .attr("font-size", labelSet.number_size)
       .attr("font-family", labelSet.number_family)
       .attr("fill", labelSet.number_color)
       .attr("text-anchor", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        let deg = (360 * index) / _this.data.length;
+        let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
       .attr("transform", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        let deg = (360 * index) / _this.data.length;
+        let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
       .transition()
@@ -841,7 +884,7 @@ class FlowerComponent extends Component {
       .ease(d3.easeLinear)
       .attr("dx", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        let deg = (360 * index) / _this.data.length;
+        let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 12)
           : parseInt(width / 12);
@@ -853,7 +896,7 @@ class FlowerComponent extends Component {
       .selectAll(".g-textgroup-subflower")
       .text(function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        return _this.groupArr[index];
+        return flower_data[index].sample;
       })
       .attr("font-size", labelSet.class_size)
       .attr("font-family", labelSet.class_family)
@@ -862,7 +905,7 @@ class FlowerComponent extends Component {
       .attr("dominant-baseline", "middle")
       .attr("transform", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        let deg = (360 * index) / _this.data.length;
+        let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
       .attr("dy", 2)
@@ -871,7 +914,7 @@ class FlowerComponent extends Component {
       .ease(d3.easeLinear)
       .attr("dx", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        let deg = (360 * index) / _this.data.length;
+        let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 9)
           : parseInt(width / 9);
@@ -879,7 +922,7 @@ class FlowerComponent extends Component {
       .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
       .attr("text-anchor", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        let deg = (360 * index) / _this.data.length;
+        let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
       });
 
@@ -887,7 +930,7 @@ class FlowerComponent extends Component {
       .append("g")
       .attr("class", "g-subflower")
       .attr("transform", (d, i) => {
-        return `rotate(${(360 * i) / this.data.length}) translate(${parseInt(
+        return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
           width / 13.5
         )}, 0)`;
       })
@@ -902,11 +945,12 @@ class FlowerComponent extends Component {
       .attr("rx", parseInt(width / 10))
       .attr("ry", chartSet.flowerWidth)
       .attr("fill", (d, i) => {
-        return this.colors[i];
+        // return this.colors[i];
+        return this.scaleSequential(i);
       })
       .attr("fill-opacity", 0.3)
       .attr("stroke", (d, i) => {
-        return this.colors[i];
+        return this.scaleSequential(i);
       })
       .attr("stroke-opacity", 0.4);
 
@@ -914,25 +958,25 @@ class FlowerComponent extends Component {
       .append("text")
       .attr("class", "g-textsample-subflower")
       .text((d, i) => {
-        return this.sampleArr[i];
+        return flower_data[i].value;
       })
       .attr("font-size", labelSet.number_size)
       .attr("font-family", labelSet.number_family)
       .attr("fill", labelSet.number_color)
       .attr("text-anchor", (d, i) => {
-        let deg = (360 * i) / this.data.length;
+        let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
       .attr("transform", (d, i) => {
-        let deg = (360 * i) / this.data.length;
+        let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
       .attr("dx", (d, i) => {
-        let deg = (360 * i) / this.data.length;
+        let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 12)
           : parseInt(width / 12);
@@ -943,7 +987,7 @@ class FlowerComponent extends Component {
       .append("text")
       .attr("class", "g-textgroup-subflower")
       .text((d, i) => {
-        return this.groupArr[i];
+        return flower_data[i].sample;
       })
       .attr("font-size", labelSet.class_size)
       .attr("font-family", labelSet.class_family)
@@ -951,7 +995,7 @@ class FlowerComponent extends Component {
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
       .attr("transform", (d, i) => {
-        let deg = (360 * i) / this.data.length;
+        let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
       .attr("dy", 2)
@@ -959,14 +1003,14 @@ class FlowerComponent extends Component {
       .duration(1000)
       .ease(d3.easeLinear)
       .attr("dx", (d, i) => {
-        let deg = (360 * i) / this.data.length;
+        let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 9)
           : parseInt(width / 9);
       })
       .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
       .attr("text-anchor", (d, i) => {
-        let deg = (360 * i) / this.data.length;
+        let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
       });
 
@@ -984,7 +1028,7 @@ class FlowerComponent extends Component {
       .attr("stroke-opacity", 0.8);
 
     d3.select(".circle text")
-      .text("111")
+      .text(labelSet.center_txt)
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -1016,9 +1060,8 @@ class FlowerComponent extends Component {
       });
   };
   submitClick = () => {
-    return;
     let smap = [];
-    let { treat, resultArr, level, c_level } = this.state;
+    let { treat, resultArr } = this.state;
     if (!resultArr.length) return;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
@@ -1043,21 +1086,20 @@ class FlowerComponent extends Component {
       chapter: chapter,
       smap: smap,
       jmap: jmap,
-      level: level,
-      c_level: c_level
+      method: arr.length <= 6 ? "venn" : "flower"
     }).then(res => {
       if (res && res.data && res.data.code === 2000) {
         message.success("运行成功！");
         this.setState({
           recordValue: res.data.rnumber
         });
-        // this.vennPlot(
-        //   {
-        //     project_id: this.project_id,
-        //     record: res.data.rnumber
-        //   },
-        //   "exist"
-        // );
+        this.vennPlot(
+          {
+            project_id: this.project_id,
+            record: res.data.rnumber
+          },
+          "exist"
+        );
       } else {
         message.error(res.data.message);
       }
@@ -1065,8 +1107,92 @@ class FlowerComponent extends Component {
   };
 
   vennPlot = (params, type) => {
+    let { selected } = this.state;
     handleFetchPostJson(processApi.venn_plot, params).then(res => {
-      console.log(res);
+      if (res.data && res.data.code === 2000) {
+        let selectArr = [];
+        let downloadOptions = [];
+        let json_data = res.data.table.json_data;
+        let showData = res.data.table.show_data || [];
+        let originalObj = dataReorganization(showData);
+        downloadOptions.push({
+          down_format: "tsv",
+          down_url: res.data.table.down_link
+        });
+        if (
+          !json_data.venn_data.length &&
+          this.state.chartSet.plot_mode !== "flower"
+        ) {
+          selected.forEach((item, index) => {
+            selected[index] = false;
+          });
+          selected[2] = true;
+          labelSelect.forEach((item, i) => {
+            labelSelect[i].checked = true;
+            labelSelect[i].disabled = false;
+          });
+          exportArr.push({
+            value: "下载 pdf",
+            type: "pdf"
+          });
+        }
+        json_data.flower_data.forEach((item, index) => {
+          selectArr.push(item.sample);
+        });
+        this.setState(
+          state => ({
+            reSet: true,
+            chartSet: {
+              ...chartSet,
+              plot_mode: json_data.venn_data.length
+                ? state.chartSet.plot_mode
+                : "flower"
+            },
+            classSet: {
+              ...classSet,
+              sample: json_data.flower_data[0].sample,
+              sampleBg: json_data.flower_data[0].sample
+            },
+            themeSet: {
+              ...themeSet
+            },
+            labelSet: {
+              ...labelSet,
+              center_txt: json_data.flower_center
+            },
+            selectArr,
+            downloadOptions,
+            venn_data: json_data.venn_data,
+            flower_data: json_data.flower_data,
+            width: this.container.clientWidth,
+            height: this.container.clientHeight,
+            columns: originalObj.columns,
+            originalData: originalObj.data,
+            dataSource: originalObj.data,
+            columns_backend: originalObj.columns,
+            plainOptions: originalObj.plainOptions
+          }),
+          () => {
+            if (type === "exist") {
+              if (
+                this.state.chartSet.plot_mode === "flower" ||
+                !json_data.venn_data.length
+              ) {
+                this.flowerUpdate();
+              } else {
+                this.vennFn();
+              }
+            } else {
+              this.drawFlower();
+            }
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
     });
   };
   // 保留分析设置参数
@@ -1091,13 +1217,13 @@ class FlowerComponent extends Component {
       activeKey: "2",
       recordValue: value
     });
-    this.pcoaPlot(params, "exist");
+    this.vennPlot(params, "exist");
   };
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height, method } = this.state;
-    if (method === "venn") {
+    const { width, height, chartSet } = this.state;
+    if (chartSet.plot_mode !== "flower") {
       if (type === "png") {
         $("#venn-container-format-png").click();
       } else {
@@ -1141,9 +1267,10 @@ class FlowerComponent extends Component {
       iconSelectedArr,
       selected,
       labelSelect,
-      method,
       radioArr,
-      exportArr
+      exportArr,
+      selectArr,
+      downloadOptions
     } = this.state;
 
     return (
@@ -1201,7 +1328,7 @@ class FlowerComponent extends Component {
                     <div
                       id="flower-container"
                       style={{ height: "100%" }}
-                      className={method === "flower" ? "" : "hide"}
+                      className={chartSet.plot_mode === "flower" ? "" : "hide"}
                     ></div>
                     <div
                       id="venn-container"
@@ -1211,7 +1338,7 @@ class FlowerComponent extends Component {
                         top: "50%",
                         transform: "translate(-50%, -50%)"
                       }}
-                      className={method === "venn" ? "" : "hide"}
+                      className={chartSet.plot_mode !== "flower" ? "" : "hide"}
                     ></div>
                   </div>
                 </div>
@@ -1231,8 +1358,9 @@ class FlowerComponent extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    columns={columns}
-                    dataSource={dataSource}
+                    // columns={columns}
+                    // dataSource={dataSource}
+                    downloadOptions={downloadOptions}
                     reSet={reSet}
                     fileName={tableTitle}
                   />
@@ -1270,17 +1398,6 @@ class FlowerComponent extends Component {
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
                     />
-                    <RadioWordwrap
-                      {...{
-                        labelName: "绘图类型",
-                        value: method,
-                        radioArr: radioArr,
-                        radioGroupStyle: {
-                          marginLeft: 44
-                        },
-                        radioChange: this.radioChange
-                      }}
-                    />
                   </div>
                   <div className="button-container">
                     <Button
@@ -1312,6 +1429,9 @@ class FlowerComponent extends Component {
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
                           <SelectIconColumnComponent
+                            disabled={
+                              chartSet.plot_mode !== "flower" ? false : true
+                            }
                             value={chartSet.color_name}
                             labelName="图表颜色"
                             selectChartChange={value =>
@@ -1337,9 +1457,11 @@ class FlowerComponent extends Component {
                             value={chartSet.flowerWidth}
                             labelName="花瓣宽度"
                             defaulBool={true}
-                            disabled={method === "flower" ? false : true}
+                            disabled={
+                              chartSet.plot_mode === "flower" ? false : true
+                            }
                             selectChartChange={value => {
-                              if (method !== "flower") return;
+                              if (chartSet.plot_mode !== "flower") return;
                               this.selectChartChange(
                                 value,
                                 "chartSet",
@@ -1349,7 +1471,9 @@ class FlowerComponent extends Component {
                           />
 
                           <ColpickComponent
-                            disabled={method === "flower" ? false : true}
+                            disabled={
+                              chartSet.plot_mode === "flower" ? false : true
+                            }
                             label_name="中心颜色"
                             bg_color={chartSet.flowerColor}
                             color_button="color-button-chartSet-flower"
@@ -1365,7 +1489,8 @@ class FlowerComponent extends Component {
                               iconStyle: {
                                 marginLeft: 48
                               },
-                              disabled: method === "flower" ? false : true,
+                              disabled:
+                                chartSet.plot_mode === "flower" ? false : true,
                               transparencyStyle: {
                                 marginTop: 30,
                                 marginBottom: 15
@@ -1407,9 +1532,9 @@ class FlowerComponent extends Component {
                               selectLeftArr: fontFamilyArr,
                               selectRightArr: fontSizeArr,
                               selectLeftDisabled:
-                                method === "venn" ? false : true,
+                                chartSet.plot_mode !== "flower" ? false : true,
                               selectRightDisabled:
-                                method === "venn" ? false : true,
+                                chartSet.plot_mode !== "flower" ? false : true,
                               selectLeftChange: value =>
                                 this.selecteOtherChange(
                                   value,
@@ -1437,12 +1562,14 @@ class FlowerComponent extends Component {
                               colorType: "bg",
                               colorBgValue: classSet.sample_color,
                               selectValue: classSet.sample,
-                              selectArr: ["A", "B"],
+                              selectArr: selectArr,
                               selectColpickStyle: {
                                 marginBottom: 30
                               },
-                              disabled: method === "venn" ? false : true,
-                              colorDisabled: method === "venn" ? false : true,
+                              disabled:
+                                chartSet.plot_mode !== "flower" ? false : true,
+                              colorDisabled:
+                                chartSet.plot_mode !== "flower" ? false : true,
                               selectChange: value =>
                                 this.selectChartChange(
                                   value,
@@ -1458,9 +1585,11 @@ class FlowerComponent extends Component {
                               colorType: "bg",
                               colorBgValue: classSet.sampleBg_color,
                               selectValue: classSet.sampleBg,
-                              selectArr: ["A", "B"],
-                              disabled: method === "venn" ? false : true,
-                              colorDisabled: method === "venn" ? false : true,
+                              selectArr: selectArr,
+                              disabled:
+                                chartSet.plot_mode !== "flower" ? false : true,
+                              colorDisabled:
+                                chartSet.plot_mode !== "flower" ? false : true,
                               selectChange: value =>
                                 this.selectChartChange(
                                   value,

@@ -621,12 +621,16 @@ class SelectIconColumnComponent extends Component {
   };
 
   render() {
-    const { value, labelName } = this.props;
+    const { value, labelName, disabled } = this.props;
     return (
       <div className="form-details">
         <span className="form-label">{labelName}</span>
         <div className="form-element">
-          <Select defaultValue={value} onChange={this.selectChange}>
+          <Select
+            defaultValue={value}
+            onChange={this.selectChange}
+            disabled={disabled}
+          >
             {coloArr.map((item, index) => {
               return (
                 <Option key={index} value={item.value}>

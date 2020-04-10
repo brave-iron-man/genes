@@ -71,6 +71,13 @@ export default {
   oplsda_plot: "imdiv/oplsda_plot/", // OPLS-DA分析 获取数据
   venn_run: "imdiv/venn/", // ASV/OTU韦恩图运行
   venn_plot: "imdiv/venn_plot/", // ASV/OTU韦恩图 获取数据
+  taxa_tree: "imdiv/taxa_tree/", // 分类等级树图运行
+  taxa_plot: "imdiv/taxa_plot/", // 分类等级树图更新
+  taxa_record: "imdiv/taxa_record/", // 分类等级树图 获取数据
+  hclust: "imdiv/hclust/", // UPGMA聚类分析 运行
+  hclust_plot: "imdiv/hclust_plot/", // UPGMA聚类分析更新
+  hclust_record: "imdiv/hclust_record/", // UPGMA聚类分析 获取数据
+
   /*
 
 

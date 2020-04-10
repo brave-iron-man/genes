@@ -6,6 +6,48 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "14012476",
+      "name": "flower",
+      "font_class": "flower",
+      "unicode": "e6d1",
+      "unicode_decimal": 59089
+    },
+    {
+      "icon_id": "14012477",
+      "name": "g_flower",
+      "font_class": "g_flower",
+      "unicode": "e6d2",
+      "unicode_decimal": 59090
+    },
+    {
+      "icon_id": "14010682",
+      "name": "g_circular_graph",
+      "font_class": "g_circular_graph",
+      "unicode": "e6cd",
+      "unicode_decimal": 59085
+    },
+    {
+      "icon_id": "14010683",
+      "name": "tiling",
+      "font_class": "tiling",
+      "unicode": "e6ce",
+      "unicode_decimal": 59086
+    },
+    {
+      "icon_id": "14010684",
+      "name": "g_tiling",
+      "font_class": "g_tiling",
+      "unicode": "e6cf",
+      "unicode_decimal": 59087
+    },
+    {
+      "icon_id": "14010685",
+      "name": "circular_graph",
+      "font_class": "circular_graph",
+      "unicode": "e6d0",
+      "unicode_decimal": 59088
+    },
+    {
       "icon_id": "13963314",
       "name": "g_venn_diagram",
       "font_class": "g_venn_diagram",

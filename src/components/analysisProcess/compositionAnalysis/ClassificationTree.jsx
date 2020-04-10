@@ -108,6 +108,8 @@ class ClassificationTree extends Component {
       legendSet: {
         ...legendSet
       },
+      img_data: "",
+      download: [],
 
       level_max: "genus",
       abund_aft: "0.0005",
@@ -125,7 +127,11 @@ class ClassificationTree extends Component {
       store.getState().paramData.param_data.project_id;
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.taxaRecord({
+      project_id: this.project_id
+    });
+  }
   componentWillUnmount() {
     removeColPickMethod();
   }
@@ -158,6 +164,11 @@ class ClassificationTree extends Component {
   };
 
   selectChange = (name, value) => {
+    if (name === "abund_aft") {
+      if (value.length && !reD.test(value)) {
+        return;
+      }
+    }
     this.setState({
       [name]: value
     });
@@ -182,7 +193,6 @@ class ClassificationTree extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    console.log(1);
     const { themeSet, legendSet, unitSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
@@ -202,7 +212,6 @@ class ClassificationTree extends Component {
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    console.log(2);
     const { unitSetthemeSet, unitSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
@@ -246,7 +255,6 @@ class ClassificationTree extends Component {
       livePreview: true,
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
-        console.log(3);
         if (obj_name === "chartSet") {
           chartSet[name] = `#${hex}`;
         } else if (obj_name === "themeSet") {
@@ -311,9 +319,8 @@ class ClassificationTree extends Component {
   };
 
   submitClick = () => {
-    return;
     let smap = [];
-    let { treat, resultArr, level, c_level } = this.state;
+    let { treat, resultArr, level_max, abund_aft, calculation } = this.state;
     if (!resultArr.length) return;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
@@ -328,125 +335,57 @@ class ClassificationTree extends Component {
         }
       });
     });
-    if (arr.length <= 1 || smap.length < 3) {
-      message.warn("分组不能少于两个且总样品数不能少于3个！");
+    if (!arr.length) {
+      message.warn("分组不能空！");
       return;
     }
-    handleFetchPostJson(processApi.pcoa, {
+    handleFetchPostJson(processApi.taxa_tree, {
       project_id: this.project_id,
       treat: treat,
       chapter: chapter,
       smap: smap,
       jmap: jmap,
-      level: level,
-      c_level: c_level
+      level_max,
+      abund_aft,
+      calculation
     }).then(res => {
-      if (res && res.data && res.data.code === 2000) {
-        message.success("运行成功！");
-        this.setState({
-          recordValue: res.data.rnumber
-        });
-        this.pcoaPlot(
-          {
-            project_id: this.project_id,
-            record: res.data.rnumber
-          },
-          "exist"
-        );
-      } else {
-        message.error(res.data.message);
-      }
+      // if (res && res.data && res.data.code === 2000) {
+      //   message.success("运行成功！");
+      //   this.setState({
+      //     recordValue: res.data.rnumber
+      //   });
+      //   this.pcoaPlot(
+      //     {
+      //       project_id: this.project_id,
+      //       record: res.data.rnumber
+      //     },
+      //     "exist"
+      //   );
+      // } else {
+      //   message.error(res.data.message);
+      // }
     });
   };
 
-  pcoaPlot = (params, type) => {
-    let symbolObj = {};
-    let selectLeftArr = [];
-    let { checkedArr, selected, iconSelectedArr, chartSet } = this.state;
-    this.setState({
-      loading: true
-    });
-    handleFetchPostJson(processApi.pcoa_plot, params).then(res => {
+  taxaRecord = (params, type) => {
+    handleFetchPostJson(processApi.taxa_record, params).then(res => {
       if (res.data && res.data.code === 2000) {
-        let matrixData = res.data.table.table_data || [];
-        let sampleData = res.data.show_data || [];
-        let originalMatrix = dataReorganization(matrixData);
-        let originalSample = dataReorganization(sampleData);
-        res.data.table.list.forEach((item, index) => {
-          legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
-          symbolObj[item.group] = d3.symbolCircle;
-          selectLeftArr.push({
-            name: item.group,
-            value: `.subsymbol-pca${index}`
-          });
-          groupIndex[item.group] = index;
-        });
-        checkedArr.forEach((item, index) => {
-          checkedArr[index].checked = false;
-          selected[index] = index ? false : true;
-        });
-        checkedArr[1].disabled = res.data.table.line_add ? false : true;
-
-        iconSelectedArr[1].disabled =
-          res.data.table.type === "one" ? true : false;
-        iconSelectedArr[2].disabled =
-          res.data.table.type !== "three" ? true : false;
-        this.setState(
+        let download = [
           {
-            selected,
-            symbolObj,
-            selectLeftArr,
-            loading: false,
-            reSet: true,
-            checkedArr,
-            axisType: "PC1_PC2",
-            selectLeftValue: "A",
-            selectRightValue: "circle",
-            startIndex: 0,
-            endIndex: 1,
-            iconSelectedArr,
-            chartSet: { ...chartSet },
-            themeSet: { ...themeSet },
-            xAxisSet: { ...xAxisSet },
-            yAxisSet: { ...yAxisSet },
-            c_level: res.data.c_level,
-            level: "genus",
-            lineAdd: res.data.table.line_add,
-            chartType: res.data.table.type,
-            xyAxis: res.data.table.axis,
-            title: res.data.table.var,
-            width: this.container.clientWidth,
-            height: this.container.clientHeight,
-            selectLeftValue: res.data.table.list[0].group,
-            initialData: this.dataTransform(res.data.table.list),
-            columns: originalMatrix.columns,
-            originalData: originalMatrix.data,
-            dataSource: originalMatrix.data,
-            columns_backend: originalMatrix.columns,
-            plainOptions: originalMatrix.plainOptions,
-            matrixTable: originalMatrix,
-            sampleTable: originalSample
-          },
-          () => {
-            if (type === "exist") {
-              if (chartSet.selectValue === "PCA") {
-                this.chartUpdate();
-              } else {
-                this.drawScatter();
-              }
-            } else {
-              this.drawPCA();
-            }
-            this.setState({
-              reSet: false
-            });
+            png: res.data.result.png_url,
+            pdf: res.data.result.pdf_url,
+            svg: res.data.result.svg_url
           }
-        );
+        ];
+        this.setState({
+          download,
+          img_data: res.data.result.img_data,
+          level_max: res.data.level_max,
+          abund_aft: res.data.abund_aft,
+          calculation: res.data.calculation
+        });
       } else {
         message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
       }
     });
   };
@@ -517,7 +456,8 @@ class ClassificationTree extends Component {
       chartSet,
       themeSet,
       unitSet,
-      legendSet
+      legendSet,
+      img_data
     } = this.state;
     return (
       <div className="analysis-container">
@@ -560,6 +500,7 @@ class ClassificationTree extends Component {
                         exportArr: exportArr
                       }}
                     />
+                    <img src={img_data} style={{ width: "100%" }} />
                   </div>
                 </div>
               </TabPane>
@@ -589,7 +530,14 @@ class ClassificationTree extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={classificationTree_data} />
@@ -626,7 +574,22 @@ class ClassificationTree extends Component {
                         }
                         isValue={true}
                       />
-                      <SelectAnalysisComponent
+                      <InputAddonComponent
+                        {...{
+                          labelName: "OTU/ASV丰度",
+                          placeholder: "取值范围 0-0.005",
+                          inputValue: abund_aft,
+                          onChange: e =>
+                            this.selectChange("abund_aft", e.target.value),
+                          inputStyle: {
+                            width: 179
+                          },
+                          inputAddonStyle: {
+                            marginBottom: 20
+                          }
+                        }}
+                      />
+                      {/* <SelectAnalysisComponent
                         value={abund_aft}
                         selectOptionsArr={["0,0.005"]}
                         labelName="丰度阈值"
@@ -634,7 +597,7 @@ class ClassificationTree extends Component {
                           this.selectChange("abund_aft", value)
                         }
                         isValue={true}
-                      />
+                      /> */}
                       <RadioWordwrap
                         {...{
                           value: calculation,

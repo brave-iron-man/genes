@@ -487,7 +487,9 @@ class DominantSpecies extends Component {
       shapeArr,
       legendColor
     } = this.state;
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -547,9 +549,8 @@ class DominantSpecies extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -564,9 +565,9 @@ class DominantSpecies extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -581,9 +582,8 @@ class DominantSpecies extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top) / 2 + margin.bottom / 2
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top) / 2 +
+          margin.bottom / 2}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -632,7 +632,7 @@ class DominantSpecies extends Component {
         return d.color;
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style("left", xScale(e.count) + 15 + "px")
@@ -641,7 +641,7 @@ class DominantSpecies extends Component {
         d3.select(".value-tips1").text(e.value);
         d3.select(".group-tips1").text(e.group);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         d3.select(".tips-content1").style("display", "none");
       });
 
@@ -717,7 +717,9 @@ class DominantSpecies extends Component {
         });
       })
       .on("mouseout", e => {
-        d3.select(".circle-container").selectAll("path").attr("opacity", "1");
+        d3.select(".circle-container")
+          .selectAll("path")
+          .attr("opacity", "1");
       });
   };
 
