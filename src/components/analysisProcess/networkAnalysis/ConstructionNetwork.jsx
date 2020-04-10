@@ -3,13 +3,11 @@ import { Tabs, Icon, Collapse, message, Input } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectAnalysisComponent,
   SelectComponent,
   InputAddonAnalysisComponent,
-  RadioAnalysisComponent,
   RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -34,10 +32,6 @@ const exportArr = [
   {
     value: "下载 pdf",
     type: "pdf"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
   }
 ];
 
@@ -52,6 +46,12 @@ class ConstructionNetwork extends Component {
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
 
+      img_data: "",
+      png_url: "",
+      pdf_url: "",
+      svg_url: "",
+      gml_url: "",
+
       chartSet: {
         node_col: "AAAS", //NPG
         edge_col: "BrBG",
@@ -62,20 +62,22 @@ class ConstructionNetwork extends Component {
       },
       themeSet: {
         m_title_text: "Network Plot",
-        m_title_family: "Arial",
+        m_title_family: "serif",
         m_title_size: "12",
         m_title_col: "#000000"
       },
       legendSet: {
         l_title_text: "",
-        l_title_family: "Arial",
+        l_title_family: "serif",
         l_title_size: "12",
         l_title_col: "#000000",
-        l_label_family: "Arial",
+        l_label_family: "serif",
         l_label_size: "12",
         l_label_col: "#000000"
       },
 
+      nodeCount: "",
+      listRecord: [],
       base_record: "origin",
       recordArr: [],
       activeKey: "1",
@@ -94,18 +96,27 @@ class ConstructionNetwork extends Component {
       if (res && res.data.code === 2000) {
         const recordArr = this.state.recordArr;
         const record = [...res.data.record];
+        let topn = 100;
         record.forEach(item => {
           recordArr.push(item.record);
         });
-        recordArr.unshift("origin");
+        if (record[0].json_data.nodeCount > 100) {
+          topn = 100;
+        }
+        if (record[0].json_data.nodeCount <= 100) {
+          topn = record[0].json_data.nodeCount;
+        }
         this.setState(
           {
-            recordArr: recordArr
+            recordArr: recordArr,
+            listRecord: record,
+            nodeCount: record[0].json_data.nodeCount,
+            topn: topn
           },
           () => {
-            // this.sequence({
-            //   project_id: this.state.project_id
-            // });
+            this.sequence({
+              project_id: this.state.project_id
+            });
           }
         );
       } else {
@@ -115,6 +126,24 @@ class ConstructionNetwork extends Component {
   }
 
   selectChange = (name, value) => {
+    const listRecord = this.state.listRecord;
+    const index = this.state.recordArr.indexOf(value);
+    let topn = 100;
+
+    if (listRecord[index].json_data.nodeCount > 100) {
+      topn = 100;
+    }
+    if (listRecord[index].json_data.nodeCount <= 100) {
+      topn = listRecord[index].json_data.nodeCount;
+    }
+    this.setState({
+      [name]: value,
+      nodeCount: listRecord[index].json_data.nodeCount,
+      topn: topn
+    });
+  };
+
+  inputAnalysisChange = (name, value) => {
     this.setState({
       [name]: value
     });
@@ -226,27 +255,41 @@ class ConstructionNetwork extends Component {
   }
 
   submitClick = () => {
-    return false;
+    // if (this.state.base_record === "origin") {
+    //   message.warning("请选择分析记录号");
+    //   return false;
+    // }
 
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
+    const { chartSet, themeSet, legendSet } = this.state;
+    const chartSet_backup = {};
+    chartSet_backup["node_col"] = chartSet.node_col;
+    chartSet_backup["edge_col"] = chartSet.edge_col;
+    chartSet_backup["anno_col"] = chartSet.anno_col;
+    if (chartSet.anno_col === "module") {
+      chartSet_backup["top_mod"] = chartSet.top_mod;
+    } else if (chartSet.anno_col === "taxon") {
+      chartSet_backup["level"] = chartSet.level;
+      chartSet_backup["top_tax"] = chartSet.top_tax;
     }
-    handleFetchPostJson("imdiv/path_stats/", {
+    const plot_data = Object.assign({}, themeSet, legendSet, chartSet_backup);
+    handleFetchPostJson("imdiv/network/", {
       project_id: this.state.project_id,
-      chapter: "path_stats",
+      chapter: chapter,
       method: this.state.method,
-      base_record: this.state.base_record
+      base_record:
+        this.state.base_record === "origin" ? null : this.state.base_record,
+      topn: this.state.topn,
+      plot_data: plot_data
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success("运行成功！");
-        this.setState({
-          recordValue: res.data.rnumber
-        });
-        this.sequence({
-          project_id: this.state.project_id,
-          record: res.data.rnumber
-        });
+        message.success("运行成功，稍微手动刷新！");
+        // this.setState({
+        //   recordValue: res.data.rnumber
+        // });
+        // this.sequence({
+        //   project_id: this.state.project_id,
+        //   record: res.data.rnumber
+        // });
       } else {
         message.error(res.data.message);
       }
@@ -255,16 +298,16 @@ class ConstructionNetwork extends Component {
 
   // 获取绘图数据
   sequence = params => {
-    this.setState({
-      loading: true
-    });
-    handleFetchPostJson("imdiv/path_plot/", params).then(res => {
+    handleFetchPostJson("imdiv/network_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({}, () => {
-          this.setState({
-            reSet: false
-          });
-          this.resizeChange();
+        this.setState({
+          img_data: res.data.result.img_data,
+          png_url: res.data.result.png_url,
+          pdf_url: res.data.result.pdf_url,
+          svg_url: res.data.result.svg_url,
+          gml_url: res.data.result.gml_url,
+          topn: res.data.topn,
+          base_record: res.data.base_record
         });
       } else {
         message.error(res.data.message);
@@ -288,16 +331,39 @@ class ConstructionNetwork extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const svg = document.querySelector("#metabolicPathway");
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "metabolicPathway",
-      type: type,
-      size: [this.state.width, this.state.height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
+    window.location.href = this.state[`${type}_url`];
+  };
+
+  updateChart = () => {
+    const { chartSet, themeSet, legendSet } = this.state;
+    const chartSet_backup = {};
+    chartSet_backup["node_col"] = chartSet.node_col;
+    chartSet_backup["edge_col"] = chartSet.edge_col;
+    chartSet_backup["anno_col"] = chartSet.anno_col;
+    if (chartSet.anno_col === "module") {
+      chartSet_backup["top_mod"] = chartSet.top_mod;
+    } else if (chartSet.anno_col === "taxon") {
+      chartSet_backup["level"] = chartSet.level;
+      chartSet_backup["top_tax"] = chartSet.top_tax;
+    }
+    const plot_data = Object.assign({}, themeSet, legendSet, chartSet_backup);
+
+    let params = {
+      project_id: this.state.project_id,
+      record: this.state.recordValue,
+      plot_data: plot_data
+    };
+    handleFetchPostJson("imdiv/network_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        message.success("绘制成功，稍后手动刷新！");
+      } else {
+        message.error(res.data.message);
+      }
     });
+  };
+
+  downloadMoreFile = () => {
+    window.location.href = this.state.gml_url;
   };
 
   render() {
@@ -309,7 +375,9 @@ class ConstructionNetwork extends Component {
       base_record,
       newPlan,
       recordValue,
-      topn
+      topn,
+      nodeCount,
+      img_data
     } = this.state;
 
     return (
@@ -349,7 +417,13 @@ class ConstructionNetwork extends Component {
                     }}
                   />
                 </div>
-                <div className="project-overview"></div>
+                <div className="project-overview">
+                  <div className="image-container">
+                    <div className="image">
+                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
+                    </div>
+                  </div>
+                </div>
               </TabPane>
               <TabPane
                 tab={
@@ -360,7 +434,9 @@ class ConstructionNetwork extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <a onClick={this.downloadMoreFile}>点击下载gml文件</a>
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -395,9 +471,11 @@ class ConstructionNetwork extends Component {
                     <InputAddonAnalysisComponent
                       inputValue={topn}
                       inputAnalysisChange={value => {
-                        // this.inputAnalysisChange("otu_freq", value);
+                        this.inputAnalysisChange("topn", value);
                       }}
                       labelName="丰度数目"
+                      placeholder={`1~${nodeCount}内整数`}
+                      isDisabled={nodeCount > 100 ? false : true}
                     />
                   </div>
                 </div>
@@ -610,6 +688,7 @@ class ConstructionNetwork extends Component {
                           }
                           fontsizeValue={legendSet.l_title_size}
                           fontValue={legendSet.l_title_family}
+                          isImage={true}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -626,6 +705,7 @@ class ConstructionNetwork extends Component {
                           color_button={"color-button-legend-text"}
                           type="tag"
                           fontsizeValue={legendSet.l_label_size}
+                          isImage={true}
                           fontValue={legendSet.l_label_family}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(

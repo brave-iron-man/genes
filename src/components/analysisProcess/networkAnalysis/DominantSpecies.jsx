@@ -198,7 +198,6 @@ class DominantSpecies extends Component {
         record.forEach(item => {
           recordArr.push(item.record);
         });
-        recordArr.unshift("origin");
         this.setState(
           {
             recordArr: recordArr
@@ -724,17 +723,18 @@ class DominantSpecies extends Component {
   };
 
   submitClick = () => {
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
-    }
+    // if (this.state.base_record === "origin") {
+    //   message.warning("请选择分析记录号");
+    //   return false;
+    // }
     this.setState({
       updateing: true
     });
     handleFetchPostJson("imdiv/degree/", {
       project_id: this.state.project_id,
       chapter: chapter,
-      base_record: this.state.base_record
+      base_record:
+        this.state.base_record === "origin" ? null : this.state.base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");

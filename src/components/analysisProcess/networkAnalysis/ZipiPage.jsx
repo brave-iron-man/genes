@@ -139,7 +139,6 @@ class ZipiPage extends Component {
         record.forEach(item => {
           recordArr.push(item.record);
         });
-        recordArr.unshift("origin");
         this.setState(
           {
             recordArr: recordArr
@@ -677,10 +676,10 @@ class ZipiPage extends Component {
   };
 
   submitClick = () => {
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
-    }
+    // if (this.state.base_record === "origin") {
+    //   message.warning("请选择分析记录号");
+    //   return false;
+    // }
     this.setState({
       updateing: true
     });
@@ -688,7 +687,8 @@ class ZipiPage extends Component {
     handleFetchPostJson("imdiv/zipi/", {
       project_id: this.state.project_id,
       chapter: chapter,
-      base_record: this.state.base_record,
+      base_record:
+        this.state.base_record === "origin" ? null : this.state.base_record,
       top: parseFloat(this.state.top),
       level: this.state.level
     }).then(res => {

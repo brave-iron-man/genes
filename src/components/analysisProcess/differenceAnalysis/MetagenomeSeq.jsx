@@ -20,7 +20,12 @@ import {
   SelectAnalysisComponent,
   SelectComponent,
   InputAnalysisComponent,
-  InputAddonAnalysisComponent
+  InputAddonAnalysisComponent,
+  RadioAnalysisComponent,
+  InputOtherComponent,
+  RadioComponent,
+  SelectOtherComponent,
+  ColpickComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -61,7 +66,17 @@ class MetagenomeSeq extends Component {
         store.getState().paramData.param_data.project_id,
 
       chartSet: {
-        color_name: "AAAS" //NPG
+        color_name: "AAAS", //NPG
+        bottom_lab: "phylum",
+        bottom_n: "5",
+        bottom_by_abund: false,
+        top_lab: "genus",
+        top_n: "10",
+        top_by_abund: false,
+        taxa_italic: "italic",
+        top_text_font: "sans",
+        top_text_size: "12",
+        top_text_color: "#000000"
       },
       themeSet: {
         main_title: "",
@@ -88,23 +103,19 @@ class MetagenomeSeq extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-      legendSet: {
-        legend_title: "",
-        legend_title_font: "Arial",
-        legend_title_size: "12",
-        legend_title_color: "#000000",
-        legend_text_font: "Arial",
-        legend_text_size: "12",
-        legend_text_color: "#000000"
-      },
-
       treat: "",
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       resultArr: [],
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+
+      calculation: "group",
+      abund_aft: "0",
+      grp_up: "B",
+      grp_down: "A",
+      thres: "0.3"
     };
   }
 
@@ -119,22 +130,51 @@ class MetagenomeSeq extends Component {
     }
   };
 
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  inputAnalysisChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  radioChange = value => {
+    this.setState({
+      calculation: value
+    });
+  };
+
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
+    } else if (obj_name === "chartSet") {
+      chartSet[name] = value;
+      this.setState({
+        chartSet: chartSet
+      });
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
-    } else {
-      legendSet[name] = value;
     }
   };
 
-  selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+  radioChartChange = (value, obj_name, name) => {
+    const { chartSet } = this.state;
+    chartSet[name] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+  };
 
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    console.log("hello");
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
@@ -172,15 +212,9 @@ class MetagenomeSeq extends Component {
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
+          chartSet["top_text_font"] = value;
         } else {
-          legendSet["legend_title_size"] = value;
-        }
-      } else {
-        if (type === "font") {
-          legendSet["legend_text_font"] = value;
-        } else {
-          legendSet["legend_text_size"] = value;
+          chartSet["top_text_size"] = value;
         }
       }
     }
@@ -188,7 +222,7 @@ class MetagenomeSeq extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, chartSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -201,13 +235,13 @@ class MetagenomeSeq extends Component {
         } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
         } else {
-          legendSet[name] = `#${hex}`;
+          chartSet[name] = `#${hex}`;
         }
         this.setState({
           themeSet: themeSet,
           xAxisSet: xAxisSet,
           yAxisSet: yAxisSet,
-          legendSet: legendSet
+          chartSet: chartSet
         });
         $(el).colpickHide();
       }
@@ -253,17 +287,12 @@ class MetagenomeSeq extends Component {
       });
     }
 
-    if (key.includes("legendSet")) {
+    if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-legend-title",
-          "legendSet",
-          "legend_title_color"
-        );
-        this.bindColpickMethods(
-          "#color-button-legend-text",
-          "legendSet",
-          "legend_text_color"
+          "#top-text-color",
+          "chartSet",
+          "top_text_color"
         );
       });
     }
@@ -370,16 +399,7 @@ class MetagenomeSeq extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const svg = document.querySelector("#createNetwork");
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "createNetwork",
-      type: type,
-      size: [this.state.width, this.state.height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    window.location.href = this.state[`${type}_url`];
   };
 
   createPlan = () => {
@@ -394,11 +414,16 @@ class MetagenomeSeq extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet,
       newPlan,
       recordValue,
       renameVisible,
-      renameArr
+      renameArr,
+
+      calculation,
+      abund_aft,
+      grp_up,
+      grp_down,
+      thres
     } = this.state;
 
     return (
@@ -485,75 +510,53 @@ class MetagenomeSeq extends Component {
                     />
 
                     <SelectAnalysisComponent
-                      value={"A"}
+                      value={grp_up}
                       selectOptionsArr={["A", "B", "C", "D", "E", "F"]}
                       labelName="上调组"
-                      // selectChange={value => this.selectChange("method", value)}
+                      selectChange={value => this.selectChange("grp_up", value)}
+                      isValue={true}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={grp_down}
+                      selectOptionsArr={["A", "B", "C", "D", "E", "F"]}
+                      labelName="对照组"
+                      selectChange={value =>
+                        this.selectChange("grp_down", value)
+                      }
                       isValue={true}
                     />
 
                     <InputAnalysisComponent
-                      inputValue={""}
+                      inputValue={abund_aft}
                       inputAnalysisChange={value => {
-                        // this.inputAnalysisChange("pos_r", value);
+                        this.inputAnalysisChange("abund_aft", value);
                       }}
-                      labelName=""
-                      placeholder="ASV/OTU出现频率"
+                      labelName="ASV/OTU阈值"
+                      placeholder="取值范围：0-0.01"
                     />
-
-                    <SelectAnalysisComponent
-                      value={"B"}
-                      selectOptionsArr={["A", "B", "C", "D", "E", "F"]}
-                      labelName="下调组"
-                      // selectChange={value => this.selectChange("method", value)}
+                    <InputAnalysisComponent
+                      inputValue={thres}
+                      inputAnalysisChange={value => {
+                        this.inputAnalysisChange("thres", value);
+                      }}
+                      labelName="样本出现频率"
+                      placeholder="取值范围：0-1"
+                    />
+                    <RadioAnalysisComponent
+                      labelName="数据处理"
+                      radioValue={calculation}
+                      radioList={[
+                        { value: "sample", name: "组内样本求均值" },
+                        {
+                          value: "group",
+                          name: "按组求总体平均值"
+                        }
+                      ]}
+                      radioChange={this.radioChange}
                       isValue={true}
+                      isOtherStyle={true}
                     />
-
-                    <span
-                      className="form-content-label input-label"
-                      style={{
-                        marginBottom: "10px",
-                        color: "#000000",
-                        opacity: "0.65"
-                      }}
-                    >
-                      注释水平及数目
-                    </span>
-
-                    <div className="element-detail">
-                      <span className="form-content-label">顶部</span>
-                      <Select
-                        value={""}
-                        onChange={value => this.selectChange("", value)}
-                        className="metagen-select"
-                      >
-                        {renderOptionMethod([])}
-                      </Select>
-                      <Input
-                        value=""
-                        onChange={e => {
-                          // this.inputAnalysisChange("pos_r", e.target.value);
-                        }}
-                        className="metagen-input"
-                      />
-                    </div>
-                    <div className="element-detail">
-                      <span className="form-content-label">底部</span>
-                      <Select
-                        value={""}
-                        onChange={value => this.selectChange("", value)}
-                        className="metagen-select"
-                      >
-                        {renderOptionMethod([])}
-                      </Select>
-                      <Input
-                        value=""
-                        onChange={e => {
-                          // this.inputAnalysisChange("pos_r", e.target.value);
-                        }}
-                        className="metagen-input"
-                      />
-                    </div>
                   </div>
                 </div>
                 <div className="button-container">
@@ -594,6 +597,186 @@ class MetagenomeSeq extends Component {
                               )
                             }
                           />
+                        </div>
+                        <div className="modal-container modal-top-border">
+                          <div
+                            className="modal-title"
+                            style={{ marginBottom: "10px" }}
+                          >
+                            注释水平及数目
+                          </div>
+                          <div
+                            className="modal-title"
+                            style={{ fontWeight: "500" }}
+                          >
+                            顶部
+                          </div>
+                        </div>
+                        <div className="adjustment-form-container">
+                          <SelectComponent
+                            labelName="分类水平"
+                            selectOptionsArr={[
+                              "phylum",
+                              "class",
+                              "order",
+                              "family",
+                              "genus",
+                              "species"
+                            ]}
+                            value={chartSet.top_lab}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "top_lab"
+                              )
+                            }
+                          />
+                          <InputOtherComponent
+                            labelName="标签数目"
+                            placeholder="默认值10；取值范围：0-30"
+                            inputChartChange={value => {
+                              this.inputChartChange(value, "chartSet", "top_n");
+                            }}
+                            value={chartSet.top_n}
+                          />
+                          <RadioComponent
+                            radioArr={[
+                              { value: true, name: "是" },
+                              { value: false, name: "否" }
+                            ]}
+                            value={chartSet.top_by_abund}
+                            labelName="是否排序"
+                            radioChartChange={value => {
+                              this.radioChartChange(
+                                value,
+                                "chartSet",
+                                "top_by_abund"
+                              );
+                            }}
+                          />
+                        </div>
+                        <div className="modal-container modal-top-border">
+                          <div
+                            className="modal-title"
+                            style={{ fontWeight: "500" }}
+                          >
+                            底部
+                          </div>
+                          <div className="adjustment-form-container">
+                            <SelectComponent
+                              labelName="分类水平"
+                              selectOptionsArr={[
+                                "phylum",
+                                "class",
+                                "order",
+                                "family",
+                                "genus",
+                                "species"
+                              ]}
+                              value={chartSet.bottom_lab}
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "bottom_lab"
+                                )
+                              }
+                            />
+                            <InputOtherComponent
+                              labelName="标签数目"
+                              placeholder="默认值10；取值范围：0-30"
+                              inputChartChange={value => {
+                                this.inputChartChange(
+                                  value,
+                                  "chartSet",
+                                  "bottom_n"
+                                );
+                              }}
+                              value={chartSet.bottom_n}
+                            />
+                            <SelectOtherComponent
+                              fontSelectOptionsArr={["sans", "serif", "mono"]}
+                              fontsizeSelectOptionsArr={[
+                                {
+                                  name: "8",
+                                  value: "8"
+                                },
+                                {
+                                  name: "9",
+                                  value: "9"
+                                },
+                                {
+                                  name: "10",
+                                  value: "10"
+                                },
+                                {
+                                  name: "11",
+                                  value: "11"
+                                },
+                                {
+                                  name: "12",
+                                  value: "12"
+                                },
+                                {
+                                  name: "13",
+                                  value: "13"
+                                },
+                                {
+                                  name: "14",
+                                  value: "14"
+                                },
+                                {
+                                  name: "15",
+                                  value: "15"
+                                }
+                              ]}
+                              fontsizeValue={chartSet.top_text_size}
+                              fontValue={chartSet.top_text_font}
+                              selecteOtherChange={(value, type) => {
+                                this.selecteOtherChange(
+                                  value,
+                                  type,
+                                  "chartSet",
+                                  "title"
+                                );
+                              }}
+                            />
+                            <ColpickComponent
+                              bg_color={chartSet.top_text_color}
+                              color_button={"top-text-color"}
+                            />
+                            <RadioComponent
+                              radioArr={[
+                                { value: true, name: "是" },
+                                { value: false, name: "否" }
+                              ]}
+                              value={chartSet.bottom_by_abund}
+                              labelName="是否排序"
+                              radioChartChange={value => {
+                                this.radioChartChange(
+                                  value,
+                                  "chartSet",
+                                  "bottom_by_abund"
+                                );
+                              }}
+                            />
+                            <RadioComponent
+                              radioArr={[
+                                { value: "italic", name: "是" },
+                                { value: "plain", name: "否" }
+                              ]}
+                              value={chartSet.taxa_italic}
+                              labelName="物种名斜体"
+                              radioChartChange={value => {
+                                this.radioChartChange(
+                                  value,
+                                  "chartSet",
+                                  "taxa_italic"
+                                );
+                              }}
+                            />
+                          </div>
                         </div>
                       </div>
                     </Panel>
@@ -717,53 +900,6 @@ class MetagenomeSeq extends Component {
                               value,
                               type,
                               "yAxisSet",
-                              "tag"
-                            );
-                          }}
-                        />
-                      </div>
-                    </Panel>
-                    <Panel
-                      header="图例设置"
-                      key="legendSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail">
-                        <TitleModalComponent
-                          modalTitle="标题样式"
-                          bg_color={legendSet.legend_title_color}
-                          color_button={"color-button-legend-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(
-                              value,
-                              "legendSet",
-                              "legend_title"
-                            )
-                          }
-                          fontsizeValue={legendSet.legend_title_size}
-                          fontValue={legendSet.legend_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "legendSet",
-                              "title"
-                            );
-                          }}
-                        />
-
-                        <TitleModalComponent
-                          modalTitle="标签样式"
-                          bg_color={legendSet.legend_text_color}
-                          color_button={"color-button-legend-text"}
-                          type="tag"
-                          fontsizeValue={legendSet.legend_text_size}
-                          fontValue={legendSet.legend_text_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "legendSet",
                               "tag"
                             );
                           }}
