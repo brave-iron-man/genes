@@ -63,11 +63,13 @@ class LEfSe extends Component {
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
 
-      treat: "",
+      treat1: "",
+      treat2: "",
       recordValue: "origin",
       newPlan1: true,
       newPlan2: true,
-      resultArr: [],
+      resultArr1: [],
+      resultArr2: [],
       renameArr: [],
       renameVisible: false,
 
@@ -551,20 +553,33 @@ class LEfSe extends Component {
 
   submitClick = () => {
     return false;
-    let smap = [];
-    let { method, test, treat, resultArr } = this.state;
-    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let smap1 = [],
+      smap2 = [];
+    let { method, test, treat1, treat2, resultArr1, resultArr2 } = this.state;
+    let arr1 = [...JSON.parse(JSON.stringify(resultArr1))];
+    let arr2 = [...JSON.parse(JSON.stringify(resultArr2))];
     let jmap = {
-      treat: treat,
-      arr: resultArr,
+      treat1: treat1,
+      treat2: treat2,
+      arr1: resultArr1,
+      arr2: resultArr2,
       method: method,
       test: test
     };
-    arr = arr.filter(item => item.status === true);
-    arr.forEach(item => {
+    arr1 = arr1.filter(item => item.status === true);
+    arr1.forEach(item => {
       item.list.forEach(val => {
         if (val.status) {
-          smap.push(val.value);
+          smap1.push(val.value);
+        }
+      });
+    });
+
+    arr2 = arr2.filter(item => item.status === true);
+    arr2.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap2.push(val.value);
         }
       });
     });
@@ -573,7 +588,8 @@ class LEfSe extends Component {
       project_id: this.state.project_id,
       treat: treat,
       chapter: chapter,
-      smap: smap,
+      smap1: smap1,
+      smap2: smap2,
       jmap: jmap,
       method: method,
       test: test
@@ -625,7 +641,7 @@ class LEfSe extends Component {
     this.setState({
       ...obj,
       ...other,
-      resultArr: arr
+      resultArr1: arr
     });
   };
 
@@ -641,7 +657,7 @@ class LEfSe extends Component {
     this.setState({
       ...obj,
       ...other,
-      resultArr: arr
+      resultArr2: arr
     });
   };
 
