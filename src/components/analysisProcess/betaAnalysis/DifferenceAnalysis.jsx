@@ -667,7 +667,7 @@ class DifferenceAnalysis extends Component {
       test: test
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success("运行成功！");
+        message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
           recordValue: res.data.rnumber
         });
@@ -823,7 +823,7 @@ class DifferenceAnalysis extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "组间差异显著性分析",
+      prefix: "组间差异分析",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {
@@ -862,7 +862,7 @@ class DifferenceAnalysis extends Component {
       <div className="analysis-container">
         <HeaderComponent
           firstTitle="Beta多样性分析"
-          secondTitle="组间差异显著性分析"
+          secondTitle="组间差异分析"
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -929,14 +929,14 @@ class DifferenceAnalysis extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="组间差异显著性分析统计表"
+                    title="组间差异分析统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="组间差异显著性分析统计表"
+                    fileName="组间差异分析统计表"
                   />
                   <TableComponent
                     columns={columns}

@@ -282,7 +282,9 @@ class ConstructionNetwork extends Component {
       plot_data: plot_data
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success("运行成功，稍微手动刷新！");
+        message.success(
+          `分析任务已提交，记录号为：${res.data.rnumber},请稍后选择刷新`
+        );
         // this.setState({
         //   recordValue: res.data.rnumber
         // });
