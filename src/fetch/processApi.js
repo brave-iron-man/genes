@@ -74,9 +74,9 @@ export default {
   taxa_tree: "imdiv/taxa_tree/", // 分类等级树图运行
   taxa_plot: "imdiv/taxa_plot/", // 分类等级树图更新
   taxa_record: "imdiv/taxa_record/", // 分类等级树图 获取数据
-  hclust: "imdiv/hclust/", // UPGMA聚类分析 运行
-  hclust_plot: "imdiv/hclust_plot/", // UPGMA聚类分析更新
-  hclust_record: "imdiv/hclust_record/", // UPGMA聚类分析 获取数据
+  hclust: "imdiv/hclust/", // 层次聚类分析 运行
+  hclust_plot: "imdiv/hclust_plot/", // 层次聚类分析更新
+  hclust_record: "imdiv/hclust_record/", // 层次聚类分析 获取数据
 
   /*
 

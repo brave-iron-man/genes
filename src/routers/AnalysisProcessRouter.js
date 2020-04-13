@@ -214,7 +214,7 @@ class AnalysisRouter extends React.Component {
           component={AsyncClassificationTree}
         />
         <Route
-          path="/analysisProcess/compositionAnalysis/graPhlAn"
+          path="/analysisProcess/compositionAnalysis/phyTree"
           exact
           component={AsyncGraPhlAn}
         />
@@ -264,7 +264,7 @@ class AnalysisRouter extends React.Component {
           component={AsyncNMDSAnalysis}
         />
         <Route
-          path="/analysisProcess/BetaAnalysis/UPGMA"
+          path="/analysisProcess/BetaAnalysis/hclust"
           exact
           component={AsyncUPGMA}
         />

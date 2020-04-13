@@ -8,6 +8,7 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -34,7 +35,9 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const reD = /^\d+$/;
+const reD = /^([1-9][0-9]*)*$/;
+const reAll = /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*\.?[0-9]*)?$|^[0]\.?$|^([0]\.\d*)?$/;
+const reSD = /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*(\.[0-9]+)?)?$|^([0]\.\d+)?$/;
 
 const exportArr = [
   {
@@ -67,7 +70,6 @@ const flatArr = [
 
 const chartSet = {
   color_name: "AAAS",
-  com_experience: false,
   color_shape: "#000000",
   shape: "星形"
 };
@@ -102,12 +104,23 @@ class GraPhlAn extends Component {
       originalData: [],
       tableTitle: "树文件",
 
-      asvValue: "",
-      unitNumber: "",
-      name: "",
-      unitLevel: "phylum",
-      shape: "phylum",
-      dataProcess: "None",
+      top: "50",
+      tip_glpm: "0.01",
+      tax_glom: "phylum",
+      calculation: "sample",
+      selected: [true, false],
+      iconSelectedArr: [
+        {
+          icon: "icon-g_circular_graph",
+          iconActive: "icon-circular_graph",
+          name: "圆扇圈图"
+        },
+        {
+          icon: "icon-g_tiling",
+          iconActive: "icon-tiling",
+          name: "直方图"
+        }
+      ],
       chartSet: {
         ...chartSet
       },
@@ -163,8 +176,12 @@ class GraPhlAn extends Component {
   };
 
   selectChange = (name, value) => {
-    if (name === "asvValue" || name === "unitNumber" || name === "name") {
-      if (value.length && !reD.test(value)) {
+    if (name === "tip_glpm") {
+      if (!reAll.test(value)) {
+        return;
+      }
+    } else if (name === "top") {
+      if (!reD.test(value)) {
         return;
       }
     }
@@ -191,6 +208,17 @@ class GraPhlAn extends Component {
     chartSet[name] = value;
     this.setState({
       chartSet
+    });
+  };
+
+  selectClick = index => {
+    let { selected } = this.state;
+    selected.forEach((item, i) => {
+      selected[i] = false;
+    });
+    selected[index] = true;
+    this.setState({
+      selected
     });
   };
 
@@ -294,6 +322,7 @@ class GraPhlAn extends Component {
       });
     }
   };
+
   submitClick = () => {
     return;
     let smap = [];
@@ -493,17 +522,17 @@ class GraPhlAn extends Component {
       chartSet,
       themeSet,
       legendSet,
-      asvValue,
-      unitNumber,
-      name,
-      unitLevel,
-      shape,
-      dataProcess,
+      top,
+      tip_glpm,
+      tax_glom,
+      calculation,
       tableTitle,
       plainOptions,
       columns,
       dataSource,
-      tab
+      tab,
+      iconSelectedArr,
+      selected
     } = this.state;
     const menu = (
       <Menu>
@@ -542,10 +571,7 @@ class GraPhlAn extends Component {
     );
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="物种组成分析"
-          secondTitle="GraPhlAn进化树图"
-        />
+        <HeaderComponent firstTitle="物种组成分析" secondTitle="进化树图" />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab">
@@ -645,7 +671,14 @@ class GraPhlAn extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs
+              activeKey={activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={graPhlAn_data} />
@@ -665,49 +698,32 @@ class GraPhlAn extends Component {
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
                     />
-                    <InputAddonComponent
-                      {...{
-                        value: asvValue,
-                        labelName: "ASV数目",
-                        addonBefore: "丰度排名top",
-                        placeholder: "请输入50-2000的整数",
-                        onChange: e =>
-                          this.selectChange("asvValue", e.target.value),
-                        labelNameStyle: {
-                          color: "rgba(0, 0, 0, 0.4)"
-                        },
-                        inputStyle: {
-                          width: 235,
-                          marginLeft: 45
-                        }
-                      }}
-                    />
-                    <div style={{ marginTop: 30 }}>着色分类</div>
+                    <div>合并进化枝</div>
                     <div style={{ marginTop: 15 }}>
                       <SelectAnalysisComponent
-                        value={unitLevel}
+                        value={tax_glom}
                         selectOptionsArr={[
                           "phylum",
                           "class",
                           "order",
                           "family",
                           "genus",
-                          "species"
+                          "species",
+                          "none"
                         ]}
-                        labelName="单元水平"
+                        labelName="分类水平"
                         selectChange={value =>
-                          this.selectChange("unitLevel", value)
+                          this.selectChange("tax_glom", value)
                         }
                         isValue={true}
                       />
                       <InputAddonComponent
                         {...{
-                          value: unitNumber,
-                          labelName: "单元数目",
-                          // addonBefore: "丰度排名top",
-                          placeholder: "请输入1-20内的整数",
+                          value: tip_glpm,
+                          labelName: "进化距离",
+                          placeholder: "取值范围：0.001-0.500",
                           onChange: e =>
-                            this.selectChange("unitNumber", e.target.value),
+                            this.selectChange("tip_glpm", e.target.value),
                           labelNameStyle: {
                             color: "rgba(0, 0, 0, 0.4)"
                           },
@@ -717,53 +733,40 @@ class GraPhlAn extends Component {
                           }
                         }}
                       />
-                    </div>
-                    <div style={{ marginTop: 30 }}>节点标记</div>
-                    <div style={{ marginTop: 15 }}>
-                      <SelectAnalysisComponent
-                        value={shape}
-                        selectOptionsArr={[
-                          "phylum",
-                          "class",
-                          "order",
-                          "family",
-                          "genus",
-                          "species"
-                        ]}
-                        labelName="形状"
-                        selectChange={value =>
-                          this.selectChange("shape", value)
-                        }
-                        isValue={true}
-                      />
                       <InputAddonComponent
                         {...{
-                          value: name,
-                          labelName: "名称",
-                          placeholder: "请输入1-20内的整数",
+                          value: top,
+                          labelName: "丰度大小",
+                          addonBefore: "TOP",
+                          placeholder: "取值范围：10-500",
                           onChange: e =>
-                            this.selectChange("name", e.target.value),
+                            this.selectChange("top", e.target.value),
                           labelNameStyle: {
                             color: "rgba(0, 0, 0, 0.4)"
                           },
                           inputStyle: {
                             width: 180,
-                            marginLeft: 72
+                            marginLeft: 45
+                          },
+                          inputAddonStyle: {
+                            marginTop: 20
                           }
                         }}
                       />
+                    </div>
+                    <div>
                       <RadioWordwrap
                         {...{
-                          value: dataProcess,
+                          value: calculation,
                           labelName: "数据处理",
                           radioArr: [
                             {
-                              name: "无",
-                              value: "None"
+                              name: "组内样本求均值",
+                              value: "sample"
                             },
                             {
                               name: "按组求总体平均值",
-                              value: "have"
+                              value: "group"
                             }
                           ],
                           radioStyle: {
@@ -773,7 +776,10 @@ class GraPhlAn extends Component {
                             marginRight: 44,
                             color: "rgba(0, 0, 0, 0.4)"
                           },
-                          radioChange: e => this.selectChange("dataProcess", e)
+                          radioChange: e => this.selectChange("calculation", e),
+                          radioGroupSubStyle: {
+                            marginRight: 0
+                          }
                         }}
                       />
                     </div>
@@ -805,6 +811,21 @@ class GraPhlAn extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
+                          <div className="form-details">
+                            <span
+                              className="form-label"
+                              style={{ verticalAlign: "super" }}
+                            >
+                              图表类型
+                            </span>
+                            <div className="form-element">
+                              <SelectedIcon
+                                selectClick={this.selectClick}
+                                selected={selected}
+                                iconSelectedArr={iconSelectedArr}
+                              />
+                            </div>
+                          </div>
                           <SelectComponent
                             labelName="点的颜色"
                             selectOptionsArr={["AAAS", "NPG"]}
@@ -816,33 +837,6 @@ class GraPhlAn extends Component {
                                 "color_name"
                               )
                             }
-                          />
-                          <CheckboxComponent
-                            {...{
-                              labelName: "图表样式",
-                              checked: chartSet.com_experience,
-                              checkboxName: "添加差异比较和检验",
-                              checkboxChartChange: value =>
-                                this.checkboxChartChange(
-                                  value,
-                                  "chartSet",
-                                  "com_experience"
-                                )
-                            }}
-                          />
-                          <SelectColpickComponent
-                            {...{
-                              colorId: "color-button-chart",
-                              labelName: "形状颜色",
-                              selectValue: chartSet.shape,
-                              selectArr: ["星形", "三角形"],
-                              selectChange: value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "shape"
-                                )
-                            }}
                           />
                         </div>
                       </div>

@@ -88,7 +88,7 @@ const BetaAnalysisIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>UPGMA聚类分析</span>
+            <span>层次聚类分析</span>
           </div>
           <div className="introduce-content">
             <div>

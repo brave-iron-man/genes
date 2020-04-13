@@ -161,7 +161,7 @@ class PrintPreview extends Component {
               color: "rgba(0, 0, 0, 0.6)"
             },
             {
-              title: "UPGMA聚类分析",
+              title: "层次聚类分析",
               key: "fourth_node_three",
               color: "rgba(0, 0, 0, 0.6)"
             },
@@ -1194,7 +1194,7 @@ class PrintPreview extends Component {
                       className="details-contents-body-title"
                       id="fourth_node_three"
                     >
-                      UPGMA聚类分析
+                      层次聚类分析
                     </div>
                     <div className="details-contents-body-contents">
                       <p>

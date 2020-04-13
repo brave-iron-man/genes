@@ -255,9 +255,11 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/graPhlAn",
-        name: "GraPhlAn进化树图",
-        key: "graPhlAn",
+        path: "/phyTree",
+        // path: "/graPhlAn",
+        name: "进化树图",
+        key: "phyTree",
+        // key: "graPhlAn",
         selected: false
       },
       {
@@ -331,23 +333,25 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/UPGMA",
-        name: "UPGMA聚类分析",
-        key: "UPGMA",
+        path: "/hclust",
+        // path: "/UPGMA",
+        name: "层次聚类分析",
+        key: "hclust",
+        // key: "UPGMA",
         selected: false
       },
       {
         path: "/differenceAnalysis",
-        name: "组间差异显著性分析",
+        name: "组间差异分析",
         key: "differenceAnalysis",
         selected: false
-      },
-      {
-        path: "/adonisAnalysis",
-        name: "Adonis差异分析",
-        key: "adonisAnalysis",
-        selected: false
       }
+      // {
+      //   path: "/adonisAnalysis",
+      //   name: "Adonis差异分析",
+      //   key: "adonisAnalysis",
+      //   selected: false
+      // }
     ]
   },
   {

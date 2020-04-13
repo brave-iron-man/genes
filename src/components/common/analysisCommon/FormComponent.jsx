@@ -30,7 +30,7 @@ class SelectComponent extends Component {
       defaulBool,
       labelClass
     } = this.props;
-    let changeValue = defaulBool ? { value: value } : { defaultValue: value };
+    let changeValue = defaulBool ? { defaultValue: value } : { value: value };
     return (
       <div className="form-details">
         <span className={labelClass ? "form-label-width" : "form-label"}>

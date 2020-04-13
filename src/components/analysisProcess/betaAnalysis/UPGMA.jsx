@@ -4,7 +4,7 @@ import $ from "jquery";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import { customPanelStyle, reD } from "../../../utils/utils";
+import { customPanelStyle } from "../../../utils/utils";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -35,6 +35,7 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const reD = /^([1-9][0-9]*)*$/;
 const exportArr = [
   {
     value: "下载 png",
@@ -49,17 +50,7 @@ const exportArr = [
     type: "svg"
   }
 ];
-const fontFamilyArr = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
-];
+const fontFamilyArr = ["sans", "serif", "mono"];
 
 const fontsizeArr = [
   "10",
@@ -77,50 +68,52 @@ const fontsizeArr = [
 
 const chartSet = {
   // color_name: "first_color"
-  color_species: "AAAS",
-  color_group: "AAAS",
-  bar_value: "yes",
-  species: "10",
-  object_name: "yes"
+  color_name1: "AAAS",
+  color_name2: "NPG",
+  bar: "1",
+  top: "10",
+  taxa_italic: "italic"
 };
 const themeSet = {
-  main_title: "",
-  main_title_font: "Arial",
-  main_title_size: "13",
+  main_title: "Boxplots of Alpha Diversity Indices",
+  main_title_font: "serif",
+  main_title_size: "15",
   main_title_color: "#000000",
-  main_text: "",
-  main_text_font: "Arial",
-  main_text_size: "13",
-  main_text_color: "#000000"
+  subtitle1: "Tree plot",
+  subtitle2: "Bar plot",
+  subtitle_font: "serif",
+  subtitle_size: "14",
+  subtitle_color: "#000000",
+  subtitle_bk: "#cccccc"
 };
 const xAxisSet = {
-  x_title_font: "Arial",
-  x_title_size: "13",
-  x_title_color: "#000000"
+  x_text_font: "serif",
+  x_text_size: "10",
+  x_text_color: "#000000"
 };
 const yAxisSet = {
-  y_title_font: "Arial",
-  y_title_size: "13",
-  y_title_color: "#000000"
+  y_text_font: "serif",
+  y_text_size: "10",
+  y_text_color: "#000000"
 };
 const legendSet = {
-  l_title: "",
-  l_title_font: "Arial",
-  l_title_size: "13",
-  l_title_color: "#000000",
-  l_text: "",
-  l_text_font: "Arial",
-  l_text_size: "13",
-  l_text_color: "#000000",
-  species_family: "Arial",
-  species_size: "13",
-  group_family: "Arial",
-  group_size: "13",
-  color_species: "#000000",
-  color_group: "#000000"
+  legend_title: "Taxa",
+  legend_title_font: "sans",
+  legend_title_size: "14",
+  legend_title_color: "#000000",
+  legend_title2: "Groups",
+  legend_title_font2: "sans",
+  legend_title_size2: "14",
+  legend_title_color2: "#000000",
+  legend_text_font: "sans",
+  legend_text_size: "12",
+  legend_text_font2: "sans",
+  legend_text_size2: "12",
+  legend_text_color: "#000000",
+  legend_text_color2: "#000000"
 };
 const long_chapter = "4_beta_div/4.3_hclust";
-const chapter = "3_hclust";
+const chapter = "hclust";
 class UPGMA extends Component {
   constructor(props) {
     super(props);
@@ -151,6 +144,9 @@ class UPGMA extends Component {
           txt: "添加网格线"
         }
       ],
+      img_data: "",
+      download: {},
+      tre_url: "",
 
       recordValue: "origin",
       newPlan: true,
@@ -167,7 +163,11 @@ class UPGMA extends Component {
       store.getState().paramData.param_data.project_id;
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.hclustRecord({
+      project_id: this.project_id
+    });
+  }
   componentWillUnmount() {
     removeColPickMethod();
   }
@@ -179,7 +179,7 @@ class UPGMA extends Component {
   selectChartChange = (value, obj_name, name) => {
     let { chartSet } = this.state;
     if (obj_name === "chartSet") {
-      if (name === "species" && value.length && !reD.test(value)) {
+      if (name === "top" && value.length && !reD.test(value)) {
         return;
       }
       chartSet[name] = value;
@@ -224,47 +224,47 @@ class UPGMA extends Component {
         }
       } else {
         if (type === "font") {
-          themeSet["main_text_font"] = value;
+          themeSet["subtitle_font"] = value;
         } else {
-          themeSet["main_text_size"] = value;
+          themeSet["subtitle_size"] = value;
         }
       }
     } else if (obj_name === "xAxisSet") {
       if (type === "font") {
-        xAxisSet["x_title_font"] = value;
+        xAxisSet["x_text_font"] = value;
       } else {
-        xAxisSet["x_title_size"] = value;
+        xAxisSet["x_text_size"] = value;
       }
     } else if (obj_name === "yAxisSet") {
       if (type === "font") {
-        yAxisSet["y_title_font"] = value;
+        yAxisSet["y_text_font"] = value;
       } else {
-        yAxisSet["y_title_size"] = value;
+        yAxisSet["y_text_size"] = value;
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["l_title_font"] = value;
+          legendSet["legend_title_font"] = value;
         } else {
-          legendSet["l_title_size"] = value;
+          legendSet["legend_title_size"] = value;
         }
       } else if (style === "tag") {
         if (type === "font") {
-          legendSet["l_text_font"] = value;
+          legendSet["legend_title_font2"] = value;
         } else {
-          legendSet["l_text_size"] = value;
+          legendSet["legend_title_size2"] = value;
         }
       } else if (style === "species") {
         if (type === "font") {
-          legendSet.species_family = value;
+          legendSet.legend_text_font = value;
         } else {
-          legendSet.species_size = value;
+          legendSet.legend_text_size = value;
         }
       } else {
         if (type === "font") {
-          legendSet.group_family = value;
+          legendSet.legend_text_font2 = value;
         } else {
-          legendSet.group_size = value;
+          legendSet.legend_text_size2 = value;
         }
       }
     }
@@ -315,7 +315,12 @@ class UPGMA extends Component {
         this.bindColpickMethods(
           "#color-button-theme-text",
           "themeSet",
-          "main_text_color"
+          "subtitle_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-theme-subtitle_bk",
+          "themeSet",
+          "subtitle_bk"
         );
       });
     }
@@ -324,7 +329,7 @@ class UPGMA extends Component {
         this.bindColpickMethods(
           "#color-button-xAxis",
           "xAxisSet",
-          "x_title_color"
+          "x_text_color"
         );
       });
     }
@@ -333,7 +338,7 @@ class UPGMA extends Component {
         this.bindColpickMethods(
           "#color-button-yAxis",
           "yAxisSet",
-          "y_title_color"
+          "y_text_color"
         );
       });
     }
@@ -342,35 +347,50 @@ class UPGMA extends Component {
         this.bindColpickMethods(
           "#color-button-legend-title",
           "legendSet",
-          "l_title_color"
+          "legend_title_color"
         );
         this.bindColpickMethods(
           "#color-button-legend-text",
           "legendSet",
-          "l_text_color"
+          "legend_title_color2"
         );
         this.bindColpickMethods(
           "#color-button-legend-species",
           "legendSet",
-          "color_species"
+          "legend_text_color"
         );
         this.bindColpickMethods(
           "#color-button-legend-group",
           "legendSet",
-          "color_group"
+          "legend_text_color2"
         );
       });
     }
   };
 
   downloadTables = () => {
-    window.location.href = this.state.tre_down_link;
+    window.location.href = this.state.tre_url;
   };
   submitClick = () => {
-    return;
     let smap = [];
-    let { treat, resultArr, method, c_level } = this.state;
-    if (!resultArr.length) return;
+    let {
+      treat,
+      resultArr,
+      dm,
+      method,
+      taxa,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet
+    } = this.state;
+    if (!resultArr.length) {
+      return;
+    } else if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
+      message.warn("请输入正确的物种数！");
+      return;
+    }
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -388,26 +408,33 @@ class UPGMA extends Component {
       message.warn("分组不能少于两个且总样品数不能少于3个！");
       return;
     }
-    handleFetchPostJson(processApi.pcoa, {
+    handleFetchPostJson(processApi.hclust, {
       project_id: this.project_id,
       treat: treat,
       chapter: chapter,
       smap: smap,
       jmap: jmap,
-      method: method,
-      c_level: c_level
+      dm,
+      method,
+      taxa,
+      plot_data: {
+        ...chartSet,
+        ...themeSet,
+        ...xAxisSet,
+        ...yAxisSet,
+        ...legendSet
+      }
     }).then(res => {
       if (res && res.data && res.data.code === 2000) {
-        message.success("运行成功！");
         this.setState({
           recordValue: res.data.rnumber
         });
-        this.pcoaPlot(
+        this.hclustRecord(
           {
             project_id: this.project_id,
             record: res.data.rnumber
           },
-          "exist"
+          "run"
         );
       } else {
         message.error(res.data.message);
@@ -415,95 +442,92 @@ class UPGMA extends Component {
     });
   };
 
-  pcoaPlot = (params, type) => {
-    let symbolObj = {};
-    let selectLeftArr = [];
-    let { checkedArr, selected, iconSelectedArr } = this.state;
-    this.setState({
-      loading: true
-    });
-    handleFetchPostJson(processApi.pcoa_plot, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let matrixData = res.data.table.table_data || [];
-        let sampleData = res.data.show_data || [];
-        let originalMatrix = dataReorganization(matrixData);
-        let originalSample = dataReorganization(sampleData);
-        res.data.table.list.forEach((item, index) => {
-          legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
-          symbolObj[item.group] = d3.symbolCircle;
-          selectLeftArr.push({
-            name: item.group,
-            value: `.subsymbol-pca${index}`
-          });
-          groupIndex[item.group] = index;
-        });
-        checkedArr.forEach((item, index) => {
-          checkedArr[index].checked = false;
-          selected[index] = index ? false : true;
-        });
-        checkedArr[1].disabled = res.data.table.line_add ? false : true;
-
-        iconSelectedArr[1].disabled =
-          res.data.table.type === "one" ? true : false;
-        iconSelectedArr[2].disabled =
-          res.data.table.type !== "three" ? true : false;
-        this.setState(
-          {
-            selected,
-            symbolObj,
-            selectLeftArr,
-            loading: false,
-            reSet: true,
-            checkedArr,
-            axisType: "PC1_PC2",
-            selectLeftValue: "A",
-            selectRightValue: "circle",
-            startIndex: 0,
-            endIndex: 1,
-            iconSelectedArr,
-            chartSet: { ...chartSet },
-            themeSet: { ...themeSet },
-            xAxisSet: { ...xAxisSet },
-            yAxisSet: { ...yAxisSet },
-            c_level: res.data.c_level,
-            method: res.data.dist,
-            lineAdd: res.data.table.line_add,
-            chartType: res.data.table.type,
-            xyAxis: res.data.table.axis,
-            title: res.data.table.var,
-            width: this.container.clientWidth,
-            height: this.container.clientHeight,
-            selectLeftValue: res.data.table.list[0].group,
-            initialData: this.dataTransform(res.data.table.list),
-            columns: originalMatrix.columns,
-            originalData: originalMatrix.data,
-            dataSource: originalMatrix.data,
-            columns_backend: originalMatrix.columns,
-            plainOptions: originalMatrix.plainOptions,
-            matrixTable: originalMatrix,
-            sampleTable: originalSample
-          },
-          () => {
-            if (type === "exist") {
-              this.chartUpdate();
-            } else {
-              this.drawPCA();
-            }
-            this.setState({
-              reSet: false
-            });
-          }
-        );
-      } else {
-        message.error(res.data.message);
+  // 获取数据
+  hclustRecord = (params, type) => {
+    handleFetchPostJson(processApi.hclust_record, params).then(res => {
+      if (res.data.code === 2000) {
+        let download = {
+          png: res.data.show_data.png_url,
+          pdf: res.data.show_data.pdf_url,
+          svg: res.data.show_data.svg_url
+        };
         this.setState({
-          loading: false
+          download,
+          chartSet: {
+            ...chartSet
+          },
+          themeSet: {
+            ...themeSet
+          },
+          xAxisSet: {
+            ...xAxisSet
+          },
+          yAxisSet: {
+            ...yAxisSet
+          },
+          legendSet: {
+            ...legendSet
+          },
+          dm: res.data.dm,
+          taxa: res.data.taxa,
+          method: res.data.method,
+          tre_url: res.data.show_data.tre_url,
+          img_data: res.data.show_data.img_data
         });
+        if (type) {
+          message.success(`${type === "run" ? "运行成功！" : "更新成功！"}`);
+        }
+      } else {
+        message.error(res.data.message);
       }
     });
   };
 
-  updateChart = () => {};
+  // 数据更新
+  hclusPlot = () => {
+    const {
+      recordValue,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet
+    } = this.state;
+    if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
+      message.warn("请输入正确的物种数！");
+      return;
+    }
+    handleFetchPostJson(processApi.hclust_plot, {
+      project_id: this.project_id,
+      record: recordValue === "origin" ? null : recordValue,
+      plot_data: {
+        ...chartSet,
+        ...themeSet,
+        ...xAxisSet,
+        ...yAxisSet,
+        ...legendSet
+      }
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let obj =
+          recordValue === "origin"
+            ? {
+                project_id: this.project_id
+              }
+            : {
+                project_id: this.project_id,
+                record: recordValue
+              };
+        this.hclustRecord(obj, "update");
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  updateChart = () => {
+    this.hclusPlot();
+  };
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
@@ -527,22 +551,13 @@ class UPGMA extends Component {
       activeKey: "2",
       recordValue: value
     });
-    this.pcoaPlot(params, "exist");
+    this.hclustRecord(params);
   };
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height } = this.state;
-    const svg = document.querySelector("#svg");
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "距离矩阵与PCoA分析",
-      type: type,
-      size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    const { download } = this.state;
+    location.href = download[type];
   };
   // 新建分组方案回调
   createPlan = () => {
@@ -567,14 +582,15 @@ class UPGMA extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
+      img_data
     } = this.state;
 
     return (
       <div className="analysis-container">
         <HeaderComponent
           firstTitle="Beta多样性分析"
-          secondTitle="UPGMA聚类分析"
+          secondTitle="层次聚类分析"
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -615,6 +631,7 @@ class UPGMA extends Component {
                       }}
                     />
                   </div>
+                  <Zmage src={img_data} style={{ width: "100%" }} />
                 </div>
               </TabPane>
               <TabPane
@@ -790,24 +807,24 @@ class UPGMA extends Component {
                           <SelectComponent
                             labelName="物种颜色"
                             selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_species}
+                            value={chartSet.color_name1}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "color_species"
+                                "color_name1"
                               )
                             }
                           />
                           <SelectComponent
                             labelName="分组颜色"
                             selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_group}
+                            value={chartSet.color_name2}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "color_group"
+                                "color_name2"
                               )
                             }
                           />
@@ -825,16 +842,16 @@ class UPGMA extends Component {
                           <RadioWordwrap
                             {...{
                               labelName: "柱状图",
-                              value: chartSet.bar_value,
+                              value: chartSet.bar,
                               radioChange: value =>
                                 this.selectChartChange(
                                   value,
                                   "chartSet",
-                                  "bar_value"
+                                  "bar"
                                 ),
                               radioArr: [
-                                { name: "显示", value: "yes" },
-                                { name: "不显示", value: "no" }
+                                { name: "显示", value: "1" },
+                                { name: "不显示", value: "0" }
                               ],
                               labelNameStyle: {
                                 fontFamily: "PingFang-SC-Medium, PingFang-SC",
@@ -850,13 +867,13 @@ class UPGMA extends Component {
                           <InputAddonComponent
                             {...{
                               labelName: "物种数",
-                              inputValue: chartSet.species,
+                              inputValue: chartSet.top,
                               placeholder: "取值范围：5-50",
                               onChange: e =>
                                 this.selectChartChange(
                                   e.target.value,
                                   "chartSet",
-                                  "species"
+                                  "top"
                                 ),
                               inputAddonStyle: {
                                 marginTop: 30
@@ -869,16 +886,16 @@ class UPGMA extends Component {
                           <RadioWordwrap
                             {...{
                               labelName: "物种名斜体",
-                              value: chartSet.object_name,
+                              value: chartSet.taxa_italic,
                               radioChange: value =>
                                 this.selectChartChange(
                                   value,
                                   "chartSet",
-                                  "object_name"
+                                  "taxa_italic"
                                 ),
                               radioArr: [
-                                { name: "是", value: "yes" },
-                                { name: "否", value: "no" }
+                                { name: "是", value: "italic" },
+                                { name: "否", value: "plain" }
                               ],
                               labelNameStyle: {
                                 fontFamily: "PingFang-SC-Medium, PingFang-SC",
@@ -902,6 +919,7 @@ class UPGMA extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="主标题样式"
+                          isImage={true}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button-theme-title"}
                           inputChartChange={value =>
@@ -922,19 +940,88 @@ class UPGMA extends Component {
                             );
                           }}
                         />
-                        <TitleModalComponent
+
+                        <div>副标题样式</div>
+                        <InputAddonComponent
+                          {...{
+                            labelName: "标题1",
+                            inputValue: themeSet.subtitle1,
+                            onChange: e =>
+                              this.inputChartChange(
+                                e.target.value,
+                                "themeSet",
+                                "subtitle1"
+                              ),
+                            inputAddonStyle: {
+                              marginTop: 30,
+                              marginBottom: 30
+                            },
+                            inputStyle: {
+                              marginLeft: 54
+                            }
+                          }}
+                        />
+                        <InputAddonComponent
+                          {...{
+                            labelName: "标题2",
+                            inputValue: themeSet.subtitle2,
+                            onChange: e =>
+                              this.inputChartChange(
+                                e.target.value,
+                                "themeSet",
+                                "subtitle2"
+                              ),
+                            inputAddonStyle: {
+                              marginTop: 30,
+                              marginBottom: 30
+                            },
+                            inputStyle: {
+                              marginLeft: 54
+                            }
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "字体",
+                            selectLeftValue: themeSet.subtitle_font,
+                            selectRightValue: themeSet.subtitle_size,
+                            selectLeftArr: ["sans", "serif", "mono"],
+                            selectRightArr: ["12", "13", "14", "15", "16"],
+                            selectLeftChange: value =>
+                              this.selecteOtherChange(
+                                value,
+                                "font",
+                                "themeSet",
+                                "tag"
+                              ),
+                            selectRightChange: value =>
+                              this.selecteOtherChange(
+                                value,
+                                "fontSize",
+                                "themeSet",
+                                "tag"
+                              ),
+                            selectStyle: {
+                              marginLeft: 62
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            bg_color={themeSet.subtitle_color}
+                            color_button={"color-button-theme-text"}
+                            label_name="颜色"
+                          />
+                        </div>
+                        {/* <TitleModalComponent
                           modalTitle="副标题样式"
-                          bg_color={themeSet.main_text_color}
+                          bg_color={themeSet.subtitle_color}
                           color_button={"color-button-theme-text"}
                           inputChartChange={value =>
-                            this.inputChartChange(
-                              value,
-                              "themeSet",
-                              "main_text"
-                            )
+                            this.inputChartChange(value, "themeSet", "subtitle")
                           }
-                          fontsizeValue={themeSet.main_text_size}
-                          fontValue={themeSet.main_text_font}
+                          fontsizeValue={themeSet.subtitle_size}
+                          fontValue={themeSet.subtitle_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -943,7 +1030,14 @@ class UPGMA extends Component {
                               "tag"
                             );
                           }}
-                        />
+                        /> */}
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            bg_color={themeSet.subtitle_bk}
+                            color_button={"color-button-theme-subtitle_bk"}
+                            label_name="背景颜色"
+                          />
+                        </div>
                       </div>
                     </Panel>
                     <Panel
@@ -954,11 +1048,12 @@ class UPGMA extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           type="tag"
+                          isImage={true}
                           modalTitle="标签格式"
-                          bg_color={xAxisSet.x_title_color}
+                          bg_color={xAxisSet.x_text_color}
                           color_button={"color-button-xAxis"}
-                          fontsizeValue={xAxisSet.x_title_size}
-                          fontValue={xAxisSet.x_title_font}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type, "xAxisSet");
                           }}
@@ -973,11 +1068,12 @@ class UPGMA extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           type="tag"
+                          isImage={true}
                           modalTitle="标签格式"
-                          bg_color={yAxisSet.y_title_color}
+                          bg_color={yAxisSet.y_text_color}
                           color_button={"color-button-yAxis"}
-                          fontsizeValue={yAxisSet.y_title_size}
-                          fontValue={yAxisSet.y_title_font}
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type, "yAxisSet");
                           }}
@@ -992,13 +1088,18 @@ class UPGMA extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="分组图例"
-                          bg_color={legendSet.l_title_color}
+                          isImage={true}
+                          bg_color={legendSet.legend_title_color}
                           color_button={"color-button-legend-title"}
                           inputChartChange={value =>
-                            this.inputChartChange(value, "legendSet", "l_title")
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title"
+                            )
                           }
-                          fontsizeValue={legendSet.l_title_size}
-                          fontValue={legendSet.l_title_font}
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -1011,10 +1112,10 @@ class UPGMA extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "标签字体",
-                            selectLeftValue: legendSet.species_family,
-                            selectRightValue: legendSet.species_size,
+                            selectLeftValue: legendSet.legend_text_font,
+                            selectRightValue: legendSet.legend_text_size,
                             selectLeftArr: fontFamilyArr,
-                            selectRightArr: fontsizeArr,
+                            selectRightArr: ["10", "11", "12", "13", "14"],
                             selectLeftChange: value =>
                               this.selecteOtherChange(
                                 value,
@@ -1042,20 +1143,26 @@ class UPGMA extends Component {
                         />
                         <div className="adjustment-form-container">
                           <ColpickComponent
-                            bg_color={legendSet.color_species}
+                            bg_color={legendSet.legend_text_color}
                             color_button={"color-button-legend-species"}
                             label_name="颜色"
                           />
                         </div>
+                        {/* 物种图例 */}
                         <TitleModalComponent
                           modalTitle="物种图例"
-                          bg_color={legendSet.l_title_color}
+                          isImage={true}
+                          bg_color={legendSet.legend_title_color2}
                           color_button={"color-button-legend-text"}
                           inputChartChange={value =>
-                            this.inputChartChange(value, "legendSet", "l_text")
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title2"
+                            )
                           }
-                          fontsizeValue={legendSet.l_text_size}
-                          fontValue={legendSet.l_text_font}
+                          fontsizeValue={legendSet.legend_title_size2}
+                          fontValue={legendSet.legend_title_font2}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -1068,10 +1175,10 @@ class UPGMA extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "标签字体",
-                            selectLeftValue: legendSet.group_family,
-                            selectRightValue: legendSet.group_size,
+                            selectLeftValue: legendSet.legend_text_font2,
+                            selectRightValue: legendSet.legend_text_size2,
                             selectLeftArr: fontFamilyArr,
-                            selectRightArr: fontsizeArr,
+                            selectRightArr: ["10", "11", "12", "13", "14"],
                             selectLeftChange: value =>
                               this.selecteOtherChange(
                                 value,
@@ -1099,7 +1206,7 @@ class UPGMA extends Component {
                         />
                         <div className="adjustment-form-container">
                           <ColpickComponent
-                            bg_color={legendSet.color_group}
+                            bg_color={legendSet.legend_text_color2}
                             color_button={"color-button-legend-group"}
                             label_name="颜色"
                           />

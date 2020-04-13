@@ -34,7 +34,9 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const reD = /^\d+$/;
+// const reD = /^\d*\.?\d*$/;
+const reD = /^([1-9][0-9]*)*$/;
+// const reSD = /^([1-9][0-9]*)?$|^([1-9]+[0-9]*(\.[0-9]+)?)?$|^([0]\.[0-9]+)?$/;
 
 const exportArr = [
   {
@@ -50,37 +52,36 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const chartSet = {
-  color_way: "AAAS",
-  color_group: "AAAS",
-  color_unit: "AAAS",
-  taxon_number: "10",
-  species: true,
-  other_color: "#000000"
+  color_type: "group",
+  color_name1: "AAAS",
+  color_name2: "NPG",
+  top: "10",
+  taxa_italic: "italic",
+  col_other: "#cccccc"
 };
 const themeSet = {
-  main_title: "",
-  main_title_font: "Arial",
+  main_title: "Taxonomic Tree in Packed Circles",
+  main_title_font: "serif",
   main_title_size: "13",
   main_title_color: "#000000"
 };
 const unitSet = {
-  u_level: "none",
-  u_amount: "20",
-  u_title_font: "Arial",
-  u_title_size: "13",
-  u_title_color: "#000000"
+  label_level: "class",
+  label_num: "20",
+  label_font: "serif",
+  label_size: "15",
+  label_col: "#000000"
 };
 const legendSet = {
-  l_title_one: "",
-  l_title_two: "",
-  l_title_font: "Arial",
-  l_title_size: "13",
-  l_title_color: "#000000",
-  l_text_font: "Arial",
-  l_text_size: "13",
-  l_text_color: "#000000"
+  legend_title1: "Group|Taxa",
+  legend_title2: "Taxonomic levels",
+  legend_title_font: "sans",
+  legend_title_size: "14",
+  legend_title_color: "#000000",
+  legend_text_font: "sans",
+  legend_text_size: "12",
+  legend_text_color: "#000000"
 };
 const long_chapter = "2_compositon/2.3_taxa_tree";
 const chapter = "taxa_tree";
@@ -109,10 +110,10 @@ class ClassificationTree extends Component {
         ...legendSet
       },
       img_data: "",
-      download: [],
+      download: {},
 
       level_max: "genus",
-      abund_aft: "0.0005",
+      abund_top: "100",
       calculation: "sample",
 
       recordValue: "origin",
@@ -164,8 +165,8 @@ class ClassificationTree extends Component {
   };
 
   selectChange = (name, value) => {
-    if (name === "abund_aft") {
-      if (value.length && !reD.test(value)) {
+    if (name === "abund_top") {
+      if (!reD.test(value)) {
         return;
       }
     }
@@ -177,9 +178,17 @@ class ClassificationTree extends Component {
   selectChartChange = (value, obj_name, name) => {
     const { chartSet, legendSet } = this.state;
     if (obj_name === "chartSet") {
-      if (name === "taxon_number") {
+      if (name === "top") {
         if (value.length && !reD.test(value)) {
           return;
+        }
+      }
+      if (name === "color_type") {
+        if (value === "group") {
+          chartSet.color_name2 = "NPG";
+          chartSet.top = "10";
+        } else {
+          chartSet.color_name1 = "AAAS";
         }
       }
       chartSet[name] = value;
@@ -221,22 +230,22 @@ class ClassificationTree extends Component {
       }
     } else if (obj_name === "unitSet") {
       if (type === "font") {
-        unitSet["u_title_font"] = value;
+        unitSet["label_font"] = value;
       } else {
-        unitSet["u_title_size"] = value;
+        unitSet["label_size"] = value;
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["l_title_font"] = value;
+          legendSet["legend_title_font"] = value;
         } else {
-          legendSet["l_title_size"] = value;
+          legendSet["legend_title_size"] = value;
         }
       } else {
         if (type === "font") {
-          legendSet["l_text_font"] = value;
+          legendSet["legend_text_font"] = value;
         } else {
-          legendSet["l_text_size"] = value;
+          legendSet["legend_text_size"] = value;
         }
       }
     }
@@ -280,7 +289,7 @@ class ClassificationTree extends Component {
         this.bindColpickMethods(
           "#color-button-chartSet",
           "chartSet",
-          "other_color"
+          "col_other"
         );
       });
     }
@@ -295,11 +304,7 @@ class ClassificationTree extends Component {
     }
     if (key.includes("unitSet")) {
       this.setState({}, () => {
-        this.bindColpickMethods(
-          "#color-button-unit",
-          "unitSet",
-          "u_title_color"
-        );
+        this.bindColpickMethods("#color-button-unit", "unitSet", "label_col");
       });
     }
     if (key.includes("legendSet")) {
@@ -307,21 +312,37 @@ class ClassificationTree extends Component {
         this.bindColpickMethods(
           "#color-button-legend-title",
           "legendSet",
-          "l_title_color"
+          "legend_title_color"
         );
         this.bindColpickMethods(
           "#color-button-legend-text",
           "legendSet",
-          "l_text_color"
+          "legend_text_color"
         );
       });
     }
   };
 
+  // 运行
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr, level_max, abund_aft, calculation } = this.state;
-    if (!resultArr.length) return;
+    let {
+      chartSet,
+      themeSet,
+      unitSet,
+      legendSet,
+      treat,
+      resultArr,
+      level_max,
+      abund_top,
+      calculation
+    } = this.state;
+    if (!resultArr.length) {
+      return;
+    } else if (!(abund_top >= 20 && abund_top <= 1000)) {
+      message.error("请输入正确的OTU/ASV丰度！");
+      return;
+    }
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -346,51 +367,116 @@ class ClassificationTree extends Component {
       smap: smap,
       jmap: jmap,
       level_max,
-      abund_aft,
-      calculation
+      calculation,
+      abund_aft: abund_top,
+      plot_data: {
+        ...chartSet,
+        ...themeSet,
+        ...unitSet,
+        label_size: (unitSet.label_size / 10).toString(),
+        ...legendSet
+      }
     }).then(res => {
-      // if (res && res.data && res.data.code === 2000) {
-      //   message.success("运行成功！");
-      //   this.setState({
-      //     recordValue: res.data.rnumber
-      //   });
-      //   this.pcoaPlot(
-      //     {
-      //       project_id: this.project_id,
-      //       record: res.data.rnumber
-      //     },
-      //     "exist"
-      //   );
-      // } else {
-      //   message.error(res.data.message);
-      // }
-    });
-  };
-
-  taxaRecord = (params, type) => {
-    handleFetchPostJson(processApi.taxa_record, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let download = [
-          {
-            png: res.data.result.png_url,
-            pdf: res.data.result.pdf_url,
-            svg: res.data.result.svg_url
-          }
-        ];
-        this.setState({
-          download,
-          img_data: res.data.result.img_data,
-          level_max: res.data.level_max,
-          abund_aft: res.data.abund_aft,
-          calculation: res.data.calculation
-        });
+      if (res && res.data && res.data.code === 2000) {
+        message.success(
+          <span>
+            分析任务已提交，请稍后选择刷新! <br />
+            记录号为：{res.data.rnumber}
+          </span>
+        );
+        // this.setState({
+        //   recordValue: res.data.rnumber
+        // });
+        // this.taxaRecord({
+        //   project_id: this.project_id,
+        //   record: res.data.rnumber
+        // });
       } else {
         message.error(res.data.message);
       }
     });
   };
 
-  updateChart = () => {};
+  // 获取数据
+  taxaRecord = (params, type) => {
+    handleFetchPostJson(processApi.taxa_record, params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let download = {
+          png: res.data.result.png_url,
+          pdf: res.data.result.pdf_url,
+          svg: res.data.result.svg_url
+        };
+        this.setState({
+          download,
+          chartSet: {
+            ...chartSet
+          },
+          themeSet: {
+            ...themeSet
+          },
+          unitSet: {
+            ...unitSet
+          },
+          legendSet: {
+            ...legendSet
+          },
+          img_data: res.data.result.img_data,
+          level_max: res.data.level_max,
+          abund_top: res.data.abund_aft,
+          calculation: res.data.calculation
+        });
+        if (type) {
+          message.success("更新成功！");
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  // 更新
+  taxaPlot = () => {
+    const { recordValue, chartSet, themeSet, unitSet, legendSet } = this.state;
+    handleFetchPostJson(processApi.taxa_plot, {
+      project_id: this.project_id,
+      record: recordValue === "origin" ? null : recordValue,
+      plot_data: {
+        ...chartSet,
+        ...themeSet,
+        ...unitSet,
+        label_size: (unitSet.label_size / 10).toString(),
+        ...legendSet
+      }
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let obj = {};
+        if (recordValue === "origin") {
+          obj = {
+            project_id: this.project_id
+          };
+        } else {
+          obj = {
+            project_id: this.project_id,
+            record: recordValue
+          };
+        }
+        this.taxaRecord(obj, "update");
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+  updateChart = () => {
+    const { chartSet, themeSet, unitSet, legendSet } = this.state;
+    if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
+      message.warn("请填写正确的分类单元数目!");
+      return;
+    } else if (!(unitSet.label_num >= 5 && unitSet.label_num <= 50)) {
+      message.warn("请填写正确的分类单元标签数目!");
+      return;
+    }
+    this.taxaPlot();
+  };
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
@@ -414,22 +500,13 @@ class ClassificationTree extends Component {
       activeKey: "2",
       recordValue: value
     });
-    this.pcoaPlot(params, "exist");
+    this.taxaRecord(params);
   };
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height } = this.state;
-    const svg = document.querySelector("#svg");
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "距离矩阵与PCoA分析",
-      type: type,
-      size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    const { download } = this.state;
+    location.href = download[type];
   };
   // 新建分组方案回调
   createPlan = () => {
@@ -451,7 +528,7 @@ class ClassificationTree extends Component {
       columns,
       dataSource,
       level_max,
-      abund_aft,
+      abund_top,
       calculation,
       chartSet,
       themeSet,
@@ -500,7 +577,7 @@ class ClassificationTree extends Component {
                         exportArr: exportArr
                       }}
                     />
-                    <img src={img_data} style={{ width: "100%" }} />
+                    <Zmage src={img_data} style={{ width: "100%" }} />
                   </div>
                 </div>
               </TabPane>
@@ -577,10 +654,10 @@ class ClassificationTree extends Component {
                       <InputAddonComponent
                         {...{
                           labelName: "OTU/ASV丰度",
-                          placeholder: "取值范围 0-0.005",
-                          inputValue: abund_aft,
+                          placeholder: "取值范围20-1000",
+                          inputValue: abund_top,
                           onChange: e =>
-                            this.selectChange("abund_aft", e.target.value),
+                            this.selectChange("abund_top", e.target.value),
                           inputStyle: {
                             width: 179
                           },
@@ -657,39 +734,53 @@ class ClassificationTree extends Component {
                           <SelectComponent
                             labelName="着色方式"
                             labelClass={true}
-                            selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_way}
+                            selectOptionsArr={[
+                              "group",
+                              "phylum",
+                              "class",
+                              "order",
+                              "family",
+                              "genus",
+                              "species"
+                            ]}
+                            value={chartSet.color_type}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "color_way"
+                                "color_type"
                               )
                             }
                           />
                           <SelectComponent
                             labelName="分组颜色"
                             labelClass={true}
+                            disabled={
+                              chartSet.color_type !== "group" ? true : false
+                            }
                             selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_group}
+                            value={chartSet.color_name1}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "color_group"
+                                "color_name1"
                               )
                             }
                           />
                           <SelectComponent
                             labelName="分类单元颜色"
                             labelClass={true}
+                            disabled={
+                              chartSet.color_type === "group" ? true : false
+                            }
                             selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_unit}
+                            value={chartSet.color_name2}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "color_unit"
+                                "color_name2"
                               )
                             }
                           />
@@ -697,12 +788,14 @@ class ClassificationTree extends Component {
                             {...{
                               labelName: "分类单元数目",
                               placeholder: "取值范围：5-50",
-                              inputValue: chartSet.taxon_number,
+                              disabled:
+                                chartSet.color_type === "group" ? true : false,
+                              inputValue: chartSet.top,
                               onChange: e =>
                                 this.selectChartChange(
                                   e.target.value,
                                   "chartSet",
-                                  "taxon_number"
+                                  "top"
                                 ),
                               inputStyle: {
                                 width: 219,
@@ -712,22 +805,22 @@ class ClassificationTree extends Component {
                           />
                           <ColpickComponent
                             labelClass={true}
-                            bg_color={chartSet.other_color}
+                            bg_color={chartSet.col_other}
                             color_button={"color-button-chartSet"}
                             label_name="Other颜色"
                           />
                           <RadioWordwrap
                             {...{
-                              value: chartSet.species,
-                              labelName: "数据处理",
+                              value: chartSet.taxa_italic,
+                              labelName: "物种名斜体",
                               radioArr: [
                                 {
                                   name: "是",
-                                  value: true
+                                  value: "italic"
                                 },
                                 {
                                   name: "否",
-                                  value: false
+                                  value: "plain"
                                 }
                               ],
                               radioStyle: {
@@ -742,7 +835,11 @@ class ClassificationTree extends Component {
                                 color: "rgba(0, 0, 0, 0.6)"
                               },
                               radioChange: e =>
-                                this.selectChartChange(e, "chartSet", "species")
+                                this.selectChartChange(
+                                  e,
+                                  "chartSet",
+                                  "taxa_italic"
+                                )
                             }}
                           />
                         </div>
@@ -756,6 +853,7 @@ class ClassificationTree extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="文本样式"
+                          isImage={true}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button"}
                           inputChartChange={value =>
@@ -782,21 +880,21 @@ class ClassificationTree extends Component {
                         <div className="adjustment-form-container">
                           <SelectComponent
                             selectOptionsArr={[
-                              "none",
                               "phylum",
                               "class",
                               "order",
                               "family",
                               "genus",
-                              "species"
+                              "species",
+                              "none"
                             ]}
-                            value={unitSet.u_level}
+                            value={unitSet.label_level}
                             labelName="水平"
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "unitSet",
-                                "u_level"
+                                "label_level"
                               )
                             }
                           />
@@ -808,9 +906,10 @@ class ClassificationTree extends Component {
                               this.inputChartChange(
                                 e.target.value,
                                 "unitSet",
-                                "u_amount"
+                                "label_num"
                               ),
-                            value: unitSet.u_amount,
+                            placeholder: "取值范围5-50",
+                            value: unitSet.label_num,
                             inputStyle: {
                               width: 220,
                               marginLeft: 62
@@ -819,10 +918,11 @@ class ClassificationTree extends Component {
                         />
                         <TitleModalComponent
                           type="tag"
-                          bg_color={unitSet.u_title_color}
+                          isImage={true}
+                          bg_color={unitSet.label_col}
                           color_button={"color-button-unit"}
-                          fontsizeValue={unitSet.u_title_size}
-                          fontValue={unitSet.u_title_font}
+                          fontsizeValue={unitSet.label_size}
+                          fontValue={unitSet.label_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type, "unitSet");
                           }}
@@ -844,9 +944,9 @@ class ClassificationTree extends Component {
                                 this.inputChartChange(
                                   e.target.value,
                                   "legendSet",
-                                  "l_title_one"
+                                  "legend_title1"
                                 ),
-                              value: legendSet.l_title_one,
+                              value: legendSet.legend_title1,
                               inputStyle: {
                                 width: 220,
                                 marginLeft: 54
@@ -862,9 +962,9 @@ class ClassificationTree extends Component {
                               this.inputChartChange(
                                 e.target.value,
                                 "legendSet",
-                                "l_title_two"
+                                "legend_title2"
                               ),
-                            value: legendSet.l_title_two,
+                            value: legendSet.legend_title2,
                             inputStyle: {
                               width: 220,
                               marginLeft: 54
@@ -873,21 +973,24 @@ class ClassificationTree extends Component {
                         />
                         <TitleModalComponent
                           type="tag"
-                          bg_color={legendSet.l_title_color}
+                          modalTitle="标题样式"
+                          isImage={true}
+                          bg_color={legendSet.legend_title_color}
                           color_button={"color-button-legend-title"}
-                          fontsizeValue={legendSet.l_title_size}
-                          fontValue={legendSet.l_title_font}
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type, "legendSet");
                           }}
                         />
                         <TitleModalComponent
                           type="tag"
+                          isImage={true}
                           modalTitle="标签样式"
-                          bg_color={legendSet.l_text_color}
+                          bg_color={legendSet.legend_text_color}
                           color_button={"color-button-legend-text"}
-                          fontsizeValue={legendSet.l_text_size}
-                          fontValue={legendSet.l_text_font}
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type, "legendSet");
                           }}
