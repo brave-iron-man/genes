@@ -780,7 +780,7 @@ class MetabolicPathwayAnalysis extends Component {
       base_record: this.state.base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success("运行成功！");
+        message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
           recordValue: res.data.rnumber
         });

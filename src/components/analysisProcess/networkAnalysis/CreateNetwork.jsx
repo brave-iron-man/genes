@@ -615,10 +615,13 @@ class CreateNetwork extends Component {
       neg_r: neg_r
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success("运行成功，稍后手动刷新");
+        message.success(
+          `分析任务已提交，记录号为：${res.data.rnumber},请稍后选择刷新`
+        );
         this.setState({
           //recordValue: res.data.rnumber
         });
+
         // this.sequence({
         //   project_id: this.state.project_id,
         //   record: res.data.rnumber

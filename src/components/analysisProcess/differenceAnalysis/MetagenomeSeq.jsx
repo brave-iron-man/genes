@@ -1,10 +1,9 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Select, Input } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -12,15 +11,13 @@ import {
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod,
-  renderOptionMethod
+  removeColPickMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   SelectAnalysisComponent,
   SelectComponent,
   InputAnalysisComponent,
-  InputAddonAnalysisComponent,
   RadioAnalysisComponent,
   InputOtherComponent,
   RadioComponent,
@@ -76,32 +73,34 @@ class MetagenomeSeq extends Component {
         taxa_italic: "italic",
         top_text_font: "sans",
         top_text_size: "12",
-        top_text_color: "#000000"
+        top_text_color: "#000000",
+        point_size: "1"
       },
       themeSet: {
         main_title: "",
-        main_title_font: "Arial",
+        main_title_font: "serif",
         main_title_size: "12",
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "",
-        x_title_font: "Arial",
+        x_title_font: "serif",
         x_title_size: "12",
         x_text_size: "12",
-        x_text_font: "Arial",
+        x_text_font: "serif",
         x_text_rotate: "60",
         x_title_color: "#000000",
         x_text_color: "#000000"
       },
       yAxisSet: {
         y_title: "",
-        y_title_font: "Arial",
+        y_title_font: "serif",
         y_title_size: "12",
         y_text_size: "12",
-        y_text_font: "Arial",
+        y_text_font: "serif",
         y_title_color: "#000000",
-        y_text_color: "#000000"
+        y_text_color: "#000000",
+        y_text_rotate: "60"
       },
       treat: "",
       recordValue: "origin",
@@ -113,13 +112,59 @@ class MetagenomeSeq extends Component {
 
       calculation: "group",
       abund_aft: "0",
-      grp_up: "B",
-      grp_down: "A",
-      thres: "0.3"
+      grp_up: "",
+      grp_down: "",
+      thres: "0.3",
+      groupArr: [],
+
+      img_data: "",
+      png_url: "",
+      pdf_url: "",
+      svg_url: "",
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.sequence({
+      project_id: this.state.project_id
+    });
+  }
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
 
   selectChartChange = (value, obj_name, name) => {
     const { chartSet, xAxisSet } = this.state;
@@ -131,9 +176,15 @@ class MetagenomeSeq extends Component {
   };
 
   selectChange = (name, value) => {
-    this.setState({
-      [name]: value
-    });
+    if (name === "grp_up" && value === this.state.grp_down) {
+      message.warning("上调组与对照组不能相同");
+    } else if (name === "grp_down" && value === this.state.grp_up) {
+      message.warning("上调组与对照组不能相同");
+    } else {
+      this.setState({
+        [name]: value
+      });
+    }
   };
 
   inputAnalysisChange = (name, value) => {
@@ -174,7 +225,6 @@ class MetagenomeSeq extends Component {
 
   selecteOtherChange = (value, type, obj_name, style) => {
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
-    console.log("hello");
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
@@ -303,15 +353,30 @@ class MetagenomeSeq extends Component {
   }
 
   submitClick = () => {
-    return false;
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    if (this.state.groupArr.length < 2) {
+      message.warning("分组数必须大于等于2");
+      return false;
+    }
     let smap = [];
-    let { method, test, treat, resultArr } = this.state;
+    let {
+      calculation,
+      abund_aft,
+      grp_up,
+      grp_down,
+      thres,
+      treat,
+      resultArr
+    } = this.state;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
       arr: resultArr,
-      method: method,
-      test: test
+      calculation: calculation,
+      abund_aft: abund_aft,
+      grp_up: grp_up,
+      grp_down: grp_down,
+      thres: thres
     };
     arr = arr.filter(item => item.status === true);
     arr.forEach(item => {
@@ -322,24 +387,32 @@ class MetagenomeSeq extends Component {
       });
     });
 
-    handleFetchPostJson("imdiv/path2taxa/", {
+    const plot_data = Object.assign({}, chartSet, themeSet, xAxisSet, yAxisSet);
+
+    handleFetchPostJson("imdiv/metagenomeseq/", {
       project_id: this.state.project_id,
       treat: treat,
       chapter: chapter,
       smap: smap,
       jmap: jmap,
-      method: method,
-      test: test
+      calculation: calculation,
+      abund_aft: abund_aft,
+      grp_up: grp_up,
+      grp_down: grp_down,
+      thres: thres,
+      plot_data: plot_data
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success("运行成功！");
-        this.setState({
-          recordValue: res.data.rnumber
-        });
-        this.sequence({
-          project_id: this.state.project_id,
-          record: res.data.rnumber
-        });
+        message.success(
+          `分析任务已提交，记录号为：${res.data.rnumber},请稍后选择刷新`
+        );
+        // this.setState({
+        //   recordValue: res.data.rnumber
+        // });
+        // this.sequence({
+        //   project_id: this.state.project_id,
+        //   record: res.data.rnumber
+        // });
       } else {
         message.error(res.data.message);
       }
@@ -351,14 +424,32 @@ class MetagenomeSeq extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
+    handleFetchPostJson("imdiv/metaseq_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({}, () => {
-          this.setState({
-            reSet: false
-          });
-          this.resizeChange();
-        });
+        const xls_data = res.data.result.xls_data;
+        xls_data[0].unshift("OTU_ID");
+        const originalResponse = dataReorganization(xls_data);
+        this.setState(
+          {
+            img_data: res.data.result.img_data,
+            png_url: res.data.result.png_url,
+            pdf_url: res.data.result.pdf_url,
+            svg_url: res.data.result.svg_url,
+
+            reSet: true,
+            loading: false,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -369,16 +460,26 @@ class MetagenomeSeq extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.method
+    const groupArr = [];
+    arr.forEach(item => {
+      if (item.status) {
+        groupArr.push(item.group);
+      }
+    });
+    let obj = params.thres
       ? {}
       : {
-          method: "bray_curtis",
-          test: "permanova"
+          calculation: "group",
+          abund_aft: "0",
+          thres: "0.3",
+          grp_up: groupArr[0],
+          grp_down: groupArr[1]
         };
     this.setState({
       ...obj,
       ...other,
-      resultArr: arr
+      resultArr: arr,
+      groupArr: groupArr
     });
   };
 
@@ -408,6 +509,25 @@ class MetagenomeSeq extends Component {
     }));
   };
 
+  updateChart = () => {
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const plot_data = Object.assign({}, themeSet, chartSet, xAxisSet, yAxisSet);
+    let params = {
+      project_id: this.state.project_id,
+      record: this.state.recordValue,
+      plot_data: plot_data
+    };
+    handleFetchPostJson("imdiv/metaseq_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        message.success(
+          `绘图成功，记录号为：${res.data.rnumber},请稍后选择刷新`
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
   render() {
     const {
       chartSet,
@@ -423,7 +543,14 @@ class MetagenomeSeq extends Component {
       abund_aft,
       grp_up,
       grp_down,
-      thres
+      thres,
+      groupArr,
+      img_data,
+
+      dataSource,
+      columns,
+      loading,
+      plainOptions
     } = this.state;
 
     return (
@@ -465,7 +592,13 @@ class MetagenomeSeq extends Component {
                     }}
                   />
                 </div>
-                <div className="project-overview"></div>
+                <div className="project-overview">
+                  <div className="image-container">
+                    <div className="image">
+                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
+                    </div>
+                  </div>
+                </div>
               </TabPane>
               <TabPane
                 tab={
@@ -476,7 +609,23 @@ class MetagenomeSeq extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title=" MetagenomeSeq分析表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="MetagenomeSeq分析表"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -511,7 +660,7 @@ class MetagenomeSeq extends Component {
 
                     <SelectAnalysisComponent
                       value={grp_up}
-                      selectOptionsArr={["A", "B", "C", "D", "E", "F"]}
+                      selectOptionsArr={groupArr}
                       labelName="上调组"
                       selectChange={value => this.selectChange("grp_up", value)}
                       isValue={true}
@@ -519,7 +668,7 @@ class MetagenomeSeq extends Component {
 
                     <SelectAnalysisComponent
                       value={grp_down}
-                      selectOptionsArr={["A", "B", "C", "D", "E", "F"]}
+                      selectOptionsArr={groupArr}
                       labelName="对照组"
                       selectChange={value =>
                         this.selectChange("grp_down", value)
@@ -826,6 +975,7 @@ class MetagenomeSeq extends Component {
                           }
                           fontsizeValue={xAxisSet.x_title_size}
                           fontValue={xAxisSet.x_title_font}
+                          isImage={true}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -842,6 +992,7 @@ class MetagenomeSeq extends Component {
                           color_button={"color-button-xAxis-text"}
                           type="tag"
                           isRotate={true}
+                          isImage={true}
                           rotateValue={xAxisSet.x_text_rotate}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}
@@ -877,6 +1028,7 @@ class MetagenomeSeq extends Component {
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
                           fontsizeValue={yAxisSet.y_title_size}
+                          isImage={true}
                           fontValue={yAxisSet.y_title_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
@@ -894,6 +1046,9 @@ class MetagenomeSeq extends Component {
                           color_button={"color-button-yAxis-text"}
                           type="tag"
                           fontsizeValue={yAxisSet.y_text_size}
+                          isRotate={true}
+                          isImage={true}
+                          rotateValue={yAxisSet.y_text_rotate}
                           fontValue={yAxisSet.y_text_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
@@ -903,6 +1058,13 @@ class MetagenomeSeq extends Component {
                               "tag"
                             );
                           }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "yAxisSet",
+                              "y_text_rotate"
+                            )
+                          }
                         />
                       </div>
                     </Panel>

@@ -4,7 +4,6 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import {
   SelectAnalysisComponent,
   SelectOwnComponent,
@@ -83,6 +82,12 @@ class LEfSe extends Component {
       
       
       */
+      method: "0",
+      lda: "2",
+      wilcoxon: "0",
+      wilcoxon_test: "1",
+      abund_pre: "0",
+      calculate: "group",
 
       activeKey: "1",
       /*
@@ -204,6 +209,18 @@ class LEfSe extends Component {
   }
 
   componentDidMount() {}
+
+  radioChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  inputAnalysisChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
 
   /*
 
@@ -595,7 +612,7 @@ class LEfSe extends Component {
       test: test
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success("运行成功！");
+        message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
           recordValue: res.data.rnumber
         });
@@ -635,7 +652,7 @@ class LEfSe extends Component {
     let obj = params.method
       ? {}
       : {
-          method: "bray_curtis",
+          method: "0",
           test: "permanova"
         };
     this.setState({
@@ -651,7 +668,7 @@ class LEfSe extends Component {
     let obj = params.method
       ? {}
       : {
-          method: "bray_curtis",
+          method: "0",
           test: "permanova"
         };
     this.setState({
@@ -677,7 +694,9 @@ class LEfSe extends Component {
   };
 
   // 绘图导出或打印文件
-  exportFile = type => {};
+  exportFile = type => {
+    window.location.href = this.state[`${type}_url`];
+  };
 
   createPlan1 = () => {
     this.setState(state => ({
@@ -713,7 +732,14 @@ class LEfSe extends Component {
       recordValue,
       renameVisible,
       renameArr,
-      selectValue
+      selectValue,
+
+      method,
+      lda,
+      wilcoxon,
+      wilcoxon_test,
+      abund_pre,
+      calculate
     } = this.state;
 
     return (
@@ -835,61 +861,83 @@ class LEfSe extends Component {
 
                     <RadioAnalysisComponent
                       labelName="比较策略"
-                      radioValue={""}
+                      radioValue={method}
                       radioList={[
-                        { value: "all-against-all", name: "all-against-all" },
+                        { value: "0", name: "all-against-all" },
                         {
-                          value: "one-against-all",
+                          value: "1",
                           name: "one-against-all"
                         }
                       ]}
-                      // radioChange={this.radioChange}
+                      radioChange={value => {
+                        this.radioChange("method", value);
+                      }}
                       isValue={true}
                     />
 
                     <InputAnalysisComponent
-                      inputValue={""}
+                      inputValue={lda}
                       inputAnalysisChange={value => {
-                        // this.inputAnalysisChange("pos_r", value);
+                        this.inputAnalysisChange("lda", value);
                       }}
                       labelName="LDA阈值"
-                      placeholder="取值范围：1~5"
+                      placeholder="取值范围：1~5整数"
                     />
 
                     <InputAnalysisComponent
-                      inputValue={""}
+                      inputValue={abund_pre}
                       inputAnalysisChange={value => {
-                        // this.inputAnalysisChange("pos_r", value);
+                        this.inputAnalysisChange("abund_pre", value);
                       }}
                       labelName="丰度过滤阈值"
-                      placeholder="取值范围：0~0.01"
+                      placeholder="取值范围：0~0.01小数"
+                    />
+
+                    <RadioAnalysisComponent
+                      labelName="Wilcoxon检验"
+                      radioValue={wilcoxon_test}
+                      radioList={[
+                        { value: "1", name: "是" },
+                        {
+                          value: "0",
+                          name: "否"
+                        }
+                      ]}
+                      radioChange={value => {
+                        this.radioChange("wilcoxon_test", value);
+                      }}
+                      isValue={true}
                     />
 
                     <RadioAnalysisComponent
                       labelName="检验比较方式"
-                      radioValue={""}
+                      radioValue={wilcoxon}
                       radioList={[
-                        { value: "严格", name: "严格" },
+                        { value: "1", name: "严格" },
                         {
-                          value: "宽松",
+                          value: "0",
                           name: "宽松"
                         }
                       ]}
-                      // radioChange={this.radioChange}
+                      radioChange={value => {
+                        this.radioChange("wilcoxon", value);
+                      }}
                       isValue={true}
                     />
 
                     <RadioAnalysisComponent
                       labelName="数据处理"
-                      radioValue={""}
+                      radioValue={calculate}
                       radioList={[
-                        { value: "严格", name: "组内样本求均值" },
+                        { value: "sample", name: "组内样本求均值" },
                         {
-                          value: "宽松",
+                          value: "group",
                           name: "按组求总体平均值"
                         }
                       ]}
-                      // radioChange={this.radioChange}
+                      radioChange={value => {
+                        this.radioChange("calculate", value);
+                      }}
                       isValue={true}
                       isOtherStyle={true}
                     />
