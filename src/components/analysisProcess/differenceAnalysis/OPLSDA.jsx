@@ -2619,7 +2619,7 @@ class PcoaAnalysis extends Component {
                   style={{
                     minHeight: "480px",
                     overflow: "auto",
-                    display: "inline-table",
+                    // display: "inline-table",
                     width: "100%",
                     height: "100%"
                   }}
