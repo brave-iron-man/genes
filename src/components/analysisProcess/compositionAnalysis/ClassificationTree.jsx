@@ -408,7 +408,8 @@ class ClassificationTree extends Component {
   // 获取数据
   taxaRecord = (params, type) => {
     let obj = type
-      ? {
+      ? {}
+      : {
           chartSet: {
             ...chartSet
           },
@@ -421,8 +422,7 @@ class ClassificationTree extends Component {
           legendSet: {
             ...legendSet
           }
-        }
-      : {};
+        };
     handleFetchPostJson(processApi.taxa_record, params).then(res => {
       if (res.data && res.data.code === 2000) {
         let download = {

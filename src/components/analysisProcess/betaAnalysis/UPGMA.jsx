@@ -445,7 +445,8 @@ class UPGMA extends Component {
   // 获取数据
   hclustRecord = (params, type) => {
     let obj = type
-      ? {
+      ? {}
+      : {
           chartSet: {
             ...chartSet
           },
@@ -461,8 +462,7 @@ class UPGMA extends Component {
           legendSet: {
             ...legendSet
           }
-        }
-      : {};
+        };
     handleFetchPostJson(processApi.hclust_record, params).then(res => {
       if (res.data.code === 2000) {
         let download = {
@@ -811,6 +811,7 @@ class UPGMA extends Component {
                         <div className="adjustment-form-container">
                           <SelectComponent
                             labelName="物种颜色"
+                            defaulBool={true}
                             selectOptionsArr={["AAAS", "NPG"]}
                             value={chartSet.color_name1}
                             selectChartChange={value =>
@@ -823,6 +824,7 @@ class UPGMA extends Component {
                           />
                           <SelectComponent
                             labelName="分组颜色"
+                            defaulBool={true}
                             selectOptionsArr={["AAAS", "NPG"]}
                             value={chartSet.color_name2}
                             selectChartChange={value =>
