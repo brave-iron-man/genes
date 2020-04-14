@@ -303,7 +303,7 @@ class ConstructionNetwork extends Component {
     handleFetchPostJson("imdiv/network_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         this.setState({
-          img_data: res.data.result.img_data,
+          img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
           png_url: res.data.result.png_url,
           pdf_url: res.data.result.pdf_url,
           svg_url: res.data.result.svg_url,
@@ -422,7 +422,7 @@ class ConstructionNetwork extends Component {
                 <div className="project-overview">
                   <div className="image-container">
                     <div className="image">
-                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
+                      <Zmage src={img_data} />
                     </div>
                   </div>
                 </div>
