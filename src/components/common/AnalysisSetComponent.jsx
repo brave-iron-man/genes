@@ -41,9 +41,16 @@ export default class AnalysisSetComponent extends PureComponent {
 
   componentDidMount() {
     this.treatLink();
-    this.groupDetail("origin", {
-      project_id: this.props.project_id
-    });
+    if (this.props.tag) {
+      this.groupDetail("origin", {
+        project_id: this.props.project_id,
+        tag: true
+      });
+    } else {
+      this.groupDetail("origin", {
+        project_id: this.props.project_id
+      });
+    }
   }
   componentDidUpdate(prevProps, prevState) {
     // console.log(prevProps.recordValue);
@@ -51,22 +58,50 @@ export default class AnalysisSetComponent extends PureComponent {
     // console.log(this.props.recordValue);
     // console.log(this.state.recordValue);
     let value = this.state.recordValue;
-    let { recordValue, newPlan } = this.props;
+    let { recordValue, newPlan, tag, isFirst, isSecond } = this.props;
+    this.setState({
+      isFirst: isFirst,
+      isSecond: isSecond
+    });
     if (recordValue === "origin" && value !== recordValue) {
-      this.groupDetail("origin", {
-        project_id: this.props.project_id
-      });
+      if (tag) {
+        this.groupDetail("origin", {
+          project_id: this.props.project_id,
+          tag: true
+        });
+      } else {
+        this.groupDetail("origin", {
+          project_id: this.props.project_id
+        });
+      }
     } else if (value !== recordValue) {
-      this.groupDetail("record", {
-        chapter: this.props.chapter,
-        record_id: this.props.recordValue,
-        project_id: this.props.project_id
-      });
+      if (tag) {
+        this.groupDetail("record", {
+          chapter: this.props.chapter,
+          record_id: this.props.recordValue,
+          project_id: this.props.project_id,
+          tag: true
+        });
+      } else {
+        this.groupDetail("record", {
+          chapter: this.props.chapter,
+          record_id: this.props.recordValue,
+          project_id: this.props.project_id
+        });
+      }
     }
     if (newPlan !== prevProps.newPlan) {
-      this.groupDetail("create", {
-        project_id: this.props.project_id
-      });
+      if (tag) {
+        this.groupDetail("create", {
+          project_id: this.props.project_id,
+          tag: true
+        });
+      } else {
+        this.groupDetail("create", {
+          project_id: this.props.project_id
+        });
+      }
+
       this.treatLink();
     }
     // if (recordValue) {
@@ -109,10 +144,23 @@ export default class AnalysisSetComponent extends PureComponent {
         typeof res.data.detail === "object"
       ) {
         if (type === "record") {
-          obj = {
-            planValue: res.data.detail.treat,
-            groupArr: res.data.detail.arr
-          };
+          if (this.state.isFirst) {
+            obj = {
+              planValue: res.data.detail.treat1,
+              groupArr: res.data.detail.arr1
+            };
+          } else if (this.state.isSecond) {
+            obj = {
+              planValue: res.data.detail.treat2,
+              groupArr: res.data.detail.arr2
+            };
+          } else {
+            obj = {
+              planValue: res.data.detail.treat,
+              groupArr: res.data.detail.arr
+            };
+          }
+
           this.props.saveAnalysisSet(res.data.detail);
         } else {
           let arr = [];

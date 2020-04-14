@@ -1,11 +1,10 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Radio, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import {
-  SelectAnalysisComponent,
   SelectOwnComponent,
   RadioAnalysisComponent,
   InputAnalysisComponent,
@@ -72,50 +71,15 @@ class LEfSe extends Component {
       renameArr: [],
       renameVisible: false,
 
-      /*
-      
-      
-      
-      
-      
-      
-      
-      
-      */
       method: "0",
       lda: "2",
       wilcoxon: "0",
       wilcoxon_test: "1",
       abund_pre: "0",
       calculate: "group",
-
-      isDisplay: true,
-
+      isDisplay: false,
       activeKey: "1",
-      /*
-      
-      
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      
-      
-      */
       chartSet_first: {
         color_name: "AAAS", //NPG
         level_max: "genus",
@@ -142,7 +106,7 @@ class LEfSe extends Component {
         legend_text_font: "serif",
         legend_text_size: "12",
         legend_text_color: "#000000",
-        legend_pos1: "right",
+        legend_pos: "right",
 
         legend_title2: "",
         legend_title_font2: "serif",
@@ -154,16 +118,14 @@ class LEfSe extends Component {
         legend_pos2: "right"
       },
 
-      /*
-      
-      */
-
       chartSet_second: {
         color_name: "AAAS", //NPG
         level_max: "genus",
         lda: "2",
         top: "200",
-        taxa_italic: "italic"
+        taxa_italic: "italic",
+        add_grid: true,
+        bar_width: 0.8
       },
       themeSet_second: {
         main_title: "",
@@ -206,11 +168,56 @@ class LEfSe extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000",
         legend_pos: "right"
-      }
+      },
+
+      img_data: "",
+      png_url: "",
+      pdf_url: "",
+      svg_url: "",
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.sequence({
+      project_id: this.state.project_id,
+      plot_type: this.state.selectValue == "first_image" ? 0 : 1
+    });
+  }
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
 
   radioChange = (name, value) => {
     this.setState({
@@ -224,12 +231,6 @@ class LEfSe extends Component {
     });
   };
 
-  /*
-
-
-
-
-*/
   selectChartChangeFirst = (value, obj_name, name) => {
     const { chartSet_first } = this.state;
     if (obj_name === "chartSet_first") {
@@ -310,7 +311,6 @@ class LEfSe extends Component {
 
   selecteOtherChangeFirst = (value, type, obj_name, style) => {
     const { themeSet_first, legendSet_first } = this.state;
-
     if (obj_name === "themeSet_first") {
       if (style === "title") {
         if (type === "font") {
@@ -344,7 +344,6 @@ class LEfSe extends Component {
 
   selecteOtherChangeSecond = (value, type, obj_name, style) => {
     const { themeSet_second, legendSet_second } = this.state;
-
     if (obj_name === "themeSet_second") {
       if (style === "title") {
         if (type === "font") {
@@ -379,7 +378,6 @@ class LEfSe extends Component {
   inputChartChange = (value, obj_name, name) => {
     const xAxisSet = this.state.xAxisSet;
     const yAxisSet = this.state.yAxisSet;
-
     if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     } else {
@@ -390,7 +388,6 @@ class LEfSe extends Component {
   selecteOtherChange = (value, type, obj_name, style) => {
     const xAxisSet = this.state.xAxisSet;
     const yAxisSet = this.state.yAxisSet;
-
     if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
@@ -504,7 +501,6 @@ class LEfSe extends Component {
         );
       });
     }
-
     if (key.includes("legendSet_second")) {
       this.setState({}, () => {
         this.bindColpickMethodsSecond(
@@ -519,7 +515,6 @@ class LEfSe extends Component {
         );
       });
     }
-
     if (key.includes("xAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -571,10 +566,29 @@ class LEfSe extends Component {
   };
 
   submitClick = () => {
-    return false;
     let smap1 = [],
       smap2 = [];
-    let { method, test, treat1, treat2, resultArr1, resultArr2 } = this.state;
+    let {
+      treat1,
+      treat2,
+      resultArr1,
+      resultArr2,
+      method,
+      lda,
+      wilcoxon,
+      wilcoxon_test,
+      abund_pre,
+      calculate,
+      chartSet_first,
+      themeSet_first,
+      legendSet_first,
+      chartSet_second,
+      themeSet_second,
+      xAxisSet,
+      yAxisSet,
+      legendSet_second,
+      isDisplay
+    } = this.state;
     let arr1 = [...JSON.parse(JSON.stringify(resultArr1))];
     let arr2 = [...JSON.parse(JSON.stringify(resultArr2))];
     let jmap = {
@@ -583,7 +597,12 @@ class LEfSe extends Component {
       arr1: resultArr1,
       arr2: resultArr2,
       method: method,
-      test: test
+      lda: lda,
+      wilcoxon: wilcoxon,
+      wilcoxon_test: wilcoxon_test,
+      abund_pre: abund_pre,
+      calculate: calculate,
+      isDisplay: isDisplay
     };
     arr1 = arr1.filter(item => item.status === true);
     arr1.forEach(item => {
@@ -603,25 +622,152 @@ class LEfSe extends Component {
       });
     });
 
-    handleFetchPostJson("imdiv/path2taxa/", {
-      project_id: this.state.project_id,
-      treat: treat,
-      chapter: chapter,
-      smap1: smap1,
-      smap2: smap2,
-      jmap: jmap,
-      method: method,
-      test: test
-    }).then(res => {
+    if (isDisplay) {
+      const group1 = [],
+        group2 = [];
+      const newLength1 = [],
+        newLength2 = [];
+      const backup1 = [],
+        backup2 = [];
+      resultArr1.forEach(item => {
+        if (item.status) {
+          group1.push(item.group);
+          let length1 = [];
+          item.list.forEach(data => {
+            if (data.status) {
+              length1.push(data.value);
+              backup1.push(data.value);
+            }
+          });
+          newLength1.push(length1.length);
+        }
+      });
+      resultArr2.forEach(item => {
+        if (item.status) {
+          group2.push(item.group);
+          let length2 = [];
+          item.list.forEach(data => {
+            if (data.status) {
+              length2.push(data.value);
+              backup2.push(data.value);
+            }
+          });
+          newLength2.push(length2.length);
+        }
+      });
+
+      const first = newLength1.every(item => {
+        return item >= 3;
+      });
+      const second = newLength2.every(item => {
+        return item >= 3;
+      });
+
+      let isTrue = [];
+      backup1.forEach(item => {
+        if (backup2.indexOf(item) < 0) {
+          isTrue.push(false);
+        } else {
+          isTrue.push(true);
+        }
+      });
+
+      let isGroupName = [];
+      group1.forEach(item => {
+        if (group2.indexOf(item) < 0) {
+          isGroupName.push(false);
+        } else {
+          isGroupName.push(true);
+        }
+      });
+
+      if (treat1 === treat2) {
+        message.warn("一级分组与二级分组不能选择相同的分组");
+        return false;
+      }
+      if (isGroupName.indexOf(true) >= 0) {
+        message.warn("一级分组与二级分组分组方案对应的组名不能含有相同的");
+        return false;
+      }
+      if (group1.length < 2 || group2.length < 2) {
+        message.warn("一级分组与二级分组每组的分组数必须≥2");
+        return false;
+      }
+      if (!first || !second) {
+        message.warn("一级分组与二级分组每个组里面的样品数目都要≥3");
+      }
+      if (backup1.length !== backup2.length) {
+        message.warn("一级分组与二级分组里面的样品种类要完全一致");
+        return false;
+      }
+      if (backup1.length === backup2.length) {
+        if (isTrue.indexOf(false) >= 0) {
+          message.warn("一级分组与二级分组里面的样品种类要完全一致");
+          return false;
+        }
+      }
+    }
+
+    const bar_plot = Object.assign(
+      {},
+      chartSet_second,
+      themeSet_second,
+      xAxisSet,
+      yAxisSet,
+      legendSet_second
+    );
+    const branch_plot = Object.assign(
+      {},
+      chartSet_first,
+      themeSet_first,
+      legendSet_first
+    );
+    let params;
+    if (isDisplay) {
+      params = {
+        project_id: this.state.project_id,
+        chapter: chapter,
+        map: treat1,
+        map2: treat2,
+        map_detail: smap1,
+        map_detail2: smap2,
+        jmap: jmap,
+        method: method,
+        lda: lda,
+        wilcoxon: wilcoxon,
+        wilcoxon_test: wilcoxon_test,
+        abund_pre: abund_pre,
+        calculate: calculate,
+        plot_data: {
+          bar_plot: bar_plot,
+          branch_plot: branch_plot
+        }
+      };
+    } else {
+      params = {
+        project_id: this.state.project_id,
+        chapter: chapter,
+        map: treat1,
+        map_detail: smap1,
+        jmap: jmap,
+        method: method,
+        lda: lda,
+        wilcoxon: wilcoxon,
+        wilcoxon_test: wilcoxon_test,
+        abund_pre: abund_pre,
+        calculate: calculate,
+        plot_data: {
+          bar_plot: bar_plot,
+          branch_plot: branch_plot
+        }
+      };
+    }
+
+    handleFetchPostJson("imdiv/lefse/", params).then(res => {
       if (res && res.data.code === 2000) {
-        message.success(`分析成功，记录号为：${res.data.rnumber}`);
-        this.setState({
-          recordValue: res.data.rnumber
-        });
-        this.sequence({
-          project_id: this.state.project_id,
-          record: res.data.rnumber
-        });
+        message.success(
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
+        );
       } else {
         message.error(res.data.message);
       }
@@ -633,14 +779,30 @@ class LEfSe extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
+    handleFetchPostJson("imdiv/lefse_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        this.setState({}, () => {
-          this.setState({
-            reSet: false
-          });
-          this.resizeChange();
-        });
+        const xls_data = res.data.result.xls_data;
+        const originalResponse = dataReorganization(xls_data);
+        this.setState(
+          {
+            img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
+            png_url: res.data.result.png_url,
+            pdf_url: res.data.result.pdf_url,
+            svg_url: res.data.result.svg_url,
+            reSet: true,
+            loading: false,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -655,12 +817,17 @@ class LEfSe extends Component {
       ? {}
       : {
           method: "0",
-          test: "permanova"
+          lda: "2",
+          wilcoxon: "0",
+          wilcoxon_test: "1",
+          abund_pre: "0",
+          calculate: "group"
         };
     this.setState({
       ...obj,
       ...other,
-      resultArr1: arr
+      resultArr1: arr,
+      treat1: params.treat
     });
   };
 
@@ -671,12 +838,17 @@ class LEfSe extends Component {
       ? {}
       : {
           method: "0",
-          test: "permanova"
+          lda: "2",
+          wilcoxon: "0",
+          wilcoxon_test: "1",
+          abund_pre: "0",
+          calculate: "group"
         };
     this.setState({
       ...obj,
       ...other,
-      resultArr2: arr
+      resultArr2: arr,
+      treat2: params.treat
     });
   };
 
@@ -692,6 +864,7 @@ class LEfSe extends Component {
       activeKey: "2",
       recordValue: value
     });
+    params["plot_type"] = this.state.selectValue == "first_image" ? 0 : 1;
     this.sequence(params);
   };
 
@@ -712,38 +885,92 @@ class LEfSe extends Component {
     }));
   };
 
+  updateChart = () => {
+    const {
+      chartSet_first,
+      chartSet_second,
+      themeSet_first,
+      themeSet_second,
+      xAxisSet,
+      yAxisSet,
+      legendSet_first,
+      legendSet_second
+    } = this.state;
+
+    const bar_plot = Object.assign(
+      {},
+      chartSet_second,
+      themeSet_second,
+      xAxisSet,
+      yAxisSet,
+      legendSet_second
+    );
+
+    const branch_plot = Object.assign(
+      {},
+      chartSet_first,
+      themeSet_first,
+      legendSet_first
+    );
+
+    let params;
+    if (this.state.selectValue == "first_image") {
+      params = {
+        project_id: project_id,
+        record: this.state.recordValue,
+        plot_data: {
+          branch_plot: branch_plot
+        }
+      };
+    } else {
+      params = {
+        project_id: project_id,
+        record: this.state.recordValue,
+        plot_data: {
+          bar_plot: bar_plot
+        }
+      };
+    }
+
+    handleFetchPostJson("imdiv/lefse_plot/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        message.success(
+          `绘图成功，记录号为：${res.data.rnumber},请稍后选择刷新`
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
   render() {
     const {
       chartSet_first,
       themeSet_first,
       legendSet_first,
-
       chartSet_second,
       themeSet_second,
       xAxisSet,
       yAxisSet,
       legendSet_second,
-
-      /*
-      
-      
-      
-      */
       newPlan1,
       newPlan2,
       recordValue,
       renameVisible,
       renameArr,
       selectValue,
-
       method,
       lda,
       wilcoxon,
       wilcoxon_test,
       abund_pre,
       calculate,
-
-      isDisplay
+      isDisplay,
+      img_data,
+      dataSource,
+      columns,
+      loading,
+      plainOptions
     } = this.state;
 
     return (
@@ -805,7 +1032,13 @@ class LEfSe extends Component {
                     }}
                   />
                 </div>
-                <div className="project-overview"></div>
+                <div className="project-overview">
+                  <div className="image-container">
+                    <div className="image">
+                      <Zmage src={img_data} />
+                    </div>
+                  </div>
+                </div>
               </TabPane>
               <TabPane
                 tab={
@@ -816,7 +1049,23 @@ class LEfSe extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="LEfse分析表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="LEfse分析表"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -845,7 +1094,8 @@ class LEfSe extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet1
+                        saveAnalysisSet: this.saveAnalysisSet1,
+                        isFirst: true
                       }}
                     />
 
@@ -875,7 +1125,9 @@ class LEfSe extends Component {
                             long_chapter: long_chapter,
                             project_id: this.state.project_id,
                             recordValue: recordValue,
-                            saveAnalysisSet: this.saveAnalysisSet2
+                            saveAnalysisSet: this.saveAnalysisSet2,
+                            tag: true,
+                            isSecond: true
                           }}
                         />
                       </div>
@@ -1170,10 +1422,10 @@ class LEfSe extends Component {
                             fontValue={legendSet_first.legend_text_font}
                             isImage={true}
                             isLegend_pos={true}
-                            legend_pos={legendSet_first.legend_pos1}
+                            legend_pos={legendSet_first.legend_pos}
                             radioChartChange={value =>
                               this.radioChartChangeFirstLegend(
-                                "legend_pos1",
+                                "legend_pos",
                                 value
                               )
                             }

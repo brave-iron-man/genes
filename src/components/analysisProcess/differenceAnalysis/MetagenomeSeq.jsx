@@ -387,6 +387,35 @@ class MetagenomeSeq extends Component {
       });
     });
 
+    let group = [];
+    let newLength = [];
+    resultArr.forEach(item => {
+      if (item.status) {
+        group.push(item.group);
+        let length = [];
+        item.list.forEach(data => {
+          if (data.status) {
+            length.push(data.value);
+          }
+        });
+        newLength.push(length.length);
+      }
+    });
+
+    const isSamples = newLength.every(item => {
+      return item >= 3;
+    });
+
+    if (group.length < 2) {
+      message.warn("分组数必须≥2");
+      return false;
+    }
+
+    if (!isSamples) {
+      message.warn("每组的样品数目都要≥3");
+      return false;
+    }
+
     const plot_data = Object.assign({}, chartSet, themeSet, xAxisSet, yAxisSet);
 
     handleFetchPostJson("imdiv/metagenomeseq/", {
@@ -406,13 +435,6 @@ class MetagenomeSeq extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
         );
-        // this.setState({
-        //   recordValue: res.data.rnumber
-        // });
-        // this.sequence({
-        //   project_id: this.state.project_id,
-        //   record: res.data.rnumber
-        // });
       } else {
         message.error(res.data.message);
       }

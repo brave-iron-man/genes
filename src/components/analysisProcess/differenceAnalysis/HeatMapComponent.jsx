@@ -1423,6 +1423,30 @@ class HeatMapComponent extends Component {
       message.warn("对应分组不能为空！");
       return;
     }
+
+    let groups = [],
+      allSample = [];
+    resultArr.forEach(item => {
+      if (item.status) {
+        groups.push(item.group);
+        item.list.forEach(data => {
+          if (data.status) {
+            allSample.push(data.value);
+          }
+        });
+      }
+    });
+
+    if (groups.length < 1) {
+      message.warn("分组数必须≥1");
+      return false;
+    }
+
+    if (allSample.length < 3) {
+      message.warn("总样本数≥3");
+      return false;
+    }
+
     handleFetchPostJson("imdiv/heatmap/", {
       project_id: this.state.project_id,
       treat: treat,
