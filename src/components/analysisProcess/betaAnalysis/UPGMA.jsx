@@ -444,15 +444,8 @@ class UPGMA extends Component {
 
   // 获取数据
   hclustRecord = (params, type) => {
-    handleFetchPostJson(processApi.hclust_record, params).then(res => {
-      if (res.data.code === 2000) {
-        let download = {
-          png: res.data.show_data.png_url,
-          pdf: res.data.show_data.pdf_url,
-          svg: res.data.show_data.svg_url
-        };
-        this.setState({
-          download,
+    let obj = type
+      ? {
           chartSet: {
             ...chartSet
           },
@@ -467,12 +460,24 @@ class UPGMA extends Component {
           },
           legendSet: {
             ...legendSet
-          },
+          }
+        }
+      : {};
+    handleFetchPostJson(processApi.hclust_record, params).then(res => {
+      if (res.data.code === 2000) {
+        let download = {
+          png: res.data.show_data.png_url,
+          pdf: res.data.show_data.pdf_url,
+          svg: res.data.show_data.svg_url
+        };
+        this.setState({
+          ...obj,
+          download,
           dm: res.data.dm,
           taxa: res.data.taxa,
           method: res.data.method,
           tre_url: res.data.show_data.tre_url,
-          img_data: res.data.show_data.img_data
+          img_data: res.data.show_data.img_data + `?key=${new Date().getTime()}`
         });
         if (type) {
           message.success(`${type === "run" ? "运行成功！" : "更新成功！"}`);

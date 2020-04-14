@@ -407,15 +407,8 @@ class ClassificationTree extends Component {
 
   // 获取数据
   taxaRecord = (params, type) => {
-    handleFetchPostJson(processApi.taxa_record, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let download = {
-          png: res.data.result.png_url,
-          pdf: res.data.result.pdf_url,
-          svg: res.data.result.svg_url
-        };
-        this.setState({
-          download,
+    let obj = type
+      ? {
           chartSet: {
             ...chartSet
           },
@@ -427,14 +420,26 @@ class ClassificationTree extends Component {
           },
           legendSet: {
             ...legendSet
-          },
-          img_data: res.data.result.img_data,
+          }
+        }
+      : {};
+    handleFetchPostJson(processApi.taxa_record, params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let download = {
+          png: res.data.result.png_url,
+          pdf: res.data.result.pdf_url,
+          svg: res.data.result.svg_url
+        };
+        this.setState({
+          ...obj,
+          download,
+          img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
           level_max: res.data.level_max,
           abund_top: res.data.abund_aft,
           calculation: res.data.calculation
         });
         if (type) {
-          message.success("更新成功！");
+          message.success("更新任务已提交，请稍后选择刷新！");
         }
       } else {
         message.error(res.data.message);

@@ -131,8 +131,13 @@ const levelArr = [
   "none"
 ];
 const markerLevel = value => {
-  let index = levelArr.indexOf(value) + 1;
-  return levelArr.slice(0, index);
+  let index = levelArr.indexOf(value);
+  if (value === "none") {
+    return levelArr.slice(0, index);
+  } else {
+    index = index + 1;
+    return levelArr.slice(0, index);
+  }
 };
 const selected = [true, false];
 const iconSelectedArr = [
@@ -1214,7 +1219,10 @@ class GraPhlAn extends Component {
                           />
                           <SelectComponent
                             labelName="着色模式"
-                            selectOptionsArr={markerLevel(tax_glom)}
+                            selectOptionsArr={[
+                              ...markerLevel(tax_glom),
+                              "abund"
+                            ]}
                             value={chartSet.bar_type}
                             selectChartChange={value =>
                               this.selectChartChange(
@@ -1246,7 +1254,7 @@ class GraPhlAn extends Component {
                           />
                           <SelectComponent
                             labelName="填充颜色"
-                            selectOptionsArr={["AAAS", "RdBl"]}
+                            selectOptionsArr={["AAAS", "NPG"]}
                             value={chartSet.bar_fil}
                             selectChartChange={value =>
                               this.selectChartChange(
@@ -1270,7 +1278,10 @@ class GraPhlAn extends Component {
                           <div>分枝顶点</div>
                           <SelectComponent
                             labelName="展示水平"
-                            selectOptionsArr={markerLevel(tax_glom)}
+                            selectOptionsArr={[
+                              ...markerLevel(tax_glom),
+                              "none"
+                            ]}
                             value={chartSet.tip_type}
                             selectChartChange={value =>
                               this.selectChartChange(
@@ -1302,7 +1313,7 @@ class GraPhlAn extends Component {
                           />
                           <SelectComponent
                             labelName="填充颜色"
-                            selectOptionsArr={["AAAS", "red"]}
+                            selectOptionsArr={["AAAS", "NPG"]}
                             value={chartSet.tip_fil}
                             selectChartChange={value =>
                               this.selectChartChange(
@@ -1410,7 +1421,10 @@ class GraPhlAn extends Component {
                           <div>标记顶点</div>
                           <SelectComponent
                             labelName="标记水平"
-                            selectOptionsArr={markerLevel(tax_glom)}
+                            selectOptionsArr={[
+                              ...markerLevel(tax_glom),
+                              "none"
+                            ]}
                             value={chartSet.marker_level}
                             selectChartChange={value =>
                               this.selectChartChange(

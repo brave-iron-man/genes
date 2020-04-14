@@ -1735,6 +1735,8 @@ class PcoaAnalysis extends Component {
       chartSet,
       checkedArr
     } = this.state;
+    console.log(width);
+    console.log(height);
     let container = d3.select("#pcoa-container");
     let svg = container
       .append("svg")
