@@ -20,7 +20,9 @@ import {
   RadioWordwrap,
   SelectComponent,
   CheckboxComponent,
-  SelectColpickComponent
+  SelectColpickComponent,
+  ColpickComponent,
+  MultiSelectComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -55,47 +57,104 @@ const exportArr = [
 ];
 const flatArr = [
   {
-    name: "树文件",
-    type: "treeTable"
+    name: "丰度信息表",
+    type: "abundanceTable"
   },
   {
-    name: "差异OTU表格",
-    type: "otuTable"
-  },
-  {
-    name: "P值显著性分析表格",
-    type: "analysisTable"
+    name: "分类学信息表",
+    type: "taxonomicTable"
   }
 ];
 
 const chartSet = {
-  color_name: "AAAS",
-  color_shape: "#000000",
-  shape: "星形"
+  fan: "FALSE",
+  heatmap: "sample",
+  heatmap_fil: "RdBu",
+  heatmap_col: "#ffffff",
+  diff: "TRUE",
+  enrich_col: "#0000ff",
+  sig_col: "#ffc0cb",
+  bar: "abund",
+  bar_type: "phylum",
+  bar_top: "10",
+  bar_fil: "AAAS",
+  bar_fil_other: "#808080",
+  tip_type: "phylum",
+  tip_top: "10",
+  tip_fil: "AAAS",
+  tip_fil_other: "#000000",
+  tip_size: "1",
+  tip_label: "TRUE",
+  tip_label_font: "sans",
+  tip_label_size: "12",
+  tip_label_col: "#000000",
+  marker_level: "phylum",
+  marker_name: "none",
+  marker_fil: "#ff0000",
+  marker_col: "#000000",
+  marker_shape: "22",
+  marker_size: "2",
+  branch_col: "tip",
+  branch_size: "1",
+  taxa_italic: "italic"
 };
 const themeSet = {
-  main_title: "",
-  main_title_font: "Arial",
-  main_title_size: "13",
+  main_title: "Phylogenetic tree plot",
+  main_title_font: "serif",
+  main_title_size: "15",
   main_title_color: "#000000"
 };
-const legendSet = {
-  l_title: "",
-  l_title_font: "Arial",
-  l_title_size: "13",
-  l_title_color: "#000000",
-  l_text_font: "Arial",
-  l_text_size: "13",
-  l_text_color: "#000000"
+const xAxisSet = {
+  x_text_font: "sans",
+  x_text_size: "10",
+  x_text_color: "#000000",
+  x_text_rotate: "90"
 };
-const long_chapter = "2_compositon/2.4_graphlan";
-const chapter = "graphlan";
+const legendSet = {
+  heatmap_legend_title: "abundance",
+  bar_legend_title: "Taxa|abundance",
+  tip_legend_title: "Tips Taxa",
+  legend_title_font: "sans",
+  legend_title_size: "14",
+  legend_title_color: "#000000",
+  legend_text_font: "sans",
+  legend_text_size: "12",
+  legend_text_color: "#000000"
+};
+const levelArr = [
+  "phylum",
+  "class",
+  "order",
+  "family",
+  "genus",
+  "species",
+  "none"
+];
+const markerLevel = value => {
+  let index = levelArr.indexOf(value) + 1;
+  return levelArr.slice(0, index);
+};
+const selected = [true, false];
+const iconSelectedArr = [
+  {
+    icon: "icon-g_tiling",
+    iconActive: "icon-tiling",
+    name: "平铺图"
+  },
+  {
+    icon: "icon-g_circular_graph",
+    iconActive: "icon-circular_graph",
+    name: "环形图"
+  }
+];
+const long_chapter = "2_compositon/2.4_phylogenetic_tree";
+const chapter = "phylogenetic_tree";
 class GraPhlAn extends Component {
   constructor(props) {
     super(props);
     this.state = {
       reSet: false,
-      tab: "treeTable",
+      tab: "abundanceTable",
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -106,23 +165,29 @@ class GraPhlAn extends Component {
 
       top: "50",
       tip_glpm: "0.01",
-      tax_glom: "phylum",
+      tax_glom: "genus",
       calculation: "sample",
-      selected: [true, false],
-      iconSelectedArr: [
+      selected: [...selected],
+      branch_select: "default",
+      image_data: "",
+      download: {},
+      heatArr: [
         {
-          icon: "icon-g_circular_graph",
-          iconActive: "icon-circular_graph",
-          name: "圆扇圈图"
+          name: "是",
+          value: "TRUE",
+          disabled: false
         },
         {
-          icon: "icon-g_tiling",
-          iconActive: "icon-tiling",
-          name: "直方图"
+          name: "否",
+          value: "FALSE",
+          disabled: false
         }
       ],
       chartSet: {
         ...chartSet
+      },
+      xAxisSet: {
+        ...xAxisSet
       },
       themeSet: {
         ...themeSet
@@ -176,28 +241,44 @@ class GraPhlAn extends Component {
   };
 
   selectChange = (name, value) => {
+    const { chartSet } = this.state;
     if (name === "tip_glpm") {
       if (!reAll.test(value)) {
         return;
       }
-    } else if (name === "top") {
+    } else if (name === "top" || name === "bar_top") {
       if (!reD.test(value)) {
         return;
       }
     }
+    if (name === "branch_select") {
+      chartSet.branch_col = value === "own" ? "#000000" : "tip";
+    }
     this.setState({
-      [name]: value
+      [name]: value,
+      chartSet
     });
   };
 
   selectChartChange = (value, obj_name, name) => {
-    const { chartSet, legendSet } = this.state;
+    const { chartSet, xAxisSet, legendSet } = this.state;
     if (obj_name === "chartSet") {
+      if (name === "bar_top" || name === "tip_top") {
+        if (!reD.test(value)) {
+          return;
+        }
+      }
+      if (name === "marker_level") {
+        chartSet.marker_name = "none";
+      }
       chartSet[name] = value;
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
     } else if (obj_name === "legendSet") {
       legendSet[name] = value;
     }
     this.setState({
+      xAxisSet,
       chartSet,
       legendSet
     });
@@ -212,36 +293,47 @@ class GraPhlAn extends Component {
   };
 
   selectClick = index => {
-    let { selected } = this.state;
+    let { chartSet, selected } = this.state;
     selected.forEach((item, i) => {
       selected[i] = false;
     });
     selected[index] = true;
+    chartSet.fan = index ? "TRUE" : "FALSE";
     this.setState({
-      selected
+      selected,
+      chartSet
     });
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
     } else {
       legendSet[name] = value;
     }
     this.setState({
+      xAxisSet,
       themeSet,
       legendSet
     });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
       } else {
         themeSet["main_title_size"] = value;
+      }
+    } else if (obj_name === xAxisSet) {
+      if (type === "font") {
+        themeSet["x_text_font"] = value;
+      } else {
+        themeSet["x_text_size"] = value;
       }
     } else {
       if (style === "title") {
@@ -260,6 +352,7 @@ class GraPhlAn extends Component {
     }
     this.setState({
       themeSet,
+      xAxisSet,
       legendSet
     });
   };
@@ -276,10 +369,14 @@ class GraPhlAn extends Component {
           chartSet[name] = `#${hex}`;
         } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
         } else {
           legendSet[name] = `#${hex}`;
         }
         this.setState({
+          chartSet,
+          xAxisSet,
           themeSet,
           legendSet
         });
@@ -292,9 +389,49 @@ class GraPhlAn extends Component {
     if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-chart",
+          "#color-button-chartSet-line",
           "chartSet",
-          "color_shape"
+          "heatmap_col"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-group",
+          "chartSet",
+          "enrich_col"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-mark",
+          "chartSet",
+          "sig_col"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-bar",
+          "chartSet",
+          "bar_fil_other"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-tip_other",
+          "chartSet",
+          "tip_fil_other"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-tip_label",
+          "chartSet",
+          "tip_label_col"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-marke_fill",
+          "chartSet",
+          "marker_fil"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-marke_color",
+          "chartSet",
+          "marker_col"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-branch",
+          "chartSet",
+          "branch_col"
         );
       });
     }
@@ -307,27 +444,87 @@ class GraPhlAn extends Component {
         );
       });
     }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
     if (key.includes("legendSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
           "#color-button-legend-title",
           "legendSet",
-          "l_title_color"
+          "legend_title_color"
         );
         this.bindColpickMethods(
           "#color-button-legend-text",
           "legendSet",
-          "l_text_color"
+          "legend_text_color"
         );
       });
     }
   };
 
   submitClick = () => {
-    return;
     let smap = [];
-    let { treat, resultArr, level, c_level } = this.state;
-    if (!resultArr.length) return;
+    let {
+      treat,
+      resultArr,
+      top,
+      tip_glpm,
+      tax_glom,
+      calculation,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      legendSet
+    } = this.state;
+    if (!(tip_glpm >= 0.001 && tip_glpm <= 0.5 && tip_glpm.length <= 5)) {
+      message.error("请输入正确的进化距离！");
+      return;
+    } else if (!(top >= 10 && top <= 500)) {
+      message.error("请输入正确的丰度大小！");
+      return;
+    } else if (!(chartSet.bar_top >= 5 && chartSet.bar_top <= 50)) {
+      message.error("请输入正确的柱状图物种数目！");
+      return;
+    } else if (!(chartSet.tip_top >= 5 && chartSet.tip_top <= 50)) {
+      message.error("请输入正确的分枝顶点物种数目！");
+      return;
+    } else if (
+      !(
+        chartSet.tip_size >= 0.1 &&
+        chartSet.tip_size <= 5 &&
+        chartSet.tip_size.length <= 3
+      )
+    ) {
+      message.error("请输入正确的顶点大小！");
+      return;
+    } else if (
+      !(
+        chartSet.marker_size >= 0.5 &&
+        chartSet.marker_size <= 5 &&
+        chartSet.marker_size.length <= 3
+      )
+    ) {
+      message.error("请输入正确的标记顶点物种数目！");
+      return;
+    } else if (
+      !(
+        chartSet.branch_size >= 0.1 &&
+        chartSet.branch_size <= 5 &&
+        chartSet.branch_size.length <= 3
+      )
+    ) {
+      message.error("请输入正确的进化枝粗细调整！");
+      return;
+    } else if (!resultArr.length) {
+      return;
+    }
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -341,129 +538,164 @@ class GraPhlAn extends Component {
         }
       });
     });
-    if (arr.length <= 1 || smap.length < 3) {
-      message.warn("分组不能少于两个且总样品数不能少于3个！");
+    if (arr.length <= 1) {
+      message.warn("分组不能为空！");
       return;
     }
+
     handleFetchPostJson(processApi.pcoa, {
       project_id: this.project_id,
       treat: treat,
       chapter: chapter,
       smap: smap,
       jmap: jmap,
-      level: level,
-      c_level: c_level
-    }).then(res => {
-      if (res && res.data && res.data.code === 2000) {
-        message.success("运行成功！");
-        this.setState({
-          recordValue: res.data.rnumber
-        });
-        this.pcoaPlot(
-          {
-            project_id: this.project_id,
-            record: res.data.rnumber
-          },
-          "exist"
-        );
-      } else {
-        message.error(res.data.message);
+      top,
+      tip_glpm,
+      tax_glom,
+      calculation,
+      plot_data: {
+        ...chartSet,
+        tip_label_size: chartSet.tip_label_size / 10,
+        ...themeSet,
+        ...xAxisSet,
+        x_text_size: xAxisSet.x_text_size / 10,
+        ...legendSet
       }
+    }).then(res => {
+      // if (res && res.data && res.data.code === 2000) {
+      //   this.setState({
+      //     recordValue: res.data.rnumber
+      //   });
+      //   this.pcoaPlot(
+      //     {
+      //       project_id: this.project_id,
+      //       record: res.data.rnumber
+      //     },
+      //     "run"
+      //   );
+      // } else {
+      //   message.error(res.data.message);
+      // }
     });
   };
 
   pcoaPlot = (params, type) => {
-    let symbolObj = {};
-    let selectLeftArr = [];
-    let { checkedArr, selected, iconSelectedArr, chartSet } = this.state;
-    this.setState({
-      loading: true
-    });
     handleFetchPostJson(processApi.pcoa_plot, params).then(res => {
       if (res.data && res.data.code === 2000) {
-        let matrixData = res.data.table.table_data || [];
-        let sampleData = res.data.show_data || [];
-        let originalMatrix = dataReorganization(matrixData);
-        let originalSample = dataReorganization(sampleData);
-        res.data.table.list.forEach((item, index) => {
-          legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
-          symbolObj[item.group] = d3.symbolCircle;
-          selectLeftArr.push({
-            name: item.group,
-            value: `.subsymbol-pca${index}`
-          });
-          groupIndex[item.group] = index;
-        });
-        checkedArr.forEach((item, index) => {
-          checkedArr[index].checked = false;
-          selected[index] = index ? false : true;
-        });
-        checkedArr[1].disabled = res.data.table.line_add ? false : true;
-
-        iconSelectedArr[1].disabled =
-          res.data.table.type === "one" ? true : false;
-        iconSelectedArr[2].disabled =
-          res.data.table.type !== "three" ? true : false;
+        let abundance = res.data.table.table_data || [];
+        let taxonomic = res.data.show_data || [];
+        let abundanceTable = dataReorganization(abundance);
+        let taxonomicTable = dataReorganization(taxonomic);
         this.setState(
           {
-            selected,
-            symbolObj,
-            selectLeftArr,
-            loading: false,
+            selected: [...selected],
             reSet: true,
-            checkedArr,
-            axisType: "PC1_PC2",
-            selectLeftValue: "A",
-            selectRightValue: "circle",
-            startIndex: 0,
-            endIndex: 1,
-            iconSelectedArr,
+            top: "50",
+            tip_glpm: "0.01",
+            tax_glom: "genus",
+            calculation: "sample",
+            branch_select: "default",
             chartSet: { ...chartSet },
             themeSet: { ...themeSet },
+            xAxisSet: {
+              ...xAxisSet
+            },
             legendSet: { ...legendSet },
-            c_level: res.data.c_level,
-            level: "genus",
-            lineAdd: res.data.table.line_add,
-            chartType: res.data.table.type,
-            xyAxis: res.data.table.axis,
-            title: res.data.table.var,
-            width: this.container.clientWidth,
-            height: this.container.clientHeight,
-            selectLeftValue: res.data.table.list[0].group,
-            initialData: this.dataTransform(res.data.table.list),
-            columns: originalMatrix.columns,
-            originalData: originalMatrix.data,
-            dataSource: originalMatrix.data,
-            columns_backend: originalMatrix.columns,
-            plainOptions: originalMatrix.plainOptions,
-            matrixTable: originalMatrix,
-            sampleTable: originalSample
+            columns: abundanceTable.columns,
+            originalData: abundanceTable.data,
+            dataSource: abundanceTable.data,
+            columns_backend: abundanceTable.columns,
+            plainOptions: abundanceTable.plainOptions,
+            abundanceTable: abundanceTable,
+            taxonomicTable: taxonomicTable
           },
           () => {
-            if (type === "exist") {
-              if (chartSet.selectValue === "PCA") {
-                this.chartUpdate();
-              } else {
-                this.drawScatter();
-              }
-            } else {
-              this.drawPCA();
-            }
-            this.setState({
-              reSet: false
-            });
+            // if (type === "exist") {
+            //   if (chartSet.selectValue === "PCA") {
+            //     this.chartUpdate();
+            //   } else {
+            //     this.drawScatter();
+            //   }
+            // } else {
+            //   this.drawPCA();
+            // }
+            // this.setState({
+            //   reSet: false
+            // });
           }
         );
       } else {
         message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
       }
     });
   };
 
-  updateChart = () => {};
+  updateChart = () => {
+    const { chartSet, themeSet, xAxisSet, legendSet, recordValue } = this.state;
+    if (!(chartSet.bar_top >= 5 && chartSet.bar_top <= 50)) {
+      message.error("请输入正确的柱状图物种数目！");
+      return;
+    } else if (!(chartSet.tip_top >= 5 && chartSet.tip_top <= 50)) {
+      message.error("请输入正确的分枝顶点物种数目！");
+      return;
+    } else if (
+      !(
+        chartSet.tip_size >= 0.1 &&
+        chartSet.tip_size <= 5 &&
+        chartSet.tip_size.length <= 3
+      )
+    ) {
+      message.error("请输入正确的顶点大小！");
+      return;
+    } else if (
+      !(
+        chartSet.marker_size >= 0.5 &&
+        chartSet.marker_size <= 5 &&
+        chartSet.marker_size.length <= 3
+      )
+    ) {
+      message.error("请输入正确的标记顶点物种数目！");
+      return;
+    } else if (
+      !(
+        chartSet.branch_size >= 0.1 &&
+        chartSet.branch_size <= 5 &&
+        chartSet.branch_size.length <= 3
+      )
+    ) {
+      message.error("请输入正确的进化枝粗细调整！");
+      return;
+    }
+    this.pcoaPlot(
+      {
+        project_id: this.project_id,
+        record: recordValue === "origin" ? null : recordValue
+      },
+      "update"
+    );
+  };
+
+  heatRadio = params => {
+    let { heatArr } = this.state;
+    let smap = [];
+    let arr = [...JSON.parse(JSON.stringify(params))];
+    arr = arr.filter((item, index) => item.status === true);
+    arr.forEach((item, index) => {
+      item.list.forEach((val, i) => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+    if (arr.length >= 2 && smap.length >= 4) {
+      heatArr[0].disabled = false;
+    } else {
+      heatArr[0].disabled = true;
+    }
+    this.setState({
+      heatArr
+    });
+  };
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
@@ -473,6 +705,7 @@ class GraPhlAn extends Component {
       ...other,
       resultArr: arr
     });
+    this.heatRadio(arr);
   };
   // 分析记录
   recordSelect = value => {
@@ -487,22 +720,13 @@ class GraPhlAn extends Component {
       activeKey: "2",
       recordValue: value
     });
-    this.pcoaPlot(params, "exist");
+    this.pcoaPlot(params);
   };
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height } = this.state;
-    const svg = document.querySelector("#svg");
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "距离矩阵与PCoA分析",
-      type: type,
-      size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    const { download } = this.state;
+    // location.href = download[type];
   };
   // 新建分组方案回调
   createPlan = () => {
@@ -511,6 +735,7 @@ class GraPhlAn extends Component {
     }));
   };
 
+  downloadTables = () => {};
   render() {
     const {
       reSet,
@@ -521,6 +746,7 @@ class GraPhlAn extends Component {
       resultArr,
       chartSet,
       themeSet,
+      xAxisSet,
       legendSet,
       top,
       tip_glpm,
@@ -531,8 +757,10 @@ class GraPhlAn extends Component {
       columns,
       dataSource,
       tab,
-      iconSelectedArr,
-      selected
+      selected,
+      branch_select,
+      image_data,
+      heatArr
     } = this.state;
     const menu = (
       <Menu>
@@ -611,6 +839,7 @@ class GraPhlAn extends Component {
                       }}
                     />
                   </div>
+                  {/* <Zmage src={image_data} alt="绘图图片"/> */}
                 </div>
               </TabPane>
               <TabPane
@@ -666,6 +895,61 @@ class GraPhlAn extends Component {
                     fileName={tableTitle}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
+
+                  <div>
+                    <a onClick={this.downloadTables}>点击下载树文件</a>
+                    <div style={{ marginTop: "20px" }}>
+                      <p>
+                        树文件以Newick格式保存(
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://en.wikipedia.org/wiki/Newick_format"
+                        >
+                          https://en.wikipedia.org/wiki/Newick_format
+                        </a>
+                        )
+                      </p>
+                      <div>
+                        可使用如下等软件打开
+                        <div style={{ marginLeft: "10px" }}>
+                          <p>
+                            MEGA (
+                            <a
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              href="http://www.megasoftware.net/"
+                            >
+                              http://www.megasoftware.net/
+                            </a>
+                            )
+                          </p>
+                          <p>
+                            FigTree (
+                            <a
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              href="http://tree.bio.ed.ac.uk/software/figtree/"
+                            >
+                              http://tree.bio.ed.ac.uk/software/figtree/
+                            </a>
+                            )
+                          </p>
+                          <p>
+                            TopiaryExplorer ({" "}
+                            <a
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              href="http://topiaryexplorer.sourceforge.net/"
+                            >
+                              http://topiaryexplorer.sourceforge.net/
+                            </a>
+                            )
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
@@ -826,17 +1110,474 @@ class GraPhlAn extends Component {
                               />
                             </div>
                           </div>
+                          <div>丰度热图</div>
                           <SelectComponent
-                            labelName="点的颜色"
-                            selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_name}
+                            labelName="展示方式"
+                            selectOptionsArr={[
+                              { name: "按组", value: "group" },
+                              { name: "按样本", value: "sample" },
+                              { name: "不显示", value: "none" }
+                            ]}
+                            value={chartSet.heatmap}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "color_name"
+                                "heatmap"
                               )
                             }
+                          />
+                          <SelectComponent
+                            labelName="填充颜色"
+                            selectOptionsArr={[
+                              "BrBG",
+                              "PiYG",
+                              "RdBu",
+                              "bl2rd",
+                              "gnbu",
+                              "matlablike",
+                              "Gwr",
+                              "Bwr"
+                            ]}
+                            value={chartSet.heatmap_fil}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "heatmap_fil"
+                              )
+                            }
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.heatmap_col}
+                            color_button={"color-button-chartSet-line"}
+                            label_name="线条颜色"
+                          />
+                          <div>组间差异热图</div>
+                          <RadioWordwrap
+                            {...{
+                              value: chartSet.diff,
+                              labelName: "是否显示",
+                              radioArr: heatArr,
+                              radioStyle: {
+                                marginTop: 15,
+                                marginBottom: 15
+                              },
+                              labelNameStyle: {
+                                fontWeight: 500,
+                                color: "rgba(0, 0, 0, 0.6)",
+                                marginRight: 34
+                              },
+                              radioChange: e =>
+                                this.selectChartChange(e, "chartSet", "diff"),
+                              radioGroupSubStyle: {
+                                marginRight: 0
+                              }
+                            }}
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.enrich_col}
+                            color_button={"color-button-chartSet-group"}
+                            label_name={
+                              <span style={{ position: "relative", top: 8 }}>
+                                丰度最高的
+                                <br />
+                                组的颜色
+                              </span>
+                            }
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.sig_col}
+                            color_button={"color-button-chartSet-mark"}
+                            label_name={
+                              <span style={{ position: "relative", top: 8 }}>
+                                差异显著的
+                                <br />
+                                标记颜色
+                              </span>
+                            }
+                          />
+                          <div>柱状图</div>
+                          <SelectComponent
+                            labelName="展示方式"
+                            selectOptionsArr={[
+                              "abund",
+                              "log2",
+                              "log10",
+                              "sqrt",
+                              "none"
+                            ]}
+                            value={chartSet.bar}
+                            selectChartChange={value =>
+                              this.selectChartChange(value, "chartSet", "bar")
+                            }
+                          />
+                          <SelectComponent
+                            labelName="着色模式"
+                            selectOptionsArr={markerLevel(tax_glom)}
+                            value={chartSet.bar_type}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "bar_type"
+                              )
+                            }
+                          />
+                          <InputAddonComponent
+                            {...{
+                              labelName: "物种数目",
+                              inputValue: chartSet.bar_top,
+                              placeholder: "取值范围：5-50",
+                              onChange: e =>
+                                this.selectChartChange(
+                                  e.target.value,
+                                  "chartSet",
+                                  "bar_top"
+                                ),
+                              labelNameStyle: {
+                                marginRight: 24
+                              },
+                              inputAddonStyle: {
+                                marginTop: 15,
+                                marginBottom: 15
+                              }
+                            }}
+                          />
+                          <SelectComponent
+                            labelName="填充颜色"
+                            selectOptionsArr={["AAAS", "RdBl"]}
+                            value={chartSet.bar_fil}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "bar_fil"
+                              )
+                            }
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.bar_fil_other}
+                            color_button={"color-button-chartSet-bar"}
+                            label_name={
+                              <span style={{ position: "relative", top: 8 }}>
+                                其它物种
+                                <br />
+                                颜色
+                              </span>
+                            }
+                          />
+                          <div>分枝顶点</div>
+                          <SelectComponent
+                            labelName="展示水平"
+                            selectOptionsArr={markerLevel(tax_glom)}
+                            value={chartSet.tip_type}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "tip_type"
+                              )
+                            }
+                          />
+                          <InputAddonComponent
+                            {...{
+                              labelName: "物种数目",
+                              inputValue: chartSet.tip_top,
+                              placeholder: "取值范围：5-50",
+                              onChange: e =>
+                                this.selectChartChange(
+                                  e.target.value,
+                                  "chartSet",
+                                  "tip_top"
+                                ),
+                              labelNameStyle: {
+                                marginRight: 24
+                              },
+                              inputAddonStyle: {
+                                marginTop: 15,
+                                marginBottom: 15
+                              }
+                            }}
+                          />
+                          <SelectComponent
+                            labelName="填充颜色"
+                            selectOptionsArr={["AAAS", "red"]}
+                            value={chartSet.tip_fil}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "tip_fil"
+                              )
+                            }
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.tip_fil_other}
+                            color_button={"color-button-chartSet-tip_other"}
+                            label_name={
+                              <span style={{ position: "relative", top: 8 }}>
+                                其它物种
+                                <br />
+                                颜色
+                              </span>
+                            }
+                          />
+                          <InputAddonComponent
+                            {...{
+                              labelName: "顶点大小",
+                              inputValue: chartSet.tip_size,
+                              placeholder: "取值范围：0.1-5",
+                              onChange: e =>
+                                this.selectChartChange(
+                                  e.target.value,
+                                  "chartSet",
+                                  "tip_size"
+                                ),
+                              labelNameStyle: {
+                                marginRight: 24
+                              },
+                              inputAddonStyle: {
+                                marginTop: 15,
+                                marginBottom: 30
+                              }
+                            }}
+                          />
+                          <RadioWordwrap
+                            {...{
+                              value: chartSet.tip_label,
+                              labelName: "顶点标签",
+                              radioArr: [
+                                {
+                                  name: "是",
+                                  value: "TRUE"
+                                },
+                                {
+                                  name: "否",
+                                  value: "FALSE"
+                                }
+                              ],
+                              radioStyle: {
+                                marginBottom: 30
+                              },
+                              labelNameStyle: {
+                                fontWeight: 500,
+                                color: "rgba(0, 0, 0, 0.6)",
+                                marginRight: 34
+                              },
+                              radioChange: e =>
+                                this.selectChartChange(
+                                  e,
+                                  "chartSet",
+                                  "tip_label"
+                                ),
+                              radioGroupSubStyle: {
+                                marginRight: 0
+                              }
+                            }}
+                          />
+                          <MultiSelectComponent
+                            {...{
+                              labelName: "标签字体",
+                              selectLeftValue: chartSet.tip_label_font,
+                              selectRightValue: chartSet.tip_label_size,
+                              selectLeftArr: ["sans", "serif", "mono"],
+                              selectRightArr: [
+                                "10",
+                                "11",
+                                "12",
+                                "13",
+                                "14",
+                                "15",
+                                "16",
+                                "17",
+                                "18",
+                                "19",
+                                "20"
+                              ],
+                              selectLeftChange: () => {},
+                              selectRightChange: () => {},
+                              selectContainer: {
+                                marginBottom: 25
+                              }
+                            }}
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.tip_label_col}
+                            color_button={"color-button-chartSet-tip_label"}
+                            label_name="标签颜色"
+                          />
+                          <div>标记顶点</div>
+                          <SelectComponent
+                            labelName="标记水平"
+                            selectOptionsArr={markerLevel(tax_glom)}
+                            value={chartSet.marker_level}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "marker_level"
+                              )
+                            }
+                          />
+                          <SelectComponent
+                            labelName="物种名"
+                            selectOptionsArr={["none"]}
+                            value={chartSet.marker_name}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "marker_name"
+                              )
+                            }
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.marker_fil}
+                            color_button={"color-button-chartSet-marke_fill"}
+                            label_name="填充颜色"
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.marker_col}
+                            color_button={"color-button-chartSet-marke_color"}
+                            label_name="轮廓颜色"
+                          />
+                          <SelectComponent
+                            labelName="顶点形状"
+                            selectOptionsArr={[
+                              {
+                                name: "圆形",
+                                value: "21"
+                              },
+                              {
+                                name: "方形",
+                                value: "22"
+                              },
+                              {
+                                name: "菱形",
+                                value: "23"
+                              },
+                              {
+                                name: "三角形",
+                                value: "24"
+                              }
+                            ]}
+                            value={chartSet.marker_shape}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "marker_shape"
+                              )
+                            }
+                          />
+                          <InputAddonComponent
+                            {...{
+                              labelName: "物种数目",
+                              inputValue: chartSet.marker_size,
+                              placeholder: "取值范围：0.5-5",
+                              onChange: e =>
+                                this.selectChartChange(
+                                  e.target.value,
+                                  "chartSet",
+                                  "marker_size"
+                                ),
+                              labelNameStyle: {
+                                marginRight: 37
+                              },
+                              inputStyle: {
+                                marginLeft: -3
+                              },
+                              inputAddonStyle: {
+                                marginTop: 15,
+                                marginBottom: 25
+                              }
+                            }}
+                          />
+
+                          <SelectColpickComponent
+                            {...{
+                              labelName: "进化枝颜色",
+                              selectValue: branch_select,
+                              colorBgValue:
+                                chartSet.branch_col === "tip"
+                                  ? "#000000"
+                                  : chartSet.branch_col,
+                              colorType: "bg",
+                              selectArr: [
+                                {
+                                  name: "与顶点一致",
+                                  value: "default"
+                                },
+                                {
+                                  name: "自定义",
+                                  value: "own"
+                                }
+                              ],
+                              colorId: "color-button-chartSet-branch",
+                              selectChange: value =>
+                                this.selectChange("branch_select", value),
+                              colorDisabled:
+                                chartSet.branch_col === "tip" ? true : false,
+                              selectBoxStyle: {
+                                marginLeft: 20
+                              },
+                              selectColpickStyle: {
+                                marginBottom: 25
+                              }
+                            }}
+                          />
+                          <InputAddonComponent
+                            {...{
+                              labelName: "进化枝宽度",
+                              inputValue: chartSet.branch_size,
+                              placeholder: "取值范围：0.1-5",
+                              onChange: e =>
+                                this.selectChartChange(
+                                  e.target.value,
+                                  "chartSet",
+                                  "branch_size"
+                                ),
+                              labelNameStyle: {
+                                marginRight: 24
+                              },
+                              inputStyle: {
+                                marginLeft: -3
+                              }
+                            }}
+                          />
+                          <RadioWordwrap
+                            {...{
+                              value: chartSet.taxa_italic,
+                              labelName: "物种名斜体",
+                              radioArr: [
+                                {
+                                  name: "是",
+                                  value: "italic"
+                                },
+                                {
+                                  name: "否",
+                                  value: "plain"
+                                }
+                              ],
+                              radioStyle: {
+                                marginTop: 15
+                              },
+                              labelNameStyle: {
+                                fontWeight: 500,
+                                color: "rgba(0, 0, 0, 0.6)",
+                                marginRight: 21
+                              },
+                              radioChange: e =>
+                                this.selectChartChange(
+                                  e,
+                                  "chartSet",
+                                  "taxa_italic"
+                                ),
+                              radioGroupSubStyle: {
+                                marginRight: 0
+                              }
+                            }}
                           />
                         </div>
                       </div>
@@ -849,6 +1590,7 @@ class GraPhlAn extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="文本样式"
+                          isImage={true}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button"}
                           inputChartChange={value =>
@@ -867,20 +1609,115 @@ class GraPhlAn extends Component {
                       </div>
                     </Panel>
                     <Panel
+                      header="X轴设置"
+                      key="xAxisSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="文本样式"
+                          type="tag"
+                          isImage={true}
+                          isRotate={true}
+                          rotateValue={xAxisSet.x_text_rotate}
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxis"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "xAxisSet",
+                              "x_text_color"
+                            )
+                          }
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "xAxisSet",
+                              "x_text_rotate"
+                            )
+                          }
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "xAxisSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
                       header="图例设置"
                       key="legendSet"
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
+                        <InputAddonComponent
+                          {...{
+                            labelName: "丰度热图",
+                            inputValue: legendSet.heatmap_legend_title,
+                            placeholder: "请输入丰度热图标题",
+                            onChange: e =>
+                              this.selectChartChange(
+                                e.target.value,
+                                "legendSet",
+                                "heatmap_legend_title"
+                              ),
+                            labelNameStyle: {
+                              marginRight: 24
+                            },
+                            inputAddonStyle: {
+                              marginTop: 15,
+                              marginBottom: 15
+                            }
+                          }}
+                        />
+                        <InputAddonComponent
+                          {...{
+                            labelName: "柱状图",
+                            inputValue: legendSet.bar_legend_title,
+                            placeholder: "请输入柱状图标题",
+                            onChange: e =>
+                              this.selectChartChange(
+                                e.target.value,
+                                "legendSet",
+                                "bar_legend_title"
+                              ),
+                            labelNameStyle: {
+                              marginRight: 38
+                            },
+                            inputAddonStyle: {
+                              marginTop: 15,
+                              marginBottom: 15
+                            }
+                          }}
+                        />
+                        <InputAddonComponent
+                          {...{
+                            labelName: "顶点",
+                            inputValue: legendSet.tip_legend_title,
+                            placeholder: "请输入顶点标题",
+                            onChange: e =>
+                              this.selectChartChange(
+                                e.target.value,
+                                "legendSet",
+                                "tip_legend_title"
+                              ),
+                            labelNameStyle: {
+                              marginRight: 52
+                            },
+                            inputAddonStyle: {
+                              marginTop: 15,
+                              marginBottom: 15
+                            }
+                          }}
+                        />
                         <TitleModalComponent
                           modalTitle="标题样式"
-                          bg_color={legendSet.l_title_color}
+                          isImage={true}
+                          type="tag"
+                          bg_color={legendSet.legend_title_color}
                           color_button={"color-button-legend-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(value, "legendSet", "l_title")
-                          }
-                          fontsizeValue={legendSet.l_title_size}
-                          fontValue={legendSet.l_title_font}
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
@@ -892,11 +1729,12 @@ class GraPhlAn extends Component {
                         />
                         <TitleModalComponent
                           type="tag"
+                          isImage={true}
                           modalTitle="标签样式"
-                          bg_color={legendSet.l_text_color}
+                          bg_color={legendSet.legend_text_color}
                           color_button={"color-button-legend-text"}
-                          fontsizeValue={legendSet.l_text_size}
-                          fontValue={legendSet.l_text_font}
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
                               value,
