@@ -77,6 +77,9 @@ export default {
   hclust: "imdiv/hclust/", // 层次聚类分析 运行
   hclust_plot: "imdiv/hclust_plot/", // 层次聚类分析更新
   hclust_record: "imdiv/hclust_record/", // 层次聚类分析 获取数据
+  phy_tree: "imdiv/phy_tree/", // 进化树分析运行
+  phytree_plot: "imdiv/phytree_plot/", // 进化树分析更新
+  phytree_record: "imdiv/phytree_record/", // 进化树分析获取数据
 
   /*
 

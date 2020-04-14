@@ -111,6 +111,8 @@ class ClassificationTree extends Component {
       },
       img_data: "",
       download: {},
+      runBool: false,
+      updateBool: false,
 
       level_max: "genus",
       abund_top: "100",
@@ -258,7 +260,7 @@ class ClassificationTree extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { chartSet, themeSet, legendSet } = this.state;
+    const { chartSet, themeSet, legendSet, unitSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -269,13 +271,14 @@ class ClassificationTree extends Component {
         } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
         } else if (obj_name === "unitSet") {
-          themeSet[name] = `#${hex}`;
+          unitSet[name] = `#${hex}`;
         } else {
           legendSet[name] = `#${hex}`;
         }
         this.setState({
           chartSet,
           themeSet,
+          unitSet,
           legendSet
         });
         $(el).colpickHide();
@@ -335,8 +338,13 @@ class ClassificationTree extends Component {
       resultArr,
       level_max,
       abund_top,
-      calculation
+      calculation,
+      runBool
     } = this.state;
+    if (runBool) return;
+    this.setState({
+      runBool: true
+    });
     if (!resultArr.length) {
       return;
     } else if (!(abund_top >= 20 && abund_top <= 1000)) {
@@ -392,13 +400,9 @@ class ClassificationTree extends Component {
             </span>
           </span>
         );
-        // this.setState({
-        //   recordValue: res.data.rnumber
-        // });
-        // this.taxaRecord({
-        //   project_id: this.project_id,
-        //   record: res.data.rnumber
-        // });
+        this.setState({
+          runBool: false
+        });
       } else {
         message.error(res.data.message);
       }
@@ -433,6 +437,7 @@ class ClassificationTree extends Component {
         this.setState({
           ...obj,
           download,
+          updateBool: false,
           img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
           level_max: res.data.level_max,
           abund_top: res.data.abund_aft,
@@ -480,7 +485,11 @@ class ClassificationTree extends Component {
     });
   };
   updateChart = () => {
-    const { chartSet, themeSet, unitSet, legendSet } = this.state;
+    const { chartSet, themeSet, unitSet, legendSet, updateBool } = this.state;
+    if (updateBool) return;
+    this.setState({
+      updateBool: true
+    });
     if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
       message.warn("请填写正确的分类单元数目!");
       return;
@@ -547,7 +556,9 @@ class ClassificationTree extends Component {
       themeSet,
       unitSet,
       legendSet,
-      img_data
+      img_data,
+      runBool,
+      updateBool
     } = this.state;
     return (
       <div className="analysis-container">
@@ -604,6 +615,12 @@ class ClassificationTree extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
+                  <div className="no-table">
+                    <img src={require("../../../image/no_data.png")} />
+                    <div className="bottom-text">暂无表格数据</div>
+                  </div>
+                </div>
+                {/* <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title={tableTitle}
                     plainOptions={plainOptions}
@@ -615,7 +632,7 @@ class ClassificationTree extends Component {
                     fileName={tableTitle}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
-                </div>
+                </div> */}
               </TabPane>
             </Tabs>
           </div>
@@ -722,7 +739,7 @@ class ClassificationTree extends Component {
                       className="form-content-button"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </div>
                   </div>
                 </div>
@@ -1017,7 +1034,7 @@ class ClassificationTree extends Component {
                   style={{ paddingBottom: "10px" }}
                 >
                   <div className="button-element" onClick={this.updateChart}>
-                    更新绘图
+                    {updateBool ? "更新中" : "更新绘图"}
                   </div>
                 </div>
               </TabPane>

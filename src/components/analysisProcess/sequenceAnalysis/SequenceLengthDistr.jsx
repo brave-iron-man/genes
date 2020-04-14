@@ -645,7 +645,7 @@ class SequentialDenoising extends Component {
         }
       });
     });
-    if (!smap.length) {
+    if (!arr.length) {
       message.warn("对应分组不能为空！");
       return;
     }
