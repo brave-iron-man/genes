@@ -404,7 +404,7 @@ class MetagenomeSeq extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success(
-          `分析任务已提交，记录号为：${res.data.rnumber},请稍后选择刷新`
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
         );
         // this.setState({
         //   recordValue: res.data.rnumber
@@ -750,13 +750,13 @@ class MetagenomeSeq extends Component {
                         <div className="modal-container modal-top-border">
                           <div
                             className="modal-title"
-                            style={{ marginBottom: "10px" }}
+                            style={{ marginBottom: "10px", fontWeight: "700" }}
                           >
                             注释水平及数目
                           </div>
                           <div
                             className="modal-title"
-                            style={{ fontWeight: "500" }}
+                            style={{ fontWeight: "600" }}
                           >
                             顶部
                           </div>
@@ -805,10 +805,17 @@ class MetagenomeSeq extends Component {
                             }}
                           />
                         </div>
+                        <div
+                          style={{
+                            borderTop: "1px solid rgba(0, 0, 0, 0.1)",
+                            width: "310px",
+                            marginTop: "10px"
+                          }}
+                        ></div>
                         <div className="modal-container modal-top-border">
                           <div
                             className="modal-title"
-                            style={{ fontWeight: "500" }}
+                            style={{ fontWeight: "600" }}
                           >
                             底部
                           </div>
@@ -910,6 +917,13 @@ class MetagenomeSeq extends Component {
                                 );
                               }}
                             />
+                            <div
+                              style={{
+                                borderTop: "1px solid rgba(0, 0, 0, 0.1)",
+                                width: "310px",
+                                marginTop: "10px"
+                              }}
+                            ></div>
                             <RadioComponent
                               radioArr={[
                                 { value: "italic", name: "是" },

@@ -859,15 +859,12 @@ class MetabolicPathway extends Component {
   };
 
   submitClick = () => {
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
-    }
     handleFetchPostJson("imdiv/path_stats/", {
       project_id: this.state.project_id,
       chapter: chapter,
       method: this.state.method,
-      base_record: this.state.base_record
+      base_record:
+        this.state.base_record === "origin" ? null : this.state.base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
