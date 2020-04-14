@@ -89,6 +89,8 @@ class LEfSe extends Component {
       abund_pre: "0",
       calculate: "group",
 
+      isDisplay: true,
+
       activeKey: "1",
       /*
       
@@ -739,7 +741,9 @@ class LEfSe extends Component {
       wilcoxon,
       wilcoxon_test,
       abund_pre,
-      calculate
+      calculate,
+
+      isDisplay
     } = this.state;
 
     return (
@@ -845,19 +849,37 @@ class LEfSe extends Component {
                       }}
                     />
 
-                    <div className="lefse-content">
-                      <AnalysisSetComponent
-                        {...{
-                          newPlan: newPlan2,
-                          chapter: chapter,
-                          createPlan: this.createPlan2,
-                          long_chapter: long_chapter,
-                          project_id: this.state.project_id,
-                          recordValue: recordValue,
-                          saveAnalysisSet: this.saveAnalysisSet2
-                        }}
-                      />
-                    </div>
+                    <RadioAnalysisComponent
+                      labelName="添加二级分组"
+                      radioValue={isDisplay}
+                      radioList={[
+                        { value: true, name: "是" },
+                        {
+                          value: false,
+                          name: "否"
+                        }
+                      ]}
+                      radioChange={value => {
+                        this.radioChange("isDisplay", value);
+                      }}
+                      isValue={true}
+                    />
+
+                    {isDisplay && (
+                      <div className="lefse-content">
+                        <AnalysisSetComponent
+                          {...{
+                            newPlan: newPlan2,
+                            chapter: chapter,
+                            createPlan: this.createPlan2,
+                            long_chapter: long_chapter,
+                            project_id: this.state.project_id,
+                            recordValue: recordValue,
+                            saveAnalysisSet: this.saveAnalysisSet2
+                          }}
+                        />
+                      </div>
+                    )}
 
                     <RadioAnalysisComponent
                       labelName="比较策略"

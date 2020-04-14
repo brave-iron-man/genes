@@ -777,7 +777,8 @@ class MetabolicPathwayAnalysis extends Component {
       chapter: chapter,
       grp_up: this.state.grp_up,
       grp_down: this.state.grp_down,
-      base_record: this.state.base_record
+      base_record:
+        this.state.base_record === "origin" ? null : this.state.base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
