@@ -193,6 +193,8 @@ class GraPhlAn extends Component {
         }
       ],
       markerNameArr: ["none"],
+      runBool: false,
+      updateBool: false,
       chartSet: {
         ...chartSet
       },
@@ -526,9 +528,14 @@ class GraPhlAn extends Component {
       chartSet,
       themeSet,
       xAxisSet,
-      legendSet
+      legendSet,
+      runBool
     } = this.state;
-    if (!(tip_glpm >= 0.001 && tip_glpm <= 0.5 && tip_glpm.length <= 5)) {
+    if (!resultArr.length || runBool) {
+      return;
+    } else if (
+      !(tip_glpm >= 0.001 && tip_glpm <= 0.5 && tip_glpm.length <= 5)
+    ) {
       message.error("请输入正确的进化距离！");
       return;
     } else if (!(top >= 10 && top <= 500)) {
@@ -576,9 +583,10 @@ class GraPhlAn extends Component {
     ) {
       message.error("请输入正确的模块间距！");
       return;
-    } else if (!resultArr.length) {
-      return;
     }
+    this.setState({
+      runBool: true
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -634,6 +642,9 @@ class GraPhlAn extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -704,8 +715,18 @@ class GraPhlAn extends Component {
 
   // 更新
   updateChart = () => {
-    const { chartSet, themeSet, xAxisSet, legendSet, recordValue } = this.state;
-    if (!(chartSet.bar_top >= 5 && chartSet.bar_top <= 50)) {
+    let {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      legendSet,
+      recordValue,
+      updateBool,
+      resultArr
+    } = this.state;
+    if (!resultArr.length || updateBool) {
+      return;
+    } else if (!(chartSet.bar_top >= 5 && chartSet.bar_top <= 50)) {
       message.error("请输入正确的柱状图物种数目！");
       return;
     } else if (!(chartSet.tip_top >= 5 && chartSet.tip_top <= 50)) {
@@ -748,6 +769,9 @@ class GraPhlAn extends Component {
       message.error("请输入正确的模块间距！");
       return;
     }
+    this.setState({
+      updateBool: true
+    });
     handleFetchPostJson(processApi.phytree_plot, {
       project_id: this.project_id,
       record: recordValue === "origin" ? null : recordValue,
@@ -771,6 +795,9 @@ class GraPhlAn extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        updateBool: false
+      });
     });
   };
 
@@ -861,7 +888,9 @@ class GraPhlAn extends Component {
       otu_url,
       tax_url,
       tre_url,
-      markerNameArr
+      markerNameArr,
+      runBool,
+      updateBool
     } = this.state;
     const menu = (
       <Menu>
@@ -1180,7 +1209,7 @@ class GraPhlAn extends Component {
                       className="form-content-button"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </div>
                   </div>
                 </div>
@@ -1890,7 +1919,7 @@ class GraPhlAn extends Component {
                   style={{ paddingBottom: "10px" }}
                 >
                   <div className="button-element" onClick={this.updateChart}>
-                    更新绘图
+                    {updateBool ? "更新中" : "更新绘图"}
                   </div>
                 </div>
               </TabPane>

@@ -152,7 +152,7 @@ class FlowerComponent extends Component {
       columns_backend: [],
       originalData: [],
       reSet: false,
-
+      runBool: false,
       chartSet: {
         ...chartSet
       },
@@ -1061,8 +1061,11 @@ class FlowerComponent extends Component {
   };
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr } = this.state;
-    if (!resultArr.length) return;
+    let { treat, resultArr, runBool } = this.state;
+    if (!resultArr.length || runBool) return;
+    this.setState({
+      runBool: true
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -1103,6 +1106,9 @@ class FlowerComponent extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -1270,7 +1276,9 @@ class FlowerComponent extends Component {
       radioArr,
       exportArr,
       selectArr,
-      downloadOptions
+      downloadOptions,
+      runBool,
+      updateBool
     } = this.state;
 
     return (
@@ -1400,12 +1408,10 @@ class FlowerComponent extends Component {
                   </div>
                   <div className="button-container">
                     <Button
-                      className={`${
-                        resultArr.length ? "button-container-custom" : ""
-                      }`}
+                      className="button-container-custom"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </Button>
                   </div>
                 </div>

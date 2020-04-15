@@ -261,6 +261,7 @@ class PcoaAnalysis extends Component {
         // C: d3.symbolCircle,
         // D: d3.symbolCircle
       },
+      runBool: false,
       chartSet: {
         ...chartSet
       },
@@ -1850,8 +1851,11 @@ class PcoaAnalysis extends Component {
 
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr, method, c_level } = this.state;
-    if (!resultArr.length) return;
+    let { treat, resultArr, method, c_level, runBool } = this.state;
+    if (!resultArr.length || runBool) return;
+    this.setState({
+      runBool: true
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -1893,6 +1897,9 @@ class PcoaAnalysis extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -2056,7 +2063,8 @@ class PcoaAnalysis extends Component {
       tableTitle,
       xyAxis,
       chartType,
-      iconSelectedArr
+      iconSelectedArr,
+      runBool
     } = this.state;
     const menu = (
       <Menu>
@@ -2260,12 +2268,10 @@ class PcoaAnalysis extends Component {
                   </div>
                   <div className="button-container">
                     <Button
-                      className={`${
-                        resultArr.length ? "button-container-custom" : ""
-                      }`}
+                      className="button-container-custom"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </Button>
                   </div>
                 </div>

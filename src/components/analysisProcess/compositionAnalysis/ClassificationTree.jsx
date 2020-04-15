@@ -341,16 +341,16 @@ class ClassificationTree extends Component {
       calculation,
       runBool
     } = this.state;
-    if (runBool) return;
-    this.setState({
-      runBool: true
-    });
-    if (!resultArr.length) {
+
+    if (!resultArr.length || runBool) {
       return;
     } else if (!(abund_top >= 20 && abund_top <= 1000)) {
       message.error("请输入正确的OTU/ASV丰度！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -400,12 +400,12 @@ class ClassificationTree extends Component {
             </span>
           </span>
         );
-        this.setState({
-          runBool: false
-        });
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -454,7 +454,7 @@ class ClassificationTree extends Component {
 
   // 更新
   taxaPlot = () => {
-    const { recordValue, chartSet, themeSet, unitSet, legendSet } = this.state;
+    let { recordValue, chartSet, themeSet, unitSet, legendSet } = this.state;
     handleFetchPostJson(processApi.taxa_plot, {
       project_id: this.project_id,
       record: recordValue === "origin" ? null : recordValue,
@@ -482,6 +482,9 @@ class ClassificationTree extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        updateBool: false
+      });
     });
   };
   updateChart = () => {

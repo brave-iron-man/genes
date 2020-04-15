@@ -251,6 +251,7 @@ class FunctionalUnit extends Component {
       tableTitle: "距离矩阵表",
       reSet: false,
       loading: false,
+      runBool: false,
 
       symbolObj: {
         // A: d3.symbolCircle,
@@ -1846,8 +1847,18 @@ class FunctionalUnit extends Component {
   submitClick = () => {
     let smap = [];
     let recordObj = {};
-    let { treat, resultArr, method, c_level, base_record } = this.state;
-    if (!resultArr.length) return;
+    let {
+      treat,
+      resultArr,
+      method,
+      c_level,
+      base_record,
+      runBool
+    } = this.state;
+    if (!resultArr.length || runBool) return;
+    this.setState({
+      runBool: true
+    });
     recordObj =
       base_record === "origin"
         ? {}
@@ -1896,6 +1907,9 @@ class FunctionalUnit extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -2061,7 +2075,8 @@ class FunctionalUnit extends Component {
       chartType,
       iconSelectedArr,
       base_record,
-      baseRecordArr
+      baseRecordArr,
+      runBool
     } = this.state;
     const menu = (
       <Menu>
@@ -2278,12 +2293,10 @@ class FunctionalUnit extends Component {
                   </div>
                   <div className="button-container">
                     <Button
-                      className={`${
-                        resultArr.length ? "button-container-custom" : ""
-                      }`}
+                      className="button-container-custom"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </Button>
                   </div>
                 </div>
