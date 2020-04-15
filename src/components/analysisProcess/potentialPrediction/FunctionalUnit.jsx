@@ -482,12 +482,12 @@ class FunctionalUnit extends Component {
             : yAxisSet.y_title
         }[${title[endIndex]}]`
       )
-      .attr("x", "10")
-      .attr("y", "51%")
+      .attr("x", -height / 2)
+      .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      .attr("transform-origin", "10px center")
+      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -1649,7 +1649,7 @@ class FunctionalUnit extends Component {
   };
   // Y轴标题
   yAxisTitle = () => {
-    const { title, endIndex, yAxisSet } = this.state;
+    const { title, endIndex, yAxisSet, height } = this.state;
     let yAxisTitle = d3
       .select(".svg-pca")
       .append("g")
@@ -1657,12 +1657,14 @@ class FunctionalUnit extends Component {
     yAxisTitle
       .append("text")
       .text(`${yAxisSet.y_title}[${title[endIndex]}]`)
-      .attr("x", "10")
-      .attr("y", "51%")
+      // .attr("x", "10")
+      // .attr("y", "51%")
+      .attr("x", -height / 2)
+      .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      .attr("transform-origin", "10px center")
+      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);

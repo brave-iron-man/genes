@@ -483,12 +483,14 @@ class PcoaAnalysis extends Component {
             : yAxisSet.y_title
         }`
       )
-      .attr("x", "10")
-      .attr("y", "51%")
+      // .attr("x", "10")
+      // .attr("y", "51%")
+      .attr("x", -height / 2)
+      .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      .attr("transform-origin", "10px center")
+      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -1658,7 +1660,7 @@ class PcoaAnalysis extends Component {
   };
   // Y轴标题
   yAxisTitle = () => {
-    const { endIndex, yAxisSet } = this.state;
+    const { endIndex, yAxisSet, height } = this.state;
     let yAxisTitle = d3
       .select(".svg-pca")
       .append("g")
@@ -1666,12 +1668,14 @@ class PcoaAnalysis extends Component {
     yAxisTitle
       .append("text")
       .text(`${yAxisSet.y_title}`)
-      .attr("x", "10")
-      .attr("y", "51%")
+      // .attr("x", "10")
+      // .attr("y", "51%")
+      .attr("x", -height / 2)
+      .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      .attr("transform-origin", "10px center")
+      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
