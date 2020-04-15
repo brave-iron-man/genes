@@ -127,6 +127,7 @@ class SpeciesAccumulationCurve extends Component {
       visible: true,
       color: "#ffff00",
       opacity: 1,
+      runBool: false,
       chartSet: {
         type: "boxplot",
         add_grid: true,
@@ -818,8 +819,11 @@ class SpeciesAccumulationCurve extends Component {
 
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr } = this.state;
-    if (!resultArr.length) return;
+    let { treat, resultArr, runBool } = this.state;
+    if (!resultArr.length || runBool) return;
+    this.setState({
+      runBool: true
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -856,6 +860,9 @@ class SpeciesAccumulationCurve extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -931,7 +938,8 @@ class SpeciesAccumulationCurve extends Component {
       activeKey,
       visible,
       color,
-      opacity
+      opacity,
+      runBool
     } = this.state;
 
     return (
@@ -1054,12 +1062,10 @@ class SpeciesAccumulationCurve extends Component {
                   <div className="button-container">
                     <Button
                       // className="form-content-button"
-                      className={`${
-                        resultArr.length ? "button-container-custom" : ""
-                      }`}
+                      className="button-container-custom"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </Button>
                   </div>
                 </div>

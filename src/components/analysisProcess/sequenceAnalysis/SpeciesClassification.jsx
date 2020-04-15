@@ -124,6 +124,7 @@ class SpeciesClassification extends Component {
       analysisVisible: false,
       groupVisible: false,
       reSet: false,
+      runBool: false,
       chartSet: {
         color_name: "first_color",
         // color_name: "Accent",
@@ -774,8 +775,11 @@ class SpeciesClassification extends Component {
   }
   submitClick = () => {
     let smap = [];
-    let { level, process, treat, resultArr } = this.state;
-    if (!resultArr.length) return;
+    let { level, process, treat, resultArr, runBool } = this.state;
+    if (!resultArr.length || runBool) return;
+    this.setState({
+      runBool: true
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       level: level,
@@ -816,6 +820,9 @@ class SpeciesClassification extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -952,7 +959,8 @@ class SpeciesClassification extends Component {
       activeKey,
       levelArr,
       renameVisible,
-      renameArr
+      renameArr,
+      runBool
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1116,12 +1124,10 @@ class SpeciesClassification extends Component {
                 <div className="button-container">
                   <Button
                     // className="form-content-button"
-                    className={`${
-                      resultArr.length ? "button-container-custom" : ""
-                    }`}
+                    className="button-container-custom"
                     onClick={this.submitClick}
                   >
-                    运行
+                    {runBool ? "运行中" : "运行"}
                   </Button>
                 </div>
               </TabPane>

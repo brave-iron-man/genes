@@ -251,6 +251,7 @@ class FunctionalUnit extends Component {
       tableTitle: "距离矩阵表",
       reSet: false,
       loading: false,
+      runBool: false,
 
       symbolObj: {
         // A: d3.symbolCircle,
@@ -482,12 +483,12 @@ class FunctionalUnit extends Component {
             : yAxisSet.y_title
         }[${title[endIndex]}]`
       )
-      .attr("x", "10")
-      .attr("y", "51%")
+      .attr("x", -height / 2)
+      .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      .attr("transform-origin", "10px center")
+      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -1649,7 +1650,7 @@ class FunctionalUnit extends Component {
   };
   // Y轴标题
   yAxisTitle = () => {
-    const { title, endIndex, yAxisSet } = this.state;
+    const { title, endIndex, yAxisSet, height } = this.state;
     let yAxisTitle = d3
       .select(".svg-pca")
       .append("g")
@@ -1657,12 +1658,14 @@ class FunctionalUnit extends Component {
     yAxisTitle
       .append("text")
       .text(`${yAxisSet.y_title}[${title[endIndex]}]`)
-      .attr("x", "10")
-      .attr("y", "51%")
+      // .attr("x", "10")
+      // .attr("y", "51%")
+      .attr("x", -height / 2)
+      .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      .attr("transform-origin", "10px center")
+      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -1844,8 +1847,18 @@ class FunctionalUnit extends Component {
   submitClick = () => {
     let smap = [];
     let recordObj = {};
-    let { treat, resultArr, method, c_level, base_record } = this.state;
-    if (!resultArr.length) return;
+    let {
+      treat,
+      resultArr,
+      method,
+      c_level,
+      base_record,
+      runBool
+    } = this.state;
+    if (!resultArr.length || runBool) return;
+    this.setState({
+      runBool: true
+    });
     recordObj =
       base_record === "origin"
         ? {}
@@ -1894,6 +1907,9 @@ class FunctionalUnit extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -2059,7 +2075,8 @@ class FunctionalUnit extends Component {
       chartType,
       iconSelectedArr,
       base_record,
-      baseRecordArr
+      baseRecordArr,
+      runBool
     } = this.state;
     const menu = (
       <Menu>
@@ -2276,12 +2293,10 @@ class FunctionalUnit extends Component {
                   </div>
                   <div className="button-container">
                     <Button
-                      className={`${
-                        resultArr.length ? "button-container-custom" : ""
-                      }`}
+                      className="button-container-custom"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </Button>
                   </div>
                 </div>

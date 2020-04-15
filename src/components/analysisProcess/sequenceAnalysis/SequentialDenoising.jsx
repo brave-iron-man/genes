@@ -423,15 +423,15 @@ class SequentialDenoising extends Component {
                     暂无数据
                   </div>
                 </div>
-                <div className="button-container">
-                  <Button
+                {/* <div className="button-container"> */}
+                {/* <Button
                     disabled
-                    // className="form-content-button"
-                    // onClick={this.submitClick}
+                    className="form-content-button"
+                    onClick={this.submitClick}
                   >
                     运行
-                  </Button>
-                </div>
+                  </Button> */}
+                {/* </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">

@@ -261,6 +261,7 @@ class PcoaAnalysis extends Component {
         // C: d3.symbolCircle,
         // D: d3.symbolCircle
       },
+      runBool: false,
       chartSet: {
         ...chartSet
       },
@@ -474,12 +475,14 @@ class PcoaAnalysis extends Component {
             : yAxisSet.y_title
         }[${title[endIndex]}]`
       )
-      .attr("x", "10")
-      .attr("y", "51%")
+      // .attr("x", "10")
+      // .attr("y", "51%")
+      .attr("x", -height / 2)
+      .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      .attr("transform-origin", "10px center")
+      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -1641,7 +1644,7 @@ class PcoaAnalysis extends Component {
   };
   // Y轴标题
   yAxisTitle = () => {
-    const { title, endIndex, yAxisSet } = this.state;
+    const { title, endIndex, yAxisSet, height } = this.state;
     let yAxisTitle = d3
       .select(".svg-pca")
       .append("g")
@@ -1649,12 +1652,14 @@ class PcoaAnalysis extends Component {
     yAxisTitle
       .append("text")
       .text(`${yAxisSet.y_title}[${title[endIndex]}]`)
-      .attr("x", "10")
-      .attr("y", "51%")
+      // .attr("x", "10")
+      // .attr("y", "51%")
+      .attr("x", -height / 2)
+      .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      .attr("transform-origin", "10px center")
+      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -1846,8 +1851,11 @@ class PcoaAnalysis extends Component {
 
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr, method, c_level } = this.state;
-    if (!resultArr.length) return;
+    let { treat, resultArr, method, c_level, runBool } = this.state;
+    if (!resultArr.length || runBool) return;
+    this.setState({
+      runBool: true
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -1889,6 +1897,9 @@ class PcoaAnalysis extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -2052,7 +2063,8 @@ class PcoaAnalysis extends Component {
       tableTitle,
       xyAxis,
       chartType,
-      iconSelectedArr
+      iconSelectedArr,
+      runBool
     } = this.state;
     const menu = (
       <Menu>
@@ -2256,12 +2268,10 @@ class PcoaAnalysis extends Component {
                   </div>
                   <div className="button-container">
                     <Button
-                      className={`${
-                        resultArr.length ? "button-container-custom" : ""
-                      }`}
+                      className="button-container-custom"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </Button>
                   </div>
                 </div>

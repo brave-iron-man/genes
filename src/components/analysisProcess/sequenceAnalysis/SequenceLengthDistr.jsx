@@ -108,6 +108,7 @@ class SequentialDenoising extends Component {
       process: "None",
       treat: "",
       resultArr: [],
+      runBool: false,
 
       chartSet: {
         color: "#1890ff",
@@ -628,8 +629,11 @@ class SequentialDenoising extends Component {
 
   submitClick = () => {
     let smap = [];
-    let { propertion, process, treat, resultArr } = this.state;
-    if (!resultArr.length) return;
+    let { propertion, process, treat, resultArr, runBool } = this.state;
+    if (!resultArr.length || runBool) return;
+    this.setState({
+      runBool: true
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       propertion: propertion,
@@ -670,6 +674,9 @@ class SequentialDenoising extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -786,7 +793,8 @@ class SequentialDenoising extends Component {
       propertion,
       process,
       resultArr,
-      activeKey
+      activeKey,
+      runBool
     } = this.state;
 
     return (
@@ -966,12 +974,10 @@ class SequentialDenoising extends Component {
                   <div className="button-container">
                     <Button
                       // className="form-content-button"
-                      className={`${
-                        resultArr.length ? "button-container-custom" : ""
-                      }`}
+                      className="button-container-custom"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </Button>
                   </div>
                 </div>

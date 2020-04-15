@@ -144,6 +144,8 @@ class UPGMA extends Component {
           txt: "添加网格线"
         }
       ],
+      runBool: false,
+      updateBool: false,
       img_data: "",
       download: {},
       tre_url: "",
@@ -383,14 +385,18 @@ class UPGMA extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
+      runBool
     } = this.state;
-    if (!resultArr.length) {
+    if (!resultArr.length || runBool) {
       return;
     } else if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
       message.warn("请输入正确的物种数！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -439,6 +445,9 @@ class UPGMA extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        runBool: false
+      });
     });
   };
 
@@ -490,18 +499,23 @@ class UPGMA extends Component {
 
   // 数据更新
   hclusPlot = () => {
-    const {
+    let {
       recordValue,
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
+      updateBool
     } = this.state;
+    if (updateBool) return;
     if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
       message.warn("请输入正确的物种数！");
       return;
     }
+    this.setState({
+      updateBool: true
+    });
     handleFetchPostJson(processApi.hclust_plot, {
       project_id: this.project_id,
       record: recordValue === "origin" ? null : recordValue,
@@ -527,6 +541,9 @@ class UPGMA extends Component {
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        updateBool: false
+      });
     });
   };
 
@@ -588,7 +605,9 @@ class UPGMA extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
-      img_data
+      img_data,
+      runBool,
+      updateBool
     } = this.state;
 
     return (
@@ -787,7 +806,7 @@ class UPGMA extends Component {
                       className="form-content-button"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? "运行中" : "运行"}
                     </div>
                   </div>
                 </div>
@@ -1227,7 +1246,7 @@ class UPGMA extends Component {
                   style={{ paddingBottom: "10px" }}
                 >
                   <div className="button-element" onClick={this.updateChart}>
-                    更新绘图
+                    {updateBool ? "更新中" : "更新绘图"}
                   </div>
                 </div>
               </TabPane>
