@@ -2376,7 +2376,6 @@ class PcoaAnalysis extends Component {
       c_level: c_level
     }).then(res => {
       if (res && res.data && res.data.code === 2000) {
-        message.success("运行成功！");
         this.setState({
           recordValue: res.data.rnumber
         });
@@ -2387,6 +2386,7 @@ class PcoaAnalysis extends Component {
           },
           "exist"
         );
+        message.success(`分析成功！记录号为：${res.data.rnumber}`);
       } else {
         message.error(res.data.message);
       }

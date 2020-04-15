@@ -1893,7 +1893,6 @@ class FunctionalUnit extends Component {
       ...recordObj
     }).then(res => {
       if (res && res.data && res.data.code === 2000) {
-        message.success("运行成功！");
         this.setState({
           recordValue: res.data.rnumber
         });
@@ -1904,6 +1903,7 @@ class FunctionalUnit extends Component {
           },
           "exist"
         );
+        message.success(`分析成功！记录号为：${res.data.rnumber}`);
       } else {
         message.error(res.data.message);
       }

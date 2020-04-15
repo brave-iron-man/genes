@@ -442,6 +442,7 @@ class UPGMA extends Component {
           },
           "run"
         );
+        message.success(`分析成功！记录号为：${res.data.rnumber}`);
       } else {
         message.error(res.data.message);
       }
@@ -489,7 +490,7 @@ class UPGMA extends Component {
           img_data: res.data.show_data.img_data + `?key=${new Date().getTime()}`
         });
         if (type) {
-          message.success(`${type === "run" ? "运行成功！" : "更新成功！"}`);
+          message.success(`更新成功！`);
         }
       } else {
         message.error(res.data.message);

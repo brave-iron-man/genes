@@ -663,7 +663,6 @@ class SequentialDenoising extends Component {
       process: process
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success("运行成功！");
         this.setState({
           recordValue: res.data.rnumber
         });
@@ -671,6 +670,7 @@ class SequentialDenoising extends Component {
           project_id: this.project_id,
           record: res.data.rnumber
         });
+        message.success(`分析成功！记录号为：${res.data.rnumber}`);
       } else {
         message.error(res.data.message);
       }
