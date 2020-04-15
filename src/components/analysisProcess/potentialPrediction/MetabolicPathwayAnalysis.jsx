@@ -768,6 +768,10 @@ class MetabolicPathwayAnalysis extends Component {
   }
 
   submitClick = () => {
+    if (this.state.base_record === "origin") {
+      message.warning("请选择分析记录号");
+      return false;
+    }
     if (this.state.grp_down === "请选择" || this.state.grp_up === "请选择") {
       message.warning("请选择比较组别!");
       return false;

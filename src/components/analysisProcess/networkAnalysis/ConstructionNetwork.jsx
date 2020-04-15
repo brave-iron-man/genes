@@ -259,10 +259,10 @@ class ConstructionNetwork extends Component {
   }
 
   submitClick = () => {
-    // if (this.state.base_record === "origin") {
-    //   message.warning("请选择分析记录号");
-    //   return false;
-    // }
+    if (this.state.base_record === "origin") {
+      message.warning("请选择分析记录号");
+      return false;
+    }
 
     const { chartSet, themeSet, legendSet } = this.state;
     const chartSet_backup = {};

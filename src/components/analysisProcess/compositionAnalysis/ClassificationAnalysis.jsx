@@ -1131,7 +1131,7 @@ class ClassificationAnalysis extends Component {
                       renameArr,
                       showHideRename: this.showRename,
                       rename: true,
-                      qzv: true,
+                      qzv: false,
                       qzvClick: this.qzvClick
                     }}
                   />

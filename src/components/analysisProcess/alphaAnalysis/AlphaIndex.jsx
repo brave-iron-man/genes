@@ -182,7 +182,9 @@ class AlphaIndex extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      loading: false
+      loading: false,
+      updateing: false,
+      drawing: false
     };
   }
 
@@ -533,6 +535,9 @@ class AlphaIndex extends Component {
     );
 
     if (isSamples && isGroup) {
+      this.setState({
+        updateing: true
+      });
       handleFetchPostJson("imdiv/index/", {
         project_id: this.state.project_id,
         treat: treat,
@@ -547,13 +552,17 @@ class AlphaIndex extends Component {
         if (res && res.data.code === 2000) {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
-            recordValue: res.data.rnumber
+            recordValue: res.data.rnumber,
+            updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,
             record: res.data.rnumber
           });
         } else {
+          this.setState({
+            updateing: false
+          });
           message.error(res.data.message);
         }
       });
@@ -645,6 +654,9 @@ class AlphaIndex extends Component {
 
   updateChart = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    this.setState({
+      drawing: true
+    });
     let params = {
       project_id: this.state.project_id,
       record: this.state.recordValue,
@@ -660,8 +672,13 @@ class AlphaIndex extends Component {
     handleFetchPostJson("imdiv/index_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success("绘制成功！");
-        this.setState({});
+        this.setState({
+          drawing: false
+        });
       } else {
+        this.setState({
+          drawing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -690,7 +707,9 @@ class AlphaIndex extends Component {
       dataSource,
       columns,
       loading,
-      plainOptions
+      plainOptions,
+      updateing,
+      drawing
     } = this.state;
 
     const menu = (
@@ -948,12 +967,18 @@ class AlphaIndex extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -1178,9 +1203,15 @@ class AlphaIndex extends Component {
                   className="update-chart-container"
                   style={{ paddingBottom: "10px" }}
                 >
-                  <div className="button-element" onClick={this.updateChart}>
-                    更新绘图
-                  </div>
+                  {drawing ? (
+                    <div className="button-element">
+                      <Icon type="loading" /> 更新中
+                    </div>
+                  ) : (
+                    <div className="button-element" onClick={this.updateChart}>
+                      更新绘图
+                    </div>
+                  )}
                 </div>
               </TabPane>
             </Tabs>

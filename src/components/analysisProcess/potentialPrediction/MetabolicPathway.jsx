@@ -859,6 +859,10 @@ class MetabolicPathway extends Component {
   };
 
   submitClick = () => {
+    if (this.state.base_record === "origin") {
+      message.warning("请选择分析记录号");
+      return false;
+    }
     handleFetchPostJson("imdiv/path_stats/", {
       project_id: this.state.project_id,
       chapter: chapter,
