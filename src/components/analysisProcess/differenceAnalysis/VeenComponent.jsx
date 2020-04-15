@@ -768,8 +768,10 @@ class FlowerComponent extends Component {
 
     this.flowerUpdate();
 
-    g.append("g")
+    svg
+      .append("g")
       .attr("class", "circle")
+      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`)
       .append("circle")
       .transition()
       .duration(1000)
@@ -1016,6 +1018,10 @@ class FlowerComponent extends Component {
 
     exit.remove();
 
+    d3.select(".circle").attr(
+      "transform",
+      `translate(${width / 2}, ${height / 2 + 20})`
+    );
     d3.select(".circle circle")
       .transition()
       .duration(1000)
@@ -1113,7 +1119,7 @@ class FlowerComponent extends Component {
   };
 
   vennPlot = (params, type) => {
-    let { selected } = this.state;
+    let { selected, iconSelectedArr } = this.state;
     handleFetchPostJson(processApi.venn_plot, params).then(res => {
       if (res.data && res.data.code === 2000) {
         let selectArr = [];
@@ -1142,6 +1148,19 @@ class FlowerComponent extends Component {
             type: "pdf"
           });
         }
+
+        iconSelectedArr[0].disabled =
+          json_data.venn_data.length &&
+          json_data.venn_data.length >= 2 &&
+          json_data.venn_data.length <= 6
+            ? false
+            : true;
+        iconSelectedArr[1].disabled =
+          json_data.venn_data.length &&
+          json_data.venn_data.length >= 2 &&
+          json_data.venn_data.length <= 6
+            ? false
+            : true;
         json_data.flower_data.forEach((item, index) => {
           selectArr.push(item.sample);
         });
@@ -1168,6 +1187,7 @@ class FlowerComponent extends Component {
             },
             selectArr,
             downloadOptions,
+            iconSelectedArr,
             venn_data: json_data.venn_data,
             flower_data: json_data.flower_data,
             width: this.container.clientWidth,
