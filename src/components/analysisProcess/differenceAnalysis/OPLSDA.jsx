@@ -2353,7 +2353,7 @@ class PcoaAnalysis extends Component {
     if (!resultArr.length || runBool) return;
     this.setState({
       runBool: true
-    })
+    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -2397,7 +2397,7 @@ class PcoaAnalysis extends Component {
       }
       this.setState({
         runBool: false
-      })
+      });
     });
   };
 
@@ -2805,7 +2805,14 @@ class PcoaAnalysis extends Component {
                       className="button-container-custom"
                       onClick={this.submitClick}
                     >
-                      {runBool ? "运行中": "运行"}
+                      {runBool ? (
+                        <span>
+                          <Icon type="loading" style={{ marginRight: 5 }} />
+                          运行中
+                        </span>
+                      ) : (
+                        "运行"
+                      )}
                     </Button>
                   </div>
                 </div>
