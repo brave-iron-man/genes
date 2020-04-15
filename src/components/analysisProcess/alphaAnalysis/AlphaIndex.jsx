@@ -534,41 +534,41 @@ class AlphaIndex extends Component {
       legendSet
     );
 
-    if (isSamples && isGroup) {
-      this.setState({
-        updateing: true
-      });
-      handleFetchPostJson("imdiv/index/", {
-        project_id: this.state.project_id,
-        treat: treat,
-        chapter: chapter,
-        smap: smap,
-        jmap: jmap,
-        index: index,
-        kw: kw,
-        dunn: dunn,
-        plot_para: chartObj
-      }).then(res => {
-        if (res && res.data.code === 2000) {
-          message.success(`分析成功，记录号为：${res.data.rnumber}`);
-          this.setState({
-            recordValue: res.data.rnumber,
-            updateing: false
-          });
-          this.sequence({
-            project_id: this.state.project_id,
-            record: res.data.rnumber
-          });
-        } else {
-          this.setState({
-            updateing: false
-          });
-          message.error(res.data.message);
-        }
-      });
-    } else {
-      message.warning("组数必须大于等于2，每组的样本数必须大于等于3");
-    }
+    // if (isSamples && isGroup) {
+    //   this.setState({
+    //     updateing: true
+    //   });
+    handleFetchPostJson("imdiv/index/", {
+      project_id: this.state.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      index: index,
+      kw: kw,
+      dunn: dunn,
+      plot_para: chartObj
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success(`分析成功，记录号为：${res.data.rnumber}`);
+        this.setState({
+          recordValue: res.data.rnumber,
+          updateing: false
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: res.data.rnumber
+        });
+      } else {
+        this.setState({
+          updateing: false
+        });
+        message.error(res.data.message);
+      }
+    });
+    // } else {
+    //   message.warning("组数必须大于等于2，每组的样本数必须大于等于3");
+    // }
   };
 
   // 获取绘图数据
