@@ -28,6 +28,7 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -123,7 +124,8 @@ class ZipiPage extends Component {
       originalData: [],
       loading: false,
       reSet: false,
-      updateing: false
+      updateing: false,
+      treat_detail: {}
     };
   }
 
@@ -141,7 +143,8 @@ class ZipiPage extends Component {
         });
         this.setState(
           {
-            recordArr: recordArr
+            recordArr: recordArr,
+            originRecord: record
           },
           () => {
             this.sequence({
@@ -202,7 +205,9 @@ class ZipiPage extends Component {
 
   selectChange = (name, value) => {
     this.setState({
-      [name]: value
+      [name]: value,
+      treat_detail: this.state.originRecord[this.state.recordArr.indexOf(value)]
+        .treat_detail
     });
   };
 
@@ -759,6 +764,7 @@ class ZipiPage extends Component {
             words: words,
             base_record:
               res.data.base_record == null ? "origin" : res.data.base_record,
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
             top: res.data.top,
             level: res.data.level,
             columns: originalResponse.columns,
@@ -948,6 +954,10 @@ class ZipiPage extends Component {
                       isValue={true}
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
+                    />
+                    <AnalysisSetComponentNot
+                      base_record={base_record}
+                      treat_detail={this.state.treat_detail}
                     />
 
                     <SelectAnalysisComponent

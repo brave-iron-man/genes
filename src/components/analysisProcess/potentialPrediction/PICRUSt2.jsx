@@ -290,7 +290,8 @@ class PICRUSt2 extends Component {
                       exportFile: this.exportFile,
                       exportArr: exportArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      isDelete: true
                     }}
                   />
                 </div>

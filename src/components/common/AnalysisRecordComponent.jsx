@@ -226,19 +226,21 @@ export default class AnalysisSetComponent extends Component {
                     <span>
                       {value === "origin" ? value : splitParams(value)}
                     </span>
-                    <Icon
-                      type="delete"
-                      onClick={e => {
-                        e.stopPropagation();
-                        this.delete(value);
-                      }}
-                      className="ar-component-delete"
-                      style={{
-                        display: value === "origin" ? "none" : "inline",
-                        color: "#53A9FF",
-                        marginLeft: 20
-                      }}
-                    />
+                    {!this.props.isDelete ? (
+                      <Icon
+                        type="delete"
+                        onClick={e => {
+                          e.stopPropagation();
+                          this.delete(value);
+                        }}
+                        className="ar-component-delete"
+                        style={{
+                          display: value === "origin" ? "none" : "inline",
+                          color: "#53A9FF",
+                          marginLeft: 20
+                        }}
+                      />
+                    ) : null}
                   </div>
                 </Select.Option>
               ))}
