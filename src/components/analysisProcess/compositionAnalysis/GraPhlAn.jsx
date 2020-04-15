@@ -1209,7 +1209,14 @@ class GraPhlAn extends Component {
                       className="form-content-button"
                       onClick={this.submitClick}
                     >
-                      {runBool ? "运行中" : "运行"}
+                      {runBool ? (
+                        <span>
+                          <Icon type="loading" style={{ marginRight: 5 }} />
+                          运行中
+                        </span>
+                      ) : (
+                        "运行"
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1919,7 +1926,14 @@ class GraPhlAn extends Component {
                   style={{ paddingBottom: "10px" }}
                 >
                   <div className="button-element" onClick={this.updateChart}>
-                    {updateBool ? "更新中" : "更新绘图"}
+                    {updateBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        更新中
+                      </span>
+                    ) : (
+                      "更新绘图"
+                    )}
                   </div>
                 </div>
               </TabPane>

@@ -1151,7 +1151,14 @@ class ClassifiedStatistics extends Component {
                     className="button-container-custom"
                     onClick={this.submitClick}
                   >
-                    {runBool ? "运行中" : "运行"}
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </Button>
                 </div>
               </TabPane>

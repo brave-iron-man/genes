@@ -1855,7 +1855,7 @@ class FunctionalUnit extends Component {
       base_record,
       runBool
     } = this.state;
-    if (!resultArr.length || runBool) return;
+    if (!resultArr.length || runBool || base_record === "origin") return;
     this.setState({
       runBool: true
     });
@@ -2296,7 +2296,14 @@ class FunctionalUnit extends Component {
                       className="button-container-custom"
                       onClick={this.submitClick}
                     >
-                      {runBool ? "运行中" : "运行"}
+                      {runBool ? (
+                        <span>
+                          <Icon type="loading" style={{ marginRight: 5 }} />
+                          运行中
+                        </span>
+                      ) : (
+                        "运行"
+                      )}
                     </Button>
                   </div>
                 </div>
