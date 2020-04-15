@@ -5,7 +5,6 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
@@ -20,6 +19,7 @@ import { topologicalIndex_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -50,13 +50,11 @@ class TopologicalIndex extends Component {
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       recordArr: [],
       base_record: "origin",
       activeKey: "1",
       newPlan: true,
       recordValue: "origin",
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -66,8 +64,8 @@ class TopologicalIndex extends Component {
       loading: false,
       reSet: false,
       updateing: false,
-
-      tag: true
+      tag: true,
+      treat_detail: {}
     };
   }
 
@@ -83,7 +81,8 @@ class TopologicalIndex extends Component {
         });
         this.setState(
           {
-            recordArr: recordArr
+            recordArr: recordArr,
+            originRecord: record
           },
           () => {
             this.sequence({
@@ -126,7 +125,9 @@ class TopologicalIndex extends Component {
 
   selectChange = (name, value) => {
     this.setState({
-      [name]: value
+      [name]: value,
+      treat_detail: this.state.originRecord[this.state.recordArr.indexOf(value)]
+        .treat_detail
     });
   };
 
@@ -181,7 +182,8 @@ class TopologicalIndex extends Component {
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             base_record:
-              res.data.base_record == null ? "origin" : res.data.base_record
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : []
           },
           () => {
             this.setState({
@@ -395,6 +397,11 @@ class TopologicalIndex extends Component {
                       isValue={true}
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
+                    />
+
+                    <AnalysisSetComponentNot
+                      base_record={base_record}
+                      treat_detail={this.state.treat_detail}
                     />
                   </div>
                 </div>

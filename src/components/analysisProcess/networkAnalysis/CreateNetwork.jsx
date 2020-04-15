@@ -771,7 +771,8 @@ class CreateNetwork extends Component {
                       renameVisible,
                       renameArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      isDelete: true
                     }}
                   />
                 </div>

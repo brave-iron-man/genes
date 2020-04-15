@@ -18,6 +18,7 @@ import { constructionNetwork_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
 
 import $ from "jquery";
 
@@ -84,8 +85,8 @@ class ConstructionNetwork extends Component {
       newPlan: true,
       chartData: [],
       recordValue: "origin",
-
-      topn: ""
+      topn: "",
+      treat_detail: {}
     };
   }
 
@@ -111,7 +112,8 @@ class ConstructionNetwork extends Component {
             recordArr: recordArr,
             listRecord: record,
             nodeCount: record[0].json_data.nodeCount,
-            topn: topn
+            topn: topn,
+            originRecord: record
           },
           () => {
             this.sequence({
@@ -139,7 +141,9 @@ class ConstructionNetwork extends Component {
     this.setState({
       [name]: value,
       nodeCount: listRecord[index].json_data.nodeCount,
-      topn: topn
+      topn: topn,
+      treat_detail: this.state.originRecord[this.state.recordArr.indexOf(value)]
+        .treat_detail
     });
   };
 
@@ -309,7 +313,9 @@ class ConstructionNetwork extends Component {
           svg_url: res.data.result.svg_url,
           gml_url: res.data.result.gml_url,
           topn: res.data.topn,
-          base_record: res.data.base_record
+          base_record:
+            res.data.base_record == null ? "origin" : res.data.base_record,
+          treat_detail: res.data.treat_detail
         });
       } else {
         message.error(res.data.message);
@@ -469,6 +475,10 @@ class ConstructionNetwork extends Component {
                       isValue={true}
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
+                    />
+                    <AnalysisSetComponentNot
+                      base_record={base_record}
+                      treat_detail={this.state.treat_detail}
                     />
                     <InputAddonAnalysisComponent
                       inputValue={topn}

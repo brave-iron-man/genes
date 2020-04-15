@@ -503,7 +503,7 @@ class AlphaIndex extends Component {
       return;
     }
     if (checkGroup.length == 0) {
-      message.warn("请选择分组详情！");
+      message.warn("请选择多样性指数！");
       return;
     }
     let isGroup = false,
