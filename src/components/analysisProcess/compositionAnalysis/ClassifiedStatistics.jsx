@@ -970,7 +970,7 @@ class ClassifiedStatistics extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab">
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -1008,12 +1008,15 @@ class ClassifiedStatistics extends Component {
                       }}
                     />
                   </div>
-                  <div className="charts">
-                    <div
-                      id="highcharts-statistics"
-                      style={{ width: "auto", height: "100%" }}
-                    ></div>
-                  </div>
+                  {/* <div className="charts"> */}
+                  <div
+                    id="highcharts-statistics"
+                    style={{
+                      width: "auto",
+                      height: "calc(100% - 52px)"
+                    }}
+                  ></div>
+                  {/* </div> */}
                 </div>
               </TabPane>
               <TabPane

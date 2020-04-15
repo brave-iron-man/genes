@@ -369,7 +369,7 @@ class PcoaAnalysis extends Component {
     this.setState({
       update: true,
       width: this.container.clientWidth,
-      height: this.container.clientHeight
+      height: this.container.clientHeight - 20
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -1889,7 +1889,7 @@ class PcoaAnalysis extends Component {
       .attr("width", "100%")
       .attr("height", "100%")
       .attr("class", "svg-pca")
-      .attr("id", "svg");
+      .attr("id", "svg-pca");
     this.processData();
     // 画X轴
     svg
@@ -1997,8 +1997,9 @@ class PcoaAnalysis extends Component {
       .select("#pcoa-container")
       .append("svg")
       .attr("class", "svg-scatter")
-      .attr("width", width)
-      .attr("height", height);
+      .attr("id", "svg-scatter")
+      .attr("width", "100%")
+      .attr("height", "100%");
 
     // 画X轴
     svg.append("g").attr("class", "xAxis-scatter");
@@ -2449,7 +2450,7 @@ class PcoaAnalysis extends Component {
             xyAxis: res.data.table.axis,
             title: res.data.table.var,
             width: this.container.clientWidth,
-            height: this.container.clientHeight,
+            height: this.container.clientHeight - 20,
             selectLeftValue: res.data.table.list[0].group,
             initialData: this.dataTransform(res.data.table.list),
             columns: originalMatrix.columns,
@@ -2511,12 +2512,14 @@ class PcoaAnalysis extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height } = this.state;
-    const svg = document.querySelector("#svg");
+    const { width, height, chartSet } = this.state;
+    const svg = document.querySelector(
+      `#${chartSet.selectValue === "PCA" ? "svg-pac" : "svg-scatter"}`
+    );
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "距离矩阵与PCoA分析",
+      prefix: `${chartSet.selectValue === "PCA" ? "PCA图" : "载荷图"}`,
       type: type,
       size: [width, height]
     }).then(res => {
@@ -2601,7 +2604,7 @@ class PcoaAnalysis extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab">
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -2619,9 +2622,7 @@ class PcoaAnalysis extends Component {
                   style={{
                     minHeight: "480px",
                     overflow: "auto",
-                    // display: "inline-table",
-                    width: "100%",
-                    height: "100%"
+                    width: "100%"
                   }}
                 >
                   <div style={{ marginBottom: 20 }}>
@@ -2661,7 +2662,7 @@ class PcoaAnalysis extends Component {
                     id="pcoa-container"
                     style={{
                       width: "100%",
-                      height: "calc(100% - 52px)"
+                      height: "calc(100% - 84px)"
                     }}
                   ></div>
                   {/* <div id="scatter-container"

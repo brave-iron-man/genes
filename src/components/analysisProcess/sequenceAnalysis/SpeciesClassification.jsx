@@ -962,7 +962,7 @@ class SpeciesClassification extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -1000,12 +1000,15 @@ class SpeciesClassification extends Component {
                       }}
                     />
                   </div>
-                  <div className="charts">
-                    <div
-                      id="highcharts-species"
-                      style={{ width: "auto", height: "100%" }}
-                    ></div>
-                  </div>
+                  {/* <div className="charts"> */}
+                  <div
+                    id="highcharts-species"
+                    style={{
+                      width: "auto",
+                      height: "calc(100% - 52px)"
+                    }}
+                  ></div>
+                  {/* </div> */}
                 </div>
               </TabPane>
               <TabPane

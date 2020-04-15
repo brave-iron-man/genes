@@ -565,7 +565,7 @@ class ClassificationTree extends Component {
         <HeaderComponent firstTitle="物种组成分析" secondTitle="分类等级树图" />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab">
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -583,7 +583,7 @@ class ClassificationTree extends Component {
                   style={{
                     minHeight: "480px",
                     overflow: "auto",
-                    display: "inline-table",
+                    // display: "inline-table",
                     width: "100%",
                     height: "100%"
                   }}

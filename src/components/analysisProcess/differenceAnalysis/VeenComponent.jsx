@@ -1281,7 +1281,7 @@ class FlowerComponent extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab">
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -1299,9 +1299,7 @@ class FlowerComponent extends Component {
                   style={{
                     minHeight: "480px",
                     overflow: "auto",
-                    // display: "inline-table",
-                    width: "100%",
-                    height: "100%"
+                    width: "100%"
                   }}
                 >
                   <div style={{ marginBottom: 20 }}>
@@ -1322,7 +1320,8 @@ class FlowerComponent extends Component {
                     id="flower-venn"
                     style={{
                       width: "100%",
-                      height: "calc(100% - 52px)"
+                      height: "calc(100% - 52px)",
+                      paddingBottom: 20
                     }}
                   >
                     <div

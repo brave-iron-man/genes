@@ -374,7 +374,7 @@ class FunctionalUnit extends Component {
     this.setState({
       update: true,
       width: this.container.clientWidth,
-      height: this.container.clientHeight
+      height: this.container.clientHeight - 20
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -437,9 +437,17 @@ class FunctionalUnit extends Component {
     } = this.state;
     this.processData();
     // 画X轴
-    d3.select(".xAxis-pca").call(this.xAxis);
+    d3.select(".xAxis-pca")
+      .attr(
+        "transform",
+        "translate(" + padding.left + ", " + (height - padding.top) + ")"
+      )
+      .call(this.xAxis);
     // 画Y轴
-    d3.select(".yAxis-pca").call(this.yAxis);
+    d3.select(".yAxis-pca")
+      .attr("transform", "translate(" + padding.left + ", " + padding.top + ")")
+      .call(this.yAxis);
+
     // 主题
     d3.select(".t-title-pca text")
       .text(`${themeSet.main_title}`)
@@ -1946,94 +1954,7 @@ class FunctionalUnit extends Component {
             xyAxis: res.data.table.axis,
             title: res.data.table.var,
             width: this.container.clientWidth,
-            height: this.container.clientHeight,
-            selectLeftValue: res.data.table.list[0].group,
-            initialData: this.dataTransform(res.data.table.list),
-            columns: originalMatrix.columns,
-            originalData: originalMatrix.data,
-            dataSource: originalMatrix.data,
-            columns_backend: originalMatrix.columns,
-            plainOptions: originalMatrix.plainOptions,
-            matrixTable: originalMatrix,
-            sampleTable: originalSample
-          },
-          () => {
-            if (type === "exist") {
-              this.chartUpdate();
-            } else {
-              this.drawPCA();
-            }
-            this.setState({
-              reSet: false
-            });
-          }
-        );
-      } else {
-        message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
-      }
-    });
-  };
-  pcoaPlot = (params, type) => {
-    let symbolObj = {};
-    let selectLeftArr = [];
-    let { checkedArr, selected, iconSelectedArr } = this.state;
-    this.setState({
-      loading: true
-    });
-    handleFetchPostJson(processApi.pcoa_plot, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let matrixData = res.data.table.table_data || [];
-        let sampleData = res.data.show_data || [];
-        let originalMatrix = dataReorganization(matrixData);
-        let originalSample = dataReorganization(sampleData);
-        res.data.table.list.forEach((item, index) => {
-          legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
-          symbolObj[item.group] = d3.symbolCircle;
-          selectLeftArr.push({
-            name: item.group,
-            value: `.subsymbol-pca${index}`
-          });
-          groupIndex[item.group] = index;
-        });
-        checkedArr.forEach((item, index) => {
-          checkedArr[index].checked = false;
-          selected[index] = index ? false : true;
-        });
-        checkedArr[1].disabled = res.data.table.line_add ? false : true;
-
-        iconSelectedArr[1].disabled =
-          res.data.table.type === "one" ? true : false;
-        iconSelectedArr[2].disabled =
-          res.data.table.type !== "three" ? true : false;
-        this.setState(
-          {
-            selected,
-            symbolObj,
-            selectLeftArr,
-            loading: false,
-            reSet: true,
-            checkedArr,
-            axisType: "PC1_PC2",
-            selectLeftValue: "A",
-            selectRightValue: "circle",
-            startIndex: 0,
-            endIndex: 1,
-            iconSelectedArr,
-            chartSet: { ...chartSet },
-            themeSet: { ...themeSet },
-            xAxisSet: { ...xAxisSet },
-            yAxisSet: { ...yAxisSet },
-            c_level: res.data.c_level,
-            method: res.data.dist,
-            lineAdd: res.data.table.line_add,
-            chartType: res.data.table.type,
-            xyAxis: res.data.table.axis,
-            title: res.data.table.var,
-            width: this.container.clientWidth,
-            height: this.container.clientHeight,
+            height: this.container.clientHeight - 20,
             selectLeftValue: res.data.table.list[0].group,
             initialData: this.dataTransform(res.data.table.list),
             columns: originalMatrix.columns,
@@ -2096,7 +2017,7 @@ class FunctionalUnit extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "距离矩阵与PCoA分析",
+      prefix: "功能单元PCoA分析",
       type: type,
       size: [width, height]
     }).then(res => {
@@ -2184,7 +2105,7 @@ class FunctionalUnit extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab">
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -2202,9 +2123,7 @@ class FunctionalUnit extends Component {
                   style={{
                     minHeight: "480px",
                     overflow: "auto",
-                    // display: "inline-table",
-                    width: "100%",
-                    height: "100%"
+                    width: "100%"
                   }}
                 >
                   <div style={{ marginBottom: 20 }}>
@@ -2224,8 +2143,9 @@ class FunctionalUnit extends Component {
                   <div
                     id="pcoa-container"
                     style={{
-                      width: "100%",
+                      width: "auto",
                       height: "calc(100% - 52px)"
+                      // paddingBottom: 20
                     }}
                   ></div>
                 </div>

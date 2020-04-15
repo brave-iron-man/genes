@@ -192,6 +192,7 @@ class GraPhlAn extends Component {
           disabled: false
         }
       ],
+      markerNameArr: ["none"],
       chartSet: {
         ...chartSet
       },
@@ -273,8 +274,24 @@ class GraPhlAn extends Component {
     });
   };
 
+  // 物种名
+  phytreeMarker = value => {
+    let markerNameArr = [];
+    let { recordValue } = this.state;
+    let obj = recordValue === "origin" ? {} : { record: recordValue };
+    handleFetchPostJson(processApi.phytree_marker, {
+      project_id: this.project_id,
+      marker_level: value,
+      ...obj
+    }).then(res => {
+      markerNameArr = [...res.data.marker_name, "none"];
+      this.setState({
+        markerNameArr
+      });
+    });
+  };
   selectChartChange = (value, obj_name, name) => {
-    const { chartSet, xAxisSet, legendSet } = this.state;
+    let { chartSet, xAxisSet, legendSet, markerNameArr } = this.state;
     if (obj_name === "chartSet") {
       if (name === "bar_top" || name === "tip_top") {
         if (!reD.test(value)) {
@@ -291,6 +308,11 @@ class GraPhlAn extends Component {
         }
       }
       if (name === "marker_level") {
+        if (value === "none") {
+          markerNameArr = ["none"];
+        } else {
+          this.phytreeMarker(value);
+        }
         chartSet.marker_name = "none";
       }
       chartSet[name] = value;
@@ -302,7 +324,8 @@ class GraPhlAn extends Component {
     this.setState({
       xAxisSet,
       chartSet,
-      legendSet
+      legendSet,
+      markerNameArr
     });
   };
 
@@ -616,6 +639,7 @@ class GraPhlAn extends Component {
 
   // 获取数据
   phytreeRecord = (params, type) => {
+    let markerNameArr = ["none"];
     let obj = type
       ? {}
       : {
@@ -643,6 +667,7 @@ class GraPhlAn extends Component {
           {
             ...obj,
             download,
+            markerNameArr,
             selected: [...selected],
             reSet: true,
             top: res.data.top.toString(),
@@ -835,7 +860,8 @@ class GraPhlAn extends Component {
       heatArr,
       otu_url,
       tax_url,
-      tre_url
+      tre_url,
+      markerNameArr
     } = this.state;
     const menu = (
       <Menu>
@@ -1352,7 +1378,7 @@ class GraPhlAn extends Component {
                           />
                           <SelectComponent
                             labelName="物种名"
-                            selectOptionsArr={["none"]}
+                            selectOptionsArr={markerNameArr}
                             value={chartSet.marker_name}
                             selectChartChange={value =>
                               this.selectChartChange(

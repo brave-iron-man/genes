@@ -351,7 +351,7 @@ class PcoaAnalysis extends Component {
       },
       "origin"
     );
-    // $(window).bind("resize", this.resizeFn);
+    $(window).bind("resize", this.resizeFn);
   }
 
   componentWillUnmount() {
@@ -363,7 +363,7 @@ class PcoaAnalysis extends Component {
     this.setState({
       update: true,
       width: this.container.clientWidth,
-      height: this.container.clientHeight
+      height: this.container.clientHeight - 20
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -1962,7 +1962,7 @@ class PcoaAnalysis extends Component {
             chartType: res.data.table.type,
             xyAxis: res.data.table.axis,
             width: this.container.clientWidth,
-            height: this.container.clientHeight,
+            height: this.container.clientHeight - 20,
             selectLeftValue: res.data.table.list[0].group,
             initialData: this.dataTransform(res.data.table.list),
             columns: originalMatrix.columns,
@@ -2025,7 +2025,7 @@ class PcoaAnalysis extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "距离矩阵与PCoA分析",
+      prefix: "NMDS分析",
       type: type,
       size: [width, height]
     }).then(res => {
@@ -2112,6 +2112,7 @@ class PcoaAnalysis extends Component {
           <div className="left-process-content">
             <Tabs
               defaultActiveKey="firstTab"
+              className="lp-content-center"
               onChange={key => {
                 this.setState({
                   centerTab: key
@@ -2139,8 +2140,7 @@ class PcoaAnalysis extends Component {
                     minHeight: "480px",
                     overflow: "auto",
                     // display: "inline-table",
-                    width: "100%",
-                    height: "100%"
+                    width: "100%"
                   }}
                 >
                   <div style={{ marginBottom: 20 }}>
@@ -2161,7 +2161,8 @@ class PcoaAnalysis extends Component {
                     id="pcoa-container"
                     style={{
                       width: "100%",
-                      height: "calc(100% - 52px)"
+                      height: "calc(100% - 52px)",
+                      paddingBottom: 20
                     }}
                   ></div>
                 </div>

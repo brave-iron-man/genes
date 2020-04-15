@@ -52,7 +52,6 @@ class AsvOtu extends Component {
       columns_backend: [],
       originalData: [],
       dataSource: [],
-      isImage: false,
       reSet: false,
       tab: "unflat"
     };
@@ -145,7 +144,6 @@ class AsvOtu extends Component {
       dataSource,
       columns,
       plainOptions,
-      isImage,
       downloadOptions,
       reSet,
       tab
@@ -180,7 +178,7 @@ class AsvOtu extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -194,21 +192,20 @@ class AsvOtu extends Component {
                 key="firstTab"
               >
                 <div className="project-overview">
-                  {isImage && <DownloadComponent />}
-                  <div className="image-container">
-                    {isImage ? (
-                      <div className="image">
-                        <img src="" alt="" />
-                      </div>
-                    ) : (
-                      <div className="no-image-container">
-                        <img
-                          className="no-image"
-                          src={require("../../../image/no_image.png")}
-                        />
-                        <div className="bottom-text">暂无图片</div>
-                      </div>
-                    )}
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: "50%",
+                      top: "50%",
+                      transform: "translate(-50%, -50%)",
+                      textAlign: "center"
+                    }}
+                  >
+                    <img
+                      style={{ width: 200 }}
+                      src={require("../../../image/no_image.png")}
+                    />
+                    <div>暂无图片</div>
                   </div>
                 </div>
               </TabPane>
@@ -268,7 +265,7 @@ class AsvOtu extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <Tabs defaultActiveKey="1" onChange={this.callback}>
+            <Tabs defaultActiveKey="1">
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent collapseData={asvOtu_data} />

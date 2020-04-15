@@ -799,8 +799,9 @@ class SequentialDenoising extends Component {
           <div className="left-process-content" style={{ paddingBottom: 0 }}>
             <Tabs
               defaultActiveKey="firstTab"
-              style={{ height: "100%" }}
-              className="tabs-height"
+              // style={{ height: "100%" }}
+              className="lp-content-center"
+              // className="tabs-height"
             >
               <TabPane
                 tab={
@@ -817,7 +818,7 @@ class SequentialDenoising extends Component {
                 <div
                   className="project-overview"
                   style={{
-                    minHeight: "480px",
+                    minHeight: 480,
                     overflow: "auto"
                   }}
                 >
@@ -835,12 +836,14 @@ class SequentialDenoising extends Component {
                       }}
                     />
                   </div>
-                  <div className="charts">
-                    <div
-                      id="highcharts-sequence"
-                      style={{ width: "auto", height: "100%" }}
-                    ></div>
-                  </div>
+                  <div
+                    id="highcharts-sequence"
+                    style={{
+                      width: "auto",
+                      height: "calc(100% - 52px)",
+                      paddingBottom: 20
+                    }}
+                  ></div>
                 </div>
               </TabPane>
               <TabPane

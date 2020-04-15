@@ -374,7 +374,7 @@ class PcoaAnalysis extends Component {
     this.setState({
       update: true,
       width: this.container.clientWidth,
-      height: this.container.clientHeight
+      height: this.container.clientHeight - 20
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -1949,7 +1949,7 @@ class PcoaAnalysis extends Component {
             xyAxis: res.data.table.axis,
             title: res.data.table.var,
             width: this.container.clientWidth,
-            height: this.container.clientHeight,
+            height: this.container.clientHeight - 20,
             selectLeftValue: res.data.table.list[0].group,
             initialData: this.dataTransform(res.data.table.list),
             columns: originalMatrix.columns,
@@ -2097,7 +2097,7 @@ class PcoaAnalysis extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab">
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -2116,8 +2116,7 @@ class PcoaAnalysis extends Component {
                     minHeight: "480px",
                     overflow: "auto",
                     // display: "inline-table",
-                    width: "100%",
-                    height: "100%"
+                    width: "100%"
                   }}
                 >
                   <div style={{ marginBottom: 20 }}>
@@ -2137,8 +2136,9 @@ class PcoaAnalysis extends Component {
                   <div
                     id="pcoa-container"
                     style={{
-                      width: "100%",
-                      height: "calc(100% - 52px)"
+                      width: "auto",
+                      height: "calc(100% - 52px)",
+                      paddingBottom: 20
                     }}
                   ></div>
                 </div>
