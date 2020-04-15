@@ -77,7 +77,7 @@ class LEfSe extends Component {
       wilcoxon_test: "1",
       abund_pre: "0",
       calculate: "group",
-      isDisplay: false,
+      isDisplay: true,
       activeKey: "1",
 
       chartSet_first: {
@@ -563,6 +563,18 @@ class LEfSe extends Component {
     this.setState({
       selectValue: value
     });
+    if (this.state.recordValue === "origin") {
+      this.sequence({
+        project_id: this.state.project_id,
+        plot_type: value === "first_image" ? 0 : 1
+      });
+    } else {
+      this.sequence({
+        project_id: this.state.project_id,
+        plot_type: value === "first_image" ? 0 : 1,
+        record: this.state.recordValue
+      });
+    }
   };
 
   submitClick = () => {
@@ -894,7 +906,10 @@ class LEfSe extends Component {
       xAxisSet,
       yAxisSet,
       legendSet_first,
-      legendSet_second
+      legendSet_second,
+      project_id,
+      recordValue,
+      selectValue
     } = this.state;
 
     const bar_plot = Object.assign(
@@ -914,10 +929,10 @@ class LEfSe extends Component {
     );
 
     let params;
-    if (this.state.selectValue == "first_image") {
+    if (selectValue == "first_image") {
       params = {
         project_id: project_id,
-        record: this.state.recordValue,
+        record: recordValue,
         plot_data: {
           branch_plot: branch_plot
         }
@@ -925,7 +940,7 @@ class LEfSe extends Component {
     } else {
       params = {
         project_id: project_id,
-        record: this.state.recordValue,
+        record: recordValue,
         plot_data: {
           bar_plot: bar_plot
         }
