@@ -587,7 +587,7 @@ class GraPhlAn extends Component {
         chartSet.marker_size.length <= 3
       )
     ) {
-      message.error("请输入正确的标记顶点物种数目！");
+      message.error("请输入正确的标记顶点下的顶点大小！");
       return;
     } else if (
       !(
@@ -772,7 +772,7 @@ class GraPhlAn extends Component {
         chartSet.marker_size.length <= 3
       )
     ) {
-      message.error("请输入正确的标记顶点物种数目！");
+      message.error("请输入正确的标记顶点下的顶点大小！");
       return;
     } else if (
       !(
@@ -1448,6 +1448,7 @@ class GraPhlAn extends Component {
                             }
                           />
                           <SelectComponent
+                            defaulBool={true}
                             labelName="物种名"
                             selectOptionsArr={markerNameArr}
                             value={chartSet.marker_name}
