@@ -66,6 +66,25 @@ const fontsizeArr = [
   "20"
 ];
 
+const valueName = {
+  first_color: "AAAS",
+  second_color: "Lancet",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "Report",
+  sixth_color: "DEF",
+  seventh_color: "NPG"
+};
+const nameValue = {
+  AAAS: "first_color",
+  Lancet: "second_color",
+  NEJM: "third_color",
+  JAMA: "fourth_color",
+  Report: "fifth_color",
+  DEF: "sixth_color",
+  NPG: "seventh_color"
+};
+
 const chartSet = {
   // color_name: "first_color"
   color_name1: "AAAS",
@@ -184,7 +203,11 @@ class UPGMA extends Component {
       if (name === "top" && value.length && !reD.test(value)) {
         return;
       }
-      chartSet[name] = value;
+      if (name === "color_name1" || name === "color_name2") {
+        chartSet[name] = valueName[value];
+      } else {
+        chartSet[name] = value;
+      }
     }
 
     this.setState({
@@ -489,7 +512,7 @@ class UPGMA extends Component {
           tre_url: res.data.show_data.tre_url,
           img_data: res.data.show_data.img_data + `?key=${new Date().getTime()}`
         });
-        if (type) {
+        if (type === "update") {
           message.success(`更新成功！`);
         }
       } else {
@@ -836,7 +859,7 @@ class UPGMA extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
+                          {/* <SelectComponent
                             labelName="物种颜色"
                             defaulBool={true}
                             selectOptionsArr={["AAAS", "NPG"]}
@@ -848,8 +871,19 @@ class UPGMA extends Component {
                                 "color_name1"
                               )
                             }
+                          /> */}
+                          <SelectIconColumnComponent
+                            labelName="物种颜色"
+                            value={nameValue[chartSet.color_name1]}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name1"
+                              )
+                            }
                           />
-                          <SelectComponent
+                          {/* <SelectComponent
                             labelName="分组颜色"
                             defaulBool={true}
                             selectOptionsArr={["AAAS", "NPG"]}
@@ -861,18 +895,18 @@ class UPGMA extends Component {
                                 "color_name2"
                               )
                             }
-                          />
-                          {/* <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
+                          /> */}
+                          <SelectIconColumnComponent
+                            labelName="分组颜色"
+                            value={nameValue[chartSet.color_name2]}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "color_name"
+                                "color_name2"
                               )
                             }
-                          /> */}
+                          />
                           <RadioWordwrap
                             {...{
                               labelName: "柱状图",

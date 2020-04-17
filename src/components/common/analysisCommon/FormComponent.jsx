@@ -933,6 +933,54 @@ const valueRgbArr = {
     "rgba(132, 145, 180, 1)"
   ]
 };
+
+// 花瓣图颜色
+const flowerColors = {
+  first_color: ["#FF6424", "#52D2EF", "#FFA624"],
+  second_color: ["#FF6424", "#FF4372", "#FFA624", "#52D2EF", "#45CFA1"],
+  third_color: [
+    "#52EFE5",
+    "#52D2EF",
+    "#52B8EF",
+    "#6393F1",
+    "#E974FF",
+    "#FFA057",
+    "#FE5760"
+  ],
+  fourth_color: [
+    "#FF4B71",
+    "#FF6424",
+    "#FFA624",
+    "#B1EB53",
+    "#65EB53",
+    "#1AE5A4",
+    "#58A6F5",
+    "#6180FE",
+    "#9A6CFE"
+  ]
+};
+const flowerArr = [
+  {
+    name: "方案一",
+    value: "first_color",
+    icon: "icon-option_one"
+  },
+  {
+    name: "方案二",
+    value: "second_color",
+    icon: "icon-option_two"
+  },
+  {
+    name: "方案三",
+    value: "third_color",
+    icon: "icon-option_three"
+  },
+  {
+    name: "方案四",
+    value: "fourth_color",
+    icon: "icon-option_four"
+  }
+];
 const coloArr = [
   {
     name: "AAAS",
@@ -977,17 +1025,27 @@ class SelectIconColumnComponent extends Component {
   };
 
   render() {
-    const { value, labelName, disabled } = this.props;
+    const {
+      value,
+      labelName,
+      disabled,
+      colorsArr,
+      marginRight,
+      labelClass
+    } = this.props;
+    const colors = colorsArr && colorsArr.length ? colorsArr : coloArr;
     return (
       <div className="form-details">
-        <span className="form-label">{labelName}</span>
+        <span className={labelClass ? "form-label-width" : "form-label"}>
+          {labelName}
+        </span>
         <div className="form-element">
           <Select
             defaultValue={value}
             onChange={this.selectChange}
             disabled={disabled}
           >
-            {coloArr.map((item, index) => {
+            {colors.map((item, index) => {
               return (
                 <Option key={index} value={item.value}>
                   <span style={{ position: "absolute", top: "-35px" }}>
@@ -996,7 +1054,9 @@ class SelectIconColumnComponent extends Component {
                       style={{ fontSize: "100px" }}
                     />
                   </span>
-                  <span style={{ marginRight: "110px" }}></span>
+                  <span
+                    style={{ marginRight: marginRight ? marginRight : 110 }}
+                  ></span>
                   {item.name}
                 </Option>
               );
@@ -1932,5 +1992,7 @@ export {
   InputAnalysisComponent,
   LabelSwitchComponent,
   InputOtherComponent,
-  SelectColpickComponent
+  SelectColpickComponent,
+  flowerColors,
+  flowerArr
 };

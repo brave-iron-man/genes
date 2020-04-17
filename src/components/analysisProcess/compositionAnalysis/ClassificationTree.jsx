@@ -19,7 +19,9 @@ import {
   RadioWordwrap,
   SelectComponent,
   CheckboxComponent,
-  ColpickComponent
+  ColpickComponent,
+  valueArr,
+  SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -52,6 +54,24 @@ const exportArr = [
     type: "svg"
   }
 ];
+const valueName = {
+  first_color: "AAAS",
+  second_color: "Lancet",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "Report",
+  sixth_color: "DEF",
+  seventh_color: "NPG"
+};
+const nameValue = {
+  AAAS: "first_color",
+  Lancet: "second_color",
+  NEJM: "third_color",
+  JAMA: "fourth_color",
+  Report: "fifth_color",
+  DEF: "sixth_color",
+  NPG: "seventh_color"
+};
 const chartSet = {
   color_type: "group",
   color_name1: "AAAS",
@@ -83,7 +103,7 @@ const legendSet = {
   legend_text_size: "12",
   legend_text_color: "#000000"
 };
-const long_chapter = "2_compositon/2.3_taxa_tree";
+const long_chapter = "2_composition/2.3_taxa_tree";
 const chapter = "taxa_tree";
 class ClassificationTree extends Component {
   constructor(props) {
@@ -193,7 +213,11 @@ class ClassificationTree extends Component {
           chartSet.color_name1 = "AAAS";
         }
       }
-      chartSet[name] = value;
+      if (name === "color_name1" || name === "color_name2") {
+        chartSet[name] = valueName[value];
+      } else {
+        chartSet[name] = value;
+      }
     } else if (obj_name === "legendSet") {
       legendSet[name] = value;
     }
@@ -604,6 +628,7 @@ class ClassificationTree extends Component {
                         exportArr: exportArr
                       }}
                     />
+
                     <Zmage src={img_data} style={{ width: "100%" }} />
                   </div>
                 </div>
@@ -792,7 +817,7 @@ class ClassificationTree extends Component {
                               )
                             }
                           />
-                          <SelectComponent
+                          {/* <SelectComponent
                             labelName="分组颜色"
                             labelClass={true}
                             disabled={
@@ -807,8 +832,23 @@ class ClassificationTree extends Component {
                                 "color_name1"
                               )
                             }
+                          /> */}
+                          <SelectIconColumnComponent
+                            disabled={
+                              chartSet.color_type !== "group" ? true : false
+                            }
+                            labelClass={true}
+                            labelName="分组颜色"
+                            value={nameValue[chartSet.color_name1]}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name1"
+                              )
+                            }
                           />
-                          <SelectComponent
+                          {/* <SelectComponent
                             labelName="分类单元颜色"
                             labelClass={true}
                             disabled={
@@ -816,6 +856,21 @@ class ClassificationTree extends Component {
                             }
                             selectOptionsArr={["AAAS", "NPG"]}
                             value={chartSet.color_name2}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name2"
+                              )
+                            }
+                          /> */}
+                          <SelectIconColumnComponent
+                            disabled={
+                              chartSet.color_type === "group" ? true : false
+                            }
+                            labelName="分类单元颜色"
+                            labelClass={true}
+                            value={nameValue[chartSet.color_name2]}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,

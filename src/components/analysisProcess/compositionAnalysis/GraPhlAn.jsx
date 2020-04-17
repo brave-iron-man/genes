@@ -22,7 +22,9 @@ import {
   CheckboxComponent,
   SelectColpickComponent,
   ColpickComponent,
-  MultiSelectComponent
+  MultiSelectComponent,
+  SelectIconColumnComponent,
+  valueArr
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -66,6 +68,24 @@ const flatArr = [
   }
 ];
 
+const valueName = {
+  first_color: "AAAS",
+  second_color: "Lancet",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "Report",
+  sixth_color: "DEF",
+  seventh_color: "NPG"
+};
+const nameValue = {
+  AAAS: "first_color",
+  Lancet: "second_color",
+  NEJM: "third_color",
+  JAMA: "fourth_color",
+  Report: "fifth_color",
+  DEF: "sixth_color",
+  NPG: "seventh_color"
+};
 const chartSet = {
   fan: false,
   heatmap: "sample",
@@ -153,7 +173,7 @@ const iconSelectedArr = [
     name: "环形图"
   }
 ];
-const long_chapter = "2_compositon/2.4_phylogenetic_tree";
+const long_chapter = "2_composition/2.4_phylogenetic_tree";
 const chapter = "phylogenetic_tree";
 class GraPhlAn extends Component {
   constructor(props) {
@@ -317,7 +337,11 @@ class GraPhlAn extends Component {
         }
         chartSet.marker_name = "none";
       }
-      chartSet[name] = value;
+      if (name === "tip_fil" || name === "bar_fil") {
+        chartSet[name] = valueName[value];
+      } else {
+        chartSet[name] = value;
+      }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     } else if (obj_name === "legendSet") {
@@ -1289,10 +1313,21 @@ class GraPhlAn extends Component {
                               }
                             }}
                           />
-                          <SelectComponent
+                          {/* <SelectComponent
                             labelName="填充颜色"
                             selectOptionsArr={["AAAS", "NPG"]}
                             value={chartSet.tip_fil}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "tip_fil"
+                              )
+                            }
+                          /> */}
+                          <SelectIconColumnComponent
+                            labelName="填充颜色"
+                            value={nameValue[chartSet.tip_fil]}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
@@ -1623,10 +1658,21 @@ class GraPhlAn extends Component {
                               }
                             }}
                           />
-                          <SelectComponent
+                          {/* <SelectComponent
                             labelName="填充颜色"
                             selectOptionsArr={["AAAS", "NPG"]}
                             value={chartSet.bar_fil}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "bar_fil"
+                              )
+                            }
+                          /> */}
+                          <SelectIconColumnComponent
+                            labelName="填充颜色"
+                            value={nameValue[chartSet.bar_fil]}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
