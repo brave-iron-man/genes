@@ -2524,12 +2524,10 @@ class PcoaAnalysis extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const { width, height, chartSet } = this.state;
-    console.log(type);
-    console.log(chartSet);
-    const svg = document.querySelector(
-      `#${chartSet.selectValue === "PCA" ? "svg-pac" : "svg-scatter"}`
+    let svg = document.querySelector(
+      `${chartSet.selectValue === "PCA" ? "#svg-pac" : "#svg-scatter"}`
     );
-    const xml = new XMLSerializer().serializeToString(svg);
+    let xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: `${chartSet.selectValue === "PCA" ? "PCA图" : "载荷图"}`,

@@ -1025,11 +1025,20 @@ class SelectIconColumnComponent extends Component {
   };
 
   render() {
-    const { value, labelName, disabled, colorsArr, marginRight } = this.props;
+    const {
+      value,
+      labelName,
+      disabled,
+      colorsArr,
+      marginRight,
+      labelClass
+    } = this.props;
     const colors = colorsArr && colorsArr.length ? colorsArr : coloArr;
     return (
       <div className="form-details">
-        <span className="form-label">{labelName}</span>
+        <span className={labelClass ? "form-label-width" : "form-label"}>
+          {labelName}
+        </span>
         <div className="form-element">
           <Select
             defaultValue={value}

@@ -1221,7 +1221,6 @@ class FlowerComponent extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const { width, height, chartSet } = this.state;
-    console.log(type);
     if (chartSet.plot_mode !== "flower") {
       if (type === "png") {
         $("#venn-container-format-png").click();
@@ -1433,9 +1432,6 @@ class FlowerComponent extends Component {
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
                           <SelectIconColumnComponent
-                            // disabled={
-                            //   chartSet.plot_mode !== "flower" ? false : true
-                            // }
                             colorsArr={
                               chartSet.plot_mode === "flower"
                                 ? flowerArr
