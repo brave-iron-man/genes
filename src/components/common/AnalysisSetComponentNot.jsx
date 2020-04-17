@@ -17,7 +17,6 @@ export default class AnalysisSetComponentNot extends PureComponent {
   render() {
     let { groupArr, planArr, planValue } = this.state;
     let { base_record, treat_detail } = this.props;
-    console.log(treat_detail);
     if (base_record === "origin") {
       let keyArr = [];
       treat_detail.forEach(item => {
