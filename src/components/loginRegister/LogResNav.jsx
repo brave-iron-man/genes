@@ -28,10 +28,11 @@ class LogResNav extends React.Component {
       <div className="lr-nav">
         <div className="nav">
           <img
-            src={require("./../../image/logo.png")}
+            src={require("./../../logo_2.svg")}
             alt=""
             onClick={this.goHome}
             className="nav-item1"
+            style={{ height: "32px" }}
           />
           <div className="nav-item2">
             <div className={this.state.login === "login" ? "show" : "hide"}>

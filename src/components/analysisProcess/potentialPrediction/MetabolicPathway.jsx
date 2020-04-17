@@ -31,7 +31,6 @@ import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -46,7 +45,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "7_function/7.3_path_stats";
 const chapter = "path_stats";
 
@@ -83,13 +81,6 @@ class MetabolicPathway extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-
-      /*
-      
-      
-      
-      */
-
       width: 0,
       height: 0,
       margin: {
@@ -108,7 +99,6 @@ class MetabolicPathway extends Component {
       newChartData: [],
       maxLength: 0,
       maxLength_num: 6,
-
       base_record: "origin",
       method: "abund",
       recordVaue: "origin",
@@ -120,7 +110,6 @@ class MetabolicPathway extends Component {
       newPlan: true,
       chartData: [],
       recordValue: "origin",
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -128,7 +117,8 @@ class MetabolicPathway extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
-      reSet: false
+      reSet: false,
+      updateing: false
     };
   }
 
@@ -238,11 +228,6 @@ class MetabolicPathway extends Component {
       }
     );
   };
-
-  /*
-
-
-  */
 
   selectChartChange = (value, obj_name, name) => {
     const chartSet = this.state.chartSet;
@@ -863,6 +848,9 @@ class MetabolicPathway extends Component {
       message.warning("请选择分析记录号");
       return false;
     }
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/path_stats/", {
       project_id: this.state.project_id,
       chapter: chapter,
@@ -873,13 +861,17 @@ class MetabolicPathway extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -909,15 +901,12 @@ class MetabolicPathway extends Component {
         const num = d3.max(newChartData, d => {
           return d;
         });
-
         const maxLength = d3.max(allValueArr, d => {
           return d;
         });
-
         const groupTextMaxLength = d3.max(groupText, d => {
           return d;
         });
-
         let scale_other = 0;
         if (num > 100000) {
           scale_other = 40000;
@@ -1017,11 +1006,11 @@ class MetabolicPathway extends Component {
       method,
       newPlan,
       recordValue,
-
       dataSource,
       columns,
       loading,
-      plainOptions
+      plainOptions,
+      updateing
     } = this.state;
 
     return (
@@ -1153,12 +1142,18 @@ class MetabolicPathway extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

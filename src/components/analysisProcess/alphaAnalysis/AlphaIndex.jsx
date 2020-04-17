@@ -42,7 +42,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const allSelected = [
   "Chao1",
   "Faith_pd",
@@ -52,7 +51,6 @@ const allSelected = [
   "Pielou_e",
   "Observed_species"
 ];
-
 const exportArr = [
   {
     value: "下载 png",
@@ -67,7 +65,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const flatArr = [
   {
     name: "指数表",
@@ -98,7 +95,6 @@ const flatArr = [
     type: "Observed_species_poc-test_Pvalue"
   }
 ];
-
 const long_chapter = "3_alpha_div/3.1_index";
 const chapter = "index";
 
@@ -501,7 +497,7 @@ class AlphaIndex extends Component {
       });
     });
     if (!smap.length) {
-      message.warn("对应分组不能为空！");
+      message.warn("分组数必须>=1！");
       return;
     }
     if (checkGroup.length == 0) {
@@ -522,7 +518,7 @@ class AlphaIndex extends Component {
       });
     });
     isSamples = arr.every(item => {
-      return item.statusArr.length >= 3;
+      return item.statusArr.length >= 1;
     });
 
     let chartObj = Object.assign(
@@ -535,9 +531,9 @@ class AlphaIndex extends Component {
     );
 
     // if (isSamples && isGroup) {
-    //   this.setState({
-    //     updateing: true
-    //   });
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/index/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -567,7 +563,7 @@ class AlphaIndex extends Component {
       }
     });
     // } else {
-    //   message.warning("组数必须大于等于2，每组的样本数必须大于等于3");
+    //   message.warning("组数必须大于等于1，每组的样本数必须大于等于1");
     // }
   };
 
@@ -582,7 +578,8 @@ class AlphaIndex extends Component {
         const originalResponse = dataReorganization(index_data);
         this.setState(
           {
-            img_data: res.data.show_data.img_data,
+            img_data:
+              res.data.show_data.img_data + `?key=${new Date().getTime()}`,
             png_url: res.data.show_data.png_url,
             pdf_url: res.data.show_data.pdf_url,
             svg_url: res.data.show_data.svg_url,
@@ -790,7 +787,7 @@ class AlphaIndex extends Component {
                 <div className="project-overview">
                   <div className="image-container">
                     <div className="image">
-                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
+                      <Zmage src={img_data} />
                     </div>
                   </div>
                 </div>

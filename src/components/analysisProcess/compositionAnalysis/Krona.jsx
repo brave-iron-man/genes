@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import processApi from "../../../fetch/processApi";
@@ -12,8 +11,7 @@ import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
-const long_chapter = "2_compositon/2.5_krona";
+const long_chapter = "2_composition/2.5_krona";
 const chapter = "krona";
 
 class Krona extends Component {
@@ -25,14 +23,14 @@ class Krona extends Component {
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       treat: "",
       recordValue: "origin",
       newPlan: true,
       activeKey: "2",
       resultArr: [],
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+      updateing: false
     };
   }
 
@@ -41,13 +39,11 @@ class Krona extends Component {
       project_id: this.state.project_id
     });
   }
-
   foldCallBack = value => {
     this.setState({
       iconType: value
     });
   };
-
   submitClick = () => {
     let smap = [];
     let { treat, resultArr } = this.state;
@@ -65,6 +61,9 @@ class Krona extends Component {
       });
     });
 
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/krona/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -75,13 +74,17 @@ class Krona extends Component {
       if (res && res.data.code === 2000) {
         message.success("运行成功！");
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -91,7 +94,6 @@ class Krona extends Component {
   sequence = params => {
     handleFetchPostJson("imdiv/krona_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        console.log(res.data);
         this.setState({
           html_file: res.data.html
         });
@@ -140,7 +142,8 @@ class Krona extends Component {
       newPlan,
       recordValue,
       renameVisible,
-      renameArr
+      renameArr,
+      updateing
     } = this.state;
 
     return (
@@ -195,9 +198,7 @@ class Krona extends Component {
               }}
             >
               <TabPane tab="图表说明" key="1">
-                <div className="right-process-overview">
-                  {/* <CollapseComponent collapseData={collapseData} /> */}
-                </div>
+                <div className="right-process-overview"></div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
@@ -216,12 +217,18 @@ class Krona extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

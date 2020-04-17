@@ -38,7 +38,6 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -53,7 +52,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "5_comparison/5.7_randomforest";
 const chapter = "randomforest";
 
@@ -127,7 +125,6 @@ class StochasticAnalysis extends Component {
         main_title_size: "14",
         main_title_color: "#000000"
       },
-
       recordValue: "origin",
       newPlan: true,
       treat: "",
@@ -138,7 +135,6 @@ class StochasticAnalysis extends Component {
       group: "F",
       scale: "row",
       record: "",
-
       width: 0,
       height: 0,
       margin: {
@@ -155,11 +151,11 @@ class StochasticAnalysis extends Component {
       importanceData: [],
       heatMapData: [],
       analysisVisible: false,
-
       iconType: "menu-unfold",
       reSet: false,
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+      updateing: false
     };
   }
 
@@ -356,19 +352,6 @@ class StochasticAnalysis extends Component {
   componentWillUnmount() {
     removeColPickMethod();
   }
-
-  // updateChart = () => {
-  //   this.createHeatMap();
-  // };
-
-  /*
-  
-  
-  
-  
-  
-  
-  */
 
   createHeatMap = () => {
     const {
@@ -758,13 +741,6 @@ class StochasticAnalysis extends Component {
       .attr("font-family", "Arial");
   };
 
-  /*
-
-
-
-
-
-*/
   submitClick = () => {
     let smap = [];
     let { level, TopN, group, scale, treat, resultArr } = this.state;
@@ -812,6 +788,9 @@ class StochasticAnalysis extends Component {
       message.warn("总样本数≥3");
       return false;
     }
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/randomforest/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -826,13 +805,17 @@ class StochasticAnalysis extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -969,14 +952,6 @@ class StochasticAnalysis extends Component {
     }
   };
 
-  /*
-  
-  
-  
-  
-  
-  */
-
   render() {
     const {
       classificationLevelOptions,
@@ -994,7 +969,8 @@ class StochasticAnalysis extends Component {
       newPlan,
       recordValue,
       renameVisible,
-      renameArr
+      renameArr,
+      updateing
     } = this.state;
 
     return (
@@ -1140,13 +1116,11 @@ class StochasticAnalysis extends Component {
                       selectChange={value => this.selectChange(value, "level")}
                       isValue={true}
                     />
-
                     <InputAddonAnalysisComponent
                       inputValue={TopN}
                       inputAnalysisChange={this.inputAnalysisChange}
                       labelName="柱状图数目"
                     />
-
                     <SelectAnalysisComponent
                       value={scale}
                       selectOptionsArr={scaleOptions}
@@ -1154,7 +1128,6 @@ class StochasticAnalysis extends Component {
                       selectChange={value => this.selectChange(value, "scale")}
                       isValue={true}
                     />
-
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={group}
@@ -1171,12 +1144,18 @@ class StochasticAnalysis extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -1259,11 +1238,6 @@ class StochasticAnalysis extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div className="update-chart-container">
-                  <div className="button-element" onClick={this.updateChart}>
-                    更新绘图
-                  </div>
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

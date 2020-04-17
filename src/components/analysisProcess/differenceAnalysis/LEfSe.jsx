@@ -33,7 +33,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -48,7 +47,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "5_comparison/5.5_lefse";
 const chapter = "lefse";
 
@@ -60,7 +58,6 @@ class LEfSe extends Component {
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       treat1: "",
       treat2: "",
       recordValue: "origin",
@@ -70,7 +67,6 @@ class LEfSe extends Component {
       resultArr2: [],
       renameArr: [],
       renameVisible: false,
-
       method: "0",
       lda: "2",
       wilcoxon: "0",
@@ -79,7 +75,6 @@ class LEfSe extends Component {
       calculate: "group",
       isDisplay: true,
       activeKey: "1",
-
       chartSet_first: {
         color_name: "AAAS", //NPG
         level_max: "genus",
@@ -107,7 +102,6 @@ class LEfSe extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000",
         legend_pos: "right",
-
         legend_title2: "",
         legend_title_font2: "serif",
         legend_title_size2: "12",
@@ -117,7 +111,6 @@ class LEfSe extends Component {
         legend_text_color2: "#000000",
         legend_pos2: "right"
       },
-
       chartSet_second: {
         color_name: "AAAS", //NPG
         level_max: "genus",
@@ -137,7 +130,6 @@ class LEfSe extends Component {
         subtitle_font: "serif",
         subtitle_size: "12"
       },
-
       xAxisSet: {
         x_text_size: "8",
         x_text_font: "serif",
@@ -158,7 +150,6 @@ class LEfSe extends Component {
         y_title_font: "serif",
         y_title_color: "#000000"
       },
-
       legendSet_second: {
         legend_title: "",
         legend_title_font: "serif",
@@ -169,7 +160,6 @@ class LEfSe extends Component {
         legend_text_color: "#000000",
         legend_pos: "right"
       },
-
       img_data: "",
       png_url: "",
       pdf_url: "",
@@ -181,7 +171,8 @@ class LEfSe extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
-      reSet: false
+      reSet: false,
+      drawing: false
     };
   }
 
@@ -774,11 +765,10 @@ class LEfSe extends Component {
         }
       };
     }
-
     handleFetchPostJson("imdiv/lefse/", params).then(res => {
       if (res && res.data.code === 2000) {
         message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber};`
         );
       } else {
         message.error(res.data.message);
@@ -950,7 +940,7 @@ class LEfSe extends Component {
     handleFetchPostJson("imdiv/lefse_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success(
-          `绘图成功，记录号为：${res.data.rnumber},请稍后选择刷新`
+          `更新绘图已提交，记录号为：${res.data.rnumber},请稍后选择刷新`
         );
       } else {
         message.error(res.data.message);
@@ -1113,7 +1103,6 @@ class LEfSe extends Component {
                         isFirst: true
                       }}
                     />
-
                     <RadioAnalysisComponent
                       labelName="添加二级分组"
                       radioValue={isDisplay}
@@ -1129,7 +1118,6 @@ class LEfSe extends Component {
                       }}
                       isValue={true}
                     />
-
                     {isDisplay && (
                       <div className="lefse-content">
                         <AnalysisSetComponent
@@ -1147,7 +1135,6 @@ class LEfSe extends Component {
                         />
                       </div>
                     )}
-
                     <RadioAnalysisComponent
                       labelName="比较策略"
                       radioValue={method}
@@ -1163,7 +1150,6 @@ class LEfSe extends Component {
                       }}
                       isValue={true}
                     />
-
                     <InputAnalysisComponent
                       inputValue={lda}
                       inputAnalysisChange={value => {
@@ -1172,7 +1158,6 @@ class LEfSe extends Component {
                       labelName="LDA阈值"
                       placeholder="取值范围：1~5整数"
                     />
-
                     <InputAnalysisComponent
                       inputValue={abund_pre}
                       inputAnalysisChange={value => {
@@ -1181,7 +1166,6 @@ class LEfSe extends Component {
                       labelName="丰度过滤阈值"
                       placeholder="取值范围：0~0.01小数"
                     />
-
                     <RadioAnalysisComponent
                       labelName="Wilcoxon检验"
                       radioValue={wilcoxon_test}
@@ -1197,7 +1181,6 @@ class LEfSe extends Component {
                       }}
                       isValue={true}
                     />
-
                     <RadioAnalysisComponent
                       labelName="检验比较方式"
                       radioValue={wilcoxon}
@@ -1213,7 +1196,6 @@ class LEfSe extends Component {
                       }}
                       isValue={true}
                     />
-
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={calculate}

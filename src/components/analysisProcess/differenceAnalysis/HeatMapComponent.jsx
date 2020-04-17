@@ -15,12 +15,13 @@ import {
   SelectAnalysisComponent,
   InputAddonAnalysisComponent,
   RadioAnalysisComponent,
-  SelectComponent,
+  SelectIconColumnComponent,
   SelectIconComponent,
   CheckboxComponent,
   IconFoldComponent,
   RadioComponent,
-  heatMapColor
+  heatMapColor,
+  valueArr
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -38,7 +39,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -53,7 +53,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "5_comparison/5.2_heatmap";
 const chapter = "heatmap";
 
@@ -174,6 +173,7 @@ class HeatMapComponent extends Component {
       ],
       chartSet: {
         color_name: "first_color",
+        column_color_name: "first_color",
         add_grid: true,
         isGroup: true,
         clustering: "cols_rows",
@@ -187,11 +187,9 @@ class HeatMapComponent extends Component {
         main_title_size: "14",
         main_title_color: "#000000"
       },
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
-
       TopN: 20,
       group: "F",
       scale: "row",
@@ -201,7 +199,6 @@ class HeatMapComponent extends Component {
       treat: "",
       resultArr: [],
       record: "",
-
       width: 0,
       height: 0,
       margin: {
@@ -216,7 +213,6 @@ class HeatMapComponent extends Component {
       analysisVisible: false,
       groupHeight: 20,
       treeDepth_num: 10, //树状图的每层深度
-
       heatMapData: [],
       colJSON: [],
       rowJSON: [],
@@ -224,14 +220,13 @@ class HeatMapComponent extends Component {
       uniqueArr: [],
       xLines: [],
       yLines: [],
-
       xSelectedArr: [],
       ySelectedArr: [],
-
       iconType: "menu-unfold",
       reSet: false,
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+      updateing: false
     };
   }
 
@@ -438,18 +433,6 @@ class HeatMapComponent extends Component {
   componentWillUnmount() {
     removeColPickMethod();
   }
-
-  /*
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  */
 
   createHeatMap = () => {
     var that = this;
@@ -796,7 +779,7 @@ class HeatMapComponent extends Component {
     const groupScale = d3
       .scaleLinear()
       .domain([0, uniqueArr.length - 1])
-      .range(heatMapColor[chartSet.color_name]);
+      .range(valueArr[chartSet.column_color_name]);
 
     const group_container = svg
       .append("g")
@@ -1447,6 +1430,9 @@ class HeatMapComponent extends Component {
       return false;
     }
 
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/heatmap/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -1463,13 +1449,17 @@ class HeatMapComponent extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -1495,10 +1485,6 @@ class HeatMapComponent extends Component {
             rowJSON: data.rowJSON,
             groupArr: data.groupArr,
             uniqueArr: data.uniqueArr,
-
-            /*
-            
-            */
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -1664,17 +1650,15 @@ class HeatMapComponent extends Component {
       clustering_method_options,
       chartSet,
       themeSet,
-      clustering_options,
-
       newPlan,
       recordValue,
-
       columns,
       plainOptions,
       dataSource,
       loading,
       renameVisible,
-      renameArr
+      renameArr,
+      updateing
     } = this.state;
 
     return (
@@ -1803,7 +1787,6 @@ class HeatMapComponent extends Component {
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
                     />
-
                     <SelectAnalysisComponent
                       value={level}
                       selectOptionsArr={levelOptions}
@@ -1811,13 +1794,11 @@ class HeatMapComponent extends Component {
                       selectChange={value => this.selectChange("level", value)}
                       isValue={true}
                     />
-
                     <InputAddonAnalysisComponent
                       inputValue={TopN}
                       inputAnalysisChange={this.inputAnalysisChange}
                       labelName="物种数目"
                     />
-
                     <SelectAnalysisComponent
                       value={clustering_method_cols}
                       selectOptionsArr={clustering_method_options}
@@ -1827,7 +1808,6 @@ class HeatMapComponent extends Component {
                       }
                       isValue={true}
                     />
-
                     <SelectAnalysisComponent
                       value={clustering_method_rows}
                       selectOptionsArr={clustering_method_options}
@@ -1837,7 +1817,6 @@ class HeatMapComponent extends Component {
                       }
                       isValue={true}
                     />
-
                     <SelectAnalysisComponent
                       value={scale}
                       selectOptionsArr={scaleOptions}
@@ -1845,7 +1824,6 @@ class HeatMapComponent extends Component {
                       selectChange={value => this.selectChange("scale", value)}
                       isValue={true}
                     />
-
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={group}
@@ -1862,12 +1840,18 @@ class HeatMapComponent extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -1895,6 +1879,18 @@ class HeatMapComponent extends Component {
                                 value,
                                 "chartSet",
                                 "color_name"
+                              )
+                            }
+                          />
+
+                          <SelectIconColumnComponent
+                            value={chartSet.column_color_name}
+                            labelName="分组颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "column_color_name"
                               )
                             }
                           />
@@ -1950,19 +1946,6 @@ class HeatMapComponent extends Component {
                               </Checkbox>
                             </div>
                           </div>
-
-                          {/* <SelectComponent
-                            selectOptionsArr={clustering_options}
-                            value={chartSet.clustering}
-                            labelName="聚类方式"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "clustering"
-                              )
-                            }
-                          /> */}
 
                           <RadioComponent
                             radioArr={[

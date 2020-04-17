@@ -1,12 +1,11 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message, Input } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
-  SelectAnalysisComponent,
   ColpickComponent,
   InputAddonAnalysisComponent,
   RadioAnalysisComponent
@@ -23,7 +22,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -38,9 +36,7 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const colorArr = ["#3B4992", "#EE0000", "#008B45"];
-
 const long_chapter = "6_network/6.1_construction";
 const chapter = "construction";
 
@@ -91,13 +87,11 @@ class CreateNetwork extends Component {
       xScale_max: 0,
       lineArr: [],
       chartData: [],
-
       otu_size: 10,
       otu_freq: "",
       auto_r: true,
       pos_r: 0.6,
       neg_r: 0.6,
-
       treat: "",
       recordValue: "origin",
       newPlan: true,
@@ -566,12 +560,6 @@ class CreateNetwork extends Component {
       .attr("text-anchor", "start");
   };
 
-  // otu_size: 10,
-  // otu_freq: "",
-  // auto_r: true,
-  // pos_r: 0.6,
-  // neg_r: 0.6,
-
   submitClick = () => {
     let smap = [];
     let {
@@ -667,7 +655,7 @@ class CreateNetwork extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.method
+    let obj = params.auto_r
       ? {}
       : {
           otu_size: 10,
@@ -728,7 +716,6 @@ class CreateNetwork extends Component {
       recordValue,
       renameVisible,
       renameArr,
-
       otu_size,
       otu_freq,
       auto_r,

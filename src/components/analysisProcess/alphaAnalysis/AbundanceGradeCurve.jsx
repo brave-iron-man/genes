@@ -29,12 +29,10 @@ import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -49,7 +47,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "3_alpha_div/3.4_rank_abund";
 const chapter = "rank_abund";
 
@@ -88,7 +85,6 @@ class AbundanceGradeCurve extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-
       grid_color: "#000000",
       width: 0,
       height: 0,
@@ -101,34 +97,28 @@ class AbundanceGradeCurve extends Component {
       colorGroupArr: [],
       samplesArr: [],
       chartData: [],
-
-      /*
-      
-      */
       scale: "log2",
       group: false,
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       treat: "",
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       resultArr: [],
       record: "",
-
       reSet: false,
       renameArr: [],
       renameVisible: false,
-
       searchValue: "",
       plainOptions: [],
       columns: [],
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      loading: false
+      loading: false,
+      updateing: false
     };
   }
 
@@ -683,6 +673,9 @@ class AbundanceGradeCurve extends Component {
       message.warn("对应分组不能为空！");
       return;
     }
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/rank_abund/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -695,13 +688,17 @@ class AbundanceGradeCurve extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -834,11 +831,11 @@ class AbundanceGradeCurve extends Component {
       recordValue,
       renameVisible,
       renameArr,
-
       dataSource,
       columns,
       loading,
-      plainOptions
+      plainOptions,
+      updateing
     } = this.state;
     return (
       <div className="analysis-container">
@@ -971,7 +968,6 @@ class AbundanceGradeCurve extends Component {
                       isValue={true}
                       isOtherStyle={true}
                     />
-
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={group}
@@ -988,12 +984,18 @@ class AbundanceGradeCurve extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -1111,7 +1113,6 @@ class AbundanceGradeCurve extends Component {
                             );
                           }}
                         />
-
                         <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={xAxisSet.x_text_color}
