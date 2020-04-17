@@ -92,7 +92,7 @@ const legendPos = {
     verticalAlign: "bottom"
   }
 };
-const long_chapter = "2_compositon/2.1_taxa_stats";
+const long_chapter = "2_composition/2.1_taxa_stats";
 const chapter = "taxa_stats";
 
 class ClassifiedStatistics extends Component {

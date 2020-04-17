@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "14146635",
+      "name": "option_four",
+      "font_class": "option_four",
+      "unicode": "e6d3",
+      "unicode_decimal": 59091
+    },
+    {
+      "icon_id": "14146636",
+      "name": "option_one",
+      "font_class": "option_one",
+      "unicode": "e6d4",
+      "unicode_decimal": 59092
+    },
+    {
+      "icon_id": "14146637",
+      "name": "option_two",
+      "font_class": "option_two",
+      "unicode": "e6d5",
+      "unicode_decimal": 59093
+    },
+    {
+      "icon_id": "14146638",
+      "name": "option_three",
+      "font_class": "option_three",
+      "unicode": "e6d6",
+      "unicode_decimal": 59094
+    },
+    {
       "icon_id": "14012476",
       "name": "flower",
       "font_class": "flower",

@@ -15,6 +15,8 @@ import {
   SelectIconColumnComponent,
   valueArr,
   valueRgbArr,
+  flowerColors,
+  flowerArr,
   SelectOtherComponent,
   ColpickComponent,
   SelectComponent,
@@ -69,7 +71,8 @@ const fontSizeArr = [
 ];
 
 const chartSet = {
-  color_name: "first_color",
+  color_name1: "first_color",
+  color_name2: "first_color",
   flowerWidth: "10",
   flowerColor: "rgb(241, 43, 11)",
   opacity: 0.5,
@@ -321,7 +324,7 @@ class FlowerComponent extends Component {
     } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
-      if (name === "color_name") {
+      if (name === "color_name2") {
         colors = [...valueRgbArr[value]];
       }
     } else if (obj_name === "classSet") {
@@ -403,7 +406,8 @@ class FlowerComponent extends Component {
         labelSelect,
         chartSet: {
           ...chartSet,
-          color_name: "first_color",
+          color_name1: "first_color",
+          color_name2: "first_color",
           flowerWidth: "10",
           flowerColor: "rgb(241, 43, 11)",
           opacity: 0.5
@@ -710,51 +714,7 @@ class FlowerComponent extends Component {
       "rgb(0, 255, 220)",
       "rgb(0, 217, 225)"
     ];
-    this.groupArr = [
-      "NB",
-      "NEWBALAN",
-      "GROUP",
-      "SOURCE",
-      "BOOK",
-      "SOUNDDDD",
-      "LEARN",
-      "s100",
-      "S500",
-      "S50",
-      "AAAA",
-      "BBBB",
-      "AAABBB",
-      "CCC",
-      "DDDDDDDD",
-      "WORLDHel",
-      "HELLO",
-      "NAME",
-      "COMPUTE",
-      "DEST"
-    ];
-    this.sampleArr = [
-      70,
-      10,
-      50,
-      100,
-      800,
-      300,
-      505,
-      20,
-      5,
-      9,
-      15,
-      30,
-      60,
-      20,
-      1,
-      2,
-      3,
-      8,
-      40,
-      90
-    ];
-    this.data = d3.range(20);
+
     svg
       .append("g")
       .attr("class", "t-title-flower")
@@ -852,12 +812,18 @@ class FlowerComponent extends Component {
       .attr("fill", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         // return _this.colors[index];
-        return _this.scaleSequential(index);
+        // return _this.scaleSequential(index);
+        return flowerColors[
+          chartSet.color_name1
+        ][index % flowerColors[chartSet.color_name1].length];
       })
-      .attr("fill-opacity", 0.3)
+      .attr("fill-opacity", 0.5)
       .attr("stroke", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        return _this.scaleSequential(index);
+        // return _this.scaleSequential(index);
+        return flowerColors[
+          chartSet.color_name1
+        ][index % flowerColors[chartSet.color_name1].length];
       })
       .attr("stroke-opacity", 0.4);
 
@@ -948,11 +914,17 @@ class FlowerComponent extends Component {
       .attr("ry", chartSet.flowerWidth)
       .attr("fill", (d, i) => {
         // return this.colors[i];
-        return this.scaleSequential(i);
+        // return this.scaleSequential(i);
+        return flowerColors[chartSet.color_name1][
+          i % flowerColors[chartSet.color_name1].length
+        ];
       })
-      .attr("fill-opacity", 0.3)
+      .attr("fill-opacity", 0.5)
       .attr("stroke", (d, i) => {
-        return this.scaleSequential(i);
+        // return this.scaleSequential(i);
+        return flowerColors[chartSet.color_name1][
+          i % flowerColors[chartSet.color_name1].length
+        ];
       })
       .attr("stroke-opacity", 0.4);
 
@@ -1249,6 +1221,7 @@ class FlowerComponent extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const { width, height, chartSet } = this.state;
+    console.log(type);
     if (chartSet.plot_mode !== "flower") {
       if (type === "png") {
         $("#venn-container-format-png").click();
@@ -1256,11 +1229,12 @@ class FlowerComponent extends Component {
         $("#venn-container-format-svg").click();
       }
     } else {
+      // ASV/OTU花瓣图
       const svg = document.querySelector("#svg");
       const xml = new XMLSerializer().serializeToString(svg);
       handleFetchPostJson("transformer/svg", {
         source: xml,
-        prefix: "ASV/OTU花瓣图",
+        prefix: "花瓣图",
         type: type,
         size: [width, height]
       }).then(res => {
@@ -1297,10 +1271,8 @@ class FlowerComponent extends Component {
       exportArr,
       selectArr,
       downloadOptions,
-      runBool,
-      updateBool
+      runBool
     } = this.state;
-
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -1461,16 +1433,28 @@ class FlowerComponent extends Component {
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
                           <SelectIconColumnComponent
-                            disabled={
-                              chartSet.plot_mode !== "flower" ? false : true
+                            // disabled={
+                            //   chartSet.plot_mode !== "flower" ? false : true
+                            // }
+                            colorsArr={
+                              chartSet.plot_mode === "flower"
+                                ? flowerArr
+                                : valueRgbArr
                             }
-                            value={chartSet.color_name}
+                            marginRight={130}
+                            value={
+                              chartSet.plot_mode === "flower"
+                                ? chartSet.color_name1
+                                : chartSet.color_name2
+                            }
                             labelName="图表颜色"
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
-                                "color_name"
+                                chartSet.plot_mode === "flower"
+                                  ? "color_name1"
+                                  : "color_name2"
                               )
                             }
                           />

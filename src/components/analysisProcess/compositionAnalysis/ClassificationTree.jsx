@@ -83,7 +83,7 @@ const legendSet = {
   legend_text_size: "12",
   legend_text_color: "#000000"
 };
-const long_chapter = "2_compositon/2.3_taxa_tree";
+const long_chapter = "2_composition/2.3_taxa_tree";
 const chapter = "taxa_tree";
 class ClassificationTree extends Component {
   constructor(props) {
@@ -604,6 +604,7 @@ class ClassificationTree extends Component {
                         exportArr: exportArr
                       }}
                     />
+
                     <Zmage src={img_data} style={{ width: "100%" }} />
                   </div>
                 </div>

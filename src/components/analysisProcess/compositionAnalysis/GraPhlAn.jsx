@@ -153,7 +153,7 @@ const iconSelectedArr = [
     name: "环形图"
   }
 ];
-const long_chapter = "2_compositon/2.4_phylogenetic_tree";
+const long_chapter = "2_composition/2.4_phylogenetic_tree";
 const chapter = "phylogenetic_tree";
 class GraPhlAn extends Component {
   constructor(props) {

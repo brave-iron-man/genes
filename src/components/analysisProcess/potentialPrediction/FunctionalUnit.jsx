@@ -1855,7 +1855,7 @@ class FunctionalUnit extends Component {
       base_record,
       runBool
     } = this.state;
-    if (!resultArr.length || runBool || base_record === "origin") return;
+    if (!resultArr.length || runBool) return;
     this.setState({
       runBool: true
     });

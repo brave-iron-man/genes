@@ -489,7 +489,7 @@ class UPGMA extends Component {
           tre_url: res.data.show_data.tre_url,
           img_data: res.data.show_data.img_data + `?key=${new Date().getTime()}`
         });
-        if (type) {
+        if (type === "update") {
           message.success(`更新成功！`);
         }
       } else {
