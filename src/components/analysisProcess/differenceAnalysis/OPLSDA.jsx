@@ -2527,7 +2527,7 @@ class PcoaAnalysis extends Component {
   exportFile = type => {
     const { width, height, chartSet } = this.state;
     let svg = document.querySelector(
-      `#${chartSet.selectValue === "PCA" ? "svg-pac" : "svg-scatter"}`
+      `#${chartSet.selectValue === "PCA" ? "svg-pca" : "svg-scatter"}`
     );
     let xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {

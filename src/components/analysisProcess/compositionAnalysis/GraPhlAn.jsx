@@ -1500,7 +1500,7 @@ class GraPhlAn extends Component {
                           />
                           <InputAddonComponent
                             {...{
-                              labelName: "物种数目",
+                              labelName: "顶点大小",
                               inputValue: chartSet.marker_size,
                               placeholder: "取值范围：0.5-5",
                               onChange: e =>
