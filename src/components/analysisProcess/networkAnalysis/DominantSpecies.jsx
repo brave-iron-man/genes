@@ -185,7 +185,7 @@ class DominantSpecies extends Component {
       loading: false,
       reSet: false,
       updateing: false,
-      treat_detail: {}
+      treat_detail: []
     };
   }
 
@@ -883,10 +883,7 @@ class DominantSpecies extends Component {
 
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="关联网络分析"
-          secondTitle="优势物种子网络展示"
-        />
+        <HeaderComponent firstTitle="关联网络分析" secondTitle="度分布" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>

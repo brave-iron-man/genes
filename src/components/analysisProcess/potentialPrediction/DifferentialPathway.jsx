@@ -33,7 +33,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -48,7 +47,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "7_function/7.5_path2taxa";
 const chapter = "path2taxa";
 
@@ -123,7 +121,8 @@ class DifferentialPathway extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      loading: false
+      loading: false,
+      updateing: false
     };
   }
 
@@ -277,7 +276,6 @@ class DifferentialPathway extends Component {
 
   selecteOtherChange = (value, type, obj_name, style) => {
     const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
-
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
@@ -481,7 +479,7 @@ class DifferentialPathway extends Component {
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, maxScale + 100]);
+      .domain([0, maxScale + 1]);
 
     const xScale = d3
       .scaleBand()
@@ -937,6 +935,9 @@ class DifferentialPathway extends Component {
       message.warn("物种数目不能超过50");
       return;
     }
+    this.setState({
+      updateing: true
+    });
 
     handleFetchPostJson("imdiv/path2taxa/", {
       project_id: this.state.project_id,
@@ -951,13 +952,17 @@ class DifferentialPathway extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -1114,7 +1119,8 @@ class DifferentialPathway extends Component {
       dataSource,
       columns,
       loading,
-      plainOptions
+      plainOptions,
+      updateing
     } = this.state;
 
     return (
@@ -1283,12 +1289,18 @@ class DifferentialPathway extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

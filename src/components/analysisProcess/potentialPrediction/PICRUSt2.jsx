@@ -15,10 +15,8 @@ import "../../../style/tableComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const long_chapter = "7_function/7.1_picrust2";
 const chapter = "picrust2";
-
 const exportArr = [
   {
     value: "下载 png",
@@ -33,7 +31,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const metaCyc_name = [
   "基于EC归一化数据的非分层的样本代谢通路丰度表",
   "非分层的样本预测宏基因组EC归一化丰度表"
@@ -61,6 +58,7 @@ class PICRUSt2 extends Component {
       renameVisible: false,
       dataSource: [],
       loading: false,
+      updateing: false,
       columns: [
         {
           title: "表格名称",
@@ -112,6 +110,9 @@ class PICRUSt2 extends Component {
       message.warn("对应分组不能为空！");
       return;
     }
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/picrust2/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -123,13 +124,17 @@ class PICRUSt2 extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -237,7 +242,8 @@ class PICRUSt2 extends Component {
       recordValue,
       columns,
       dataSource,
-      loading
+      loading,
+      updateing
     } = this.state;
     return (
       <div className="analysis-container">
@@ -245,30 +251,6 @@ class PICRUSt2 extends Component {
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs onChange={this.callback}>
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    图(Figures)
-                  </span>
-                }
-                key="firstTab"
-              >
-                <div className="project-overview">
-                  <div className="image-container">
-                    <div className="no-image-container">
-                      <img
-                        className="no-image"
-                        src={require("../../../image/no_image.png")}
-                      />
-                      <div className="bottom-text">暂无图片</div>
-                    </div>
-                  </div>
-                </div>
-              </TabPane> */}
               <TabPane
                 tab={
                   <span>
@@ -360,12 +342,18 @@ class PICRUSt2 extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

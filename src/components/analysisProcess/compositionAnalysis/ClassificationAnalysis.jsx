@@ -15,7 +15,8 @@ import {
   dataReorganization,
   searchMethod,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  stripscript
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -36,7 +37,6 @@ import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -51,8 +51,7 @@ const exportArr = [
     type: "svg"
   }
 ];
-
-const long_chapter = "2_compositon/2.2_taxa_composition";
+const long_chapter = "2_composition/2.2_taxa_composition";
 const chapter = "taxa_composition";
 
 class ClassificationAnalysis extends Component {
@@ -63,7 +62,6 @@ class ClassificationAnalysis extends Component {
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       process: "None",
       outsort: "inc",
       top: 20,
@@ -76,7 +74,6 @@ class ClassificationAnalysis extends Component {
         { name: "genus", value: "genus" },
         { name: "species", value: "species " }
       ],
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -84,7 +81,6 @@ class ClassificationAnalysis extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
-
       chartSet: {
         color_name: "first_color",
         style: true,
@@ -116,14 +112,12 @@ class ClassificationAnalysis extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-
       treat: "",
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       resultArr: [],
       record: "",
-
       width: 0,
       height: 0,
       margin: {
@@ -138,7 +132,8 @@ class ClassificationAnalysis extends Component {
       eventsArr: [],
       reSet: false,
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+      updateing: false
     };
     this.timeOut = null;
   }
@@ -586,7 +581,7 @@ class ClassificationAnalysis extends Component {
           return color[i];
         })
         .attr("class", (d, i) => {
-          return `rect_${samples[i].replace(/[\s*|.]/g, "")}`;
+          return `rect_${stripscript(samples[i])}`;
         })
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
@@ -715,20 +710,20 @@ class ClassificationAnalysis extends Component {
 
         this.timeOut = setTimeout(() => {
           legend_items
-            .on("mouseover", function () {
+            .on("mouseover", function (e) {
               const arr = [...samples],
                 arr_backup = [...samples],
                 id = d3.select(this).attr("id");
               arr.splice(arr.indexOf(id), 1);
-
+              d3.select(this).select("text").attr("font-weight", "bold");
               for (let item of arr) {
-                d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
+                d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
                   .duration(1000)
                   .style("opacity", 0.2);
               }
               for (let item of arr_backup) {
-                d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
+                d3.selectAll(`.path_${stripscript(item)}`)
                   .transition()
                   .duration(1000)
                   .attr("fill-opacity", 0);
@@ -736,12 +731,13 @@ class ClassificationAnalysis extends Component {
             })
             .on("mouseout", function () {
               const arr = [...samples];
+              d3.select(this).select("text").attr("font-weight", "normal");
               for (let item of arr) {
-                d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
+                d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
                   .duration(1000)
                   .style("opacity", 1);
-                d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
+                d3.selectAll(`.path_${stripscript(item)}`)
                   .transition()
                   .duration(1000)
                   .attr("fill-opacity", 0.3);
@@ -843,10 +839,7 @@ class ClassificationAnalysis extends Component {
             trendLine_g_other
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr(
-                "class",
-                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
-              )
+              .attr("class", `path_${stripscript(params.eventsArrReverse[i])}`)
               .attr("fill-opacity", 0.3);
           } else {
             trendLine_g_other
@@ -855,10 +848,7 @@ class ClassificationAnalysis extends Component {
               .delay(300)
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr(
-                "class",
-                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
-              )
+              .attr("class", `path_${stripscript(params.eventsArrReverse[i])}`)
               .attr("fill-opacity", 0.3);
           }
         });
@@ -896,11 +886,6 @@ class ClassificationAnalysis extends Component {
     }
   };
 
-  /*
-  
-  
-  
-  */
   submitClick = () => {
     let smap = [];
     let { level, process, outsort, top, treat, resultArr } = this.state;
@@ -925,6 +910,9 @@ class ClassificationAnalysis extends Component {
       message.warn("对应分组不能为空！");
       return;
     }
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/taxa_composition/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -939,13 +927,17 @@ class ClassificationAnalysis extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -958,8 +950,7 @@ class ClassificationAnalysis extends Component {
     });
     handleFetchPostJson("imdiv/taxa_com_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const show_data = res.data.table.table_data,
-          plot_data = res.data.table.plot_data.dataSource;
+        const plot_data = res.data.table.plot_data.dataSource;
         let originalResponse = dataReorganization([
           ...res.data.table.table_data
         ]);
@@ -996,7 +987,7 @@ class ClassificationAnalysis extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.scale
+    let obj = params.process
       ? {}
       : {
           process: "None",
@@ -1067,14 +1058,6 @@ class ClassificationAnalysis extends Component {
 
   qzvClick = () => {};
 
-  /*
-  
-  
-  
-  
-  
-  */
-
   render() {
     const {
       classificationLevelOption,
@@ -1093,7 +1076,8 @@ class ClassificationAnalysis extends Component {
       newPlan,
       recordValue,
       renameVisible,
-      renameArr
+      renameArr,
+      updateing
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1225,13 +1209,11 @@ class ClassificationAnalysis extends Component {
                       selectChange={value => this.selectChange("level", value)}
                       isValue={true}
                     />
-
                     <InputAddonAnalysisComponent
                       inputValue={top}
                       inputAnalysisChange={this.inputAnalysisChange}
                       labelName="丰度取值"
                     />
-
                     <RadioAnalysisComponent
                       labelName="柱形排序"
                       radioValue={outsort}
@@ -1245,7 +1227,6 @@ class ClassificationAnalysis extends Component {
                       radioChange={value => this.radioChange(value, "outsort")}
                       isValue={true}
                     />
-
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={process}
@@ -1267,12 +1248,18 @@ class ClassificationAnalysis extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -1303,14 +1290,12 @@ class ClassificationAnalysis extends Component {
                               )
                             }
                           />
-
                           <CheckboxComponent
                             labelName="图表样式"
                             checkboxName="添加趋势线"
                             checked={chartSet.style}
                             checkboxChartChange={this.checkboxChartChange}
                           />
-
                           <RadioComponent
                             radioArr={[
                               // { value: "bottom", name: "下" },
@@ -1372,7 +1357,6 @@ class ClassificationAnalysis extends Component {
                             );
                           }}
                         />
-
                         <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={xAxisSet.x_text_color}
@@ -1424,7 +1408,6 @@ class ClassificationAnalysis extends Component {
                             );
                           }}
                         />
-
                         <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={yAxisSet.y_text_color}

@@ -19,12 +19,10 @@ import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
-
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -35,7 +33,6 @@ const exportArr = [
     type: "pdf"
   }
 ];
-
 const long_chapter = "6_network/6.2_network_plot";
 const chapter = "network_plot";
 
@@ -46,13 +43,11 @@ class ConstructionNetwork extends Component {
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       img_data: "",
       png_url: "",
       pdf_url: "",
       svg_url: "",
       gml_url: "",
-
       chartSet: {
         node_col: "AAAS", //NPG
         edge_col: "BrBG",
@@ -76,7 +71,6 @@ class ConstructionNetwork extends Component {
         l_label_size: "12",
         l_label_col: "#000000"
       },
-
       nodeCount: "",
       listRecord: [],
       base_record: "origin",
@@ -86,7 +80,7 @@ class ConstructionNetwork extends Component {
       chartData: [],
       recordValue: "origin",
       topn: "",
-      treat_detail: {}
+      treat_detail: []
     };
   }
 
@@ -263,7 +257,6 @@ class ConstructionNetwork extends Component {
       message.warning("请选择分析记录号");
       return false;
     }
-
     const { chartSet, themeSet, legendSet } = this.state;
     const chartSet_backup = {};
     chartSet_backup["node_col"] = chartSet.node_col;
@@ -392,7 +385,7 @@ class ConstructionNetwork extends Component {
       <div className="analysis-container">
         <HeaderComponent
           firstTitle="关联网络分析"
-          secondTitle="关联网络的构建"
+          secondTitle="关联网络的绘制"
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

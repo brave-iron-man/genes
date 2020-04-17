@@ -14,7 +14,6 @@ import {
 } from "../../../utils/tableMethods";
 import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
-import Zmage from "react-zmage";
 import { topologicalIndex_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -65,7 +64,7 @@ class TopologicalIndex extends Component {
       reSet: false,
       updateing: false,
       tag: true,
-      treat_detail: {}
+      treat_detail: []
     };
   }
 
@@ -173,7 +172,6 @@ class TopologicalIndex extends Component {
       if (res.data && res.data.code === 2000) {
         const network_topo = res.data.table["network_topo"];
         const originalResponse = dataReorganization(network_topo);
-
         this.setState(
           {
             table_data: res.data.table,
@@ -251,7 +249,6 @@ class TopologicalIndex extends Component {
       updateing,
       tab
     } = this.state;
-
     const menu = (
       <Menu>
         {flatArr.map(item => (
@@ -276,27 +273,10 @@ class TopologicalIndex extends Component {
 
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="关联网络分析"
-          secondTitle="拓扑指数与hubs物种"
-        />
+        <HeaderComponent firstTitle="关联网络分析" secondTitle="拓扑指数" />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    图(Figures)
-                  </span>
-                }
-                key="firstTab"
-              >
-                <div className="project-overview"></div>
-              </TabPane> */}
               <TabPane
                 tab={
                   <span>
@@ -402,7 +382,6 @@ class TopologicalIndex extends Component {
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
                     />
-
                     <AnalysisSetComponentNot
                       base_record={base_record}
                       treat_detail={this.state.treat_detail}

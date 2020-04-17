@@ -35,7 +35,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -50,7 +49,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "5_comparison/5.4_metagenomeseq";
 const chapter = "metagenomeseq";
 
@@ -61,7 +59,6 @@ class MetagenomeSeq extends Component {
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       chartSet: {
         color_name: "AAAS", //NPG
         bottom_lab: "phylum",
@@ -109,19 +106,16 @@ class MetagenomeSeq extends Component {
       resultArr: [],
       renameArr: [],
       renameVisible: false,
-
       calculation: "group",
       abund_aft: "0",
       grp_up: "",
       grp_down: "",
       thres: "0.3",
       groupArr: [],
-
       img_data: "",
       png_url: "",
       pdf_url: "",
       svg_url: "",
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -354,10 +348,6 @@ class MetagenomeSeq extends Component {
 
   submitClick = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
-    if (this.state.groupArr.length < 2) {
-      message.warning("分组数必须大于等于2");
-      return false;
-    }
     let smap = [];
     let {
       calculation,
@@ -386,7 +376,6 @@ class MetagenomeSeq extends Component {
         }
       });
     });
-
     let group = [];
     let newLength = [];
     resultArr.forEach(item => {
@@ -401,23 +390,22 @@ class MetagenomeSeq extends Component {
         newLength.push(length.length);
       }
     });
-
     const isSamples = newLength.every(item => {
       return item >= 3;
     });
-
+    if (this.state.groupArr.length < 2) {
+      message.warning("分组数必须大于等于2");
+      return false;
+    }
     if (group.length < 2) {
       message.warn("分组数必须≥2");
       return false;
     }
-
     if (!isSamples) {
       message.warn("每组的样品数目都要≥3");
       return false;
     }
-
     const plot_data = Object.assign({}, chartSet, themeSet, xAxisSet, yAxisSet);
-
     handleFetchPostJson("imdiv/metagenomeseq/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -433,7 +421,7 @@ class MetagenomeSeq extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber};`
         );
       } else {
         message.error(res.data.message);
@@ -453,11 +441,10 @@ class MetagenomeSeq extends Component {
         const originalResponse = dataReorganization(xls_data);
         this.setState(
           {
-            img_data: res.data.result.img_data,
+            img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
             png_url: res.data.result.png_url,
             pdf_url: res.data.result.pdf_url,
             svg_url: res.data.result.svg_url,
-
             reSet: true,
             loading: false,
             columns: originalResponse.columns,
@@ -542,7 +529,7 @@ class MetagenomeSeq extends Component {
     handleFetchPostJson("imdiv/metaseq_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success(
-          `绘图成功，记录号为：${res.data.rnumber},请稍后选择刷新`
+          `更新绘图已提交，记录号为：${res.data.rnumber},请稍后选择刷新`
         );
       } else {
         message.error(res.data.message);
@@ -560,7 +547,6 @@ class MetagenomeSeq extends Component {
       recordValue,
       renameVisible,
       renameArr,
-
       calculation,
       abund_aft,
       grp_up,
@@ -568,7 +554,6 @@ class MetagenomeSeq extends Component {
       thres,
       groupArr,
       img_data,
-
       dataSource,
       columns,
       loading,
@@ -617,7 +602,7 @@ class MetagenomeSeq extends Component {
                 <div className="project-overview">
                   <div className="image-container">
                     <div className="image">
-                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
+                      <Zmage src={img_data} />
                     </div>
                   </div>
                 </div>
@@ -679,7 +664,6 @@ class MetagenomeSeq extends Component {
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
                     />
-
                     <SelectAnalysisComponent
                       value={grp_up}
                       selectOptionsArr={groupArr}
@@ -687,7 +671,6 @@ class MetagenomeSeq extends Component {
                       selectChange={value => this.selectChange("grp_up", value)}
                       isValue={true}
                     />
-
                     <SelectAnalysisComponent
                       value={grp_down}
                       selectOptionsArr={groupArr}
@@ -697,7 +680,6 @@ class MetagenomeSeq extends Component {
                       }
                       isValue={true}
                     />
-
                     <InputAnalysisComponent
                       inputValue={abund_aft}
                       inputAnalysisChange={value => {

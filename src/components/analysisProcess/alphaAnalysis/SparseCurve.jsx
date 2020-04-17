@@ -23,7 +23,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const indexOptionArr = [
   { name: "Chao1", value: "Chao1" },
   { name: "Faith_pd", value: "Faith_pd" },
@@ -33,7 +32,6 @@ const indexOptionArr = [
   { name: "Shannon", value: "Shannon" },
   { name: "Simpson", value: "Simpson" }
 ];
-
 const exportArr = [
   {
     value: "下载 png",
@@ -48,7 +46,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "3_alpha_div/3.2_rarefaction";
 const chapter = "rarefaction";
 
@@ -84,11 +81,6 @@ class SparseCurve extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-      /*
-      
-      
-      */
-
       width: 0,
       height: 0,
       margin: {
@@ -102,21 +94,19 @@ class SparseCurve extends Component {
       y_max_value: 0,
       linesWidth: 2, //箱线图的上边线与下边线定义的宽度值
       rectWidth: 6, //中间矩形的宽度值
-
       index: "Chao1",
       type: "group",
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       treat: "",
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       resultArr: [],
-
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+      updateing: false
     };
   }
 
@@ -464,6 +454,7 @@ class SparseCurve extends Component {
         .attr("stroke-width", 2)
         .attr("fill", "none")
         .style("cursor", "pointer");
+      // .style("stroke-dasharray", "10, 10, 4, 4");
     });
 
     chartData.forEach(item => {
@@ -722,6 +713,9 @@ class SparseCurve extends Component {
           pathDrop.drop1.x
         },${0}${this.getPathMethodsOrigin(lineArr)}`
       )
+      .on("mouseover", function (e) {
+        // console.log(this);
+      })
       .transition()
       .duration(1500)
       .attr(
@@ -783,6 +777,9 @@ class SparseCurve extends Component {
       message.warn("对应分组不能为空！");
       return;
     }
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/rarefaction/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -795,13 +792,17 @@ class SparseCurve extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -825,7 +826,6 @@ class SparseCurve extends Component {
               box_obj = {};
             obj["x"] = data[0];
             obj["y"] = data[3];
-
             box_obj["x"] = data[0];
             box_obj["y1"] = data[5];
             box_obj["y2"] = data[4];
@@ -930,11 +930,11 @@ class SparseCurve extends Component {
       yAxisSet,
       index,
       type,
-
       newPlan,
       recordValue,
       renameVisible,
-      renameArr
+      renameArr,
+      updateing
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1052,12 +1052,18 @@ class SparseCurve extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

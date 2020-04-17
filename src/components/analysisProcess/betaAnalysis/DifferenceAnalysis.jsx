@@ -30,7 +30,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -45,7 +44,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "4_beta_div/4.4_group_diff";
 const chapter = "group_diff";
 
@@ -83,7 +81,6 @@ class DifferenceAnalysis extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-
       width: 0,
       height: 0,
       margin: {
@@ -97,10 +94,8 @@ class DifferenceAnalysis extends Component {
       yScale_max: 0,
       allGroup: [],
       chartData: [],
-
       method: "bray_curtis",
       test: "permanova",
-
       treat: "",
       recordValue: "origin",
       newPlan: true,
@@ -108,10 +103,8 @@ class DifferenceAnalysis extends Component {
       resultArr: [],
       renameArr: [],
       renameVisible: false,
-
       groupSelect: [],
       selectValue: "",
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -686,6 +679,9 @@ class DifferenceAnalysis extends Component {
       return false;
     }
 
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/group_diff/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -698,13 +694,17 @@ class DifferenceAnalysis extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -755,7 +755,6 @@ class DifferenceAnalysis extends Component {
             selectValue: groupSelect[0],
             plot_data: plot_data,
             chartData: chartData,
-
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -1035,12 +1034,18 @@ class DifferenceAnalysis extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

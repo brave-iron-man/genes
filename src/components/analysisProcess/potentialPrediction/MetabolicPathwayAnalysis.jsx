@@ -30,7 +30,6 @@ import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -45,7 +44,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "7_function/7.4_path_comparison";
 const chapter = "path_comparison";
 
@@ -93,12 +91,6 @@ class MetabolicPathwayAnalysis extends Component {
         legend_text_size: "13",
         legend_text_color: "#000000"
       },
-
-      /*
-      
-      
-      
-      */
       width: 0,
       height: 0,
       margin: {
@@ -118,18 +110,15 @@ class MetabolicPathwayAnalysis extends Component {
       allValueArr: [],
       groupArr: [],
       maxLength_num: 10,
-
       grp_up: "请选择",
       grp_up_arr: [],
       grp_down: "请选择",
       grp_down_arr: [],
       base_record: "origin",
       recordArr: [],
-
       activeKey: "1",
       newPlan: true,
       recordValue: "origin",
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -138,7 +127,8 @@ class MetabolicPathwayAnalysis extends Component {
       originalData: [],
       loading: false,
       reSet: false,
-      chartData: []
+      chartData: [],
+      updateing: false
     };
   }
 
@@ -776,6 +766,9 @@ class MetabolicPathwayAnalysis extends Component {
       message.warning("请选择比较组别!");
       return false;
     }
+    this.setState({
+      updateing: true
+    });
     handleFetchPostJson("imdiv/path_com/", {
       project_id: this.state.project_id,
       chapter: chapter,
@@ -787,13 +780,17 @@ class MetabolicPathwayAnalysis extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber
+          recordValue: res.data.rnumber,
+          updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -841,13 +838,6 @@ class MetabolicPathwayAnalysis extends Component {
           return d.value;
         });
 
-        /*
-        
-        
-        
-        
-        
-        */
         this.setState(
           {
             loading: false,
@@ -920,10 +910,8 @@ class MetabolicPathwayAnalysis extends Component {
       legendSet,
       recordArr,
       base_record,
-
       newPlan,
       recordValue,
-
       dataSource,
       columns,
       loading,
@@ -931,7 +919,8 @@ class MetabolicPathwayAnalysis extends Component {
       grp_up_arr,
       grp_down_arr,
       grp_up,
-      grp_down
+      grp_down,
+      updateing
     } = this.state;
 
     return (
@@ -1072,12 +1061,18 @@ class MetabolicPathwayAnalysis extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
