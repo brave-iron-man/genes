@@ -1091,7 +1091,7 @@ class FlowerComponent extends Component {
   };
 
   vennPlot = (params, type) => {
-    let { selected, iconSelectedArr } = this.state;
+    let { selected, iconSelectedArr, labelSelect, exportArr } = this.state;
     handleFetchPostJson(processApi.venn_plot, params).then(res => {
       if (res.data && res.data.code === 2000) {
         let selectArr = [];
