@@ -41,15 +41,36 @@ export default class AnalysisSetComponent extends PureComponent {
 
   componentDidMount() {
     this.treatLink();
-    if (this.props.tag) {
-      this.groupDetail("origin", {
-        project_id: this.props.project_id,
-        tag: true
-      });
+    let { isFirst, isSecond } = this.props;
+    this.state.isFirst = isFirst;
+    this.state.isSecond = isSecond;
+
+    if (this.props.recordValue === "origin") {
+      if (this.props.tag) {
+        this.groupDetail("origin", {
+          project_id: this.props.project_id,
+          tag: true
+        });
+      } else {
+        this.groupDetail("origin", {
+          project_id: this.props.project_id
+        });
+      }
     } else {
-      this.groupDetail("origin", {
-        project_id: this.props.project_id
-      });
+      if (this.props.tag) {
+        this.groupDetail("record", {
+          chapter: this.props.chapter,
+          project_id: this.props.project_id,
+          record_id: this.props.recordValue,
+          tag: true
+        });
+      } else {
+        this.groupDetail("record", {
+          project_id: this.props.project_id,
+          chapter: this.props.chapter,
+          record_id: this.props.recordValue
+        });
+      }
     }
   }
   componentDidUpdate(prevProps, prevState) {
@@ -59,10 +80,8 @@ export default class AnalysisSetComponent extends PureComponent {
     // console.log(this.state.recordValue);
     let value = this.state.recordValue;
     let { recordValue, newPlan, tag, isFirst, isSecond } = this.props;
-    this.setState({
-      isFirst: isFirst,
-      isSecond: isSecond
-    });
+    this.state.isFirst = isFirst;
+    this.state.isSecond = isSecond;
     if (recordValue === "origin" && value !== recordValue) {
       if (tag) {
         this.groupDetail("origin", {
@@ -146,18 +165,18 @@ export default class AnalysisSetComponent extends PureComponent {
         if (type === "record") {
           if (this.state.isFirst) {
             obj = {
-              planValue: res.data.detail.treat1,
-              groupArr: res.data.detail.arr1
+              planValue: res.data.detail.treat1 ? res.data.detail.treat1 : "",
+              groupArr: res.data.detail.arr1 ? res.data.detail.arr1 : []
             };
           } else if (this.state.isSecond) {
             obj = {
-              planValue: res.data.detail.treat2,
-              groupArr: res.data.detail.arr2
+              planValue: res.data.detail.treat2 ? res.data.detail.treat2 : "",
+              groupArr: res.data.detail.arr2 ? res.data.detail.arr2 : []
             };
           } else {
             obj = {
-              planValue: res.data.detail.treat,
-              groupArr: res.data.detail.arr
+              planValue: res.data.detail.treat ? res.data.detail.treat : "",
+              groupArr: res.data.detail.arr ? res.data.detail.arr : []
             };
           }
 

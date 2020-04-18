@@ -592,21 +592,43 @@ class LEfSe extends Component {
       legendSet_second,
       isDisplay
     } = this.state;
-    let arr1 = [...JSON.parse(JSON.stringify(resultArr1))];
-    let arr2 = [...JSON.parse(JSON.stringify(resultArr2))];
-    let jmap = {
-      treat1: treat1,
-      treat2: treat2,
-      arr1: resultArr1,
-      arr2: resultArr2,
-      method: method,
-      lda: lda,
-      wilcoxon: wilcoxon,
-      wilcoxon_test: wilcoxon_test,
-      abund_pre: abund_pre,
-      calculate: calculate,
-      isDisplay: isDisplay
-    };
+    let arr1 = [],
+      arr2 = [];
+    if (resultArr1 !== undefined) {
+      arr1 = [...JSON.parse(JSON.stringify(resultArr1))];
+    }
+    if (resultArr2 !== undefined) {
+      arr2 = [...JSON.parse(JSON.stringify(resultArr2))];
+    }
+    let jmap;
+    if (isDisplay) {
+      jmap = {
+        treat1: treat1,
+        treat2: treat2,
+        arr1: resultArr1,
+        arr2: resultArr2,
+        method: method,
+        lda: lda,
+        wilcoxon: wilcoxon,
+        wilcoxon_test: wilcoxon_test,
+        abund_pre: abund_pre,
+        calculate: calculate
+        // isDisplay: true
+      };
+    } else {
+      jmap = {
+        treat1: treat1,
+        arr1: resultArr1,
+        method: method,
+        lda: lda,
+        wilcoxon: wilcoxon,
+        wilcoxon_test: wilcoxon_test,
+        abund_pre: abund_pre,
+        calculate: calculate
+        // isDisplay: false
+      };
+    }
+
     arr1 = arr1.filter(item => item.status === true);
     arr1.forEach(item => {
       item.list.forEach(val => {
@@ -785,9 +807,28 @@ class LEfSe extends Component {
       if (res.data && res.data.code === 2000) {
         const xls_data = res.data.result.xls_data;
         const originalResponse = dataReorganization(xls_data);
+        if (
+          Object.prototype.toString.call(res.data.treat_detail) ===
+          "[object Array]"
+        ) {
+          this.setState({
+            isDisplay: true
+          });
+        } else {
+          if (res.data.treat_detail.arr2) {
+            this.setState({
+              isDisplay: true
+            });
+          } else {
+            this.setState({
+              isDisplay: false
+            });
+          }
+        }
+
         this.setState(
           {
-            img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
+            img_data: "", //res.data.result.img_data + `?key=${new Date().getTime()}`,
             png_url: res.data.result.png_url,
             pdf_url: res.data.result.pdf_url,
             svg_url: res.data.result.svg_url,
@@ -836,16 +877,7 @@ class LEfSe extends Component {
   saveAnalysisSet2 = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.method
-      ? {}
-      : {
-          method: "0",
-          lda: "2",
-          wilcoxon: "0",
-          wilcoxon_test: "1",
-          abund_pre: "0",
-          calculate: "group"
-        };
+    let obj = params.method ? {} : {};
     this.setState({
       ...obj,
       ...other,
@@ -862,12 +894,16 @@ class LEfSe extends Component {
     if (value !== "origin") {
       params.record = value;
     }
-    this.setState({
-      activeKey: "2",
-      recordValue: value
-    });
+    this.setState(
+      {
+        activeKey: "2",
+        recordValue: value
+      },
+      () => {
+        this.sequence(params);
+      }
+    );
     params["plot_type"] = this.state.selectValue == "first_image" ? 0 : 1;
-    this.sequence(params);
   };
 
   // 绘图导出或打印文件
