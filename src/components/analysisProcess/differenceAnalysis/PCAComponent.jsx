@@ -2372,7 +2372,9 @@ class PcoaAnalysis extends Component {
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
-      arr: resultArr
+      arr: resultArr,
+      level: level,
+      c_level: c_level
     };
     arr = arr.filter((item, index) => item.status === true);
     arr.forEach((item, index) => {
@@ -2413,7 +2415,13 @@ class PcoaAnalysis extends Component {
       this.setState({
         runBool: false
       });
-    });
+    })
+    .catch(err => {
+      this.setState({
+        runBool: false
+      });
+      message.error("运行失败，请重新提交！");
+    })
   };
 
   pcaPlot = (params, type) => {
