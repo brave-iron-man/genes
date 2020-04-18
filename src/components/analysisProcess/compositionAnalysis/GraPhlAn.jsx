@@ -614,7 +614,11 @@ class GraPhlAn extends Component {
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
-      arr: resultArr
+      arr: resultArr,
+      top,
+      tip_glpm,
+      tax_glom,
+      calculation
     };
     arr = arr.filter((item, index) => item.status === true);
     arr.forEach((item, index) => {
@@ -647,29 +651,36 @@ class GraPhlAn extends Component {
         x_text_size: xAxisSet.x_text_size / 10,
         ...legendSet
       }
-    }).then(res => {
-      if (res && res.data && res.data.code === 2000) {
-        message.success(
-          <span
-            style={{
-              display: "inline-block",
-              textAlign: "left",
-              verticalAlign: "top"
-            }}
-          >
-            分析任务已提交，请稍后选择刷新！ <br />
-            <span style={{ marginLeft: -25 }}>
-              记录号为：{res.data.rnumber}
+    })
+      .then(res => {
+        if (res && res.data && res.data.code === 2000) {
+          message.success(
+            <span
+              style={{
+                display: "inline-block",
+                textAlign: "left",
+                verticalAlign: "top"
+              }}
+            >
+              分析任务已提交，请稍后选择刷新！ <br />
+              <span style={{ marginLeft: -25 }}>
+                记录号为：{res.data.rnumber}
+              </span>
             </span>
-          </span>
-        );
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        runBool: false
+          );
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          runBool: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+        message.error("运行失败，请重新提交！");
       });
-    });
   };
 
   // 获取数据
@@ -807,22 +818,29 @@ class GraPhlAn extends Component {
         x_text_size: xAxisSet.x_text_size / 10,
         ...legendSet
       }
-    }).then(res => {
-      if (res.data.code === 2000) {
-        this.phytreeRecord(
-          {
-            project_id: this.project_id,
-            record: recordValue === "origin" ? null : recordValue
-          },
-          "update"
-        );
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        updateBool: false
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.phytreeRecord(
+            {
+              project_id: this.project_id,
+              record: recordValue === "origin" ? null : recordValue
+            },
+            "update"
+          );
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          updateBool: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          updateBool: false
+        });
+        message.error("更新失败，请重新提交！");
       });
-    });
   };
 
   heatRadio = params => {

@@ -254,6 +254,7 @@ class PcoaAnalysis extends Component {
       tableTitle: "距离矩阵表",
       reSet: false,
       loading: false,
+      qzv_url: "",
 
       symbolObj: {
         // A: d3.symbolCircle,
@@ -1859,7 +1860,9 @@ class PcoaAnalysis extends Component {
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
-      arr: resultArr
+      arr: resultArr,
+      method: method,
+      c_level: c_level
     };
     arr = arr.filter((item, index) => item.status === true);
     arr.forEach((item, index) => {
@@ -1881,26 +1884,33 @@ class PcoaAnalysis extends Component {
       jmap: jmap,
       method: method,
       c_level: c_level
-    }).then(res => {
-      if (res && res.data && res.data.code === 2000) {
+    })
+      .then(res => {
+        if (res && res.data && res.data.code === 2000) {
+          this.setState({
+            recordValue: res.data.rnumber
+          });
+          this.pcoaPlot(
+            {
+              project_id: this.project_id,
+              record: res.data.rnumber
+            },
+            "exist"
+          );
+          message.success(`分析成功！记录号为：${res.data.rnumber}`);
+        } else {
+          message.error(res.data.message);
+        }
         this.setState({
-          recordValue: res.data.rnumber
+          runBool: false
         });
-        this.pcoaPlot(
-          {
-            project_id: this.project_id,
-            record: res.data.rnumber
-          },
-          "exist"
-        );
-        message.success(`分析成功！记录号为：${res.data.rnumber}`);
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        runBool: false
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+        message.error("运行失败，请重新提交！");
       });
-    });
   };
 
   pcoaPlot = (params, type) => {
@@ -1955,6 +1965,7 @@ class PcoaAnalysis extends Component {
             yAxisSet: { ...yAxisSet },
             c_level: res.data.c_level,
             method: res.data.dist,
+            qzv_url: res.data.qzv_url,
             lineAdd: res.data.table.line_add,
             chartType: res.data.table.type,
             xyAxis: res.data.table.axis,
@@ -1989,6 +2000,10 @@ class PcoaAnalysis extends Component {
         });
       }
     });
+  };
+
+  qzvClick = () => {
+    location.href = this.state.qzv_url;
   };
 
   // 保留分析设置参数
@@ -2134,6 +2149,8 @@ class PcoaAnalysis extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        qzv: true,
+                        qzvClick: this.qzvClick,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,

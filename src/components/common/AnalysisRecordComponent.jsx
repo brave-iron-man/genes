@@ -7,7 +7,8 @@ import {
   Menu,
   Icon,
   message,
-  Popover
+  Popover,
+  Tooltip
 } from "antd";
 import { IconFont, IconFontSymbol } from "./IconFontComponent";
 import processApi from "../../fetch/processApi";
@@ -35,6 +36,12 @@ const style = {
   analysisSelect: {
     width: 210,
     marginLeft: 10
+  },
+  syncIcon: {
+    fontSize: 18,
+    verticalAlign: "middle",
+    marginLeft: 9,
+    cursor: "pointer"
   },
   icon: {
     display: "flex",
@@ -200,7 +207,8 @@ export default class AnalysisSetComponent extends Component {
       showHideRename,
       renameVisible,
       renameArr,
-      qzv
+      qzv,
+      refresh
     } = this.props;
     const { recordArr, recordValue, renameValue } = this.state;
     return (
@@ -245,60 +253,67 @@ export default class AnalysisSetComponent extends Component {
                 </Select.Option>
               ))}
             </Select>
+            <Icon
+              type="sync"
+              style={
+                refresh
+                  ? style.syncIcon
+                  : { ...style.syncIcon, display: "none" }
+              }
+            />
           </div>
 
           <div style={{ ...style.flex, ...style.alignCenter }}>
-            {rename ? (
-              <div style={{ display: "flex" }}>
-                {qzv ? (
-                  <Popover
-                    content={
-                      <div style={{ width: "200px" }}>
-                        <a onClick={() => this.props.qzvClick()}>
-                          点击下载qzv文件
-                        </a>
-                        ，将文件拖入
-                        <a
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          href="https:/view.qiime2.org/"
-                        >
-                          https:/view.qiime2.org/
-                        </a>
-                        ,可实现可视化
-                      </div>
-                    }
-                    placement="bottom"
-                  >
-                    <div>
-                      <IconFontSymbol
-                        icon="icon-qzv"
-                        style={{
-                          fontSize: "25px",
-                          cursor: "pointer",
-                          marginRight: 20
-                        }}
-                      />
+            <div style={{ display: "flex" }}>
+              {qzv ? (
+                <Popover
+                  content={
+                    <div style={{ width: "200px" }}>
+                      <a onClick={() => this.props.qzvClick()}>
+                        点击下载qzv文件
+                      </a>
+                      ，将文件拖入
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https:/view.qiime2.org/"
+                      >
+                        https:/view.qiime2.org/
+                      </a>
+                      ,可实现可视化
                     </div>
-                  </Popover>
-                ) : null}
-
-                <div
-                  onClick={() =>
-                    showHideRename({
-                      renameVisible: true
-                    })
                   }
+                  placement="bottom"
                 >
-                  <IconFont
-                    icon="icon-edit"
-                    style={{ ...style.icon, marginRight: 20 }}
-                  />
-                </div>
-              </div>
-            ) : (
-              ""
-            )}
+                  <div>
+                    <IconFontSymbol
+                      icon="icon-qzv"
+                      style={{
+                        fontSize: "32px",
+                        cursor: "pointer",
+                        marginRight: 20
+                      }}
+                    />
+                  </div>
+                </Popover>
+              ) : null}
+
+              {rename ? (
+                <Tooltip placement="top" title="修改名称">
+                  <div
+                    onClick={() =>
+                      showHideRename({
+                        renameVisible: true
+                      })
+                    }
+                    style={{ marginRight: 20 }}
+                  >
+                    <IconFont icon="icon-edit" style={{ ...style.icon }} />
+                  </div>
+                </Tooltip>
+              ) : null}
+            </div>
+
             <Dropdown overlay={menu} placement="bottomCenter">
               <div style={style.icon} className="picrust-other">
                 <IconFont icon="icon-download" />

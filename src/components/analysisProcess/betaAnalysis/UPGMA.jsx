@@ -423,7 +423,10 @@ class UPGMA extends Component {
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
-      arr: resultArr
+      arr: resultArr,
+      dm,
+      method,
+      taxa
     };
     arr = arr.filter((item, index) => item.status === true);
     arr.forEach((item, index) => {
@@ -453,26 +456,33 @@ class UPGMA extends Component {
         ...yAxisSet,
         ...legendSet
       }
-    }).then(res => {
-      if (res && res.data && res.data.code === 2000) {
+    })
+      .then(res => {
+        if (res && res.data && res.data.code === 2000) {
+          this.setState({
+            recordValue: res.data.rnumber
+          });
+          this.hclustRecord(
+            {
+              project_id: this.project_id,
+              record: res.data.rnumber
+            },
+            "run"
+          );
+          message.success(`分析成功！记录号为：${res.data.rnumber}`);
+        } else {
+          message.error(res.data.message);
+        }
         this.setState({
-          recordValue: res.data.rnumber
+          runBool: false
         });
-        this.hclustRecord(
-          {
-            project_id: this.project_id,
-            record: res.data.rnumber
-          },
-          "run"
-        );
-        message.success(`分析成功！记录号为：${res.data.rnumber}`);
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        runBool: false
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+        message.error("运行失败，请重新提交！");
       });
-    });
   };
 
   // 获取数据
@@ -550,25 +560,32 @@ class UPGMA extends Component {
         ...yAxisSet,
         ...legendSet
       }
-    }).then(res => {
-      if (res.data.code === 2000) {
-        let obj =
-          recordValue === "origin"
-            ? {
-                project_id: this.project_id
-              }
-            : {
-                project_id: this.project_id,
-                record: recordValue
-              };
-        this.hclustRecord(obj, "update");
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        updateBool: false
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          let obj =
+            recordValue === "origin"
+              ? {
+                  project_id: this.project_id
+                }
+              : {
+                  project_id: this.project_id,
+                  record: recordValue
+                };
+          this.hclustRecord(obj, "update");
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          updateBool: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          updateBool: false
+        });
+        message.error("更新失败，请重新提交！");
       });
-    });
   };
 
   updateChart = () => {

@@ -601,6 +601,7 @@ class PcoaAnalysis extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     let { chartSet, initialData, axisType, startIndex, endIndex } = this.state;
+    chartSet[name] = value;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
         initialData.forEach((item, index) => {
@@ -626,6 +627,9 @@ class PcoaAnalysis extends Component {
             `${valueArr[value][index]}`
           );
         });
+        this.setState({
+          chartSet
+        });
       } else if (name === "xValue") {
         if (value === chartSet.yValue) {
           message.warn("X轴不能和Y轴的值相同！");
@@ -635,6 +639,7 @@ class PcoaAnalysis extends Component {
           axisType = value + "_" + chartSet.yValue;
           this.setState(
             {
+              chartSet,
               axisType,
               startIndex
             },
@@ -656,6 +661,7 @@ class PcoaAnalysis extends Component {
           axisType = chartSet.xValue + "_" + value;
           this.setState(
             {
+              chartSet,
               axisType,
               endIndex
             },
@@ -669,15 +675,20 @@ class PcoaAnalysis extends Component {
           );
         }
       } else {
-        this.setState({}, () => {
-          this.scatterUpdate();
-        });
+        this.setState(
+          {
+            chartSet
+          },
+          () => {
+            if (chartSet.selectValue === "PCA") {
+              this.chartUpdate();
+            } else {
+              this.scatterUpdate();
+            }
+          }
+        );
       }
     }
-    chartSet[name] = value;
-    this.setState({
-      chartSet
-    });
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -2368,7 +2379,9 @@ class PcoaAnalysis extends Component {
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
-      arr: resultArr
+      arr: resultArr,
+      level: level,
+      c_level: c_level
     };
     arr = arr.filter((item, index) => item.status === true);
     arr.forEach((item, index) => {
@@ -2390,26 +2403,33 @@ class PcoaAnalysis extends Component {
       jmap: jmap,
       level: level,
       c_level: c_level
-    }).then(res => {
-      if (res && res.data && res.data.code === 2000) {
+    })
+      .then(res => {
+        if (res && res.data && res.data.code === 2000) {
+          this.setState({
+            recordValue: res.data.rnumber
+          });
+          this.oplsdaPlot(
+            {
+              project_id: this.project_id,
+              record: res.data.rnumber
+            },
+            "exist"
+          );
+          message.success(`分析成功！记录号为：${res.data.rnumber}`);
+        } else {
+          message.error(res.data.message);
+        }
         this.setState({
-          recordValue: res.data.rnumber
+          runBool: false
         });
-        this.oplsdaPlot(
-          {
-            project_id: this.project_id,
-            record: res.data.rnumber
-          },
-          "exist"
-        );
-        message.success(`分析成功！记录号为：${res.data.rnumber}`);
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        runBool: false
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+        message.error("运行失败，请重新提交！");
       });
-    });
   };
 
   oplsdaPlot = (params, type) => {

@@ -326,6 +326,8 @@ class FlowerComponent extends Component {
       chartSet[name] = value;
       if (name === "color_name2") {
         colors = [...valueRgbArr[value]];
+        let index = selectArr.indexOf(classSet.sampleBg);
+        classSet.sampleBg_color = colors[index];
       }
     } else if (obj_name === "classSet") {
       classSet[name] = value;
@@ -421,7 +423,8 @@ class FlowerComponent extends Component {
           ...themeSet
         },
         labelSet: {
-          ...labelSet
+          ...labelSet,
+          center_txt: this.state.labelSet.center_txt
         }
       },
       () => {
@@ -639,25 +642,6 @@ class FlowerComponent extends Component {
       colors: colors,
       labelColors: labelColors,
       series: venn_data,
-      // colors: [
-      //   "rgba(0, 102, 0)",
-      //   "rgba(90, 155, 212)",
-      //   "rgba(241, 90, 96)",
-      //   "rgba(250, 220, 91)",
-      //   "rgba(255, 117, 0)",
-      //   "rgba(192, 152, 83)"
-      // ],
-      // colors: this.state.colors,
-      // series: this.state.series,
-      // labelColors: this.state.labelColors,
-      // labelColors: [
-      //   "rgba(0, 102, 0)",
-      //   "rgba(90, 155, 212)",
-      //   "rgba(241, 90, 96)",
-      //   "rgba(250, 220, 91)",
-      //   "rgba(255, 117, 0)",
-      //   "rgba(192, 152, 83)"
-      // ],
       fnClickCallback: function() {
         // var value = "";
         // this.list.forEach(val => {
@@ -1068,26 +1052,33 @@ class FlowerComponent extends Component {
       smap: smap,
       jmap: jmap,
       method: arr.length <= 6 ? "venn" : "flower"
-    }).then(res => {
-      if (res && res.data && res.data.code === 2000) {
+    })
+      .then(res => {
+        if (res && res.data && res.data.code === 2000) {
+          this.setState({
+            recordValue: res.data.rnumber
+          });
+          this.vennPlot(
+            {
+              project_id: this.project_id,
+              record: res.data.rnumber
+            },
+            "exist"
+          );
+          message.success(`分析成功！记录号为：${res.data.rnumber}`);
+        } else {
+          message.error(res.data.message);
+        }
         this.setState({
-          recordValue: res.data.rnumber
+          runBool: false
         });
-        this.vennPlot(
-          {
-            project_id: this.project_id,
-            record: res.data.rnumber
-          },
-          "exist"
-        );
-        message.success(`分析成功！记录号为：${res.data.rnumber}`);
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        runBool: false
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+        message.error("运行失败，请重新提交！");
       });
-    });
   };
 
   vennPlot = (params, type) => {

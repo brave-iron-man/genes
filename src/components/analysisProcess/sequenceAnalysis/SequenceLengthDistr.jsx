@@ -661,23 +661,30 @@ class SequentialDenoising extends Component {
       jmap: jmap,
       propertion: propertion,
       process: process
-    }).then(res => {
-      if (res && res.data.code === 2000) {
+    })
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          this.setState({
+            recordValue: res.data.rnumber
+          });
+          this.sequence({
+            project_id: this.project_id,
+            record: res.data.rnumber
+          });
+          message.success(`分析成功！记录号为：${res.data.rnumber}`);
+        } else {
+          message.error(res.data.message);
+        }
         this.setState({
-          recordValue: res.data.rnumber
+          runBool: false
         });
-        this.sequence({
-          project_id: this.project_id,
-          record: res.data.rnumber
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
         });
-        message.success(`分析成功！记录号为：${res.data.rnumber}`);
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        runBool: false
+        message.error("运行失败，请重新提交！");
       });
-    });
   };
 
   // 获取绘图数据

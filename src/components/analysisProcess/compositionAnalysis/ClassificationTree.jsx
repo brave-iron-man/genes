@@ -378,7 +378,10 @@ class ClassificationTree extends Component {
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
-      arr: resultArr
+      arr: resultArr,
+      level_max,
+      calculation,
+      abund_aft: abund_top
     };
     arr = arr.filter((item, index) => item.status === true);
     arr.forEach((item, index) => {
@@ -408,29 +411,36 @@ class ClassificationTree extends Component {
         label_size: (unitSet.label_size / 10).toString(),
         ...legendSet
       }
-    }).then(res => {
-      if (res && res.data && res.data.code === 2000) {
-        message.success(
-          <span
-            style={{
-              display: "inline-block",
-              textAlign: "left",
-              verticalAlign: "top"
-            }}
-          >
-            分析任务已提交，请稍后选择刷新！ <br />
-            <span style={{ marginLeft: -25 }}>
-              记录号为：{res.data.rnumber}
+    })
+      .then(res => {
+        if (res && res.data && res.data.code === 2000) {
+          message.success(
+            <span
+              style={{
+                display: "inline-block",
+                textAlign: "left",
+                verticalAlign: "top"
+              }}
+            >
+              分析任务已提交，请稍后选择刷新！ <br />
+              <span style={{ marginLeft: -25 }}>
+                记录号为：{res.data.rnumber}
+              </span>
             </span>
-          </span>
-        );
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        runBool: false
+          );
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          runBool: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+        message.error("运行失败，请重新提交！");
       });
-    });
   };
 
   // 获取数据
@@ -489,27 +499,34 @@ class ClassificationTree extends Component {
         label_size: (unitSet.label_size / 10).toString(),
         ...legendSet
       }
-    }).then(res => {
-      if (res.data.code === 2000) {
-        let obj = {};
-        if (recordValue === "origin") {
-          obj = {
-            project_id: this.project_id
-          };
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          let obj = {};
+          if (recordValue === "origin") {
+            obj = {
+              project_id: this.project_id
+            };
+          } else {
+            obj = {
+              project_id: this.project_id,
+              record: recordValue
+            };
+          }
+          this.taxaRecord(obj, "update");
         } else {
-          obj = {
-            project_id: this.project_id,
-            record: recordValue
-          };
+          message.error(res.data.message);
         }
-        this.taxaRecord(obj, "update");
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        updateBool: false
+        this.setState({
+          updateBool: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          updateBool: false
+        });
+        message.error("更新失败，请重新提交！");
       });
-    });
   };
   updateChart = () => {
     const { chartSet, themeSet, unitSet, legendSet, updateBool } = this.state;
@@ -618,6 +635,7 @@ class ClassificationTree extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        refresh: true,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
