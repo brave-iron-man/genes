@@ -27,6 +27,7 @@ import { metabolicPathway_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 
 const { TabPane } = Tabs;
@@ -118,7 +119,8 @@ class MetabolicPathway extends Component {
       originalData: [],
       loading: false,
       reSet: false,
-      updateing: false
+      updateing: false,
+      treat_detail: []
     };
   }
 
@@ -130,12 +132,16 @@ class MetabolicPathway extends Component {
     handleFetchPostJson("imdiv/pic2_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
-      if (res.data && res.data.code === 2000) {
-        const recordArr = [...res.data.record];
-        recordArr.unshift("origin");
+      if (res && res.data.code === 2000) {
+        const recordArr = this.state.recordArr;
+        const record = [...res.data.record];
+        record.forEach(item => {
+          recordArr.push(item.record);
+        });
         this.setState(
           {
-            recordArr: recordArr
+            recordArr: recordArr,
+            originRecord: record
           },
           () => {
             this.sequence({
@@ -198,7 +204,9 @@ class MetabolicPathway extends Component {
 
   selectChange = (name, value) => {
     this.setState({
-      [name]: value
+      [name]: value,
+      treat_detail: this.state.originRecord[this.state.recordArr.indexOf(value)]
+        .treat_detail
     });
   };
 
@@ -843,10 +851,10 @@ class MetabolicPathway extends Component {
   };
 
   submitClick = () => {
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
-    }
+    // if (this.state.base_record === "origin") {
+    //   message.warning("请选择分析记录号");
+    //   return false;
+    // }
     this.setState({
       updateing: true
     });
@@ -937,7 +945,9 @@ class MetabolicPathway extends Component {
 
         this.setState(
           {
-            base_record: res.data.base_record,
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
             method: res.data.method,
             scale_arr: scale_arr,
             newChartData: newChartData,
@@ -1127,6 +1137,10 @@ class MetabolicPathway extends Component {
                       isValue={true}
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
+                    />
+                    <AnalysisSetComponentNot
+                      base_record={base_record}
+                      treat_detail={this.state.treat_detail}
                     />
                     <RadioAnalysisComponent
                       labelName="显示类型"

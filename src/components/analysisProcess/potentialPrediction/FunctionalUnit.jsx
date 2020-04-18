@@ -20,7 +20,6 @@ import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
@@ -40,6 +39,7 @@ import {
 import { pcoaAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -328,12 +328,12 @@ class FunctionalUnit extends Component {
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
-      treat: "",
-      resultArr: [],
+
       method: "weighted_unifrac",
       c_level: "0.95",
       base_record: "origin",
-      baseRecordArr: []
+      recordArr: [],
+      treat_detail: []
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -362,8 +362,14 @@ class FunctionalUnit extends Component {
   picRlist = params => {
     handleFetchPostJson(processApi.pic_rlist, params).then(res => {
       if (res && res.data.code === 2000) {
+        const recordArr = this.state.recordArr;
+        const record = [...res.data.record];
+        record.forEach(item => {
+          recordArr.push(item.record);
+        });
         this.setState({
-          baseRecordArr: ["origin", ...res.data.record]
+          recordArr: recordArr,
+          originRecord: record
         });
       } else {
         message.error(res.data.message);
@@ -404,7 +410,9 @@ class FunctionalUnit extends Component {
 
   selectChange = (name, value) => {
     this.setState({
-      [name]: value
+      [name]: value,
+      treat_detail: this.state.originRecord[this.state.recordArr.indexOf(value)]
+        .treat_detail
     });
   };
 
@@ -1845,17 +1853,8 @@ class FunctionalUnit extends Component {
   };
 
   submitClick = () => {
-    let smap = [];
     let recordObj = {};
-    let {
-      treat,
-      resultArr,
-      method,
-      c_level,
-      base_record,
-      runBool
-    } = this.state;
-    if (!resultArr.length || runBool) return;
+    let { method, c_level, base_record, runBool } = this.state;
     this.setState({
       runBool: true
     });
@@ -1865,29 +1864,10 @@ class FunctionalUnit extends Component {
         : {
             base_record: base_record
           };
-    let arr = [...JSON.parse(JSON.stringify(resultArr))];
-    let jmap = {
-      treat: treat,
-      arr: resultArr
-    };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
-        if (val.status) {
-          smap.push(val.value);
-        }
-      });
-    });
-    if (arr.length <= 1 || smap.length < 3) {
-      message.warn("分组不能少于两个且总样品数不能少于3个！");
-      return;
-    }
+
     handleFetchPostJson(processApi.fun_pcoa, {
       project_id: this.project_id,
-      treat: treat,
       chapter: chapter,
-      smap: smap,
-      jmap: jmap,
       method: method,
       c_level: c_level,
       ...recordObj
@@ -1979,7 +1959,10 @@ class FunctionalUnit extends Component {
             columns_backend: originalMatrix.columns,
             plainOptions: originalMatrix.plainOptions,
             matrixTable: originalMatrix,
-            sampleTable: originalSample
+            sampleTable: originalSample,
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : []
           },
           () => {
             if (type === "exist") {
@@ -2001,15 +1984,6 @@ class FunctionalUnit extends Component {
     });
   };
 
-  // 保留分析设置参数
-  saveAnalysisSet = params => {
-    if (!params) return;
-    let { arr, ...other } = params;
-    this.setState({
-      ...other,
-      resultArr: arr
-    });
-  };
   // 分析记录
   recordSelect = value => {
     // console.log(value);
@@ -2040,12 +2014,6 @@ class FunctionalUnit extends Component {
       window.location.href = res.data.file_url;
     });
   };
-  // 新建分组方案回调
-  createPlan = () => {
-    this.setState(state => ({
-      newPlan: state.newPlan ? false : true
-    }));
-  };
 
   render() {
     const {
@@ -2060,7 +2028,6 @@ class FunctionalUnit extends Component {
       activeKey,
       newPlan,
       recordValue,
-      resultArr,
       checkedArr,
       selected,
       // groupArr,
@@ -2075,7 +2042,7 @@ class FunctionalUnit extends Component {
       chartType,
       iconSelectedArr,
       base_record,
-      baseRecordArr,
+      recordArr,
       runBool
     } = this.state;
     const menu = (
@@ -2250,24 +2217,21 @@ class FunctionalUnit extends Component {
                   <div className="form-container">
                     <SelectAnalysisComponent
                       value={base_record}
-                      selectOptionsArr={baseRecordArr}
+                      selectOptionsArr={recordArr}
                       labelName="数据文件"
                       selectChange={value =>
                         this.selectChange("base_record", value)
                       }
                       isValue={true}
+                      isSplitParams={true}
+                      isdropdownMatchSelectWidth={true}
                     />
-                    <AnalysisSetComponent
-                      {...{
-                        newPlan: newPlan,
-                        chapter: chapter,
-                        createPlan: this.createPlan,
-                        long_chapter: long_chapter,
-                        project_id: this.project_id,
-                        recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
-                      }}
+
+                    <AnalysisSetComponentNot
+                      base_record={base_record}
+                      treat_detail={this.state.treat_detail}
                     />
+
                     <div style={{ marginTop: 15 }}>
                       <SelectAnalysisComponent
                         value={method}
