@@ -264,41 +264,41 @@ export default class AnalysisSetComponent extends Component {
           </div>
 
           <div style={{ ...style.flex, ...style.alignCenter }}>
-            {rename ? (
-              <div style={{ display: "flex" }}>
-                {qzv ? (
-                  <Popover
-                    content={
-                      <div style={{ width: "200px" }}>
-                        <a onClick={() => this.props.qzvClick()}>
-                          点击下载qzv文件
-                        </a>
-                        ，将文件拖入
-                        <a
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          href="https:/view.qiime2.org/"
-                        >
-                          https:/view.qiime2.org/
-                        </a>
-                        ,可实现可视化
-                      </div>
-                    }
-                    placement="bottom"
-                  >
-                    <div>
-                      <IconFontSymbol
-                        icon="icon-qzv"
-                        style={{
-                          fontSize: "25px",
-                          cursor: "pointer",
-                          marginRight: 20
-                        }}
-                      />
+            <div style={{ display: "flex" }}>
+              {qzv ? (
+                <Popover
+                  content={
+                    <div style={{ width: "200px" }}>
+                      <a onClick={() => this.props.qzvClick()}>
+                        点击下载qzv文件
+                      </a>
+                      ，将文件拖入
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https:/view.qiime2.org/"
+                      >
+                        https:/view.qiime2.org/
+                      </a>
+                      ,可实现可视化
                     </div>
-                  </Popover>
-                ) : null}
+                  }
+                  placement="bottom"
+                >
+                  <div>
+                    <IconFontSymbol
+                      icon="icon-qzv"
+                      style={{
+                        fontSize: "32px",
+                        cursor: "pointer",
+                        marginRight: 20
+                      }}
+                    />
+                  </div>
+                </Popover>
+              ) : null}
 
+              {rename ? (
                 <Tooltip placement="top" title="修改名称">
                   <div
                     onClick={() =>
@@ -311,10 +311,9 @@ export default class AnalysisSetComponent extends Component {
                     <IconFont icon="icon-edit" style={{ ...style.icon }} />
                   </div>
                 </Tooltip>
-              </div>
-            ) : (
-              ""
-            )}
+              ) : null}
+            </div>
+
             <Dropdown overlay={menu} placement="bottomCenter">
               <div style={style.icon} className="picrust-other">
                 <IconFont icon="icon-download" />

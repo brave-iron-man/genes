@@ -254,6 +254,7 @@ class PcoaAnalysis extends Component {
       tableTitle: "距离矩阵表",
       reSet: false,
       loading: false,
+      qzv_url: "",
 
       symbolObj: {
         // A: d3.symbolCircle,
@@ -1964,6 +1965,7 @@ class PcoaAnalysis extends Component {
             yAxisSet: { ...yAxisSet },
             c_level: res.data.c_level,
             method: res.data.dist,
+            qzv_url: res.data.qzv_url,
             lineAdd: res.data.table.line_add,
             chartType: res.data.table.type,
             xyAxis: res.data.table.axis,
@@ -1998,6 +2000,10 @@ class PcoaAnalysis extends Component {
         });
       }
     });
+  };
+
+  qzvClick = () => {
+    location.href = this.state.qzv_url;
   };
 
   // 保留分析设置参数
@@ -2143,6 +2149,8 @@ class PcoaAnalysis extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        qzv: true,
+                        qzvClick: this.qzvClick,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
