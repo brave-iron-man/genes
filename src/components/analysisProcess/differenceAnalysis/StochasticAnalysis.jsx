@@ -370,7 +370,9 @@ class StochasticAnalysis extends Component {
 
     const colors = heatMapColor[chartSet.color_name];
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
 
     const svg = d3
       .select(".charts")
@@ -417,9 +419,9 @@ class StochasticAnalysis extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize_W + gridSize_W / 2 + 5},${
-          yLines.length * gridSize_H + 5
-        })rotate(-90)`;
+        return `translate(${i * gridSize_W +
+          gridSize_W / 2 +
+          5},${yLines.length * gridSize_H + 5})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
@@ -476,7 +478,10 @@ class StochasticAnalysis extends Component {
       .text("Importance");
 
     //计算刻度标尺 最大值为0.1 最小值为0  0到0.1 的长度为300 ，所以当长度一般的时候此时的值为0.05
-    const linerScale = d3.scaleLinear().domain([0, 0.1]).range([0, rect_W]);
+    const linerScale = d3
+      .scaleLinear()
+      .domain([0, 0.1])
+      .range([0, rect_W]);
 
     // 所以坐标轴上的点
     const spot_arr = [0, 0.05, 0.1];
@@ -491,9 +496,8 @@ class StochasticAnalysis extends Component {
         return d;
       })
       .attr("transform", d => {
-        return `translate(${linerScale(d) + 10},${
-          yLines.length * gridSize_H + 20
-        })`;
+        return `translate(${linerScale(d) + 10},${yLines.length * gridSize_H +
+          20})`;
       })
       .attr("text-anchor", "middle")
       .attr("fill", "#000000")
@@ -533,7 +537,7 @@ class StochasticAnalysis extends Component {
       })
       .style("fill", this.state.chartSet.bar_color)
       .style("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -550,7 +554,7 @@ class StochasticAnalysis extends Component {
         d3.select(".data-tips1").text(e.name);
         d3.select(".value-tips1").text(e.value);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         d3.select(".tips-content1").style("display", "none");
       })
       .attr("width", 0)
@@ -582,7 +586,10 @@ class StochasticAnalysis extends Component {
       data_tip_backup.push(Math.floor(item));
     });
 
-    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
+    const colorScale = d3
+      .scaleLinear()
+      .domain(data_tip_backup)
+      .range(colors);
 
     heatMapData.sort((a, b) => {
       return a.value - b.value;
@@ -613,7 +620,7 @@ class StochasticAnalysis extends Component {
       .attr("width", gridSize_W)
       .attr("height", gridSize_H)
       .style("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
         ).style("opacity", "0.4");
@@ -636,7 +643,7 @@ class StochasticAnalysis extends Component {
         d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
         d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
       })
-      .on("mouseout", function (e) {
+      .on("mouseout", function(e) {
         d3.select(".tips-content").style("display", "none");
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
@@ -1051,7 +1058,10 @@ class StochasticAnalysis extends Component {
               <TabPane
                 tab={
                   <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
+                    <IconFont
+                      icon="icon-g_form"
+                      style={{ marginRight: "5px" }}
+                    />
                     表(Tables)
                   </span>
                 }

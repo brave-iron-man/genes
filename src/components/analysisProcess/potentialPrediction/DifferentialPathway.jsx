@@ -468,7 +468,9 @@ class DifferentialPathway extends Component {
 
     const colorArr = valueArr[chartSet.color_name];
 
-    d3.selectAll(".bar-container").select("svg").remove();
+    d3.selectAll(".bar-container")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".bar-container")
       .append("svg")
@@ -588,9 +590,8 @@ class DifferentialPathway extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -605,9 +606,9 @@ class DifferentialPathway extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -1007,7 +1008,7 @@ class DifferentialPathway extends Component {
 
         const sumArr = [];
         newDataArr.forEach(item => {
-          let sum = item.reduce(function (prev, cur) {
+          let sum = item.reduce(function(prev, cur) {
             return prev + cur;
           }, 0);
           sumArr.push(sum);
@@ -1188,7 +1189,10 @@ class DifferentialPathway extends Component {
               <TabPane
                 tab={
                   <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
+                    <IconFont
+                      icon="icon-g_form"
+                      style={{ marginRight: "5px" }}
+                    />
                     表(Tables)
                   </span>
                 }

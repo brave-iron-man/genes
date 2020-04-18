@@ -62,7 +62,16 @@ const exportArr = [
     type: "svg"
   }
 ];
-
+const chartList = [
+  {
+    value: "PCA",
+    name: "PCA图"
+  },
+  {
+    value: "scatter",
+    name: "载荷图"
+  }
+];
 const symbolArr = [
   {
     name: (
@@ -2610,6 +2619,24 @@ class PcoaAnalysis extends Component {
         ))}
       </Menu>
     );
+    const menuChart = (
+      <Menu>
+        {chartList.map((item, index) => (
+          <Menu.Item key={item.value}>
+            <div
+              style={{
+                textAlign: "center",
+                color:
+                  chartSet.selectValue === item.value ? "#1d6af2" : "inherit"
+              }}
+              onClick={e => this.chartTypeChange(item.value)}
+            >
+              {item.name}
+            </div>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -2639,7 +2666,7 @@ class PcoaAnalysis extends Component {
                     width: "100%"
                   }}
                 >
-                  <div style={{ marginBottom: 20 }}>
+                  <div style={{ position: "relative", marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
                         long_chapter: long_chapter,
@@ -2652,8 +2679,43 @@ class PcoaAnalysis extends Component {
                         exportArr: exportArr
                       }}
                     />
+                    <Dropdown
+                      trigger={["click"]}
+                      overlay={menuChart}
+                      placement="bottomCenter"
+                      getPopupContainer={() => {
+                        return document.getElementById("asvOtu-chart");
+                      }}
+                    >
+                      <div
+                        id="asvOtu-chart"
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          right: 43,
+                          borderRadius: 2,
+                          background: "rgb(240, 240, 240)",
+                          display: "flex",
+                          alignItems: "center",
+                          height: 32,
+                          width: 100,
+                          justifyContent: "center",
+                          cursor: "pointer"
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-image"
+                          style={{ marginRight: "5px" }}
+                        />
+                        <span>图表切换</span>
+                        <Icon
+                          type="down"
+                          style={{ marginBottom: -3, fontSize: 12 }}
+                        />
+                      </div>
+                    </Dropdown>
                   </div>
-                  <div>
+                  {/* <div>
                     <SelectOwnComponent
                       {...{
                         labelName: "图形类别",
@@ -2671,12 +2733,12 @@ class PcoaAnalysis extends Component {
                         selectChange: this.chartTypeChange
                       }}
                     />
-                  </div>
+                  </div> */}
                   <div
                     id="pcoa-container"
                     style={{
                       width: "100%",
-                      height: "calc(100% - 84px)"
+                      height: "calc(100% - 52px)"
                     }}
                   ></div>
                   {/* <div id="scatter-container"
@@ -2690,7 +2752,10 @@ class PcoaAnalysis extends Component {
               <TabPane
                 tab={
                   <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
+                    <IconFont
+                      icon="icon-g_form"
+                      style={{ marginRight: "5px" }}
+                    />
                     表(Tables)
                   </span>
                 }
@@ -2718,7 +2783,7 @@ class PcoaAnalysis extends Component {
                     >
                       <div id="asvOtu">
                         <IconFont
-                          icon="icon-form"
+                          icon="icon-g_form"
                           style={{ marginRight: "5px" }}
                         />
                         <span>表格切换</span>

@@ -1016,21 +1016,23 @@ class ClassifiedStatistics extends Component {
                       }}
                     />
                   </div>
-                  {/* <div className="charts"> */}
                   <div
                     id="highcharts-statistics"
                     style={{
                       width: "auto",
-                      height: "calc(100% - 52px)"
+                      height: "calc(100% - 52px)",
+                      paddingBottom: 10
                     }}
                   ></div>
-                  {/* </div> */}
                 </div>
               </TabPane>
               <TabPane
                 tab={
                   <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
+                    <IconFont
+                      icon="icon-g_form"
+                      style={{ marginRight: "5px" }}
+                    />
                     表(Tables)
                   </span>
                 }
