@@ -608,8 +608,8 @@ class ClassificationTree extends Component {
                 <div
                   className="project-overview"
                   style={{
-                    minHeight: "480px",
-                    overflow: "auto",
+                    // minHeight: "480px",
+                    // overflow: "auto",
                     // display: "inline-table",
                     width: "100%",
                     height: "100%"
