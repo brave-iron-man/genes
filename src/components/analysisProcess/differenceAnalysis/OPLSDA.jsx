@@ -601,6 +601,7 @@ class PcoaAnalysis extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     let { chartSet, initialData, axisType, startIndex, endIndex } = this.state;
+    chartSet[name] = value;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
         initialData.forEach((item, index) => {
@@ -626,6 +627,9 @@ class PcoaAnalysis extends Component {
             `${valueArr[value][index]}`
           );
         });
+        this.setState({
+          chartSet
+        });
       } else if (name === "xValue") {
         if (value === chartSet.yValue) {
           message.warn("X轴不能和Y轴的值相同！");
@@ -635,6 +639,7 @@ class PcoaAnalysis extends Component {
           axisType = value + "_" + chartSet.yValue;
           this.setState(
             {
+              chartSet,
               axisType,
               startIndex
             },
@@ -656,6 +661,7 @@ class PcoaAnalysis extends Component {
           axisType = chartSet.xValue + "_" + value;
           this.setState(
             {
+              chartSet,
               axisType,
               endIndex
             },
@@ -669,15 +675,20 @@ class PcoaAnalysis extends Component {
           );
         }
       } else {
-        this.setState({}, () => {
-          this.scatterUpdate();
-        });
+        this.setState(
+          {
+            chartSet
+          },
+          () => {
+            if (chartSet.selectValue === "PCA") {
+              this.chartUpdate();
+            } else {
+              this.scatterUpdate();
+            }
+          }
+        );
       }
     }
-    chartSet[name] = value;
-    this.setState({
-      chartSet
-    });
   };
 
   inputChartChange = (value, obj_name, name) => {

@@ -7,7 +7,8 @@ import {
   Menu,
   Icon,
   message,
-  Popover
+  Popover,
+  Tooltip
 } from "antd";
 import { IconFont, IconFontSymbol } from "./IconFontComponent";
 import processApi from "../../fetch/processApi";
@@ -35,6 +36,12 @@ const style = {
   analysisSelect: {
     width: 210,
     marginLeft: 10
+  },
+  syncIcon: {
+    fontSize: 18,
+    verticalAlign: "middle",
+    marginLeft: 9,
+    cursor: "pointer"
   },
   icon: {
     display: "flex",
@@ -200,7 +207,8 @@ export default class AnalysisSetComponent extends Component {
       showHideRename,
       renameVisible,
       renameArr,
-      qzv
+      qzv,
+      refresh
     } = this.props;
     const { recordArr, recordValue, renameValue } = this.state;
     return (
@@ -245,6 +253,14 @@ export default class AnalysisSetComponent extends Component {
                 </Select.Option>
               ))}
             </Select>
+            <Icon
+              type="sync"
+              style={
+                refresh
+                  ? style.syncIcon
+                  : { ...style.syncIcon, display: "none" }
+              }
+            />
           </div>
 
           <div style={{ ...style.flex, ...style.alignCenter }}>
@@ -283,18 +299,18 @@ export default class AnalysisSetComponent extends Component {
                   </Popover>
                 ) : null}
 
-                <div
-                  onClick={() =>
-                    showHideRename({
-                      renameVisible: true
-                    })
-                  }
-                >
-                  <IconFont
-                    icon="icon-edit"
-                    style={{ ...style.icon, marginRight: 20 }}
-                  />
-                </div>
+                <Tooltip placement="top" title="修改名称">
+                  <div
+                    onClick={() =>
+                      showHideRename({
+                        renameVisible: true
+                      })
+                    }
+                    style={{ marginRight: 20 }}
+                  >
+                    <IconFont icon="icon-edit" style={{ ...style.icon }} />
+                  </div>
+                </Tooltip>
               </div>
             ) : (
               ""

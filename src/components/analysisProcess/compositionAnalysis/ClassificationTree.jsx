@@ -618,6 +618,7 @@ class ClassificationTree extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        // refresh: true,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,

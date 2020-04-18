@@ -326,6 +326,8 @@ class FlowerComponent extends Component {
       chartSet[name] = value;
       if (name === "color_name2") {
         colors = [...valueRgbArr[value]];
+        let index = selectArr.indexOf(classSet.sampleBg);
+        classSet.sampleBg_color = colors[index];
       }
     } else if (obj_name === "classSet") {
       classSet[name] = value;
@@ -421,7 +423,8 @@ class FlowerComponent extends Component {
           ...themeSet
         },
         labelSet: {
-          ...labelSet
+          ...labelSet,
+          center_txt: this.state.labelSet.center_txt
         }
       },
       () => {
@@ -639,25 +642,6 @@ class FlowerComponent extends Component {
       colors: colors,
       labelColors: labelColors,
       series: venn_data,
-      // colors: [
-      //   "rgba(0, 102, 0)",
-      //   "rgba(90, 155, 212)",
-      //   "rgba(241, 90, 96)",
-      //   "rgba(250, 220, 91)",
-      //   "rgba(255, 117, 0)",
-      //   "rgba(192, 152, 83)"
-      // ],
-      // colors: this.state.colors,
-      // series: this.state.series,
-      // labelColors: this.state.labelColors,
-      // labelColors: [
-      //   "rgba(0, 102, 0)",
-      //   "rgba(90, 155, 212)",
-      //   "rgba(241, 90, 96)",
-      //   "rgba(250, 220, 91)",
-      //   "rgba(255, 117, 0)",
-      //   "rgba(192, 152, 83)"
-      // ],
       fnClickCallback: function() {
         // var value = "";
         // this.list.forEach(val => {
