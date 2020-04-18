@@ -748,7 +748,7 @@ class GraPhlAn extends Component {
       updateBool,
       resultArr
     } = this.state;
-    if (!resultArr.length || updateBool) {
+    if (updateBool) {
       return;
     } else if (!(chartSet.bar_top >= 5 && chartSet.bar_top <= 50)) {
       message.error("请输入正确的柱状图物种数目！");
@@ -1419,8 +1419,18 @@ class GraPhlAn extends Component {
                                 "19",
                                 "20"
                               ],
-                              selectLeftChange: () => {},
-                              selectRightChange: () => {},
+                              selectLeftChange: value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "tip_label_font"
+                                ),
+                              selectRightChange: value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "tip_label_size"
+                                ),
                               selectContainer: {
                                 marginBottom: 25
                               }

@@ -2418,6 +2418,7 @@ class PcoaAnalysis extends Component {
           ...JSON.parse(JSON.stringify(res.data.table.taxa_score))
         ];
         taxaScore.shift();
+        let taxaTable = dataReorganization(taxaScore);
         res.data.table.list.forEach((item, index) => {
           legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
           symbolObj[item.group] = d3.symbolCircle;
@@ -2471,6 +2472,7 @@ class PcoaAnalysis extends Component {
             dataSource: originalMatrix.data,
             columns_backend: originalMatrix.columns,
             plainOptions: originalMatrix.plainOptions,
+            taxaTable,
             matrixTable: originalMatrix,
             sampleTable: originalSample
           },
