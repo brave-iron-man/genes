@@ -807,28 +807,9 @@ class LEfSe extends Component {
       if (res.data && res.data.code === 2000) {
         const xls_data = res.data.result.xls_data;
         const originalResponse = dataReorganization(xls_data);
-        if (
-          Object.prototype.toString.call(res.data.treat_detail) ===
-          "[object Array]"
-        ) {
-          this.setState({
-            isDisplay: true
-          });
-        } else {
-          if (res.data.treat_detail.arr2) {
-            this.setState({
-              isDisplay: true
-            });
-          } else {
-            this.setState({
-              isDisplay: false
-            });
-          }
-        }
-
         this.setState(
           {
-            img_data: "", //res.data.result.img_data + `?key=${new Date().getTime()}`,
+            img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
             png_url: res.data.result.png_url,
             pdf_url: res.data.result.pdf_url,
             svg_url: res.data.result.svg_url,
@@ -838,7 +819,15 @@ class LEfSe extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data
+            dataSource: originalResponse.data,
+            activeKey: "2",
+            isDisplay:
+              Object.prototype.toString.call(res.data.treat_detail) ===
+              "[object Array]"
+                ? true
+                : res.data.treat_detail.arr2
+                ? true
+                : false
           },
           () => {
             this.setState({
@@ -894,15 +883,8 @@ class LEfSe extends Component {
     if (value !== "origin") {
       params.record = value;
     }
-    this.setState(
-      {
-        activeKey: "2",
-        recordValue: value
-      },
-      () => {
-        this.sequence(params);
-      }
-    );
+    this.state.recordValue = value;
+    this.sequence(params);
     params["plot_type"] = this.state.selectValue == "first_image" ? 0 : 1;
   };
 
