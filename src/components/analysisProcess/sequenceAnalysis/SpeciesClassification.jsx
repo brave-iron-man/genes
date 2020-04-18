@@ -1013,7 +1013,8 @@ class SpeciesClassification extends Component {
                     id="highcharts-species"
                     style={{
                       width: "auto",
-                      height: "calc(100% - 52px)"
+                      height: "calc(100% - 52px)",
+                      paddingBottom: 10
                     }}
                   ></div>
                   {/* </div> */}

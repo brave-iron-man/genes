@@ -563,7 +563,7 @@ export default class NewGroup extends PureComponent {
                     <div>·支持首字母，数字，中、下划线；</div>
                     <div>·不能包含空格特殊字符；</div>
                     <div>·最后一个字符不能为下划线或中划线；</div>
-                    <div>·长度为1-16个字符；</div>
+                    <div>·长度为1-8个字符；</div>
                   </div>
                 }
               >
