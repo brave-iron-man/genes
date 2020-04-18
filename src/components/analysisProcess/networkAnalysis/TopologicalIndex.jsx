@@ -64,7 +64,8 @@ class TopologicalIndex extends Component {
       reSet: false,
       updateing: false,
       tag: true,
-      treat_detail: []
+      treat_detail: [],
+      table_name: "网络水平的拓扑指数表"
     };
   }
 
@@ -185,7 +186,8 @@ class TopologicalIndex extends Component {
             dataSource: originalResponse.data,
             base_record:
               res.data.base_record == null ? "origin" : res.data.base_record,
-            treat_detail: res.data.treat_detail ? res.data.treat_detail : []
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
+            table_name: "网络水平的拓扑指数表"
           },
           () => {
             this.setState({
@@ -218,6 +220,12 @@ class TopologicalIndex extends Component {
       message.warning("暂无此表格!");
     }
     const originalResponse = dataReorganization(this.state.table_data[type]);
+    let table_name = "";
+    flatArr.forEach(item => {
+      if (item.type === type) {
+        table_name = item.name;
+      }
+    });
     this.setState(
       {
         reSet: true,
@@ -226,7 +234,8 @@ class TopologicalIndex extends Component {
         columns_backend: originalResponse.columns,
         plainOptions: originalResponse.plainOptions,
         dataSource: originalResponse.data,
-        tab: type
+        tab: type,
+        table_name: table_name
       },
       () => {
         this.setState({
@@ -247,7 +256,8 @@ class TopologicalIndex extends Component {
       loading,
       plainOptions,
       updateing,
-      tab
+      tab,
+      table_name
     } = this.state;
     const menu = (
       <Menu>
@@ -339,14 +349,14 @@ class TopologicalIndex extends Component {
                     </Dropdown>
                   </Tooltip>
                   <TableTitleComponent
-                    title="拓扑分析统计表"
+                    title={table_name}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="拓扑分析统计表"
+                    fileName={table_name}
                   />
                   <TableComponent
                     columns={columns}
