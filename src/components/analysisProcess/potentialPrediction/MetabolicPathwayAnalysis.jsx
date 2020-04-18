@@ -26,6 +26,7 @@ import { metabolicPathwayAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import $ from "jquery";
+import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 
 const { TabPane } = Tabs;
@@ -128,7 +129,8 @@ class MetabolicPathwayAnalysis extends Component {
       loading: false,
       reSet: false,
       chartData: [],
-      updateing: false
+      updateing: false,
+      treat_detail: []
     };
   }
 
@@ -139,12 +141,16 @@ class MetabolicPathwayAnalysis extends Component {
     handleFetchPostJson("imdiv/pic2_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
-      if (res.data && res.data.code === 2000) {
-        const recordArr = [...res.data.record];
-        recordArr.unshift("origin");
+      if (res && res.data.code === 2000) {
+        const recordArr = this.state.recordArr;
+        const record = [...res.data.record];
+        record.forEach(item => {
+          recordArr.push(item.record);
+        });
         this.setState(
           {
-            recordArr: recordArr
+            recordArr: recordArr,
+            originRecord: record
           },
           () => {
             this.sequence({
@@ -253,10 +259,14 @@ class MetabolicPathwayAnalysis extends Component {
           const detailArr = ["请选择"];
           if (res.data.treat_detail.arr) {
             res.data.treat_detail.arr.forEach(item => {
-              detailArr.push(item.group);
+              if (item.status) {
+                detailArr.push(item.group);
+              }
             });
           }
           this.setState({
+            // grp_up: detailArr[0],
+            // grp_down: detailArr[0],
             grp_up_arr: detailArr,
             grp_down_arr: detailArr
           });
@@ -270,9 +280,13 @@ class MetabolicPathwayAnalysis extends Component {
   selectChange = (name, value) => {
     this.setState(
       {
-        [name]: value
+        [name]: value,
+        treat_detail: this.state.originRecord[
+          this.state.recordArr.indexOf(value)
+        ].treat_detail
       },
       () => {
+        console.log(value);
         this.getTreatData(value);
       }
     );
@@ -496,7 +510,9 @@ class MetabolicPathwayAnalysis extends Component {
       legendSet
     } = this.state;
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
 
     const svg = d3
       .select(".charts")
@@ -523,7 +539,10 @@ class MetabolicPathwayAnalysis extends Component {
       .range([0, rightRectWidth])
       .domain([minScale - 2, maxScale + 2]);
 
-    const xAxis = d3.axisBottom(xScale).ticks(6).tickPadding(6);
+    const xAxis = d3
+      .axisBottom(xScale)
+      .ticks(6)
+      .tickPadding(6);
 
     svg
       .append("g")
@@ -590,9 +609,8 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${
-          margin.top / 2
-        })`
+        `translate(${(width + margin.left - margin.right) / 2},${margin.top /
+          2})`
       )
       .append("text")
       .attr("class", "main-title-text")
@@ -607,9 +625,8 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${
-          height - margin.bottom / 2
-        })`
+        `translate(${(width + margin.left - margin.right) / 2},${height -
+          margin.bottom / 2})`
       )
       .append("text")
       .attr("class", "xAxis-title-text")
@@ -668,7 +685,7 @@ class MetabolicPathwayAnalysis extends Component {
       })
       .attr("stroke", "#000000")
       .attr("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -681,7 +698,7 @@ class MetabolicPathwayAnalysis extends Component {
         d3.select(".data-tips1").text(e.name);
         d3.select(".value-tips1").text(e.value);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         d3.select(".tips-content1").style("display", "none");
       })
       .transition()
@@ -698,9 +715,10 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left + leftWidth + rightRectWidth + 30},${
-          margin.top + 50
-        })`
+        `translate(${margin.left +
+          leftWidth +
+          rightRectWidth +
+          30},${margin.top + 50})`
       );
 
     legend_container
@@ -758,10 +776,10 @@ class MetabolicPathwayAnalysis extends Component {
   }
 
   submitClick = () => {
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
-    }
+    // if (this.state.base_record === "origin") {
+    //   message.warning("请选择分析记录号");
+    //   return false;
+    // }
     if (this.state.grp_down === "请选择" || this.state.grp_up === "请选择") {
       message.warning("请选择比较组别!");
       return false;
@@ -855,7 +873,9 @@ class MetabolicPathwayAnalysis extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            base_record: res.data.base_record,
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
             grp_down: res.data.grp_down,
             grp_up: res.data.grp_up
           },
@@ -1040,6 +1060,11 @@ class MetabolicPathwayAnalysis extends Component {
                       isValue={true}
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
+                    />
+
+                    <AnalysisSetComponentNot
+                      base_record={base_record}
+                      treat_detail={this.state.treat_detail}
                     />
 
                     <div className="form-details other-select">
