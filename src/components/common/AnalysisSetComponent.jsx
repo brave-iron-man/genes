@@ -35,117 +35,54 @@ export default class AnalysisSetComponent extends PureComponent {
       planOrigin: [],
       groupArr: [],
       recordValue: "origin",
-      newPlan: true
+      newPlan: true,
     };
   }
 
   componentDidMount() {
     this.treatLink();
-    let { isFirst, isSecond } = this.props;
-    this.state.isFirst = isFirst;
-    this.state.isSecond = isSecond;
-
     if (this.props.recordValue === "origin") {
-      if (this.props.tag) {
-        this.groupDetail("origin", {
-          project_id: this.props.project_id,
-          tag: true
-        });
-      } else {
-        this.groupDetail("origin", {
-          project_id: this.props.project_id
-        });
-      }
+      this.groupDetail("origin", {
+        project_id: this.props.project_id,
+      });
     } else {
-      if (this.props.tag) {
-        this.groupDetail("record", {
-          chapter: this.props.chapter,
-          project_id: this.props.project_id,
-          record_id: this.props.recordValue,
-          tag: true
-        });
-      } else {
-        this.groupDetail("record", {
-          project_id: this.props.project_id,
-          chapter: this.props.chapter,
-          record_id: this.props.recordValue
-        });
-      }
+      this.groupDetail("record", {
+        project_id: this.props.project_id,
+        chapter: this.props.chapter,
+        record_id: this.props.recordValue,
+      });
     }
   }
   componentDidUpdate(prevProps, prevState) {
-    // console.log(prevProps.recordValue);
-    // console.log(prevState.recordValue);
-    // console.log(this.props.recordValue);
-    // console.log(this.state.recordValue);
     let value = this.state.recordValue;
-    let { recordValue, newPlan, tag, isFirst, isSecond } = this.props;
-    this.state.isFirst = isFirst;
-    this.state.isSecond = isSecond;
+    let { recordValue, newPlan } = this.props;
     if (recordValue === "origin" && value !== recordValue) {
-      if (tag) {
-        this.groupDetail("origin", {
-          project_id: this.props.project_id,
-          tag: true
-        });
-      } else {
-        this.groupDetail("origin", {
-          project_id: this.props.project_id
-        });
-      }
+      this.groupDetail("origin", {
+        project_id: this.props.project_id,
+      });
     } else if (value !== recordValue) {
-      if (tag) {
-        this.groupDetail("record", {
-          chapter: this.props.chapter,
-          record_id: this.props.recordValue,
-          project_id: this.props.project_id,
-          tag: true
-        });
-      } else {
-        this.groupDetail("record", {
-          chapter: this.props.chapter,
-          record_id: this.props.recordValue,
-          project_id: this.props.project_id
-        });
-      }
+      this.groupDetail("record", {
+        chapter: this.props.chapter,
+        record_id: this.props.recordValue,
+        project_id: this.props.project_id,
+      });
     }
     if (newPlan !== prevProps.newPlan) {
-      if (tag) {
-        this.groupDetail("create", {
-          project_id: this.props.project_id,
-          tag: true
-        });
-      } else {
-        this.groupDetail("create", {
-          project_id: this.props.project_id
-        });
-      }
-
+      this.groupDetail("create", {
+        project_id: this.props.project_id,
+      });
       this.treatLink();
     }
-    // if (recordValue) {
-    //   if (recordValue === "origin" && prevState.recordValue !== recordValue) {
-    //     this.groupDetail("origin", {
-    //       project_id: this.props.project_id
-    //     });
-    //   } else if (prevState.recordValue !== recordValue) {
-    // this.groupDetail("record", {
-    //   chapter: this.props.chapter,
-    //   record_id: this.props.recordValue,
-    //   project_id: this.props.project_id
-    // });
-    //   }
-    // }
   }
 
   // 下载分组文件
   treatLink = () => {
     handleFetchPostJson(processApi.treat_link, {
-      project_id: this.props.project_id
-    }).then(res => {
+      project_id: this.props.project_id,
+    }).then((res) => {
       if (res.data && res.data.code === 2000) {
         this.setState({
-          link: res.data.link
+          link: res.data.link,
         });
       } else {
         message.error(res.data.message);
@@ -155,7 +92,7 @@ export default class AnalysisSetComponent extends PureComponent {
 
   // 获取分组详情
   groupDetail = (type, params) => {
-    handleFetchPostJson(processApi.group_detail, params).then(res => {
+    handleFetchPostJson(processApi.group_detail, params).then((res) => {
       let obj = {};
       if (
         res.data &&
@@ -163,22 +100,10 @@ export default class AnalysisSetComponent extends PureComponent {
         typeof res.data.detail === "object"
       ) {
         if (type === "record") {
-          if (this.state.isFirst) {
-            obj = {
-              planValue: res.data.detail.treat1 ? res.data.detail.treat1 : "",
-              groupArr: res.data.detail.arr1 ? res.data.detail.arr1 : []
-            };
-          } else if (this.state.isSecond) {
-            obj = {
-              planValue: res.data.detail.treat2 ? res.data.detail.treat2 : "",
-              groupArr: res.data.detail.arr2 ? res.data.detail.arr2 : []
-            };
-          } else {
-            obj = {
-              planValue: res.data.detail.treat ? res.data.detail.treat : "",
-              groupArr: res.data.detail.arr ? res.data.detail.arr : []
-            };
-          }
+          obj = {
+            planValue: res.data.detail.treat,
+            groupArr: res.data.detail.arr,
+          };
 
           this.props.saveAnalysisSet(res.data.detail);
         } else {
@@ -194,11 +119,11 @@ export default class AnalysisSetComponent extends PureComponent {
               type === "origin"
                 ? res.data.detail[0]
                 : res.data.detail[arr.length - 1]
-            )
+            ),
           };
           this.props.saveAnalysisSet({
             treat: obj.planValue,
-            arr: obj.groupArr
+            arr: obj.groupArr,
           });
         }
       } else {
@@ -209,31 +134,31 @@ export default class AnalysisSetComponent extends PureComponent {
       this.setState({
         ...obj,
         newPlan: this.props.newPlan,
-        recordValue: this.props.recordValue
+        recordValue: this.props.recordValue,
       });
     });
   };
 
   // 选择分组方案
-  planSelect = value => {
+  planSelect = (value) => {
     // if (value !== "newgroup" && value !== "download") {
     let obj = this.state.planOrigin.filter(
       (item, index) => Object.keys(item)[0] === value
     );
     this.setState({
       planValue: value,
-      groupArr: groupTranform(obj[0])
+      groupArr: groupTranform(obj[0]),
     });
     this.props.saveAnalysisSet({
       treat: value,
-      arr: groupTranform(obj[0])
+      arr: groupTranform(obj[0]),
     });
     // }
   };
   // 显示隐藏新建分组
   showNewGroup = () => {
-    this.setState(state => ({
-      visible: state.visible ? false : true
+    this.setState((state) => ({
+      visible: state.visible ? false : true,
     }));
   };
 
@@ -245,11 +170,11 @@ export default class AnalysisSetComponent extends PureComponent {
       arr[index].list[i].status = !bool;
     });
     this.setState({
-      groupArr: arr
+      groupArr: arr,
     });
     this.props.saveAnalysisSet({
       arr: arr,
-      treat: this.state.planValue
+      treat: this.state.planValue,
     });
   };
   // 每组下的子集
@@ -259,11 +184,11 @@ export default class AnalysisSetComponent extends PureComponent {
     let index = arr[i].list.findIndex((item, index) => item.status === true);
     arr[i].status = index !== -1 ? true : false;
     this.setState({
-      groupArr: arr
+      groupArr: arr,
     });
     this.props.saveAnalysisSet({
       arr: arr,
-      treat: this.state.planValue
+      treat: this.state.planValue,
     });
   };
   render() {
@@ -273,7 +198,7 @@ export default class AnalysisSetComponent extends PureComponent {
       planArr,
       planValue,
       visible,
-      planOrigin
+      planOrigin,
     } = this.state;
     return (
       <div className="analysis-set-component">
@@ -401,7 +326,7 @@ export default class AnalysisSetComponent extends PureComponent {
               createPlan: this.props.createPlan,
               long_chapter: this.props.long_chapter,
               project_id: this.props.project_id,
-              showNewGroup: this.showNewGroup
+              showNewGroup: this.showNewGroup,
             }}
           />
         ) : (

@@ -9,7 +9,7 @@ import {
   RadioAnalysisComponent,
   InputAnalysisComponent,
   InputOtherComponent,
-  RadioComponent
+  RadioComponent,
 } from "../../common/analysisCommon/FormComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -19,7 +19,7 @@ import {
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
 } from "../../../utils/tableMethods";
 import { SelectComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
@@ -28,7 +28,7 @@ import { LEfSe_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+import AnalysisSetComponentOther from "../../common/AnalysisSetComponentOther";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -36,16 +36,16 @@ const { Panel } = Collapse;
 const exportArr = [
   {
     value: "下载 png",
-    type: "png"
+    type: "png",
   },
   {
     value: "下载 pdf",
-    type: "pdf"
+    type: "pdf",
   },
   {
     value: "下载 svg",
-    type: "svg"
-  }
+    type: "svg",
+  },
 ];
 const long_chapter = "5_comparison/5.5_lefse";
 const chapter = "lefse";
@@ -81,7 +81,7 @@ class LEfSe extends Component {
         lda: "2",
         abund_aft: "0.005",
         top: "200",
-        taxa_italic: "italic"
+        taxa_italic: "italic",
       },
       themeSet_first: {
         main_title: "",
@@ -91,7 +91,7 @@ class LEfSe extends Component {
         subtitle: "",
         subtitle_color: "#000000",
         subtitle_font: "serif",
-        subtitle_size: "12"
+        subtitle_size: "12",
       },
       legendSet_first: {
         legend_title: "",
@@ -109,7 +109,7 @@ class LEfSe extends Component {
         legend_text_font2: "serif",
         legend_text_size2: "12",
         legend_text_color2: "#000000",
-        legend_pos2: "right"
+        legend_pos2: "right",
       },
       chartSet_second: {
         color_name: "AAAS", //NPG
@@ -118,7 +118,7 @@ class LEfSe extends Component {
         top: "200",
         taxa_italic: "italic",
         add_grid: true,
-        bar_width: 0.8
+        bar_width: 0.8,
       },
       themeSet_second: {
         main_title: "",
@@ -128,7 +128,7 @@ class LEfSe extends Component {
         subtitle: "",
         subtitle_color: "#000000",
         subtitle_font: "serif",
-        subtitle_size: "12"
+        subtitle_size: "12",
       },
       xAxisSet: {
         x_text_size: "8",
@@ -138,7 +138,7 @@ class LEfSe extends Component {
         x_title: "",
         x_title_size: "8",
         x_title_font: "serif",
-        x_title_color: "#000000"
+        x_title_color: "#000000",
       },
       yAxisSet: {
         y_text_size: "8",
@@ -148,7 +148,7 @@ class LEfSe extends Component {
         y_title: "",
         y_title_size: "8",
         y_title_font: "serif",
-        y_title_color: "#000000"
+        y_title_color: "#000000",
       },
       legendSet_second: {
         legend_title: "",
@@ -158,7 +158,7 @@ class LEfSe extends Component {
         legend_text_font: "serif",
         legend_text_size: "12",
         legend_text_color: "#000000",
-        legend_pos: "right"
+        legend_pos: "right",
       },
       img_data: "",
       png_url: "",
@@ -172,37 +172,37 @@ class LEfSe extends Component {
       originalData: [],
       loading: false,
       reSet: false,
-      drawing: false
+      drawing: false,
     };
   }
 
   componentDidMount() {
     this.sequence({
       project_id: this.state.project_id,
-      plot_type: this.state.selectValue == "first_image" ? 0 : 1
+      plot_type: this.state.selectValue == "first_image" ? 0 : 1,
     });
   }
 
-  searchChangeDebounce = debounce(value => {
+  searchChangeDebounce = debounce((value) => {
     this.searchChange(value);
   });
 
-  searchChange = value => {
+  searchChange = (value) => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
     this.setState({
       searchValue: value,
-      dataSource: arr
+      dataSource: arr,
     });
   };
 
-  checkBoxChange = value => {
+  checkBoxChange = (value) => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
     this.setState(
       {
-        columns: new_columns
+        columns: new_columns,
       },
       () => {
         this.searchChange(this.state.searchValue);
@@ -212,13 +212,13 @@ class LEfSe extends Component {
 
   radioChange = (name, value) => {
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
   inputAnalysisChange = (name, value) => {
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
@@ -248,7 +248,7 @@ class LEfSe extends Component {
     this.setState({
       chartSet_first: chartSet_first,
       themeSet_first: themeSet_first,
-      legendSet_first: legendSet_first
+      legendSet_first: legendSet_first,
     });
   };
 
@@ -264,23 +264,23 @@ class LEfSe extends Component {
     this.setState({
       chartSet_second: chartSet_second,
       themeSet_second: themeSet_second,
-      legendSet_second: legendSet_second
+      legendSet_second: legendSet_second,
     });
   };
 
-  radioChartChangeFirst = value => {
+  radioChartChangeFirst = (value) => {
     const chartSet_first = this.state.chartSet_first;
     chartSet_first["taxa_italic"] = value;
     this.setState({
-      chartSet_first: chartSet_first
+      chartSet_first: chartSet_first,
     });
   };
 
-  radioChartChangeSecond = value => {
+  radioChartChangeSecond = (value) => {
     const chartSet_second = this.state.chartSet_second;
     chartSet_second["taxa_italic"] = value;
     this.setState({
-      chartSet_second: chartSet_second
+      chartSet_second: chartSet_second,
     });
   };
 
@@ -288,7 +288,7 @@ class LEfSe extends Component {
     const legendSet_first = this.state.legendSet_first;
     legendSet_first[name] = value;
     this.setState({
-      legendSet_first: legendSet_first
+      legendSet_first: legendSet_first,
     });
   };
 
@@ -296,7 +296,7 @@ class LEfSe extends Component {
     const legendSet_second = this.state.legendSet_second;
     legendSet_second[name] = value;
     this.setState({
-      legendSet_second: legendSet_second
+      legendSet_second: legendSet_second,
     });
   };
 
@@ -425,10 +425,10 @@ class LEfSe extends Component {
         }
         this.setState({
           themeSet_first: themeSet_first,
-          legendSet_first: legendSet_first
+          legendSet_first: legendSet_first,
         });
         $(el).colpickHide();
-      }
+      },
     });
   };
 
@@ -447,10 +447,10 @@ class LEfSe extends Component {
         }
         this.setState({
           themeSet_seocnd: themeSet_second,
-          legendSet_second: legendSet_second
+          legendSet_second: legendSet_second,
         });
         $(el).colpickHide();
-      }
+      },
     });
   };
 
@@ -470,14 +470,14 @@ class LEfSe extends Component {
         }
         this.setState({
           xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet
+          yAxisSet: yAxisSet,
         });
         $(el).colpickHide();
-      }
+      },
     });
   };
 
-  collapseChangeSecond = key => {
+  collapseChangeSecond = (key) => {
     if (key.includes("themeSet_second")) {
       this.setState({}, () => {
         this.bindColpickMethodsSecond(
@@ -550,20 +550,20 @@ class LEfSe extends Component {
     removeColPickMethod();
   }
 
-  chartTypeChange = value => {
+  chartTypeChange = (value) => {
     this.setState({
-      selectValue: value
+      selectValue: value,
     });
     if (this.state.recordValue === "origin") {
       this.sequence({
         project_id: this.state.project_id,
-        plot_type: value === "first_image" ? 0 : 1
+        plot_type: value === "first_image" ? 0 : 1,
       });
     } else {
       this.sequence({
         project_id: this.state.project_id,
         plot_type: value === "first_image" ? 0 : 1,
-        record: this.state.recordValue
+        record: this.state.recordValue,
       });
     }
   };
@@ -590,7 +590,7 @@ class LEfSe extends Component {
       xAxisSet,
       yAxisSet,
       legendSet_second,
-      isDisplay
+      isDisplay,
     } = this.state;
     let arr1 = [],
       arr2 = [];
@@ -612,7 +612,7 @@ class LEfSe extends Component {
         wilcoxon: wilcoxon,
         wilcoxon_test: wilcoxon_test,
         abund_pre: abund_pre,
-        calculate: calculate
+        calculate: calculate,
         // isDisplay: true
       };
     } else {
@@ -624,23 +624,23 @@ class LEfSe extends Component {
         wilcoxon: wilcoxon,
         wilcoxon_test: wilcoxon_test,
         abund_pre: abund_pre,
-        calculate: calculate
+        calculate: calculate,
         // isDisplay: false
       };
     }
 
-    arr1 = arr1.filter(item => item.status === true);
-    arr1.forEach(item => {
-      item.list.forEach(val => {
+    arr1 = arr1.filter((item) => item.status === true);
+    arr1.forEach((item) => {
+      item.list.forEach((val) => {
         if (val.status) {
           smap1.push(val.value);
         }
       });
     });
 
-    arr2 = arr2.filter(item => item.status === true);
-    arr2.forEach(item => {
-      item.list.forEach(val => {
+    arr2 = arr2.filter((item) => item.status === true);
+    arr2.forEach((item) => {
+      item.list.forEach((val) => {
         if (val.status) {
           smap2.push(val.value);
         }
@@ -654,11 +654,11 @@ class LEfSe extends Component {
         newLength2 = [];
       const backup1 = [],
         backup2 = [];
-      resultArr1.forEach(item => {
+      resultArr1.forEach((item) => {
         if (item.status) {
           group1.push(item.group);
           let length1 = [];
-          item.list.forEach(data => {
+          item.list.forEach((data) => {
             if (data.status) {
               length1.push(data.value);
               backup1.push(data.value);
@@ -667,11 +667,11 @@ class LEfSe extends Component {
           newLength1.push(length1.length);
         }
       });
-      resultArr2.forEach(item => {
+      resultArr2.forEach((item) => {
         if (item.status) {
           group2.push(item.group);
           let length2 = [];
-          item.list.forEach(data => {
+          item.list.forEach((data) => {
             if (data.status) {
               length2.push(data.value);
               backup2.push(data.value);
@@ -681,15 +681,15 @@ class LEfSe extends Component {
         }
       });
 
-      const first = newLength1.every(item => {
+      const first = newLength1.every((item) => {
         return item >= 3;
       });
-      const second = newLength2.every(item => {
+      const second = newLength2.every((item) => {
         return item >= 3;
       });
 
       let isTrue = [];
-      backup1.forEach(item => {
+      backup1.forEach((item) => {
         if (backup2.indexOf(item) < 0) {
           isTrue.push(false);
         } else {
@@ -698,7 +698,7 @@ class LEfSe extends Component {
       });
 
       let isGroupName = [];
-      group1.forEach(item => {
+      group1.forEach((item) => {
         if (group2.indexOf(item) < 0) {
           isGroupName.push(false);
         } else {
@@ -765,8 +765,8 @@ class LEfSe extends Component {
         calculate: calculate,
         plot_data: {
           bar_plot: bar_plot,
-          branch_plot: branch_plot
-        }
+          branch_plot: branch_plot,
+        },
       };
     } else {
       params = {
@@ -783,11 +783,11 @@ class LEfSe extends Component {
         calculate: calculate,
         plot_data: {
           bar_plot: bar_plot,
-          branch_plot: branch_plot
-        }
+          branch_plot: branch_plot,
+        },
       };
     }
-    handleFetchPostJson("imdiv/lefse/", params).then(res => {
+    handleFetchPostJson("imdiv/lefse/", params).then((res) => {
       if (res && res.data.code === 2000) {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber};`
@@ -799,11 +799,11 @@ class LEfSe extends Component {
   };
 
   // 获取绘图数据
-  sequence = params => {
+  sequence = (params) => {
     this.setState({
-      loading: true
+      loading: true,
     });
-    handleFetchPostJson("imdiv/lefse_record/", params).then(res => {
+    handleFetchPostJson("imdiv/lefse_record/", params).then((res) => {
       if (res.data && res.data.code === 2000) {
         const xls_data = res.data.result.xls_data;
         const originalResponse = dataReorganization(xls_data);
@@ -827,11 +827,11 @@ class LEfSe extends Component {
                 ? true
                 : res.data.treat_detail.arr2
                 ? true
-                : false
+                : false,
           },
           () => {
             this.setState({
-              reSet: false
+              reSet: false,
             });
           }
         );
@@ -842,7 +842,7 @@ class LEfSe extends Component {
   };
 
   // 保留分析设置参数
-  saveAnalysisSet1 = params => {
+  saveAnalysisSet1 = (params) => {
     if (!params) return;
     let { arr, ...other } = params;
     let obj = params.method
@@ -853,17 +853,17 @@ class LEfSe extends Component {
           wilcoxon: "0",
           wilcoxon_test: "1",
           abund_pre: "0",
-          calculate: "group"
+          calculate: "group",
         };
     this.setState({
       ...obj,
       ...other,
       resultArr1: arr,
-      treat1: params.treat
+      treat1: params.treat,
     });
   };
 
-  saveAnalysisSet2 = params => {
+  saveAnalysisSet2 = (params) => {
     if (!params) return;
     let { arr, ...other } = params;
     let obj = params.method ? {} : {};
@@ -871,14 +871,14 @@ class LEfSe extends Component {
       ...obj,
       ...other,
       resultArr2: arr,
-      treat2: params.treat
+      treat2: params.treat,
     });
   };
 
   // 分析记录
-  recordSelect = value => {
+  recordSelect = (value) => {
     let params = {
-      project_id: this.state.project_id
+      project_id: this.state.project_id,
     };
     if (value !== "origin") {
       params.record = value;
@@ -889,19 +889,19 @@ class LEfSe extends Component {
   };
 
   // 绘图导出或打印文件
-  exportFile = type => {
+  exportFile = (type) => {
     window.location.href = this.state[`${type}_url`];
   };
 
   createPlan1 = () => {
-    this.setState(state => ({
-      newPlan1: state.newPlan1 ? false : true
+    this.setState((state) => ({
+      newPlan1: state.newPlan1 ? false : true,
     }));
   };
 
   createPlan2 = () => {
-    this.setState(state => ({
-      newPlan2: state.newPlan2 ? false : true
+    this.setState((state) => ({
+      newPlan2: state.newPlan2 ? false : true,
     }));
   };
 
@@ -917,7 +917,7 @@ class LEfSe extends Component {
       legendSet_second,
       project_id,
       recordValue,
-      selectValue
+      selectValue,
     } = this.state;
 
     const bar_plot = Object.assign(
@@ -942,20 +942,20 @@ class LEfSe extends Component {
         project_id: project_id,
         record: recordValue,
         plot_data: {
-          branch_plot: branch_plot
-        }
+          branch_plot: branch_plot,
+        },
       };
     } else {
       params = {
         project_id: project_id,
         record: recordValue,
         plot_data: {
-          bar_plot: bar_plot
-        }
+          bar_plot: bar_plot,
+        },
       };
     }
 
-    handleFetchPostJson("imdiv/lefse_plot/", params).then(res => {
+    handleFetchPostJson("imdiv/lefse_plot/", params).then((res) => {
       if (res.data && res.data.code === 2000) {
         message.success(
           `更新绘图已提交，记录号为：${res.data.rnumber},请稍后选择刷新`
@@ -993,7 +993,7 @@ class LEfSe extends Component {
       dataSource,
       columns,
       loading,
-      plainOptions
+      plainOptions,
     } = this.state;
 
     return (
@@ -1031,7 +1031,7 @@ class LEfSe extends Component {
                       renameVisible,
                       renameArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
                     }}
                   />
                 </div>
@@ -1044,14 +1044,14 @@ class LEfSe extends Component {
                       selectArr: [
                         {
                           value: "first_image",
-                          name: "分类学分支图"
+                          name: "分类学分支图",
                         },
                         {
                           value: "second_image",
-                          name: "LAD柱状图"
-                        }
+                          name: "LAD柱状图",
+                        },
                       ],
-                      selectChange: this.chartTypeChange
+                      selectChange: this.chartTypeChange,
                     }}
                   />
                 </div>
@@ -1098,9 +1098,9 @@ class LEfSe extends Component {
           <div className="right-process-content">
             <Tabs
               activeKey={this.state.activeKey}
-              onChange={key => {
+              onChange={(key) => {
                 this.setState({
-                  activeKey: key
+                  activeKey: key,
                 });
               }}
             >
@@ -1112,7 +1112,7 @@ class LEfSe extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <AnalysisSetComponent
+                    <AnalysisSetComponentOther
                       {...{
                         newPlan: newPlan1,
                         chapter: chapter,
@@ -1121,7 +1121,7 @@ class LEfSe extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet1,
-                        isFirst: true
+                        isFirst: true,
                       }}
                     />
                     <RadioAnalysisComponent
@@ -1131,17 +1131,17 @@ class LEfSe extends Component {
                         { value: true, name: "是" },
                         {
                           value: false,
-                          name: "否"
-                        }
+                          name: "否",
+                        },
                       ]}
-                      radioChange={value => {
+                      radioChange={(value) => {
                         this.radioChange("isDisplay", value);
                       }}
                       isValue={true}
                     />
                     {isDisplay && (
                       <div className="lefse-content">
-                        <AnalysisSetComponent
+                        <AnalysisSetComponentOther
                           {...{
                             newPlan: newPlan2,
                             chapter: chapter,
@@ -1151,7 +1151,7 @@ class LEfSe extends Component {
                             recordValue: recordValue,
                             saveAnalysisSet: this.saveAnalysisSet2,
                             tag: true,
-                            isSecond: true
+                            isSecond: true,
                           }}
                         />
                       </div>
@@ -1163,17 +1163,17 @@ class LEfSe extends Component {
                         { value: "0", name: "all-against-all" },
                         {
                           value: "1",
-                          name: "one-against-all"
-                        }
+                          name: "one-against-all",
+                        },
                       ]}
-                      radioChange={value => {
+                      radioChange={(value) => {
                         this.radioChange("method", value);
                       }}
                       isValue={true}
                     />
                     <InputAnalysisComponent
                       inputValue={lda}
-                      inputAnalysisChange={value => {
+                      inputAnalysisChange={(value) => {
                         this.inputAnalysisChange("lda", value);
                       }}
                       labelName="LDA阈值"
@@ -1181,7 +1181,7 @@ class LEfSe extends Component {
                     />
                     <InputAnalysisComponent
                       inputValue={abund_pre}
-                      inputAnalysisChange={value => {
+                      inputAnalysisChange={(value) => {
                         this.inputAnalysisChange("abund_pre", value);
                       }}
                       labelName="丰度过滤阈值"
@@ -1194,10 +1194,10 @@ class LEfSe extends Component {
                         { value: "1", name: "是" },
                         {
                           value: "0",
-                          name: "否"
-                        }
+                          name: "否",
+                        },
                       ]}
-                      radioChange={value => {
+                      radioChange={(value) => {
                         this.radioChange("wilcoxon_test", value);
                       }}
                       isValue={true}
@@ -1209,10 +1209,10 @@ class LEfSe extends Component {
                         { value: "1", name: "严格" },
                         {
                           value: "0",
-                          name: "宽松"
-                        }
+                          name: "宽松",
+                        },
                       ]}
-                      radioChange={value => {
+                      radioChange={(value) => {
                         this.radioChange("wilcoxon", value);
                       }}
                       isValue={true}
@@ -1224,10 +1224,10 @@ class LEfSe extends Component {
                         { value: "sample", name: "组内样本求均值" },
                         {
                           value: "group",
-                          name: "按组求总体平均值"
-                        }
+                          name: "按组求总体平均值",
+                        },
                       ]}
-                      radioChange={value => {
+                      radioChange={(value) => {
                         this.radioChange("calculate", value);
                       }}
                       isValue={true}
@@ -1266,7 +1266,7 @@ class LEfSe extends Component {
                               labelName="图表颜色"
                               selectOptionsArr={["AAAS", "NPG"]}
                               value={chartSet_first.color_name}
-                              selectChartChange={value =>
+                              selectChartChange={(value) =>
                                 this.selectChartChangeFirst(
                                   value,
                                   "chartSet_first",
@@ -1282,10 +1282,10 @@ class LEfSe extends Component {
                                 "order",
                                 "family",
                                 "genus",
-                                "species"
+                                "species",
                               ]}
                               value={chartSet_first.level_max}
-                              selectChartChange={value =>
+                              selectChartChange={(value) =>
                                 this.selectChartChangeFirst(
                                   value,
                                   "chartSet_first",
@@ -1297,7 +1297,7 @@ class LEfSe extends Component {
                             <InputOtherComponent
                               labelName="LDA阈值"
                               placeholder="取值范围：[1,5],整数，一位小数"
-                              inputChartChange={value =>
+                              inputChartChange={(value) =>
                                 this.inputChartChangeFirst(
                                   value,
                                   "chartSet_first",
@@ -1310,7 +1310,7 @@ class LEfSe extends Component {
                             <InputOtherComponent
                               labelName="分类水平阈值"
                               placeholder="取值范围：0~0.01"
-                              inputChartChange={value =>
+                              inputChartChange={(value) =>
                                 this.inputChartChangeFirst(
                                   value,
                                   "chartSet_first",
@@ -1324,7 +1324,7 @@ class LEfSe extends Component {
                               labelName="分类水平数目"
                               placeholder="1~200整数"
                               addonBefore="LDA值TOP"
-                              inputChartChange={value =>
+                              inputChartChange={(value) =>
                                 this.inputChartChangeFirst(
                                   value,
                                   "chartSet_first",
@@ -1337,7 +1337,7 @@ class LEfSe extends Component {
                             <RadioComponent
                               radioArr={[
                                 { value: "italic", name: "是" },
-                                { value: "plain", name: "否" }
+                                { value: "plain", name: "否" },
                               ]}
                               value={chartSet_first.taxa_italic}
                               labelName="物种名斜体"
@@ -1356,7 +1356,7 @@ class LEfSe extends Component {
                             modalTitle="主标题样式"
                             bg_color={themeSet_first.main_title_color}
                             color_button={"color-button-first"}
-                            inputChartChange={value =>
+                            inputChartChange={(value) =>
                               this.inputChartChangeFirst(
                                 value,
                                 "themeSet_first",
@@ -1382,7 +1382,7 @@ class LEfSe extends Component {
                             color_button={"color-sub-button-first"}
                             fontsizeValue={themeSet_first.subtitle_size}
                             fontValue={themeSet_first.subtitle_font}
-                            inputChartChange={value =>
+                            inputChartChange={(value) =>
                               this.inputChartChangeFirst(
                                 value,
                                 "themeSet_first",
@@ -1411,7 +1411,7 @@ class LEfSe extends Component {
                             modalTitle="分组图例"
                             bg_color={legendSet_first.legend_title_color}
                             color_button={"color-button-legend-title-first"}
-                            inputChartChange={value =>
+                            inputChartChange={(value) =>
                               this.inputChartChangeFirst(
                                 value,
                                 "legendSet_first",
@@ -1441,7 +1441,7 @@ class LEfSe extends Component {
                             isImage={true}
                             isLegend_pos={true}
                             legend_pos={legendSet_first.legend_pos}
-                            radioChartChange={value =>
+                            radioChartChange={(value) =>
                               this.radioChartChangeFirstLegend(
                                 "legend_pos",
                                 value
@@ -1461,7 +1461,7 @@ class LEfSe extends Component {
                             modalTitle="物种图例"
                             bg_color={legendSet_first.legend_title_color2}
                             color_button={"color-button-legend-title-first2"}
-                            inputChartChange={value =>
+                            inputChartChange={(value) =>
                               this.inputChartChangeFirst(
                                 value,
                                 "legendSet_first",
@@ -1491,7 +1491,7 @@ class LEfSe extends Component {
                             isImage={true}
                             isLegend_pos={true}
                             legend_pos={legendSet_first.legend_pos2}
-                            radioChartChange={value =>
+                            radioChartChange={(value) =>
                               this.radioChartChangeFirstLegend(
                                 "legend_pos2",
                                 value
@@ -1531,7 +1531,7 @@ class LEfSe extends Component {
                               labelName="图表颜色"
                               selectOptionsArr={["AAAS", "NPG"]}
                               value={chartSet_second.color_name}
-                              selectChartChange={value =>
+                              selectChartChange={(value) =>
                                 this.selectChartChangeSecond(
                                   value,
                                   "chartSet_second",
@@ -1547,10 +1547,10 @@ class LEfSe extends Component {
                                 "order",
                                 "family",
                                 "genus",
-                                "species"
+                                "species",
                               ]}
                               value={chartSet_second.level_max}
-                              selectChartChange={value =>
+                              selectChartChange={(value) =>
                                 this.selectChartChangeSecond(
                                   value,
                                   "chartSet_second",
@@ -1562,7 +1562,7 @@ class LEfSe extends Component {
                             <InputOtherComponent
                               labelName="LDA阈值"
                               placeholder="取值范围：[1,5],整数，一位小数"
-                              inputChartChange={value =>
+                              inputChartChange={(value) =>
                                 this.inputChartChangeSecond(
                                   value,
                                   "chartSet_second",
@@ -1576,7 +1576,7 @@ class LEfSe extends Component {
                               labelName="分类水平数目"
                               placeholder="1~200整数"
                               addonBefore="LDA值TOP"
-                              inputChartChange={value =>
+                              inputChartChange={(value) =>
                                 this.inputChartChangeSecond(
                                   value,
                                   "chartSet_second",
@@ -1589,7 +1589,7 @@ class LEfSe extends Component {
                             <RadioComponent
                               radioArr={[
                                 { value: "italic", name: "是" },
-                                { value: "plain", name: "否" }
+                                { value: "plain", name: "否" },
                               ]}
                               value={chartSet_second.taxa_italic}
                               labelName="物种名斜体"
@@ -1608,7 +1608,7 @@ class LEfSe extends Component {
                             modalTitle="主标题样式"
                             bg_color={themeSet_second.main_title_color}
                             color_button={"color-button-second"}
-                            inputChartChange={value =>
+                            inputChartChange={(value) =>
                               this.inputChartChangeSecond(
                                 value,
                                 "themeSet_second",
@@ -1634,7 +1634,7 @@ class LEfSe extends Component {
                             color_button={"color-sub-button-second"}
                             fontsizeValue={themeSet_second.subtitle_size}
                             fontValue={themeSet_second.subtitle_font}
-                            inputChartChange={value =>
+                            inputChartChange={(value) =>
                               this.inputChartChangeSecond(
                                 value,
                                 "themeSet_second",
@@ -1664,7 +1664,7 @@ class LEfSe extends Component {
                             modalTitle="标题样式"
                             bg_color={xAxisSet.x_title_color}
                             color_button={"color-button-xAxis-title"}
-                            inputChartChange={value =>
+                            inputChartChange={(value) =>
                               this.inputChartChange(
                                 value,
                                 "xAxisSet",
@@ -1701,7 +1701,7 @@ class LEfSe extends Component {
                                 "tag"
                               );
                             }}
-                            selectChartChange={value =>
+                            selectChartChange={(value) =>
                               this.selectChartChange(
                                 value,
                                 "xAxisSet",
@@ -1721,7 +1721,7 @@ class LEfSe extends Component {
                             modalTitle="标签样式"
                             bg_color={yAxisSet.y_title_color}
                             color_button={"color-button-yAxis-title"}
-                            inputChartChange={value =>
+                            inputChartChange={(value) =>
                               this.inputChartChange(
                                 value,
                                 "yAxisSet",
@@ -1759,7 +1759,7 @@ class LEfSe extends Component {
                                 "tag"
                               );
                             }}
-                            selectChartChange={value =>
+                            selectChartChange={(value) =>
                               this.selectChartChange(
                                 value,
                                 "yAxisSet",
@@ -1779,7 +1779,7 @@ class LEfSe extends Component {
                             modalTitle="标题样式"
                             bg_color={legendSet_second.legend_title_color}
                             color_button={"color-button-legend-title-second"}
-                            inputChartChange={value =>
+                            inputChartChange={(value) =>
                               this.inputChartChangeSecond(
                                 value,
                                 "legendSet_second",
@@ -1809,7 +1809,7 @@ class LEfSe extends Component {
                             isImage={true}
                             isLegend_pos={true}
                             legend_pos={legendSet_second.legend_pos}
-                            radioChartChange={value =>
+                            radioChartChange={(value) =>
                               this.radioChartChangeSecondLegend(
                                 "legend_pos",
                                 value
