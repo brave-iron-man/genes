@@ -409,11 +409,18 @@ class FunctionalUnit extends Component {
   };
 
   selectChange = (name, value) => {
-    this.setState({
-      [name]: value,
-      treat_detail: this.state.originRecord[this.state.recordArr.indexOf(value)]
-        .treat_detail
-    });
+    if (name === "base_record") {
+      this.setState({
+        [name]: value,
+        treat_detail: this.state.originRecord[
+          this.state.recordArr.indexOf(value)
+        ].treat_detail
+      });
+    } else {
+      this.setState({
+        [name]: value
+      });
+    }
   };
 
   checkBoxChange = value => {
