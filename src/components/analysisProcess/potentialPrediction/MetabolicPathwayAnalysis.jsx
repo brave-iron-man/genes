@@ -1005,7 +1005,10 @@ class MetabolicPathwayAnalysis extends Component {
               <TabPane
                 tab={
                   <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
+                    <IconFont
+                      icon="icon-g_form"
+                      style={{ marginRight: "5px" }}
+                    />
                     表(Tables)
                   </span>
                 }

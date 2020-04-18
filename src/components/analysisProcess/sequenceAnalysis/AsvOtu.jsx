@@ -212,7 +212,10 @@ class AsvOtu extends Component {
               <TabPane
                 tab={
                   <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
+                    <IconFont
+                      icon="icon-g_form"
+                      style={{ marginRight: "5px" }}
+                    />
                     表(Tables)
                   </span>
                 }
@@ -240,7 +243,7 @@ class AsvOtu extends Component {
                     >
                       <div id="asvOtu">
                         <IconFont
-                          icon="icon-form"
+                          icon="icon-g_form"
                           style={{ marginRight: "5px" }}
                         />
                         <span>表格切换</span>
@@ -272,7 +275,13 @@ class AsvOtu extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div
+                    style={{ textAlign: "center", color: "rgb(204, 204, 204)" }}
+                  >
+                    暂无数据
+                  </div>
+                </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview">

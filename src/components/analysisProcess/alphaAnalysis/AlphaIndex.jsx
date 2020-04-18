@@ -795,7 +795,10 @@ class AlphaIndex extends Component {
               <TabPane
                 tab={
                   <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
+                    <IconFont
+                      icon="icon-g_form"
+                      style={{ marginRight: "5px" }}
+                    />
                     表(Tables)
                   </span>
                 }
@@ -823,7 +826,7 @@ class AlphaIndex extends Component {
                     >
                       <div id="asvOtu">
                         <IconFont
-                          icon="icon-form"
+                          icon="icon-g_form"
                           style={{ marginRight: "5px" }}
                         />
                         <span>表格切换</span>

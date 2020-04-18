@@ -349,7 +349,9 @@ class DifferenceAnalysis extends Component {
       xAxisSet,
       yAxisSet
     } = this.state;
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -368,7 +370,11 @@ class DifferenceAnalysis extends Component {
       .rangeRound([margin.left, width - margin.right])
       .padding(0);
 
-    const yAxis = d3.axisLeft(yScale).ticks(6).tickPadding(6).tickSizeOuter(0);
+    const yAxis = d3
+      .axisLeft(yScale)
+      .ticks(6)
+      .tickPadding(6)
+      .tickSizeOuter(0);
 
     const xAxis = d3
       .axisBottom(xScale)
@@ -407,9 +413,8 @@ class DifferenceAnalysis extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -424,9 +429,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -441,9 +446,8 @@ class DifferenceAnalysis extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top) / 2 + margin.bottom / 2
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top) / 2 +
+          margin.bottom / 2}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -949,7 +953,10 @@ class DifferenceAnalysis extends Component {
               <TabPane
                 tab={
                   <span>
-                    <IconFont icon="icon-form" style={{ marginRight: "5px" }} />
+                    <IconFont
+                      icon="icon-g_form"
+                      style={{ marginRight: "5px" }}
+                    />
                     表(Tables)
                   </span>
                 }
