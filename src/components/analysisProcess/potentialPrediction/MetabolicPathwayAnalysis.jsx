@@ -229,7 +229,7 @@ class MetabolicPathwayAnalysis extends Component {
     }
   };
 
-  getTreatData = value => {
+  getTreatData = (value, type) => {
     let params;
     if (value === "origin") {
       params = {
@@ -252,6 +252,8 @@ class MetabolicPathwayAnalysis extends Component {
           });
 
           this.setState({
+            grp_up: "请选择",
+            grp_down: "请选择",
             grp_up_arr: detailArr,
             grp_down_arr: detailArr
           });
@@ -264,12 +266,19 @@ class MetabolicPathwayAnalysis extends Component {
               }
             });
           }
-          this.setState({
-            // grp_up: detailArr[0],
-            // grp_down: detailArr[0],
-            grp_up_arr: detailArr,
-            grp_down_arr: detailArr
-          });
+          if (type === "select") {
+            this.setState({
+              grp_up: "请选择",
+              grp_down: "请选择",
+              grp_up_arr: detailArr,
+              grp_down_arr: detailArr
+            });
+          } else {
+            this.setState({
+              grp_up_arr: detailArr,
+              grp_down_arr: detailArr
+            });
+          }
         }
       } else {
         message.error(res.data.message);
@@ -286,8 +295,7 @@ class MetabolicPathwayAnalysis extends Component {
         ].treat_detail
       },
       () => {
-        console.log(value);
-        this.getTreatData(value);
+        this.getTreatData(value, "select");
       }
     );
   };
