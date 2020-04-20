@@ -1741,8 +1741,6 @@ class PcoaAnalysis extends Component {
       chartSet,
       checkedArr
     } = this.state;
-    console.log(width);
-    console.log(height);
     let container = d3.select("#pcoa-container");
     let svg = container
       .append("svg")
@@ -1906,6 +1904,7 @@ class PcoaAnalysis extends Component {
         });
       })
       .catch(err => {
+        console.log(err);
         this.setState({
           runBool: false
         });
@@ -1920,86 +1919,90 @@ class PcoaAnalysis extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.pcoa_plot, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let matrixData = res.data.table.table_data || [];
-        let sampleData = res.data.show_data || [];
-        let originalMatrix = dataReorganization(matrixData);
-        let originalSample = dataReorganization(sampleData);
-        res.data.table.list.forEach((item, index) => {
-          legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
-          symbolObj[item.group] = d3.symbolCircle;
-          selectLeftArr.push({
-            name: item.group,
-            value: `.subsymbol-pca${index}`
-          });
-          groupIndex[item.group] = index;
-        });
-        checkedArr.forEach((item, index) => {
-          checkedArr[index].checked = false;
-          selected[index] = index ? false : true;
-        });
-        checkedArr[1].disabled = res.data.table.line_add ? false : true;
-
-        iconSelectedArr[1].disabled =
-          res.data.table.type === "one" ? true : false;
-        iconSelectedArr[2].disabled =
-          res.data.table.type !== "three" ? true : false;
-        this.setState(
-          {
-            selected,
-            symbolObj,
-            selectLeftArr,
-            loading: false,
-            reSet: true,
-            checkedArr,
-            axisType: "PC1_PC2",
-            selectLeftValue: "A",
-            selectRightValue: "circle",
-            startIndex: 0,
-            endIndex: 1,
-            iconSelectedArr,
-            chartSet: { ...chartSet },
-            themeSet: { ...themeSet },
-            xAxisSet: { ...xAxisSet },
-            yAxisSet: { ...yAxisSet },
-            c_level: res.data.c_level,
-            method: res.data.dist,
-            qzv_url: res.data.qzv_url,
-            lineAdd: res.data.table.line_add,
-            chartType: res.data.table.type,
-            xyAxis: res.data.table.axis,
-            title: res.data.table.var,
-            width: this.container.clientWidth,
-            height: this.container.clientHeight - 20,
-            selectLeftValue: res.data.table.list[0].group,
-            initialData: this.dataTransform(res.data.table.list),
-            columns: originalMatrix.columns,
-            originalData: originalMatrix.data,
-            dataSource: originalMatrix.data,
-            columns_backend: originalMatrix.columns,
-            plainOptions: originalMatrix.plainOptions,
-            matrixTable: originalMatrix,
-            sampleTable: originalSample
-          },
-          () => {
-            if (type === "exist") {
-              this.chartUpdate();
-            } else {
-              this.drawPCA();
-            }
-            this.setState({
-              reSet: false
+    handleFetchPostJson(processApi.pcoa_plot, params)
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          let matrixData = res.data.table.table_data || [];
+          let sampleData = res.data.show_data || [];
+          let originalMatrix = dataReorganization(matrixData);
+          let originalSample = dataReorganization(sampleData);
+          res.data.table.list.forEach((item, index) => {
+            legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
+            symbolObj[item.group] = d3.symbolCircle;
+            selectLeftArr.push({
+              name: item.group,
+              value: `.subsymbol-pca${index}`
             });
-          }
-        );
-      } else {
-        message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
-      }
-    });
+            groupIndex[item.group] = index;
+          });
+          checkedArr.forEach((item, index) => {
+            checkedArr[index].checked = false;
+            selected[index] = index ? false : true;
+          });
+          checkedArr[1].disabled = res.data.table.line_add ? false : true;
+
+          iconSelectedArr[1].disabled =
+            res.data.table.type === "one" ? true : false;
+          iconSelectedArr[2].disabled =
+            res.data.table.type !== "three" ? true : false;
+          this.setState(
+            {
+              selected,
+              symbolObj,
+              selectLeftArr,
+              loading: false,
+              reSet: true,
+              checkedArr,
+              axisType: "PC1_PC2",
+              selectLeftValue: "A",
+              selectRightValue: "circle",
+              startIndex: 0,
+              endIndex: 1,
+              iconSelectedArr,
+              chartSet: { ...chartSet },
+              themeSet: { ...themeSet },
+              xAxisSet: { ...xAxisSet },
+              yAxisSet: { ...yAxisSet },
+              c_level: res.data.c_level,
+              method: res.data.dist,
+              qzv_url: res.data.qzv_url,
+              lineAdd: res.data.table.line_add,
+              chartType: res.data.table.type,
+              xyAxis: res.data.table.axis,
+              title: res.data.table.var,
+              width: this.container.clientWidth,
+              height: this.container.clientHeight - 20,
+              selectLeftValue: res.data.table.list[0].group,
+              initialData: this.dataTransform(res.data.table.list),
+              columns: originalMatrix.columns,
+              originalData: originalMatrix.data,
+              dataSource: originalMatrix.data,
+              columns_backend: originalMatrix.columns,
+              plainOptions: originalMatrix.plainOptions,
+              matrixTable: originalMatrix,
+              sampleTable: originalSample
+            },
+            () => {
+              if (type === "exist") {
+                this.chartUpdate();
+              } else {
+                this.drawPCA();
+              }
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          message.error(res.data.message);
+          this.setState({
+            loading: false
+          });
+        }
+      })
+      .catch(err => {
+        console.log(err);
+      });
   };
 
   qzvClick = () => {

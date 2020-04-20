@@ -555,6 +555,7 @@ class GraPhlAn extends Component {
       legendSet,
       runBool
     } = this.state;
+
     if (!resultArr.length || runBool) {
       return;
     } else if (
@@ -756,8 +757,7 @@ class GraPhlAn extends Component {
       xAxisSet,
       legendSet,
       recordValue,
-      updateBool,
-      resultArr
+      updateBool
     } = this.state;
     if (updateBool) {
       return;
