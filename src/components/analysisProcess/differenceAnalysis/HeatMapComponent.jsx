@@ -222,7 +222,7 @@ class HeatMapComponent extends Component {
       yLines: [],
       xSelectedArr: [],
       ySelectedArr: [],
-      iconType: "menu-unfold",
+      isFold: false,
       reSet: false,
       renameArr: [],
       renameVisible: false,
@@ -235,7 +235,7 @@ class HeatMapComponent extends Component {
       project_id: this.state.project_id
     });
     window.addEventListener("resize", () => {
-      if (this.state.iconType === "menu-fold") {
+      if (this.state.isFold) {
         this.resizeChange(0.022);
       } else {
         this.resizeChange(0.02);
@@ -516,9 +516,7 @@ class HeatMapComponent extends Component {
     */
     const colors = heatMapColor[chartSet.color_name];
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -542,11 +540,9 @@ class HeatMapComponent extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSize + 5 + toRight},${i *
-          gridSize +
-          gridSize / 2 +
-          toBottom +
-          5})`;
+        return `translate(${xLines.length * gridSize + 5 + toRight},${
+          i * gridSize + gridSize / 2 + toBottom + 5
+        })`;
       })
       .attr("text-anchor", "start")
       .attr("fill", "#000000")
@@ -576,10 +572,9 @@ class HeatMapComponent extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize +
-          5 +
-          gridSize / 2 +
-          toRight},${yLines.length * gridSize + 6 + toBottom})rotate(-90)`;
+        return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
+          yLines.length * gridSize + 6 + toBottom
+        })rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
@@ -608,10 +603,7 @@ class HeatMapComponent extends Component {
       data_tip_backup.push(Math.floor(item));
     });
 
-    const colorScale = d3
-      .scaleLinear()
-      .domain(data_tip_backup)
-      .range(colors);
+    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
 
     heatMapData.sort((a, b) => {
       return a.value - b.value;
@@ -644,7 +636,7 @@ class HeatMapComponent extends Component {
       .attr("width", gridSize)
       .attr("height", gridSize)
       .style("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
         ).style("opacity", "0.4");
@@ -675,7 +667,7 @@ class HeatMapComponent extends Component {
         d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
         d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
       })
-      .on("mouseout", function(e) {
+      .on("mouseout", function (e) {
         d3.select(".tips-content").style("display", "none");
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
@@ -705,10 +697,9 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
-          gridSize * xLines.length +
-          toRight +
-          150},${margin.top + toBottom})`
+        `translate(${margin.left + gridSize * xLines.length + toRight + 150},${
+          margin.top + toBottom
+        })`
       );
 
     const defs = legend_container.append("defs");
@@ -818,10 +809,9 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
-          gridSize * xLines.length +
-          toRight +
-          190},${margin.top + toBottom})`
+        `translate(${margin.left + gridSize * xLines.length + toRight + 190},${
+          margin.top + toBottom
+        })`
       )
       .style("display", this.state.chartSet.isGroup ? "block" : "none");
 
@@ -1006,7 +996,7 @@ class HeatMapComponent extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function() {
+      .on("click", function () {
         const self = this;
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
@@ -1140,7 +1130,7 @@ class HeatMapComponent extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function() {
+      .on("click", function () {
         const self = this;
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
@@ -1350,11 +1340,13 @@ class HeatMapComponent extends Component {
       t = obj.target,
       treeDepth_num = this.state.treeDepth_num;
     if (t.isChildren) {
-      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${s.y +
-        treeDepth_num},${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${
+        s.y + treeDepth_num
+      },${t.x}L${t.y},${t.x}`;
     } else {
-      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${s.y +
-        (t.y - s.y) / 2},${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${
+        s.y + (t.y - s.y) / 2
+      },${t.x}L${t.y},${t.x}`;
     }
   };
 
@@ -1365,11 +1357,13 @@ class HeatMapComponent extends Component {
       treeDepth_num = this.state.treeDepth_num;
 
     if (t.isChildren) {
-      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${s.y +
-        treeDepth_num}L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${
+        s.y + treeDepth_num
+      }L${t.x},${t.y}`;
     } else {
-      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${s.y +
-        (t.y - s.y) / 2}L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${
+        s.y + (t.y - s.y) / 2
+      }L${t.x},${t.y}`;
     }
   };
 
@@ -1503,7 +1497,7 @@ class HeatMapComponent extends Component {
             this.setState({
               reSet: false
             });
-            if (this.state.iconType === "menu-fold") {
+            if (this.state.isFold) {
               this.resizeChange(0.022);
             } else {
               this.resizeChange(0.02);
@@ -1577,9 +1571,9 @@ class HeatMapComponent extends Component {
 
   foldCallBack = value => {
     this.setState({
-      iconType: value
+      isFold: value
     });
-    if (value === "menu-unfold") {
+    if (value) {
       $(".chart-container").height(600);
       this.resizeChange(0.02);
     } else {
@@ -1601,9 +1595,7 @@ class HeatMapComponent extends Component {
         newXlinesArr.push(obj);
       });
 
-      d3.selectAll(".xLabels-container")
-        .selectAll("text")
-        .remove();
+      d3.selectAll(".xLabels-container").selectAll("text").remove();
 
       d3.selectAll(".xLabels-container")
         .selectAll(".xLabels")
@@ -1617,13 +1609,16 @@ class HeatMapComponent extends Component {
           return d.new;
         })
         .attr("transform", (d, i) => {
-          return `translate(${i * this.state.gridSize +
+          return `translate(${
+            i * this.state.gridSize +
             5 +
             this.state.gridSize / 2 +
-            this.state.toRight},${this.state.yLines.length *
-            this.state.gridSize +
+            this.state.toRight
+          },${
+            this.state.yLines.length * this.state.gridSize +
             6 +
-            this.state.toBottom})rotate(-90)`;
+            this.state.toBottom
+          })rotate(-90)`;
         })
         .attr("text-anchor", "end")
         .attr("fill", "#000000")
@@ -1765,7 +1760,7 @@ class HeatMapComponent extends Component {
           </div>
           <div className="right-process-content">
             <IconFoldComponent
-              iconType={this.state.iconType}
+              isFold={this.state.isFold}
               foldCallBack={this.foldCallBack}
             />
             <Tabs

@@ -22,7 +22,9 @@ import {
   InputOtherComponent,
   RadioComponent,
   SelectOtherComponent,
-  ColpickComponent
+  ColpickComponent,
+  SelectIconColumnComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -49,6 +51,15 @@ const exportArr = [
     type: "svg"
   }
 ];
+const colorArr = {
+  first_color: "AAAS",
+  second_color: "Lancet",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "Report",
+  sixth_color: "DEF",
+  seventh_color: "NPG"
+};
 const long_chapter = "5_comparison/5.4_metagenomeseq";
 const chapter = "metagenomeseq";
 
@@ -60,7 +71,7 @@ class MetagenomeSeq extends Component {
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
       chartSet: {
-        color_name: "AAAS", //NPG
+        color_name: "first_color", //NPG
         bottom_lab: "phylum",
         bottom_n: "5",
         bottom_by_abund: false,
@@ -123,7 +134,8 @@ class MetagenomeSeq extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
-      reSet: false
+      reSet: false,
+      isFold: false
     };
   }
 
@@ -132,6 +144,12 @@ class MetagenomeSeq extends Component {
       project_id: this.state.project_id
     });
   }
+
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+  };
 
   searchChangeDebounce = debounce(value => {
     this.searchChange(value);
@@ -405,7 +423,16 @@ class MetagenomeSeq extends Component {
       message.warn("每组的样品数目都要≥3");
       return false;
     }
-    const plot_data = Object.assign({}, chartSet, themeSet, xAxisSet, yAxisSet);
+
+    const chartSetBack_up = { ...chartSet };
+    chartSetBack_up["color_name"] = colorArr[chartSet["color_name"]];
+    const plot_data = Object.assign(
+      {},
+      chartSetBack_up,
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    );
     handleFetchPostJson("imdiv/metagenomeseq/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -421,7 +448,7 @@ class MetagenomeSeq extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber};`
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
       } else {
         message.error(res.data.message);
@@ -519,18 +546,27 @@ class MetagenomeSeq extends Component {
   };
 
   updateChart = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
-    const plot_data = Object.assign({}, themeSet, chartSet, xAxisSet, yAxisSet);
+    const { chartSet, themeSet, xAxisSet, yAxisSet, recordValue } = this.state;
+    const chartSetBack_up = { ...chartSet };
+    chartSetBack_up["color_name"] = colorArr[chartSet["color_name"]];
+    const plot_data = Object.assign(
+      {},
+      themeSet,
+      chartSetBack_up,
+      xAxisSet,
+      yAxisSet
+    );
     let params = {
       project_id: this.state.project_id,
-      record:
-        this.state.recordValue === "origin" ? null : this.state.recordValue,
+      record: recordValue === "origin" ? null : recordValue,
       plot_data: plot_data
     };
     handleFetchPostJson("imdiv/metaseq_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success(
-          `更新绘图已提交，记录号为：${res.data.rnumber},请稍后选择刷新`
+          `更新绘图已提交,请稍后选择刷新,记录号为：${
+            res.data.rnumber === null ? "origin" : res.data.rnumber
+          }`
         );
       } else {
         message.error(res.data.message);
@@ -641,6 +677,10 @@ class MetagenomeSeq extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -742,10 +782,9 @@ class MetagenomeSeq extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
-                            labelName="图表颜色"
-                            selectOptionsArr={["AAAS", "NPG"]}
+                          <SelectIconColumnComponent
                             value={chartSet.color_name}
+                            labelName="图表颜色"
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,

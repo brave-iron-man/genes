@@ -10,7 +10,8 @@ import {
   valueArr,
   CheckboxComponent,
   SelectAnalysisComponent,
-  InputAddonAnalysisComponent
+  InputAddonAnalysisComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { zipiPage_data } from "../../../utils/collapseData";
@@ -33,7 +34,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [
   {
     value: "下载 png",
@@ -48,7 +48,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const long_chapter = "6_network/6.5_zipi";
 const chapter = "zipi";
 
@@ -59,7 +58,6 @@ class ZipiPage extends Component {
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
-
       chartSet: {
         color_name: "first_color",
         dashed: true,
@@ -89,7 +87,6 @@ class ZipiPage extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
-
       width: 0,
       height: 0,
       margin: {
@@ -106,16 +103,13 @@ class ZipiPage extends Component {
       line: [0.6, 2.5],
       words: ["Module hubs", "Networks hubs", "Peripherals", "Connectors"],
       chartData: [],
-
       recordArr: [],
       base_record: "origin",
       top: "5",
       level: "phylum",
-
       activeKey: "1",
       newPlan: true,
       recordValue: "origin",
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -125,7 +119,8 @@ class ZipiPage extends Component {
       loading: false,
       reSet: false,
       updateing: false,
-      treat_detail: []
+      treat_detail: [],
+      isFold: false
     };
   }
 
@@ -174,6 +169,17 @@ class ZipiPage extends Component {
         );
       }
     }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   searchChangeDebounce = debounce(value => {
@@ -411,9 +417,7 @@ class ZipiPage extends Component {
       line,
       words
     } = this.state;
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -472,8 +476,9 @@ class ZipiPage extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -488,9 +493,9 @@ class ZipiPage extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -505,8 +510,9 @@ class ZipiPage extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -539,7 +545,7 @@ class ZipiPage extends Component {
         return valueArr[chartSet.color_name][groupArr.indexOf(d.group)];
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style("left", xScale(e.pi_value) + 15 + "px")
@@ -548,7 +554,7 @@ class ZipiPage extends Component {
         d3.select(".value-tips1").text(e.zi_value);
         d3.select(".group-tips1").text(e.group);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       });
 
@@ -680,9 +686,7 @@ class ZipiPage extends Component {
         });
       })
       .on("mouseout", e => {
-        d3.select(".circle-container")
-          .selectAll("circle")
-          .attr("opacity", "1");
+        d3.select(".circle-container").selectAll("circle").attr("opacity", "1");
       })
       .attr("text-anchor", "start")
       .attr("fill", "#000000")
@@ -937,6 +941,10 @@ class ZipiPage extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -956,7 +964,7 @@ class ZipiPage extends Component {
                     <SelectAnalysisComponent
                       value={base_record}
                       selectOptionsArr={recordArr}
-                      labelName="网络数据"
+                      labelName="分析数据"
                       selectChange={value =>
                         this.selectChange("base_record", value)
                       }

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Menu, Dropdown } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -9,7 +9,9 @@ import {
   RadioAnalysisComponent,
   InputAnalysisComponent,
   InputOtherComponent,
-  RadioComponent
+  RadioComponent,
+  SelectIconColumnComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -47,6 +49,26 @@ const exportArr = [
     type: "svg"
   }
 ];
+const chartList = [
+  {
+    value: "first_image",
+    name: "分类学分支图"
+  },
+  {
+    value: "second_image",
+    name: "LAD柱状图"
+  }
+];
+
+const colorArr = {
+  first_color: "AAAS",
+  second_color: "Lancet",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "Report",
+  sixth_color: "DEF",
+  seventh_color: "NPG"
+};
 const long_chapter = "5_comparison/5.5_lefse";
 const chapter = "lefse";
 
@@ -76,7 +98,7 @@ class LEfSe extends Component {
       isDisplay: true,
       activeKey: "1",
       chartSet_first: {
-        color_name: "AAAS", //NPG
+        color_name: "first_color", //NPG
         level_max: "genus",
         lda: "2",
         abund_aft: "0.005",
@@ -112,7 +134,7 @@ class LEfSe extends Component {
         legend_pos2: "right"
       },
       chartSet_second: {
-        color_name: "AAAS", //NPG
+        color_name: "first_color", //NPG
         level_max: "genus",
         lda: "2",
         top: "200",
@@ -172,7 +194,8 @@ class LEfSe extends Component {
       originalData: [],
       loading: false,
       reSet: false,
-      drawing: false
+      drawing: false,
+      isFold: false
     };
   }
 
@@ -182,6 +205,12 @@ class LEfSe extends Component {
       plot_type: this.state.selectValue == "first_image" ? 0 : 1
     });
   }
+
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+  };
 
   searchChangeDebounce = debounce(value => {
     this.searchChange(value);
@@ -733,17 +762,24 @@ class LEfSe extends Component {
       }
     }
 
+    const chartSetBack_up_second = { ...chartSet_second };
+    chartSetBack_up_second["color_name"] =
+      colorArr[chartSet_second["color_name"]];
     const bar_plot = Object.assign(
       {},
-      chartSet_second,
+      chartSetBack_up_second,
       themeSet_second,
       xAxisSet,
       yAxisSet,
       legendSet_second
     );
+
+    const chartSetBack_up_first = { ...chartSet_first };
+    chartSetBack_up_first["color_name"] =
+      colorArr[chartSet_first["color_name"]];
     const branch_plot = Object.assign(
       {},
-      chartSet_first,
+      chartSetBack_up_first,
       themeSet_first,
       legendSet_first
     );
@@ -790,7 +826,7 @@ class LEfSe extends Component {
     handleFetchPostJson("imdiv/lefse/", params).then(res => {
       if (res && res.data.code === 2000) {
         message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber};`
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
       } else {
         message.error(res.data.message);
@@ -920,18 +956,24 @@ class LEfSe extends Component {
       selectValue
     } = this.state;
 
+    const chartSetBack_up_second = { ...chartSet_second };
+    chartSetBack_up_second["color_name"] =
+      colorArr[chartSet_second["color_name"]];
     const bar_plot = Object.assign(
       {},
-      chartSet_second,
+      chartSetBack_up_second,
       themeSet_second,
       xAxisSet,
       yAxisSet,
       legendSet_second
     );
 
+    const chartSetBack_up_first = { ...chartSet_first };
+    chartSetBack_up_first["color_name"] =
+      colorArr[chartSet_first["color_name"]];
     const branch_plot = Object.assign(
       {},
-      chartSet_first,
+      chartSetBack_up_first,
       themeSet_first,
       legendSet_first
     );
@@ -940,8 +982,7 @@ class LEfSe extends Component {
     if (selectValue == "first_image") {
       params = {
         project_id: project_id,
-        record:
-          this.state.recordValue === "origin" ? null : this.state.recordValue,
+        record: recordValue === "origin" ? null : recordValue,
         plot_data: {
           branch_plot: branch_plot
         }
@@ -960,7 +1001,9 @@ class LEfSe extends Component {
     handleFetchPostJson("imdiv/lefse_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success(
-          `更新绘图已提交，记录号为：${res.data.rnumber},请稍后选择刷新`
+          `更新绘图已提交,请稍后选择刷新,记录号为：${
+            res.data.rnumber === null ? "origin" : res.data.rnumber
+          }`
         );
       } else {
         message.error(res.data.message);
@@ -998,6 +1041,24 @@ class LEfSe extends Component {
       plainOptions
     } = this.state;
 
+    const menuChart = (
+      <Menu>
+        {chartList.map((item, index) => (
+          <Menu.Item key={item.value}>
+            <div
+              style={{
+                textAlign: "center",
+                color: selectValue === item.value ? "#1d6af2" : "inherit"
+              }}
+              onClick={e => this.chartTypeChange(item.value)}
+            >
+              {item.name}
+            </div>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
+
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -1019,7 +1080,7 @@ class LEfSe extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
+                <div style={{ marginBottom: "15px", position: "relative" }}>
                   <AnalysisRecordComponent
                     {...{
                       long_chapter: long_chapter,
@@ -1036,26 +1097,41 @@ class LEfSe extends Component {
                       qzv: false
                     }}
                   />
-                </div>
-
-                <div>
-                  <SelectOwnComponent
-                    {...{
-                      labelName: "图形类别",
-                      selectValue: selectValue,
-                      selectArr: [
-                        {
-                          value: "first_image",
-                          name: "分类学分支图"
-                        },
-                        {
-                          value: "second_image",
-                          name: "LAD柱状图"
-                        }
-                      ],
-                      selectChange: this.chartTypeChange
+                  <Dropdown
+                    trigger={["click"]}
+                    overlay={menuChart}
+                    placement="bottomCenter"
+                    getPopupContainer={() => {
+                      return document.getElementById("asvOtu-chart");
                     }}
-                  />
+                  >
+                    <div
+                      id="asvOtu-chart"
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 43,
+                        borderRadius: 2,
+                        background: "rgb(240, 240, 240)",
+                        display: "flex",
+                        alignItems: "center",
+                        height: 32,
+                        width: 100,
+                        justifyContent: "center",
+                        cursor: "pointer"
+                      }}
+                    >
+                      <IconFont
+                        icon="icon-image"
+                        style={{ marginRight: "5px" }}
+                      />
+                      <span>图表切换</span>
+                      <Icon
+                        type="down"
+                        style={{ marginBottom: -3, fontSize: 12 }}
+                      />
+                    </div>
+                  </Dropdown>
                 </div>
                 <div className="project-overview">
                   <div className="image-container">
@@ -1098,6 +1174,10 @@ class LEfSe extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -1264,10 +1344,9 @@ class LEfSe extends Component {
                       >
                         <div className="chart-adjustment-detail">
                           <div className="adjustment-form-container">
-                            <SelectComponent
-                              labelName="图表颜色"
-                              selectOptionsArr={["AAAS", "NPG"]}
+                            <SelectIconColumnComponent
                               value={chartSet_first.color_name}
+                              labelName="图表颜色"
                               selectChartChange={value =>
                                 this.selectChartChangeFirst(
                                   value,
@@ -1529,10 +1608,9 @@ class LEfSe extends Component {
                       >
                         <div className="chart-adjustment-detail">
                           <div className="adjustment-form-container">
-                            <SelectComponent
-                              labelName="图表颜色"
-                              selectOptionsArr={["AAAS", "NPG"]}
+                            <SelectIconColumnComponent
                               value={chartSet_second.color_name}
+                              labelName="图表颜色"
                               selectChartChange={value =>
                                 this.selectChartChangeSecond(
                                   value,

@@ -20,7 +20,8 @@ import {
   SelectIconColumnComponent,
   InputAddonAnalysisComponent,
   SelectAnalysisComponent,
-  valueArr
+  valueArr,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -122,7 +123,8 @@ class DifferentialPathway extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
-      updateing: false
+      updateing: false,
+      isFold: false
     };
   }
 
@@ -154,6 +156,17 @@ class DifferentialPathway extends Component {
         );
       }
     }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   getPathwayList = () => {
@@ -468,9 +481,7 @@ class DifferentialPathway extends Component {
 
     const colorArr = valueArr[chartSet.color_name];
 
-    d3.selectAll(".bar-container")
-      .select("svg")
-      .remove();
+    d3.selectAll(".bar-container").select("svg").remove();
     const svg = d3
       .select(".bar-container")
       .append("svg")
@@ -481,7 +492,7 @@ class DifferentialPathway extends Component {
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, maxScale + 1]);
+      .domain([0, maxScale + 0.1]);
 
     const xScale = d3
       .scaleBand()
@@ -590,8 +601,9 @@ class DifferentialPathway extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -606,9 +618,9 @@ class DifferentialPathway extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -1008,7 +1020,7 @@ class DifferentialPathway extends Component {
 
         const sumArr = [];
         newDataArr.forEach(item => {
-          let sum = item.reduce(function(prev, cur) {
+          let sum = item.reduce(function (prev, cur) {
             return prev + cur;
           }, 0);
           sumArr.push(sum);
@@ -1219,6 +1231,10 @@ class DifferentialPathway extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {

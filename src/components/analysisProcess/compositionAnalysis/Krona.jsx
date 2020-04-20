@@ -19,7 +19,7 @@ class Krona extends Component {
     super(props);
     this.state = {
       html_file: "",
-      iconType: "menu-unfold",
+      isFold: false,
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
@@ -41,7 +41,7 @@ class Krona extends Component {
   }
   foldCallBack = value => {
     this.setState({
-      iconType: value
+      isFold: value
     });
   };
   submitClick = () => {
@@ -186,7 +186,7 @@ class Krona extends Component {
           </div>
           <div className="right-process-content">
             <IconFoldComponent
-              iconType={this.state.iconType}
+              isFold={this.state.isFold}
               foldCallBack={this.foldCallBack}
             />
             <Tabs

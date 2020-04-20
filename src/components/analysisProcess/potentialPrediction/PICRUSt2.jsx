@@ -4,7 +4,10 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { RadioAnalysisComponent } from "../../common/analysisCommon/FormComponent";
+import {
+  RadioAnalysisComponent,
+  IconFoldComponent
+} from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { PICRUSt2_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -59,6 +62,7 @@ class PICRUSt2 extends Component {
       dataSource: [],
       loading: false,
       updateing: false,
+      isFold: false,
       columns: [
         {
           title: "表格名称",
@@ -82,6 +86,12 @@ class PICRUSt2 extends Component {
   componentDidMount() {
     this.sequence({ project_id: this.state.project_id });
   }
+
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+  };
 
   radioChange = (value, name) => {
     this.setState({
@@ -298,6 +308,10 @@ class PICRUSt2 extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
