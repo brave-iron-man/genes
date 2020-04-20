@@ -2251,10 +2251,10 @@ class FunctionalUnit extends Component {
                       <SelectAnalysisComponent
                         value={method}
                         selectOptionsArr={[
-                          "weighted_unifrac",
+                          "bray_curtis",
                           "jaccard",
-                          "unweighted_unifrac",
-                          "bray_curtis"
+                          "canberra",
+                          "abund_jaccard"
                         ]}
                         labelName="距离算法"
                         selectChange={value =>
