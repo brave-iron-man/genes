@@ -8,7 +8,8 @@ import {
   SelectAnalysisComponent,
   SelectComponent,
   InputAddonAnalysisComponent,
-  RadioComponent
+  RadioComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -80,7 +81,8 @@ class ConstructionNetwork extends Component {
       chartData: [],
       recordValue: "origin",
       topn: "",
-      treat_detail: []
+      treat_detail: [],
+      isFold: false
     };
   }
 
@@ -120,6 +122,12 @@ class ConstructionNetwork extends Component {
       }
     });
   }
+
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+  };
 
   selectChange = (name, value) => {
     const listRecord = this.state.listRecord;
@@ -280,15 +288,8 @@ class ConstructionNetwork extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
-        // this.setState({
-        //   recordValue: res.data.rnumber
-        // });
-        // this.sequence({
-        //   project_id: this.state.project_id,
-        //   record: res.data.rnumber
-        // });
       } else {
         message.error(res.data.message);
       }
@@ -445,6 +446,10 @@ class ConstructionNetwork extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -464,7 +469,7 @@ class ConstructionNetwork extends Component {
                     <SelectAnalysisComponent
                       value={base_record}
                       selectOptionsArr={recordArr}
-                      labelName="网络数据"
+                      labelName="分析数据"
                       selectChange={value =>
                         this.selectChange("base_record", value)
                       }

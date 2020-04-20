@@ -1671,13 +1671,13 @@ class InputAnalysisComponent extends Component {
 
 class IconFoldComponent extends Component {
   foldClick = () => {
-    if (this.props.iconType === "menu-fold") {
+    if (this.props.isFold) {
       $(".right-process-content").animate(
         {
           width: "445px"
         },
         () => {
-          this.props.foldCallBack("menu-unfold");
+          this.props.foldCallBack(false);
         }
       );
       $(".left-process-content").animate({
@@ -1689,7 +1689,7 @@ class IconFoldComponent extends Component {
           width: "0px"
         },
         () => {
-          this.props.foldCallBack("menu-fold");
+          this.props.foldCallBack(true);
         }
       );
       $(".left-process-content").animate({
@@ -1699,22 +1699,26 @@ class IconFoldComponent extends Component {
   };
   render() {
     return (
-      <Popover
-        content={
-          <span>{this.props.iconType === "menu-unfold" ? "收起" : "展开"}</span>
-        }
-      >
-        <Icon
-          type={this.props.iconType}
-          onClick={this.foldClick}
+      <Popover content={<span>{this.props.isFold ? "展开" : "收起"}</span>}>
+        <div
           style={{
-            fontSize: "20px",
+            fontSize: "15px",
             position: "relative",
-            left: "-15px",
-            top: "5px",
-            cursor: "pointer"
+            left: "-20px",
+            top: "280px",
+            cursor: "pointer",
+            width: "14px",
+            height: "40px",
+            background: "#ddd",
+            color: "#fff",
+            lineHeight: "40px",
+            textAlign: "center",
+            borderRadius: "2px"
           }}
-        />
+          onClick={this.foldClick}
+        >
+          <Icon type={this.props.isFold ? `caret-left` : `caret-right`} />
+        </div>
       </Popover>
     );
   }

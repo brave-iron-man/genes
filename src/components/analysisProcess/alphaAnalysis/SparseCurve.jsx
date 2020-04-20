@@ -10,7 +10,8 @@ import {
   SelectIconColumnComponent,
   valueArr,
   SelectAnalysisComponent,
-  RadioAnalysisComponent
+  RadioAnalysisComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
@@ -106,7 +107,8 @@ class SparseCurve extends Component {
       resultArr: [],
       renameArr: [],
       renameVisible: false,
-      updateing: false
+      updateing: false,
+      isFold: false
     };
   }
 
@@ -133,6 +135,17 @@ class SparseCurve extends Component {
         );
       }
     }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   selectChange = (name, value) => {
@@ -319,9 +332,7 @@ class SparseCurve extends Component {
       yAxisSet
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -344,11 +355,7 @@ class SparseCurve extends Component {
       .ticks(6)
       .tickPadding(6)
       .tickSizeOuter(0);
-    const yAxis = d3
-      .axisLeft(yScale)
-      .ticks(6)
-      .tickPadding(6)
-      .tickSizeOuter(0);
+    const yAxis = d3.axisLeft(yScale).ticks(6).tickPadding(6).tickSizeOuter(0);
 
     svg
       .append("g")
@@ -380,8 +387,9 @@ class SparseCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -396,9 +404,9 @@ class SparseCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -425,19 +433,19 @@ class SparseCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
     // .curve(d3.curveCatmullRom.alpha(0.5));
@@ -530,12 +538,10 @@ class SparseCurve extends Component {
       .attr("stroke", (d, i) => {
         return valueArr[chartSet.color_name][i];
       })
-      .on("click", function(e) {
+      .on("click", function (e) {
         const index = parseInt(d3.select(this).attr("index"));
         if (d3.select(this).attr("isClick") === "true") {
-          d3.select(this)
-            .attr("isClick", "false")
-            .attr("fill", "#ffffff");
+          d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
           d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
         } else {
           d3.select(this)
@@ -579,12 +585,10 @@ class SparseCurve extends Component {
       .attr("stroke", (d, i) => {
         return valueArr[chartSet.color_name][i];
       })
-      .on("click", function(e) {
+      .on("click", function (e) {
         const index = parseInt(d3.select(this).attr("index"));
         if (d3.select(this).attr("isClick") === "true") {
-          d3.select(this)
-            .attr("isClick", "false")
-            .attr("fill", "#ffffff");
+          d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
           d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
         } else {
           d3.select(this)
@@ -722,7 +726,7 @@ class SparseCurve extends Component {
           pathDrop.drop1.x
         },${0}${this.getPathMethodsOrigin(lineArr)}`
       )
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         // console.log(this);
       })
       .transition()
@@ -1014,6 +1018,10 @@ class SparseCurve extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {

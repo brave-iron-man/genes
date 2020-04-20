@@ -16,8 +16,9 @@ import arrayMove from "array-move";
 import {
   RadioAnalysisComponent,
   CheckboxComponent,
-  SelectComponent,
-  InputComponent
+  InputComponent,
+  SelectIconColumnComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -95,6 +96,16 @@ const flatArr = [
     type: "Observed_species_poc-test_Pvalue"
   }
 ];
+
+const colorArr = {
+  first_color: "AAAS",
+  second_color: "Lancet",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "Report",
+  sixth_color: "DEF",
+  seventh_color: "NPG"
+};
 const long_chapter = "3_alpha_div/3.1_index";
 const chapter = "index";
 
@@ -108,7 +119,7 @@ class AlphaIndex extends Component {
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
       chartSet: {
-        color_name: "AAAS", //NPG
+        color_name: "first_color", //NPG
         add_grid: true,
         box_width: "0.8"
       },
@@ -180,7 +191,8 @@ class AlphaIndex extends Component {
       originalData: [],
       loading: false,
       updateing: false,
-      drawing: false
+      drawing: false,
+      isFold: false
     };
   }
 
@@ -232,6 +244,12 @@ class AlphaIndex extends Component {
         this.searchChange(this.state.searchValue);
       }
     );
+  };
+
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
   };
 
   determineClick = type => {
@@ -316,6 +334,8 @@ class AlphaIndex extends Component {
       chartSet[name] = value;
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
+    } else {
+      yAxisSet[name] = value;
     }
   };
 
@@ -521,9 +541,11 @@ class AlphaIndex extends Component {
       return item.statusArr.length >= 1;
     });
 
+    const chartSetBack_up = { ...chartSet };
+    chartSetBack_up["color_name"] = colorArr[chartSet["color_name"]];
     let chartObj = Object.assign(
       {},
-      chartSet,
+      chartSetBack_up,
       themeSet,
       xAxisSet,
       yAxisSet,
@@ -578,8 +600,7 @@ class AlphaIndex extends Component {
         const originalResponse = dataReorganization(index_data);
         this.setState(
           {
-            img_data:
-              res.data.show_data.img_data + `?key=${new Date().getTime()}`,
+            img_data: res.data.show_data.img_data,
             png_url: res.data.show_data.png_url,
             pdf_url: res.data.show_data.pdf_url,
             svg_url: res.data.show_data.svg_url,
@@ -650,17 +671,26 @@ class AlphaIndex extends Component {
   };
 
   updateChart = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      recordValue
+    } = this.state;
     this.setState({
       drawing: true
     });
+
+    const chartSetBack_up = { ...chartSet };
+    chartSetBack_up["color_name"] = colorArr[chartSet["color_name"]];
     let params = {
       project_id: this.state.project_id,
-      record:
-        this.state.recordValue === "origin" ? null : this.state.recordValue,
+      record: recordValue === "origin" ? null : recordValue,
       plot_para: Object.assign(
         {},
-        chartSet,
+        chartSetBack_up,
         themeSet,
         xAxisSet,
         yAxisSet,
@@ -788,7 +818,7 @@ class AlphaIndex extends Component {
                 <div className="project-overview">
                   <div className="image-container">
                     <div className="image">
-                      <Zmage src={img_data} />
+                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
                     </div>
                   </div>
                 </div>
@@ -859,6 +889,10 @@ class AlphaIndex extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -999,10 +1033,9 @@ class AlphaIndex extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
-                            labelName="图表颜色"
-                            selectOptionsArr={["AAAS", "NPG"]}
+                          <SelectIconColumnComponent
                             value={chartSet.color_name}
+                            labelName="图表颜色"
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,

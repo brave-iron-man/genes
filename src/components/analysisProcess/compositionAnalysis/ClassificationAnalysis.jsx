@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { dataConversion } from "../../../utils/tableMethods";
 import "../../../style/InteStripBarplot";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -16,7 +15,8 @@ import {
   searchMethod,
   debounce,
   removeColPickMethod,
-  stripscript
+  stripscript,
+  dataConversion
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -26,7 +26,8 @@ import {
   RadioComponent,
   InputAddonAnalysisComponent,
   SelectIconColumnComponent,
-  valueArr
+  valueArr,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { classificationAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -85,6 +86,8 @@ class ClassificationAnalysis extends Component {
         color_name: "first_color",
         style: true,
         bar_width: "0.8",
+        latin_italics: true,
+        isOthers: true,
         legend_pos: "right"
       },
       themeSet: {
@@ -133,7 +136,13 @@ class ClassificationAnalysis extends Component {
       reSet: false,
       renameArr: [],
       renameVisible: false,
-      updateing: false
+      updateing: false,
+
+      backupSamples: [],
+      backupEventsArr: [],
+      backupDataSource_chart: [],
+      plot_data_backup: [],
+      isFold: false
     };
     this.timeOut = null;
   }
@@ -155,8 +164,7 @@ class ClassificationAnalysis extends Component {
         this.setState(
           {
             width: clientWidth * 1.0,
-            height: clientHeight * 0.8,
-            eventsArr: [...this.state.samples]
+            height: clientHeight * 0.8
           },
           () => {
             this.drawChart();
@@ -164,6 +172,17 @@ class ClassificationAnalysis extends Component {
         );
       }
     }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   searchChangeDebounce = debounce(value => {
@@ -218,14 +237,7 @@ class ClassificationAnalysis extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
-        this.setState(
-          {
-            eventsArr: [...this.state.samples]
-          },
-          () => {
-            this.drawChart();
-          }
-        );
+        this.drawChart();
       }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
@@ -322,23 +334,84 @@ class ClassificationAnalysis extends Component {
     }
   };
 
-  radioChartChange = value => {
+  radioChartChange = (value, name) => {
     const chartSet = this.state.chartSet;
-    chartSet["legend_pos"] = value;
-    if (value === "bottom") {
-      this.state.margin.bottom = 110;
-    } else {
-      this.state.margin.bottom = 50;
-    }
-    this.setState(
-      {
-        chartSet: chartSet,
-        eventsArr: [...this.state.samples]
-      },
-      () => {
-        this.drawChart(true);
+    chartSet[name] = value;
+    if (name === "isOthers") {
+      const {
+        backupEventsArr,
+        backupSamples,
+        backupDataSource_chart,
+        plot_data_backup
+      } = this.state;
+      if (value) {
+        this.setState(
+          {
+            eventsArr: backupEventsArr,
+            samples: backupSamples,
+            dataSource_chart: backupDataSource_chart,
+            chartSet: chartSet
+          },
+          () => {
+            this.drawChart();
+          }
+        );
+      } else {
+        let backupEventsArr1 = [],
+          backupSamples1 = [],
+          plot_data_backup1 = [];
+
+        backupSamples.forEach(item => {
+          backupSamples1.push(item);
+        });
+        backupEventsArr.forEach(item => {
+          backupEventsArr1.push(item);
+        });
+        plot_data_backup.forEach(item => {
+          let arr = [];
+          item.forEach(data => {
+            arr.push(data);
+          });
+          plot_data_backup1.push(arr);
+        });
+
+        plot_data_backup1.forEach(item => {
+          item.splice(backupEventsArr.indexOf("Others"), 1);
+        });
+        let backupDataSource_chart1 = dataConversion(plot_data_backup1);
+        backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
+        backupSamples1.splice(backupSamples.indexOf("Others"), 1);
+
+        this.setState(
+          {
+            dataSource_chart: backupDataSource_chart1,
+            eventsArr: backupEventsArr1,
+            samples: backupSamples1,
+            chartSet: chartSet
+          },
+          () => {
+            this.drawChart();
+          }
+        );
       }
-    );
+    }
+    if (name === "legend_pos" || name === "latin_italics") {
+      if (name === "legend_pos") {
+        if (value === "bottom") {
+          this.state.margin.bottom = 110;
+        } else {
+          this.state.margin.bottom = 50;
+        }
+      }
+      this.setState(
+        {
+          chartSet: chartSet
+        },
+        () => {
+          this.drawChart(true);
+        }
+      );
+    }
   };
 
   bindColpickMethods = (type, obj_name, name) => {
@@ -443,7 +516,7 @@ class ClassificationAnalysis extends Component {
       xAxisSet
     } = this.state;
     const color = valueArr[chartSet.color_name];
-    const eventsArrReverse = eventsArr.reverse();
+    const eventsArrReverse = [...eventsArr];
 
     d3.select(".bar-container").select("svg").remove();
 
@@ -699,14 +772,15 @@ class ClassificationAnalysis extends Component {
           .attr("y", 11 * i + 4 * i)
           .attr("width", 11)
           .attr("height", 11)
-          .attr("fill", color[eventsArr.length - 1 - i]);
+          .attr("fill", color[i]);
         legend_items
           .append("text")
           .attr("x", 15)
           .attr("y", 11 * i + 4 * i + 10)
           .text(eventsArr[i])
           .attr("fill", "#000000")
-          .attr("font-size", "11px");
+          .attr("font-size", "11px")
+          .attr("font-style", chartSet.latin_italics ? "italic" : "normal");
 
         this.timeOut = setTimeout(() => {
           legend_items
@@ -955,23 +1029,36 @@ class ClassificationAnalysis extends Component {
     });
     handleFetchPostJson("imdiv/taxa_com_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const plot_data = res.data.table.plot_data.dataSource;
+        let plot_data = [...res.data.table.plot_data.dataSource];
         let originalResponse = dataReorganization([
           ...res.data.table.table_data
         ]);
-        let dataSource_chart = dataConversion(plot_data);
+        let dataSource_chart = dataConversion([...plot_data]);
+        let down_table = res.data.table.down_table;
+        let qzv_url;
+        this.state.chartSet["isOthers"] = true;
+        down_table.forEach(item => {
+          if (item.down_format === "qzv") {
+            qzv_url = item.down_url;
+          }
+        });
         this.setState(
           {
             columns_chart: [...res.data.table.plot_data.samples],
             samples: [...res.data.table.plot_data.columns],
-            dataSource_chart: dataSource_chart,
+            dataSource_chart: [...dataSource_chart],
             eventsArr: [...res.data.table.plot_data.columns],
             renameArr: [...res.data.table.plot_data.samples],
+            backupSamples: [...res.data.table.plot_data.columns],
+            backupEventsArr: [...res.data.table.plot_data.columns],
+            backupDataSource_chart: [...dataSource_chart],
+            plot_data_backup: [...plot_data],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
+            qzv_url: qzv_url,
             loading: false,
             reSet: true
           },
@@ -1061,7 +1148,9 @@ class ClassificationAnalysis extends Component {
     }
   };
 
-  qzvClick = () => {};
+  qzvClick = () => {
+    window.location.href = this.state.qzv_url;
+  };
 
   render() {
     const {
@@ -1181,6 +1270,10 @@ class ClassificationAnalysis extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -1304,15 +1397,40 @@ class ClassificationAnalysis extends Component {
                             checked={chartSet.style}
                             checkboxChartChange={this.checkboxChartChange}
                           />
+
                           <RadioComponent
+                            radioArr={[
+                              { value: true, name: "是" },
+                              { value: false, name: "否" }
+                            ]}
+                            value={chartSet.latin_italics}
+                            labelName="拉丁文斜体"
+                            radioChartChange={value => {
+                              this.radioChartChange(value, "latin_italics");
+                            }}
+                          />
+                          <RadioComponent
+                            radioArr={[
+                              { value: true, name: "是" },
+                              { value: false, name: "否" }
+                            ]}
+                            value={chartSet.isOthers}
+                            labelName="显示others"
+                            radioChartChange={value => {
+                              this.radioChartChange(value, "isOthers");
+                            }}
+                          />
+                          {/* <RadioComponent
                             radioArr={[
                               // { value: "bottom", name: "下" },
                               { value: "right", name: "右" }
                             ]}
                             value={chartSet.legend_pos}
                             labelName="图注位置"
-                            radioChartChange={this.radioChartChange}
-                          />
+                            radioChartChange={value => {
+                              this.radioChartChange(value, "legend_pos");
+                            }}
+                          /> */}
                         </div>
                       </div>
                     </Panel>

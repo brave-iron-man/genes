@@ -20,7 +20,8 @@ import {
   RadioAnalysisComponent,
   SelectIconColumnComponent,
   SelectComponent,
-  valueArr
+  valueArr,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { metabolicPathway_data } from "../../../utils/collapseData";
@@ -120,7 +121,8 @@ class MetabolicPathway extends Component {
       loading: false,
       reSet: false,
       updateing: false,
-      treat_detail: []
+      treat_detail: [],
+      isFold: false
     };
   }
 
@@ -194,6 +196,17 @@ class MetabolicPathway extends Component {
         );
       }
     }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   radioChange = (value, name) => {
@@ -438,9 +451,7 @@ class MetabolicPathway extends Component {
 
     const color = valueArr[chartSet.color_name];
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -468,8 +479,9 @@ class MetabolicPathway extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${margin.top /
-          2})`
+        `translate(${(width + margin.left - margin.right) / 2},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .attr("class", "main-title-text")
@@ -484,8 +496,9 @@ class MetabolicPathway extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${height -
-          margin.bottom / 2})`
+        `translate(${(width + margin.left - margin.right) / 2},${
+          height - margin.bottom / 2
+        })`
       )
       .append("text")
       .attr("class", "xAxis-title-text")
@@ -552,9 +565,9 @@ class MetabolicPathway extends Component {
       .attr("class", "xaxis-conatiner")
       .attr(
         "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top +
-          rect_height +
-          5})`
+        `translate(${margin.left + maxLength * maxLength_num},${
+          margin.top + rect_height + 5
+        })`
       )
       .selectAll("xaxis-text")
       .data(scale_arr)
@@ -578,8 +591,9 @@ class MetabolicPathway extends Component {
       .attr("class", "xaxis-scale-container")
       .attr(
         "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top +
-          rect_height})`
+        `translate(${margin.left + maxLength * maxLength_num},${
+          margin.top + rect_height
+        })`
       )
       .selectAll("xaxis-scale")
       .data(scale_arr)
@@ -776,7 +790,7 @@ class MetabolicPathway extends Component {
         return color[d.colorIndex];
       })
       .style("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -792,7 +806,7 @@ class MetabolicPathway extends Component {
         d3.select(".data-tips1").text(e.name);
         d3.select(".value-tips1").text(e.value);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       })
       .transition()
@@ -1111,6 +1125,10 @@ class MetabolicPathway extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {

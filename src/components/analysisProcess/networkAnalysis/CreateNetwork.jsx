@@ -8,7 +8,8 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   ColpickComponent,
   InputAddonAnalysisComponent,
-  RadioAnalysisComponent
+  RadioAnalysisComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -98,7 +99,8 @@ class CreateNetwork extends Component {
       activeKey: "1",
       resultArr: [],
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+      isFold: false
     };
   }
 
@@ -125,6 +127,17 @@ class CreateNetwork extends Component {
         );
       }
     }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   inputAnalysisChange = (name, value) => {
@@ -315,9 +328,7 @@ class CreateNetwork extends Component {
       yAxisSet
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -377,8 +388,9 @@ class CreateNetwork extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -393,9 +405,9 @@ class CreateNetwork extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -410,8 +422,9 @@ class CreateNetwork extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -423,10 +436,10 @@ class CreateNetwork extends Component {
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
 
@@ -514,9 +527,9 @@ class CreateNetwork extends Component {
       .append("path")
       .attr(
         "d",
-        `M${width - margin.right - 150} ${margin.top}L${width -
-          margin.right -
-          150} ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
+        `M${width - margin.right - 150} ${margin.top}L${
+          width - margin.right - 150
+        } ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
       )
       .attr("stroke", "#000000")
       .attr("fill", "none");
@@ -796,6 +809,10 @@ class CreateNetwork extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
