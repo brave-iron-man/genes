@@ -27,7 +27,8 @@ import {
   RadioWordwrap,
   SelectAnalysisComponent,
   SelectIconColumnComponent,
-  valueArr
+  valueArr,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { classifiedStatistics_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -112,6 +113,8 @@ class ClassifiedStatistics extends Component {
       selectedValue: ["v", "h"],
       reSet: false,
       runBool: false,
+      isFold: false,
+
       chartSet: {
         color_name: "first_color",
         // color_name: "Accent",
@@ -951,6 +954,34 @@ class ClassifiedStatistics extends Component {
       });
     }
   };
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 1.0,
+            height: clientHeight * 0.8
+          },
+          () => {
+            this.highchartsFn();
+          }
+        );
+      }
+    }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
   render() {
     const {
       columns,
@@ -984,7 +1015,7 @@ class ClassifiedStatistics extends Component {
           secondTitle="分类单元数统计"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div className="left-process-content" id="left-process-content">
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
@@ -1081,6 +1112,10 @@ class ClassifiedStatistics extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               onChange={key => {

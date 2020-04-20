@@ -35,7 +35,8 @@ import {
   MultiSelectComponent,
   Transparency,
   SelectComponent,
-  SelectAnalysisComponent
+  SelectAnalysisComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { pcoaAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -349,7 +350,8 @@ class PcoaAnalysis extends Component {
       treat: "",
       resultArr: [],
       method: "weighted_unifrac",
-      c_level: "0.95"
+      c_level: "0.95",
+      isFold: false
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -439,7 +441,12 @@ class PcoaAnalysis extends Component {
     } = this.state;
     this.processData();
     // 画X轴
-    d3.select(".xAxis-pca").call(this.xAxis);
+    d3.select(".xAxis-pca")
+      .attr(
+        "transform",
+        "translate(" + padding.left + ", " + (height - padding.top) + ")"
+      )
+      .call(this.xAxis);
     // 画Y轴
     d3.select(".yAxis-pca").call(this.yAxis);
     // 主题
@@ -1904,7 +1911,6 @@ class PcoaAnalysis extends Component {
         });
       })
       .catch(err => {
-        console.log(err);
         this.setState({
           runBool: false
         });
@@ -2055,6 +2061,29 @@ class PcoaAnalysis extends Component {
     }));
   };
 
+  resizeChange = () => {
+    this.setState(
+      {
+        width: this.container.clientWidth,
+        height: this.container.clientHeight - 20
+      },
+      () => {
+        this.chartUpdate();
+      }
+    );
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       chartSet,
@@ -2126,7 +2155,7 @@ class PcoaAnalysis extends Component {
           secondTitle="距离矩阵与PCoA分析"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div className="left-process-content" id="left-process-content">
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
@@ -2236,6 +2265,10 @@ class PcoaAnalysis extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               onChange={key => {

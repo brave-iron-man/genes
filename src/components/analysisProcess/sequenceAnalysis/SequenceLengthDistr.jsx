@@ -13,7 +13,8 @@ import {
   SelectComponent,
   CheckboxComponent,
   RadioWordwrap,
-  ColpickComponent
+  ColpickComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { customPanelStyle, plotColor } from "../../../utils/utils";
@@ -109,6 +110,7 @@ class SequentialDenoising extends Component {
       treat: "",
       resultArr: [],
       runBool: false,
+      isFold: false,
 
       chartSet: {
         color: "#1890ff",
@@ -782,6 +784,35 @@ class SequentialDenoising extends Component {
     });
   };
 
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 1.0,
+            height: clientHeight * 0.8
+          },
+          () => {
+            this.highchartsFn();
+          }
+        );
+      }
+    }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       columns,
@@ -811,7 +842,11 @@ class SequentialDenoising extends Component {
           secondTitle="序列去噪或聚类"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content" style={{ paddingBottom: 0 }}>
+          <div
+            className="left-process-content"
+            id="left-process-content"
+            style={{ paddingBottom: 0 }}
+          >
             <Tabs
               defaultActiveKey="firstTab"
               // style={{ height: "100%" }}
@@ -895,6 +930,10 @@ class SequentialDenoising extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               // defaultActiveKey="1"
               activeKey={activeKey}

@@ -24,7 +24,8 @@ import {
   MultiSelectComponent,
   Transparency,
   LabelSwitchComponent,
-  RadioWordwrap
+  RadioWordwrap,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
@@ -242,7 +243,8 @@ class FlowerComponent extends Component {
       newPlan: true,
       activeKey: "1",
       treat: "",
-      resultArr: []
+      resultArr: [],
+      isFoldL: false
     };
 
     this.project_id =
@@ -267,9 +269,14 @@ class FlowerComponent extends Component {
   }
 
   resizeFn = () => {
+    let winWidth = window.screen.width;
+    let centerWidth = winWidth - 790;
     this.setState({
       update: true,
-      width: this.container.clientWidth,
+      width:
+        this.container.clientWidth > centerWidth
+          ? centerWidth
+          : this.container.clientWidth,
       height: this.container.clientHeight
     });
     clearTimeout(this.timer);
@@ -1127,6 +1134,8 @@ class FlowerComponent extends Component {
         json_data.flower_data.forEach((item, index) => {
           selectArr.push(item.sample);
         });
+        let winWidth = window.screen.width;
+        let centerWidth = winWidth - 790;
         this.setState(
           state => ({
             reSet: true,
@@ -1153,7 +1162,10 @@ class FlowerComponent extends Component {
             iconSelectedArr,
             venn_data: json_data.venn_data,
             flower_data: json_data.flower_data,
-            width: this.container.clientWidth,
+            width:
+              this.container.clientWidth > centerWidth
+                ? centerWidth
+                : this.container.clientWidth,
             height: this.container.clientHeight,
             columns: originalObj.columns,
             originalData: originalObj.data,
@@ -1238,6 +1250,39 @@ class FlowerComponent extends Component {
       newPlan: state.newPlan ? false : true
     }));
   };
+
+  resizeChange = () => {
+    let winWidth = window.screen.width;
+    let centerWidth = winWidth - 790;
+    this.setState(
+      {
+        width:
+          this.container.clientWidth > centerWidth
+            ? centerWidth
+            : this.container.clientWidth,
+        height: this.container.clientHeight
+      },
+      () => {
+        console.log(this.state.width);
+        if (this.state.chartSet.plot_mode === "flower") {
+          this.flowerUpdate();
+        } else {
+          this.vennFn();
+        }
+      }
+    );
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
   render() {
     const {
       tableTitle,
@@ -1316,7 +1361,13 @@ class FlowerComponent extends Component {
                   >
                     <div
                       id="flower-container"
-                      style={{ height: "100%" }}
+                      style={{
+                        position: "relative",
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        width: this.state.width,
+                        height: "100%"
+                      }}
                       className={chartSet.plot_mode === "flower" ? "" : "hide"}
                     ></div>
                     <div
@@ -1362,6 +1413,10 @@ class FlowerComponent extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               activeKey={activeKey}

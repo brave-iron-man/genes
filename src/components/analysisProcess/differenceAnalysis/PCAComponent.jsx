@@ -38,7 +38,8 @@ import {
   SelectAnalysisComponent,
   ColpickComponent,
   InputAddonComponent,
-  SelectOwnComponent
+  SelectOwnComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { pcoaAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -353,7 +354,8 @@ class PcoaAnalysis extends Component {
       treat: "",
       resultArr: [],
       level: "genus",
-      c_level: "0.95"
+      c_level: "0.95",
+      isFold: false
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -501,9 +503,17 @@ class PcoaAnalysis extends Component {
     } = this.state;
     this.processData();
     // 画X轴
-    d3.select(".xAxis-pca").call(this.xAxis);
+    d3.select(".xAxis-pca")
+      .attr(
+        "transform",
+        "translate(" + padding.left + ", " + (height - padding.top) + ")"
+      )
+      .call(this.xAxis);
     // 画Y轴
-    d3.select(".yAxis-pca").call(this.yAxis);
+    d3.select(".yAxis-pca")
+      .attr("class", "yAxis-pca")
+      .attr("transform", "translate(" + padding.left + ", " + padding.top + ")")
+      .call(this.yAxis);
     // 主题
     d3.select(".t-title-pca text")
       .text(`${themeSet.main_title}`)
@@ -2396,32 +2406,33 @@ class PcoaAnalysis extends Component {
       jmap: jmap,
       level: level,
       c_level: c_level
-    }).then(res => {
-      if (res && res.data && res.data.code === 2000) {
+    })
+      .then(res => {
+        if (res && res.data && res.data.code === 2000) {
+          this.setState({
+            recordValue: res.data.rnumber
+          });
+          this.pcaPlot(
+            {
+              project_id: this.project_id,
+              record: res.data.rnumber
+            },
+            "exist"
+          );
+          message.success(`分析成功！记录号为：${res.data.rnumber}`);
+        } else {
+          message.error(res.data.message);
+        }
         this.setState({
-          recordValue: res.data.rnumber
+          runBool: false
         });
-        this.pcaPlot(
-          {
-            project_id: this.project_id,
-            record: res.data.rnumber
-          },
-          "exist"
-        );
-        message.success(`分析成功！记录号为：${res.data.rnumber}`);
-      } else {
-        message.error(res.data.message);
-      }
-      this.setState({
-        runBool: false
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+        message.error("运行失败，请重新提交！");
       });
-    })
-    .catch(err => {
-      this.setState({
-        runBool: false
-      });
-      message.error("运行失败，请重新提交！");
-    })
   };
 
   pcaPlot = (params, type) => {
@@ -2572,6 +2583,33 @@ class PcoaAnalysis extends Component {
     this.setState(state => ({
       newPlan: state.newPlan ? false : true
     }));
+  };
+
+  resizeChange = () => {
+    this.setState(
+      {
+        width: this.container.clientWidth,
+        height: this.container.clientHeight - 20
+      },
+      () => {
+        if (this.state.chartSet.selectValue === "PCA") {
+          this.chartUpdate();
+        } else {
+          this.scatterUpdate();
+        }
+      }
+    );
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   render() {
@@ -2829,6 +2867,10 @@ class PcoaAnalysis extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               onChange={key => {

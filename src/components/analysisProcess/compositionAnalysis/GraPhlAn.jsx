@@ -24,7 +24,8 @@ import {
   ColpickComponent,
   MultiSelectComponent,
   SelectIconColumnComponent,
-  valueArr
+  valueArr,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -215,6 +216,7 @@ class GraPhlAn extends Component {
       markerNameArr: ["none"],
       runBool: false,
       updateBool: false,
+      isFold: false,
       chartSet: {
         ...chartSet
       },
@@ -740,7 +742,7 @@ class GraPhlAn extends Component {
             });
           }
         );
-        if (type) {
+        if (type && type !== "reload") {
           message.success("更新任务已提交，请稍后选择刷新！");
         }
       } else {
@@ -902,6 +904,31 @@ class GraPhlAn extends Component {
       newPlan: state.newPlan ? false : true
     }));
   };
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState({
+          width: clientWidth * 1.0,
+          height: clientHeight * 0.8
+        });
+      }
+    }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       reSet,
@@ -1000,6 +1027,8 @@ class GraPhlAn extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        refresh: true,
+                        spinTime: 1000,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
@@ -1007,7 +1036,17 @@ class GraPhlAn extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        reload: () => {
+                          this.phytreeRecord(
+                            {
+                              project_id: this.project_id,
+                              record:
+                                recordValue === "origin" ? null : recordValue
+                            },
+                            "reload"
+                          );
+                        }
                       }}
                     />
                   </div>
@@ -1136,6 +1175,10 @@ class GraPhlAn extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               onChange={key => {

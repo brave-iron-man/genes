@@ -27,7 +27,8 @@ import {
   ColpickComponent,
   RadioComponent,
   Transparency,
-  CheckboxComponent
+  CheckboxComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -128,6 +129,8 @@ class SpeciesAccumulationCurve extends Component {
       color: "#ffff00",
       opacity: 1,
       runBool: false,
+      isFold: false,
+
       chartSet: {
         type: "boxplot",
         add_grid: true,
@@ -927,6 +930,35 @@ class SpeciesAccumulationCurve extends Component {
       [params.type]: params.value
     });
   };
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 1.0,
+            height: clientHeight * 0.8
+          },
+          () => {
+            this.highchartsFn();
+          }
+        );
+      }
+    }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
   render() {
     const {
       loading,
@@ -956,7 +988,7 @@ class SpeciesAccumulationCurve extends Component {
           secondTitle="物种累积曲线"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div className="left-process-content" id="left-process-content">
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
@@ -996,7 +1028,8 @@ class SpeciesAccumulationCurve extends Component {
                     id="highcharts-accumlation"
                     style={{
                       width: "auto",
-                      height: "calc(100% - 52px)"
+                      height: "calc(100% - 52px)",
+                      paddingBottom: 10
                     }}
                   ></div>
                   {/* </div> */}
@@ -1039,6 +1072,10 @@ class SpeciesAccumulationCurve extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               onChange={key => {

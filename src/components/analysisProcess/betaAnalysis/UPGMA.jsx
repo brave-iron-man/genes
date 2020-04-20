@@ -21,7 +21,8 @@ import {
   SelectAnalysisComponent,
   RadioWordwrap,
   ColpickComponent,
-  InputAddonComponent
+  InputAddonComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -138,6 +139,7 @@ class UPGMA extends Component {
     super(props);
     this.state = {
       reSet: false,
+      isFold: false,
       chartSet: {
         ...chartSet
       },
@@ -628,7 +630,29 @@ class UPGMA extends Component {
       newPlan: state.newPlan ? false : true
     }));
   };
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState({
+          width: clientWidth * 1.0,
+          height: clientHeight * 0.8
+        });
+      }
+    }
+  };
 
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
   render() {
     const {
       recordValue,
@@ -658,7 +682,7 @@ class UPGMA extends Component {
           secondTitle="层次聚类分析"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div className="left-process-content" id="left-process-content">
             <Tabs defaultActiveKey="1">
               <TabPane
                 tab={
@@ -769,6 +793,10 @@ class UPGMA extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               onChange={key => {

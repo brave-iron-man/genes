@@ -84,7 +84,8 @@ export default class AnalysisSetComponent extends Component {
     recordValue: "origin",
     newPlan: true,
     renameValue: "",
-    selectValue: ""
+    selectValue: "",
+    spin: false
   };
 
   componentDidMount() {
@@ -101,6 +102,9 @@ export default class AnalysisSetComponent extends Component {
     if (prevProps.recordValue !== recordValue) {
       this.recordList("record");
     }
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
   }
   // 获取分析记录
   recordList = type => {
@@ -157,9 +161,31 @@ export default class AnalysisSetComponent extends Component {
     });
   };
 
+  // 旋转时间
+  spinTimeFn = () => {
+    const { spinTime } = this.props;
+    clearTimeout(this.timer);
+    this.setState({
+      spin: true
+    });
+    this.timer = setTimeout(
+      () => {
+        this.setState({
+          spin: false
+        });
+        clearTimeout(this.timer);
+      },
+      spinTime ? spinTime : 3000
+    );
+  };
   // 重载
   reload = () => {
-    this.recordList();
+    let { spin } = this.state;
+    if (spin) return;
+    this.spinTimeFn();
+    if (!this.props.recordswitch) {
+      this.recordList();
+    }
     this.props.reload && this.props.reload();
   };
 
@@ -216,7 +242,7 @@ export default class AnalysisSetComponent extends Component {
       qzv,
       refresh
     } = this.props;
-    const { recordArr, recordValue, renameValue } = this.state;
+    const { recordArr, recordValue, renameValue, spin } = this.state;
     return (
       <div className="analysis-record-component">
         <div style={style.box}>
@@ -266,6 +292,7 @@ export default class AnalysisSetComponent extends Component {
               <Tooltip placement="top" title="重新加载">
                 <Icon
                   type="sync"
+                  spin={spin}
                   onClick={this.reload}
                   style={
                     refresh
