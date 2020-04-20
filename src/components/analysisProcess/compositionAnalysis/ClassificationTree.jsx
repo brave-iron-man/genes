@@ -632,7 +632,7 @@ class ClassificationTree extends Component {
                     height: "100%"
                   }}
                 >
-                  <div style={{ marginBottom: 20 }}>
+                  <div style={{ position: "relative", marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
                         refresh: true,
@@ -643,10 +643,16 @@ class ClassificationTree extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        reload: () => {
+                          this.taxaRecord({
+                            project_id: this.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          });
+                        }
                       }}
                     />
-
                     <Zmage src={img_data} style={{ width: "100%" }} />
                   </div>
                 </div>
@@ -739,6 +745,10 @@ class ClassificationTree extends Component {
                             this.selectChange("abund_top", e.target.value),
                           inputStyle: {
                             width: 179
+                          },
+                          labelNameStyle: {
+                            color: "rgba(0, 0, 0, 0.4)",
+                            fontWeight: 500
                           },
                           inputAddonStyle: {
                             marginBottom: 20
@@ -916,6 +926,9 @@ class ClassificationTree extends Component {
                               inputStyle: {
                                 width: 219,
                                 marginLeft: 16
+                              },
+                              labelNameStyle: {
+                                fontFamily: "PingFang SC"
                               }
                             }}
                           />
@@ -948,7 +961,8 @@ class ClassificationTree extends Component {
                               labelNameStyle: {
                                 marginRight: 44,
                                 fontWeight: "normal",
-                                color: "rgba(0, 0, 0, 0.6)"
+                                color: "rgba(0, 0, 0, 0.6)",
+                                fontFamily: "PingFang SC"
                               },
                               radioChange: e =>
                                 this.selectChartChange(
@@ -1026,6 +1040,9 @@ class ClassificationTree extends Component {
                               ),
                             placeholder: "取值范围5-50",
                             value: unitSet.label_num,
+                            labelNameStyle: {
+                              fontFamily: "PingFang SC"
+                            },
                             inputStyle: {
                               width: 220,
                               marginLeft: 62
@@ -1063,6 +1080,10 @@ class ClassificationTree extends Component {
                                   "legend_title1"
                                 ),
                               value: legendSet.legend_title1,
+                              labelNameStyle: {
+                                fontFamily: "PingFang SC",
+                                fontWeight: 500
+                              },
                               inputStyle: {
                                 width: 220,
                                 marginLeft: 54
@@ -1081,6 +1102,10 @@ class ClassificationTree extends Component {
                                 "legend_title2"
                               ),
                             value: legendSet.legend_title2,
+                            labelNameStyle: {
+                              fontFamily: "PingFang SC",
+                              fontWeight: 500
+                            },
                             inputStyle: {
                               width: 220,
                               marginLeft: 54

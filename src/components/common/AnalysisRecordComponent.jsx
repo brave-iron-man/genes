@@ -40,7 +40,7 @@ const style = {
   syncIcon: {
     fontSize: 18,
     verticalAlign: "middle",
-    marginLeft: 9,
+    marginRight: 10,
     cursor: "pointer"
   },
   icon: {
@@ -157,6 +157,12 @@ export default class AnalysisSetComponent extends Component {
     });
   };
 
+  // 重载
+  reload = () => {
+    this.recordList();
+    this.props.reload && this.props.reload();
+  };
+
   // 样品选择
   renameSelect = value => {
     this.setState({
@@ -253,18 +259,21 @@ export default class AnalysisSetComponent extends Component {
                 </Select.Option>
               ))}
             </Select>
-            <Icon
-              type="sync"
-              style={
-                refresh
-                  ? style.syncIcon
-                  : { ...style.syncIcon, display: "none" }
-              }
-            />
           </div>
 
           <div style={{ ...style.flex, ...style.alignCenter }}>
             <div style={{ display: "flex" }}>
+              <Tooltip placement="top" title="重新加载">
+                <Icon
+                  type="sync"
+                  onClick={this.reload}
+                  style={
+                    refresh
+                      ? style.syncIcon
+                      : { ...style.syncIcon, display: "none" }
+                  }
+                />
+              </Tooltip>
               {qzv ? (
                 <Popover
                   content={
