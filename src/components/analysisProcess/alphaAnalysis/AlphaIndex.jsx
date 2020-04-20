@@ -656,7 +656,8 @@ class AlphaIndex extends Component {
     });
     let params = {
       project_id: this.state.project_id,
-      record: this.state.recordValue,
+      record:
+        this.state.recordValue === "origin" ? null : this.state.recordValue,
       plot_para: Object.assign(
         {},
         chartSet,

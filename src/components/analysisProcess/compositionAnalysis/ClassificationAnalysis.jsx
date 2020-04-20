@@ -445,9 +445,7 @@ class ClassificationAnalysis extends Component {
     const color = valueArr[chartSet.color_name];
     const eventsArrReverse = eventsArr.reverse();
 
-    d3.select(".bar-container")
-      .select("svg")
-      .remove();
+    d3.select(".bar-container").select("svg").remove();
 
     const svg = d3
       .select(".bar-container")
@@ -474,8 +472,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} 25)`
+        `translate(${
+          (width - margin.right - margin.left) / 2 + margin.left
+        } 25)`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -505,8 +504,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} ${height - margin.bottom / 2 + 30})`
+        `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
+          height - margin.bottom / 2 + 30
+        })`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -520,13 +520,9 @@ class ClassificationAnalysis extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container")
-      .select("path")
-      .attr("stroke", "#999999");
+    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
 
-    d3.select(".xaxis-container")
-      .selectAll("line")
-      .attr("stroke-width", "0");
+    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -597,7 +593,7 @@ class ClassificationAnalysis extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d + "%");
         })
-        .on("mousemove", function() {
+        .on("mousemove", function () {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -683,9 +679,7 @@ class ClassificationAnalysis extends Component {
     const color = valueArr[chartSet.color_name];
 
     let legend = d3.select(".legend-container");
-    d3.select(".legend-container")
-      .selectAll("g")
-      .remove();
+    d3.select(".legend-container").selectAll("g").remove();
 
     if (legend_pos !== "bottom") {
       d3.select(".legend-container").attr(
@@ -716,14 +710,12 @@ class ClassificationAnalysis extends Component {
 
         this.timeOut = setTimeout(() => {
           legend_items
-            .on("mouseover", function(e) {
+            .on("mouseover", function (e) {
               const arr = [...samples],
                 arr_backup = [...samples],
                 id = d3.select(this).attr("id");
               arr.splice(arr.indexOf(id), 1);
-              d3.select(this)
-                .select("text")
-                .attr("font-weight", "bold");
+              d3.select(this).select("text").attr("font-weight", "bold");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -737,11 +729,9 @@ class ClassificationAnalysis extends Component {
                   .attr("fill-opacity", 0);
               }
             })
-            .on("mouseout", function() {
+            .on("mouseout", function () {
               const arr = [...samples];
-              d3.select(this)
-                .select("text")
-                .attr("font-weight", "normal");
+              d3.select(this).select("text").attr("font-weight", "normal");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -887,6 +877,11 @@ class ClassificationAnalysis extends Component {
       xLines_path
         .selectAll("text")
         .attr("text-anchor", "middle")
+        .attr("transform", `rotate(${rotate} ${0} ${0})`);
+    } else if (rotate === "30") {
+      xLines_path
+        .selectAll("text")
+        .attr("text-anchor", "start")
         .attr("transform", `rotate(${rotate} ${0} ${0})`);
     } else {
       xLines_path
@@ -1125,7 +1120,7 @@ class ClassificationAnalysis extends Component {
                       renameArr,
                       showHideRename: this.showRename,
                       rename: true,
-                      qzv: false,
+                      qzv: true,
                       qzvClick: this.qzvClick
                     }}
                   />

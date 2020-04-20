@@ -400,24 +400,24 @@ class GraPhlAn extends Component {
       } else {
         themeSet["main_title_size"] = value;
       }
-    } else if (obj_name === xAxisSet) {
+    } else if (obj_name === "xAxisSet") {
       if (type === "font") {
-        themeSet["x_text_font"] = value;
+        xAxisSet["x_text_font"] = value;
       } else {
-        themeSet["x_text_size"] = value;
+        xAxisSet["x_text_size"] = value;
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["x_title_font"] = value;
+          legendSet["legend_title_font"] = value;
         } else {
-          legendSet["x_title_size"] = value;
+          legendSet["legend_title_size"] = value;
         }
       } else {
         if (type === "font") {
-          legendSet["x_text_font"] = value;
+          legendSet["legend_text_font"] = value;
         } else {
-          legendSet["x_text_size"] = value;
+          legendSet["legend_text_size"] = value;
         }
       }
     }

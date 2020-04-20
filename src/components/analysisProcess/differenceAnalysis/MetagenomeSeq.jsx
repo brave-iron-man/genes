@@ -523,7 +523,8 @@ class MetagenomeSeq extends Component {
     const plot_data = Object.assign({}, themeSet, chartSet, xAxisSet, yAxisSet);
     let params = {
       project_id: this.state.project_id,
-      record: this.state.recordValue,
+      record:
+        this.state.recordValue === "origin" ? null : this.state.recordValue,
       plot_data: plot_data
     };
     handleFetchPostJson("imdiv/metaseq_plot/", params).then(res => {
