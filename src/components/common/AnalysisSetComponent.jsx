@@ -6,6 +6,7 @@ import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
 import { groupTranform } from "../../utils/utils";
 import "../../style/analysisSetComponent";
+import { async } from "q";
 // const flex = {
 //   display: "flex",
 //   justifyContent: "space-between",
@@ -47,7 +48,7 @@ export default class AnalysisSetComponent extends PureComponent {
   }
   componentDidUpdate(prevProps, prevState) {
     let value = this.state.recordValue;
-    let { recordValue, newPlan } = this.props;
+    let { recordValue, newPlan, planArr } = this.props;
     if (recordValue === "origin" && value !== recordValue) {
       this.groupDetail("origin", {
         project_id: this.props.project_id
@@ -84,50 +85,54 @@ export default class AnalysisSetComponent extends PureComponent {
 
   // 获取分组详情
   groupDetail = (type, params) => {
-    handleFetchPostJson(processApi.group_detail, params).then(res => {
-      let obj = {};
-      if (
-        res.data &&
-        res.data.code === 2000 &&
-        typeof res.data.detail === "object"
-      ) {
-        if (type === "record") {
-          obj = {
-            planValue: res.data.detail.treat,
-            groupArr: res.data.detail.arr
-          };
-          this.props.saveAnalysisSet(res.data.detail);
+    handleFetchPostJson(processApi.group_detail, params)
+      .then(res => {
+        let obj = {};
+        if (
+          res.data &&
+          res.data.code === 2000 &&
+          typeof res.data.detail === "object"
+        ) {
+          if (type === "record") {
+            obj = {
+              planValue: res.data.detail.treat,
+              groupArr: res.data.detail.arr
+            };
+            this.props.saveAnalysisSet(res.data.detail);
+          } else {
+            let arr = [];
+            res.data.detail.forEach((item, index) => {
+              arr.push(Object.keys(item)[0]);
+            });
+            obj = {
+              planArr: arr.reverse(),
+              planValue: type === "origin" ? arr[arr.length - 1] : arr[0],
+              planOrigin: res.data.detail,
+              groupArr: groupTranform(
+                type === "origin"
+                  ? res.data.detail[0]
+                  : res.data.detail[arr.length - 1]
+              )
+            };
+            this.props.saveAnalysisSet({
+              treat: obj.planValue,
+              arr: obj.groupArr
+            });
+          }
         } else {
-          let arr = [];
-          res.data.detail.forEach((item, index) => {
-            arr.push(Object.keys(item)[0]);
-          });
-          obj = {
-            planArr: arr.reverse(),
-            planValue: type === "origin" ? arr[arr.length - 1] : arr[0],
-            planOrigin: res.data.detail,
-            groupArr: groupTranform(
-              type === "origin"
-                ? res.data.detail[0]
-                : res.data.detail[arr.length - 1]
-            )
-          };
-          this.props.saveAnalysisSet({
-            treat: obj.planValue,
-            arr: obj.groupArr
-          });
+          message.error(
+            res.data.code === 2000 ? res.data.detail : res.data.message
+          );
         }
-      } else {
-        message.error(
-          res.data.code === 2000 ? res.data.detail : res.data.message
-        );
-      }
-      this.setState({
-        ...obj,
-        newPlan: this.props.newPlan,
-        recordValue: this.props.recordValue
+        this.setState({
+          ...obj,
+          newPlan: this.props.newPlan,
+          recordValue: this.props.recordValue
+        });
+      })
+      .catch(err => {
+        console.log(err);
       });
-    });
   };
 
   // 选择分组方案

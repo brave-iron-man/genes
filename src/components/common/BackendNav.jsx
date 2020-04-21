@@ -1,8 +1,9 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
-import { Input, Icon } from "antd";
+import { Input, Icon, Popover } from "antd";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
+import { IconFont } from "../common/IconFontComponent";
 import LoginInfo from "./LoginInfo";
 import $ from "jquery";
 import "../../style/backendNav";
@@ -83,14 +84,18 @@ class BackendNav extends Component {
         <div className="bn-flex">
           <div className="bn-flex-item1">
             <Link to="/">
-              <img
+              <IconFont
+                icon="icon-logo_white"
+                style={{ color: "#fff", fontSize: 31 }}
+              />
+              {/* <img
                 src={require("../../logo_2.svg")}
                 style={{ height: 32 }}
-                // src={require("../../image/logo.png")}
+                src={require("../../image/logo.png")}
                 alt=""
-                // onClick={this.goHome}
+                onClick={this.goHome}
                 className="bn-logo"
-              />
+              /> */}
             </Link>
             {/* <Search placeholder="搜索功能暂未开放" className="search" /> */}
           </div>
@@ -130,8 +135,23 @@ class BackendNav extends Component {
             </div>
           </div>
           <div
-            className={`bn-flex-item2${this.state.login ? " show" : " hide"}`}
+            className={`bn-flex-item2 bn-flex-info${
+              this.state.login ? "" : " hide"
+            }`}
           >
+            <Popover placement="bottom" content={<div>项目中心</div>}>
+              <span
+                style={{
+                  position: "relative",
+                  zIndex: 9999,
+                  marginRight: 30,
+                  cursor: "pointer"
+                }}
+                onClick={() => history.push("/project/overview")}
+              >
+                <IconFont icon="icon-project1" style={{ color: "#fff" }} />
+              </span>
+            </Popover>
             <div
               className={`bn-login${
                 (this.props.userInfo && this.props.userInfo.avatar) ||

@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-02-25 16:36:53
+ * @Last Modified time: 2020-04-21 18:17:18
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -87,6 +87,7 @@ export default {
   previewplot: "plot/previewplot/", //绘图预览
   person_data: "plot/person_data/", //云端个人数据目录获取
   public_data: "plot/public_data/", //云端公共数据目录获取
+  project_data: "plot/project_data/", // 项目数据
   select_pdata: "plot/select_pdata/", //选择云端个人数据
   barplot_yun: "plot/barplot_yun/", //柱状图使用云端数据绘图
   pieplot_yun: "plot/pieplot_yun/", //饼状图使用云端数据绘图

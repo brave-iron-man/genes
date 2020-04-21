@@ -1,9 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { storageFn } from "../../utils/utils";
-import { Icon } from "antd";
+import { Icon, Popover } from "antd";
 import LoginInfo from "../common/LoginInfo";
 import { history } from "../../App";
+import { IconFont } from "../common/IconFontComponent";
 import $ from "jquery";
 import "../../style/homeNav";
 
@@ -88,15 +89,19 @@ class HomeNav extends React.Component {
       <div className="home-nav">
         <div className={`h-nav ${this.props.class ? this.props.class : ""}`}>
           {/* logo */}
-          <Link to="/chart" style={{ marginLeft: "0" }}>
-            <img
+          <Link to="/" style={{ marginLeft: "0" }}>
+            <IconFont
+              icon="icon-logo_white"
+              style={{ color: "#fff", fontSize: 31 }}
+            />
+            {/* <img
               src={require("../../logo_2.svg")}
               style={{ height: 32 }}
-              // src={require("../../image/logo.png")}
+              src={require("../../image/logo.png")}
               alt=""
-              // onClick={this.reloadFn}
+              onClick={this.reloadFn}
               className="h-logo"
-            />
+            /> */}
           </Link>
           {this.props.isClassroom ? (
             <div className="classroom-button-list">
@@ -134,11 +139,23 @@ class HomeNav extends React.Component {
               </div>
             </div>
           </div>
-          <div className={`h-login${this.state.login ? " show" : " hide"}`}>
+
+          <div className={`h-login${this.state.login ? "" : " hide"}`}>
             {/* 个人信息头像 */}
-            <div
-              className={`h-login-header${this.state.img ? " show" : " hide"}`}
-            >
+            <Popover placement="bottom" content={<div>项目中心</div>}>
+              <span
+                style={{
+                  position: "relative",
+                  zIndex: 9999,
+                  marginRight: 30,
+                  cursor: "pointer"
+                }}
+                onClick={() => history.push("/project/overview")}
+              >
+                <IconFont icon="icon-project1" style={{ color: "#fff" }} />
+              </span>
+            </Popover>
+            <div className={`h-login-header${this.state.img ? "" : " hide"}`}>
               <img src={this.state.img} alt="" className="h-login-portrait" />
               <Icon type="caret-down" className="h-icon transition" />
             </div>

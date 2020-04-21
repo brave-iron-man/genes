@@ -1,9 +1,41 @@
 import React, { Component } from "react";
 import { history } from "../App";
-import { Carousel } from "antd";
+import { Carousel, Popover } from "antd";
+import { IconFont } from "../components/common/IconFontComponent";
 import HomeNav from "../components/home/HomeNav";
 import $ from "jquery";
 import "../style/home";
+import { time } from "highcharts";
+const consultArr = [
+  {
+    type: "txt",
+    icon: "icon-phone",
+    title: "咨询热线",
+    txt: "4009-202-898",
+    size: {
+      fontSize: 16,
+      position: "relative",
+      top: 2
+    }
+  },
+  {
+    type: "txt",
+    icon: "icon-mailbox",
+    title: "联系邮箱",
+    txt: "gc_support@personalbio.cn",
+    size: {
+      fontSize: 12
+    }
+  },
+  {
+    type: "img",
+    icon: "icon-code",
+    title: "扫码关注",
+    size: {
+      fontSize: 14
+    }
+  }
+];
 class HomePage extends Component {
   componentDidMount() {
     // 第一个banner下的按钮有hover效果
@@ -194,7 +226,7 @@ class HomePage extends Component {
               className="h-modules-item2"
               onClick={() => this.goChart("analysis")}
             >
-              {/* <div className="h-modules-opacity"> */}
+              {/* <ul className="h-modules-opacity"> */}
               <div>
                 <img src={require("../image/analysis.png")} alt="" />
                 <div>
@@ -236,6 +268,70 @@ class HomePage extends Component {
               <div className="h-hover-one"></div> */}
             </li>
           </ul>
+          <Popover
+            placement="left"
+            style={{ height: 234 }}
+            content={
+              <ul>
+                {consultArr.map((item, index) => (
+                  <li key={item.title}>
+                    <div style={{ display: "flex", alignItems: "center" }}>
+                      <IconFont
+                        icon={item.icon}
+                        style={{
+                          color: "#999",
+                          ...item.size
+                        }}
+                      />
+                      <span
+                        style={{
+                          fontSize: 14,
+                          marginLeft: 5,
+                          fontFamily: "PingFang SC",
+                          color: "rgba(0, 0, 0, 0.60)"
+                        }}
+                      >
+                        {item.title}
+                      </span>
+                    </div>
+                    {item.type === "txt" ? (
+                      <div
+                        style={{
+                          fontSize: item.size,
+                          marginTop: 10,
+                          marginLeft: 17,
+                          marginBottom: 10,
+                          fontFamily: "Helvetica",
+                          color: "rgba(0, 0, 0, 0.80)"
+                        }}
+                      >
+                        {item.txt}
+                      </div>
+                    ) : (
+                      <img
+                        src={require("../image/qrcode.png")}
+                        alt="二维码"
+                        style={{
+                          width: 70,
+                          height: 70,
+                          marginTop: 10,
+                          marginLeft: 17,
+                          marginBottom: 10
+                        }}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            }
+          >
+            <div className="h-modules-consult">
+              <IconFont
+                icon="icon-customer_service"
+                style={{ fontSize: 20, color: "#fff" }}
+              />
+            </div>
+          </Popover>
           <div className="h-modules-bottom">
             2019-2020 genescloud.cn 版权所有{" "}
             <a

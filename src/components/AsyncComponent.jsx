@@ -109,3 +109,27 @@ export function asyncProcessComponent(importComponent) {
 
   return AsyncComponent;
 }
+export function asyncProjectComponent(importComponent) {
+  class AsyncComponent extends Component {
+    constructor(props) {
+      super(props);
+      this.state = {
+        component: null
+      };
+    }
+
+    async componentDidMount() {
+      const { default: component } = await importComponent();
+      this.setState({
+        component: component
+      });
+    }
+
+    render() {
+      const ComponentElement = this.state.component;
+      return ComponentElement ? <ComponentElement {...this.props} /> : null;
+    }
+  }
+
+  return AsyncComponent;
+}

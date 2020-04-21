@@ -514,10 +514,98 @@ const AnalysisProcessRoutes = [
   }
 ];
 
+const projectManageRoutes = [
+  {
+    path: "/overview",
+    name: "项目概况",
+    key: "overview",
+    icon: "icon-application",
+    selected: true
+  },
+  {
+    path: "/projectList",
+    name: "项目列表",
+    key: "projectList",
+    icon: "icon-Item_list",
+    childRoutes: [
+      {
+        path: "/listCloud",
+        name: "云图汇",
+        key: "listCloud",
+        selected: false
+      },
+      {
+        path: "/listAnalysis",
+        name: "云分析",
+        key: "listAnalysis",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/projectData",
+    name: "项目数据",
+    key: "projectData",
+    icon: "icon-project",
+    childRoutes: [
+      {
+        path: "/dataCloud",
+        name: "云图汇",
+        key: "dataCloud",
+        selected: false
+      },
+      {
+        path: "/dataAnalysis",
+        name: "云分析",
+        key: "dataAnalysis",
+        selected: false
+      }
+    ]
+  }
+];
+
+const projectManageOperateRoutes = [
+  ...JSON.parse(JSON.stringify(projectManageRoutes)),
+  {
+    path: "/projectManage",
+    name: "项目管理",
+    key: "projectManage",
+    icon: "icon-project1",
+    childRoutes: [
+      {
+        path: "/operate",
+        name: "运营管理",
+        key: "operate",
+        selected: false
+      }
+    ]
+  }
+];
+const projectManageTecRoutes = [
+  ...JSON.parse(JSON.stringify(projectManageRoutes)),
+  {
+    path: "/projectManage",
+    name: "项目管理",
+    key: "projectManage",
+    icon: "icon-project1",
+    childRoutes: [
+      {
+        path: "/technique",
+        name: "技术管理",
+        key: "technique",
+        selected: false
+      }
+    ]
+  }
+];
+
 export {
   backendRoutesAdmin,
   backendRoutes,
   AnalysisRoutes,
   AnalysisProcessRoutes,
-  backendRoutesManage
+  backendRoutesManage,
+  projectManageRoutes,
+  projectManageOperateRoutes,
+  projectManageTecRoutes
 };

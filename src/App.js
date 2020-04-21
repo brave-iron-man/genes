@@ -13,6 +13,7 @@ import AnalysisProcessContainer from "./containers/AnalysisProcessContainer";
 import CloudClassromContainer from "./containers/CloudClassromContainer";
 import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
 import PrintPreview from "./components/analysisProcess/PrintPreview";
+import ProjectManageContainer from "./containers/ProjectManageContainer";
 import "./style/base";
 
 import { Provider } from "react-redux";
@@ -65,6 +66,7 @@ class App extends Component {
               path="/retrievepassword"
               component={RetrievePasswordContainer}
             />
+            <Route path="/project" component={ProjectManageContainer} />
             {/* <Route path="/UpdateSuccess" component={UpdateSuccess} /> */}
             <Route path="/sportContainer" component={SportContainer} />
             <Redirect to="/home" />

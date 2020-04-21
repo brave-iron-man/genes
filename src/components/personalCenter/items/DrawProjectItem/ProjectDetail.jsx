@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-02-18 15:20:57
+ * @Last Modified time: 2020-04-21 18:44:24
  */
 
 import React, { Component } from "react";
@@ -895,12 +895,12 @@ export default class ProjectDetail extends Component {
               this.props.location.state.img ? " show" : " hide"
             }`}
           />
-          <img
+          {/* <img
             src={require("../../../../image/analysis_img.png")}
             className={`center-img${
               this.props.location.state.type === "technique" ? " show" : " hide"
             }`}
-          />
+          /> */}
           <div className="center-item2">
             <div className="id">{this.props.location.state.project_id}</div>
             <div className="status">
