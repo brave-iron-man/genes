@@ -883,9 +883,8 @@ class ZipiPage extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    height: "500px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}

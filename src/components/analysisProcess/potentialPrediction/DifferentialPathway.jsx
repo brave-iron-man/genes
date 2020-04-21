@@ -1065,15 +1065,7 @@ class DifferentialPathway extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.topn
-      ? {}
-      : {
-          topn: 20,
-          level: "genus",
-          pathway: "1CMET2-PWY"
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });
@@ -1176,9 +1168,8 @@ class DifferentialPathway extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    height: "500px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}

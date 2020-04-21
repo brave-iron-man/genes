@@ -411,16 +411,26 @@ class MetagenomeSeq extends Component {
     const isSamples = newLength.every(item => {
       return item >= 3;
     });
-    if (this.state.groupArr.length < 2) {
-      message.warning("分组数必须大于等于2");
-      return false;
-    }
-    if (group.length < 2) {
-      message.warn("分组数必须≥2");
-      return false;
-    }
+    // if (this.state.groupArr.length < 2) {
+    //   message.warning("分组数必须大于等于2");
+    //   return false;
+    // }
+    // if (group.length < 2) {
+    //   message.warn("分组数必须≥2");
+    //   return false;
+    // }
     if (!isSamples) {
       message.warn("每组的样品数目都要≥3");
+      return false;
+    }
+
+    if (grp_up === "") {
+      message.warn("请选择上调组！");
+      return false;
+    }
+
+    if (grp_down === "") {
+      message.warn("请选择对照组！");
       return false;
     }
 
@@ -502,20 +512,18 @@ class MetagenomeSeq extends Component {
         groupArr.push(item.group);
       }
     });
-    let obj = params.thres
-      ? {}
-      : {
-          calculation: "group",
-          abund_aft: "0",
-          thres: "0.3",
-          grp_up: groupArr[0],
-          grp_down: groupArr[1]
-        };
+    let obj = {};
+    if (params.grp_up) {
+      obj = {};
+    } else {
+      obj["grp_up"] = groupArr[0];
+      obj["grp_down"] = groupArr[1];
+    }
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr,
-      groupArr: groupArr
+      groupArr: groupArr,
+      ...obj
     });
   };
 

@@ -187,13 +187,7 @@ class PICRUSt2 extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.database
-      ? {}
-      : {
-          database: "MetaCyc"
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });

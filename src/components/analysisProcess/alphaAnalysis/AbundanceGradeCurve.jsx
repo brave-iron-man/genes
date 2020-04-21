@@ -116,6 +116,7 @@ class AbundanceGradeCurve extends Component {
       plainOptions: [],
       columns: [],
       dataSource: [],
+      downloadOptions: [],
       columns_backend: [],
       originalData: [],
       loading: false,
@@ -748,7 +749,6 @@ class AbundanceGradeCurve extends Component {
             return d;
           }),
           x_max_value = res.data.table.max_sample;
-
         this.setState(
           {
             x_max_value: x_max_value,
@@ -762,7 +762,13 @@ class AbundanceGradeCurve extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data
+            dataSource: originalResponse.data,
+            downloadOptions: [
+              {
+                down_format: "xls",
+                down_url: res.data.xls.down_url
+              }
+            ]
           },
           () => {
             this.setState({
@@ -781,14 +787,7 @@ class AbundanceGradeCurve extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.scale
-      ? {}
-      : {
-          group: false,
-          scale: "log2"
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });
@@ -848,7 +847,8 @@ class AbundanceGradeCurve extends Component {
       columns,
       loading,
       plainOptions,
-      updateing
+      updateing,
+      downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -892,7 +892,7 @@ class AbundanceGradeCurve extends Component {
                 <div
                   className="project-overview chart-container"
                   style={{
-                    height: "600px",
+                    minHeight: "400px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}
@@ -923,7 +923,9 @@ class AbundanceGradeCurve extends Component {
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
+                    downloadOptions={downloadOptions}
                     fileName="丰度等级统计表"
+                    isQuestion={true}
                   />
                   <TableComponent
                     columns={columns}
@@ -1052,7 +1054,6 @@ class AbundanceGradeCurve extends Component {
                             checked={chartSet.add_grid}
                             checkboxChartChange={this.checkboxChartChange}
                           />
-
                           <SelectComponent
                             labelName="线条宽度"
                             selectOptionsArr={[
@@ -1071,7 +1072,6 @@ class AbundanceGradeCurve extends Component {
                               )
                             }
                           />
-
                           <RadioComponent
                             radioArr={[
                               { value: "group", name: "按组" },
@@ -1177,7 +1177,6 @@ class AbundanceGradeCurve extends Component {
                             );
                           }}
                         />
-
                         <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={yAxisSet.y_text_color}

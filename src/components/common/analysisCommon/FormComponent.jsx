@@ -983,7 +983,12 @@ const flowerArr = [
 ];
 const coloArr = [
   {
-    name: "AAAS",
+    name: "NPG",
+    value: "seventh_color",
+    icon: "icon-npg"
+  },
+  {
+    name: "Science",
     value: "first_color",
     icon: "icon-aaas"
   },
@@ -1003,19 +1008,14 @@ const coloArr = [
     icon: "icon-jama"
   },
   {
-    name: "Report",
+    name: "Report1",
     value: "fifth_color",
     icon: "icon-report"
   },
   {
-    name: "DEF",
+    name: "Report2",
     value: "sixth_color",
     icon: "icon-def-"
-  },
-  {
-    name: "NPG",
-    value: "seventh_color",
-    icon: "icon-npg"
   }
 ];
 
@@ -1703,8 +1703,8 @@ class IconFoldComponent extends Component {
         <div
           style={{
             fontSize: "15px",
-            position: "relative",
-            left: "-20px",
+            position: "absolute",
+            left: "5px",
             top: "280px",
             cursor: "pointer",
             width: "14px",

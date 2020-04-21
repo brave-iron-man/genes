@@ -56,7 +56,7 @@ const chartList = [
   },
   {
     value: "second_image",
-    name: "LAD柱状图"
+    name: "LDA柱状图"
   }
 ];
 
@@ -881,18 +881,7 @@ class LEfSe extends Component {
   saveAnalysisSet1 = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.method
-      ? {}
-      : {
-          method: "0",
-          lda: "2",
-          wilcoxon: "0",
-          wilcoxon_test: "1",
-          abund_pre: "0",
-          calculate: "group"
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr1: arr,
       treat1: params.treat
@@ -902,9 +891,7 @@ class LEfSe extends Component {
   saveAnalysisSet2 = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.method ? {} : {};
     this.setState({
-      ...obj,
       ...other,
       resultArr2: arr,
       treat2: params.treat

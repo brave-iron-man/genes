@@ -260,6 +260,9 @@ class MetabolicPathway extends Component {
         d3.select(".right-rect-container")
           .selectAll("rect")
           .attr("fill", value);
+        d3.select(".right-text-container")
+          .selectAll("text")
+          .attr("fill", value == "#cccccc" ? "#000000" : "#ffffff");
       }
     }
   };
@@ -859,7 +862,7 @@ class MetabolicPathway extends Component {
         return d.rectOriginY + d.rectHeight / 2 + 5;
       })
       .attr("text-anchor", "middle")
-      .attr("fill", "#FFFFFF")
+      .attr("fill", chartSet.panel_color === "#cccccc" ? "#000000" : "#FFFFFF")
       .attr("font-family", "Arial")
       .attr("font-size", "15px");
   };
@@ -948,7 +951,7 @@ class MetabolicPathway extends Component {
         }
 
         //求出刻度的最大值
-        const scale_max = Math.floor(num / scale_other + 1) * scale_other;
+        const scale_max = Math.floor(num / scale_other) * scale_other;
         //求出所有被五整除的数字
         const scale_arr = [];
         for (let i = 0; i <= scale_max; i++) {
@@ -1071,9 +1074,8 @@ class MetabolicPathway extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    height: "600px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}

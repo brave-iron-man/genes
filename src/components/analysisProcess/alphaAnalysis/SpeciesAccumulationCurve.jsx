@@ -199,7 +199,7 @@ class SpeciesAccumulationCurve extends Component {
       xAxisSet,
       yAxisSet
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -265,7 +265,7 @@ class SpeciesAccumulationCurve extends Component {
             fontSize: yAxisSet.y_text_size,
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -1056,6 +1056,7 @@ class SpeciesAccumulationCurve extends Component {
                     downloadOptions={downloadOptions}
                     reSet={reSet}
                     fileName="物种累积曲线表"
+                    isQuestion={true}
                   />
                   <TableComponent
                     columns={columns}
