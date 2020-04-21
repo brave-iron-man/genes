@@ -11,7 +11,8 @@ import {
   valueArr,
   SelectAnalysisComponent,
   RadioAnalysisComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
@@ -55,7 +56,8 @@ class SparseCurve extends Component {
     super(props);
     this.state = {
       chartSet: {
-        color_name: "first_color"
+        color_name: "first_color",
+        add_border: true
       },
       themeSet: {
         main_title: "",
@@ -126,8 +128,8 @@ class SparseCurve extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth,
-            height: clientHeight * 0.8
+            width: clientWidth * 0.9,
+            height: clientHeight
           },
           () => {
             this.createSparseCurve();
@@ -164,6 +166,19 @@ class SparseCurve extends Component {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
     this.createSparseCurve();
+  };
+
+  checkboxChartChange = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["add_border"] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.createSparseCurve();
+      }
+    );
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -343,19 +358,27 @@ class SparseCurve extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-200, x_max_value + 100]);
+      .domain([-200, x_max_value + 500]);
 
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, y_max_value < 1 ? y_max_value + 0.1 : y_max_value]);
+      .domain([0, y_max_value < 1 ? y_max_value + 0.1 : y_max_value + 100]);
 
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
       .tickPadding(6)
-      .tickSizeOuter(0);
-    const yAxis = d3.axisLeft(yScale).ticks(6).tickPadding(6).tickSizeOuter(0);
+      .tickSizeOuter(
+        chartSet.add_border ? margin.top + margin.bottom - height : 0
+      );
+    const yAxis = d3
+      .axisLeft(yScale)
+      .ticks(6)
+      .tickPadding(6)
+      .tickSizeOuter(
+        chartSet.add_border ? margin.left + margin.right - width : 0
+      );
 
     svg
       .append("g")
@@ -884,14 +907,7 @@ class SparseCurve extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.type
-      ? {}
-      : {
-          index: "Chao1",
-          type: "group"
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });
@@ -986,9 +1002,9 @@ class SparseCurve extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    height: "500px",
+                    // minHeight: "420px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}
@@ -1113,6 +1129,12 @@ class SparseCurve extends Component {
                                 "color_name"
                               )
                             }
+                          />
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加边框"
+                            checked={chartSet.add_border}
+                            checkboxChartChange={this.checkboxChartChange}
                           />
                         </div>
                       </div>

@@ -73,7 +73,7 @@ class ClassificationAnalysis extends Component {
         { name: "order", value: "order" },
         { name: "family", value: "family" },
         { name: "genus", value: "genus" },
-        { name: "species", value: "species " }
+        { name: "species", value: "species" }
       ],
       searchValue: "",
       plainOptions: [],
@@ -163,8 +163,8 @@ class ClassificationAnalysis extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 1.0,
-            height: clientHeight * 0.8
+            width: clientWidth,
+            height: clientHeight
           },
           () => {
             this.drawChart();
@@ -1079,16 +1079,7 @@ class ClassificationAnalysis extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.process
-      ? {}
-      : {
-          process: "None",
-          outsort: "inc",
-          top: 20,
-          level: "phylum"
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });
@@ -1215,9 +1206,8 @@ class ClassificationAnalysis extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    height: "600px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}
@@ -1404,7 +1394,7 @@ class ClassificationAnalysis extends Component {
                               { value: false, name: "否" }
                             ]}
                             value={chartSet.latin_italics}
-                            labelName="拉丁文斜体"
+                            labelName="物种名斜体"
                             radioChartChange={value => {
                               this.radioChartChange(value, "latin_italics");
                             }}

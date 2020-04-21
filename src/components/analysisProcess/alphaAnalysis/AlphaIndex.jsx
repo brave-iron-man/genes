@@ -255,6 +255,7 @@ class AlphaIndex extends Component {
   determineClick = type => {
     if (this.state.table_data[type] === undefined) {
       message.warning("暂无此表格!");
+      return false;
     }
     const originalResponse = dataReorganization(this.state.table_data[type]);
     this.setState(
@@ -630,16 +631,7 @@ class AlphaIndex extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.kw
-      ? {}
-      : {
-          kw: "1",
-          dunn: "1",
-          index: [],
-          checkGroup: []
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });

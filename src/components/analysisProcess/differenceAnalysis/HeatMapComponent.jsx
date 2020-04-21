@@ -1514,18 +1514,7 @@ class HeatMapComponent extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.scale
-      ? {}
-      : {
-          clustering_method_cols: "average",
-          clustering_method_rows: "average",
-          TopN: 20,
-          group: "F",
-          scale: "row",
-          level: "genus"
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });
@@ -1701,9 +1690,9 @@ class HeatMapComponent extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    height: "600px",
+                    // height: "600px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Icon, Menu, Dropdown, Checkbox, message } from "antd";
+import { Input, Icon, Menu, Dropdown, Checkbox, message, Tooltip } from "antd";
 import { IconFont } from "../IconFontComponent";
 import { Parser } from "json2csv";
 
@@ -166,6 +166,22 @@ class TableTitleComponent extends Component {
           {this.props.title ? this.props.title : "样本表格"}
         </div>
         <div className="search-content">
+          {this.props.isQuestion && (
+            <div
+              style={{
+                marginRight: "10px",
+                position: "relative",
+                top: "5px",
+                cursor: "pointer"
+              }}
+            >
+              <Tooltip title="本表仅展示部分数据，可点击下载全部数据">
+                <div className="ascs-content-group">
+                  <Icon type="question" />
+                </div>
+              </Tooltip>
+            </div>
+          )}
           <Input
             placeholder="搜索内容"
             prefix={<Icon type="search" />}

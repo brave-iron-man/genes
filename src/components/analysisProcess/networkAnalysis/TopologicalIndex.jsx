@@ -228,6 +228,7 @@ class TopologicalIndex extends Component {
   determineClick = type => {
     if (this.state.table_data[type] === undefined) {
       message.warning("暂无此表格!");
+      return false;
     }
     const originalResponse = dataReorganization(this.state.table_data[type]);
     let table_name = "";

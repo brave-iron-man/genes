@@ -134,7 +134,7 @@ class DifferenceAnalysis extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight * 0.85
+            height: clientHeight * 0.8
           },
           () => {
             this.differenceAnalysis();
@@ -830,14 +830,7 @@ class DifferenceAnalysis extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.method
-      ? {}
-      : {
-          method: "bray_curtis",
-          test: "permanova"
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });
@@ -951,7 +944,7 @@ class DifferenceAnalysis extends Component {
                 <div
                   className="project-overview chart-container"
                   style={{
-                    height: "500px",
+                    minHeight: "400px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}

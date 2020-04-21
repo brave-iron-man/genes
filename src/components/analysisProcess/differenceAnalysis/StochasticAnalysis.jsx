@@ -869,16 +869,7 @@ class StochasticAnalysis extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.scale
-      ? {}
-      : {
-          level: "genus",
-          TopN: 20,
-          group: "F",
-          scale: "row"
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });
@@ -1013,9 +1004,9 @@ class StochasticAnalysis extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    height: "500px",
+                    // height: "500px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}

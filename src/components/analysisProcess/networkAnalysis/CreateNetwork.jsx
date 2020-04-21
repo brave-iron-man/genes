@@ -668,17 +668,7 @@ class CreateNetwork extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    let obj = params.auto_r
-      ? {}
-      : {
-          otu_size: 10,
-          otu_freq: "",
-          auto_r: true,
-          pos_r: 0.6,
-          neg_r: 0.6
-        };
     this.setState({
-      ...obj,
       ...other,
       resultArr: arr
     });
@@ -771,15 +761,15 @@ class CreateNetwork extends Component {
                       renameVisible,
                       renameArr,
                       rename: false,
-                      qzv: false,
-                      isDelete: true
+                      qzv: false
+                      // isDelete: true
                     }}
                   />
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    height: "500px",
+                    // minHeight: "400px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}
