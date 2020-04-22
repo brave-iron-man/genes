@@ -191,7 +191,7 @@ class StochasticAnalysis extends Component {
             ),
             gridSize_W: Number.parseInt(clientWidth * gride),
             gridSize_H: Number.parseInt(clientWidth * gride),
-            rect_W: Number.parseInt(clientWidth * 0.1)
+            rect_W: Number.parseInt(clientWidth * 0.15)
           },
           () => {
             this.createHeatMap();
@@ -462,17 +462,14 @@ class StochasticAnalysis extends Component {
       )
       .style("stroke", "#333333")
       .style("fill", "none")
-      .style("stroke-width", "2px");
+      .style("stroke-width", "1px");
 
     bar_container
       .append("g")
-      .attr(
-        "transform",
-        `translate(${rect_W / 2 + 10},${yLines.length * gridSize_H + 50})`
-      )
+      .attr("transform", `translate(${rect_W / 2 + 10},-15)`)
       .append("text")
       .attr("text-anchor", "middle")
-      .attr("font-size", "18px")
+      .attr("font-size", "15px")
       .text("Importance");
 
     //计算刻度标尺 最大值为0.1 最小值为0  0到0.1 的长度为300 ，所以当长度一般的时候此时的值为0.05

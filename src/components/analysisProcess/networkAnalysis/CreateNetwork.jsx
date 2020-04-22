@@ -511,7 +511,7 @@ class CreateNetwork extends Component {
       .data(this.state.lineArr)
       .enter()
       .append("line")
-      .attr("x1", xScale(chartData[0][0]))
+      .attr("x1", xScale(0))
       .attr("y1", d => {
         return yScale(d.value);
       })

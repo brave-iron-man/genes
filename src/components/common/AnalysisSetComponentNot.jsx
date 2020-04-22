@@ -1,5 +1,5 @@
 import React, { PureComponent } from "react";
-import { Select, Popover, Tooltip, Icon } from "antd";
+import { Select, Popover, Tooltip } from "antd";
 import { IconFont } from "./IconFontComponent";
 import "../../style/analysisSetComponent";
 import { groupTranform } from "../../utils/utils";
@@ -48,8 +48,8 @@ export default class AnalysisSetComponentNot extends PureComponent {
                 ))}
             </Select>
             <Tooltip title="分组方案及详情继承自网络数据记录，不可编辑">
-              <div className="ascs-content-group">
-                <Icon type="question" />
+              <div style={{ marginLeft: "10px", cursor: "pointer" }}>
+                <IconFont icon="icon-doubt" />
               </div>
             </Tooltip>
           </div>

@@ -432,12 +432,15 @@ class ZipiPage extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-0.02, xScale_max + 0.1]);
+      .domain([-0.02, xScale_max + 0.5]);
 
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([yScale_min - 1, yScale_max + 1]);
+      .domain([
+        yScale_min - 1,
+        line[1] > yScale_max ? line[1] + 1 : yScale_max + 1
+      ]);
 
     const xAxis = d3
       .axisBottom(xScale)

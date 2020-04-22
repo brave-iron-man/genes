@@ -218,13 +218,13 @@ class PICRUSt2 extends Component {
     let params;
     if (this.state.recordValue !== "origin") {
       params = {
-        project_: this.state.project_id,
+        project_id: this.state.project_id,
         record: this.state.recordValue,
         file_name: value
       };
     } else {
       params = {
-        project_: this.state.project_id,
+        project_id: this.state.project_id,
         file_name: value
       };
     }

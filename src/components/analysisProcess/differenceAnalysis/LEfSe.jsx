@@ -95,7 +95,7 @@ class LEfSe extends Component {
       wilcoxon_test: "1",
       abund_pre: "0",
       calculate: "group",
-      isDisplay: true,
+      isDisplay: false,
       activeKey: "1",
       chartSet_first: {
         color_name: "first_color", //NPG
@@ -874,7 +874,7 @@ class LEfSe extends Component {
             isDisplay:
               Object.prototype.toString.call(res.data.treat_detail) ===
               "[object Array]"
-                ? true
+                ? false
                 : res.data.treat_detail.arr2
                 ? true
                 : false
