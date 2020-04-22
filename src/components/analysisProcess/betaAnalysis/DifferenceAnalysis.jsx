@@ -17,7 +17,8 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import {
   SelectAnalysisComponent,
   ColpickComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { differenceAnalysis_data } from "../../../utils/collapseData";
@@ -52,14 +53,16 @@ class DifferenceAnalysis extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isinputValue: false,
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
       chartSet: {
-        line_color: "#000000"
+        line_color: "#000000",
+        add_border: true
       },
       themeSet: {
-        main_title: "",
+        main_title: "Distances to ",
         main_title_font: "Arial",
         main_title_size: "12",
         main_title_color: "#000000"
@@ -74,7 +77,7 @@ class DifferenceAnalysis extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "Distance",
         y_title_font: "Arial",
         y_title_size: "12",
         y_text_size: "12",
@@ -182,6 +185,19 @@ class DifferenceAnalysis extends Component {
     );
   };
 
+  checkboxChartChange = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["add_border"] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.differenceAnalysis();
+      }
+    );
+  };
+
   selectChange = (name, value) => {
     this.setState({
       [name]: value
@@ -193,6 +209,7 @@ class DifferenceAnalysis extends Component {
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.select(".main-title-text").text(value);
+      this.state.isinputValue = true;
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
       d3.select(".xAxis-title-text").text(value);
@@ -200,6 +217,11 @@ class DifferenceAnalysis extends Component {
       yAxisSet[name] = value;
       d3.select(".yAxis-title-text").text(value);
     }
+    this.setState({
+      themeSet: themeSet,
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet
+    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -381,13 +403,21 @@ class DifferenceAnalysis extends Component {
       .rangeRound([margin.left, width - margin.right])
       .padding(0);
 
-    const yAxis = d3.axisLeft(yScale).ticks(6).tickPadding(6).tickSizeOuter(0);
+    const yAxis = d3
+      .axisLeft(yScale)
+      .ticks(6)
+      .tickPadding(6)
+      .tickSizeOuter(
+        chartSet.add_border ? margin.left + margin.right - width : 0
+      );
 
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
       .tickPadding(6)
-      .tickSizeOuter(0);
+      .tickSizeOuter(
+        chartSet.add_border ? margin.top + margin.bottom - height : 0
+      );
 
     svg
       .append("g")
@@ -496,7 +526,7 @@ class DifferenceAnalysis extends Component {
         return d.x;
       })
       .attr("r", "3")
-      .attr("cy", 0)
+      .attr("cy", margin.top)
       .transition()
       .duration(1000)
       .attr("cy", d => {
@@ -510,7 +540,7 @@ class DifferenceAnalysis extends Component {
   };
 
   drawBoxMethods = (box_container, item) => {
-    const { linesWidth, rectWidth } = this.state;
+    const { linesWidth, rectWidth, margin } = this.state;
     const lineArr = [];
 
     //计算其余各点的坐标点
@@ -603,11 +633,13 @@ class DifferenceAnalysis extends Component {
       .append("path")
       .attr(
         "d",
-        `M${pathDrop.drop1.x},${0}L${pathDrop.drop2.x},${0}L${
+        `M${pathDrop.drop1.x},${margin.top}L${pathDrop.drop2.x},${margin.top}L${
           pathDrop.drop3.x
-        },${0}L${pathDrop.drop4.x},${0}L${pathDrop.drop5.x},${0}L${
-          pathDrop.drop1.x
-        },${0}${this.getPathMethodsOrigin(lineArr)}`
+        },${margin.top}L${pathDrop.drop4.x},${margin.top}L${pathDrop.drop5.x},${
+          margin.top
+        }L${pathDrop.drop1.x},${margin.top}${this.getPathMethodsOrigin(
+          lineArr
+        )}`
       )
       .transition()
       .duration(1500)
@@ -638,8 +670,9 @@ class DifferenceAnalysis extends Component {
 
   getPathMethodsOrigin = lineArr => {
     let pathStr = "";
+    let margin = this.state.margin;
     lineArr.map(item => {
-      pathStr += `M${item.drop1.x},${0}L${item.drop2.x},${0}`;
+      pathStr += `M${item.drop1.x},${margin.top}L${item.drop2.x},${margin.top}`;
     });
     return pathStr;
   };
@@ -760,12 +793,18 @@ class DifferenceAnalysis extends Component {
         const yScale_max = d3.max(allValue, d => {
           return d;
         });
+        const themeSet = this.state.themeSet;
+        if (this.state.isinputValue) {
+        } else {
+          themeSet["main_title"] = "Distances to " + groupSelect[0];
+        }
         this.setState(
           {
             yScale_max: yScale_max,
             allGroup: allGroup,
             groupSelect: groupSelect,
             selectValue: groupSelect[0],
+            themeSet: themeSet,
             plot_data: plot_data,
             chartData: chartData,
             columns: originalResponse.columns,
@@ -813,17 +852,34 @@ class DifferenceAnalysis extends Component {
     const yScale_max = d3.max(allValue, d => {
       return d;
     });
-    this.setState(
-      {
-        yScale_max: yScale_max,
-        allGroup: allGroup,
-        chartData: chartData,
-        selectValue: value
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
+    if (this.state.isinputValue) {
+      this.setState(
+        {
+          yScale_max: yScale_max,
+          allGroup: allGroup,
+          chartData: chartData,
+          selectValue: value
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      let themeSet = this.state.themeSet;
+      themeSet["main_title"] = "Distances to " + value;
+      this.setState(
+        {
+          yScale_max: yScale_max,
+          allGroup: allGroup,
+          chartData: chartData,
+          selectValue: value,
+          themeSet: themeSet
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    }
   };
 
   // 保留分析设置参数
@@ -944,7 +1000,7 @@ class DifferenceAnalysis extends Component {
                 <div
                   className="project-overview chart-container"
                   style={{
-                    minHeight: "400px",
+                    minHeight: "430px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}
@@ -1083,6 +1139,12 @@ class DifferenceAnalysis extends Component {
                             color_button={"color-button-chartSet"}
                             label_name="图表颜色"
                           />
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加边框"
+                            checked={chartSet.add_border}
+                            checkboxChartChange={this.checkboxChartChange}
+                          />
                         </div>
                       </div>
                     </Panel>
@@ -1103,6 +1165,8 @@ class DifferenceAnalysis extends Component {
                               "main_title"
                             )
                           }
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           fontsizeValue={themeSet.main_title_size}
                           fontValue={themeSet.main_title_font}
                           selecteOtherChange={(value, type) => {
@@ -1124,6 +1188,8 @@ class DifferenceAnalysis extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "xAxisSet", "x_title")
                           }
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
                           fontsizeValue={xAxisSet.x_title_size}
                           fontValue={xAxisSet.x_title_font}
                           selecteOtherChange={(value, type) => {
@@ -1169,6 +1235,8 @@ class DifferenceAnalysis extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
                           fontsizeValue={yAxisSet.y_title_size}
                           fontValue={yAxisSet.y_title_font}
                           selecteOtherChange={(value, type) => {

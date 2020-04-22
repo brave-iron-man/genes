@@ -82,27 +82,42 @@ class TitleModalComponent extends Component {
       isLegend_pos,
       legend_pos,
       isValue,
-      inputValue
+      inputValue,
+      isSubtitle,
+      subtitle
     } = this.props;
     return (
       <div className="modal-container modal-top-border">
         <div className="modal-title">{modalTitle}</div>
         <div className="adjustment-form-container">
-          {type !== "tag" &&
-            (isValue ? (
-              <InputOtherComponent
-                labelName="标题"
-                placeholder="请输入图标的标题"
-                inputChartChange={this.props.inputChartChange}
-                value={inputValue}
-              />
-            ) : (
-              <InputComponent
-                labelName="标题"
-                placeholder="请输入图表的标题"
-                inputChartChange={this.props.inputChartChange}
-              />
-            ))}
+          {isSubtitle
+            ? null
+            : type !== "tag" &&
+              (isValue ? (
+                <InputOtherComponent
+                  labelName="标题"
+                  placeholder="请输入图标的标题"
+                  inputChartChange={this.props.inputChartChange}
+                  value={inputValue}
+                />
+              ) : (
+                <InputComponent
+                  labelName="标题"
+                  placeholder="请输入图表的标题"
+                  inputChartChange={this.props.inputChartChange}
+                />
+              ))}
+          {isSubtitle ? (
+            <RadioComponent
+              radioArr={[
+                { value: true, name: "有" },
+                { value: false, name: "无" }
+              ]}
+              value={subtitle}
+              labelName="标题"
+              radioChartChange={this.props.radioChartChange}
+            />
+          ) : null}
 
           <SelectOtherComponent
             fontSelectOptionsArr={

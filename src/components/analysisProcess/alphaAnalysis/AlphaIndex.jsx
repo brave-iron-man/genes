@@ -202,10 +202,17 @@ class AlphaIndex extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         const optionsWithDisabled = this.state.optionsWithDisabled;
+        const checkGroup = this.state.checkGroup;
         optionsWithDisabled[1]["disabled"] = !res.data.tag;
+        optionsWithDisabled.forEach(item => {
+          if (!item.disabled) {
+            checkGroup.push(item.value);
+          }
+        });
         this.setState(
           {
-            optionsWithDisabled: optionsWithDisabled
+            optionsWithDisabled: optionsWithDisabled,
+            checkGroup: checkGroup
           },
           () => {
             this.sequence({

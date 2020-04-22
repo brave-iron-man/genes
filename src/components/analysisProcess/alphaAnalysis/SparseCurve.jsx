@@ -650,7 +650,7 @@ class SparseCurve extends Component {
   };
 
   drawBoxMethods = (box_container_detail, item, index) => {
-    const { linesWidth, rectWidth, chartSet } = this.state;
+    const { linesWidth, rectWidth, chartSet, margin } = this.state;
     const lineArr = [];
 
     //计算其余各点的坐标点
@@ -743,11 +743,13 @@ class SparseCurve extends Component {
       .append("path")
       .attr(
         "d",
-        `M${pathDrop.drop1.x},${0}L${pathDrop.drop2.x},${0}L${
+        `M${pathDrop.drop1.x},${margin.top}L${pathDrop.drop2.x},${margin.top}L${
           pathDrop.drop3.x
-        },${0}L${pathDrop.drop4.x},${0}L${pathDrop.drop5.x},${0}L${
-          pathDrop.drop1.x
-        },${0}${this.getPathMethodsOrigin(lineArr)}`
+        },${margin.top}L${pathDrop.drop4.x},${margin.top}L${pathDrop.drop5.x},${
+          margin.top
+        }L${pathDrop.drop1.x},${margin.top}${this.getPathMethodsOrigin(
+          lineArr
+        )}`
       )
       .on("mouseover", function (e) {
         // console.log(this);
@@ -780,9 +782,10 @@ class SparseCurve extends Component {
   };
 
   getPathMethodsOrigin = lineArr => {
+    let margin = this.state.margin;
     let pathStr = "";
     lineArr.map(item => {
-      pathStr += `M${item.drop1.x},${0}L${item.drop2.x},${0}`;
+      pathStr += `M${item.drop1.x},${margin.top}L${item.drop2.x},${margin.top}`;
     });
     return pathStr;
   };
