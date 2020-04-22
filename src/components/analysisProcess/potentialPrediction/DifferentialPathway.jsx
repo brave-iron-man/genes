@@ -87,7 +87,7 @@ class DifferentialPathway extends Component {
         y_text_color: "#000000"
       },
       legendSet: {
-        legend_title: "",
+        legend_title: "Significance",
         legend_title_font: "Arial",
         legend_title_size: "12",
         legend_title_color: "#000000",
@@ -148,7 +148,7 @@ class DifferentialPathway extends Component {
         this.setState(
           {
             width: chart_columns.length > 25 ? clientWidth * 1.2 : clientWidth,
-            height: clientHeight
+            height: clientHeight * 1.5
           },
           () => {
             this.createDifferentialPathway();
@@ -284,6 +284,9 @@ class DifferentialPathway extends Component {
     } else {
       legendSet[name] = value;
       d3.select(".legend-title-text").text(value);
+      this.setState({
+        legendSet: legendSet
+      });
     }
   };
 
@@ -1482,6 +1485,8 @@ class DifferentialPathway extends Component {
                               "legend_title"
                             )
                           }
+                          isValue={true}
+                          inputValue={legendSet.legend_title}
                           fontsizeValue={legendSet.legend_title_size}
                           fontValue={legendSet.legend_title_font}
                           selecteOtherChange={(value, type) => {

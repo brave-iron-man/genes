@@ -334,6 +334,12 @@ class MetabolicPathwayAnalysis extends Component {
       legendSet[name] = value;
       d3.select(".legend-title-text").text(value);
     }
+    this.setState({
+      themeSet: themeSet,
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet,
+      legendSet: legendSet
+    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -1284,6 +1290,8 @@ class MetabolicPathwayAnalysis extends Component {
                               "legend_title"
                             )
                           }
+                          isValue={true}
+                          inputValue={legendSet.legend_title}
                           fontsizeValue={legendSet.legend_title_size}
                           fontValue={legendSet.legend_title_font}
                           selecteOtherChange={(value, type) => {
