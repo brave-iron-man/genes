@@ -119,7 +119,7 @@ export default class LeftNav extends Component {
           {backendRoutes.map(val =>
             !val.childRoutes ? (
               <Menu.Item key={val.key}>
-                <div className="">
+                <div style={{ marginLeft: -4 }}>
                   <Link
                     to={`/${this.props.navType}${val.path}`}
                     style={{ color: "#fff", display: "block" }}
