@@ -1941,8 +1941,8 @@ class PcoaAnalysis extends Component {
     });
     handleFetchPostJson(processApi.nmds_plot, params).then(res => {
       if (res.data && res.data.code === 2000) {
-        let matrixData = res.data.table.table_data || [];
-        let sampleData = res.data.show_data || [];
+        let matrixData = res.data.show_data || [];
+        let sampleData = res.data.table.table_data || [];
         let originalMatrix = dataReorganization(matrixData);
         let originalSample = dataReorganization(sampleData);
         res.data.table.list.forEach((item, index) => {

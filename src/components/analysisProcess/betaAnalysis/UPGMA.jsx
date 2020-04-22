@@ -1202,68 +1202,6 @@ class UPGMA extends Component {
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
-                        <TitleModalComponent
-                          modalTitle="分组图例"
-                          isImage={true}
-                          bg_color={legendSet.legend_title_color}
-                          color_button={"color-button-legend-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(
-                              value,
-                              "legendSet",
-                              "legend_title"
-                            )
-                          }
-                          fontsizeValue={legendSet.legend_title_size}
-                          fontValue={legendSet.legend_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "legendSet",
-                              "title"
-                            );
-                          }}
-                        />
-                        <MultiSelectComponent
-                          {...{
-                            labelName: "标签字体",
-                            selectLeftValue: legendSet.legend_text_font,
-                            selectRightValue: legendSet.legend_text_size,
-                            selectLeftArr: fontFamilyArr,
-                            selectRightArr: ["10", "11", "12", "13", "14"],
-                            selectLeftChange: value =>
-                              this.selecteOtherChange(
-                                value,
-                                "font",
-                                "legendSet",
-                                "species"
-                              ),
-                            selectRightChange: value =>
-                              this.selecteOtherChange(
-                                value,
-                                "size",
-                                "legendSet",
-                                "species"
-                              ),
-                            selectStyle: {
-                              marginLeft: 34
-                            },
-                            selectLeftStyle: {
-                              fontWeight: "normal"
-                            },
-                            selectRightStyle: {
-                              fontWeight: "normal"
-                            }
-                          }}
-                        />
-                        <div className="adjustment-form-container">
-                          <ColpickComponent
-                            bg_color={legendSet.legend_text_color}
-                            color_button={"color-button-legend-species"}
-                            label_name="颜色"
-                          />
-                        </div>
                         {/* 物种图例 */}
                         <TitleModalComponent
                           modalTitle="物种图例"
@@ -1324,6 +1262,68 @@ class UPGMA extends Component {
                           <ColpickComponent
                             bg_color={legendSet.legend_text_color2}
                             color_button={"color-button-legend-group"}
+                            label_name="颜色"
+                          />
+                        </div>
+                        <TitleModalComponent
+                          modalTitle="分组图例"
+                          isImage={true}
+                          bg_color={legendSet.legend_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title"
+                            )
+                          }
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "标签字体",
+                            selectLeftValue: legendSet.legend_text_font,
+                            selectRightValue: legendSet.legend_text_size,
+                            selectLeftArr: fontFamilyArr,
+                            selectRightArr: ["10", "11", "12", "13", "14"],
+                            selectLeftChange: value =>
+                              this.selecteOtherChange(
+                                value,
+                                "font",
+                                "legendSet",
+                                "species"
+                              ),
+                            selectRightChange: value =>
+                              this.selecteOtherChange(
+                                value,
+                                "size",
+                                "legendSet",
+                                "species"
+                              ),
+                            selectStyle: {
+                              marginLeft: 34
+                            },
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            bg_color={legendSet.legend_text_color}
+                            color_button={"color-button-legend-species"}
                             label_name="颜色"
                           />
                         </div>
