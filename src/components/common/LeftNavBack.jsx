@@ -56,7 +56,8 @@ export default class LeftNav extends Component {
     super(props);
     this.state = {
       backendRoutes: props.backendRoutes,
-      defaultOpenKeys: [],
+      defaultOpenKeys:
+        props.openKeysArr && props.openKeysArr.length ? props.openKeysArr : [],
       openKeys: props.navType,
       openMenus: "menuChange" + props.navType
     };
@@ -97,7 +98,7 @@ export default class LeftNav extends Component {
   };
 
   render() {
-    const { backendRoutes } = this.state;
+    const { backendRoutes, defaultOpenKeys } = this.state;
     return (
       <div className="left-nav">
         <Menu
@@ -108,11 +109,12 @@ export default class LeftNav extends Component {
               this.props.props.location.pathname.split("/").length - 1
             ]
           ]}
-          defaultOpenKeys={
-            sessionStorage.getItem(this.state.openMenus)
-              ? JSON.parse(sessionStorage.getItem(this.state.openMenus))
-              : []
-          }
+          // defaultOpenKeys={
+          //   sessionStorage.getItem(this.state.openMenus)
+          //     ? JSON.parse(sessionStorage.getItem(this.state.openMenus))
+          //     : []
+          // }
+          defaultOpenKeys={defaultOpenKeys}
           onClick={this.menuFn}
           onOpenChange={this.openChange}
         >

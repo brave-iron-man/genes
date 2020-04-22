@@ -483,7 +483,7 @@ class FunctionalUnit extends Component {
           xyArr.indexOf(xAxisSet.x_title) !== -1
             ? chartSet.xValue
             : xAxisSet.x_title
-        }[${title[startIndex]}]`
+        } [${title[startIndex]}%]`
       )
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
       .attr("y", `${height - 10}`)
@@ -498,7 +498,7 @@ class FunctionalUnit extends Component {
           xyArr.indexOf(yAxisSet.y_title) !== -1
             ? chartSet.yValue
             : yAxisSet.y_title
-        }[${title[endIndex]}]`
+        } [${title[endIndex]}%]`
       )
       .attr("x", -height / 2)
       .attr("y", "20")
@@ -645,10 +645,10 @@ class FunctionalUnit extends Component {
       d3.select(".t-title-pca text").text(value);
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-      d3.select(".x-title-pca text").text(`${value}[${title[startIndex]}]`);
+      d3.select(".x-title-pca text").text(`${value} [${title[startIndex]}%]`);
     } else {
       yAxisSet[name] = value;
-      d3.select(".y-title-pca text").text(`${value}[${title[endIndex]}]`);
+      d3.select(".y-title-pca text").text(`${value} [${title[endIndex]}%]`);
     }
     this.setState({
       themeSet,
@@ -1657,7 +1657,7 @@ class FunctionalUnit extends Component {
       .attr("class", "x-title-pca");
     xAxisTitle
       .append("text")
-      .text(`${xAxisSet.x_title}[${title[startIndex]}]`)
+      .text(`${xAxisSet.x_title} [${title[startIndex]}%]`)
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
       .attr("y", `${height - 10}`)
       .attr("text-anchor", "middle")
@@ -1674,7 +1674,7 @@ class FunctionalUnit extends Component {
       .attr("class", "y-title-pca");
     yAxisTitle
       .append("text")
-      .text(`${yAxisSet.y_title}[${title[endIndex]}]`)
+      .text(`${yAxisSet.y_title} [${title[endIndex]}%]`)
       // .attr("x", "10")
       // .attr("y", "51%")
       .attr("x", -height / 2)
@@ -2478,6 +2478,8 @@ class FunctionalUnit extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="文本样式"
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button"}
                           inputChartChange={value =>
@@ -2503,6 +2505,8 @@ class FunctionalUnit extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="标题样式"
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
                           bg_color={xAxisSet.x_title_color}
                           color_button={"color-button-xAxis-title"}
                           inputChartChange={value =>
@@ -2548,6 +2552,8 @@ class FunctionalUnit extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="标题样式"
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
                           bg_color={yAxisSet.y_title_color}
                           color_button={"color-button-yAxis-title"}
                           inputChartChange={value =>

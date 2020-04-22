@@ -1115,6 +1115,8 @@ class SequentialDenoising extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="文本样式"
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button"}
                           inputChartChange={value =>
@@ -1140,6 +1142,8 @@ class SequentialDenoising extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="标题样式"
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
                           bg_color={xAxisSet.x_title_color}
                           color_button={"color-button-xAxis-title"}
                           inputChartChange={value =>
@@ -1192,6 +1196,8 @@ class SequentialDenoising extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="标题样式"
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
                           bg_color={yAxisSet.y_title_color}
                           color_button={"color-button-yAxis-title"}
                           inputChartChange={value =>

@@ -1670,6 +1670,8 @@ class FlowerComponent extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="文本样式"
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button-theme"}
                           inputChartChange={value =>

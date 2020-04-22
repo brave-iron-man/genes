@@ -31,6 +31,7 @@ export default class ProjectManageContainer extends Component {
                 : projectManageRoutes
             }
             navType="project"
+            openKeysArr={["projectList", "projectData"]}
           />
         </div>
         <div className="backend-center">

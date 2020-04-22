@@ -1885,6 +1885,8 @@ class GraPhlAn extends Component {
                         <TitleModalComponent
                           modalTitle="文本样式"
                           isImage={true}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button"}
                           inputChartChange={value =>

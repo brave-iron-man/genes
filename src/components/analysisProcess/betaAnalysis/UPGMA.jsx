@@ -1209,6 +1209,8 @@ class UPGMA extends Component {
                         <TitleModalComponent
                           modalTitle="物种图例"
                           isImage={true}
+                          isValue={true}
+                          inputValue={legendSet.legend_title2}
                           bg_color={legendSet.legend_title_color2}
                           color_button={"color-button-legend-text"}
                           inputChartChange={value =>
@@ -1271,6 +1273,8 @@ class UPGMA extends Component {
                         <TitleModalComponent
                           modalTitle="分组图例"
                           isImage={true}
+                          isValue={true}
+                          inputValue={xAxisSet.legend_title}
                           bg_color={legendSet.legend_title_color}
                           color_button={"color-button-legend-title"}
                           inputChartChange={value =>
