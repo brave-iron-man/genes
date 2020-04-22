@@ -12,7 +12,6 @@ import { history } from "../../../App";
 import { handleFetchGet, handleFetchPost } from "../../../request/request";
 import { emailRe, userLenRe, reD } from "../../../utils/utils";
 import "../../../style/newProject";
-import { find } from "highcharts";
 // const bread = ["项目中心", "项目管理", "新建项目"];
 const { Option } = Select;
 const { TextArea } = Input;
@@ -507,7 +506,7 @@ const NewProject = props => {
         {/* <div className="np-btn-cancel">取消</div> */}
         <div
           className={`np-btn-sure ${
-            click ? " linear-gradient-btn-hover" : " np-btn-sure"
+            click ? " linear-gradient-btn-hover" : " np-btn-sured"
           }`}
           onClick={sure}
         >

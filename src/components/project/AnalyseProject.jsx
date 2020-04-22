@@ -5,13 +5,16 @@ import {
   Checkbox,
   ConfigProvider,
   message,
-  Popconfirm
+  Popconfirm,
+  Icon,
+  Modal
 } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
 import ExportJsonExcel from "js-export-excel";
 import FilterComponent from "../common/FilterComponent";
 import { handleFetchGet, handleFetchPatch } from "../../request/request";
+import { userLenRe, reD } from "../../utils/utils";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import "../../style/itemWrapCommon";
@@ -355,7 +358,9 @@ export default class AnalyseProject extends Component {
       content: "",
       contentIn: "",
       searchStart: false,
-      searchStartIn: false
+      searchStartIn: false,
+      modalVisible: false,
+      shareUserErr: ""
     };
   }
 
@@ -431,9 +436,27 @@ export default class AnalyseProject extends Component {
         analysis_project_endtime: val.analysis_project_endtime
           ? val.analysis_project_endtime
           : "--",
+        // analysis_project_state: (
+        //   <span className={`${status(val.analysis_project_state).class}`}>
+        //     {val.analysis_project_state}
+        //   </span>
+        // ),
         analysis_project_state: (
-          <span className={`${status(val.analysis_project_state).class}`}>
-            {val.analysis_project_state}
+          <span
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}
+          >
+            <span className={`${status(val.analysis_project_state).class}`}>
+              {val.analysis_project_state}
+            </span>
+            <Icon
+              type="share-alt"
+              className="share-alt"
+              onClick={() => this.modalVisibleFn(val)}
+            />
           </span>
         ),
         analysis_project_createtime: val.analysis_project_createtime
@@ -712,7 +735,52 @@ export default class AnalyseProject extends Component {
     });
   };
 
+  // 显示分享弹框
+  modalVisibleFn = val => {
+    this.setState(state => ({
+      modalVisible: state.modalVisible ? false : true
+    }));
+  };
+
+  // 输入用户名
+  userChange = e => {
+    let value = e.target.value;
+    clearTimeout(this.timer);
+    if (userLenRe.test(value) && !reD.test(value)) {
+      this.timer = setTimeout(() => {
+        clearTimeout(this.timer);
+        if (userLenRe.test(value) && !reD.test(value)) {
+          this.userName(value);
+        }
+      }, 500);
+    } else {
+      this.setState({
+        shareUserErr: "请输入正确的用户名"
+      });
+    }
+  };
+
+  // 用户名接口
+  userName = value => {
+    handleFetchGet(api.userunique + value)
+      .then(res => {
+        if (res.data.code === 2000) {
+          if (res.data.user_count) {
+            this.setState({
+              shareUserErr: ""
+            });
+          } else {
+            this.setState({
+              shareUserErr: "数据库中没有该用户！"
+            });
+          }
+        }
+      })
+      .catch(err => {});
+  };
+
   render() {
+    const { modalVisible, shareUserErr } = this.state;
     // 设置rowSelection
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) =>
@@ -758,13 +826,13 @@ export default class AnalyseProject extends Component {
               }`}
               onClick={() => this.tab(1)}
             >
-              内部项目
+              派森诺项目
             </li>
           </ul>
           <div
             style={{
               display: "flex",
-              justifyContent: "flex-end",
+              justifyContent: "flex-start",
               margin: 20
             }}
           >
@@ -834,6 +902,35 @@ export default class AnalyseProject extends Component {
                 delete: this.delete
               }}
             />
+            <Modal
+              visible={true}
+              title="项目分享"
+              wrapClassName="share-user"
+              visible={modalVisible}
+              onCancel={() => {
+                this.setState({
+                  modalVisible: false
+                });
+              }}
+              onOk={() => {
+                this.setState({
+                  modalVisible: false
+                });
+              }}
+            >
+              <div className="share-user-content">
+                <div className="su-content-title">仅支持原始分析结果分享</div>
+                <div className="su-content-label">
+                  <span className="suc-label-txt">共享用户</span>
+                  <Input
+                    placeholder="请输入平台用户名"
+                    className="suc-label-input"
+                    onChange={this.userChange}
+                  />
+                </div>
+                <div className="share-user-error">{shareUserErr}</div>
+              </div>
+            </Modal>
           </div>
         </div>
       </div>

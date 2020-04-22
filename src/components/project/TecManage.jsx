@@ -54,6 +54,21 @@ const status = state => {
   }
   return result;
 };
+const dataStatus = state => {
+  let color;
+  if (state === "待拷贝") {
+    color = "#FF9E5C";
+  } else if (state === "拷贝失败") {
+    color = "#F05E55";
+  } else if (state === "拷贝中") {
+    color = "#53A9FF";
+  } else if (state === "拷贝成功") {
+    color = "#18D181";
+  } else {
+    color = "inherit";
+  }
+  return color;
+};
 const columns = [
   {
     title: "项目编号",
@@ -307,7 +322,11 @@ export default class TecMange extends Component {
           check_time: item.check_time ? item.check_time : "--",
           upload_dir: item.upload_dir ? item.upload_dir : "--",
           preview_dir: item.preview_dir ? item.preview_dir : "--",
-          data_state: item.data_state ? item.data_state : "--",
+          data_state: (
+            <span style={{ color: dataStatus(item.data_state) }}>
+              {item.data_state ? item.data_state : "--"}
+            </span>
+          ),
           copy_start_time: item.copy_start_time ? item.copy_start_time : "--",
           copy_end_time: item.copy_end_time ? item.copy_end_time : "--",
           file_size: item.file_size ? item.file_size : "--",

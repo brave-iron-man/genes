@@ -1,7 +1,10 @@
 import React, { Component } from "react";
 import { history } from "../App";
-import { Carousel, Popover } from "antd";
-import { IconFont } from "../components/common/IconFontComponent";
+import { Carousel, Popover, Icon } from "antd";
+import {
+  IconFont,
+  IconFontSymbol
+} from "../components/common/IconFontComponent";
 import HomeNav from "../components/home/HomeNav";
 import $ from "jquery";
 import "../style/home";
@@ -9,30 +12,29 @@ import { time } from "highcharts";
 const consultArr = [
   {
     type: "txt",
-    icon: "icon-phone",
+    icon: "phone",
     title: "咨询热线",
     txt: "4009-202-898",
     size: {
-      fontSize: 16,
-      position: "relative",
-      top: 2
+      fontSize: 18,
+      transform: "rotate(90deg)"
     }
   },
   {
     type: "txt",
-    icon: "icon-mailbox",
+    icon: "mail",
     title: "联系邮箱",
     txt: "gc_support@personalbio.cn",
     size: {
-      fontSize: 12
+      fontSize: 16
     }
   },
   {
     type: "img",
-    icon: "icon-code",
+    icon: "scan",
     title: "扫码关注",
     size: {
-      fontSize: 14
+      fontSize: 16
     }
   }
 ];
@@ -276,8 +278,15 @@ class HomePage extends Component {
                 {consultArr.map((item, index) => (
                   <li key={item.title}>
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <IconFont
+                      {/* <IconFontSymbol
                         icon={item.icon}
+                        style={{
+                          color: "#999",
+                          ...item.size
+                        }}
+                      /> */}
+                      <Icon
+                        type={item.icon}
                         style={{
                           color: "#999",
                           ...item.size
@@ -299,7 +308,7 @@ class HomePage extends Component {
                         style={{
                           fontSize: item.size,
                           marginTop: 10,
-                          marginLeft: 17,
+                          marginLeft: 22,
                           marginBottom: 10,
                           fontFamily: "Helvetica",
                           color: "rgba(0, 0, 0, 0.80)"
@@ -315,8 +324,8 @@ class HomePage extends Component {
                           width: 70,
                           height: 70,
                           marginTop: 10,
-                          marginLeft: 17,
-                          marginBottom: 10
+                          marginLeft: 17
+                          // marginBottom: 10
                         }}
                       />
                     )}
