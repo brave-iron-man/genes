@@ -42,9 +42,11 @@ export default class AnalysisSetComponent extends PureComponent {
 
   componentDidMount() {
     this.treatLink();
-    this.groupDetail("origin", {
-      project_id: this.props.project_id
-    });
+    if (this.props.recordValue === "origin") {
+      this.groupDetail("origin", {
+        project_id: this.props.project_id
+      });
+    }
   }
   componentDidUpdate(prevProps, prevState) {
     let value = this.state.recordValue;
@@ -54,6 +56,9 @@ export default class AnalysisSetComponent extends PureComponent {
         project_id: this.props.project_id
       });
     } else if (value !== recordValue) {
+      if (!this.state.planOrigin.length) {
+        this.groupDetailPlan();
+      }
       this.groupDetail("record", {
         chapter: this.props.chapter,
         record_id: this.props.recordValue,
@@ -82,7 +87,25 @@ export default class AnalysisSetComponent extends PureComponent {
       }
     });
   };
-
+  // 获取分区详情列表
+  groupDetailPlan = () => {
+    handleFetchPostJson(processApi.group_detail, {
+      project_id: this.props.project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let arr = [];
+        res.data.detail.forEach((item, index) => {
+          arr.push(Object.keys(item)[0]);
+        });
+        this.setState({
+          planArr: arr.reverse(),
+          planOrigin: res.data.detail
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
   // 获取分组详情
   groupDetail = (type, params) => {
     handleFetchPostJson(processApi.group_detail, params)
@@ -104,6 +127,7 @@ export default class AnalysisSetComponent extends PureComponent {
             res.data.detail.forEach((item, index) => {
               arr.push(Object.keys(item)[0]);
             });
+            console.log(arr);
             obj = {
               planArr: arr.reverse(),
               planValue: type === "origin" ? arr[arr.length - 1] : arr[0],
@@ -124,6 +148,7 @@ export default class AnalysisSetComponent extends PureComponent {
             res.data.code === 2000 ? res.data.detail : res.data.message
           );
         }
+        console.log(obj);
         this.setState({
           ...obj,
           newPlan: this.props.newPlan,
