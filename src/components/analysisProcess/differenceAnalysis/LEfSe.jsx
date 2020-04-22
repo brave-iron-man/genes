@@ -110,7 +110,7 @@ class LEfSe extends Component {
         main_title_font: "serif",
         main_title_size: "12",
         main_title_color: "#000000",
-        subtitle: "",
+        subtitle: true,
         subtitle_color: "#000000",
         subtitle_font: "serif",
         subtitle_size: "12"
@@ -147,7 +147,7 @@ class LEfSe extends Component {
         main_title_font: "serif",
         main_title_size: "12",
         main_title_color: "#000000",
-        subtitle: "",
+        subtitle: true,
         subtitle_color: "#000000",
         subtitle_font: "serif",
         subtitle_size: "12"
@@ -310,6 +310,22 @@ class LEfSe extends Component {
     chartSet_second["taxa_italic"] = value;
     this.setState({
       chartSet_second: chartSet_second
+    });
+  };
+
+  radioChartChangeFirstTheme = (name, value) => {
+    const themeSet_first = this.state.themeSet_first;
+    themeSet_first[name] = value;
+    this.setState({
+      themeSet_first: themeSet_first
+    });
+  };
+
+  radioChartChangeSecondTheme = (name, value) => {
+    const themeSet_second = this.state.themeSet_second;
+    themeSet_second[name] = value;
+    this.setState({
+      themeSet_second: themeSet_second
     });
   };
 
@@ -642,7 +658,6 @@ class LEfSe extends Component {
         wilcoxon_test: wilcoxon_test,
         abund_pre: abund_pre,
         calculate: calculate
-        // isDisplay: true
       };
     } else {
       jmap = {
@@ -654,7 +669,6 @@ class LEfSe extends Component {
         wilcoxon_test: wilcoxon_test,
         abund_pre: abund_pre,
         calculate: calculate
-        // isDisplay: false
       };
     }
 
@@ -881,21 +895,37 @@ class LEfSe extends Component {
   saveAnalysisSet1 = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    this.setState({
-      ...other,
-      resultArr1: arr,
-      treat1: params.treat
-    });
+    if (arr) {
+      this.setState({
+        ...other,
+        resultArr1: arr,
+        treat1: params.treat
+      });
+    } else {
+      this.setState({
+        ...other,
+        resultArr1: params.arr1,
+        treat1: params.treat1
+      });
+    }
   };
 
   saveAnalysisSet2 = params => {
     if (!params) return;
     let { arr, ...other } = params;
-    this.setState({
-      ...other,
-      resultArr2: arr,
-      treat2: params.treat
-    });
+    if (arr) {
+      this.setState({
+        ...other,
+        resultArr2: arr,
+        treat2: params.treat
+      });
+    } else {
+      this.setState({
+        ...other,
+        resultArr2: params.arr2,
+        treat2: params.treat2
+      });
+    }
   };
 
   // 分析记录
@@ -1450,13 +1480,15 @@ class LEfSe extends Component {
                             color_button={"color-sub-button-first"}
                             fontsizeValue={themeSet_first.subtitle_size}
                             fontValue={themeSet_first.subtitle_font}
-                            inputChartChange={value =>
-                              this.inputChartChangeFirst(
-                                value,
-                                "themeSet_first",
-                                "subtitle"
-                              )
-                            }
+                            // inputChartChange={value =>
+                            //   this.inputChartChangeFirst(
+                            //     value,
+                            //     "themeSet_first",
+                            //     "subtitle"
+                            //   )
+                            // }
+                            isSubtitle={true}
+                            subtitle={themeSet_first.subtitle}
                             isImage={true}
                             selecteOtherChange={(value, type) => {
                               this.selecteOtherChangeFirst(
@@ -1466,6 +1498,9 @@ class LEfSe extends Component {
                                 "tag"
                               );
                             }}
+                            radioChartChange={value =>
+                              this.radioChartChangeFirstTheme("subtitle", value)
+                            }
                           />
                         </div>
                       </Panel>
@@ -1701,13 +1736,15 @@ class LEfSe extends Component {
                             color_button={"color-sub-button-second"}
                             fontsizeValue={themeSet_second.subtitle_size}
                             fontValue={themeSet_second.subtitle_font}
-                            inputChartChange={value =>
-                              this.inputChartChangeSecond(
-                                value,
-                                "themeSet_second",
-                                "subtitle"
-                              )
-                            }
+                            // inputChartChange={value =>
+                            //   this.inputChartChangeSecond(
+                            //     value,
+                            //     "themeSet_second",
+                            //     "subtitle"
+                            //   )
+                            // }
+                            isSubtitle={true}
+                            subtitle={themeSet_second.subtitle}
                             isImage={true}
                             selecteOtherChange={(value, type) => {
                               this.selecteOtherChangeSecond(
@@ -1717,6 +1754,12 @@ class LEfSe extends Component {
                                 "tag"
                               );
                             }}
+                            radioChartChange={value =>
+                              this.radioChartChangeSecondTheme(
+                                "subtitle",
+                                value
+                              )
+                            }
                           />
                         </div>
                       </Panel>

@@ -70,7 +70,7 @@ class ZipiPage extends Component {
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
+        x_title: "Among-module connectivity(Pi)",
         x_title_font: "Arial",
         x_title_size: "12",
         x_text_size: "12",
@@ -79,7 +79,7 @@ class ZipiPage extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "Within-module connectivity(Zi)",
         y_title_font: "Arial",
         y_title_size: "12",
         y_text_size: "12",
@@ -261,6 +261,10 @@ class ZipiPage extends Component {
       yAxisSet[name] = value;
       d3.select(".yAxis-title-text").text(value);
     }
+    this.setState({
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet
+    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -1104,6 +1108,8 @@ class ZipiPage extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "xAxisSet", "x_title")
                           }
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
                           fontsizeValue={xAxisSet.x_title_size}
                           fontValue={xAxisSet.x_title_font}
                           selecteOtherChange={(value, type) => {
@@ -1149,6 +1155,8 @@ class ZipiPage extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
                           fontsizeValue={yAxisSet.y_title_size}
                           fontValue={yAxisSet.y_title_font}
                           selecteOtherChange={(value, type) => {

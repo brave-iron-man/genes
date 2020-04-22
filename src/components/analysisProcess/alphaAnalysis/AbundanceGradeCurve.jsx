@@ -62,13 +62,13 @@ class AbundanceGradeCurve extends Component {
         display_method: "group"
       },
       themeSet: {
-        main_title: "",
+        main_title: "Rank Abundance Curve",
         main_title_font: "Arial",
         main_title_size: "13",
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
+        x_title: "OTU Rank",
         x_title_font: "Arial",
         x_title_size: "13",
         x_text_size: "13",
@@ -78,7 +78,7 @@ class AbundanceGradeCurve extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "OTU Abundance(log2)",
         y_title_font: "Arial",
         y_title_size: "13",
         y_text_size: "13",
@@ -242,6 +242,11 @@ class AbundanceGradeCurve extends Component {
       yAxisSet[name] = value;
       d3.select(".yAxis-title-text").text(value);
     }
+    this.setState({
+      themeSet: themeSet,
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet
+    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -890,9 +895,8 @@ class AbundanceGradeCurve extends Component {
                   />
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    minHeight: "400px",
                     overflow: "auto",
                     marginTop: "10px"
                   }}
@@ -1101,6 +1105,8 @@ class AbundanceGradeCurve extends Component {
                               "main_title"
                             )
                           }
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           fontsizeValue={themeSet.main_title_size}
                           fontValue={themeSet.main_title_font}
                           selecteOtherChange={(value, type) => {
@@ -1122,6 +1128,8 @@ class AbundanceGradeCurve extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "xAxisSet", "x_title")
                           }
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
                           fontsizeValue={xAxisSet.x_title_size}
                           fontValue={xAxisSet.x_title_font}
                           selecteOtherChange={(value, type) => {
@@ -1166,6 +1174,8 @@ class AbundanceGradeCurve extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
                           fontsizeValue={yAxisSet.y_title_size}
                           fontValue={yAxisSet.y_title_font}
                           selecteOtherChange={(value, type) => {
