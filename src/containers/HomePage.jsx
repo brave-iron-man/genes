@@ -8,16 +8,15 @@ import {
 import HomeNav from "../components/home/HomeNav";
 import $ from "jquery";
 import "../style/home";
-import { time } from "highcharts";
 const consultArr = [
   {
-    type: "txt",
-    icon: "phone",
+    type: "symbol",
+    icon: "icon-phone",
     title: "咨询热线",
     txt: "4009-202-898",
     size: {
-      fontSize: 18,
-      transform: "rotate(90deg)"
+      fontSize: 18
+      // transform: "rotate(90deg)"
     }
   },
   {
@@ -278,20 +277,23 @@ class HomePage extends Component {
                 {consultArr.map((item, index) => (
                   <li key={item.title}>
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      {/* <IconFontSymbol
-                        icon={item.icon}
-                        style={{
-                          color: "#999",
-                          ...item.size
-                        }}
-                      /> */}
-                      <Icon
-                        type={item.icon}
-                        style={{
-                          color: "#999",
-                          ...item.size
-                        }}
-                      />
+                      {item.type === "symbol" ? (
+                        <IconFontSymbol
+                          icon={item.icon}
+                          style={{
+                            color: "#999",
+                            ...item.size
+                          }}
+                        />
+                      ) : (
+                        <Icon
+                          type={item.icon}
+                          style={{
+                            color: "#999",
+                            ...item.size
+                          }}
+                        />
+                      )}
                       <span
                         style={{
                           fontSize: 14,
@@ -303,7 +305,7 @@ class HomePage extends Component {
                         {item.title}
                       </span>
                     </div>
-                    {item.type === "txt" ? (
+                    {item.type === "txt" || item.type === "symbol" ? (
                       <div
                         style={{
                           fontSize: item.size,

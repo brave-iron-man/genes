@@ -1062,6 +1062,8 @@ class UPGMA extends Component {
                           {...{
                             labelName: "标题1",
                             inputValue: themeSet.subtitle1,
+                            toolTipBool: true,
+                            toolTip: "none值时不显示副标题",
                             onChange: e =>
                               this.inputChartChange(
                                 e.target.value,
@@ -1073,7 +1075,8 @@ class UPGMA extends Component {
                               marginBottom: 30
                             },
                             inputStyle: {
-                              marginLeft: 54
+                              marginLeft: 54,
+                              marginRight: 5
                             }
                           }}
                         />

@@ -1059,7 +1059,7 @@ class ClassifiedStatistics extends Component {
                     style={{
                       width: "auto",
                       height: "calc(100% - 52px)",
-                      paddingBottom: 10
+                      paddingBottom: 20
                     }}
                   ></div>
                 </div>

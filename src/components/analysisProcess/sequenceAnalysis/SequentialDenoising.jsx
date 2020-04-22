@@ -339,7 +339,7 @@ class SequentialDenoising extends Component {
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
-              <TabPane
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -351,8 +351,8 @@ class SequentialDenoising extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview">
-                  {/* <div className="image-container">
+                <div className="project-overview"> */}
+              {/* <div className="image-container">
                   <div
                     className="no-image-container"
                   >
@@ -363,7 +363,8 @@ class SequentialDenoising extends Component {
                     <div className="bottom-text">暂无图片</div>
                   </div>
                   </div> */}
-                  <div
+
+              {/* <div
                     style={{
                       position: "absolute",
                       left: "50%",
@@ -379,7 +380,7 @@ class SequentialDenoising extends Component {
                     <div>暂无图片</div>
                   </div>
                 </div>
-              </TabPane>
+              </TabPane> */}
               <TabPane
                 tab={
                   <span>
@@ -423,7 +424,7 @@ class SequentialDenoising extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div style={{ textAlign: "center", color: "#ccc" }}>
-                    暂无数据
+                    暂无设置
                   </div>
                 </div>
                 {/* <div className="button-container"> */}

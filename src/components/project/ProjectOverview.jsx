@@ -43,17 +43,20 @@ const judgeProcess = (type, state) => {
       obj = {
         success: {
           class: " pplbpf-txt-success",
-          icon: " pplbp-finish-succes",
+          icon: "icon-success",
+          // icon: " pplbp-finish-succes",
           txt: "完成"
         },
         analysis: {
           class: "",
-          icon: " pplbp-analyze-icon",
+          icon: "icon-g_analyzing",
+          // icon: " pplbp-analyze-icon",
           txt: "分析"
         },
         fund: {
           class: "",
-          icon: " pplbp-fund-icon",
+          icon: "icon-g_form",
+          // icon: " pplbp-fund-icon",
           txt: "创建"
         }
       };
@@ -62,17 +65,20 @@ const judgeProcess = (type, state) => {
       obj = {
         success: {
           class: " pplbpf-txt-fail",
-          icon: " pplbp-finish-fail",
+          icon: "icon-fail",
+          // icon: " pplbp-finish-fail",
           txt: "失败"
         },
         analysis: {
           class: "",
-          icon: " pplbp-analyze-icon",
+          icon: "icon-g_analyzing",
+          // icon: " pplbp-analyze-icon",
           txt: "分析"
         },
         fund: {
           class: "",
-          icon: " pplbp-fund-icon",
+          icon: "icon-g_form",
+          // icon: " pplbp-fund-icon",
           txt: "创建"
         }
       };
@@ -81,17 +87,20 @@ const judgeProcess = (type, state) => {
       obj = {
         success: {
           class: "",
-          icon: " pplbp-finish-unsuccess",
-          txt: "完成"
+          icon: "icon-g_undone",
+          // icon: " pplbp-finish-unsuccess",
+          txt: "未完成"
         },
         analysis: {
           class: " applbpa-box-txting",
-          icon: " pplbp-analyze-iconing",
-          txt: "分析"
+          icon: "icon-analyzing",
+          // icon: " pplbp-analyze-iconing",
+          txt: "分析中"
         },
         fund: {
           class: "",
-          icon: " pplbp-fund-icon",
+          icon: "icon-g_form",
+          // icon: " pplbp-fund-icon",
           txt: "创建"
         }
       };
@@ -100,17 +109,20 @@ const judgeProcess = (type, state) => {
       obj = {
         success: {
           class: "",
-          icon: " pplbp-finish-unsuccess",
-          txt: "完成"
+          icon: "icon-g_undone",
+          // icon: " pplbp-finish-unsuccess",
+          txt: "未完成"
         },
         analysis: {
           class: "",
-          icon: " pplbp-analyze-icon",
+          icon: "icon-g_analyzing",
+          // icon: " pplbp-analyze-icon",
           txt: "分析"
         },
         fund: {
           class: " pplbp-fund-txting",
-          icon: " pplbp-fund-iconing",
+          icon: "icon-g_form",
+          // icon: " pplbp-fund-iconing",
           txt: "创建"
         }
       };
@@ -177,7 +189,11 @@ const Process = props => {
                   </div>
                   <div className="ppl-block-content">
                     <div className="pplb-content-time">
-                      <div className="pplbc-time-item1">
+                      <div
+                        className={`pplbc-time-item1${
+                          val.tool_name ? "" : " hide"
+                        }`}
+                      >
                         {val.tool_name
                           ? val.tool_name
                           : val.analysis_project_name}
@@ -194,7 +210,19 @@ const Process = props => {
                         style={{ justifyContent: "space-between" }}
                       >
                         <div className="pplb-progress-fund">
-                          <div className={`${result.fund.icon}`}></div>
+                          <IconFontSymbol
+                            icon={result.fund.icon}
+                            style={{
+                              position: "relative",
+                              zIndex: 1,
+                              display: "block",
+                              fontSize: 20,
+                              background: "#fff",
+                              marginLeft: "auto",
+                              marginRight: "auto"
+                            }}
+                          />
+                          {/* <div className={`${result.fund.icon}`}></div> */}
                           <div
                             className={`pplbp-fund-txt ${result.fund.class}`}
                           >
@@ -202,7 +230,19 @@ const Process = props => {
                           </div>
                         </div>
                         <div className="pplb-progress-analyze">
-                          <div className={`${result.analysis.icon}`}></div>
+                          <IconFontSymbol
+                            icon={result.analysis.icon}
+                            style={{
+                              position: "relative",
+                              zIndex: 1,
+                              display: "block",
+                              fontSize: 20,
+                              background: "#fff",
+                              marginLeft: "auto",
+                              marginRight: "auto"
+                            }}
+                          />
+                          {/* <div className={`${result.analysis.icon}`}></div> */}
                           <div
                             className={`pplbp-analyze-txt ${result.analysis.class}`}
                           >
@@ -210,7 +250,19 @@ const Process = props => {
                           </div>
                         </div>
                         <div className="pplb-progress-finish">
-                          <div className={`${result.success.icon}`}></div>
+                          <IconFontSymbol
+                            icon={result.success.icon}
+                            style={{
+                              position: "relative",
+                              zIndex: 1,
+                              display: "block",
+                              fontSize: 20,
+                              background: "#fff",
+                              marginLeft: "auto",
+                              marginRight: "auto"
+                            }}
+                          />
+                          {/* <div className={`${result.success.icon}`}></div> */}
                           <div
                             className={`pplbp-finish-txt ${result.success.class}`}
                           >
@@ -311,12 +363,13 @@ export default class ProjectOverview extends Component {
             alignItems: "center",
             height: 48,
             paddingLeft: 20,
+            marginBottom: 8,
             background: "#ffff"
           }}
         >
           <BreadcrumbOwn breadcrumb={breadcrumb} />
         </div>
-        <div style={{ position: "relative", height: "calc(100% - 48px)" }}>
+        <div style={{ position: "relative", height: "calc(100% - 56px)" }}>
           <Tabs
             style={{ height: "100%" }}
             className="overview-tab"

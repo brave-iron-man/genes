@@ -106,7 +106,7 @@ class ConstructionTrees extends Component {
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
-              <TabPane
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -135,7 +135,7 @@ class ConstructionTrees extends Component {
                     <div>暂无图片</div>
                   </div>
                 </div>
-              </TabPane>
+              </TabPane> */}
               <TabPane
                 tab={
                   <span>
@@ -225,7 +225,7 @@ class ConstructionTrees extends Component {
                   <div
                     style={{ textAlign: "center", color: "rgb(204, 204, 204)" }}
                   >
-                    暂无数据
+                    暂无设置
                   </div>
                 </div>
               </TabPane>

@@ -1869,6 +1869,8 @@ class InputAddonComponent extends Component {
       inputStyle,
       inputValue,
       defaulBool,
+      toolTipBool,
+      toolTip,
       ...other
     } = this.props;
     let value = defaulBool
@@ -1892,6 +1894,14 @@ class InputAddonComponent extends Component {
           {...other}
           style={{ width: 218, marginLeft: 10, ...inputStyle }}
         />
+        {toolTipBool ? (
+          <Tooltip placement="top" title={toolTip}>
+            <Icon
+              type="question-circle"
+              style={{ fontSize: 16, color: "#999" }}
+            />
+          </Tooltip>
+        ) : null}
       </div>
     );
   }

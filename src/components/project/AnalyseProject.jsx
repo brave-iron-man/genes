@@ -7,7 +7,8 @@ import {
   message,
   Popconfirm,
   Icon,
-  Modal
+  Modal,
+  Tooltip
 } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
@@ -441,24 +442,29 @@ export default class AnalyseProject extends Component {
         //     {val.analysis_project_state}
         //   </span>
         // ),
-        analysis_project_state: (
-          <span
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center"
-            }}
-          >
+        analysis_project_state:
+          type === "internal" ? (
+            <span
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}
+            >
+              <span className={`${status(val.analysis_project_state).class}`}>
+                {val.analysis_project_state}
+              </span>
+              <Icon
+                type="share-alt"
+                className="share-alt"
+                onClick={() => this.modalVisibleFn(val)}
+              />
+            </span>
+          ) : (
             <span className={`${status(val.analysis_project_state).class}`}>
               {val.analysis_project_state}
             </span>
-            <Icon
-              type="share-alt"
-              className="share-alt"
-              onClick={() => this.modalVisibleFn(val)}
-            />
-          </span>
-        ),
+          ),
         analysis_project_createtime: val.analysis_project_createtime
       });
     });
@@ -919,7 +925,7 @@ export default class AnalyseProject extends Component {
               }}
             >
               <div className="share-user-content">
-                <div className="su-content-title">仅支持原始分析结果分享</div>
+                {/* <div className="su-content-title">仅支持原始分析结果分享</div> */}
                 <div className="su-content-label">
                   <span className="suc-label-txt">共享用户</span>
                   <Input
@@ -927,6 +933,9 @@ export default class AnalyseProject extends Component {
                     className="suc-label-input"
                     onChange={this.userChange}
                   />
+                  <Tooltip title="仅支持原始分析结果分享">
+                    <Icon type="question-circle" className="suc-label-icon" />
+                  </Tooltip>
                 </div>
                 <div className="share-user-error">{shareUserErr}</div>
               </div>

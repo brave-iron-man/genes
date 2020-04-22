@@ -268,7 +268,11 @@ const Process = props => {
                   </div>
                   <div className="ppl-block-content">
                     <div className="pplb-content-time">
-                      <div className="pplbc-time-item1">
+                      <div
+                        className={`pplbc-time-item1${
+                          val.tool_name ? "" : " hide"
+                        }`}
+                      >
                         {val.tool_name
                           ? val.tool_name
                           : val.analysis_project_name}
