@@ -5,7 +5,9 @@ import {
   Checkbox,
   ConfigProvider,
   message,
-  Popconfirm
+  Popconfirm,
+  Icon,
+  Modal
 } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
@@ -436,6 +438,20 @@ export default class AnalyseProject extends Component {
             {val.analysis_project_state}
           </span>
         ),
+        // analysis_project_state: (
+        //   <span
+        //     style={{
+        //       display: "flex",
+        //       justifyContent: "space-between",
+        //       alignItems: "center"
+        //     }}
+        //   >
+        //     <span className={`${status(val.analysis_project_state).class}`}>
+        //       {val.analysis_project_state}
+        //     </span>
+        //     <Icon type="share-alt" className="share-alt" />
+        //   </span>
+        // ),
         analysis_project_createtime: val.analysis_project_createtime
       });
     });
@@ -758,13 +774,13 @@ export default class AnalyseProject extends Component {
               }`}
               onClick={() => this.tab(1)}
             >
-              内部项目
+              派森诺项目
             </li>
           </ul>
           <div
             style={{
               display: "flex",
-              justifyContent: "flex-end",
+              justifyContent: "flex-start",
               margin: 20
             }}
           >

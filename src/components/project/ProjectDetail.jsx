@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-04-21 18:44:00
+ * @Last Modified time: 2020-04-22 09:25:35
  */
 
 import React, { Component } from "react";
@@ -23,10 +23,10 @@ import "../../style/projectDetail";
 
 // 面包屑内容
 const breadcrumbType = {
-  plot: ["项目中心", "绘图项目", "项目详情"],
-  analysis: ["项目中心", "分析项目", "分析详情"],
-  inner: ["项目中心", "分析项目", "分析详情"],
-  technique: ["项目中心", "分析项目", "分析详情"]
+  plot: ["项目概况", "云图汇", "项目详情"],
+  analysis: ["项目概况", "云分析", "分析详情"],
+  inner: ["项目概况", "云分析", "分析详情"],
+  technique: ["项目概况", "云分析", "分析详情"]
 };
 
 // 绘图、云分析回退

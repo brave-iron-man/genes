@@ -505,7 +505,7 @@ const NewProject = props => {
         {/* <div className="np-btn-cancel">取消</div> */}
         <div
           className={`np-btn-sure ${
-            click ? " linear-gradient-btn-hover" : " np-btn-sure"
+            click ? " linear-gradient-btn-hover" : " np-btn-sured"
           }`}
           onClick={sure}
         >
