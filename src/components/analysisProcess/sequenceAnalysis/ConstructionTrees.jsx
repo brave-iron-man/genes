@@ -35,7 +35,7 @@ class ConstructionTrees extends Component {
     super(props);
     this.state = {
       topData: "",
-      tree_file_url: "",
+      // tree_file_url: "",
       dataSource: []
     };
   }
@@ -45,19 +45,19 @@ class ConstructionTrees extends Component {
     let param = {
       project_id: param_data ? param_data.project_id : ""
     };
-    this.dataFromRequest(param);
+    // this.dataFromRequest(param);
     this.getTree(param);
   }
 
-  dataFromRequest = param => {
-    handleFetchPostJson(processApi.constructionTreesApi, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        this.setState({
-          tree_file_url: res.data.tree_file_url
-        });
-      }
-    });
-  };
+  // dataFromRequest = param => {
+  //   handleFetchPostJson(processApi.constructionTreesApi, param).then(res => {
+  //     if (res.data && res.data.code === 2000) {
+  //       this.setState({
+  //         tree_file_url: res.data.tree_file_url
+  //       });
+  //     }
+  //   });
+  // };
 
   // 获取各种树文件
   getTree = param => {
@@ -79,9 +79,9 @@ class ConstructionTrees extends Component {
       }
     });
   };
-  downLoadTreeFile = () => {
-    window.location.href = this.state.tree_file_url;
-  };
+  // downLoadTreeFile = () => {
+  //   window.location.href = this.state.tree_file_url;
+  // };
 
   selectChange = (name, value) => {
     this.setState({ [name]: value });
@@ -149,7 +149,8 @@ class ConstructionTrees extends Component {
                 key="secondTab"
               >
                 <div className="project-overview">
-                  <a onClick={this.downLoadTreeFile}>点击下载树文件</a>
+                  {/* <a onClick={this.downLoadTreeFile}>点击下载树文件</a> */}
+                  <div style={{ textAlign: "center" }}>树文件下载列表</div>
                   <div style={{ marginTop: "20px" }}>
                     <Table
                       columns={columns}

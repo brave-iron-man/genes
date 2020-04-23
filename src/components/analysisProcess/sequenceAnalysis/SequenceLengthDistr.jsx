@@ -28,12 +28,13 @@ import {
   removeColPickMethod
 } from "../../../utils/tableMethods";
 import $ from "jquery";
-import { sequentialDenoising_data } from "../../../utils/collapseData";
+import { sequenceLength_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson, handleFetchPost } from "../../../request/request";
 Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const yAxisTitle = ["Number of Sequences", "Percent of Sequences(%)"];
 const iconSelectedArr = [
   {
     icon: "icon-gray_sequence_level",
@@ -81,7 +82,39 @@ const exportArr = [
     type: "print"
   }
 ];
+const chartSet = {
+  color: "#1890ff",
+  type: "v",
+  add_grid: true,
+  bar_padding: 0.1
+};
+const themeSet = {
+  main_title: "Length Distribution",
+  main_title_font: "sans",
+  main_title_size: "14",
+  main_title_color: "#333333"
+};
 
+const xAxisSet = {
+  x_title: "Length",
+  x_title_font: "sans",
+  x_title_size: "14",
+  x_text_size: "14",
+  x_text_font: "sans",
+  x_text_rotate: "0",
+  x_title_color: "#666666",
+  x_text_color: "#666666"
+};
+
+const yAxisSet = {
+  y_title: "Number of Sequences",
+  y_title_font: "sans",
+  y_title_size: "14",
+  y_text_size: "14",
+  y_text_font: "sans",
+  y_title_color: "#666666",
+  y_text_color: "#666666"
+};
 const long_chapter = "1_seq_process/1.2_seq_length";
 const chapter = "seq_length";
 
@@ -113,35 +146,16 @@ class SequentialDenoising extends Component {
       isFold: false,
 
       chartSet: {
-        color: "#1890ff",
-        type: "v",
-        add_grid: true,
-        bar_padding: 0.1
+        ...chartSet
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "sans",
-        main_title_size: "14",
-        main_title_color: "#333333"
+        ...themeSet
       },
       xAxisSet: {
-        x_title: "",
-        x_title_font: "sans",
-        x_title_size: "14",
-        x_text_size: "14",
-        x_text_font: "sans",
-        x_text_rotate: "0",
-        x_title_color: "#666666",
-        x_text_color: "#666666"
+        ...xAxisSet
       },
       yAxisSet: {
-        y_title: "",
-        y_title_font: "sans",
-        y_title_size: "14",
-        y_text_size: "14",
-        y_text_font: "sans",
-        y_title_color: "#666666",
-        y_text_color: "#666666"
+        ...yAxisSet
       }
     };
     this.project_id =
@@ -669,10 +683,14 @@ class SequentialDenoising extends Component {
           this.setState({
             recordValue: res.data.rnumber
           });
-          this.sequence({
-            project_id: this.project_id,
-            record: res.data.rnumber
-          });
+          this.sequence(
+            {
+              project_id: this.project_id,
+              record: res.data.rnumber,
+              selected: [true, false]
+            },
+            "run"
+          );
           message.success(`分析成功！记录号为：${res.data.rnumber}`);
         } else {
           message.error(res.data.message);
@@ -690,16 +708,40 @@ class SequentialDenoising extends Component {
   };
 
   // 获取绘图数据
-  sequence = params => {
+  sequence = (params, type) => {
     this.setState({
       loading: true
     });
+    let obj = type
+      ? {
+          chartSet: {
+            ...chartSet
+          },
+          themeSet: {
+            ...themeSet
+          },
+          xAxisSet: {
+            ...xAxisSet
+          },
+          yAxisSet: {
+            ...yAxisSet,
+            y_title:
+              yAxisTitle.indexOf(this.state.yAxisSet.y_title) === -1
+                ? this.state.yAxisSet.y_title
+                : this.state.propertion === "TRUE"
+                ? "Number of Sequences(%)"
+                : "Percent of Sequences"
+          }
+        }
+      : {};
+
     handleFetchPostJson(processApi.sequence, params).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
         let originalResponse = dataReorganization(table_data);
         this.setState(
           {
+            ...obj,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -742,7 +784,6 @@ class SequentialDenoising extends Component {
   };
   // 分析记录
   recordSelect = value => {
-    // console.log(value);
     let params = {
       project_id: this.project_id
     };
@@ -751,9 +792,10 @@ class SequentialDenoising extends Component {
     }
     this.setState({
       activeKey: "2",
-      recordValue: value
+      recordValue: value,
+      selected: [true, false]
     });
-    this.sequence(params);
+    this.sequence(params, "record");
   };
 
   // 绘图导出或打印文件
@@ -778,10 +820,25 @@ class SequentialDenoising extends Component {
   // 纵坐标和数据处理
   // params => value || obj
   propertionProcess = params => {
-    // console.log(params);
+    const { yAxisSet } = this.state;
     this.setState({
       [params.type]: params.value
     });
+    if (
+      params.type === "propertion" &&
+      yAxisTitle.indexOf(yAxisSet.y_title) !== -1
+    ) {
+      this.chartInstance.update({
+        yAxis: {
+          title: {
+            text:
+              params.value === "TRUE"
+                ? "Percent of Sequences(%)"
+                : "Number of Sequences"
+          }
+        }
+      });
+    }
   };
 
   resizeChange = () => {
@@ -837,10 +894,7 @@ class SequentialDenoising extends Component {
 
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="序列处理分析"
-          secondTitle="序列去噪或聚类"
-        />
+        <HeaderComponent firstTitle="序列处理分析" secondTitle="序列长度分布" />
         <div className="analysis-process-content">
           <div
             className="left-process-content"
@@ -945,7 +999,7 @@ class SequentialDenoising extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={sequentialDenoising_data} />
+                  <CollapseComponent collapseData={sequenceLength_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

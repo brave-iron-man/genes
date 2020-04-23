@@ -531,7 +531,7 @@ class PcoaAnalysis extends Component {
           xyArr.indexOf(xAxisSet.x_title) !== -1
             ? chartSet.xValue
             : xAxisSet.x_title
-        }[${title[startIndex]}]`
+        } [${title[startIndex]}%]`
       )
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
       .attr("y", `${height - 10}`)
@@ -546,7 +546,7 @@ class PcoaAnalysis extends Component {
           xyArr.indexOf(yAxisSet.y_title) !== -1
             ? chartSet.yValue
             : yAxisSet.y_title
-        }[${title[endIndex]}]`
+        } [${title[endIndex]}%]`
       )
       // .attr("x", "10")
       // .attr("y", "51%")
@@ -720,18 +720,20 @@ class PcoaAnalysis extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
       if (chartSet.selectValue === "PCA") {
-        d3.select(".x-title-pca text").text(`${value}[${title[startIndex]}]`);
+        d3.select(".x-title-pca text").text(`${value} [${title[startIndex]}%]`);
       } else {
         d3.select(".x-title-scatter text").text(
-          `${value}[${title[startIndex]}]`
+          `${value} [${title[startIndex]}%]`
         );
       }
     } else {
       yAxisSet[name] = value;
       if (chartSet.selectValue === "PCA") {
-        d3.select(".y-title-pca text").text(`${value}[${title[endIndex]}]`);
+        d3.select(".y-title-pca text").text(`${value} [${title[endIndex]}%]`);
       } else {
-        d3.select(".y-title-scatter text").text(`${value}[${title[endIndex]}]`);
+        d3.select(".y-title-scatter text").text(
+          `${value} [${title[endIndex]}%]`
+        );
       }
     }
     this.setState({
@@ -1813,7 +1815,7 @@ class PcoaAnalysis extends Component {
       .attr("class", "x-title-pca");
     xAxisTitle
       .append("text")
-      .text(`${xAxisSet.x_title}[${title[startIndex]}]`)
+      .text(`${xAxisSet.x_title} [${title[startIndex]}%]`)
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
       .attr("y", `${height - 10}`)
       .attr("text-anchor", "middle")
@@ -1830,7 +1832,7 @@ class PcoaAnalysis extends Component {
       .attr("class", "y-title-pca");
     yAxisTitle
       .append("text")
-      .text(`${yAxisSet.y_title}[${title[endIndex]}]`)
+      .text(`${yAxisSet.y_title} [${title[endIndex]}%]`)
       // .attr("x", "10")
       // .attr("y", "51%")
       .attr("x", -height / 2)
@@ -2347,7 +2349,7 @@ class PcoaAnalysis extends Component {
     const { width, height, title, startIndex, xAxisSet } = this.state;
     d3.select(".x-title-scatter")
       .select("text")
-      .text(`${xAxisSet.x_title}[${title[startIndex]}]`)
+      .text(`${xAxisSet.x_title} [${title[startIndex]}]%`)
       .attr(
         "x",
         (width - scatterPadding.left - scatterPadding.right) / 2 +
@@ -2364,7 +2366,7 @@ class PcoaAnalysis extends Component {
     const { title, endIndex, yAxisSet, height } = this.state;
     d3.select(".y-title-scatter")
       .select("text")
-      .text(`${yAxisSet.y_title}[${title[endIndex]}]`)
+      .text(`${yAxisSet.y_title} [${title[endIndex]}%]`)
       // .attr("x", "10")
       // .attr("y", "51%")
       .attr("x", -height / 2)

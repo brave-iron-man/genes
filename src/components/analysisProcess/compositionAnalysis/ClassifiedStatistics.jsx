@@ -50,6 +50,21 @@ const iconSelectedArr = [
   }
 ];
 
+const downloadType = {
+  png: {
+    type: "image/png",
+    filename: "column"
+  },
+  pdf: {
+    type: "application/pdf",
+    filename: "column"
+  },
+  svg: {
+    type: "image/svg+xml",
+    filename: "column"
+  }
+};
+
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 
 const exportArr = [
@@ -93,6 +108,47 @@ const legendPos = {
     verticalAlign: "bottom"
   }
 };
+const chartSet = {
+  color_name: "first_color",
+  type: "v",
+  add_grid: true,
+  bar_padding: 0.1
+};
+const themeSet = {
+  main_title: "",
+  main_title_font: "sans",
+  main_title_size: "14",
+  main_title_color: "#333333"
+};
+const xAxisSet = {
+  x_title: "Sample",
+  x_title_font: "sans",
+  x_title_size: "14",
+  x_text_size: "14",
+  x_text_font: "sans",
+  x_text_rotate: "0",
+  x_title_color: "#666666",
+  x_text_color: "#666666"
+};
+const yAxisSet = {
+  y_title: "The Number of Taxa",
+  y_title_font: "sans",
+  y_title_size: "14",
+  y_text_size: "14",
+  y_text_font: "sans",
+  y_title_color: "#666666",
+  y_text_color: "#666666"
+};
+const legendSet = {
+  l_title: "",
+  l_title_font: "sans",
+  l_title_size: "14",
+  l_text_size: "14",
+  l_text_font: "sans",
+  l_title_color: "#666666",
+  l_text_color: "#666666",
+  legend_pos: "right"
+};
 const long_chapter = "2_composition/2.1_taxa_stats";
 const chapter = "taxa_stats";
 
@@ -116,46 +172,19 @@ class ClassifiedStatistics extends Component {
       isFold: false,
 
       chartSet: {
-        color_name: "first_color",
-        // color_name: "Accent",
-        type: "v",
-        add_grid: true,
-        bar_padding: 0.1
+        ...chartSet
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "sans",
-        main_title_size: "14",
-        main_title_color: "#333333"
+        ...themeSet
       },
       xAxisSet: {
-        x_title: "",
-        x_title_font: "sans",
-        x_title_size: "14",
-        x_text_size: "14",
-        x_text_font: "sans",
-        x_text_rotate: "0",
-        x_title_color: "#666666",
-        x_text_color: "#666666"
+        ...xAxisSet
       },
       yAxisSet: {
-        y_title: "",
-        y_title_font: "sans",
-        y_title_size: "14",
-        y_text_size: "14",
-        y_text_font: "sans",
-        y_title_color: "#666666",
-        y_text_color: "#666666"
+        ...yAxisSet
       },
       legendSet: {
-        l_title: "",
-        l_title_font: "sans",
-        l_title_size: "14",
-        l_text_size: "14",
-        l_text_font: "sans",
-        l_title_color: "#666666",
-        l_text_color: "#666666",
-        legend_pos: "right"
+        ...legendSet
       },
 
       recordValue: "origin",
@@ -822,10 +851,14 @@ class ClassifiedStatistics extends Component {
           this.setState({
             recordValue: res.data.rnumber
           });
-          this.taxaStatsPlot({
-            project_id: this.project_id,
-            record: res.data.rnumber
-          });
+          this.taxaStatsPlot(
+            {
+              project_id: this.project_id,
+              record: res.data.rnumber,
+              selected: [true, false]
+            },
+            "run"
+          );
           message.success(`分析成功！记录号为：${res.data.rnumber}`);
         } else {
           message.error(res.data.message);
@@ -843,16 +876,36 @@ class ClassifiedStatistics extends Component {
   };
 
   // 获取绘图、表格数据
-  taxaStatsPlot = params => {
+  taxaStatsPlot = (params, type) => {
     this.setState({
       loading: true
     });
+    let obj = type
+      ? {
+          chartSet: {
+            ...chartSet
+          },
+          themeSet: {
+            ...themeSet
+          },
+          xAxisSet: {
+            ...xAxisSet
+          },
+          yAxisSet: {
+            ...yAxisSet
+          },
+          legendSet: {
+            ...legendSet
+          }
+        }
+      : {};
     handleFetchPostJson(processApi.taxa_stats_plot, params).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
         let originalResponse = dataReorganization(table_data);
         this.setState(
           {
+            ...obj,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -905,9 +958,10 @@ class ClassifiedStatistics extends Component {
     }
     this.setState({
       activeKey: "2",
-      recordValue: value
+      recordValue: value,
+      selected: [true, false]
     });
-    this.taxaStatsPlot(params);
+    this.taxaStatsPlot(params, "record");
   };
 
   // 绘图导出或打印文件
