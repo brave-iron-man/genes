@@ -187,12 +187,15 @@ class StochasticAnalysis extends Component {
                 300
             ),
             height: Number.parseInt(
-              clientWidth * gride * yLines.length + margin.top + margin.bottom
+              clientWidth * gride * yLines.length +
+                margin.top +
+                margin.bottom -
+                10
             ),
             gridSize_W: Number.parseInt(clientWidth * gride),
             gridSize_H: Number.parseInt(clientWidth * gride),
             rect_W: Number.parseInt(clientWidth * 0.15),
-            minHeight: clientHeight - 110
+            minHeight: clientHeight - 115
           },
           () => {
             this.createHeatMap();
@@ -914,10 +917,8 @@ class StochasticAnalysis extends Component {
     });
     if (value) {
       this.resizeChange(0.022);
-      $(".chart-container").height(700);
     } else {
       this.resizeChange(0.02);
-      $(".chart-container").height(500);
     }
   };
 

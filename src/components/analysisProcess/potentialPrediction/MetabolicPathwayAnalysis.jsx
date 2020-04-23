@@ -689,6 +689,7 @@ class MetabolicPathwayAnalysis extends Component {
       obj["group"] = item.group;
       obj["name"] = item.name;
       obj["value"] = item.value;
+      obj["description"] = item.description;
       rectArr.push(obj);
     });
 
@@ -720,7 +721,7 @@ class MetabolicPathwayAnalysis extends Component {
               : leftWidth + margin.left + e.width + xScale(0) + 5 + "px"
           )
           .style("top", margin.top + e.y + 5 + "px");
-        d3.select(".data-tips1").text(e.name);
+        d3.select(".data-tips1").text(e.description);
         d3.select(".value-tips1").text(e.value);
       })
       .on("mouseout", function () {
@@ -864,6 +865,7 @@ class MetabolicPathwayAnalysis extends Component {
           obj["group"] = item.group;
           obj["value"] = item.value;
           obj["name"] = item.name;
+          obj["description"] = item.description ? item.description : "";
           allValueArr.push(obj);
           groupArr.push(item.group);
         });
@@ -1015,11 +1017,20 @@ class MetabolicPathwayAnalysis extends Component {
                   <div className="charts">
                     <div className="tips-content1">
                       <div>
-                        <span>name</span>
-                        <span className="data-tips1"></span>
+                        {/* <span>name</span> */}
+                        <span
+                          className="data-tips1"
+                          style={{
+                            width: "150px",
+                            display: "inline-block",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap"
+                          }}
+                        ></span>
                       </div>
                       <div>
-                        <span>value</span>
+                        <span>logFC :</span>
                         <span className="value-tips1"></span>
                       </div>
                     </div>

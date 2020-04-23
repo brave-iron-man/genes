@@ -148,8 +148,8 @@ class DifferentialPathway extends Component {
         this.setState(
           {
             width: chart_columns.length > 25 ? clientWidth * 1.2 : clientWidth,
-            height: (clientHeight - 110) * 1.5,
-            minHeight: clientHeight - 110
+            height: (clientHeight - 120) * 1.5,
+            minHeight: clientHeight - 115
           },
           () => {
             this.createDifferentialPathway();

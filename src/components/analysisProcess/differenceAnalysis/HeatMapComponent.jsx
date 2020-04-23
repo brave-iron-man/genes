@@ -264,7 +264,7 @@ class HeatMapComponent extends Component {
                 120
             ),
             gridSize: Number.parseInt(clientWidth * gride),
-            minHeight: clientHeight - 110
+            minHeight: clientHeight - 115
           },
           () => {
             this.createHeatMap();
@@ -1564,11 +1564,9 @@ class HeatMapComponent extends Component {
       isFold: value
     });
     if (value) {
-      $(".chart-container").height(600);
-      this.resizeChange(0.02);
-    } else {
       this.resizeChange(0.022);
-      $(".chart-container").height(800);
+    } else {
+      this.resizeChange(0.02);
     }
   };
 
