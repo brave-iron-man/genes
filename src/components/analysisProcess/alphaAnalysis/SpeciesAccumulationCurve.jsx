@@ -103,6 +103,49 @@ const chartArr = [
     value: "arearange"
   }
 ];
+
+const chartSet = {
+  type: "boxplot",
+  add_grid: true,
+  boxplotVisible: true,
+  lineVisible: true,
+  arearangeVisible: true,
+  boxplotColor: "#ffff00",
+  lineColor: "#000000",
+  arearangeColor: "#7cb5ec",
+  lineWidth: 1,
+  arearangeRgba: "rgba(124, 181, 236, 0.3)",
+  boxplotRgba: "rgba(255, 255, 0, 1)",
+  lineRgba: "rgba(0, 0, 0, 1)",
+  arearangeOpacity: 0.3,
+  boxplotOpacity: 1,
+  lineOpacity: 1
+};
+const themeSet = {
+  main_title: "",
+  main_title_font: "sans",
+  main_title_size: "14",
+  main_title_color: "#333333"
+};
+const xAxisSet = {
+  x_title: "number of samples",
+  x_title_font: "sans",
+  x_title_size: "14",
+  x_text_size: "14",
+  x_text_font: "sans",
+  x_text_rotate: "0",
+  x_title_color: "#666666",
+  x_text_color: "#666666"
+};
+const yAxisSet = {
+  y_title: "number of species",
+  y_title_font: "sans",
+  y_title_size: "14",
+  y_text_size: "14",
+  y_text_font: "sans",
+  y_title_color: "#666666",
+  y_text_color: "#666666"
+};
 const long_chapter = "3_alpha_div/3.3_specaccum";
 const chapter = "specaccum";
 class SpeciesAccumulationCurve extends Component {
@@ -132,46 +175,16 @@ class SpeciesAccumulationCurve extends Component {
       isFold: false,
 
       chartSet: {
-        type: "boxplot",
-        add_grid: true,
-        boxplotVisible: true,
-        lineVisible: true,
-        arearangeVisible: true,
-        boxplotColor: "#ffff00",
-        lineColor: "#000000",
-        arearangeColor: "#7cb5ec",
-        lineWidth: 1,
-        arearangeRgba: "rgba(124, 181, 236, 0.3)",
-        boxplotRgba: "rgba(255, 255, 0, 1)",
-        lineRgba: "rgba(0, 0, 0, 1)",
-        arearangeOpacity: 0.3,
-        boxplotOpacity: 1,
-        lineOpacity: 1
+        ...chartSet
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "sans",
-        main_title_size: "14",
-        main_title_color: "#333333"
+        ...themeSet
       },
       xAxisSet: {
-        x_title: "",
-        x_title_font: "sans",
-        x_title_size: "14",
-        x_text_size: "14",
-        x_text_font: "sans",
-        x_text_rotate: "0",
-        x_title_color: "#666666",
-        x_text_color: "#666666"
+        ...xAxisSet
       },
       yAxisSet: {
-        y_title: "",
-        y_title_font: "sans",
-        y_title_size: "14",
-        y_text_size: "14",
-        y_text_font: "sans",
-        y_title_color: "#666666",
-        y_text_color: "#666666"
+        ...yAxisSet
       }
     };
     this.project_id =
@@ -347,10 +360,29 @@ class SpeciesAccumulationCurve extends Component {
   };
 
   // 获取数据
-  specaccumPlot = params => {
+  specaccumPlot = (params, type) => {
     this.setState({
       loading: true
     });
+    let obj = type
+      ? {
+          chartSet: {
+            ...chartSet
+          },
+          themeSet: {
+            ...themeSet
+          },
+          xAxisSet: {
+            ...xAxisSet
+          },
+          yAxisSet: {
+            ...yAxisSet
+          },
+          visible: true,
+          color: "#ffff00",
+          opacity: 1
+        }
+      : {};
     handleFetchPostJson(processApi.specaccum_plot, params).then(res => {
       if (res && res.data.code === 2000) {
         let table = res.data.table.replace(/NaN/g, null);
@@ -359,6 +391,7 @@ class SpeciesAccumulationCurve extends Component {
         this.setState(
           {
             ...JSON.parse(table),
+            ...obj,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -856,10 +889,13 @@ class SpeciesAccumulationCurve extends Component {
           this.setState({
             recordValue: res.data.rnumber
           });
-          this.specaccumPlot({
-            project_id: this.project_id,
-            record: res.data.rnumber
-          });
+          this.specaccumPlot(
+            {
+              project_id: this.project_id,
+              record: res.data.rnumber
+            },
+            "run"
+          );
           message.success(`分析成功！记录号为：${res.data.rnumber}`);
         } else {
           message.error(res.data.message);
@@ -899,7 +935,7 @@ class SpeciesAccumulationCurve extends Component {
       activeKey: "2",
       recordValue: value
     });
-    this.specaccumPlot(params);
+    this.specaccumPlot(params, "record");
   };
 
   // 绘图导出或打印文件
@@ -973,7 +1009,6 @@ class SpeciesAccumulationCurve extends Component {
       reSet,
       newPlan,
       recordValue,
-      resultArr,
       activeKey,
       visible,
       color,

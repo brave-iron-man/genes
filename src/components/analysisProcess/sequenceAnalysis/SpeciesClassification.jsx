@@ -106,6 +106,47 @@ const legendPos = {
     verticalAlign: "bottom"
   }
 };
+const chartSet = {
+  color_name: "first_color",
+  type: "v",
+  add_grid: true,
+  bar_padding: 0.1
+};
+const themeSet = {
+  main_title: "",
+  main_title_font: "sans",
+  main_title_size: "14",
+  main_title_color: "#333333"
+};
+const xAxisSet = {
+  x_title: "Sample",
+  x_title_font: "sans",
+  x_title_size: "14",
+  x_text_size: "14",
+  x_text_font: "sans",
+  x_text_rotate: "0",
+  x_title_color: "#666666",
+  x_text_color: "#666666"
+};
+const yAxisSet = {
+  y_title: "The Number of ASVs/OTUs",
+  y_title_font: "sans",
+  y_title_size: "14",
+  y_text_size: "14",
+  y_text_font: "sans",
+  y_title_color: "#666666",
+  y_text_color: "#666666"
+};
+const legendSet = {
+  l_title: "",
+  l_title_font: "sans",
+  l_title_size: "14",
+  l_text_size: "14",
+  l_text_font: "sans",
+  l_title_color: "#666666",
+  l_text_color: "#666666",
+  legend_pos: "right"
+};
 const long_chapter = "1_seq_process/1.3_annotate";
 const chapter = "annotate";
 class SpeciesClassification extends Component {
@@ -129,46 +170,19 @@ class SpeciesClassification extends Component {
       isFold: false,
 
       chartSet: {
-        color_name: "first_color",
-        // color_name: "Accent",
-        type: "v",
-        add_grid: true,
-        bar_padding: 0.1
+        ...chartSet
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "sans",
-        main_title_size: "14",
-        main_title_color: "#333333"
+        ...themeSet
       },
       xAxisSet: {
-        x_title: "",
-        x_title_font: "sans",
-        x_title_size: "14",
-        x_text_size: "14",
-        x_text_font: "sans",
-        x_text_rotate: "0",
-        x_title_color: "#666666",
-        x_text_color: "#666666"
+        ...xAxisSet
       },
       yAxisSet: {
-        y_title: "",
-        y_title_font: "sans",
-        y_title_size: "14",
-        y_text_size: "14",
-        y_text_font: "sans",
-        y_title_color: "#666666",
-        y_text_color: "#666666"
+        ...yAxisSet
       },
       legendSet: {
-        l_title: "",
-        l_title_font: "sans",
-        l_title_size: "14",
-        l_text_size: "14",
-        l_text_font: "sans",
-        l_title_color: "#666666",
-        l_text_color: "#666666",
-        legend_pos: "right"
+        ...legendSet
       },
 
       recordValue: "origin",
@@ -816,10 +830,14 @@ class SpeciesClassification extends Component {
           this.setState({
             recordValue: res.data.rnumber
           });
-          this.annotatePlot({
-            project_id: this.project_id,
-            record: res.data.rnumber
-          });
+          this.annotatePlot(
+            {
+              project_id: this.project_id,
+              record: res.data.rnumber,
+              selected: [true, false]
+            },
+            "run"
+          );
           message.success(`分析成功！记录号为：${res.data.rnumber}`);
         } else {
           message.error(res.data.message);
@@ -837,16 +855,36 @@ class SpeciesClassification extends Component {
   };
 
   // 获取绘图、表格数据
-  annotatePlot = params => {
+  annotatePlot = (params, type) => {
     this.setState({
       loading: true
     });
+    let obj = type
+      ? {
+          chartSet: {
+            ...chartSet
+          },
+          themeSet: {
+            ...themeSet
+          },
+          xAxisSet: {
+            ...xAxisSet
+          },
+          yAxisSet: {
+            ...yAxisSet
+          },
+          legendSet: {
+            ...legendSet
+          }
+        }
+      : {};
     handleFetchPostJson(processApi.annotate_plot, params).then(res => {
       if (res.data && res.data.code === 2000) {
         let table_data = res.data.table.table_data || [];
         let originalResponse = dataReorganization(table_data);
         this.setState(
           {
+            ...obj,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -899,9 +937,10 @@ class SpeciesClassification extends Component {
     }
     this.setState({
       activeKey: "2",
-      recordValue: value
+      recordValue: value,
+      selected: [true, false]
     });
-    this.annotatePlot(params);
+    this.annotatePlot(params, "record");
   };
 
   // 绘图导出或打印文件

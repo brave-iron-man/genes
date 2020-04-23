@@ -14,6 +14,20 @@ export const sequentialDenoising_data = [
   }
 ];
 
+export const sequenceLength_data = [
+  {
+    title: "功能简介",
+    content: "对样本中所包含的高质量序列的长度分布进行统计。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "对样本中所包含的高质量序列的长度分布进行统计。",
+      table_notes: "表中第一列为序列长度；第二列为对应的序列数目/百分比。"
+    }
+  }
+];
+
 export const speciesClassification_data = [
   {
     title: "功能简介",

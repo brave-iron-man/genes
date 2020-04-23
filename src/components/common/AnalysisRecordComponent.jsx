@@ -39,9 +39,16 @@ const style = {
   },
   syncIcon: {
     fontSize: 18,
-    verticalAlign: "middle",
-    marginRight: 10,
-    cursor: "pointer"
+    marginRight: 20,
+    cursor: "pointer",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    cursor: "pointer",
+    width: 32,
+    height: 32,
+    borderRadius: 2,
+    background: "#f0f0f0"
   },
   icon: {
     display: "flex",
@@ -50,6 +57,7 @@ const style = {
     justifyContent: "center",
     alignItems: "center",
     cursor: "pointer",
+    borderRadius: 2,
     background: "#f0f0f0"
   },
   sampleId: {
@@ -321,13 +329,25 @@ export default class AnalysisSetComponent extends Component {
                   }
                   placement="bottom"
                 >
-                  <div>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      width: 32,
+                      height: 32,
+                      marginRight: 20,
+                      background: "#f0f0f0",
+                      borderRadius: 2
+                    }}
+                  >
                     <IconFontSymbol
                       icon="icon-qzv"
                       style={{
-                        fontSize: "32px",
-                        cursor: "pointer",
-                        marginRight: 20
+                        fontSize: 18
+                        // fontSize: "32px",
+                        // cursor: "pointer",
+                        // marginRight: 20
                       }}
                     />
                   </div>
