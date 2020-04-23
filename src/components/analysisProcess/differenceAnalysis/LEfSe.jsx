@@ -1180,7 +1180,7 @@ class LEfSe extends Component {
                       style={{
                         position: "absolute",
                         top: 0,
-                        right: 70,
+                        right: 105,
                         borderRadius: 2,
                         background: "rgb(240, 240, 240)",
                         display: "flex",
