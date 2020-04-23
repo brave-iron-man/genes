@@ -137,8 +137,7 @@ class DifferentialPathway extends Component {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
-      const chart_columns = this.state.chart_columns;
-      const margin = this.state.margin;
+      const { chart_columns, margin, minHeight } = this.state;
       if (chart_columns.length > 25) {
         margin["right"] = 480;
       } else {
@@ -149,7 +148,7 @@ class DifferentialPathway extends Component {
           {
             width: chart_columns.length > 25 ? clientWidth * 1.2 : clientWidth,
             height: (clientHeight - 120) * 1.5,
-            minHeight: clientHeight - 115
+            minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
             this.createDifferentialPathway();

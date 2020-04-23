@@ -175,7 +175,7 @@ class StochasticAnalysis extends Component {
   resizeChange = gride => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const { margin, yLines, xLines } = this.state;
+      const { margin, yLines, xLines, minHeight } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         this.setState(
@@ -195,7 +195,7 @@ class StochasticAnalysis extends Component {
             gridSize_W: Number.parseInt(clientWidth * gride),
             gridSize_H: Number.parseInt(clientWidth * gride),
             rect_W: Number.parseInt(clientWidth * 0.15),
-            minHeight: clientHeight - 115
+            minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
             this.createHeatMap();

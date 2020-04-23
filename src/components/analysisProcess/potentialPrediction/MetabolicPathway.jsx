@@ -170,7 +170,8 @@ class MetabolicPathway extends Component {
         scale_arr,
         maxLength,
         maxLength_num,
-        groupTextMaxLength
+        groupTextMaxLength,
+        minHeight
       } = this.state;
       if (clientWidth != null && clientHeight != null) {
         this.setState(
@@ -189,7 +190,7 @@ class MetabolicPathway extends Component {
               margin.top +
               margin.bottom,
             scale_num: clientWidth * 0.1,
-            minHeight: clientHeight - 110
+            minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
             this.creatMetabolicPathway();

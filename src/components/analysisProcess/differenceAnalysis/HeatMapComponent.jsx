@@ -205,7 +205,7 @@ class HeatMapComponent extends Component {
         top: 50,
         left: 10,
         bottom: 50,
-        right: 150
+        right: 120
       },
       gridSize: 0,
       backup_xLines: [],
@@ -246,7 +246,7 @@ class HeatMapComponent extends Component {
   resizeChange = gride => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const { margin, yLines, xLines } = this.state;
+      const { margin, yLines, xLines, minHeight } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         this.setState(
@@ -255,7 +255,7 @@ class HeatMapComponent extends Component {
               clientWidth * gride * xLines.length +
                 margin.left +
                 margin.right +
-                300
+                200
             ),
             height: Number.parseInt(
               clientWidth * gride * yLines.length +
@@ -264,7 +264,7 @@ class HeatMapComponent extends Component {
                 120
             ),
             gridSize: Number.parseInt(clientWidth * gride),
-            minHeight: clientHeight - 115
+            minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
             this.createHeatMap();

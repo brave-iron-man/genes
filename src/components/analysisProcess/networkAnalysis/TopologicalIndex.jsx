@@ -12,10 +12,7 @@ import {
   dataReorganization,
   debounce
 } from "../../../utils/tableMethods";
-import {
-  SelectAnalysisComponent,
-  IconFoldComponent
-} from "../../common/analysisCommon/FormComponent";
+import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { topologicalIndex_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -68,8 +65,7 @@ class TopologicalIndex extends Component {
       updateing: false,
       tag: true,
       treat_detail: [],
-      table_name: "网络水平的拓扑指数表",
-      isFold: false
+      table_name: "网络水平的拓扑指数表"
     };
   }
 
@@ -99,12 +95,6 @@ class TopologicalIndex extends Component {
       }
     });
   }
-
-  foldCallBack = value => {
-    this.setState({
-      isFold: value
-    });
-  };
 
   searchChangeDebounce = debounce(value => {
     this.searchChange(value);
@@ -379,10 +369,6 @@ class TopologicalIndex extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <IconFoldComponent
-              isFold={this.state.isFold}
-              foldCallBack={this.foldCallBack}
-            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {

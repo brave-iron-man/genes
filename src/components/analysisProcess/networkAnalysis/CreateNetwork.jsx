@@ -115,11 +115,12 @@ class CreateNetwork extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let minHeight = this.state.minHeight;
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight - 115,
-            minHeight: clientHeight - 110
+            height: minHeight ? minHeight - 5 : clientHeight - 115,
+            minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
             this.createNetwork();
@@ -623,14 +624,6 @@ class CreateNetwork extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
         );
-        this.setState({
-          //recordValue: res.data.rnumber
-        });
-
-        // this.sequence({
-        //   project_id: this.state.project_id,
-        //   record: res.data.rnumber
-        // });
       } else {
         message.error(res.data.message);
       }

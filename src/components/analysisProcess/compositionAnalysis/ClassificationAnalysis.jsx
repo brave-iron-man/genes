@@ -160,11 +160,12 @@ class ClassificationAnalysis extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let minHeight = this.state.minHeight;
         this.setState(
           {
             width: clientWidth,
-            height: (clientHeight - 110) * 0.98,
-            minHeight: clientHeight - 110
+            height: (minHeight ? minHeight : clientHeight - 110) * 0.98,
+            minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
             this.drawChart();
