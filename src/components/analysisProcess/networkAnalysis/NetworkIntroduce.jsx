@@ -33,13 +33,24 @@ const NetworkIntroduce = () => {
             <span>关联网络的构建</span>
           </div>
           <div className="introduce-content">
+            <div>分析软件：R脚本，SparCC，igraph包，RMThreshold包等</div>
             <div>
-              分析软件：R脚本，SparCC，igraph包，ggraph包，RMThreshold包，gephi，Cytoscape等
+              分析步骤：默认采用ASV/OTU在本项目所有样本中的丰度数据，过滤掉序列总数少于10，出现样本数少于5个的ASV/OTU,采用SparCC算法，构建相关性矩阵，使用随机矩阵理论确定相关性数值的过滤阈值，再采用igraph的构建关联网络。
             </div>
+          </div>
+        </div>
+
+        <div className="modal-content">
+          <div className="introduce-title">
+            <IconFont icon="icon-content" />
+            <span>关联网络的绘制</span>
+          </div>
+          <div className="introduce-content">
+            <div>分析软件：R脚本，igraph包，ggraph包，gephi，Cytoscape等</div>
             <div>
-              分析步骤：默认采用ASV/OTU在本项目所有样本中的丰度数据，过滤掉序列总数少于10，出现样本数少于5个的ASV/OTU,采用SparCC算法，构建相关性矩阵，使用随机矩阵理论确定相关性数值的过滤阈值，再采用igraph的构建关联网络。然后对本Treat采用igraph的induced_subgraph功能，依据本Treat中ASV/OTU的有无情况，构建子关联网络(如下图所示)。同时去掉负相关数据以构建共现网络(即去掉负相关连线)，再采用igraph的“multi-level
+              分析步骤：去掉当前关联网络的负相关数据以构建共现网络(即去掉负相关连线)，再采用igraph的“multi-level
               modularity optimization
-              algorithm”算法对该共现网络进行模块化切割，并计算模块化指数，使用ggraph包进行可视化如下(如下图所示)；同时生成.gml文件可导入gephi软件(Bastian,
+              algorithm”算法对该共现网络进行模块化切割。然后采用igraph的induced_subgraph功能，依据节点(ASV/OTU)的丰度，提取平均丰度前100(默认值)的节点构建优势物种子网络，最后使用ggraph包进行可视化；同时生成.gml文件可导入gephi软件(Bastian,
               2009)和Cytoscape软件(Shannon et al., 2003)供其他个性化的操作。
             </div>
           </div>
@@ -48,7 +59,7 @@ const NetworkIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>拓扑指数与hubs物种</span>
+            <span>拓扑指数</span>
           </div>
           <div className="introduce-content">
             <div>
@@ -71,18 +82,6 @@ const NetworkIntroduce = () => {
               score值进行查找关键物种的方法。Zi值指的是within-module
               connectivity，而Pi指的是among-module
               connectivity。我们使用前文模块化分析的结果，计算各节点的Zi，Pi值，并做散点图
-            </div>
-          </div>
-        </div>
-
-        <div className="modal-content">
-          <div className="introduce-title">
-            <IconFont icon="icon-content" />
-            <span>优势物种子网络展示</span>
-          </div>
-          <div className="introduce-content">
-            <div>
-              一部分研究可能只关注网络中的优势物种，因此可以依据节点(ASV/OTU)的丰度，提取平均丰度前50(默认值)的节点构建优势物种子网络，并依据不同的研究目的，对节点使用不同的填充或着色方式。
             </div>
           </div>
         </div>
