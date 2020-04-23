@@ -212,7 +212,8 @@ class AlphaIndex extends Component {
         this.setState(
           {
             optionsWithDisabled: optionsWithDisabled,
-            checkGroup: checkGroup
+            checkGroup: checkGroup,
+            index: checkGroup
           },
           () => {
             this.sequence({
