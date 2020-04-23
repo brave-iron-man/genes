@@ -99,6 +99,7 @@ export default class LeftNav extends Component {
 
   render() {
     const { backendRoutes, defaultOpenKeys } = this.state;
+    const { defaultOpenKeysBool } = this.props;
     return (
       <div className="left-nav">
         <Menu
@@ -109,12 +110,13 @@ export default class LeftNav extends Component {
               this.props.props.location.pathname.split("/").length - 1
             ]
           ]}
-          // defaultOpenKeys={
-          //   sessionStorage.getItem(this.state.openMenus)
-          //     ? JSON.parse(sessionStorage.getItem(this.state.openMenus))
-          //     : []
-          // }
-          defaultOpenKeys={defaultOpenKeys}
+          defaultOpenKeys={
+            defaultOpenKeysBool
+              ? defaultOpenKeys
+              : sessionStorage.getItem(this.state.openMenus)
+              ? JSON.parse(sessionStorage.getItem(this.state.openMenus))
+              : []
+          }
           onClick={this.menuFn}
           onOpenChange={this.openChange}
         >
