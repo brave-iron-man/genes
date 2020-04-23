@@ -87,9 +87,9 @@ class SparseCurve extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 80,
-        right: 300,
-        bottom: 80,
+        top: 50,
+        right: 190,
+        bottom: 50,
         left: 100
       },
       chartData: [],
@@ -129,7 +129,8 @@ class SparseCurve extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight
+            height: clientHeight - 115,
+            minHeight: clientHeight - 110
           },
           () => {
             this.createSparseCurve();
@@ -524,7 +525,7 @@ class SparseCurve extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${width - margin.right + 50},${margin.top})`
+        `translate(${width - margin.right + 15},${margin.top})`
       );
     legend_container
       .selectAll(".legend-rect")
@@ -535,17 +536,17 @@ class SparseCurve extends Component {
         return `line-legend${i}`;
       })
       .attr("x", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return 0;
-        } else if (i > 24) {
+        } else if (i > 20) {
           return 90;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return 15 * i + 2;
-        } else if (i > 24) {
-          return 15 * (i - 25) + 2;
+        } else if (i > 20) {
+          return 15 * (i - 21) + 2;
         }
       })
       .style("cursor", "pointer")
@@ -583,17 +584,17 @@ class SparseCurve extends Component {
         return `box-legend${i}`;
       })
       .attr("cx", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return 35;
-        } else if (i > 24) {
+        } else if (i > 20) {
           return 125;
         }
       })
       .attr("cy", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return 15 * i + 5;
-        } else if (i > 24) {
-          return 15 * (i - 25) + 5;
+        } else if (i > 20) {
+          return 15 * (i - 21) + 5;
         }
       })
       .attr("r", "5")
@@ -630,17 +631,17 @@ class SparseCurve extends Component {
         return d.line;
       })
       .attr("x", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return 50;
-        } else if (i > 24) {
+        } else if (i > 20) {
           return 145;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return 15 * i + 3 + 5;
-        } else if (i > 24) {
-          return 15 * (i - 25) + 5 + 3;
+        } else if (i > 20) {
+          return 15 * (i - 21) + 5 + 3;
         }
       })
       .attr("text-anchor", "start")
@@ -1007,7 +1008,7 @@ class SparseCurve extends Component {
                 <div
                   className="project-overview-other chart-container"
                   style={{
-                    // minHeight: "420px",
+                    minHeight: this.state.minHeight,
                     overflow: "auto",
                     marginTop: "10px"
                   }}

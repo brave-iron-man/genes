@@ -188,7 +188,8 @@ class MetabolicPathway extends Component {
               (chartData.length - 1) * cellHeight +
               margin.top +
               margin.bottom,
-            scale_num: clientWidth * 0.1
+            scale_num: clientWidth * 0.1,
+            minHeight: clientHeight - 110
           },
           () => {
             this.creatMetabolicPathway();
@@ -1076,6 +1077,7 @@ class MetabolicPathway extends Component {
                 <div
                   className="project-overview-other chart-container"
                   style={{
+                    minHeight: this.state.minHeight,
                     overflow: "auto",
                     marginTop: "10px"
                   }}

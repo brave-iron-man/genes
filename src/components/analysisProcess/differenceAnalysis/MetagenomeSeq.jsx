@@ -629,6 +629,8 @@ class MetagenomeSeq extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      refresh: true,
+                      spinTime: 1000,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       // newPlan: newPlan,
@@ -640,7 +642,17 @@ class MetagenomeSeq extends Component {
                       renameVisible,
                       renameArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      reload: () => {
+                        this.sequence(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
                     }}
                   />
                 </div>

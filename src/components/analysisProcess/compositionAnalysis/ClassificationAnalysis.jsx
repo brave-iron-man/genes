@@ -163,7 +163,8 @@ class ClassificationAnalysis extends Component {
         this.setState(
           {
             width: clientWidth,
-            height: clientHeight
+            height: (clientHeight - 110) * 0.98,
+            minHeight: clientHeight - 110
           },
           () => {
             this.drawChart();
@@ -548,9 +549,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${
-          (width - margin.right - margin.left) / 2 + margin.left
-        } 25)`
+        `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
+          margin.top / 2
+        })`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -581,7 +582,7 @@ class ClassificationAnalysis extends Component {
       .attr(
         "transform",
         `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
-          height - margin.bottom / 2 + 30
+          height - margin.bottom + margin.bottom * (2 / 3)
         })`
       )
       .attr("text-anchor", "middle")
@@ -1212,7 +1213,8 @@ class ClassificationAnalysis extends Component {
                   className="project-overview-other chart-container"
                   style={{
                     overflow: "auto",
-                    marginTop: "10px"
+                    marginTop: "10px",
+                    minHeight: this.state.minHeight
                   }}
                 >
                   <div className="charts">
@@ -1308,7 +1310,7 @@ class ClassificationAnalysis extends Component {
                       inputAnalysisChange={this.inputAnalysisChange}
                       labelName="丰度取值"
                     />
-                    <RadioAnalysisComponent
+                    {/* <RadioAnalysisComponent
                       labelName="柱形排序"
                       radioValue={outsort}
                       radioList={[
@@ -1320,7 +1322,7 @@ class ClassificationAnalysis extends Component {
                       ]}
                       radioChange={value => this.radioChange(value, "outsort")}
                       isValue={true}
-                    />
+                    /> */}
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={process}

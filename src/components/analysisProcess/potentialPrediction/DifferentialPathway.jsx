@@ -109,10 +109,10 @@ class DifferentialPathway extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 100,
+        top: 50,
         right: 300,
         bottom: 100,
-        left: 120
+        left: 80
       },
       chartData: [],
       reSet: false,
@@ -148,7 +148,8 @@ class DifferentialPathway extends Component {
         this.setState(
           {
             width: chart_columns.length > 25 ? clientWidth * 1.2 : clientWidth,
-            height: clientHeight * 1.5
+            height: (clientHeight - 110) * 1.5,
+            minHeight: clientHeight - 110
           },
           () => {
             this.createDifferentialPathway();
@@ -1173,6 +1174,7 @@ class DifferentialPathway extends Component {
                 <div
                   className="project-overview-other chart-container"
                   style={{
+                    minHeight: this.state.minHeight,
                     overflow: "auto",
                     marginTop: "10px"
                   }}

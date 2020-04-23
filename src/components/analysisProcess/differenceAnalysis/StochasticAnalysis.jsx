@@ -191,7 +191,8 @@ class StochasticAnalysis extends Component {
             ),
             gridSize_W: Number.parseInt(clientWidth * gride),
             gridSize_H: Number.parseInt(clientWidth * gride),
-            rect_W: Number.parseInt(clientWidth * 0.15)
+            rect_W: Number.parseInt(clientWidth * 0.15),
+            minHeight: clientHeight - 110
           },
           () => {
             this.createHeatMap();
@@ -1003,7 +1004,7 @@ class StochasticAnalysis extends Component {
                 <div
                   className="project-overview-other chart-container"
                   style={{
-                    // height: "500px",
+                    minHeight: this.state.minHeight,
                     overflow: "auto",
                     marginTop: "10px"
                   }}

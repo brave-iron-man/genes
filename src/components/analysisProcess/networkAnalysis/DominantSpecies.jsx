@@ -154,10 +154,10 @@ class DominantSpecies extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 100,
+        top: 50,
         right: 200,
-        bottom: 100,
-        left: 100
+        bottom: 50,
+        left: 60
       },
       yScale_max: 0,
       xScale_max: 0,
@@ -217,7 +217,8 @@ class DominantSpecies extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight
+            height: clientHeight - 115,
+            minHeight: clientHeight - 110
           },
           () => {
             this.dominantSpecies();
@@ -510,7 +511,7 @@ class DominantSpecies extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([0, xScale_max + 1]);
+      .domain([-3, xScale_max + 1]);
 
     const yScale = d3
       .scaleLinear()
@@ -923,6 +924,7 @@ class DominantSpecies extends Component {
                 <div
                   className="project-overview-other chart-container"
                   style={{
+                    minHeight: this.state.minHeight,
                     overflow: "auto",
                     marginTop: "10px"
                   }}

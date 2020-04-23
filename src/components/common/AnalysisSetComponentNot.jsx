@@ -48,7 +48,13 @@ export default class AnalysisSetComponentNot extends PureComponent {
                 ))}
             </Select>
             <Tooltip title="分组方案及详情继承自网络数据记录，不可编辑">
-              <div style={{ marginLeft: "10px", cursor: "pointer" }}>
+              <div
+                style={{
+                  marginLeft: "10px",
+                  cursor: "pointer",
+                  color: "#cccccc"
+                }}
+              >
                 <IconFont icon="icon-doubt" />
               </div>
             </Tooltip>

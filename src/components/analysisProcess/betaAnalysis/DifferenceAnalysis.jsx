@@ -88,9 +88,9 @@ class DifferenceAnalysis extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 100,
+        top: 50,
         right: 50,
-        bottom: 100,
+        bottom: 50,
         left: 100
       },
       linesWidth: 20, //箱线图的上边线与下边线定义的宽度值
@@ -137,7 +137,8 @@ class DifferenceAnalysis extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight * 0.8
+            height: clientHeight - 115,
+            minHeight: clientHeight - 110
           },
           () => {
             this.differenceAnalysis();
@@ -998,9 +999,9 @@ class DifferenceAnalysis extends Component {
                   </Select>
                 </div>
                 <div
-                  className="project-overview chart-container"
+                  className="project-overview-other chart-container"
                   style={{
-                    minHeight: "430px",
+                    minHeight: this.state.minHeight,
                     overflow: "auto",
                     marginTop: "10px"
                   }}

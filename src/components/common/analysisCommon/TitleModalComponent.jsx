@@ -24,8 +24,6 @@ const maintitleFont = [
 ];
 
 const fontsizeSelectOptionsArr = [
-  "10",
-  "11",
   "12",
   "13",
   "14",
@@ -38,14 +36,6 @@ const fontsizeSelectOptionsArr = [
 ];
 
 const imageFontsizeSelectOptionsArr = [
-  {
-    name: "8",
-    value: "8"
-  },
-  {
-    name: "9",
-    value: "9"
-  },
   {
     name: "10",
     value: "10"
@@ -69,6 +59,10 @@ const imageFontsizeSelectOptionsArr = [
   {
     name: "15",
     value: "15"
+  },
+  {
+    name: "16",
+    value: "16"
   }
 ];
 

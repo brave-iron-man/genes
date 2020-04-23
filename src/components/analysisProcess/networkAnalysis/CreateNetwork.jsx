@@ -78,9 +78,9 @@ class CreateNetwork extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 100,
+        top: 50,
         right: 100,
-        bottom: 100,
+        bottom: 50,
         left: 100
       },
       yScale_max: 0,
@@ -118,7 +118,8 @@ class CreateNetwork extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight
+            height: clientHeight - 115,
+            minHeight: clientHeight - 110
           },
           () => {
             this.createNetwork();
@@ -172,7 +173,6 @@ class CreateNetwork extends Component {
 
   selecteOtherChange = (value, type, obj_name, style) => {
     const { themeSet, xAxisSet, yAxisSet } = this.state;
-
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
@@ -754,6 +754,8 @@ class CreateNetwork extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      refresh: true,
+                      spinTime: 1000,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -765,15 +767,24 @@ class CreateNetwork extends Component {
                       renameVisible,
                       renameArr,
                       rename: false,
-                      qzv: false
-                      // isDelete: true
+                      qzv: false,
+                      reload: () => {
+                        this.sequence(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
                     }}
                   />
                 </div>
                 <div
                   className="project-overview-other chart-container"
                   style={{
-                    // minHeight: "400px",
+                    minHeight: this.state.minHeight,
                     overflow: "auto",
                     marginTop: "10px"
                   }}

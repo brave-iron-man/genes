@@ -140,7 +140,8 @@ class AbundanceGradeCurve extends Component {
         this.setState(
           {
             width: clientWidth,
-            height: clientHeight * 0.8
+            height: clientHeight - 115,
+            minHeight: clientHeight - 110
           },
           () => {
             this.createLineCurve();
@@ -577,31 +578,31 @@ class AbundanceGradeCurve extends Component {
       .enter()
       .append("line")
       .attr("x1", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return 0;
-        } else if (i > 24) {
+        } else if (i > 20) {
           return 60;
         }
       })
       .attr("y1", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return i * 18 + 2;
-        } else if (i > 24) {
-          return (i - 25) * 18 + 2;
+        } else if (i > 20) {
+          return (i - 21) * 18 + 2;
         }
       })
       .attr("x2", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return 20;
-        } else if (i > 24) {
+        } else if (i > 20) {
           return 80;
         }
       })
       .attr("y2", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return i * 18 + 2;
-        } else if (i > 24) {
-          return (i - 25) * 18 + 2;
+        } else if (i > 20) {
+          return (i - 21) * 18 + 2;
         }
       })
       .attr("stroke", (d, i) => {
@@ -618,17 +619,17 @@ class AbundanceGradeCurve extends Component {
         return d;
       })
       .attr("x", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return 30;
-        } else if (i > 24) {
+        } else if (i > 20) {
           return 90;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 24) {
+        if (i <= 20) {
           return i * 18 + 6;
-        } else if (i > 24) {
-          return (i - 25) * 18 + 6;
+        } else if (i > 20) {
+          return (i - 21) * 18 + 6;
         }
       })
       .style("cursor", "pointer")
@@ -897,6 +898,7 @@ class AbundanceGradeCurve extends Component {
                 <div
                   className="project-overview-other chart-container"
                   style={{
+                    minHeight: this.state.minHeight,
                     overflow: "auto",
                     marginTop: "10px"
                   }}

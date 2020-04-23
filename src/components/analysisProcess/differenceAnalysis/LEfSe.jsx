@@ -108,17 +108,17 @@ class LEfSe extends Component {
       themeSet_first: {
         main_title: "",
         main_title_font: "serif",
-        main_title_size: "12",
+        main_title_size: "16",
         main_title_color: "#000000",
         subtitle: true,
         subtitle_color: "#000000",
         subtitle_font: "serif",
-        subtitle_size: "12"
+        subtitle_size: "14"
       },
       legendSet_first: {
         legend_title: "",
         legend_title_font: "serif",
-        legend_title_size: "12",
+        legend_title_size: "14",
         legend_title_color: "#000000",
         legend_text_font: "serif",
         legend_text_size: "12",
@@ -126,7 +126,7 @@ class LEfSe extends Component {
         legend_pos: "right",
         legend_title2: "",
         legend_title_font2: "serif",
-        legend_title_size2: "12",
+        legend_title_size2: "14",
         legend_title_color2: "#000000",
         legend_text_font2: "serif",
         legend_text_size2: "12",
@@ -520,6 +520,48 @@ class LEfSe extends Component {
         $(el).colpickHide();
       }
     });
+  };
+
+  collapseChangeFirst = key => {
+    if (key.includes("themeSet_first")) {
+      this.setState({}, () => {
+        this.bindColpickMethodsFirst(
+          "#color-button-first",
+          "themeSet_first",
+          "main_title_color"
+        );
+        this.bindColpickMethodsFirst(
+          "#color-sub-button-first",
+          "themeSet_first",
+          "subtitle_color"
+        );
+      });
+    }
+
+    if (key.includes("legendSet_first")) {
+      this.setState({}, () => {
+        this.bindColpickMethodsFirst(
+          "#color-button-legend-title-first",
+          "legendSet_first",
+          "legend_title_color"
+        );
+        this.bindColpickMethodsFirst(
+          "#color-button-legend-text-first",
+          "legendSet_first",
+          "legend_text_color"
+        );
+        this.bindColpickMethodsFirst(
+          "#color-button-legend-title-first2",
+          "legendSet_first",
+          "legend_title_color2"
+        );
+        this.bindColpickMethodsFirst(
+          "#color-button-legend-text-first2",
+          "legendSet_first",
+          "legend_text_color2"
+        );
+      });
+    }
   };
 
   collapseChangeSecond = key => {
@@ -937,8 +979,8 @@ class LEfSe extends Component {
       params.record = value;
     }
     this.state.recordValue = value;
-    this.sequence(params);
     params["plot_type"] = this.state.selectValue == "first_image" ? 0 : 1;
+    this.sequence(params);
   };
 
   // 绘图导出或打印文件
@@ -1100,6 +1142,8 @@ class LEfSe extends Component {
                 <div style={{ marginBottom: "15px", position: "relative" }}>
                   <AnalysisRecordComponent
                     {...{
+                      refresh: true,
+                      spinTime: 1000,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       // newPlan: newPlan,
@@ -1111,7 +1155,16 @@ class LEfSe extends Component {
                       renameVisible,
                       renameArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      reload: () => {
+                        let params = {};
+                        params["project_id"] = this.state.project_id;
+                        params["record"] =
+                          recordValue === "origin" ? null : recordValue;
+                        params["plot_type"] =
+                          this.state.selectValue == "first_image" ? 0 : 1;
+                        this.sequence(params, "reload");
+                      }
                     }}
                   />
                   <Dropdown
@@ -1127,7 +1180,7 @@ class LEfSe extends Component {
                       style={{
                         position: "absolute",
                         top: 0,
-                        right: 43,
+                        right: 70,
                         borderRadius: 2,
                         background: "rgb(240, 240, 240)",
                         display: "flex",
@@ -1462,7 +1515,7 @@ class LEfSe extends Component {
                               )
                             }
                             fontsizeValue={themeSet_first.main_title_size}
-                            isImage={true}
+                            // isImage={true}
                             fontValue={themeSet_first.main_title_font}
                             selecteOtherChange={(value, type) => {
                               this.selecteOtherChangeFirst(
@@ -1489,7 +1542,7 @@ class LEfSe extends Component {
                             // }
                             isSubtitle={true}
                             subtitle={themeSet_first.subtitle}
-                            isImage={true}
+                            // isImage={true}
                             selecteOtherChange={(value, type) => {
                               this.selecteOtherChangeFirst(
                                 value,
@@ -1511,7 +1564,7 @@ class LEfSe extends Component {
                       >
                         <div className="chart-adjustment-detail">
                           <TitleModalComponent
-                            modalTitle="分组图例"
+                            modalTitle="物种图例"
                             bg_color={legendSet_first.legend_title_color}
                             color_button={"color-button-legend-title-first"}
                             inputChartChange={value =>
@@ -1535,7 +1588,7 @@ class LEfSe extends Component {
                           />
 
                           <TitleModalComponent
-                            modalTitle="分组图例标签"
+                            modalTitle="物种图例标签"
                             bg_color={legendSet_first.legend_text_color}
                             color_button={"color-button-legend-text-first"}
                             type="tag"
@@ -1561,7 +1614,7 @@ class LEfSe extends Component {
                           />
 
                           <TitleModalComponent
-                            modalTitle="物种图例"
+                            modalTitle="分组图例"
                             bg_color={legendSet_first.legend_title_color2}
                             color_button={"color-button-legend-title-first2"}
                             inputChartChange={value =>
@@ -1585,7 +1638,7 @@ class LEfSe extends Component {
                           />
 
                           <TitleModalComponent
-                            modalTitle="物种图例标签"
+                            modalTitle="分组图例标签"
                             bg_color={legendSet_first.legend_text_color2}
                             color_button={"color-button-legend-text-first2"}
                             type="tag"

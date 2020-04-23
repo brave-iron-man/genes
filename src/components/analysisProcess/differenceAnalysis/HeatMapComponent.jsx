@@ -263,7 +263,8 @@ class HeatMapComponent extends Component {
                 margin.bottom +
                 120
             ),
-            gridSize: Number.parseInt(clientWidth * gride)
+            gridSize: Number.parseInt(clientWidth * gride),
+            minHeight: clientHeight - 110
           },
           () => {
             this.createHeatMap();
@@ -1692,7 +1693,7 @@ class HeatMapComponent extends Component {
                 <div
                   className="project-overview-other chart-container"
                   style={{
-                    // height: "600px",
+                    minHeight: this.state.minHeight,
                     overflow: "auto",
                     marginTop: "10px"
                   }}

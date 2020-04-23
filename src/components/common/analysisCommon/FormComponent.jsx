@@ -1704,7 +1704,7 @@ class IconFoldComponent extends Component {
           style={{
             fontSize: "15px",
             position: "absolute",
-            left: "5px",
+            left: "0px",
             top: "280px",
             cursor: "pointer",
             width: "14px",
@@ -1717,7 +1717,10 @@ class IconFoldComponent extends Component {
           }}
           onClick={this.foldClick}
         >
-          <Icon type={this.props.isFold ? `caret-left` : `caret-right`} />
+          <Icon
+            type={this.props.isFold ? `caret-left` : `caret-right`}
+            style={{ color: "#999999" }}
+          />
         </div>
       </Popover>
     );
