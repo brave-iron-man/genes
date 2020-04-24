@@ -50,7 +50,7 @@ export default class uploadFile extends Component {
     axios.defaults.baseURL =
       process.env.NODE_ENV === "development"
         ? "http://47.103.176.40:9999/api/v1"
-        : "https://www.genescloud.cn/api/v1";
+        : location.origin + "/api/v1";
     const formData = new FormData();
     formData.append("dest_diectory", this.props.upload.uploadPath);
     formData.append("upload_file", file);

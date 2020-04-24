@@ -158,5 +158,6 @@ export default {
   deldoc: "doc/deldoc/", // 删除文档
   update_unique: "doc/update_unique/", // 更新文档标题唯一性校验
   update_doc: "doc/update_doc/", // 更新文档
-  show_doc: "doc/show_doc/" // 展示列表获取
+  show_doc: "doc/show_doc/", // 展示列表获取
+  analysis_demo: "imdiv/demo/",
 };

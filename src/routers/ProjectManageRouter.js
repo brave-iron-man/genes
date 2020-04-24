@@ -33,7 +33,7 @@ const AsyncTecManage = asyncProjectComponent(() =>
 class ProjectManage extends React.Component {
   render() {
     return (
-      <Switch>
+      <Switch style={{ height: "100%" }}>
         <Route
           path="/project/overview"
           exact
