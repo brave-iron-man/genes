@@ -2293,7 +2293,7 @@ class PcoaAnalysis extends Component {
           .html(
             `<div>X轴：${d[startIndex + 1]}</div><div>Y轴：${
               d[endIndex + 1]
-            }</div><div>sample: ${d[0]}</div>`
+            }</div><div>taxon: ${d[0]}</div>`
           )
           .style("left", `${d3.event.pageX + 15}px`)
           .style("top", `${d3.event.pageY - 27}px`)

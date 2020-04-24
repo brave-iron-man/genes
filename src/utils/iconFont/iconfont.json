@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "14292571",
+      "name": "upload",
+      "font_class": "upload",
+      "unicode": "e6e3",
+      "unicode_decimal": 59107
+    },
+    {
       "icon_id": "14242922",
       "name": "success",
       "font_class": "success",

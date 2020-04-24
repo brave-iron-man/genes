@@ -87,24 +87,49 @@ class DiversityAnalysis extends Component {
       message.warning("请先登录！");
       return;
     }
-    this.setState(
-      {
-        visible: true
-      },
-      () => {
-        timer = setTimeout(() => {
-          history.push({
-            pathname: "/analysisProcess/projectOverview",
-            state: {
-              project_id: "EMD201911181826Exam",
-              sample_info_file:
-                "data/public/sample_data/analysis_app/microDiv/demo_1/Mg201901011/MgPL201900001/1_rawdata/sampleInfo.tsv",
-              data_source: "raw"
-            }
-          });
-        }, 2000);
-      }
-    );
+    // this.setState(
+    //   {
+    //     visible: true
+    //   },
+    //   () => {
+    //     timer = setTimeout(() => {
+    //       history.push({
+    //         pathname: "/analysisProcess/projectOverview",
+    //         state: {
+    //           project_id: "EMD201911181826Exam",
+    //           sample_info_file:
+    //             "data/public/sample_data/analysis_app/microDiv/demo_1/Mg201901011/MgPL201900001/1_rawdata/sampleInfo.tsv",
+    //           data_source: "raw"
+    //         }
+    //       });
+    //     }, 2000);
+    //   }
+    // );
+    this.analysisDemo();
+  };
+  analysisDemo = () => {
+    this.setState({
+      visible: true
+    });
+    handleFetchGet(api.analysis_demo)
+      .then(res => {
+        if (res.data.code === 2000) {
+          timer = setTimeout(() => {
+            history.push({
+              pathname: "/analysisProcess/projectOverview",
+              state: {
+                type: "inner",
+                project_id: res.data.project_id
+              }
+            });
+          }, 10000);
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取示例失败！");
+      });
   };
 
   // 关闭
@@ -123,6 +148,7 @@ class DiversityAnalysis extends Component {
       img: result[key].img
     });
   };
+
   render() {
     return (
       <div className="diversity-analysis">
@@ -176,9 +202,9 @@ class DiversityAnalysis extends Component {
                 >
                   立即使用
                 </div>
-                {/* <div onClick={this.getCase} className="das-ul-li4-btn2">
+                <div onClick={this.getCase} className="das-ul-li4-btn2">
                   获取示例
-                </div> */}
+                </div>
               </div>
             </li>
           </ul>

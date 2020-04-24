@@ -8,6 +8,7 @@ import {
   Icon,
   message
 } from "antd";
+import $ from "jquery";
 import PreviewInfo from "../common/PreviewInfo";
 import UploadFile from "../common/UploadFile";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
@@ -560,7 +561,7 @@ class EditableTable extends React.Component {
           this.setState({
             addPer: true,
             perEditKey: [],
-            perPath: res.data.parent_path
+            perPath: res.data.parent_path + "/work/output/analysisapp"
           });
         } else {
           message.error("获取数据失败");
@@ -1135,6 +1136,12 @@ class EditableTable extends React.Component {
 }
 const EditableFormTable = Form.create()(EditableTable);
 export default class ProjectData extends Component {
+  componentDidMount() {
+    $(".backend-container")
+      .find(".backend-center div")
+      .first()
+      .css("height", "100%");
+  }
   render() {
     return (
       <div>

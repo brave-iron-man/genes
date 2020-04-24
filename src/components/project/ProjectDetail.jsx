@@ -2,11 +2,11 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-04-22 09:25:35
+ * @Last Modified time: 2020-04-24 11:14:19
  */
 
 import React, { Component } from "react";
-import { Breadcrumb, Table, message, Popconfirm } from "antd";
+import { Breadcrumb, Table, message, Popconfirm, Upload } from "antd";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import PreviewInfo from "../common/PreviewInfo";
 import { history } from "../../App";
@@ -18,6 +18,10 @@ import {
   handleFetchPostJson,
   handleFetchPost
 } from "../../request/request";
+import {
+  IconFont,
+  IconFontSymbol
+} from "../../components/common/IconFontComponent";
 import { fileType, interacteRouter } from "../../utils/utils";
 import "../../style/projectDetail";
 
@@ -55,7 +59,13 @@ const goObj = {
   technique: {
     goBack: {
       1: () => {
-        history.push("/project/projectManage/technique");
+        history.push(
+          `/project/projectManage/${
+            sessionStorage.getItem("role") === "support"
+              ? "technique"
+              : "operate"
+          }`
+        );
       }
     }
   }
@@ -112,6 +122,20 @@ const columns = [
   }
 ];
 
+// 技术内部项目上传路径
+const uploadPathFn = params => {
+  if (!params && typeof params === "string") return;
+  let path, index, arr;
+  if (params.substr(-1) === "/") {
+    arr = params.split("/");
+    path = arr.slice(0, arr.length - 2).join("/");
+  } else {
+    index = params.lastIndexOf("/");
+    path = params.substr(0, index);
+  }
+  return path;
+};
+
 export default class ProjectDetail extends Component {
   state = {
     tab: 0, //tab切换'
@@ -124,6 +148,7 @@ export default class ProjectDetail extends Component {
     path: "", //文件路径
     preview: false, //预览
     previewPath: "", //预览路径
+    uploadPath: "", // 上传路径
     breadcrumb: [
       {
         fname: "Home",
@@ -507,7 +532,8 @@ export default class ProjectDetail extends Component {
     this.setState({
       data: dataArr,
       loading: false,
-      selectedRowKeys: []
+      selectedRowKeys: [],
+      uploadPath: data.length ? uploadPathFn(data[0].path) : ""
     });
   };
 
@@ -848,7 +874,8 @@ export default class ProjectDetail extends Component {
   };
 
   render() {
-    let { analysisColumns, analysisData } = this.state;
+    let { analysisColumns, analysisData, uploadPath, data } = this.state;
+    let { location } = this.props;
     // 监听checkbox变化
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
@@ -1007,6 +1034,74 @@ export default class ProjectDetail extends Component {
               ></div>
               <span>下载</span>
             </div>
+            <div
+              className={`btn-item3${
+                sessionStorage.getItem("role") === "support" &&
+                location.state.userType === "inner"
+                  ? ""
+                  : " hide"
+              }`}
+            >
+              <Upload
+                {...{
+                  disabled: data.length ? false : true,
+                  showUploadList: false,
+                  beforeUpload: file => {
+                    if (file.size / 1024 / 1024 > 100) {
+                      message.error("上传文件不能超过100M！");
+                      return false;
+                    }
+                  },
+                  customRequest: ({
+                    action,
+                    data,
+                    file,
+                    filename,
+                    headers,
+                    onError,
+                    onProgress,
+                    onSuccess,
+                    withCredentials
+                  }) => {
+                    let formData = new FormData();
+                    formData.append("dest_diectory", uploadPath);
+                    formData.append("upload_file", file);
+                    handleFetchPostJson(api.upload_userfile, formData)
+                      .then(res => {
+                        if (res.data.code === 2000) {
+                          message.success("上传成功！");
+                        } else {
+                          message.error(res.data.message);
+                        }
+                      })
+                      .catch(err => {
+                        message.error("上传失败，请重新上传！");
+                      });
+                  }
+                }}
+                style={{
+                  display: "flex",
+                  width: 100,
+                  height: 36,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  borderRadius: 2,
+                  color: data.length ? "#f5f5f5" : "#d7d8da",
+                  border: data.length ? "none" : "1px solid #d7d8da",
+                  background: data.length ? "#53a9ff" : "#fff"
+                }}
+              >
+                <IconFont
+                  icon="icon-upload"
+                  style={{
+                    marginRight: 10,
+                    color: data.length ? "inherit" : "#d7d8da"
+                  }}
+                />
+                {/* <div className="upload"></div> */}
+                <span>上传</span>
+              </Upload>
+            </div>
           </div>
           {/* Breadcrumb面包屑 */}
           <div className="breadcrumb">
@@ -1035,7 +1130,7 @@ export default class ProjectDetail extends Component {
               loading={this.state.loading}
               rowSelection={rowSelection}
               columns={columns}
-              dataSource={this.state.data}
+              dataSource={data}
             />
           </div>
         </div>

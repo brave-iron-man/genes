@@ -437,11 +437,6 @@ export default class AnalyseProject extends Component {
         analysis_project_endtime: val.analysis_project_endtime
           ? val.analysis_project_endtime
           : "--",
-        // analysis_project_state: (
-        //   <span className={`${status(val.analysis_project_state).class}`}>
-        //     {val.analysis_project_state}
-        //   </span>
-        // ),
         analysis_project_state:
           type === "internal" ? (
             <span
@@ -587,6 +582,7 @@ export default class AnalyseProject extends Component {
   };
   // 绘图项目
   plotprojectFn = params => {
+    console.log(params);
     let {
       range,
       fields,
@@ -733,6 +729,10 @@ export default class AnalyseProject extends Component {
       pathname: "/project/projectList/detail",
       state: {
         type: this.state.tab ? "inner" : "analysis",
+        userType:
+          this.state.tab && sessionStorage.getItem("role") === "support"
+            ? "inner"
+            : "ordinary",
         project_id: val.analysis_project_id,
         dataSource: val.analysis_project_datasource,
         project_state: status(val.analysis_project_state).alias,
