@@ -163,8 +163,8 @@ class ClassificationAnalysis extends Component {
         let minHeight = this.state.minHeight;
         this.setState(
           {
-            width: clientWidth,
-            height: (minHeight ? minHeight : clientHeight - 110) * 0.98,
+            width: clientWidth * 0.95,
+            height: (minHeight ? minHeight : clientHeight - 115) * 0.98,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {

@@ -608,6 +608,22 @@ class CreateNetwork extends Component {
       });
     });
 
+    let allSample = [];
+    resultArr.forEach(item => {
+      if (item.status) {
+        item.list.forEach(data => {
+          if (data.status) {
+            allSample.push(data.value);
+          }
+        });
+      }
+    });
+
+    if (allSample.length < 10) {
+      message.warn("样本数必须≥10");
+      return false;
+    }
+
     handleFetchPostJson("imdiv/construction/", {
       project_id: this.state.project_id,
       treat: treat,

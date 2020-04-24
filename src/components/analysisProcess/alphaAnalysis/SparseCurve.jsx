@@ -130,7 +130,7 @@ class SparseCurve extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: minHeight ? minHeight - 5 : clientHeight - 115,
+            height: minHeight ? minHeight - 10 : clientHeight - 120,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {

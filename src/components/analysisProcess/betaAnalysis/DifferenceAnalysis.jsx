@@ -94,8 +94,9 @@ class DifferenceAnalysis extends Component {
         left: 100
       },
       linesWidth: 20, //箱线图的上边线与下边线定义的宽度值
-      rectWidth: 40, //中间矩形的宽度值
+      rectWidth: 20, //中间矩形的宽度值
       yScale_max: 0,
+      yScale_min: 0,
       allGroup: [],
       chartData: [],
       method: "bray_curtis",
@@ -379,6 +380,7 @@ class DifferenceAnalysis extends Component {
       width,
       height,
       yScale_max,
+      yScale_min,
       allGroup,
       margin,
       chartSet,
@@ -397,7 +399,12 @@ class DifferenceAnalysis extends Component {
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, yScale_max + 0.5]);
+      .domain([
+        yScale_min - (yScale_max - yScale_min) * 0.1 - 0.1 < 0
+          ? 0
+          : yScale_min - (yScale_max - yScale_min) * 0.1 - 0.1,
+        yScale_max + (yScale_max - yScale_min) * 0.09 + 0.01
+      ]);
 
     const xScale = d3
       .scaleBand()
@@ -795,6 +802,10 @@ class DifferenceAnalysis extends Component {
         const yScale_max = d3.max(allValue, d => {
           return d;
         });
+        const yScale_min = d3.min(allValue, d => {
+          return d;
+        });
+
         const themeSet = this.state.themeSet;
         if (this.state.isinputValue) {
         } else {
@@ -803,6 +814,7 @@ class DifferenceAnalysis extends Component {
         this.setState(
           {
             yScale_max: yScale_max,
+            yScale_min: yScale_min,
             allGroup: allGroup,
             groupSelect: groupSelect,
             selectValue: groupSelect[0],
@@ -854,10 +866,14 @@ class DifferenceAnalysis extends Component {
     const yScale_max = d3.max(allValue, d => {
       return d;
     });
+    const yScale_min = d3.min(allValue, d => {
+      return d;
+    });
     if (this.state.isinputValue) {
       this.setState(
         {
           yScale_max: yScale_max,
+          yScale_min: yScale_min,
           allGroup: allGroup,
           chartData: chartData,
           selectValue: value
@@ -872,6 +888,7 @@ class DifferenceAnalysis extends Component {
       this.setState(
         {
           yScale_max: yScale_max,
+          yScale_min: yScale_min,
           allGroup: allGroup,
           chartData: chartData,
           selectValue: value,

@@ -155,7 +155,7 @@ class LEfSe extends Component {
       xAxisSet: {
         x_text_size: "8",
         x_text_font: "serif",
-        x_text_rotate: "90",
+        x_text_rotate: "0",
         x_text_color: "#000000",
         x_title: "",
         x_title_size: "8",
@@ -166,7 +166,7 @@ class LEfSe extends Component {
         y_text_size: "8",
         y_text_font: "serif",
         y_text_color: "#000000",
-        y_text_rotate: "90",
+        y_text_rotate: "0",
         y_title: "",
         y_title_size: "8",
         y_title_font: "serif",

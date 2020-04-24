@@ -162,7 +162,7 @@ class StochasticAnalysis extends Component {
   componentDidMount() {
     window.addEventListener("resize", () => {
       if (this.state.isFold) {
-        this.resizeChange(0.022);
+        this.resizeChange(0.015);
       } else {
         this.resizeChange(0.02);
       }
@@ -768,7 +768,9 @@ class StochasticAnalysis extends Component {
     }
 
     let groups = [],
-      allSample = [];
+      allSample = [],
+      newLength = [];
+
     resultArr.forEach(item => {
       if (item.status) {
         groups.push(item.group);
@@ -777,7 +779,12 @@ class StochasticAnalysis extends Component {
             allSample.push(data.value);
           }
         });
+        newLength.push(length.length);
       }
+    });
+
+    const isSamples = newLength.some(item => {
+      return item >= 4;
     });
 
     if (groups.length < 2) {
@@ -785,10 +792,11 @@ class StochasticAnalysis extends Component {
       return false;
     }
 
-    if (allSample.length < 3) {
-      message.warn("总样本数≥3");
+    if (!isSamples) {
+      message.warn("其中要有一个分组的样本数≥4");
       return false;
     }
+
     this.setState({
       updateing: true
     });
@@ -854,7 +862,7 @@ class StochasticAnalysis extends Component {
               reSet: false
             });
             if (this.state.isFold) {
-              this.resizeChange(0.022);
+              this.resizeChange(0.015);
             } else {
               this.resizeChange(0.02);
             }
@@ -916,7 +924,7 @@ class StochasticAnalysis extends Component {
       isFold: value
     });
     if (value) {
-      this.resizeChange(0.022);
+      this.resizeChange(0.015);
     } else {
       this.resizeChange(0.02);
     }
