@@ -79,19 +79,19 @@ const chartSet = {
   color_name2: "NPG",
   top: "10",
   taxa_italic: "italic",
-  col_other: "#cccccc"
+  col_other: "#808080"
 };
 const themeSet = {
   main_title: "Taxonomic Tree in Packed Circles",
   main_title_font: "serif",
-  main_title_size: "13",
+  main_title_size: "16",
   main_title_color: "#000000"
 };
 const unitSet = {
   label_level: "class",
   label_num: "20",
   label_font: "serif",
-  label_size: "15",
+  label_size: "10",
   label_col: "#000000"
 };
 const legendSet = {

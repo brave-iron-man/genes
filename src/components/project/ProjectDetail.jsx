@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-04-24 11:14:19
+ * @Last Modified time: 2020-04-24 15:00:05
  */
 
 import React, { Component } from "react";
@@ -149,6 +149,7 @@ export default class ProjectDetail extends Component {
     preview: false, //预览
     previewPath: "", //预览路径
     uploadPath: "", // 上传路径
+    uploadBool: false,
     breadcrumb: [
       {
         fname: "Home",
@@ -163,7 +164,6 @@ export default class ProjectDetail extends Component {
   };
 
   componentDidMount() {
-    console.log(this.props);
     this.setState({
       project_state: this.props.location.state.project_state
     });
@@ -532,6 +532,7 @@ export default class ProjectDetail extends Component {
     this.setState({
       data: dataArr,
       loading: false,
+      uploadBool: true,
       selectedRowKeys: [],
       uploadPath: data.length ? uploadPathFn(data[0].path) : ""
     });
@@ -570,6 +571,7 @@ export default class ProjectDetail extends Component {
         } else {
           this.setState({
             data: [],
+            uploadBool: false,
             loading: false
           });
         }
@@ -874,7 +876,13 @@ export default class ProjectDetail extends Component {
   };
 
   render() {
-    let { analysisColumns, analysisData, uploadPath, data } = this.state;
+    let {
+      analysisColumns,
+      analysisData,
+      uploadPath,
+      data,
+      uploadBool
+    } = this.state;
     let { location } = this.props;
     // 监听checkbox变化
     const rowSelection = {
@@ -923,12 +931,15 @@ export default class ProjectDetail extends Component {
               this.props.location.state.img ? " show" : " hide"
             }`}
           />
-          {/* <img
+          <img
             src={require("../../image/analysis_img.png")}
             className={`center-img${
-              this.props.location.state.type === "technique" ? " show" : " hide"
+              !this.props.location.state.img &&
+              this.props.location.state.type === "technique"
+                ? " show"
+                : " hide"
             }`}
-          /> */}
+          />
           <div className="center-item2">
             <div className="id">{this.props.location.state.project_id}</div>
             <div className="status">
@@ -1038,13 +1049,13 @@ export default class ProjectDetail extends Component {
               className={`btn-item3${
                 sessionStorage.getItem("role") === "support" &&
                 location.state.userType === "inner"
-                  ? ""
+                  ? " btn-upload"
                   : " hide"
               }`}
             >
               <Upload
                 {...{
-                  disabled: data.length ? false : true,
+                  disabled: !uploadBool,
                   showUploadList: false,
                   beforeUpload: file => {
                     if (file.size / 1024 / 1024 > 100) {
@@ -1079,26 +1090,13 @@ export default class ProjectDetail extends Component {
                       });
                   }
                 }}
-                style={{
-                  display: "flex",
-                  width: 100,
-                  height: 36,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  borderRadius: 2,
-                  color: data.length ? "#f5f5f5" : "#d7d8da",
-                  border: data.length ? "none" : "1px solid #d7d8da",
-                  background: data.length ? "#53a9ff" : "#fff"
-                }}
               >
                 <IconFont
                   icon="icon-upload"
                   style={{
-                    marginRight: 10,
-                    color: data.length ? "inherit" : "#d7d8da"
+                    marginRight: 10
                   }}
                 />
-                {/* <div className="upload"></div> */}
                 <span>上传</span>
               </Upload>
             </div>

@@ -284,6 +284,7 @@ const Process = props => {
 export default class ProjectOverview extends Component {
   state = {
     tab: "1",
+    plotBool: true,
     plotProcess: [],
     analysisProcess: []
   };
@@ -297,17 +298,25 @@ export default class ProjectOverview extends Component {
     handleFetchGet(obj.api)
       .then(res => {
         if (res.data.code === 2000) {
+          let plotObj =
+            obj.name === "plotProcess"
+              ? {
+                  plotBool: res.data && res.data.data_list.length ? true : false
+                }
+              : {};
           if (
             obj.name === "analysisProcess" &&
             sessionStorage.getItem("role") !== "support"
           ) {
             this.setState({
+              ...plotObj,
               [obj.name]: res.data.data_list.filter(
                 (item, index) => item.datasource !== "未知"
               )
             });
           } else {
             this.setState({
+              ...plotObj,
               [obj.name]: res.data.data_list
             });
           }
@@ -355,7 +364,7 @@ export default class ProjectOverview extends Component {
     });
   };
   render() {
-    const { tab, plotProcess, analysisProcess } = this.state;
+    const { tab, plotProcess, analysisProcess, plotBool } = this.state;
     return (
       <div
         className="overview"
@@ -413,7 +422,7 @@ export default class ProjectOverview extends Component {
                 </div>
                 <div
                   className={`plot-project-nodata${
-                    !plotProcess.length ? "" : " hide"
+                    !plotBool && !plotProcess.length ? "" : " hide"
                   }`}
                   style={{ background: "#fff" }}
                 >

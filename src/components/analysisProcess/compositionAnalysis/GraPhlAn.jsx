@@ -107,7 +107,7 @@ const chartSet = {
   tip_size: "1",
   tip_label: true,
   tip_label_font: "sans",
-  tip_label_size: "12",
+  tip_label_size: "10",
   tip_label_color: "#000000",
   marker_level: "none",
   marker_name: "none",
@@ -123,7 +123,7 @@ const chartSet = {
 const themeSet = {
   main_title: "Phylogenetic tree plot",
   main_title_font: "serif",
-  main_title_size: "15",
+  main_title_size: "16",
   main_title_color: "#000000"
 };
 const xAxisSet = {
