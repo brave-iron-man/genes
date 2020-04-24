@@ -768,15 +768,14 @@ class StochasticAnalysis extends Component {
     }
 
     let groups = [],
-      allSample = [],
       newLength = [];
-
     resultArr.forEach(item => {
       if (item.status) {
         groups.push(item.group);
+        let length = [];
         item.list.forEach(data => {
           if (data.status) {
-            allSample.push(data.value);
+            length.push(data.value);
           }
         });
         newLength.push(length.length);
