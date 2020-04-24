@@ -177,7 +177,7 @@ class MetabolicPathway extends Component {
         this.setState(
           {
             width:
-              clientWidth * 0.15 * scale_arr.length +
+              clientWidth * 0.1 * scale_arr.length +
               margin.left +
               margin.right +
               maxLength * maxLength_num +

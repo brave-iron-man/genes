@@ -1427,7 +1427,7 @@ class HeatMapComponent extends Component {
     }
 
     if (allSample.length < 3) {
-      message.warn("总样本数≥3");
+      message.warn("总样本数必须≥3");
       return false;
     }
 

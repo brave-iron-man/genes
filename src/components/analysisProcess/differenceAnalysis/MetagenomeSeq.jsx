@@ -411,10 +411,10 @@ class MetagenomeSeq extends Component {
     const isSamples = newLength.every(item => {
       return item >= 3;
     });
-    // if (this.state.groupArr.length < 2) {
-    //   message.warning("分组数必须大于等于2");
-    //   return false;
-    // }
+    if (this.state.groupArr.length < 2) {
+      message.warning("分组数必须大于等于2");
+      return false;
+    }
     // if (group.length < 2) {
     //   message.warn("分组数必须≥2");
     //   return false;
