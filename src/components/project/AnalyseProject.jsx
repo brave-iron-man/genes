@@ -582,7 +582,6 @@ export default class AnalyseProject extends Component {
   };
   // 绘图项目
   plotprojectFn = params => {
-    console.log(params);
     let {
       range,
       fields,

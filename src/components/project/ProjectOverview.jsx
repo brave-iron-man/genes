@@ -304,28 +304,29 @@ export default class ProjectOverview extends Component {
                   plotBool: res.data && res.data.data_list.length ? true : false
                 }
               : {};
-          if (
-            obj.name === "analysisProcess" &&
-            sessionStorage.getItem("role") !== "support"
-          ) {
-            this.setState({
-              ...plotObj,
-              [obj.name]: res.data.data_list.filter(
-                (item, index) => item.datasource !== "未知"
-              )
-            });
-          } else {
-            this.setState({
-              ...plotObj,
-              [obj.name]: res.data.data_list
-            });
-          }
+          // if (
+          //   obj.name === "analysisProcess" &&
+          //   sessionStorage.getItem("role") !== "support"
+          // ) {
+          //   this.setState({
+          //     ...plotObj,
+          //     [obj.name]: res.data.data_list.filter(
+          //       (item, index) => item.datasource !== "未知"
+          //     )
+          //   });
+          // } else {
+          this.setState({
+            ...plotObj,
+            [obj.name]: res.data.data_list
+          });
+          // }
         }
       })
       .catch(err => {});
   };
   //去項目详情
   goProjectDetail = (type, val) => {
+    console.log(type);
     let params;
     if (type === "plot") {
       params = {
@@ -341,7 +342,8 @@ export default class ProjectOverview extends Component {
       pathname: "/project/projectList/detail",
       state: {
         userType:
-          val.contract_id && sessionStorage.getItem("role") === "support"
+          val.datasource === "未知" &&
+          sessionStorage.getItem("role") === "support"
             ? "inner"
             : "ordinary",
         status:
@@ -349,11 +351,12 @@ export default class ProjectOverview extends Component {
             ? supportState(val.analysis_project_state).status
             : "",
         type:
-          type === "plot"
-            ? type
-            : val.datasource === "未知"
-            ? "technique"
-            : type,
+          type === "plot" ? type : val.datasource === "未知" ? "inner" : type,
+        // type === "plot"
+        //   ? type
+        //   : val.datasource === "未知"
+        //   ? "technique"
+        //   : type,
         project_id: type === "plot" ? val.project_id : val.analysis_project_id,
         project_state:
           type === "plot"

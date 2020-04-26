@@ -97,14 +97,14 @@ const chartSet = {
 const themeSet = {
   main_title: "Boxplots of Alpha Diversity Indices",
   main_title_font: "serif",
-  main_title_size: "15",
+  main_title_size: "16",
   main_title_color: "#000000",
   subtitle1: "Tree plot",
   subtitle2: "Bar plot",
   subtitle_font: "serif",
   subtitle_size: "14",
   subtitle_color: "#000000",
-  subtitle_bk: "#cccccc"
+  subtitle_bk: "#808080"
 };
 const xAxisSet = {
   x_text_font: "serif",
