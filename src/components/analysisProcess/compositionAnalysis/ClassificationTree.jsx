@@ -39,7 +39,7 @@ const { TabPane } = Tabs;
 const { Panel } = Collapse;
 // const reD = /^\d*\.?\d*$/;
 const reD = /^([1-9][0-9]*)*$/;
-// const reSD = /^([1-9][0-9]*)?$|^([1-9]+[0-9]*(\.[0-9]+)?)?$|^([0]\.[0-9]+)?$/;
+const reAll = /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*\.?[0-9]*)?$|^[0]\.?$|^([0]\.\d*)?$/;
 
 const exportArr = [
   {
@@ -91,7 +91,7 @@ const unitSet = {
   label_level: "class",
   label_num: "20",
   label_font: "serif",
-  label_size: "10",
+  label_size: "1",
   label_col: "#000000"
 };
 const legendSet = {
@@ -235,8 +235,14 @@ class ClassificationTree extends Component {
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "unitSet") {
-      if (value.length && !reD.test(value)) {
-        return;
+      if (name === "label_size") {
+        if (value.length && !reAll.test(value)) {
+          return;
+        }
+      } else {
+        if (value.length && !reD.test(value)) {
+          return;
+        }
       }
       unitSet[name] = value;
     } else {
@@ -250,7 +256,7 @@ class ClassificationTree extends Component {
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { unitSetthemeSet, unitSet, legendSet } = this.state;
+    const { themeSet, unitSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
@@ -374,6 +380,21 @@ class ClassificationTree extends Component {
     } else if (!(abund_top >= 20 && abund_top <= 1000)) {
       message.error("请输入正确的OTU/ASV丰度！");
       return;
+    } else if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
+      message.warn("请填写正确的分类单元数目！");
+      return;
+    } else if (!(unitSet.label_num >= 5 && unitSet.label_num <= 50)) {
+      message.warn("请填写正确的分类单元标签数目！");
+      return;
+    } else if (
+      !(
+        unitSet.label_size >= 0.1 &&
+        unitSet.label_size <= 2 &&
+        unitSet.label_size.length <= 3
+      )
+    ) {
+      message.warn("请填写正确的分类单元标签字号比例！");
+      return;
     }
     this.setState({
       runBool: true
@@ -411,7 +432,7 @@ class ClassificationTree extends Component {
         ...chartSet,
         ...themeSet,
         ...unitSet,
-        label_size: (unitSet.label_size / 10).toString(),
+        label_size: unitSet.label_size,
         ...legendSet
       }
     })
@@ -499,7 +520,7 @@ class ClassificationTree extends Component {
         ...chartSet,
         ...themeSet,
         ...unitSet,
-        label_size: (unitSet.label_size / 10).toString(),
+        label_size: unitSet.label_size,
         ...legendSet
       }
     })
@@ -538,10 +559,19 @@ class ClassificationTree extends Component {
       updateBool: true
     });
     if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
-      message.warn("请填写正确的分类单元数目!");
+      message.warn("请填写正确的分类单元数目！");
       return;
     } else if (!(unitSet.label_num >= 5 && unitSet.label_num <= 50)) {
-      message.warn("请填写正确的分类单元标签数目!");
+      message.warn("请填写正确的分类单元标签数目！");
+      return;
+    } else if (
+      !(
+        unitSet.label_size >= 0.1 &&
+        unitSet.label_size <= 2 &&
+        unitSet.label_size.length <= 3
+      )
+    ) {
+      message.warn("请填写正确的分类单元标签字号比例！");
       return;
     }
     this.taxaPlot();
@@ -1065,28 +1095,69 @@ class ClassificationTree extends Component {
                               )
                             }
                           />
-                        </div>
-                        <InputAddonComponent
-                          {...{
-                            labelName: "数目",
-                            onChange: e =>
-                              this.inputChartChange(
-                                e.target.value,
-                                "unitSet",
-                                "label_num"
-                              ),
-                            placeholder: "取值范围5-50",
-                            value: unitSet.label_num,
-                            labelNameStyle: {
-                              fontFamily: "PingFang SC"
-                            },
-                            inputStyle: {
-                              width: 220,
-                              marginLeft: 62
+
+                          <InputAddonComponent
+                            {...{
+                              labelName: "数目",
+                              onChange: e =>
+                                this.inputChartChange(
+                                  e.target.value,
+                                  "unitSet",
+                                  "label_num"
+                                ),
+                              placeholder: "取值范围5-50",
+                              value: unitSet.label_num,
+                              labelNameStyle: {
+                                fontFamily: "PingFang SC"
+                              },
+                              inputStyle: {
+                                width: 220,
+                                marginLeft: 62
+                              },
+                              inputAddonStyle: {
+                                marginTop: 15,
+                                marginBottom: 15
+                              }
+                            }}
+                          />
+                          <SelectComponent
+                            labelName="字体"
+                            selectOptionsArr={["sans", "serif", "mono"]}
+                            value={unitSet.label_font}
+                            selectChartChange={value =>
+                              this.selectChartChange(value, "font", "unitSet")
                             }
-                          }}
-                        />
-                        <TitleModalComponent
+                          />
+                          <InputAddonComponent
+                            {...{
+                              labelName: "字号比例",
+                              onChange: e =>
+                                this.inputChartChange(
+                                  e.target.value,
+                                  "unitSet",
+                                  "label_size"
+                                ),
+                              placeholder: "取值范围0.1-2.0",
+                              value: unitSet.label_size,
+                              labelNameStyle: {
+                                fontFamily: "PingFang SC"
+                              },
+                              inputStyle: {
+                                width: 220,
+                                marginLeft: 34
+                              },
+                              inputAddonStyle: {
+                                marginTop: 15,
+                                marginBottom: 15
+                              }
+                            }}
+                          />
+                          <ColpickComponent
+                            bg_color={unitSet.label_col}
+                            color_button={"color-button-unit"}
+                            label_name="颜色"
+                          />
+                          {/* <TitleModalComponent
                           type="tag"
                           isImage={true}
                           bg_color={unitSet.label_col}
@@ -1096,7 +1167,8 @@ class ClassificationTree extends Component {
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type, "unitSet");
                           }}
-                        />
+                        /> */}
+                        </div>
                       </div>
                     </Panel>
                     <Panel

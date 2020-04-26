@@ -107,7 +107,7 @@ const chartSet = {
   tip_size: "1",
   tip_label: true,
   tip_label_font: "sans",
-  tip_label_size: "10",
+  tip_label_size: "1",
   tip_label_color: "#000000",
   marker_level: "none",
   marker_name: "none",
@@ -128,7 +128,7 @@ const themeSet = {
 };
 const xAxisSet = {
   x_text_font: "sans",
-  x_text_size: "10",
+  x_text_size: "1",
   x_text_color: "#000000",
   x_text_angle: "90"
 };
@@ -379,15 +379,28 @@ class GraPhlAn extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, legendSet } = this.state;
-    if (obj_name === "themeSet") {
+    const { chartSet, themeSet, xAxisSet, legendSet } = this.state;
+    if (obj_name === "chartSet") {
+      if (name === "tip_label_size") {
+        if (value.length && !reAll.test(value)) {
+          return;
+        }
+      }
+      chartSet[name] = value;
+    } else if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
+      if (name === "x_text_size") {
+        if (value.length && !reAll.test(value)) {
+          return;
+        }
+      }
       xAxisSet[name] = value;
     } else {
       legendSet[name] = value;
     }
     this.setState({
+      chartSet,
       xAxisSet,
       themeSet,
       legendSet
@@ -648,10 +661,10 @@ class GraPhlAn extends Component {
       calculation,
       plot_data: {
         ...chartSet,
-        tip_label_size: chartSet.tip_label_size / 10,
+        tip_label_size: chartSet.tip_label_size,
         ...themeSet,
         ...xAxisSet,
-        x_text_size: xAxisSet.x_text_size / 10,
+        x_text_size: xAxisSet.x_text_size,
         ...legendSet
       }
     })
@@ -780,12 +793,30 @@ class GraPhlAn extends Component {
       return;
     } else if (
       !(
+        chartSet.tip_label_size >= 0.1 &&
+        chartSet.tip_label_size <= 2 &&
+        chartSet.tip_label_size.length <= 3
+      )
+    ) {
+      message.error("请输入正确的全局设置下的字号比例！");
+      return;
+    } else if (
+      !(
         chartSet.marker_size >= 0.5 &&
         chartSet.marker_size <= 5 &&
         chartSet.marker_size.length <= 3
       )
     ) {
       message.error("请输入正确的标记顶点下的顶点大小！");
+      return;
+    } else if (
+      !(
+        xAxisSet.x_text_size >= 0.1 &&
+        xAxisSet.x_text_size <= 2 &&
+        xAxisSet.x_text_size.length <= 3
+      )
+    ) {
+      message.error("请输入正确的X轴设置下的字号比例！");
       return;
     } else if (
       !(
@@ -814,10 +845,10 @@ class GraPhlAn extends Component {
       record: recordValue === "origin" ? null : recordValue,
       plot_data: {
         ...chartSet,
-        tip_label_size: chartSet.tip_label_size / 10,
+        tip_label_size: chartSet.tip_label_size,
         ...themeSet,
         ...xAxisSet,
-        x_text_size: xAxisSet.x_text_size / 10,
+        x_text_size: xAxisSet.x_text_size,
         ...legendSet
       }
     })
@@ -1464,7 +1495,43 @@ class GraPhlAn extends Component {
                               }
                             }}
                           />
-                          <MultiSelectComponent
+                          <SelectComponent
+                            selectOptionsArr={["sans", "serif", "mono"]}
+                            value={chartSet.tip_label_font}
+                            labelName="标签字体"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "tip_label_font"
+                              )
+                            }
+                          />
+                          <InputAddonComponent
+                            {...{
+                              labelName: "字号比例",
+                              onChange: e =>
+                                this.inputChartChange(
+                                  e.target.value,
+                                  "chartSet",
+                                  "tip_label_size"
+                                ),
+                              placeholder: "取值范围0.1-2",
+                              value: chartSet.tip_label_size,
+                              labelNameStyle: {
+                                fontFamily: "PingFang SC"
+                              },
+                              inputStyle: {
+                                width: 220,
+                                marginLeft: 33
+                              },
+                              inputAddonStyle: {
+                                marginTop: 15,
+                                marginBottom: 15
+                              }
+                            }}
+                          />
+                          {/* <MultiSelectComponent
                             {...{
                               labelName: "标签字体",
                               selectLeftValue: chartSet.tip_label_font,
@@ -1499,7 +1566,8 @@ class GraPhlAn extends Component {
                                 marginBottom: 25
                               }
                             }}
-                          />
+                          /> */}
+
                           <ColpickComponent
                             bg_color={chartSet.tip_label_color}
                             color_button={"color-button-chartSet-tip_label"}
@@ -1910,7 +1978,61 @@ class GraPhlAn extends Component {
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
-                        <TitleModalComponent
+                        <div className="adjustment-form-container">
+                          <SelectComponent
+                            selectOptionsArr={["sans", "serif", "mon"]}
+                            value={xAxisSet.x_text_font}
+                            labelName="字体"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "xAxisSet",
+                                "x_text_font"
+                              )
+                            }
+                          />
+                          <InputAddonComponent
+                            {...{
+                              labelName: "字号比例",
+                              onChange: e =>
+                                this.inputChartChange(
+                                  e.target.value,
+                                  "xAxisSet",
+                                  "x_text_size"
+                                ),
+                              placeholder: "取值范围0.1-2",
+                              value: xAxisSet.x_text_size,
+                              labelNameStyle: {
+                                fontFamily: "PingFang SC"
+                              },
+                              inputStyle: {
+                                width: 220,
+                                marginLeft: 34
+                              },
+                              inputAddonStyle: {
+                                marginTop: 15,
+                                marginBottom: 15
+                              }
+                            }}
+                          />
+                          <ColpickComponent
+                            bg_color={xAxisSet.x_text_color}
+                            color_button={"color-button-xAxis"}
+                            label_name="颜色"
+                          />
+                          <SelectComponent
+                            selectOptionsArr={["0", "30", "45", "60", "90"]}
+                            value={xAxisSet.x_text_angle}
+                            labelName="旋转角度"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "xAxisSet",
+                                "x_text_angle"
+                              )
+                            }
+                          />
+                          {/* <TitleModalComponent
                           modalTitle="文本样式"
                           type="tag"
                           isImage={true}
@@ -1937,7 +2059,8 @@ class GraPhlAn extends Component {
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type, "xAxisSet");
                           }}
-                        />
+                        /> */}
+                        </div>
                       </div>
                     </Panel>
                     <Panel
