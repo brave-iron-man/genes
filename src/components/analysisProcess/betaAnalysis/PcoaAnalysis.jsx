@@ -44,7 +44,7 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const xyArr = ["PC1", "PC2", "PC3"];
+const xyArr = ["PCo1", "PCo2", "PCo3"];
 const exportArr = [
   {
     value: "下载 png",
@@ -289,6 +289,10 @@ class PcoaAnalysis extends Component {
         {
           checked: false,
           txt: "原点辅助线"
+        },
+        {
+          checked: true,
+          txt: "添加边框"
         }
       ],
       iconSelectedArr: [
@@ -349,7 +353,7 @@ class PcoaAnalysis extends Component {
       activeKey: "1",
       treat: "",
       resultArr: [],
-      method: "weighted_unifrac",
+      method: "bray_curtis",
       c_level: "0.95",
       isFold: false
     };
@@ -509,25 +513,25 @@ class PcoaAnalysis extends Component {
       .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
       .attr("visibility", checkedArr[2].checked ? "visible" : "hidden");
 
-    d3.select(".line-xAxis-pca line")
-      .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
-      .attr("y1", this.yScale(this.yDomain[1]) + padding.top)
-      .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-      .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
-      .attr(
-        "visibility",
-        checkedArr[0].checked || checkedArr[2].checked ? "visible" : "hidden"
-      );
+    // d3.select(".line-xAxis-pca line")
+    //   .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
+    //   .attr("y1", this.yScale(this.yDomain[1]) + padding.top)
+    //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+    //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
+    //   .attr(
+    //     "visibility",
+    //     checkedArr[0].checked || checkedArr[2].checked ? "visible" : "hidden"
+    //   );
 
-    d3.select(".line-yAxis-pca line")
-      .attr("x1", this.xScale(this.xDomain[1]) + padding.left)
-      .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
-      .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-      .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
-      .attr(
-        "visibility",
-        checkedArr[0].checked || checkedArr[2].checked ? "visible" : "hidden"
-      );
+    // d3.select(".line-yAxis-pca line")
+    //   .attr("x1", this.xScale(this.xDomain[1]) + padding.left)
+    //   .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
+    //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
+    //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
+    //   .attr(
+    //     "visibility",
+    //     checkedArr[0].checked || checkedArr[2].checked ? "visible" : "hidden"
+    //   );
 
     this.xAxisStyle();
     this.yAxisStyle();
@@ -545,6 +549,7 @@ class PcoaAnalysis extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     let { chartSet, initialData, axisType, startIndex, endIndex } = this.state;
+    chartSet[name] = value;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
         initialData.forEach((item, index) => {
@@ -579,6 +584,7 @@ class PcoaAnalysis extends Component {
           axisType = value + "_" + chartSet.yValue;
           this.setState(
             {
+              chartSet,
               axisType,
               startIndex
             },
@@ -596,6 +602,7 @@ class PcoaAnalysis extends Component {
           axisType = chartSet.xValue + "_" + value;
           this.setState(
             {
+              chartSet,
               axisType,
               endIndex
             },
@@ -605,12 +612,17 @@ class PcoaAnalysis extends Component {
           );
         }
       } else {
-        this.setState({}, () => {
-          this.chartUpdate();
-        });
+        this.setState(
+          {
+            chartSet
+          },
+          () => {
+            this.chartUpdate();
+          }
+        );
       }
     }
-    chartSet[name] = value;
+
     this.setState({
       chartSet
     });
@@ -791,14 +803,14 @@ class PcoaAnalysis extends Component {
         "visibility",
         checked ? "visible" : "hidden"
       );
-      d3.selectAll(".line-xAxis-pca line").attr(
-        "visibility",
-        checkedArr[2].checked ? "visible" : checked ? "visible" : "hidden"
-      );
-      d3.selectAll(".line-yAxis-pca line").attr(
-        "visibility",
-        checkedArr[2].checked ? "visible" : checked ? "visible" : "hidden"
-      );
+      // d3.selectAll(".line-xAxis-pca line").attr(
+      //   "visibility",
+      //   checkedArr[2].checked ? "visible" : checked ? "visible" : "hidden"
+      // );
+      // d3.selectAll(".line-yAxis-pca line").attr(
+      //   "visibility",
+      //   checkedArr[2].checked ? "visible" : checked ? "visible" : "hidden"
+      // );
     } else if (index === 1) {
       if (checked) {
         this.lineFn();
@@ -808,15 +820,15 @@ class PcoaAnalysis extends Component {
           .selectAll(".subline-pca")
           .attr("visibility", "hidden");
       }
-    } else {
-      d3.selectAll(".line-xAxis-pca line").attr(
-        "visibility",
-        checkedArr[0].checked ? "visible" : checked ? "visible" : "hidden"
-      );
-      d3.selectAll(".line-yAxis-pca line").attr(
-        "visibility",
-        checkedArr[0].checked ? "visible" : checked ? "visible" : "hidden"
-      );
+    } else if (index === 2) {
+      // d3.selectAll(".line-xAxis-pca line").attr(
+      //   "visibility",
+      //   checkedArr[0].checked ? "visible" : checked ? "visible" : "hidden"
+      // );
+      // d3.selectAll(".line-yAxis-pca line").attr(
+      //   "visibility",
+      //   checkedArr[0].checked ? "visible" : checked ? "visible" : "hidden"
+      // );
       d3.select(".line-xcenter-pca line").attr(
         "visibility",
         checked ? "visible" : "hidden"
@@ -827,9 +839,16 @@ class PcoaAnalysis extends Component {
       );
     }
 
-    this.setState({
-      checkedArr
-    });
+    this.setState(
+      {
+        checkedArr
+      },
+      () => {
+        if (index === 3) {
+          this.chartUpdate();
+        }
+      }
+    );
   };
 
   // 图表类型
@@ -905,10 +924,9 @@ class PcoaAnalysis extends Component {
       initialData,
       axisType,
       startIndex,
-      endIndex
+      endIndex,
+      checkedArr
     } = this.state;
-    // console.log(data);
-    // console.log(axisType);
     let arr = [];
     initialData.forEach((item, index) => {
       arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
@@ -948,9 +966,19 @@ class PcoaAnalysis extends Component {
       .range([height - padding.top - padding.bottom, 0]);
 
     // x轴
-    this.xAxis = d3.axisBottom().scale(this.xScale);
+    this.xAxis = d3
+      .axisBottom(this.xScale)
+      .tickSizeOuter(
+        checkedArr[3].checked ? padding.top + padding.bottom - height : 0
+      );
+    // this.xAxis = d3.axisBottom().scale(this.xScale);
     // y轴
-    this.yAxis = d3.axisLeft().scale(this.yScale);
+    this.yAxis = d3
+      .axisLeft(this.yScale)
+      .tickSizeOuter(
+        checkedArr[3].checked ? padding.left + padding.right - width : 0
+      );
+    // this.yAxis = d3.axisLeft().scale(this.yScale);
   };
 
   // 椭圆点转换
@@ -1774,7 +1802,7 @@ class PcoaAnalysis extends Component {
       .call(this.yAxis);
 
     this.gridXY();
-    this.lineOuter();
+    // this.lineOuter();
     this.lineCenter();
 
     // 椭圆
@@ -1942,7 +1970,7 @@ class PcoaAnalysis extends Component {
             groupIndex[item.group] = index;
           });
           checkedArr.forEach((item, index) => {
-            checkedArr[index].checked = false;
+            checkedArr[index].checked = index === 3 ? true : false;
             selected[index] = index ? false : true;
           });
           checkedArr[1].disabled = res.data.table.line_add ? false : true;
