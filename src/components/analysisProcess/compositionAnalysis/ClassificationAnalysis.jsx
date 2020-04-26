@@ -232,9 +232,7 @@ class ClassificationAnalysis extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    const chartSet = this.state.chartSet;
-    const xAxisSet = this.state.xAxisSet;
-
+    const { chartSet, xAxisSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
@@ -262,10 +260,7 @@ class ClassificationAnalysis extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
-
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.selectAll(".main-title-text").text(value);
@@ -283,10 +278,7 @@ class ClassificationAnalysis extends Component {
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
-
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       let mainTitleText = d3.selectAll(".main-title-text");
       if (type === "font") {
@@ -386,7 +378,6 @@ class ClassificationAnalysis extends Component {
         let backupDataSource_chart1 = dataConversion(plot_data_backup1);
         backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
         backupSamples1.splice(backupSamples.indexOf("Others"), 1);
-
         this.setState(
           {
             dataSource_chart: backupDataSource_chart1,
@@ -421,9 +412,7 @@ class ClassificationAnalysis extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -1084,7 +1073,16 @@ class ClassificationAnalysis extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
+    let obj = params.process
+      ? {}
+      : {
+          process: "None",
+          outsort: "inc",
+          top: 20,
+          level: "phylum"
+        };
     this.setState({
+      ...obj,
       ...other,
       resultArr: arr
     });

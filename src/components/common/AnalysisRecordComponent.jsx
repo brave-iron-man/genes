@@ -320,9 +320,9 @@ export default class AnalysisSetComponent extends Component {
                       <a
                         target="_blank"
                         rel="noopener noreferrer"
-                        href="https:/view.qiime2.org/"
+                        href=" https:/view.qiime2.cn/"
                       >
-                        https:/view.qiime2.org/
+                        https:/view.qiime2.cn/
                       </a>
                       ,可实现可视化
                     </div>

@@ -913,6 +913,12 @@ class LEfSe extends Component {
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             activeKey: "2",
+            method: res.data.method,
+            lda: res.data.lda,
+            wilcoxon: res.data.wilcoxon,
+            wilcoxon_test: res.data.wilcoxon_test,
+            abund_pre: res.data.abund_pre,
+            calculate: res.data.calculate,
             isDisplay:
               Object.prototype.toString.call(res.data.treat_detail) ===
               "[object Array]"

@@ -488,7 +488,12 @@ class MetagenomeSeq extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data
+            dataSource: originalResponse.data,
+            abund_aft: res.data.abund_aft,
+            calculation: res.data.calculation,
+            grp_up: res.data.grp_up,
+            grp_down: res.data.grp_down,
+            thres: res.data.thres
           },
           () => {
             this.setState({
@@ -512,18 +517,10 @@ class MetagenomeSeq extends Component {
         groupArr.push(item.group);
       }
     });
-    let obj = {};
-    if (params.grp_up) {
-      obj = {};
-    } else {
-      obj["grp_up"] = groupArr[0];
-      obj["grp_down"] = groupArr[1];
-    }
     this.setState({
       ...other,
       resultArr: arr,
-      groupArr: groupArr,
-      ...obj
+      groupArr: groupArr
     });
   };
 

@@ -337,8 +337,7 @@ class AlphaIndex extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    const chartSet = this.state.chartSet,
-      xAxisSet = this.state.xAxisSet;
+    const { chartSet, xAxisSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     } else if (obj_name === "xAxisSet") {
@@ -357,10 +356,7 @@ class AlphaIndex extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const themeSet = this.state.themeSet,
-      chartSet = this.state.chartSet,
-      legendSet = this.state.legendSet;
-
+    const { themeSet, chartSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "chartSet") {
@@ -639,7 +635,15 @@ class AlphaIndex extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
+    let obj = params.kw
+      ? {}
+      : {
+          kw: "1",
+          dunn: "1",
+          index: this.state.checkGroup
+        };
     this.setState({
+      ...obj,
       ...other,
       resultArr: arr
     });

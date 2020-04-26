@@ -184,10 +184,7 @@ class SparseCurve extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
-
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.select(".main-title-text").text(value);
@@ -201,10 +198,7 @@ class SparseCurve extends Component {
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
-
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
@@ -259,9 +253,7 @@ class SparseCurve extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -365,7 +357,7 @@ class SparseCurve extends Component {
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, y_max_value < 1 ? y_max_value + 0.1 : y_max_value + 100]);
+      .domain([0, y_max_value < 1 ? y_max_value + 0.1 : y_max_value]);
 
     const xAxis = d3
       .axisBottom(xScale)
@@ -912,7 +904,14 @@ class SparseCurve extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
+    let obj = params.type
+      ? {}
+      : {
+          type: "group",
+          index: "Chao1"
+        };
     this.setState({
+      ...obj,
       ...other,
       resultArr: arr
     });

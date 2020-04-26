@@ -1068,7 +1068,15 @@ class DifferentialPathway extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
+    let obj = params.topn
+      ? {}
+      : {
+          topn: 20,
+          level: "genus",
+          pathway: "1CMET2-PWY"
+        };
     this.setState({
+      ...obj,
       ...other,
       resultArr: arr
     });

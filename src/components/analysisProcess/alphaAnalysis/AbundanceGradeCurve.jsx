@@ -230,10 +230,7 @@ class AbundanceGradeCurve extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
-
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.select(".main-title-text").text(value);
@@ -252,10 +249,7 @@ class AbundanceGradeCurve extends Component {
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
-
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
@@ -310,9 +304,7 @@ class AbundanceGradeCurve extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -794,7 +786,14 @@ class AbundanceGradeCurve extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
+    let obj = params.scale
+      ? {}
+      : {
+          scale: "log2",
+          group: false
+        };
     this.setState({
+      ...obj,
       ...other,
       resultArr: arr
     });

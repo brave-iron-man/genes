@@ -229,7 +229,6 @@ class DifferenceAnalysis extends Component {
 
   selecteOtherChange = (value, type, obj_name, style) => {
     const { themeSet, xAxisSet, yAxisSet } = this.state;
-
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
@@ -776,11 +775,9 @@ class DifferenceAnalysis extends Component {
         const groupSelect = [];
         const table_data = [...res.data.table.table_data];
         const originalResponse = dataReorganization(table_data);
-
         plot_data.forEach(item => {
           groupSelect.push(Object.keys(item).toString());
         });
-
         const chartData = [...plot_data[0][groupSelect[0]]];
         const allValue = [],
           allGroup = [];
@@ -798,14 +795,12 @@ class DifferenceAnalysis extends Component {
             allValue.push(data);
           });
         });
-
         const yScale_max = d3.max(allValue, d => {
           return d;
         });
         const yScale_min = d3.min(allValue, d => {
           return d;
         });
-
         const themeSet = this.state.themeSet;
         if (this.state.isinputValue) {
         } else {
@@ -827,7 +822,9 @@ class DifferenceAnalysis extends Component {
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             loading: false,
-            reSet: true
+            reSet: true,
+            method: res.data.method,
+            test: res.data.test
           },
           () => {
             this.setState({

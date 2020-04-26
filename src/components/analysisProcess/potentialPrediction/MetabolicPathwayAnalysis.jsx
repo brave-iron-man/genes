@@ -266,8 +266,6 @@ class MetabolicPathwayAnalysis extends Component {
           });
 
           this.setState({
-            grp_up: "请选择",
-            grp_down: "请选择",
             grp_up_arr: detailArr,
             grp_down_arr: detailArr
           });
@@ -282,8 +280,6 @@ class MetabolicPathwayAnalysis extends Component {
           }
           if (type === "select") {
             this.setState({
-              grp_up: "请选择",
-              grp_down: "请选择",
               grp_up_arr: detailArr,
               grp_down_arr: detailArr
             });
@@ -1140,22 +1136,24 @@ class MetabolicPathwayAnalysis extends Component {
                       treat_detail={this.state.treat_detail}
                     />
 
-                    <div className="form-details other-select">
-                      <span className="form-content-label">比较组别</span>
-                      <Select
-                        value={grp_up}
-                        onChange={e => this.selectChangeOther(e, "grp_up")}
-                      >
-                        {renderOptionMethod(grp_up_arr)}
-                      </Select>
-                      &nbsp; vs &nbsp;
-                      <Select
-                        value={grp_down}
-                        onChange={e => this.selectChangeOther(e, "grp_down")}
-                      >
-                        {renderOptionMethod(grp_down_arr)}
-                      </Select>
-                    </div>
+                    <SelectAnalysisComponent
+                      value={grp_up}
+                      selectOptionsArr={grp_up_arr}
+                      labelName="上调组"
+                      selectChange={value =>
+                        this.selectChangeOther(value, "grp_up")
+                      }
+                      isValue={true}
+                    />
+                    <SelectAnalysisComponent
+                      value={grp_down}
+                      selectOptionsArr={grp_down_arr}
+                      labelName="对照组"
+                      selectChange={value =>
+                        this.selectChangeOther(value, "grp_down")
+                      }
+                      isValue={true}
+                    />
                   </div>
                 </div>
                 <div className="button-container">

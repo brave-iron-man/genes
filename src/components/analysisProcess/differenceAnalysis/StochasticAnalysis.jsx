@@ -877,7 +877,16 @@ class StochasticAnalysis extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
+    let obj = params.scale
+      ? {}
+      : {
+          level: "genus",
+          TopN: 20,
+          group: "F",
+          scale: "row"
+        };
     this.setState({
+      ...obj,
       ...other,
       resultArr: arr
     });

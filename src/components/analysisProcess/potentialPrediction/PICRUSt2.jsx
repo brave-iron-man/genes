@@ -165,7 +165,8 @@ class PICRUSt2 extends Component {
         });
         this.setState({
           dataSource: newData,
-          loading: false
+          loading: false,
+          database: res.data.database
         });
       } else {
         message.error(res.data.message);

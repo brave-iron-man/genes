@@ -228,6 +228,7 @@ class HeatMapComponent extends Component {
       renameVisible: false,
       updateing: false
     };
+    this.timer = null;
   }
 
   componentDidMount() {
@@ -433,6 +434,7 @@ class HeatMapComponent extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    clearTimeout(this.timer);
   }
 
   createHeatMap = () => {
@@ -1495,14 +1497,20 @@ class HeatMapComponent extends Component {
             reSet: true
           },
           () => {
-            this.setState({
-              reSet: false
-            });
-            if (this.state.isFold) {
-              this.resizeChange(0.022);
-            } else {
-              this.resizeChange(0.02);
-            }
+            this.setState(
+              {
+                reSet: false
+              },
+              () => {
+                this.timer = setTimeout(() => {
+                  if (this.state.isFold) {
+                    this.resizeChange(0.022);
+                  } else {
+                    this.resizeChange(0.02);
+                  }
+                }, 500);
+              }
+            );
           }
         );
       } else {
@@ -1515,7 +1523,18 @@ class HeatMapComponent extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
+    let obj = params.scale
+      ? {}
+      : {
+          TopN: 20,
+          group: "F",
+          scale: "row",
+          clustering_method_cols: "average",
+          clustering_method_rows: "average",
+          level: "genus"
+        };
     this.setState({
+      ...obj,
       ...other,
       resultArr: arr
     });
@@ -1528,15 +1547,24 @@ class HeatMapComponent extends Component {
     };
     if (value !== "origin") {
       params.record = value;
-      this.setState({
-        record: value
-      });
+      this.setState(
+        {
+          record: value
+        },
+        () => {
+          this.sequence(params);
+        }
+      );
     }
-    this.setState({
-      activeKey: "2",
-      recordValue: value
-    });
-    this.sequence(params);
+    this.setState(
+      {
+        activeKey: "2",
+        recordValue: value
+      },
+      () => {
+        this.sequence(params);
+      }
+    );
   };
 
   // 绘图导出或打印文件

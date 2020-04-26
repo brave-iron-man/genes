@@ -681,7 +681,17 @@ class CreateNetwork extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
+    let obj = params.otu_size
+      ? {}
+      : {
+          otu_size: 10,
+          otu_freq: "",
+          auto_r: true,
+          pos_r: 0.6,
+          neg_r: 0.6
+        };
     this.setState({
+      ...obj,
       ...other,
       resultArr: arr
     });
