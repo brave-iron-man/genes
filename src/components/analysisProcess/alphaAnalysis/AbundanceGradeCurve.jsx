@@ -140,7 +140,7 @@ class AbundanceGradeCurve extends Component {
         let minHeight = this.state.minHeight;
         this.setState(
           {
-            width: clientWidth,
+            width: clientWidth * 0.95,
             height: minHeight ? minHeight - 25 : clientHeight - 135,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
@@ -576,31 +576,39 @@ class AbundanceGradeCurve extends Component {
       .enter()
       .append("line")
       .attr("x1", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 0;
-        } else if (i > 20) {
+        } else if (i > 19 && i <= 39) {
           return 60;
+        } else {
+          return 120;
         }
       })
       .attr("y1", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return i * 18 + 2;
-        } else if (i > 20) {
-          return (i - 21) * 18 + 2;
+        } else if (i > 19 && i <= 39) {
+          return (i - 20) * 18 + 2;
+        } else {
+          return (i - 40) * 18 + 2;
         }
       })
       .attr("x2", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 20;
-        } else if (i > 20) {
+        } else if (i > 19 && i <= 39) {
           return 80;
+        } else {
+          return 140;
         }
       })
       .attr("y2", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return i * 18 + 2;
-        } else if (i > 20) {
-          return (i - 21) * 18 + 2;
+        } else if (i > 19 && i <= 39) {
+          return (i - 20) * 18 + 2;
+        } else {
+          return (i - 40) * 18 + 2;
         }
       })
       .attr("stroke", (d, i) => {
@@ -617,17 +625,21 @@ class AbundanceGradeCurve extends Component {
         return d;
       })
       .attr("x", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 30;
-        } else if (i > 20) {
+        } else if (i > 19 && i <= 39) {
           return 90;
+        } else {
+          return 150;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return i * 18 + 6;
-        } else if (i > 20) {
-          return (i - 21) * 18 + 6;
+        } else if (i > 19 && i <= 39) {
+          return (i - 20) * 18 + 6;
+        } else {
+          return (i - 40) * 18 + 6;
         }
       })
       .style("cursor", "pointer")
@@ -751,6 +763,26 @@ class AbundanceGradeCurve extends Component {
             return d;
           }),
           x_max_value = res.data.table.max_sample;
+
+        const { chartSet, margin } = this.state;
+        if (chartSet.display_method === "group" ? colorGroupArr : samplesArr) {
+          if (colorGroupArr.length <= 20) {
+            margin["right"] = 80;
+          } else if (colorGroupArr.length > 20 && colorGroupArr.length <= 40) {
+            margin["right"] = 140;
+          } else if (colorGroupArr.length > 40) {
+            margin["right"] = 200;
+          }
+        } else {
+          if (samplesArr.length <= 20) {
+            margin["right"] = 80;
+          } else if (samplesArr.length > 20 && samplesArr.length <= 40) {
+            margin["right"] = 140;
+          } else if (samplesArr.length > 40) {
+            margin["right"] = 200;
+          }
+        }
+
         this.setState(
           {
             x_max_value: x_max_value,
