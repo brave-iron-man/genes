@@ -712,6 +712,7 @@ class SequentialDenoising extends Component {
     this.setState({
       loading: true
     });
+
     let obj = type
       ? {
           chartSet: {
@@ -724,58 +725,74 @@ class SequentialDenoising extends Component {
             ...xAxisSet
           },
           yAxisSet: {
-            ...yAxisSet,
-            y_title:
-              yAxisTitle.indexOf(this.state.yAxisSet.y_title) === -1
-                ? this.state.yAxisSet.y_title
-                : this.state.propertion === "TRUE"
-                ? "Number of Sequences(%)"
-                : "Percent of Sequences"
+            ...yAxisSet
+            // y_title:
+            //   yAxisTitle.indexOf(this.state.yAxisSet.y_title) === -1
+            //     ? this.state.yAxisSet.y_title
+            //     : this.state.propertion === "TRUE"
+            //     ? "Percent of Sequences(%)"
+            //     : "Number of Sequences"
           }
         }
       : {};
 
-    handleFetchPostJson(processApi.sequence, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            ...obj,
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            // downloadOptions: res.data.table.down_table,
-            dataSource: originalResponse.data,
-            plotData: res.data.table.plot_data.plot,
-            loading: false,
-            reSet: true
-          },
-          () => {
-            this.setState({
-              reSet: false
-            });
-            this.highchartsFn();
+    handleFetchPostJson(processApi.sequence, params)
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          let table_data = res.data.table.table_data || [];
+          let originalResponse = dataReorganization(table_data);
+          if (type && this.propertion) {
+            obj.yAxisSet.y_title =
+              this.propertion === "TRUE"
+                ? "Percent of Sequences(%)"
+                : "Number of Sequences";
           }
-        );
-      } else {
-        message.error(res.data.message);
-      }
-    });
+          this.setState(
+            {
+              ...obj,
+              columns: originalResponse.columns,
+              originalData: originalResponse.data,
+              columns_backend: originalResponse.columns,
+              plainOptions: originalResponse.plainOptions,
+              // downloadOptions: res.data.table.down_table,
+              dataSource: originalResponse.data,
+              plotData: res.data.table.plot_data.plot,
+              loading: false,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              this.highchartsFn();
+            }
+          );
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取数据失败!");
+      });
   };
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
-    // console.log(params);
     if (!params) return;
-    let { arr, ...other } = params;
-    let obj = params.process
-      ? {}
-      : {
-          process: "None",
-          propertion: "FALSE"
-        };
+    let { set, arr, ...other } = params;
+    let obj =
+      params.process || set
+        ? {}
+        : {
+            process: "None",
+            propertion: "FALSE"
+          };
+
+    this.propertion = set
+      ? null
+      : obj.propertion
+      ? obj.propertion
+      : other.propertion;
     this.setState({
       ...obj,
       ...other,
@@ -820,25 +837,9 @@ class SequentialDenoising extends Component {
   // 纵坐标和数据处理
   // params => value || obj
   propertionProcess = params => {
-    const { yAxisSet } = this.state;
     this.setState({
       [params.type]: params.value
     });
-    if (
-      params.type === "propertion" &&
-      yAxisTitle.indexOf(yAxisSet.y_title) !== -1
-    ) {
-      this.chartInstance.update({
-        yAxis: {
-          title: {
-            text:
-              params.value === "TRUE"
-                ? "Percent of Sequences(%)"
-                : "Number of Sequences"
-          }
-        }
-      });
-    }
   };
 
   resizeChange = () => {
@@ -1002,7 +1003,7 @@ class SequentialDenoising extends Component {
                   <CollapseComponent collapseData={sequenceLength_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2">
+              <TabPane tab="分析设置" key="2" forceRender={true}>
                 <div className="right-process-overview">
                   <div className="form-container">
                     <AnalysisSetComponent

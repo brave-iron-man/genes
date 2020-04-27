@@ -386,23 +386,23 @@ class SpeciesAccumulationCurve extends Component {
     handleFetchPostJson(processApi.specaccum_plot, params).then(res => {
       if (res && res.data.code === 2000) {
         let table = res.data.table.replace(/NaN/g, null);
-        let table_data = res.data.xls.show_data || [];
-        let originalResponse = dataReorganization(table_data);
+        // let table_data = res.data.xls.show_data || [];
+        // let originalResponse = dataReorganization(table_data);
         this.setState(
           {
             ...JSON.parse(table),
             ...obj,
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            downloadOptions: [
-              {
-                down_format: "xls",
-                down_url: res.data.xls.down_url
-              }
-            ],
-            dataSource: originalResponse.data,
+            // columns: originalResponse.columns,
+            // originalData: originalResponse.data,
+            // columns_backend: originalResponse.columns,
+            // plainOptions: originalResponse.plainOptions,
+            // downloadOptions: [
+            //   {
+            //     down_format: "xls",
+            //     down_url: res.data.xls.down_url
+            //   }
+            // ],
+            // dataSource: originalResponse.data,
             reSet: true,
             loading: false
           },
@@ -1070,7 +1070,7 @@ class SpeciesAccumulationCurve extends Component {
                   {/* </div> */}
                 </div>
               </TabPane>
-              <TabPane
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -1099,12 +1099,7 @@ class SpeciesAccumulationCurve extends Component {
                     loading={loading}
                   />
                 </div>
-                {/* <div className="no-table">
-                    <img src={require("../../../image/no_data.png")} />
-                    <div className="bottom-text">暂无表格数据</div>
-                  </div>
-                </div> */}
-              </TabPane>
+              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">

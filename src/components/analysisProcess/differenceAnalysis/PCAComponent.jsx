@@ -151,10 +151,10 @@ const flatArr = [
     name: "主成分得分表",
     type: "matrixTable"
   },
-  {
-    name: "otu表",
-    type: "sampleTable"
-  },
+  // {
+  //   name: "otu表",
+  //   type: "sampleTable"
+  // },
   {
     name: "物种得分表",
     type: "taxaTable"
@@ -345,7 +345,7 @@ class PcoaAnalysis extends Component {
       initialData: [],
       tab: "matrixTable",
       matrixTable: {},
-      sampleTable: {},
+      // sampleTable: {},
       lineAdd: false,
       chartType: "one",
       xyAxis: false,
@@ -2471,10 +2471,10 @@ class PcoaAnalysis extends Component {
     handleFetchPostJson(processApi.pca_plot, params).then(res => {
       if (res.data && res.data.code === 2000) {
         let matrixData = res.data.table.table_data || [];
-        let sampleData = res.data.show_data || [];
+        // let sampleData = res.data.show_data || [];
         let taxaData = res.data.table.taxa_score || [];
         let originalMatrix = dataReorganization(matrixData);
-        let originalSample = dataReorganization(sampleData);
+        // let originalSample = dataReorganization(sampleData);
         let originTaxa = dataReorganization(taxaData);
         let taxaScore = [
           ...JSON.parse(JSON.stringify(res.data.table.taxa_score))
@@ -2536,7 +2536,7 @@ class PcoaAnalysis extends Component {
             columns_backend: originalMatrix.columns,
             plainOptions: originalMatrix.plainOptions,
             matrixTable: originalMatrix,
-            sampleTable: originalSample,
+            // sampleTable: originalSample,
             taxaTable: originTaxa
           },
           () => {

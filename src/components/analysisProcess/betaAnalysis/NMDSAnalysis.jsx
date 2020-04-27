@@ -157,6 +157,11 @@ const groupArr = [
 
 let groupIndex = {};
 
+const PCObj = {
+  PC1: "NMDS1",
+  PC2: "NMDS2",
+  PC3: "NMDS3"
+};
 let lineShapeArr = [
   {
     value: "0",
@@ -473,7 +478,7 @@ class PcoaAnalysis extends Component {
       .text(
         `${
           xyArr.indexOf(xAxisSet.x_title) !== -1
-            ? chartSet.xValue
+            ? PCObj[chartSet.xValue]
             : xAxisSet.x_title
         }`
       )
@@ -488,7 +493,7 @@ class PcoaAnalysis extends Component {
       .text(
         `${
           xyArr.indexOf(yAxisSet.y_title) !== -1
-            ? chartSet.yValue
+            ? PCObj[chartSet.yValue]
             : yAxisSet.y_title
         }`
       )

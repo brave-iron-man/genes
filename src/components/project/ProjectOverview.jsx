@@ -326,7 +326,6 @@ export default class ProjectOverview extends Component {
   };
   //去項目详情
   goProjectDetail = (type, val) => {
-    console.log(type);
     let params;
     if (type === "plot") {
       params = {

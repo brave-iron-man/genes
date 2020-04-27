@@ -43,7 +43,8 @@ const style = {
   checkAllDefault: {
     position: "relative",
     top: 2,
-    marginRight: 5
+    marginRight: 5,
+    color: "#999"
   },
   checkAll: {
     cursor: "pointer",
@@ -59,6 +60,7 @@ export default class NewGroup extends PureComponent {
     groupNameErr: "",
     checkAll: false,
     indeterminate: false,
+    defaultInput: "",
     groupArr: [
       // {
       //   select: true,
@@ -233,6 +235,9 @@ export default class NewGroup extends PureComponent {
   // 方案、分组
   planGroupName = (e, type) => {
     let params = {};
+    if (e.target.value.length >= 8) {
+      return;
+    }
     if (type === "planAdd") {
       if (planRe.test(e.target.value)) {
         if (this.props.plan.indexOf(e.target.value) !== -1) {
@@ -294,17 +299,23 @@ export default class NewGroup extends PureComponent {
 
   // 编辑分组
   groupEdit = (e, index) => {
+    let { defaultInput } = this.state;
+    if (e.target.value.length <= 8) {
+      defaultInput = e.target.value;
+    }
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    let findIndex = group.findIndex((item, i) => item.value === e.target.value);
-    group[index].editValue = e.target.value;
+    let findIndex = group.findIndex((item, i) => item.value === defaultInput);
+    group[index].editValue = defaultInput;
     group[index].error =
       findIndex !== -1
         ? "分组名已存在！"
-        : groupRe.test(e.target.value)
+        : groupRe.test(defaultInput)
         ? ""
         : "请输入正确的分组名称！";
+
     this.setState({
-      groupArr: group
+      groupArr: group,
+      defaultInput
     });
   };
 
@@ -452,7 +463,8 @@ export default class NewGroup extends PureComponent {
     });
     group[index].popover = !bool;
     this.setState({
-      groupArr: group
+      groupArr: group,
+      defaultInput: group[index].value
     });
   };
 
@@ -507,7 +519,8 @@ export default class NewGroup extends PureComponent {
       planNameErr,
       groupNameErr,
       recordValue,
-      recordArr
+      recordArr,
+      defaultInput
     } = this.state;
     return (
       <Modal
@@ -525,6 +538,7 @@ export default class NewGroup extends PureComponent {
             <div className="ngt-left-top">
               <span className="ngtl-top-span">分组方案名称</span>
               <Input
+                value={planName}
                 className="gntl-top-input"
                 onChange={e => this.planGroupName(e, "planAdd")}
               />
@@ -532,7 +546,7 @@ export default class NewGroup extends PureComponent {
                 placement="right"
                 content={
                   <div>
-                    <div>·支持首字母，数字，下划线；</div>
+                    <div>·必须以字母开头，支持字母，数字，中、下划线；</div>
                     <div>·不能包含空格特殊字符；</div>
                     <div>·最后一个字符不能为下划线；</div>
                     <div>·长度为1-8个字符；</div>
@@ -560,7 +574,7 @@ export default class NewGroup extends PureComponent {
                 placement="right"
                 content={
                   <div>
-                    <div>·支持首字母，数字，中、下划线；</div>
+                    <div>·必须以字母开头，支持字母，数字，中、下划线；</div>
                     <div>·不能包含空格特殊字符；</div>
                     <div>·最后一个字符不能为下划线或中划线；</div>
                     <div>·长度为1-8个字符；</div>
@@ -621,6 +635,7 @@ export default class NewGroup extends PureComponent {
                           content={
                             <div>
                               <Input
+                                value={defaultInput}
                                 style={style.input}
                                 onChange={e => this.groupEdit(e, index)}
                                 placeholder="分组名"

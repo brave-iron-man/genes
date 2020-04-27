@@ -204,6 +204,11 @@ let lineShapeArr = [
     )
   }
 ];
+const PCObj = {
+  PC1: "PCo1",
+  PC2: "PCo2",
+  PC3: "PCo3"
+};
 let chartSet = {
   color_name: "first_color",
   xValue: "PC1",
@@ -468,7 +473,7 @@ class PcoaAnalysis extends Component {
       .text(
         `${
           xyArr.indexOf(xAxisSet.x_title) !== -1
-            ? chartSet.xValue
+            ? PCObj[chartSet.xValue]
             : xAxisSet.x_title
         } [${title[startIndex]}%]`
       )
@@ -483,7 +488,7 @@ class PcoaAnalysis extends Component {
       .text(
         `${
           xyArr.indexOf(yAxisSet.y_title) !== -1
-            ? chartSet.yValue
+            ? PCObj[chartSet.yValue]
             : yAxisSet.y_title
         } [${title[endIndex]}%]`
       )

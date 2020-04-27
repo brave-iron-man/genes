@@ -341,10 +341,11 @@ export default class AnalysisSetComponent extends Component {
                       borderRadius: 2
                     }}
                   >
-                    <IconFontSymbol
+                    <IconFont
                       icon="icon-qzv"
                       style={{
-                        fontSize: 18
+                        fontSize: 18,
+                        color: "#53A9FF"
                         // fontSize: "32px",
                         // cursor: "pointer",
                         // marginRight: 20

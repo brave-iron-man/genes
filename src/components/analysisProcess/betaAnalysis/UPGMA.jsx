@@ -829,9 +829,7 @@ class UPGMA extends Component {
                         value={dm}
                         selectOptionsArr={[
                           "jaccard",
-                          "abund_jaccard",
                           "bray_curtis",
-                          "canberra",
                           "unweighted_unifrac",
                           "weighted_unifrac"
                         ]}
@@ -1274,7 +1272,7 @@ class UPGMA extends Component {
                           modalTitle="分组图例"
                           isImage={true}
                           isValue={true}
-                          inputValue={xAxisSet.legend_title}
+                          inputValue={legendSet.legend_title}
                           bg_color={legendSet.legend_title_color}
                           color_button={"color-button-legend-title"}
                           inputChartChange={value =>

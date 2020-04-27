@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "14296998",
+      "name": "file",
+      "font_class": "file2",
+      "unicode": "e6e9",
+      "unicode_decimal": 59113
+    },
+    {
+      "icon_id": "14295077",
+      "name": "f_new",
+      "font_class": "f_new",
+      "unicode": "e6e8",
+      "unicode_decimal": 59112
+    },
+    {
+      "icon_id": "14294446",
+      "name": "k_delete",
+      "font_class": "k_delete",
+      "unicode": "e6e7",
+      "unicode_decimal": 59111
+    },
+    {
+      "icon_id": "14294269",
+      "name": "copy",
+      "font_class": "copy",
+      "unicode": "e6e6",
+      "unicode_decimal": 59110
+    },
+    {
+      "icon_id": "14294257",
+      "name": "move",
+      "font_class": "move",
+      "unicode": "e6d8",
+      "unicode_decimal": 59096
+    },
+    {
+      "icon_id": "14294258",
+      "name": "download",
+      "font_class": "download1",
+      "unicode": "e6e5",
+      "unicode_decimal": 59109
+    },
+    {
+      "icon_id": "14293374",
+      "name": "delete",
+      "font_class": "delete",
+      "unicode": "e6e4",
+      "unicode_decimal": 59108
+    },
+    {
       "icon_id": "14292571",
       "name": "upload",
       "font_class": "upload",
@@ -88,13 +137,6 @@
       "font_class": "project1",
       "unicode": "e6d9",
       "unicode_decimal": 59097
-    },
-    {
-      "icon_id": "14190716",
-      "name": "copy",
-      "font_class": "copy",
-      "unicode": "e6d8",
-      "unicode_decimal": 59096
     },
     {
       "icon_id": "14167183",

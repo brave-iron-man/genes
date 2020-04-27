@@ -165,6 +165,7 @@ export default class AnalysisSetComponent extends PureComponent {
       groupArr: groupTranform(obj[0])
     });
     this.props.saveAnalysisSet({
+      set: "none",
       treat: value,
       arr: groupTranform(obj[0])
     });
@@ -188,6 +189,7 @@ export default class AnalysisSetComponent extends PureComponent {
       groupArr: arr
     });
     this.props.saveAnalysisSet({
+      set: "none",
       arr: arr,
       treat: this.state.planValue
     });
@@ -203,6 +205,7 @@ export default class AnalysisSetComponent extends PureComponent {
     });
     this.props.saveAnalysisSet({
       arr: arr,
+      set: "none",
       treat: this.state.planValue
     });
   };
