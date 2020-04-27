@@ -22,7 +22,6 @@ import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
 const exportArr = [];
 const flatArr = [
   {
@@ -38,7 +37,6 @@ const flatArr = [
     type: "node_topo"
   }
 ];
-
 const long_chapter = "6_network/6.3_topology";
 const chapter = "topology";
 
@@ -132,10 +130,6 @@ class TopologicalIndex extends Component {
   };
 
   submitClick = () => {
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
-    }
     this.setState({
       updateing: true
     });

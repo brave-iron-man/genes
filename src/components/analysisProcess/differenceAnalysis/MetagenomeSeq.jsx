@@ -478,7 +478,7 @@ class MetagenomeSeq extends Component {
         const originalResponse = dataReorganization(xls_data);
         this.setState(
           {
-            img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
+            img_data: res.data.result.img_data,
             png_url: res.data.result.png_url,
             pdf_url: res.data.result.pdf_url,
             svg_url: res.data.result.svg_url,
@@ -656,7 +656,7 @@ class MetagenomeSeq extends Component {
                 <div className="project-overview">
                   <div className="image-container">
                     <div className="image">
-                      <Zmage src={img_data} />
+                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
                     </div>
                   </div>
                 </div>

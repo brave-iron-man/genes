@@ -271,7 +271,6 @@ class ZipiPage extends Component {
 
   selecteOtherChange = (value, type, obj_name, style) => {
     const { themeSet, xAxisSet, yAxisSet } = this.state;
-
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
@@ -703,10 +702,6 @@ class ZipiPage extends Component {
   };
 
   submitClick = () => {
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
-    }
     this.setState({
       updateing: true
     });
@@ -761,15 +756,12 @@ class ZipiPage extends Component {
         const yScale_max = d3.max(yScaleArr, d => {
           return d;
         });
-
         const xScale_max = d3.max(xScaleArr, d => {
           return d;
         });
-
         const yScale_min = d3.min(yScaleArr, d => {
           return d;
         });
-
         const max_size = d3.max(sizeArr, d => {
           return d;
         });

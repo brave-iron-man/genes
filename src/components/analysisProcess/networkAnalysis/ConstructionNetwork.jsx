@@ -187,7 +187,6 @@ class ConstructionNetwork extends Component {
 
   selecteOtherChange = (value, type, obj_name, style) => {
     const { themeSet, legendSet } = this.state;
-
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["m_title_family"] = value;
@@ -261,10 +260,6 @@ class ConstructionNetwork extends Component {
   }
 
   submitClick = () => {
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
-    }
     const { chartSet, themeSet, legendSet } = this.state;
     const chartSet_backup = {};
     chartSet_backup["node_col"] = chartSet.node_col;
@@ -352,7 +347,8 @@ class ConstructionNetwork extends Component {
 
     let params = {
       project_id: this.state.project_id,
-      record: this.state.recordValue,
+      record:
+        this.state.recordValue === "origin" ? null : this.state.recordValue,
       plot_data: plot_data
     };
     handleFetchPostJson("imdiv/network_plot/", params).then(res => {

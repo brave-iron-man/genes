@@ -9,7 +9,8 @@ import {
   ColpickComponent,
   InputAddonAnalysisComponent,
   RadioAnalysisComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -49,7 +50,8 @@ class CreateNetwork extends Component {
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
       chartSet: {
-        line_color: "#000000"
+        line_color: "#000000",
+        legend_pos: "outside"
       },
       themeSet: {
         main_title: "Chi-Square vs. Threshold",
@@ -79,7 +81,7 @@ class CreateNetwork extends Component {
       height: 0,
       margin: {
         top: 50,
-        right: 100,
+        right: 140,
         bottom: 50,
         left: 100
       },
@@ -151,6 +153,20 @@ class CreateNetwork extends Component {
     this.setState({
       [name]: value
     });
+  };
+
+  radioChartChange = value => {
+    const { chartSet, margin } = this.state;
+    chartSet["legend_pos"] = value;
+    margin["right"] = value == "outside" ? 140 : 10;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.createNetwork();
+      }
+    );
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -526,18 +542,24 @@ class CreateNetwork extends Component {
       })
       .attr("stroke-width", "2");
 
-    const legend_container = svg.append("g").attr("class", "legend-container");
+    this.legendContainer(svg, chartSet.legend_pos);
+  };
 
-    legend_container
-      .append("path")
-      .attr(
-        "d",
-        `M${width - margin.right - 150} ${margin.top}L${
-          width - margin.right - 150
-        } ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
-      )
-      .attr("stroke", "#000000")
-      .attr("fill", "none");
+  legendContainer = (svg, legend_pos) => {
+    const { width, margin } = this.state;
+    const legend_container = svg.append("g").attr("class", "legend-container");
+    if (legend_pos != "outside") {
+      legend_container
+        .append("path")
+        .attr(
+          "d",
+          `M${width - margin.right - 150} ${margin.top}L${
+            width - margin.right - 150
+          } ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
+        )
+        .attr("stroke", "#000000")
+        .attr("fill", "none");
+    }
 
     legend_container
       .selectAll(".legend-detail-line")
@@ -545,13 +567,27 @@ class CreateNetwork extends Component {
       .enter()
       .append("line")
       .attr("class", "line-details")
-      .attr("x1", width - margin.right - 130)
+      .attr(
+        "x1",
+        legend_pos == "outside"
+          ? width - margin.right + 10
+          : width - margin.right - 130
+      )
       .attr("y1", (d, i) => {
-        return margin.top + 20 * i + 20;
+        return legend_pos == "outside"
+          ? margin.top + 20 * i + 100
+          : margin.top + 20 * i + 20;
       })
-      .attr("x2", width - margin.right - 80)
+      .attr(
+        "x2",
+        legend_pos == "outside"
+          ? width - margin.right + 50
+          : width - margin.right - 80
+      )
       .attr("y2", (d, i) => {
-        return margin.top + 20 * i + 20;
+        return legend_pos == "outside"
+          ? margin.top + 20 * i + 100
+          : margin.top + 20 * i + 20;
       })
       .attr("stroke", (d, i) => {
         return colorArr[i];
@@ -569,10 +605,14 @@ class CreateNetwork extends Component {
         return d.name;
       })
       .attr("x", (d, i) => {
-        return width - margin.right - 80;
+        return legend_pos == "outside"
+          ? width - margin.right + 55
+          : width - margin.right - 80;
       })
       .attr("y", (d, i) => {
-        return margin.top + 20 * i + 20 + 4;
+        return legend_pos == "outside"
+          ? margin.top + 20 * i + 100 + 2
+          : margin.top + 20 * i + 20 + 2;
       })
       .attr("font-size", "13px")
       .attr("text-anchor", "start");
@@ -963,6 +1003,15 @@ class CreateNetwork extends Component {
                             bg_color={chartSet.line_color}
                             color_button={"color-button-chartSet"}
                             label_name="图表颜色"
+                          />
+                          <RadioComponent
+                            radioArr={[
+                              { value: "outside", name: "外部" },
+                              { value: "inside", name: "内部" }
+                            ]}
+                            value={chartSet.legend_pos}
+                            labelName="图例位置"
+                            radioChartChange={this.radioChartChange}
                           />
                         </div>
                       </div>

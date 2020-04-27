@@ -5,7 +5,6 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import {
-  SelectOwnComponent,
   RadioAnalysisComponent,
   InputAnalysisComponent,
   InputOtherComponent,
@@ -59,7 +58,6 @@ const chartList = [
     name: "LDA柱状图"
   }
 ];
-
 const colorArr = {
   first_color: "AAAS",
   second_color: "Lancet",
@@ -412,8 +410,7 @@ class LEfSe extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { xAxisSet, yAxisSet } = this.state;
     if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     } else {
@@ -422,8 +419,7 @@ class LEfSe extends Component {
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { xAxisSet, yAxisSet } = this.state;
     if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
@@ -501,8 +497,7 @@ class LEfSe extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -624,8 +619,7 @@ class LEfSe extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { xAxisSet, yAxisSet } = this.state;
     if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
     } else if (obj_name === "xAxisSet") {

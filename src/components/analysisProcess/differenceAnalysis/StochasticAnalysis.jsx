@@ -86,6 +86,10 @@ class StochasticAnalysis extends Component {
         {
           name: "species",
           value: "species"
+        },
+        {
+          name: "ASV_OTU",
+          value: "otu"
         }
       ],
       plainOptions: [],
@@ -369,7 +373,8 @@ class StochasticAnalysis extends Component {
       heatMapData,
       xLines,
       yLines,
-      importanceData
+      importanceData,
+      rectScaleMax
     } = this.state;
 
     const colors = heatMapColor[chartSet.color_name];
@@ -477,10 +482,13 @@ class StochasticAnalysis extends Component {
       .text("Importance");
 
     //计算刻度标尺 最大值为0.1 最小值为0  0到0.1 的长度为300 ，所以当长度一般的时候此时的值为0.05
-    const linerScale = d3.scaleLinear().domain([0, 0.1]).range([0, rect_W]);
+    const linerScale = d3
+      .scaleLinear()
+      .domain([0, rectScaleMax + 0.005])
+      .range([0, rect_W]);
 
     // 所以坐标轴上的点
-    const spot_arr = [0, 0.05, 0.1];
+    const spot_arr = [0, (rectScaleMax + 0.005) / 2, rectScaleMax + 0.005];
 
     bar_container
       .append("g")
@@ -840,6 +848,17 @@ class StochasticAnalysis extends Component {
         let data = eval("(" + dataJson + ")");
         let originalResponse = dataReorganization(data.topn);
         let dataMap = dataStochasticMethod(data);
+        let arr = [];
+        dataMap.yLabel.forEach(item => {
+          arr.push(item.length);
+        });
+        let max = Math.max.apply(Math, arr);
+        let margin = this.state.margin;
+        let rectScaleMax = d3.max(dataMap.importanceData, d => {
+          return d.value;
+        });
+        margin["left"] = max * 7.5;
+
         this.setState(
           {
             yLines: dataMap.yLabel,
@@ -854,7 +873,9 @@ class StochasticAnalysis extends Component {
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             loading: false,
-            reSet: true
+            reSet: true,
+            margin: margin,
+            rectScaleMax: rectScaleMax
           },
           () => {
             this.setState({

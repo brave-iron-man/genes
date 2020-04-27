@@ -339,9 +339,21 @@ class ClassificationAnalysis extends Component {
         backupEventsArr,
         backupSamples,
         backupDataSource_chart,
-        plot_data_backup
+        plot_data_backup,
+        margin
       } = this.state;
       if (value) {
+        if (backupEventsArr.length <= 20) {
+          margin["right"] = 230;
+        } else if (
+          backupEventsArr.length > 20 &&
+          backupEventsArr.length <= 40
+        ) {
+          margin["right"] = 300;
+        } else {
+          margin["right"] = 380;
+        }
+
         this.setState(
           {
             eventsArr: backupEventsArr,
@@ -371,13 +383,24 @@ class ClassificationAnalysis extends Component {
           });
           plot_data_backup1.push(arr);
         });
-
         plot_data_backup1.forEach(item => {
           item.splice(backupEventsArr.indexOf("Others"), 1);
         });
         let backupDataSource_chart1 = dataConversion(plot_data_backup1);
         backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
         backupSamples1.splice(backupSamples.indexOf("Others"), 1);
+
+        if (backupEventsArr1.length <= 20) {
+          margin["right"] = 230;
+        } else if (
+          backupEventsArr1.length > 20 &&
+          backupEventsArr1.length <= 40
+        ) {
+          margin["right"] = 300;
+        } else {
+          margin["right"] = 380;
+        }
+
         this.setState(
           {
             dataSource_chart: backupDataSource_chart1,
@@ -511,22 +534,18 @@ class ClassificationAnalysis extends Component {
     } = this.state;
     const color = valueArr[chartSet.color_name];
     const eventsArrReverse = [...eventsArr];
-
     d3.select(".bar-container").select("svg").remove();
-
     const svg = d3
       .select(".bar-container")
       .append("svg")
       .attr("id", "svg")
       .attr("height", height)
       .attr("width", width);
-
     const x = d3
       .scaleBand()
       .domain(columns_chart)
       .rangeRound([margin.left, width - margin.right])
       .padding(0.4);
-
     const y = d3
       .scaleLinear()
       .domain([0, 100])
@@ -588,7 +607,6 @@ class ClassificationAnalysis extends Component {
       .call(d3.axisBottom(x).tickSize(3));
 
     d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
-
     d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
@@ -598,7 +616,6 @@ class ClassificationAnalysis extends Component {
     this.setState({
       params_other: params_other
     });
-
     this.rotateMethods(params_other, xAxisSet.x_text_rotate);
 
     const yLines_path = svg
@@ -744,8 +761,8 @@ class ClassificationAnalysis extends Component {
   legendMethods = legend_pos => {
     const { width, margin, samples, eventsArr, chartSet } = this.state;
     const color = valueArr[chartSet.color_name];
-
     let legend = d3.select(".legend-container");
+
     d3.select(".legend-container").selectAll("g").remove();
 
     if (legend_pos !== "bottom") {
@@ -753,24 +770,57 @@ class ClassificationAnalysis extends Component {
         "transform",
         `translate(${width - margin.right + 10},50)`
       );
+      console.log(eventsArr);
+      let arr = eventsArr.concat(eventsArr);
       for (let i = 0; i < eventsArr.length; i++) {
         let legend_items = legend
           .append("g")
           .attr("class", "legend-items")
           .attr("id", eventsArr[i])
           .style("cursor", "pointer");
-
         legend_items
           .append("rect")
-          .attr("x", 0)
-          .attr("y", 11 * i + 4 * i)
+          .attr("x", () => {
+            if (i <= 19) {
+              return 0;
+            } else if (i > 19 && i <= 39) {
+              return 160;
+            } else {
+              return 320;
+            }
+          })
+          .attr("y", () => {
+            if (i <= 19) {
+              return 11 * i + 4 * i;
+            } else if (i > 19 && i <= 39) {
+              return 11 * (i - 20) + 4 * (i - 20);
+            } else {
+              return 11 * (i - 40) + 4 * (i - 40);
+            }
+          })
           .attr("width", 11)
           .attr("height", 11)
           .attr("fill", color[i]);
         legend_items
           .append("text")
-          .attr("x", 15)
-          .attr("y", 11 * i + 4 * i + 10)
+          .attr("x", () => {
+            if (i <= 19) {
+              return 15;
+            } else if (i > 19 && i <= 39) {
+              return 175;
+            } else {
+              return 335;
+            }
+          })
+          .attr("y", () => {
+            if (i <= 19) {
+              return 11 * i + 4 * i + 10;
+            } else if (i > 19 && i < 39) {
+              return 11 * (i - 20) + 4 * (i - 20) + 10;
+            } else {
+              return 11 * (i - 40) + 4 * (i - 40) + 10;
+            }
+          })
           .text(eventsArr[i])
           .attr("fill", "#000000")
           .attr("font-size", "11px")
@@ -1036,6 +1086,17 @@ class ClassificationAnalysis extends Component {
             qzv_url = item.down_url;
           }
         });
+        const margin = this.state.margin;
+        if (res.data.table.plot_data.columns.length <= 20) {
+          margin["right"] = 230;
+        } else if (
+          res.data.table.plot_data.columns.length > 20 &&
+          res.data.table.plot_data.columns.length <= 40
+        ) {
+          margin["right"] = 300;
+        } else {
+          margin["right"] = 380;
+        }
         this.setState(
           {
             columns_chart: [...res.data.table.plot_data.samples],

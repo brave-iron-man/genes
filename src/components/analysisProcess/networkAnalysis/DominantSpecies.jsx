@@ -9,7 +9,8 @@ import {
   SelectAnalysisComponent,
   MultiSelectComponent,
   ColpickComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { dominantSpecies_data } from "../../../utils/collapseData";
@@ -125,7 +126,8 @@ class DominantSpecies extends Component {
       chartSet: {
         color_name: "first_color",
         selectLeftValue: "",
-        selectRightValue: "circle"
+        selectRightValue: "circle",
+        legend_pos: "outside"
       },
       themeSet: {
         main_title: "",
@@ -155,7 +157,7 @@ class DominantSpecies extends Component {
       height: 0,
       margin: {
         top: 50,
-        right: 200,
+        right: 160,
         bottom: 50,
         left: 60
       },
@@ -288,6 +290,20 @@ class DominantSpecies extends Component {
       chartSet: chartSet,
       shapeColor: shapeColor
     });
+  };
+
+  radioChartChange = value => {
+    const { chartSet, margin } = this.state;
+    chartSet["legend_pos"] = value;
+    margin["right"] = value == "outside" ? 160 : 10;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.dominantSpecies();
+      }
+    );
   };
 
   selectRightChange = value => {
@@ -494,6 +510,7 @@ class DominantSpecies extends Component {
       xScale_max,
       yScale_max,
       chartData,
+      chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
@@ -658,12 +675,35 @@ class DominantSpecies extends Component {
         d3.select(".tips-content1").style("display", "none");
       });
 
+    this.legendContainer(svg, chartSet.legend_pos, legendColor, shapeArr);
+  };
+
+  legendContainer = (svg, legend_pos, legendColor, shapeArr) => {
+    const { width, margin } = this.state;
+
+    if (legend_pos != "outside") {
+      svg
+        .append("path")
+        .attr(
+          "d",
+          `M${width - margin.right - 150} ${margin.top}L${
+            width - margin.right - 150
+          } ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
+        )
+        .attr("stroke", "#000000")
+        .attr("fill", "none");
+    }
+
     const legend_container = svg
       .append("g")
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${width - margin.right + 20},${margin.top + 50})`
+        `translate(${
+          legend_pos == "outside"
+            ? width - margin.right
+            : width - margin.right - 160
+        },${legend_pos == "outside" ? margin.top + 50 : margin.top})`
       );
 
     legendColor.forEach(item => {
@@ -691,7 +731,7 @@ class DominantSpecies extends Component {
           .size(50)
       )
       .attr("transform", (d, i) => {
-        return `translate(30,${30 + i * 40})`;
+        return `translate(30,${30 + i * 30})`;
       })
       .attr("fill", d => {
         return d.color;
@@ -709,7 +749,7 @@ class DominantSpecies extends Component {
       })
       .attr("x", 40)
       .attr("y", (d, i) => {
-        return 34 + i * 42;
+        return 34 + i * 30;
       })
       .attr("font-size", "13px")
       .attr("text-anchor", "start")
@@ -735,10 +775,6 @@ class DominantSpecies extends Component {
   };
 
   submitClick = () => {
-    if (this.state.base_record === "origin") {
-      message.warning("请选择分析记录号");
-      return false;
-    }
     this.setState({
       updateing: true
     });
@@ -1073,6 +1109,16 @@ class DominantSpecies extends Component {
                             bg_color={shapeColor}
                             color_button={"color-button-chartSet"}
                             label_name="图表颜色"
+                          />
+
+                          <RadioComponent
+                            radioArr={[
+                              { value: "outside", name: "外部" },
+                              { value: "inside", name: "内部" }
+                            ]}
+                            value={chartSet.legend_pos}
+                            labelName="图例位置"
+                            radioChartChange={this.radioChartChange}
                           />
                         </div>
                       </div>

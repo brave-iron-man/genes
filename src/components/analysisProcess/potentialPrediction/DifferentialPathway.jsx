@@ -138,10 +138,12 @@ class DifferentialPathway extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       const { chart_columns, margin, minHeight } = this.state;
-      if (chart_columns.length > 25) {
+      if (chart_columns.length <= 20) {
+        margin["right"] = 300;
+      } else if (chart_columns.length > 20 && chart_columns.length <= 40) {
         margin["right"] = 480;
       } else {
-        margin["right"] = 300;
+        margin["right"] = 560;
       }
       if (clientWidth != null && clientHeight != null) {
         this.setState(
@@ -789,17 +791,21 @@ class DifferentialPathway extends Component {
       .enter()
       .append("rect")
       .attr("x", (d, i) => {
-        if (i <= 24) {
+        if (i <= 19) {
           return 0;
-        } else if (i > 24) {
+        } else if (i > 19 && i <= 39) {
           return 210;
+        } else {
+          return 420;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 24) {
+        if (i <= 19) {
           return 15 * i + 8;
-        } else if (i > 24) {
-          return 15 * (i - 25) + 8;
+        } else if (i > 19 && i <= 39) {
+          return 15 * (i - 20) + 8;
+        } else {
+          return 15 * (i - 40) + 8;
         }
       })
       .attr("height", 8)
@@ -818,17 +824,21 @@ class DifferentialPathway extends Component {
         return d;
       })
       .attr("x", (d, i) => {
-        if (i <= 24) {
+        if (i <= 19) {
           return 20;
-        } else if (i > 24) {
+        } else if (i > 19 && i <= 39) {
           return 230;
+        } else {
+          return 440;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 24) {
+        if (i <= 19) {
           return 15 * i + 15;
-        } else if (i > 24) {
-          return 15 * (i - 25) + 15;
+        } else if (i > 19 && i <= 39) {
+          return 15 * (i - 20) + 15;
+        } else {
+          return 15 * (i - 40) + 15;
         }
       })
       .attr("text-anchor", "start")
@@ -868,17 +878,21 @@ class DifferentialPathway extends Component {
       .enter()
       .append("rect")
       .attr("x", (d, i) => {
-        if (i <= 24) {
+        if (i <= 19) {
           return 0;
-        } else if (i > 24) {
+        } else if (i > 19 && i <= 39) {
           return 30;
+        } else {
+          return 60;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 24) {
+        if (i <= 19) {
           return i * 15 + 10;
-        } else if (i > 24) {
-          return (i - 25) * 15 + 10;
+        } else if (i > 19 && i <= 39) {
+          return (i - 20) * 15 + 10;
+        } else {
+          return (i - 40) * 15 + 10;
         }
       })
       .attr("height", 8)
@@ -897,17 +911,21 @@ class DifferentialPathway extends Component {
         return d;
       })
       .attr("x", (d, i) => {
-        if (i <= 24) {
+        if (i <= 19) {
           return 20;
-        } else if (i > 24) {
+        } else if (i > 19 && i <= 39) {
           return 50;
+        } else {
+          return 80;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 24) {
+        if (i <= 19) {
           return i * 15 + 18;
+        } else if (i > 19 && i <= 39) {
+          return (i - 20) * 15 + 18;
         } else {
-          return (i - 25) * 15 + 18;
+          return (i - 40) * 15 + 18;
         }
       })
       .attr("text-anchor", "start")

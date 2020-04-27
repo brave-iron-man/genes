@@ -109,7 +109,7 @@ class AbundanceGradeCurve extends Component {
       activeKey: "1",
       resultArr: [],
       record: "",
-      reSet: false,
+      //reSet: false,
       renameArr: [],
       renameVisible: false,
       searchValue: "",
@@ -119,7 +119,7 @@ class AbundanceGradeCurve extends Component {
       downloadOptions: [],
       columns_backend: [],
       originalData: [],
-      loading: false,
+      //loading: false,
       updateing: false,
       isFold: false
     };
@@ -140,7 +140,7 @@ class AbundanceGradeCurve extends Component {
         let minHeight = this.state.minHeight;
         this.setState(
           {
-            width: clientWidth,
+            width: clientWidth * 0.95,
             height: minHeight ? minHeight - 25 : clientHeight - 135,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
@@ -163,32 +163,32 @@ class AbundanceGradeCurve extends Component {
     );
   };
 
-  searchChangeDebounce = debounce(value => {
-    this.searchChange(value);
-  });
+  // searchChangeDebounce = debounce(value => {
+  //   this.searchChange(value);
+  // });
 
-  searchChange = value => {
-    const arr = [];
-    searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.setState({
-      searchValue: value,
-      dataSource: arr
-    });
-  };
+  // searchChange = value => {
+  //   const arr = [];
+  //   searchMethod(this.state.originalData, this.state.columns, value, arr);
+  //   this.setState({
+  //     searchValue: value,
+  //     dataSource: arr
+  //   });
+  // };
 
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
-      },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
-  };
+  // checkBoxChange = value => {
+  //   const new_columns = [];
+  //   const columns_backend = this.state.columns_backend;
+  //   checkBoxChangeMethod(value, columns_backend, new_columns);
+  //   this.setState(
+  //     {
+  //       columns: new_columns
+  //     },
+  //     () => {
+  //       this.searchChange(this.state.searchValue);
+  //     }
+  //   );
+  // };
 
   radioChange = (value, name) => {
     this.setState({
@@ -400,6 +400,7 @@ class AbundanceGradeCurve extends Component {
     } = this.state;
 
     d3.selectAll(".charts").select("svg").remove();
+
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -410,23 +411,27 @@ class AbundanceGradeCurve extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([0, x_max_value + 10]);
-
+      .domain([0, x_max_value]);
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
       .domain([0, y_max_value]);
-
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
       .tickPadding(6)
-      .tickSize(chartSet.add_grid ? -(height - margin.top - margin.bottom) : 5);
+      .tickSize(chartSet.add_grid ? -(height - margin.top - margin.bottom) : 5)
+      .tickSizeOuter(
+        !chartSet.add_grid ? 0 : -(height - margin.top - margin.bottom)
+      );
     const yAxis = d3
       .axisLeft(yScale)
       .ticks(3)
       .tickPadding(6)
-      .tickSize(chartSet.add_grid ? -(width - margin.left - margin.right) : 5);
+      .tickSize(chartSet.add_grid ? -(width - margin.left - margin.right) : 5)
+      .tickSizeOuter(
+        !chartSet.add_grid ? 0 : -(width - margin.left - margin.right)
+      );
 
     svg
       .append("g")
@@ -571,31 +576,39 @@ class AbundanceGradeCurve extends Component {
       .enter()
       .append("line")
       .attr("x1", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 0;
-        } else if (i > 20) {
+        } else if (i > 19 && i <= 39) {
           return 60;
+        } else {
+          return 120;
         }
       })
       .attr("y1", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return i * 18 + 2;
-        } else if (i > 20) {
-          return (i - 21) * 18 + 2;
+        } else if (i > 19 && i <= 39) {
+          return (i - 20) * 18 + 2;
+        } else {
+          return (i - 40) * 18 + 2;
         }
       })
       .attr("x2", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 20;
-        } else if (i > 20) {
+        } else if (i > 19 && i <= 39) {
           return 80;
+        } else {
+          return 140;
         }
       })
       .attr("y2", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return i * 18 + 2;
-        } else if (i > 20) {
-          return (i - 21) * 18 + 2;
+        } else if (i > 19 && i <= 39) {
+          return (i - 20) * 18 + 2;
+        } else {
+          return (i - 40) * 18 + 2;
         }
       })
       .attr("stroke", (d, i) => {
@@ -612,17 +625,21 @@ class AbundanceGradeCurve extends Component {
         return d;
       })
       .attr("x", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 30;
-        } else if (i > 20) {
+        } else if (i > 19 && i <= 39) {
           return 90;
+        } else {
+          return 150;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return i * 18 + 6;
-        } else if (i > 20) {
-          return (i - 21) * 18 + 6;
+        } else if (i > 19 && i <= 39) {
+          return (i - 20) * 18 + 6;
+        } else {
+          return (i - 40) * 18 + 6;
         }
       })
       .style("cursor", "pointer")
@@ -719,17 +736,16 @@ class AbundanceGradeCurve extends Component {
 
   // 获取绘图数据
   sequence = params => {
-    this.setState({
-      loading: true
-    });
+    // this.setState({
+    //   loading: true
+    // });
     handleFetchPostJson("imdiv/rank_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         const chartData = res.data.table.plot_data,
           newChartData = [],
           groupArr = [],
-          samplesArr = [],
-          originalResponse = dataReorganization([...res.data.xls.show_data]);
-
+          samplesArr = [];
+        // originalResponse = dataReorganization([...res.data.xls.show_data]);
         chartData.forEach(item => {
           item["spot"] = [];
           groupArr.push(item.group);
@@ -742,37 +758,56 @@ class AbundanceGradeCurve extends Component {
             newChartData.push(data);
           });
         });
-
         const colorGroupArr = [...new Set(groupArr)],
           y_max_value = d3.max(newChartData, d => {
             return d;
           }),
           x_max_value = res.data.table.max_sample;
+
+        const { chartSet, margin } = this.state;
+        if (chartSet.display_method === "group" ? colorGroupArr : samplesArr) {
+          if (colorGroupArr.length <= 20) {
+            margin["right"] = 80;
+          } else if (colorGroupArr.length > 20 && colorGroupArr.length <= 40) {
+            margin["right"] = 140;
+          } else if (colorGroupArr.length > 40) {
+            margin["right"] = 200;
+          }
+        } else {
+          if (samplesArr.length <= 20) {
+            margin["right"] = 80;
+          } else if (samplesArr.length > 20 && samplesArr.length <= 40) {
+            margin["right"] = 140;
+          } else if (samplesArr.length > 40) {
+            margin["right"] = 200;
+          }
+        }
+
         this.setState(
           {
             x_max_value: x_max_value,
             y_max_value: y_max_value,
             colorGroupArr: colorGroupArr,
             samplesArr: samplesArr,
-            loading: false,
-            reSet: true,
-            chartData: chartData,
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data,
-            downloadOptions: [
-              {
-                down_format: "xls",
-                down_url: res.data.xls.down_url
-              }
-            ]
+            // loading: false,
+            // reSet: true,
+            chartData: chartData
+            // columns: originalResponse.columns,
+            // originalData: originalResponse.data,
+            // columns_backend: originalResponse.columns,
+            // plainOptions: originalResponse.plainOptions,
+            // dataSource: originalResponse.data,
+            // downloadOptions: [
+            //   {
+            //     down_format: "xls",
+            //     down_url: res.data.xls.down_url
+            //   }
+            // ]
           },
           () => {
-            this.setState({
-              reSet: false
-            });
+            // this.setState({
+            //   reSet: false
+            // });
             this.resizeChange();
           }
         );
@@ -849,12 +884,12 @@ class AbundanceGradeCurve extends Component {
       recordValue,
       renameVisible,
       renameArr,
-      dataSource,
-      columns,
-      loading,
-      plainOptions,
-      updateing,
-      downloadOptions
+      // dataSource,
+      // columns,
+      // loading,
+      // plainOptions,
+      updateing
+      // downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -921,7 +956,7 @@ class AbundanceGradeCurve extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent
+                  {/* <TableTitleComponent
                     title="丰度等级统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
@@ -937,7 +972,11 @@ class AbundanceGradeCurve extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
-                  />
+                  /> */}
+                  <div className="no-table">
+                    <img src={require("../../../image/no_data.png")} />
+                    <div className="bottom-text">暂无表格数据</div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

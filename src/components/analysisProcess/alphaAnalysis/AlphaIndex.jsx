@@ -201,8 +201,7 @@ class AlphaIndex extends Component {
       project_id: this.state.project_id
     }).then(res => {
       if (res && res.data.code === 2000) {
-        const optionsWithDisabled = this.state.optionsWithDisabled;
-        const checkGroup = this.state.checkGroup;
+        const { optionsWithDisabled, checkGroup } = this.state;
         optionsWithDisabled[1]["disabled"] = !res.data.tag;
         optionsWithDisabled.forEach(item => {
           if (!item.disabled) {

@@ -348,17 +348,23 @@ class SparseCurve extends Component {
       .attr("id", "sparse-curve")
       .attr("width", width)
       .attr("height", height);
-
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
       .domain([-200, x_max_value + 500]);
-
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, y_max_value < 1 ? y_max_value + 0.1 : y_max_value]);
-
+      .domain([
+        0,
+        y_max_value < 1
+          ? y_max_value + 0.1
+          : y_max_value >= 1 && y_max_value <= 10
+          ? y_max_value + 0.5
+          : y_max_value > 10 && y_max_value <= 100
+          ? y_max_value + 5
+          : y_max_value + 10
+      ]);
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
@@ -520,6 +526,7 @@ class SparseCurve extends Component {
         "transform",
         `translate(${width - margin.right + 15},${margin.top})`
       );
+
     legend_container
       .selectAll(".legend-rect")
       .data(chartData)
@@ -529,17 +536,21 @@ class SparseCurve extends Component {
         return `line-legend${i}`;
       })
       .attr("x", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 0;
-        } else if (i > 20) {
+        } else if (i > 19 && i <= 39) {
           return 90;
+        } else {
+          return 180;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 15 * i + 2;
-        } else if (i > 20) {
-          return 15 * (i - 21) + 2;
+        } else if (i > 19 && i <= 39) {
+          return 15 * (i - 20) + 2;
+        } else {
+          return 15 * (i - 40) + 2;
         }
       })
       .style("cursor", "pointer")
@@ -577,17 +588,21 @@ class SparseCurve extends Component {
         return `box-legend${i}`;
       })
       .attr("cx", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 35;
-        } else if (i > 20) {
+        } else if (i > 19 && i <= 39) {
           return 125;
+        } else {
+          return 215;
         }
       })
       .attr("cy", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 15 * i + 5;
-        } else if (i > 20) {
-          return 15 * (i - 21) + 5;
+        } else if (i > 19 && i <= 39) {
+          return 15 * (i - 20) + 5;
+        } else {
+          return 15 * (i - 40) + 5;
         }
       })
       .attr("r", "5")
@@ -624,17 +639,21 @@ class SparseCurve extends Component {
         return d.line;
       })
       .attr("x", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 50;
-        } else if (i > 20) {
+        } else if (i > 19 && i <= 39) {
           return 145;
+        } else {
+          return 235;
         }
       })
       .attr("y", (d, i) => {
-        if (i <= 20) {
+        if (i <= 19) {
           return 15 * i + 3 + 5;
-        } else if (i > 20) {
-          return 15 * (i - 21) + 5 + 3;
+        } else if (i > 19 && i <= 39) {
+          return 15 * (i - 20) + 5 + 3;
+        } else {
+          return 15 * (i - 40) + 5 + 3;
         }
       })
       .attr("text-anchor", "start")
@@ -649,7 +668,6 @@ class SparseCurve extends Component {
 
     //计算其余各点的坐标点
     //line1 最上方的直线
-
     lineArr[0] = {
       drop1: {
         x: item.x - linesWidth,
@@ -745,9 +763,9 @@ class SparseCurve extends Component {
           lineArr
         )}`
       )
-      .on("mouseover", function (e) {
-        // console.log(this);
-      })
+      // .on("mouseover", function (e) {
+      //   // console.log(this);
+      // })
       .transition()
       .duration(1500)
       .attr(
@@ -849,6 +867,7 @@ class SparseCurve extends Component {
     handleFetchPostJson("imdiv/rare_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         const chartData = res.data.table;
+        const margin = this.state.margin;
         const depthArr = [],
           valueArr = [];
         chartData.forEach(item => {
@@ -884,6 +903,13 @@ class SparseCurve extends Component {
         const y_max_value = d3.max(valueArr, d => {
           return d;
         });
+        if (chartData.length <= 20) {
+          margin["right"] = 90;
+        } else if (chartData.length > 20 && chartData.length <= 40) {
+          margin["right"] = 180;
+        } else if (chartData.length > 40) {
+          margin["right"] = 270;
+        }
         this.setState(
           {
             x_max_value: x_max_value,
@@ -1237,7 +1263,6 @@ class SparseCurve extends Component {
                             );
                           }}
                         />
-
                         <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={yAxisSet.y_text_color}
