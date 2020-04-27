@@ -341,7 +341,6 @@ class MetabolicPathwayAnalysis extends Component {
 
   selecteOtherChange = (value, type, obj_name, style) => {
     const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
-
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {

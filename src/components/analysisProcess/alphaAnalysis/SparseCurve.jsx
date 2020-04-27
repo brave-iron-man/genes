@@ -348,17 +348,23 @@ class SparseCurve extends Component {
       .attr("id", "sparse-curve")
       .attr("width", width)
       .attr("height", height);
-
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
       .domain([-200, x_max_value + 500]);
-
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, y_max_value < 1 ? y_max_value + 0.1 : y_max_value]);
-
+      .domain([
+        0,
+        y_max_value < 1
+          ? y_max_value + 0.1
+          : y_max_value >= 1 && y_max_value <= 10
+          ? y_max_value + 0.5
+          : y_max_value > 10 && y_max_value <= 100
+          ? y_max_value + 5
+          : y_max_value + 10
+      ]);
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
@@ -649,7 +655,6 @@ class SparseCurve extends Component {
 
     //计算其余各点的坐标点
     //line1 最上方的直线
-
     lineArr[0] = {
       drop1: {
         x: item.x - linesWidth,
@@ -745,9 +750,9 @@ class SparseCurve extends Component {
           lineArr
         )}`
       )
-      .on("mouseover", function (e) {
-        // console.log(this);
-      })
+      // .on("mouseover", function (e) {
+      //   // console.log(this);
+      // })
       .transition()
       .duration(1500)
       .attr(
@@ -1237,7 +1242,6 @@ class SparseCurve extends Component {
                             );
                           }}
                         />
-
                         <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={yAxisSet.y_text_color}

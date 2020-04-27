@@ -1640,12 +1640,9 @@ class HeatMapComponent extends Component {
         .attr("fill", "#000000")
         .attr("font-family", "Arial")
         .attr("font-size", "12px");
-      this.setState(
-        {
-          renameArr: obj.renameArr
-        },
-        () => {}
-      );
+      this.setState({
+        renameArr: obj.renameArr
+      });
     }
   };
 

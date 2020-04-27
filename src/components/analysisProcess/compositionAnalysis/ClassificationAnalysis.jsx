@@ -371,7 +371,6 @@ class ClassificationAnalysis extends Component {
           });
           plot_data_backup1.push(arr);
         });
-
         plot_data_backup1.forEach(item => {
           item.splice(backupEventsArr.indexOf("Others"), 1);
         });
@@ -511,22 +510,18 @@ class ClassificationAnalysis extends Component {
     } = this.state;
     const color = valueArr[chartSet.color_name];
     const eventsArrReverse = [...eventsArr];
-
     d3.select(".bar-container").select("svg").remove();
-
     const svg = d3
       .select(".bar-container")
       .append("svg")
       .attr("id", "svg")
       .attr("height", height)
       .attr("width", width);
-
     const x = d3
       .scaleBand()
       .domain(columns_chart)
       .rangeRound([margin.left, width - margin.right])
       .padding(0.4);
-
     const y = d3
       .scaleLinear()
       .domain([0, 100])
@@ -588,7 +583,6 @@ class ClassificationAnalysis extends Component {
       .call(d3.axisBottom(x).tickSize(3));
 
     d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
-
     d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
@@ -598,7 +592,6 @@ class ClassificationAnalysis extends Component {
     this.setState({
       params_other: params_other
     });
-
     this.rotateMethods(params_other, xAxisSet.x_text_rotate);
 
     const yLines_path = svg
@@ -744,8 +737,8 @@ class ClassificationAnalysis extends Component {
   legendMethods = legend_pos => {
     const { width, margin, samples, eventsArr, chartSet } = this.state;
     const color = valueArr[chartSet.color_name];
-
     let legend = d3.select(".legend-container");
+
     d3.select(".legend-container").selectAll("g").remove();
 
     if (legend_pos !== "bottom") {

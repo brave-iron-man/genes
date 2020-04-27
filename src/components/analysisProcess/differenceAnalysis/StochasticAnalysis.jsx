@@ -86,6 +86,10 @@ class StochasticAnalysis extends Component {
         {
           name: "species",
           value: "species"
+        },
+        {
+          name: "ASV_OTU",
+          value: "otu"
         }
       ],
       plainOptions: [],
@@ -840,6 +844,13 @@ class StochasticAnalysis extends Component {
         let data = eval("(" + dataJson + ")");
         let originalResponse = dataReorganization(data.topn);
         let dataMap = dataStochasticMethod(data);
+        let arr = [];
+        dataMap.yLabel.forEach(item => {
+          arr.push(item.length);
+        });
+        let max = Math.max.apply(Math, arr);
+        let margin = this.state.margin;
+        margin["left"] = max * 7.5;
         this.setState(
           {
             yLines: dataMap.yLabel,
@@ -854,7 +865,8 @@ class StochasticAnalysis extends Component {
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             loading: false,
-            reSet: true
+            reSet: true,
+            margin: margin
           },
           () => {
             this.setState({
