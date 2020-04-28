@@ -9,7 +9,9 @@ import {
   SelectComponent,
   InputAddonAnalysisComponent,
   RadioComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  SelectIconColumnComponent,
+  SelectIconComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -37,6 +39,26 @@ const exportArr = [
 const long_chapter = "6_network/6.2_network_plot";
 const chapter = "network_plot";
 
+const colorArr = {
+  first_color: "AAAS",
+  second_color: "Lancet",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "Report",
+  sixth_color: "DEF",
+  seventh_color: "NPG"
+};
+const colorArr1 = {
+  first_color: "BrBG",
+  second_color: "PiYG",
+  third_color: "RdBu",
+  fourth_color: "bl2rd",
+  fifth_color: "gnbu",
+  sixth_color: "Gwr",
+  seventh_color: "matlablike",
+  eighth_color: "Bwr"
+};
+
 class ConstructionNetwork extends Component {
   constructor(props) {
     super(props);
@@ -50,8 +72,8 @@ class ConstructionNetwork extends Component {
       svg_url: "",
       gml_url: "",
       chartSet: {
-        node_col: "AAAS", //NPG
-        edge_col: "BrBG",
+        node_col: "first_color", //NPG
+        edge_col: "first_color",
         anno_col: "module",
         top_mod: "10",
         level: "phylum",
@@ -103,20 +125,25 @@ class ConstructionNetwork extends Component {
         if (record[0].json_data.nodeCount <= 100) {
           topn = record[0].json_data.nodeCount;
         }
-        this.setState(
-          {
-            recordArr: recordArr,
-            listRecord: record,
-            nodeCount: record[0].json_data.nodeCount,
-            topn: topn,
-            originRecord: record
-          },
-          () => {
-            this.sequence({
-              project_id: this.state.project_id
-            });
-          }
-        );
+        this.state.recordArr = recordArr;
+        this.state.listRecord = record;
+        this.state.nodeCount = record[0].json_data.nodeCount;
+        this.state.topn = topn;
+        this.state.originRecord = record;
+        // this.setState(
+        //   {
+        //     recordArr: recordArr,
+        //     listRecord: record,
+        //     nodeCount: record[0].json_data.nodeCount,
+        //     topn: topn,
+        //     originRecord: record
+        //   },
+        //   () => {
+        this.sequence({
+          project_id: this.state.project_id
+        });
+        //   }
+        // );
       } else {
         message.error(res.data.message);
       }
@@ -262,8 +289,8 @@ class ConstructionNetwork extends Component {
   submitClick = () => {
     const { chartSet, themeSet, legendSet } = this.state;
     const chartSet_backup = {};
-    chartSet_backup["node_col"] = chartSet.node_col;
-    chartSet_backup["edge_col"] = chartSet.edge_col;
+    chartSet_backup["node_col"] = colorArr[chartSet.node_col];
+    chartSet_backup["edge_col"] = colorArr1[chartSet.edge_col];
     chartSet_backup["anno_col"] = chartSet.anno_col;
     if (chartSet.anno_col === "module") {
       chartSet_backup["top_mod"] = chartSet.top_mod;
@@ -296,7 +323,7 @@ class ConstructionNetwork extends Component {
     handleFetchPostJson("imdiv/network_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         this.setState({
-          img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
+          img_data: res.data.result.img_data,
           png_url: res.data.result.png_url,
           pdf_url: res.data.result.pdf_url,
           svg_url: res.data.result.svg_url,
@@ -334,8 +361,8 @@ class ConstructionNetwork extends Component {
   updateChart = () => {
     const { chartSet, themeSet, legendSet } = this.state;
     const chartSet_backup = {};
-    chartSet_backup["node_col"] = chartSet.node_col;
-    chartSet_backup["edge_col"] = chartSet.edge_col;
+    chartSet_backup["node_col"] = colorArr[chartSet.node_col];
+    chartSet_backup["edge_col"] = colorArr1[chartSet.edge_col];
     chartSet_backup["anno_col"] = chartSet.anno_col;
     if (chartSet.anno_col === "module") {
       chartSet_backup["top_mod"] = chartSet.top_mod;
@@ -428,9 +455,9 @@ class ConstructionNetwork extends Component {
                   />
                 </div>
                 <div className="project-overview">
-                  <div className="image-container">
+                  <div className="image-container" style={{ width: "90%" }}>
                     <div className="image">
-                      <Zmage src={img_data} />
+                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
                     </div>
                   </div>
                 </div>
@@ -526,18 +553,9 @@ class ConstructionNetwork extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
-                            labelName="图表颜色"
-                            selectOptionsArr={[
-                              "NPG",
-                              "NEJM",
-                              "JAMA",
-                              "Lancet",
-                              "AAAS",
-                              "report",
-                              "DEF"
-                            ]}
+                          <SelectIconColumnComponent
                             value={chartSet.node_col}
+                            labelName="图表颜色"
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
@@ -547,19 +565,9 @@ class ConstructionNetwork extends Component {
                             }
                           />
 
-                          <SelectComponent
-                            labelName="线条颜色"
-                            selectOptionsArr={[
-                              "BrBG",
-                              "PiYG",
-                              "RdBu",
-                              "bl2rd",
-                              "gnbu",
-                              "matlablike",
-                              "Gwr",
-                              "Bwr"
-                            ]}
+                          <SelectIconComponent
                             value={chartSet.edge_col}
+                            labelName="线条颜色"
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,

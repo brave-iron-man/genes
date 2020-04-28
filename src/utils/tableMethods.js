@@ -130,7 +130,17 @@ const formatDate = now => {
   var minute = now.getMinutes();
   var second = now.getSeconds();
   return (
-    year + "-" + (month < 10 ? "0" + month: month) + "-" + (date < 10 ? "0" + date: date) + " " + (hour < 10 ? "0" + hour: hour) + ":" + (minute < 10 ? "0" + minute: minute) + ":" + (second < 10 ? "0" + second: second)
+    year +
+    "-" +
+    (month < 10 ? "0" + month : month) +
+    "-" +
+    (date < 10 ? "0" + date : date) +
+    " " +
+    (hour < 10 ? "0" + hour : hour) +
+    ":" +
+    (minute < 10 ? "0" + minute : minute) +
+    ":" +
+    (second < 10 ? "0" + second : second)
   );
 };
 
@@ -253,7 +263,7 @@ const dataConversion = dataSource => {
   return dataSource;
 };
 
-const dataJsonMethod = dataJson => {
+const dataJsonMethod = (dataJson, grouporder) => {
   let dataArr = dataJson.matrix,
     yLabel = [],
     xLabel = [],
@@ -313,7 +323,13 @@ const dataJsonMethod = dataJson => {
   groupArr.forEach(item => {
     group_backup.push(item.group);
   });
-  const uniqueArr = [...new Set(group_backup)];
+
+  let uniqueArr;
+  if (grouporder) {
+    uniqueArr = grouporder;
+  } else {
+    uniqueArr = [...new Set(group_backup)];
+  }
 
   groupArr.forEach(item => {
     item["groupIndex"] = uniqueArr.indexOf(item.group);

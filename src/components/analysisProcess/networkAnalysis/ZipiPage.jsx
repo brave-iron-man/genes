@@ -652,11 +652,21 @@ class ZipiPage extends Component {
 
     legend_container
       .append("g")
+      .attr("class", "legend-title-container")
+      .append("text")
+      .text(this.state.level)
+      .attr("x", 20)
+      .attr("y", 20)
+      .attr("text-anchor", "start")
+      .attr("fill", "#000000");
+
+    legend_container
+      .append("g")
       .selectAll(".legend-circle-detail")
       .data(groupArr)
       .enter()
       .append("circle")
-      .attr("cx", 50)
+      .attr("cx", 30)
       .attr("cy", (d, i) => {
         return 40 + 20 * i;
       })
@@ -674,7 +684,7 @@ class ZipiPage extends Component {
       .text(d => {
         return d;
       })
-      .attr("x", 65)
+      .attr("x", 45)
       .attr("y", (d, i) => {
         return 40 + 20 * i + 4;
       })
@@ -738,8 +748,13 @@ class ZipiPage extends Component {
     handleFetchPostJson("imdiv/zipi_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         const chartData = [...res.data.table.plot_data],
-          line = res.data.table.line,
-          words = res.data.table.words;
+          line = res.data.table.line || [0.6, 2.5],
+          words = res.data.table.words || [
+            "Module hubs",
+            "Networks hubs",
+            "Peripherals",
+            "Connectors"
+          ];
         const table_data = [...res.data.table.table_data];
         const originalResponse = dataReorganization(table_data);
         const groupArr = [],

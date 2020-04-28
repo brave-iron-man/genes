@@ -189,7 +189,7 @@ class MetabolicPathway extends Component {
               (chartData.length - 1) * cellHeight +
               margin.top +
               margin.bottom,
-            scale_num: clientWidth * 0.1,
+            scale_num: clientWidth * 0.05,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
@@ -901,6 +901,7 @@ class MetabolicPathway extends Component {
         const table_data = [...res.data.table.table_data];
         const chartData = [...res.data.table.plot_data] || [];
         const originalResponse = dataReorganization(table_data);
+        const xAxisSet = this.state.xAxisSet;
         const newChartData = [],
           allValueArr = [],
           groupText = [];
@@ -948,6 +949,12 @@ class MetabolicPathway extends Component {
           if (i % scale_other == 0) {
             scale_arr.push(i);
           }
+        }
+
+        if (res.data.method == "abund") {
+          xAxisSet["x_title"] = "Relative Abundance";
+        } else {
+          xAxisSet["x_title"] = "Count";
         }
 
         this.setState(

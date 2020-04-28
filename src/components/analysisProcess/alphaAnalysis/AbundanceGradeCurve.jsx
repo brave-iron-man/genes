@@ -78,7 +78,7 @@ class AbundanceGradeCurve extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "OTU Abundance(log2)",
+        y_title: "OTU Abundance",
         y_title_font: "Arial",
         y_title_size: "13",
         y_text_size: "13",
@@ -239,7 +239,14 @@ class AbundanceGradeCurve extends Component {
       d3.select(".xAxis-title-text").text(value);
     } else {
       yAxisSet[name] = value;
-      d3.select(".yAxis-title-text").text(value);
+      d3.select(".yAxis-title-text").text(
+        value +
+          (this.state.scale == "none"
+            ? ""
+            : this.state.scale == "precent"
+            ? "(%)"
+            : `(${this.state.scale})`)
+      );
     }
     this.setState({
       themeSet: themeSet,
@@ -509,7 +516,16 @@ class AbundanceGradeCurve extends Component {
         }) rotate(-90)`
       )
       .append("text")
-      .text(yAxisSet.y_title)
+      .text(() => {
+        return (
+          yAxisSet.y_title +
+          (this.state.scale == "none"
+            ? ""
+            : this.state.scale == "precent"
+            ? "(%)"
+            : `(${this.state.scale})`)
+        );
+      })
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
       .attr("fill", themeSet.main_title_color)
