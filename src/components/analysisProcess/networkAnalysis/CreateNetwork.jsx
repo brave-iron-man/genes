@@ -482,8 +482,7 @@ class CreateNetwork extends Component {
       .attr("stroke", chartSet.line_color)
       .attr("stroke-width", "1")
       // .style("stroke-dasharray", "1000,1000")
-      .attr("fill", "none")
-      .style("cursor", "pointer");
+      .attr("fill", "none");
     // .transition()
     // .duration(4000)
     // .styleTween("stroke-dashoffset", function() {
@@ -521,8 +520,19 @@ class CreateNetwork extends Component {
         return yScale(d.y);
       })
       .attr("r", 3)
-      .attr("fill", "#000000");
-
+      .attr("fill", chartSet.line_color)
+      .style("cursor", "pointer")
+      .on("mouseover", e => {
+        d3.select(".tips-content1")
+          .style("display", "block")
+          .style("left", xScale(e.x) + 15 + "px")
+          .style("top", yScale(e.y) - 15 + "px");
+        d3.select(".data-tips1").text(e.x);
+        d3.select(".value-tips1").text(e.y);
+      })
+      .on("mouseout", () => {
+        d3.select(".tips-content1").style("display", "none");
+      });
     svg
       .append("g")
       .attr("class", "dash-container")
@@ -596,9 +606,6 @@ class CreateNetwork extends Component {
       })
       .style("stroke-dasharray", "5,5")
       .attr("stroke-width", "2");
-
-    console.log(this.state.lineArr);
-
     legend_container
       .selectAll(".legend-detail-text")
       .data(this.state.lineArr)
@@ -880,7 +887,18 @@ class CreateNetwork extends Component {
                     marginTop: "10px"
                   }}
                 >
-                  <div className="charts"></div>
+                  <div className="charts">
+                    <div className="tips-content1">
+                      <div>
+                        <span>X轴</span>
+                        <span className="data-tips1"></span>
+                      </div>
+                      <div>
+                        <span>Y轴</span>
+                        <span className="value-tips1"></span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </TabPane>
               <TabPane
