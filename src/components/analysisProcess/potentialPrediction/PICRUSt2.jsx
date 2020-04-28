@@ -270,8 +270,8 @@ class PICRUSt2 extends Component {
                       exportFile: this.exportFile,
                       exportArr: exportArr,
                       rename: false,
-                      qzv: false
-                      // isDelete: true
+                      qzv: false,
+                      isDelete: true
                     }}
                   />
                 </div>
@@ -364,21 +364,25 @@ class PICRUSt2 extends Component {
                     )}
                   >
                     <Panel
+                      disabled
                       header="图表设置"
                       key="1"
                       style={customPanelStyle}
                     ></Panel>
                     <Panel
+                      disabled
                       header="主标题设置"
                       key="2"
                       style={customPanelStyle}
                     ></Panel>
                     <Panel
+                      disabled
                       header="X轴设置"
                       key="3"
                       style={customPanelStyle}
                     ></Panel>
                     <Panel
+                      disabled
                       header="Y轴设置"
                       key="4"
                       style={customPanelStyle}

@@ -866,6 +866,7 @@ class CreateNetwork extends Component {
                       renameArr,
                       rename: false,
                       qzv: false,
+                      isDelete: true,
                       reload: () => {
                         this.sequence(
                           {
