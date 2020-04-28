@@ -653,12 +653,20 @@ class MetagenomeSeq extends Component {
                     }}
                   />
                 </div>
-                <div className="project-overview">
-                  <div className="image-container">
-                    <div className="image">
-                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
-                    </div>
-                  </div>
+                <div
+                  className="project-overview"
+                  style={{
+                    minHeight: "400px"
+                  }}
+                >
+                  {/* <div className="image-container">
+                    <div className="image"> */}
+                  <Zmage
+                    src={img_data + `?key=${new Date().getTime()}`}
+                    style={{ width: "90%" }}
+                  />
+                  {/* </div>
+                  </div> */}
                 </div>
               </TabPane>
               <TabPane
