@@ -1008,6 +1008,11 @@ const coloArr = [
     icon: "icon-aaas"
   },
   {
+    name: "NPG",
+    value: "seventh_color",
+    icon: "icon-npg"
+  },
+  {
     name: "Lancet",
     value: "second_color",
     icon: "icon-lancet"
@@ -1031,11 +1036,6 @@ const coloArr = [
     name: "Report2",
     value: "sixth_color",
     icon: "icon-def-"
-  },
-  {
-    name: "NPG",
-    value: "seventh_color",
-    icon: "icon-npg"
   }
 ];
 
