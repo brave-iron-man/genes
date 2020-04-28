@@ -87,6 +87,7 @@ class CreateNetwork extends Component {
       },
       yScale_max: 0,
       xScale_max: 0,
+      xScale_min: 0,
       lineArr: [],
       chartData: [],
       otu_size: 10,
@@ -341,6 +342,7 @@ class CreateNetwork extends Component {
       width,
       height,
       xScale_max,
+      xScale_min,
       yScale_max,
       margin,
       chartSet,
@@ -360,7 +362,7 @@ class CreateNetwork extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([0, xScale_max + 0.05]);
+      .domain([xScale_min - 0.01, xScale_max + 0.05]);
 
     const yScale = d3
       .scaleLinear()
@@ -478,49 +480,59 @@ class CreateNetwork extends Component {
       .append("path")
       .attr("d", lineGen(newChartData))
       .attr("stroke", chartSet.line_color)
-      .attr("stroke-width", "2")
+      .attr("stroke-width", "1")
       // .style("stroke-dasharray", "1000,1000")
-      .attr("fill", "none")
-      .style("cursor", "pointer");
+      .attr("fill", "none");
     // .transition()
     // .duration(4000)
     // .styleTween("stroke-dashoffset", function() {
     //   return d3.interpolateNumber(2000, 0);
     // });
 
-    svg
-      .append("g")
-      .attr("class", "spot-rect-container")
-      .selectAll("rect-detail")
-      .data(newChartData)
-      .enter()
-      .append("rect")
-      .attr("x", d => {
-        return xScale(d.x) - 3;
-      })
-      .attr("y", d => {
-        return yScale(d.y) - 3;
-      })
-      .attr("width", 6)
-      .attr("height", 6)
-      .attr("fill", chartSet.line_color);
-
     // svg
     //   .append("g")
-    //   .attr("class", "spot-circle-container")
-    //   .selectAll("circle-detail")
+    //   .attr("class", "spot-rect-container")
+    //   .selectAll("rect-detail")
     //   .data(newChartData)
     //   .enter()
-    //   .append("circle")
-    //   .attr("cx", d => {
-    //     return xScale(d.x);
+    //   .append("rect")
+    //   .attr("x", d => {
+    //     return xScale(d.x) - 3;
     //   })
-    //   .attr("cy", d => {
-    //     return yScale(d.y);
+    //   .attr("y", d => {
+    //     return yScale(d.y) - 3;
     //   })
-    //   .attr("r", 3)
-    //   .attr("fill", "#000000");
+    //   .attr("width", 6)
+    //   .attr("height", 6)
+    //   .attr("fill", chartSet.line_color);
 
+    svg
+      .append("g")
+      .attr("class", "spot-circle-container")
+      .selectAll("circle-detail")
+      .data(newChartData)
+      .enter()
+      .append("circle")
+      .attr("cx", d => {
+        return xScale(d.x);
+      })
+      .attr("cy", d => {
+        return yScale(d.y);
+      })
+      .attr("r", 3)
+      .attr("fill", chartSet.line_color)
+      .style("cursor", "pointer")
+      .on("mouseover", e => {
+        d3.select(".tips-content1")
+          .style("display", "block")
+          .style("left", xScale(e.x) + 15 + "px")
+          .style("top", yScale(e.y) - 15 + "px");
+        d3.select(".data-tips1").text(e.x);
+        d3.select(".value-tips1").text(e.y);
+      })
+      .on("mouseout", () => {
+        d3.select(".tips-content1").style("display", "none");
+      });
     svg
       .append("g")
       .attr("class", "dash-container")
@@ -528,11 +540,11 @@ class CreateNetwork extends Component {
       .data(this.state.lineArr)
       .enter()
       .append("line")
-      .attr("x1", xScale(0))
+      .attr("x1", margin.left)
       .attr("y1", d => {
         return yScale(d.value);
       })
-      .attr("x2", xScale(chartData[chartData.length - 1][0]))
+      .attr("x2", width - margin.right)
       .attr("y2", d => {
         return yScale(d.value);
       })
@@ -594,7 +606,6 @@ class CreateNetwork extends Component {
       })
       .style("stroke-dasharray", "5,5")
       .attr("stroke-width", "2");
-
     legend_container
       .selectAll(".legend-detail-text")
       .data(this.state.lineArr)
@@ -602,7 +613,7 @@ class CreateNetwork extends Component {
       .append("text")
       .attr("class", "line-details-text")
       .text(d => {
-        return d.name;
+        return d.name.split("=")[0].toUpperCase();
       })
       .attr("x", (d, i) => {
         return legend_pos == "outside"
@@ -611,11 +622,35 @@ class CreateNetwork extends Component {
       })
       .attr("y", (d, i) => {
         return legend_pos == "outside"
-          ? margin.top + 20 * i + 100 + 2
-          : margin.top + 20 * i + 20 + 2;
+          ? margin.top + 20 * i + 100 + 5
+          : margin.top + 20 * i + 20 + 5;
+      })
+      .attr("font-size", "13px")
+      .attr("text-anchor", "start")
+      .attr("font-style", "italic");
+
+    legend_container
+      .selectAll(".legend-detail-text1")
+      .data(this.state.lineArr)
+      .enter()
+      .append("text")
+      .attr("class", "line-details-text1")
+      .text(d => {
+        return "=" + d.name.split("=")[1];
+      })
+      .attr("x", (d, i) => {
+        return legend_pos == "outside"
+          ? width - margin.right + 55 + 10
+          : width - margin.right - 80 + 10;
+      })
+      .attr("y", (d, i) => {
+        return legend_pos == "outside"
+          ? margin.top + 20 * i + 100 + 5
+          : margin.top + 20 * i + 20 + 5;
       })
       .attr("font-size", "13px")
       .attr("text-anchor", "start");
+    // .attr("font-style", "italic");
   };
 
   submitClick = () => {
@@ -697,12 +732,16 @@ class CreateNetwork extends Component {
         const xScale_max = d3.max(chartData, d => {
           return d[0];
         });
+        const xScale_min = d3.min(chartData, d => {
+          return d[0];
+        });
         const yScale_max = d3.max(chartData, d => {
           return d[1];
         });
         this.setState(
           {
             xScale_max: xScale_max,
+            xScale_min: xScale_min,
             yScale_max: yScale_max,
             chartData: chartData,
             lineArr: [...res.data.table.lineValue]
@@ -848,7 +887,18 @@ class CreateNetwork extends Component {
                     marginTop: "10px"
                   }}
                 >
-                  <div className="charts"></div>
+                  <div className="charts">
+                    <div className="tips-content1">
+                      <div>
+                        <span>X轴</span>
+                        <span className="data-tips1"></span>
+                      </div>
+                      <div>
+                        <span>Y轴</span>
+                        <span className="value-tips1"></span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </TabPane>
               <TabPane

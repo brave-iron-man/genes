@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "14378893",
+      "name": "matlablike",
+      "font_class": "matlablike",
+      "unicode": "e6ea",
+      "unicode_decimal": 59114
+    },
+    {
       "icon_id": "14296998",
       "name": "file",
       "font_class": "file2",
@@ -522,13 +529,6 @@
       "font_class": "select1",
       "unicode": "e6a1",
       "unicode_decimal": 59041
-    },
-    {
-      "icon_id": "13264954",
-      "name": "colour",
-      "font_class": "colour",
-      "unicode": "e69f",
-      "unicode_decimal": 59039
     },
     {
       "icon_id": "13260108",

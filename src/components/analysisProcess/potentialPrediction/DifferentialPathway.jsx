@@ -59,7 +59,8 @@ class DifferentialPathway extends Component {
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
       chartSet: {
-        color_name: "first_color"
+        color_name: "first_color",
+        group_color_name: "first_color"
       },
       themeSet: {
         main_title: "",
@@ -87,13 +88,20 @@ class DifferentialPathway extends Component {
         y_text_color: "#000000"
       },
       legendSet: {
-        legend_title: "Significance",
+        legend_title: "Stratifications",
         legend_title_font: "Arial",
         legend_title_size: "12",
         legend_title_color: "#000000",
         legend_text_font: "Arial",
         legend_text_size: "12",
-        legend_text_color: "#000000"
+        legend_text_color: "#000000",
+        legend_title2: "Group",
+        legend_title_font2: "Arial",
+        legend_title_size2: "12",
+        legend_title_color2: "#000000",
+        legend_text_font2: "Arial",
+        legend_text_size2: "12",
+        legend_text_color2: "#000000"
       },
       path_list: [],
       treat: "",
@@ -148,7 +156,7 @@ class DifferentialPathway extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: chart_columns.length > 25 ? clientWidth * 1.2 : clientWidth,
+            width: clientWidth,
             height: (clientHeight - 120) * 1.5,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
@@ -283,9 +291,15 @@ class DifferentialPathway extends Component {
     } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
       d3.select(".yAxis-title-text").text(value);
-    } else {
+    } else if (obj_name === "legendSet") {
       legendSet[name] = value;
       d3.select(".legend-title-text").text(value);
+      this.setState({
+        legendSet: legendSet
+      });
+    } else {
+      legendSet[name] = value;
+      d3.select(".legend-group-title").selectAll("text").text(value);
       this.setState({
         legendSet: legendSet
       });
@@ -343,7 +357,7 @@ class DifferentialPathway extends Component {
           yAxis_text.attr("font-size", value);
         }
       }
-    } else {
+    } else if (obj_name === "legendSet") {
       if (style === "title") {
         let legend_title_text = d3.select(".legend-title-text");
         if (type === "font") {
@@ -363,10 +377,32 @@ class DifferentialPathway extends Component {
           legend_text.attr("font-size", value);
         }
       }
+    } else {
+      if (style === "title") {
+        let legend_title_text = d3
+          .select(".legend-group-title")
+          .selectAll("text");
+        if (type === "font") {
+          legendSet["legend_title_font2"] = value;
+          legend_title_text.attr("font-family", value);
+        } else {
+          legendSet["legend_title_size2"] = value;
+          legend_title_text.attr("font-size", value);
+        }
+      } else {
+        let legend_text = d3.selectAll(".legend-group-detail");
+        if (type === "font") {
+          legendSet["legend_text_font2"] = value;
+          legend_text.attr("font-family", value);
+        } else {
+          legendSet["legend_text_size2"] = value;
+          legend_text.attr("font-size", value);
+        }
+      }
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, obj_name, name, tip) => {
     const obj = this.state;
     const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     $(type).colpick({
@@ -393,12 +429,24 @@ class DifferentialPathway extends Component {
           }
         } else {
           legendSet[name] = `#${hex}`;
-          if (name === "legend_title_color") {
-            d3.select(".legend-title-text").attr("fill", `#${hex}`);
+          if (tip === "F") {
+            legendSet[name] = `#${hex}`;
+            if (name === "legend_title_color2") {
+              d3.select(".legend-group-title")
+                .select("text")
+                .attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".legend-group-detail").attr("fill", `#${hex}`);
+            }
           } else {
-            d3.selectAll(".legend-text-detail").attr("fill", `#${hex}`);
+            if (name === "legend_title_color") {
+              d3.select(".legend-title-text").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".legend-text-detail").attr("fill", `#${hex}`);
+            }
           }
         }
+
         this.setState({
           themeSet: themeSet,
           xAxisSet: xAxisSet,
@@ -461,6 +509,18 @@ class DifferentialPathway extends Component {
           "legendSet",
           "legend_text_color"
         );
+        this.bindColpickMethods(
+          "#color-button-legend-text2",
+          "legendSet",
+          "legend_text_color2",
+          "F"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-title2",
+          "legendSet",
+          "legend_title_color2",
+          "F"
+        );
       });
     }
   };
@@ -485,6 +545,7 @@ class DifferentialPathway extends Component {
     } = this.state;
 
     const colorArr = valueArr[chartSet.color_name];
+    const colorArr1 = valueArr[chartSet.group_color_name];
 
     d3.selectAll(".bar-container").select("svg").remove();
     const svg = d3
@@ -747,7 +808,7 @@ class DifferentialPathway extends Component {
       obj["y"] = yScale(0) + 5;
       obj["width"] = xScale.bandwidth();
       obj["height"] = 20;
-      obj["color"] = colorArr[groupName.indexOf(item.group)];
+      obj["color"] = colorArr1[groupName.indexOf(item.group)];
       groupSpot.push(obj);
     });
 
@@ -849,7 +910,7 @@ class DifferentialPathway extends Component {
     legend_container
       .append("g")
       .attr("class", "legend-title-container")
-      .attr("transform", `translate(0,-10)`)
+      .attr("transform", `translate(0,-5)`)
       .append("text")
       .attr("class", "legend-title-text")
       .text(legendSet.legend_title)
@@ -869,8 +930,10 @@ class DifferentialPathway extends Component {
       .append("g")
       .attr("class", "legend-group-title")
       .append("text")
-      .text("group")
-      .attr("fill", legendSet.legend_text_color);
+      .text(legendSet.legend_title2)
+      .attr("fill", legendSet.legend_text_color2)
+      .attr("font-family", legendSet.legend_title_font2)
+      .attr("font-size", legendSet.legend_title_size2);
 
     group_legend_container
       .selectAll("group-legend-detail")
@@ -898,7 +961,7 @@ class DifferentialPathway extends Component {
       .attr("height", 8)
       .attr("width", 15)
       .attr("fill", (d, i) => {
-        return colorArr[i];
+        return colorArr1[i];
       });
 
     group_legend_container
@@ -906,7 +969,7 @@ class DifferentialPathway extends Component {
       .data(groupName)
       .enter()
       .append("text")
-      .attr("class", "legend-text-detail")
+      .attr("class", "legend-group-detail")
       .text(d => {
         return d;
       })
@@ -929,9 +992,9 @@ class DifferentialPathway extends Component {
         }
       })
       .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color)
-      .attr("font-family", legendSet.legend_text_font)
-      .attr("font-size", legendSet.legend_text_size);
+      .attr("fill", legendSet.legend_text_color2)
+      .attr("font-family", legendSet.legend_text_font2)
+      .attr("font-size", legendSet.legend_text_size2);
   };
 
   componentWillUnmount() {
@@ -1300,7 +1363,7 @@ class DifferentialPathway extends Component {
                             .indexOf(input.toLowerCase()) >= 0
                         }
                         value={pathway}
-                        dropdownMatchSelectWidth={false}
+                        dropdownMatchSelectWidth={true}
                       >
                         {renderOptionMethod(path_list)}
                       </Select>
@@ -1369,6 +1432,17 @@ class DifferentialPathway extends Component {
                                 value,
                                 "chartSet",
                                 "color_name"
+                              )
+                            }
+                          />
+                          <SelectIconColumnComponent
+                            value={chartSet.group_color_name}
+                            labelName="分组颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "group_color_name"
                               )
                             }
                           />
@@ -1502,7 +1576,7 @@ class DifferentialPathway extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
-                          modalTitle="标题样式"
+                          modalTitle="物种图例"
                           bg_color={legendSet.legend_title_color}
                           color_button={"color-button-legend-title"}
                           inputChartChange={value =>
@@ -1527,7 +1601,7 @@ class DifferentialPathway extends Component {
                         />
 
                         <TitleModalComponent
-                          modalTitle="标签样式"
+                          modalTitle="物种图例标签"
                           bg_color={legendSet.legend_text_color}
                           color_button={"color-button-legend-text"}
                           type="tag"
@@ -1538,6 +1612,48 @@ class DifferentialPathway extends Component {
                               value,
                               type,
                               "legendSet",
+                              "tag"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="分组图例"
+                          bg_color={legendSet.legend_title_color2}
+                          color_button={"color-button-legend-title2"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet2",
+                              "legend_title2"
+                            )
+                          }
+                          isValue={true}
+                          inputValue={legendSet.legend_title2}
+                          fontsizeValue={legendSet.legend_title_size2}
+                          fontValue={legendSet.legend_title_font2}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet2",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="分组图例标签"
+                          bg_color={legendSet.legend_text_color2}
+                          color_button={"color-button-legend-text2"}
+                          type="tag"
+                          fontsizeValue={legendSet.legend_text_size2}
+                          fontValue={legendSet.legend_text_font2}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet2",
                               "tag"
                             );
                           }}

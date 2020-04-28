@@ -18,7 +18,9 @@ import {
   SelectAnalysisComponent,
   ColpickComponent,
   IconFoldComponent,
-  CheckboxComponent
+  CheckboxComponent,
+  SelectIconColumnComponent,
+  valueArr
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { differenceAnalysis_data } from "../../../utils/collapseData";
@@ -59,7 +61,8 @@ class DifferenceAnalysis extends Component {
         store.getState().paramData.param_data.project_id,
       chartSet: {
         line_color: "#000000",
-        add_border: true
+        add_border: true,
+        fill_color: "first_color"
       },
       themeSet: {
         main_title: "Distances to ",
@@ -207,6 +210,12 @@ class DifferenceAnalysis extends Component {
     });
   };
 
+  selectChartChange = (value, name) => {
+    const { chartSet } = this.state;
+    chartSet[name] = value;
+    this.differenceAnalysis();
+  };
+
   inputChartChange = (value, obj_name, name) => {
     const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
@@ -294,7 +303,8 @@ class DifferenceAnalysis extends Component {
           d3.select(".main-title-text").attr("fill", `#${hex}`);
         } else if (obj_name === "chartSet") {
           chartSet[name] = `#${hex}`;
-          this.differenceAnalysis();
+          d3.select(".circle-detail-color").attr("fill", `#${hex}`);
+          d3.selectAll(".path-line-detail").attr("stroke", `#${hex}`);
         } else if (obj_name === "xAxisSet") {
           xAxisSet[name] = `#${hex}`;
           if (name === "x_title_color") {
@@ -387,9 +397,7 @@ class DifferenceAnalysis extends Component {
       xAxisSet,
       yAxisSet
     } = this.state;
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -460,8 +468,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -476,9 +485,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -493,8 +502,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -529,6 +539,7 @@ class DifferenceAnalysis extends Component {
       .data(circleSpotArr)
       .enter()
       .append("circle")
+      .attr("class", "circle-detail-color")
       .attr("fill", chartSet.line_color)
       .attr("cx", d => {
         return d.x;
@@ -542,12 +553,12 @@ class DifferenceAnalysis extends Component {
       });
 
     let box_container = svg.append("g").attr("class", "box-container");
-    chartData.forEach(item => {
-      this.drawBoxMethods(box_container, item.boxSpot);
+    chartData.forEach((item, index) => {
+      this.drawBoxMethods(box_container, item.boxSpot, index);
     });
   };
 
-  drawBoxMethods = (box_container, item) => {
+  drawBoxMethods = (box_container, item, index) => {
     const { linesWidth, rectWidth, margin } = this.state;
     const lineArr = [];
 
@@ -639,6 +650,7 @@ class DifferenceAnalysis extends Component {
 
     box_container
       .append("path")
+      .attr("class", "path-line-detail")
       .attr(
         "d",
         `M${pathDrop.drop1.x},${margin.top}L${pathDrop.drop2.x},${margin.top}L${
@@ -663,7 +675,9 @@ class DifferenceAnalysis extends Component {
       )
       .attr("stroke", this.state.chartSet.line_color)
       .attr("stroke-width", 1)
-      .attr("fill", "#ffffff")
+      .attr("fill", () => {
+        return valueArr[this.state.chartSet.fill_color][index];
+      })
       .style("cursor", "pointer");
   };
 
@@ -1152,6 +1166,13 @@ class DifferenceAnalysis extends Component {
                             bg_color={chartSet.line_color}
                             color_button={"color-button-chartSet"}
                             label_name="图表颜色"
+                          />
+                          <SelectIconColumnComponent
+                            value={chartSet.fill_color}
+                            labelName="填充颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(value, "fill_color")
+                            }
                           />
                           <CheckboxComponent
                             labelName="图表样式"

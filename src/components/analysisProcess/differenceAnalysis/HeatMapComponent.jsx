@@ -187,6 +187,22 @@ class HeatMapComponent extends Component {
         main_title_size: "14",
         main_title_color: "#000000"
       },
+      legendSet: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: "12",
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: "12",
+        legend_text_color: "#000000",
+        legend_title2: "Group",
+        legend_title_font2: "Arial",
+        legend_title_size2: "12",
+        legend_title_color2: "#000000",
+        legend_text_font2: "Arial",
+        legend_text_size2: "12",
+        legend_text_color2: "#000000"
+      },
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -369,15 +385,27 @@ class HeatMapComponent extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const themeSet = this.state.themeSet;
+    const { themeSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.selectAll(".main-title-text").text(value);
+    } else if (obj_name === "legendSet") {
+      legendSet[name] = value;
+      d3.select(".legend-title").text(value);
+      this.setState({
+        legendSet: legendSet
+      });
+    } else {
+      legendSet[name] = value;
+      d3.select(".legend-group-detail").text(value);
+      this.setState({
+        legendSet: legendSet
+      });
     }
   };
 
-  selecteOtherChange = (value, type, obj_name) => {
-    const themeSet = this.state.themeSet;
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const { themeSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
@@ -385,6 +413,46 @@ class HeatMapComponent extends Component {
       } else {
         themeSet["main_title_size"] = value;
         d3.selectAll(".main-title-text").attr("font-size", value);
+      }
+    } else if (obj_name === "legendSet") {
+      if (style === "title") {
+        let legend_title_text = d3.select(".legend-title");
+        if (type === "font") {
+          legendSet["legend_title_font"] = value;
+          legend_title_text.attr("font-family", value);
+        } else {
+          legendSet["legend_title_size"] = value;
+          legend_title_text.attr("font-size", value);
+        }
+      } else {
+        let legend_text = d3.selectAll(".legend-text");
+        if (type === "font") {
+          legendSet["legend_text_font"] = value;
+          legend_text.attr("font-family", value);
+        } else {
+          legendSet["legend_text_size"] = value;
+          legend_text.attr("font-size", value);
+        }
+      }
+    } else {
+      if (style === "title") {
+        let legend_title_text = d3.select(".legend-group-detail");
+        if (type === "font") {
+          legendSet["legend_title_font2"] = value;
+          legend_title_text.attr("font-family", value);
+        } else {
+          legendSet["legend_title_size2"] = value;
+          legend_title_text.attr("font-size", value);
+        }
+      } else {
+        let legend_text = d3.selectAll(".group-text-detail");
+        if (type === "font") {
+          legendSet["legend_text_font2"] = value;
+          legend_text.attr("font-family", value);
+        } else {
+          legendSet["legend_text_size2"] = value;
+          legend_text.attr("font-size", value);
+        }
       }
     }
   };
@@ -400,9 +468,9 @@ class HeatMapComponent extends Component {
       .attr("font-style", value ? "italic" : "normal");
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
-    const obj = this.state,
-      themeSet = this.state.themeSet;
+  bindColpickMethods = (type, obj_name, name, tip) => {
+    const obj = this.state;
+    const { themeSet, legendSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -411,9 +479,26 @@ class HeatMapComponent extends Component {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
           d3.selectAll(".main-title-text").attr("fill", `#${hex}`);
+        } else {
+          legendSet[name] = `#${hex}`;
+          if (tip === "F") {
+            legendSet[name] = `#${hex}`;
+            if (name === "legend_title_color2") {
+              d3.select(".legend-group-detail").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".group-text-detail").attr("fill", `#${hex}`);
+            }
+          } else {
+            if (name === "legend_title_color") {
+              d3.select(".legend-title").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".legend-text").attr("fill", `#${hex}`);
+            }
+          }
         }
         this.setState({
-          themeSet: themeSet
+          themeSet: themeSet,
+          legendSet: legendSet
         });
         $(el).colpickHide();
       }
@@ -427,6 +512,33 @@ class HeatMapComponent extends Component {
           "#color-button",
           "themeSet",
           "main_title_color"
+        );
+      });
+    }
+
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-legend-title",
+          "legendSet",
+          "legend_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "legend_text_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text2",
+          "legendSet",
+          "legend_text_color2",
+          "F"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-title2",
+          "legendSet",
+          "legend_title_color2",
+          "F"
         );
       });
     }
@@ -453,7 +565,8 @@ class HeatMapComponent extends Component {
       rowJSON,
       groupArr,
       uniqueArr,
-      treeDepth_num
+      treeDepth_num,
+      legendSet
     } = this.state;
 
     this.state.backup_xLines = [];
@@ -700,10 +813,22 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left + gridSize * xLines.length + toRight + 150},${
+        `translate(${margin.left + gridSize * xLines.length + toRight + 170},${
           margin.top + toBottom
         })`
       );
+
+    legend_container
+      .append("g")
+      .attr("class", "legend-title-container")
+      .append("text")
+      .attr("x", -5)
+      .attr("y", 0)
+      .attr("class", "legend-title")
+      .text(legendSet.legend_title)
+      .attr("fill", legendSet.legend_title_color)
+      .attr("font-family", legendSet.legend_title_font)
+      .attr("font-size", legendSet.legend_title_size);
 
     const defs = legend_container.append("defs");
 
@@ -733,7 +858,7 @@ class HeatMapComponent extends Component {
     legend_container
       .append("rect")
       .attr("x", 0)
-      .attr("y", 0)
+      .attr("y", 10)
       .attr("width", 10)
       .attr("height", 100)
       .style("fill", "url(#" + linearGradient.attr("id") + ")");
@@ -746,23 +871,24 @@ class HeatMapComponent extends Component {
       })
       .enter()
       .append("text")
+      .attr("class", "legend-text")
       .text(d => {
         return d;
       })
       .attr("x", 15)
       .attr("y", (d, i) => {
         if (i === 0) {
-          return 100;
+          return 110;
         } else if (i === 1) {
-          return 55;
+          return 65;
         } else {
-          return 10;
+          return 20;
         }
       })
       .attr("text-anchor", "start")
-      .attr("fill", "#000000")
-      .attr("font-size", "12px")
-      .attr("font-family", "Arial");
+      .attr("fill", legendSet.legend_text_color)
+      .attr("font-size", legendSet.legend_text_size)
+      .attr("font-family", legendSet.legend_text_font);
 
     const newGroup = [];
     let nums = 0;
@@ -812,8 +938,8 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left + gridSize * xLines.length + toRight + 190},${
-          margin.top + toBottom
+        `translate(${margin.left + gridSize * xLines.length + toRight + 170},${
+          margin.top + toBottom + 140
         })`
       )
       .style("display", this.state.chartSet.isGroup ? "block" : "none");
@@ -825,23 +951,24 @@ class HeatMapComponent extends Component {
       .append("rect")
       .attr("x", 0)
       .attr("y", (d, i) => {
-        return i * gridSize + 10;
+        return i * 20 + 10;
       })
-      .attr("height", gridSize)
-      .attr("width", gridSize)
+      .attr("height", 20)
+      .attr("width", 20)
       .style("fill", (d, i) => {
         return groupScale(i);
       });
 
     group_legend_container
       .append("text")
-      .text("group")
+      .attr("class", "legend-group-detail")
+      .text(legendSet.legend_title2)
       .attr("x", 12)
       .attr("y", 4)
       .attr("text-anchor", "middle")
-      .attr("fill", "#000000")
-      .attr("font-size", "12px")
-      .attr("font-family", "Arial");
+      .attr("fill", legendSet.legend_title_color2)
+      .attr("font-size", legendSet.legend_title_size2)
+      .attr("font-family", legendSet.legend_title_font2);
 
     const group_text_container = group_legend_container
       .append("g")
@@ -851,17 +978,18 @@ class HeatMapComponent extends Component {
       .data(uniqueArr)
       .enter()
       .append("text")
+      .attr("class", "group-text-detail")
       .text(d => {
         return d;
       })
       .attr("y", (d, i) => {
-        return i * gridSize + gridSize / 2 + 3 + 10;
+        return i * 20 + 20 / 2 + 15;
       })
-      .attr("x", gridSize + 5)
+      .attr("x", 20 + 5)
       .attr("text-anchor", "start")
-      .attr("fill", "#000000")
-      .attr("font-size", "12px")
-      .attr("font-family", "Arial");
+      .attr("fill", legendSet.legend_text_color2)
+      .attr("font-size", legendSet.legend_text_size2)
+      .attr("font-family", legendSet.legend_title_font2);
 
     svg
       .append("g")
@@ -1003,10 +1131,6 @@ class HeatMapComponent extends Component {
         const self = this;
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
-
-    // if (chartSet.clustering === "cols") {
-    //   _transverseFunLine.attr("d", this.transverseFunLine);
-    // }
 
     /**
      *
@@ -1476,8 +1600,13 @@ class HeatMapComponent extends Component {
     handleFetchPostJson("imdiv/heatmap_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         let dataJson = res.data.table;
-        let data = dataJsonMethod(dataJson);
+        let data;
         let originalResponse = dataReorganization(dataJson.topn);
+        if (dataJson.grouporder) {
+          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        } else {
+          data = dataJsonMethod(dataJson);
+        }
         this.setState(
           {
             yLines: data.yLabel,
@@ -1671,7 +1800,8 @@ class HeatMapComponent extends Component {
       loading,
       renameVisible,
       renameArr,
-      updateing
+      updateing,
+      legendSet
     } = this.state;
 
     return (
@@ -1996,6 +2126,97 @@ class HeatMapComponent extends Component {
                           fontValue={themeSet.main_title_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type, "themeSet");
+                          }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="物种图例"
+                          bg_color={legendSet.legend_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title"
+                            )
+                          }
+                          isValue={true}
+                          inputValue={legendSet.legend_title}
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="物种图例标签"
+                          bg_color={legendSet.legend_text_color}
+                          color_button={"color-button-legend-text"}
+                          type="tag"
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "tag"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="分组图例"
+                          bg_color={legendSet.legend_title_color2}
+                          color_button={"color-button-legend-title2"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet2",
+                              "legend_title2"
+                            )
+                          }
+                          isValue={true}
+                          inputValue={legendSet.legend_title2}
+                          fontsizeValue={legendSet.legend_title_size2}
+                          fontValue={legendSet.legend_title_font2}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet2",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="分组图例标签"
+                          bg_color={legendSet.legend_text_color2}
+                          color_button={"color-button-legend-text2"}
+                          type="tag"
+                          fontsizeValue={legendSet.legend_text_size2}
+                          fontValue={legendSet.legend_text_font2}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet2",
+                              "tag"
+                            );
                           }}
                         />
                       </div>

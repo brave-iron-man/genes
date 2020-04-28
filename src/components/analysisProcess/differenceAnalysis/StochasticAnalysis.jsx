@@ -484,11 +484,15 @@ class StochasticAnalysis extends Component {
     //计算刻度标尺 最大值为0.1 最小值为0  0到0.1 的长度为300 ，所以当长度一般的时候此时的值为0.05
     const linerScale = d3
       .scaleLinear()
-      .domain([0, rectScaleMax + 0.005])
-      .range([0, rect_W]);
+      .domain([0, rectScaleMax])
+      .range([0, rect_W - 5]);
 
     // 所以坐标轴上的点
-    const spot_arr = [0, (rectScaleMax + 0.005) / 2, rectScaleMax + 0.005];
+    const spot_arr = [
+      0,
+      (rectScaleMax / 2).toFixed(3),
+      rectScaleMax.toFixed(3)
+    ];
 
     bar_container
       .append("g")
@@ -496,7 +500,7 @@ class StochasticAnalysis extends Component {
       .data(spot_arr)
       .enter()
       .append("text")
-      .text(d => {
+      .text((d, i) => {
         return d;
       })
       .attr("transform", d => {

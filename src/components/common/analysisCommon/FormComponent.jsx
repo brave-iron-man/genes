@@ -52,11 +52,14 @@ class SelectComponent extends Component {
 }
 
 const heatMapColor = {
-  first_color: ["#D47F1A", "#F5F1E7", "#28A89B"],
+  first_color: ["#8C510A", "#F5F1E7", "#01665E"],
   second_color: ["#C51B7D", "#F8F0F4", "#4D9221"],
   third_color: ["#B2182B", "#F8EFE9", "#2166AC"],
   fourth_color: ["#0000FF", "#0CE2F2", "#FF0000"],
-  fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"]
+  fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
+  sixth_color: ["#0000FF", "#ffffff", "#FF0000"],
+  seventh_color: ["#0000AA", "#A1FFDB", "#AA0000"],
+  eighth_color: ["#3399CC", "#ffffff", "#FF6666"]
 };
 const heatMapcoloArr = [
   {
@@ -83,6 +86,21 @@ const heatMapcoloArr = [
     name: "gnbu",
     value: "fifth_color",
     icon: "icon-gnbu"
+  },
+  {
+    name: "Gwr",
+    value: "sixth_color",
+    icon: "icon-gwr"
+  },
+  {
+    name: "matlablike",
+    value: "seventh_color",
+    icon: "icon-matlablike"
+  },
+  {
+    name: "Bwr",
+    value: "eighth_color",
+    icon: "icon-bwr"
   }
 ];
 
@@ -985,11 +1003,6 @@ const flowerArr = [
 
 const coloArr = [
   {
-    name: "NPG",
-    value: "seventh_color",
-    icon: "icon-npg"
-  },
-  {
     name: "Science",
     value: "first_color",
     icon: "icon-aaas"
@@ -1018,6 +1031,11 @@ const coloArr = [
     name: "Report2",
     value: "sixth_color",
     icon: "icon-def-"
+  },
+  {
+    name: "NPG",
+    value: "seventh_color",
+    icon: "icon-npg"
   }
 ];
 

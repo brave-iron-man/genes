@@ -1043,7 +1043,6 @@ class MetabolicPathwayAnalysis extends Component {
                   <div className="charts">
                     <div className="tips-content1">
                       <div>
-                        {/* <span>name</span> */}
                         <span
                           className="data-tips1"
                           style={{
