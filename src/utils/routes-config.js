@@ -30,31 +30,31 @@ const backendRoutes = [
       }
     ]
   },
-  {
-    path: "/itemWrap",
-    name: "项目中心",
-    key: "itemWrap",
-    childRoutes: [
-      {
-        path: "/drawProjectWrap",
-        name: "绘图项目",
-        key: "drawProjectWrap",
-        selected: false
-      },
-      {
-        path: "/analyseProject",
-        name: "分析项目",
-        key: "analyseProject",
-        selected: false
-      },
-      {
-        path: "/projectData",
-        name: "项目数据",
-        key: "projectData",
-        selected: false
-      }
-    ]
-  },
+  // {
+  //   path: "/itemWrap",
+  //   name: "项目中心",
+  //   key: "itemWrap",
+  //   childRoutes: [
+  //     {
+  //       path: "/drawProjectWrap",
+  //       name: "绘图项目",
+  //       key: "drawProjectWrap",
+  //       selected: false
+  //     },
+  //     {
+  //       path: "/analyseProject",
+  //       name: "分析项目",
+  //       key: "analyseProject",
+  //       selected: false
+  //     },
+  //     {
+  //       path: "/projectData",
+  //       name: "项目数据",
+  //       key: "projectData",
+  //       selected: false
+  //     }
+  //   ]
+  // },
   {
     path: "/applyWrap",
     name: "应用中心",
@@ -62,19 +62,19 @@ const backendRoutes = [
     childRoutes: [
       {
         path: "/drawTool",
-        name: "绘图工具",
+        name: "云图汇",
         key: "drawTool",
         selected: false
       },
       {
         path: "/analysisProcess",
-        name: "分析流程",
+        name: "云分析",
         key: "analysisProcess",
         selected: false
       },
       {
         path: "/genecollege",
-        name: "基因学院",
+        name: "云学院",
         key: "genecollege",
         selected: false
       }

@@ -8,7 +8,7 @@ export default class GeneCollege extends Component {
         <div className="title">
           <span className="title-item1">应用中心</span>
           <span className="title-item2">/</span>
-          <span className="title-item3">基因学院</span>
+          <span className="title-item3">云学院</span>
         </div>
         <div className="content">
           <div className="nodata">

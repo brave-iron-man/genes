@@ -30,7 +30,7 @@ export default class AnalysisProcess extends Component {
         <div className="title">
           <span className="title-item1">应用中心</span>
           <span className="title-item2">/</span>
-          <span className="title-item3">分析流程</span>
+          <span className="title-item3">云分析</span>
         </div>
         <div className="content drawtool-container">
           <ul className="list clear">

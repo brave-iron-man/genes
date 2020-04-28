@@ -47,7 +47,7 @@ export default class AnalysisSetComponentNot extends PureComponent {
                   </Select.Option>
                 ))}
             </Select>
-            <Tooltip title="分组方案及详情继承自网络数据记录，不可编辑">
+            <Tooltip title="分组方案及详情继承自分析数据记录，不可编辑">
               <div
                 style={{
                   marginLeft: "10px",
@@ -61,17 +61,14 @@ export default class AnalysisSetComponentNot extends PureComponent {
           </div>
         </div>
         <div
-          className={`as-component-group${
-            groupArr !== undefined && (groupArr.length ? "" : " hide")
-          }`}
+          className={`as-component-group${groupArr !== undefined &&
+            (groupArr.length ? "" : " hide")}`}
         >
           {groupArr !== undefined && <span className="title">对应分组</span>}
           <div>
             <ul
-              className={`asc-group-ul${
-                groupArr !== undefined &&
-                (groupArr.length >= 12 ? " asc-group-ul-scroll" : " ")
-              }`}
+              className={`asc-group-ul${groupArr !== undefined &&
+                (groupArr.length >= 12 ? " asc-group-ul-scroll" : " ")}`}
             >
               {groupArr !== undefined &&
                 !!groupArr.length &&

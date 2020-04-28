@@ -36,7 +36,7 @@ class DrawTool extends Component {
         <div className="title">
           <span className="title-item1">应用中心</span>
           <span className="title-item2">/</span>
-          <span className="title-item3">绘图工具</span>
+          <span className="title-item3">云图汇</span>
         </div>
         <div className="content drawtool-container">
           <ul className="list clear">

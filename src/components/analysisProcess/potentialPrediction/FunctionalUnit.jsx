@@ -371,21 +371,25 @@ class FunctionalUnit extends Component {
 
   // 数据文件
   picRlist = params => {
-    handleFetchPostJson(processApi.pic_rlist, params).then(res => {
-      if (res && res.data.code === 2000) {
-        const recordArr = this.state.recordArr;
-        const record = [...res.data.record];
-        record.forEach(item => {
-          recordArr.push(item.record);
-        });
-        this.setState({
-          recordArr: recordArr,
-          originRecord: record
-        });
-      } else {
-        message.error(res.data.message);
-      }
-    });
+    handleFetchPostJson(processApi.pic_rlist, params)
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          const recordArr = this.state.recordArr;
+          const record = [...res.data.record];
+          record.forEach(item => {
+            recordArr.push(item.record);
+          });
+          this.setState({
+            recordArr: recordArr,
+            originRecord: record
+          });
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取分析数据失败！");
+      });
   };
 
   resizeFn = () => {
@@ -568,7 +572,16 @@ class FunctionalUnit extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    let { chartSet, initialData, axisType, startIndex, endIndex } = this.state;
+    let {
+      chartSet,
+      xAxisSet,
+      yAxisSet,
+      initialData,
+      axisType,
+      startIndex,
+      endIndex
+    } = this.state;
+    chartSet[name] = value;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
         initialData.forEach((item, index) => {
@@ -599,12 +612,18 @@ class FunctionalUnit extends Component {
           message.warn("X轴不能和Y轴的值相同！");
           return;
         } else {
+          xAxisSet.x_title =
+            xyArr.indexOf(xAxisSet.x_title) !== -1
+              ? PCObj[value]
+              : xAxisSet.x_title;
           startIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
           axisType = value + "_" + chartSet.yValue;
           this.setState(
             {
               axisType,
-              startIndex
+              startIndex,
+              xAxisSet,
+              chartSet
             },
             () => {
               this.chartUpdate();
@@ -616,12 +635,18 @@ class FunctionalUnit extends Component {
           message.warn("Y轴不能和X轴的值相同！");
           return;
         } else {
+          yAxisSet.y_title =
+            xyArr.indexOf(yAxisSet.y_title) !== -1
+              ? PCObj[value]
+              : yAxisSet.y_title;
           endIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
           axisType = chartSet.xValue + "_" + value;
           this.setState(
             {
               axisType,
-              endIndex
+              endIndex,
+              yAxisSet,
+              chartSet
             },
             () => {
               this.chartUpdate();
@@ -634,7 +659,7 @@ class FunctionalUnit extends Component {
         });
       }
     }
-    chartSet[name] = value;
+
     this.setState({
       chartSet
     });
@@ -892,17 +917,18 @@ class FunctionalUnit extends Component {
   };
 
   selectLeftChange = value => {
-    const { chartSet } = this.state;
+    const { chartSet, selectLeftArr } = this.state;
     chartSet.groupClass = value;
     chartSet.symbolClass = legendClass[value];
-
+    let index = selectLeftArr.findIndex((item, index) => item.value === value);
     this.setState({
       chartSet,
-      selectLeftValue: value
+      selectLeftValue: selectLeftArr[index].name,
+      selectRightValue: selectLeftArr[index].type
     });
   };
   selectRightChange = value => {
-    const { chartSet, selectLeftValue, symbolObj } = this.state;
+    const { chartSet, selectLeftValue, symbolObj, selectLeftArr } = this.state;
     d3.selectAll(chartSet.groupClass).attr(
       "d",
       d3.symbol().type(symbolIcon[value])
@@ -912,7 +938,14 @@ class FunctionalUnit extends Component {
       d3.symbol().type(symbolIcon[value])
     );
     symbolObj[selectLeftValue] = symbolIcon[value];
+    symbolObj[selectLeftValue] = symbolIcon[value];
+    let index = selectLeftArr.findIndex(
+      (item, index) => item.name === selectLeftValue
+    );
+    selectLeftArr[index].type = value;
     this.setState({
+      symbolObj,
+      selectLeftArr,
       selectRightValue: value
     });
   };
@@ -1889,9 +1922,6 @@ class FunctionalUnit extends Component {
   submitClick = () => {
     let recordObj = {};
     let { method, c_level, base_record, runBool } = this.state;
-    this.setState({
-      runBool: true
-    });
     recordObj =
       base_record === "origin"
         ? {}
@@ -1903,9 +1933,10 @@ class FunctionalUnit extends Component {
       c_level,
       method
     };
-
     const treat_detail = this.state.treat_detail;
-    if (treat_detail.arr) {
+    if (runBool) {
+      return;
+    } else if (treat_detail.arr) {
       let groups = [],
         allSample = [];
       treat_detail.arr.forEach(item => {
@@ -1919,17 +1950,19 @@ class FunctionalUnit extends Component {
         }
       });
 
-      if (this.state.groupArr.length < 2) {
-        message.warning("分组数必须≥2");
-        return false;
-      }
+      // if (this.state.groupArr.length < 2) {
+      //   message.warning("分组数必须≥2");
+      //   return false;
+      // }
 
       if (allSample.length < 3) {
         message.warn("样本数必须≥3,建议样本数≥10！");
         return false;
       }
     }
-
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.fun_pcoa, {
       project_id: this.project_id,
       chapter: chapter,
@@ -1973,88 +2006,93 @@ class FunctionalUnit extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.fun_plot, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let matrixData = res.data.table.table_data || [];
-        let sampleData = res.data.show_data || [];
-        let originalMatrix = dataReorganization(matrixData);
-        let originalSample = dataReorganization(sampleData);
-        res.data.table.list.forEach((item, index) => {
-          legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
-          symbolObj[item.group] = d3.symbolCircle;
-          selectLeftArr.push({
-            name: item.group,
-            value: `.subsymbol-pca${index}`
-          });
-          groupIndex[item.group] = index;
-        });
-        checkedArr.forEach((item, index) => {
-          checkedArr[index].checked = index === 3 ? true : false;
-          selected[index] = index ? false : true;
-        });
-        checkedArr[1].disabled = res.data.table.line_add ? false : true;
-
-        iconSelectedArr[1].disabled =
-          res.data.table.type === "one" ? true : false;
-        iconSelectedArr[2].disabled =
-          res.data.table.type !== "three" ? true : false;
-        this.setState(
-          {
-            selected,
-            symbolObj,
-            selectLeftArr,
-            loading: false,
-            reSet: true,
-            checkedArr,
-            axisType: "PC1_PC2",
-            selectLeftValue: "A",
-            selectRightValue: "circle",
-            startIndex: 0,
-            endIndex: 1,
-            iconSelectedArr,
-            chartSet: { ...chartSet },
-            themeSet: { ...themeSet },
-            xAxisSet: { ...xAxisSet },
-            yAxisSet: { ...yAxisSet },
-            c_level: res.data.c_level,
-            method: res.data.method,
-            lineAdd: res.data.table.line_add,
-            chartType: res.data.table.type,
-            xyAxis: res.data.table.axis,
-            title: res.data.table.var,
-            width: this.container.clientWidth,
-            height: this.container.clientHeight - 20,
-            selectLeftValue: res.data.table.list[0].group,
-            initialData: this.dataTransform(res.data.table.list),
-            columns: originalMatrix.columns,
-            originalData: originalMatrix.data,
-            dataSource: originalMatrix.data,
-            columns_backend: originalMatrix.columns,
-            plainOptions: originalMatrix.plainOptions,
-            matrixTable: originalMatrix,
-            sampleTable: originalSample,
-            base_record:
-              res.data.base_record == null ? "origin" : res.data.base_record,
-            treat_detail: res.data.treat_detail ? res.data.treat_detail : []
-          },
-          () => {
-            if (type === "exist") {
-              this.chartUpdate();
-            } else {
-              this.drawPCA();
-            }
-            this.setState({
-              reSet: false
+    handleFetchPostJson(processApi.fun_plot, params)
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          let matrixData = res.data.table.table_data || [];
+          let sampleData = res.data.show_data || [];
+          let originalMatrix = dataReorganization(matrixData);
+          let originalSample = dataReorganization(sampleData);
+          res.data.table.list.forEach((item, index) => {
+            legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
+            symbolObj[item.group] = d3.symbolCircle;
+            selectLeftArr.push({
+              name: item.group,
+              type: "circle",
+              value: `.subsymbol-pca${index}`
             });
-          }
-        );
-      } else {
-        message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
-      }
-    });
+            groupIndex[item.group] = index;
+          });
+          checkedArr.forEach((item, index) => {
+            checkedArr[index].checked = index === 3 ? true : false;
+            selected[index] = index ? false : true;
+          });
+          checkedArr[1].disabled = res.data.table.line_add ? false : true;
+
+          iconSelectedArr[1].disabled =
+            res.data.table.type === "one" ? true : false;
+          iconSelectedArr[2].disabled =
+            res.data.table.type !== "three" ? true : false;
+          this.setState(
+            {
+              selected,
+              symbolObj,
+              selectLeftArr,
+              loading: false,
+              reSet: true,
+              checkedArr,
+              axisType: "PC1_PC2",
+              selectLeftValue: "A",
+              selectRightValue: "circle",
+              startIndex: 0,
+              endIndex: 1,
+              iconSelectedArr,
+              chartSet: { ...chartSet },
+              themeSet: { ...themeSet },
+              xAxisSet: { ...xAxisSet },
+              yAxisSet: { ...yAxisSet },
+              c_level: res.data.c_level,
+              method: res.data.method,
+              lineAdd: res.data.table.line_add,
+              chartType: res.data.table.type,
+              xyAxis: res.data.table.axis,
+              title: res.data.table.var,
+              width: this.container.clientWidth,
+              height: this.container.clientHeight - 20,
+              selectLeftValue: res.data.table.list[0].group,
+              initialData: this.dataTransform(res.data.table.list),
+              columns: originalMatrix.columns,
+              originalData: originalMatrix.data,
+              dataSource: originalMatrix.data,
+              columns_backend: originalMatrix.columns,
+              plainOptions: originalMatrix.plainOptions,
+              matrixTable: originalMatrix,
+              sampleTable: originalSample,
+              base_record:
+                res.data.base_record == null ? "origin" : res.data.base_record,
+              treat_detail: res.data.treat_detail ? res.data.treat_detail : []
+            },
+            () => {
+              if (type === "exist") {
+                this.chartUpdate();
+              } else {
+                this.drawPCA();
+              }
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          message.error(res.data.message);
+          this.setState({
+            loading: false
+          });
+        }
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
   };
 
   // 分析记录
@@ -2083,9 +2121,17 @@ class FunctionalUnit extends Component {
       prefix: "功能单元PCoA分析",
       type: type,
       size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    })
+      .then(res => {
+        if (res.data.code === 200) {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
   };
 
   resizeChange = () => {
@@ -2358,21 +2404,21 @@ class FunctionalUnit extends Component {
                       isValue={true}
                     />
                   </div>
-                  <div className="button-container">
-                    <Button
-                      className="button-container-custom"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </Button>
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    className="button-container-custom"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -2458,6 +2504,7 @@ class FunctionalUnit extends Component {
                             value={chartSet.lineShape}
                             labelName="线条形状"
                             defaulBool={true}
+                            disabled={chartType === "one" ? true : false}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
@@ -2474,7 +2521,7 @@ class FunctionalUnit extends Component {
                               step: 0.01,
                               value: chartSet.opacity,
                               labelName: "填充透明度",
-                              disabled: chartType === "three" ? false : true,
+                              disabled: chartType === "one" ? true : false,
                               onChange: this.transparencyChange,
                               iconStyle: {
                                 marginLeft: 10

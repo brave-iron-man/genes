@@ -85,7 +85,7 @@ class HomePage extends Component {
                     alt="图片"
                     className="hco-left-img2 hc-one-left-item1"
                   />
-                  <div className="hc-one-left-item2">抗疫上线 免费使用</div>
+                  <div className="hc-one-left-item2">分析利器 全国首发</div>
                   <div
                     className="hc-one-left-item3"
                     onClick={() => this.goChart("analysis")}

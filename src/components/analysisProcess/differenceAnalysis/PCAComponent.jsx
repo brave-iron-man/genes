@@ -1054,17 +1054,18 @@ class PcoaAnalysis extends Component {
   };
 
   selectLeftChange = value => {
-    const { chartSet } = this.state;
+    const { chartSet, selectLeftArr } = this.state;
     chartSet.groupClass = value;
     chartSet.symbolClass = legendClass[value];
-
+    let index = selectLeftArr.findIndex((item, index) => item.value === value);
     this.setState({
       chartSet,
-      selectLeftValue: value
+      selectLeftValue: selectLeftArr[index].name,
+      selectRightValue: selectLeftArr[index].type
     });
   };
   selectRightChange = value => {
-    const { chartSet, selectLeftValue, symbolObj } = this.state;
+    const { chartSet, selectLeftValue, symbolObj, selectLeftArr } = this.state;
     d3.selectAll(chartSet.groupClass).attr(
       "d",
       d3.symbol().type(symbolIcon[value])
@@ -1074,7 +1075,13 @@ class PcoaAnalysis extends Component {
       d3.symbol().type(symbolIcon[value])
     );
     symbolObj[selectLeftValue] = symbolIcon[value];
+    let index = selectLeftArr.findIndex(
+      (item, index) => item.name === selectLeftValue
+    );
+    selectLeftArr[index].type = value;
     this.setState({
+      symbolObj,
+      selectLeftArr,
       selectRightValue: value
     });
   };
@@ -2560,7 +2567,11 @@ class PcoaAnalysis extends Component {
                 if (chartSet.selectValue === "PCA") {
                   this.chartUpdate();
                 } else {
-                  this.drawScatter();
+                  if (d3.select(".svg-scatter").empty()) {
+                    this.drawScatter();
+                  } else {
+                    this.scatterUpdate();
+                  }
                 }
               } else {
                 this.drawPCA();

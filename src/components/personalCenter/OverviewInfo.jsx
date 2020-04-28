@@ -341,10 +341,10 @@ const plotAnalysis = [
     name: "plotApply",
     api: api.plotapply
   },
-  {
-    name: "plotProcess",
-    api: api.plotprocess
-  },
+  // {
+  //   name: "plotProcess",
+  //   api: api.plotprocess
+  // },
   {
     name: "analysisCommend",
     api: api.recommon
@@ -352,11 +352,11 @@ const plotAnalysis = [
   {
     name: "analysisApply",
     api: api.record
-  },
-  {
-    name: "analysisProcess",
-    api: api.process
   }
+  // {
+  //   name: "analysisProcess",
+  //   api: api.process
+  // }
 ];
 export default class OverviewInfo extends Component {
   constructor(props) {
@@ -608,7 +608,7 @@ export default class OverviewInfo extends Component {
             ></div>
             <div className="record-txt">应用记录</div>
           </div>
-          <div
+          {/* <div
             onClick={() => this.tabTitle(3)}
             className={`project-box${this.state.tab === 3 ? " active" : ""}`}
           >
@@ -618,7 +618,7 @@ export default class OverviewInfo extends Component {
               }`}
             ></div>
             <div className="project-txt">项目进展</div>
-          </div>
+          </div> */}
         </div>
         {/* 推荐/记录 */}
         <div className={`${this.state.tab === 1 ? "" : "hide"}`}>
@@ -650,7 +650,7 @@ export default class OverviewInfo extends Component {
           </div>
         </div>
         {/* 推荐/记录 */}
-        <div
+        {/* <div
           className={`${
             this.state.tab === 2
               ? !this.state.plotApply.length && !this.state.analysisApply.length
@@ -771,7 +771,8 @@ export default class OverviewInfo extends Component {
               <div className="ppn-img-item2">暂无数据</div>
             </div>
           </div>
-        </div>
+        </div>{" "}
+        */}
       </div>
     );
   }

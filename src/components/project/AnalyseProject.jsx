@@ -333,7 +333,7 @@ export default class AnalyseProject extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      tab: 0,
+      tab: 1,
       selectedRowKeys: [], //keys
       selectedRowKeysIn: [],
       pageSize: 10, //每页10
@@ -818,20 +818,20 @@ export default class AnalyseProject extends Component {
         <div className="content">
           <ul className="content-user">
             <li
-              className={`content-user-item1 ${
-                this.state.tab ? "" : " content-user-active"
-              }`}
-              onClick={() => this.tab(0)}
-            >
-              普通项目
-            </li>
-            <li
               className={`content-user-item2${
                 this.state.tab ? " content-user-active" : ""
               }`}
               onClick={() => this.tab(1)}
             >
               派森诺项目
+            </li>
+            <li
+              className={`content-user-item1 ${
+                this.state.tab ? "" : " content-user-active"
+              }`}
+              onClick={() => this.tab(0)}
+            >
+              普通项目
             </li>
           </ul>
           <div

@@ -119,10 +119,10 @@ const columns = [
     dataIndex: "release_time",
     sorter: true
   },
-  {
-    title: "释放目录",
-    dataIndex: "release_dir"
-  },
+  // {
+  //   title: "释放目录",
+  //   dataIndex: "release_dir"
+  // },
   {
     title: "运营审核人",
     dataIndex: "operator",
@@ -165,7 +165,7 @@ const plainOptions = [
   "技术支持",
   "创建时间",
   "释放时间",
-  "释放目录",
+  // "释放目录",
   "运营审核人",
   "审核状态",
   "释放状态",
