@@ -613,7 +613,15 @@ class PcoaAnalysis extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    let { chartSet, initialData, axisType, startIndex, endIndex } = this.state;
+    let {
+      chartSet,
+      xAxisSet,
+      yAxisSet,
+      initialData,
+      axisType,
+      startIndex,
+      endIndex
+    } = this.state;
     chartSet[name] = value;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
@@ -648,13 +656,16 @@ class PcoaAnalysis extends Component {
           message.warn("X轴不能和Y轴的值相同！");
           return;
         } else {
+          xAxisSet.x_title =
+            xyArr.indexOf(xAxisSet.x_title) !== -1 ? value : xAxisSet.x_title;
           startIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
           axisType = value + "_" + chartSet.yValue;
           this.setState(
             {
               chartSet,
               axisType,
-              startIndex
+              startIndex,
+              xAxisSet
             },
             () => {
               if (chartSet.selectValue === "PCA") {
@@ -670,13 +681,16 @@ class PcoaAnalysis extends Component {
           message.warn("Y轴不能和X轴的值相同！");
           return;
         } else {
+          yAxisSet.y_title =
+            xyArr.indexOf(yAxisSet.y_title) !== -1 ? value : yAxisSet.y_title;
           endIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
           axisType = chartSet.xValue + "_" + value;
           this.setState(
             {
               chartSet,
               axisType,
-              endIndex
+              endIndex,
+              yAxisSet
             },
             () => {
               if (chartSet.selectValue === "PCA") {
@@ -2402,9 +2416,7 @@ class PcoaAnalysis extends Component {
     let smap = [];
     let { treat, resultArr, level, c_level, runBool } = this.state;
     if (!resultArr.length || runBool) return;
-    this.setState({
-      runBool: true
-    });
+
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -2424,6 +2436,9 @@ class PcoaAnalysis extends Component {
       message.warn("分组不能少于两个且总样品数不能少于3个！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.pca_run, {
       project_id: this.project_id,
       treat: treat,
@@ -2468,99 +2483,103 @@ class PcoaAnalysis extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.pca_plot, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let matrixData = res.data.table.table_data || [];
-        // let sampleData = res.data.show_data || [];
-        let taxaData = res.data.table.taxa_score || [];
-        let originalMatrix = dataReorganization(matrixData);
-        // let originalSample = dataReorganization(sampleData);
-        let originTaxa = dataReorganization(taxaData);
-        let taxaScore = [
-          ...JSON.parse(JSON.stringify(res.data.table.taxa_score))
-        ];
-        taxaScore.shift();
-        let taxaTable = dataReorganization(taxaScore);
-        res.data.table.list.forEach((item, index) => {
-          legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
-          symbolObj[item.group] = d3.symbolCircle;
-          selectLeftArr.push({
-            name: item.group,
-            value: `.subsymbol-pca${index}`
-          });
-          groupIndex[item.group] = index;
-        });
-        checkedArr.forEach((item, index) => {
-          checkedArr[index].checked = index === 3 ? true : false;
-          selected[index] = index ? false : true;
-        });
-        checkedArr[1].disabled = res.data.table.line_add ? false : true;
-
-        iconSelectedArr[1].disabled =
-          res.data.table.type === "one" ? true : false;
-        iconSelectedArr[2].disabled =
-          res.data.table.type !== "three" ? true : false;
-        this.setState(
-          {
-            taxaTable,
-            taxaScore,
-            selected,
-            symbolObj,
-            selectLeftArr,
-            loading: false,
-            reSet: true,
-            checkedArr,
-            axisType: "PC1_PC2",
-            selectLeftValue: "A",
-            selectRightValue: "circle",
-            startIndex: 0,
-            endIndex: 1,
-            iconSelectedArr,
-            chartSet: { ...chartSet },
-            themeSet: { ...themeSet },
-            xAxisSet: { ...xAxisSet },
-            yAxisSet: { ...yAxisSet },
-            c_level: res.data.c_level,
-            level: "genus",
-            lineAdd: res.data.table.line_add,
-            chartType: res.data.table.type,
-            xyAxis: res.data.table.axis,
-            title: res.data.table.var,
-            width: this.container.clientWidth,
-            height: this.container.clientHeight - 20,
-            selectLeftValue: res.data.table.list[0].group,
-            initialData: this.dataTransform(res.data.table.list),
-            columns: originalMatrix.columns,
-            originalData: originalMatrix.data,
-            dataSource: originalMatrix.data,
-            columns_backend: originalMatrix.columns,
-            plainOptions: originalMatrix.plainOptions,
-            matrixTable: originalMatrix,
-            // sampleTable: originalSample,
-            taxaTable: originTaxa
-          },
-          () => {
-            if (type === "exist") {
-              if (chartSet.selectValue === "PCA") {
-                this.chartUpdate();
-              } else {
-                this.drawScatter();
-              }
-            } else {
-              this.drawPCA();
-            }
-            this.setState({
-              reSet: false
+    handleFetchPostJson(processApi.pca_plot, params)
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          let matrixData = res.data.table.table_data || [];
+          // let sampleData = res.data.show_data || [];
+          let taxaData = res.data.table.taxa_score || [];
+          let originalMatrix = dataReorganization(matrixData);
+          // let originalSample = dataReorganization(sampleData);
+          let originTaxa = dataReorganization(taxaData);
+          let taxaScore = [
+            ...JSON.parse(JSON.stringify(res.data.table.taxa_score))
+          ];
+          taxaScore.shift();
+          let taxaTable = dataReorganization(taxaScore);
+          res.data.table.list.forEach((item, index) => {
+            legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
+            symbolObj[item.group] = d3.symbolCircle;
+            selectLeftArr.push({
+              name: item.group,
+              value: `.subsymbol-pca${index}`
             });
-          }
-        );
-      } else {
-        message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
-      }
-    });
+            groupIndex[item.group] = index;
+          });
+          checkedArr.forEach((item, index) => {
+            checkedArr[index].checked = index === 3 ? true : false;
+            selected[index] = index ? false : true;
+          });
+          checkedArr[1].disabled = res.data.table.line_add ? false : true;
+
+          iconSelectedArr[1].disabled =
+            res.data.table.type === "one" ? true : false;
+          iconSelectedArr[2].disabled =
+            res.data.table.type !== "three" ? true : false;
+          this.setState(
+            {
+              taxaTable,
+              taxaScore,
+              selected,
+              symbolObj,
+              selectLeftArr,
+              loading: false,
+              reSet: true,
+              checkedArr,
+              axisType: "PC1_PC2",
+              selectLeftValue: "A",
+              selectRightValue: "circle",
+              startIndex: 0,
+              endIndex: 1,
+              iconSelectedArr,
+              chartSet: { ...chartSet },
+              themeSet: { ...themeSet },
+              xAxisSet: { ...xAxisSet },
+              yAxisSet: { ...yAxisSet },
+              c_level: res.data.c_level,
+              level: "genus",
+              lineAdd: res.data.table.line_add,
+              chartType: res.data.table.type,
+              xyAxis: res.data.table.axis,
+              title: res.data.table.var,
+              width: this.container.clientWidth,
+              height: this.container.clientHeight - 20,
+              selectLeftValue: res.data.table.list[0].group,
+              initialData: this.dataTransform(res.data.table.list),
+              columns: originalMatrix.columns,
+              originalData: originalMatrix.data,
+              dataSource: originalMatrix.data,
+              columns_backend: originalMatrix.columns,
+              plainOptions: originalMatrix.plainOptions,
+              matrixTable: originalMatrix,
+              // sampleTable: originalSample,
+              taxaTable: originTaxa
+            },
+            () => {
+              if (type === "exist") {
+                if (chartSet.selectValue === "PCA") {
+                  this.chartUpdate();
+                } else {
+                  this.drawScatter();
+                }
+              } else {
+                this.drawPCA();
+              }
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          message.error(res.data.message);
+          this.setState({
+            loading: false
+          });
+        }
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
   };
 
   // 保留分析设置参数
@@ -2600,9 +2619,17 @@ class PcoaAnalysis extends Component {
       prefix: `${chartSet.selectValue === "PCA" ? "PCA图" : "载荷图"}`,
       type: type,
       size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    })
+      .then(res => {
+        if (res.data.code === 200) {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
   };
   // 新建分组方案回调
   createPlan = () => {
@@ -2952,21 +2979,21 @@ class PcoaAnalysis extends Component {
                       isValue={true}
                     />
                   </div>
-                  <div className="button-container">
-                    <Button
-                      className="button-container-custom"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </Button>
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    className="button-container-custom"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -3118,6 +3145,13 @@ class PcoaAnalysis extends Component {
                               value={chartSet.lineShape}
                               labelName="线条形状"
                               defaulBool={true}
+                              disabled={
+                                chartSet.selectValue === "scatter"
+                                  ? false
+                                  : chartType === "three"
+                                  ? false
+                                  : true
+                              }
                               selectChartChange={value =>
                                 this.selectChartChange(
                                   value,

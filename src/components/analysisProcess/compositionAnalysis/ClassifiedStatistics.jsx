@@ -116,35 +116,35 @@ const chartSet = {
 };
 const themeSet = {
   main_title: "",
-  main_title_font: "sans",
+  main_title_font: "Arial",
   main_title_size: "14",
   main_title_color: "#333333"
 };
 const xAxisSet = {
   x_title: "Sample",
-  x_title_font: "sans",
+  x_title_font: "Arial",
   x_title_size: "14",
   x_text_size: "14",
-  x_text_font: "sans",
+  x_text_font: "Arial",
   x_text_rotate: "0",
   x_title_color: "#666666",
   x_text_color: "#666666"
 };
 const yAxisSet = {
   y_title: "The Number of Taxa",
-  y_title_font: "sans",
+  y_title_font: "Arial",
   y_title_size: "14",
   y_text_size: "14",
-  y_text_font: "sans",
+  y_text_font: "Arial",
   y_title_color: "#666666",
   y_text_color: "#666666"
 };
 const legendSet = {
   l_title: "",
-  l_title_font: "sans",
+  l_title_font: "Arial",
   l_title_size: "14",
   l_text_size: "14",
-  l_text_font: "sans",
+  l_text_font: "Arial",
   l_title_color: "#666666",
   l_text_color: "#666666",
   legend_pos: "right"
@@ -288,8 +288,8 @@ class ClassifiedStatistics extends Component {
         lineWidth: 1,
         gridLineWidth: chartSet.add_grid ? 1 : 0,
         tickWidth: 1,
-        lineColor: "#999999",
-        tickColor: "#999999"
+        lineColor: "#666",
+        tickColor: "#666"
       },
       yAxis: {
         min: 0,
@@ -315,8 +315,8 @@ class ClassifiedStatistics extends Component {
         lineWidth: 1,
         gridLineWidth: chartSet.add_grid ? 1 : 0,
         tickWidth: 1,
-        lineColor: "#999999",
-        tickColor: "#999999"
+        lineColor: "#666",
+        tickColor: "#666"
       },
       tooltip: {
         pointFormat:
@@ -397,18 +397,20 @@ class ClassifiedStatistics extends Component {
     });
     handleFetchPostJson(processApi.downTaxa, {
       project_id: this.state.project_id
-    }).then(res => {
-      if (res.data && res.data.code === 2000) {
-        this.setState({
-          isSpin: false
-        });
-        window.location.href = res.data.down_link;
-      } else {
-        this.setState({
-          isSpin: false
-        });
-      }
-    });
+    })
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          this.setState({
+            isSpin: false
+          });
+          window.location.href = res.data.down_link;
+        } else {
+          this.setState({
+            isSpin: false
+          });
+        }
+      })
+      .catch(err => {});
   };
 
   selectClick = index => {
@@ -815,9 +817,7 @@ class ClassifiedStatistics extends Component {
     let smap = [];
     let { level, process, treat, resultArr, runBool } = this.state;
     if (!resultArr.length || runBool) return;
-    this.setState({
-      runBool: true
-    });
+    
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       level: level,
@@ -837,6 +837,9 @@ class ClassifiedStatistics extends Component {
       message.warn("对应分组不能为空！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.taxa_stats, {
       project_id: this.project_id,
       treat: treat,
@@ -899,48 +902,51 @@ class ClassifiedStatistics extends Component {
           }
         }
       : {};
-    handleFetchPostJson(processApi.taxa_stats_plot, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            ...obj,
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            // downloadOptions: res.data.table.down_table,
-            dataSource: originalResponse.data,
-            plotData: res.data.table.plot_data.series,
-            renameArr: res.data.table.plot_data.xAxis,
-            loading: false,
-            reSet: true
-          },
-          () => {
-            this.highchartsFn();
-            this.setState({
-              reSet: false
-            });
-          }
-        );
-      } else {
-        message.error(res.data.message);
-      }
-    });
+    handleFetchPostJson(processApi.taxa_stats_plot, params)
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          let table_data = res.data.table.table_data || [];
+          let originalResponse = dataReorganization(table_data);
+          this.setState(
+            {
+              ...obj,
+              columns: originalResponse.columns,
+              originalData: originalResponse.data,
+              columns_backend: originalResponse.columns,
+              plainOptions: originalResponse.plainOptions,
+              // downloadOptions: res.data.table.down_table,
+              dataSource: originalResponse.data,
+              plotData: res.data.table.plot_data.series,
+              renameArr: res.data.table.plot_data.xAxis,
+              loading: false,
+              reSet: true
+            },
+            () => {
+              this.highchartsFn();
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {});
   };
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
     // console.log(params);
     if (!params) return;
-    let { arr, ...other } = params;
-    let obj = params.process
-      ? {}
-      : {
-          level: "species",
-          process: "None"
-        };
+    let { set, arr, ...other } = params;
+    let obj =
+      params.process || set
+        ? {}
+        : {
+            level: "species",
+            process: "None"
+          };
     this.setState({
       ...obj,
       ...other,

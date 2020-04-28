@@ -7,7 +7,7 @@ import api from "../../fetch/processApi";
 import "../../style/newGroup";
 const planRe = /^(?![0-9_])(?!.*_$)[a-zA-Z0-9_]{1,8}$/i;
 const groupRe = /^(?![0-9_])(?!.*[-_]$)[a-zA-Z0-9_-]{1,8}$/i;
-
+const forbidArr = ["NA", "na"];
 const { Search } = Input;
 const style = {
   input: {
@@ -277,6 +277,9 @@ export default class NewGroup extends PureComponent {
     } else if (index !== -1) {
       message.error(`${group[index].value}分组无样品！`);
       return;
+    } else if (forbidArr.indexOf(this.state.groupName) !== -1) {
+      message.warn("分组名称不能为NA或na！");
+      return;
     }
     group.forEach((item, index) => {
       group[index].select = false;
@@ -480,6 +483,9 @@ export default class NewGroup extends PureComponent {
       message.error(
         !planName ? "请填写分组方案名称！" : "请输入正确的分组方案名称！"
       );
+      return;
+    } else if (forbidArr.indexOf(planName) !== -1) {
+      message.warn("方案名称不能为NA或na！");
       return;
     } else if (!groupArr.length || index !== -1) {
       message.error(

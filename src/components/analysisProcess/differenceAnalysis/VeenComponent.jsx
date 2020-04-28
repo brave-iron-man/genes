@@ -432,7 +432,9 @@ class FlowerComponent extends Component {
         labelSet: {
           ...labelSet,
           center_txt: this.state.labelSet.center_txt
-        }
+        },
+        colors: [...valueRgbArr.first_color],
+        labelColors: [...valueRgbArr.first_color]
       },
       () => {
         if (index === 2) {
@@ -679,32 +681,32 @@ class FlowerComponent extends Component {
       .attr("width", "100%")
       .attr("height", "100%");
 
-    this.scaleSequential = d3
-      .scaleSequential()
-      .domain([0, flower_data.length])
-      .interpolator(d3.interpolateRainbow);
-    this.colors = [
-      "rgb(241, 43, 11)",
-      "rgb(237, 42, 20)",
-      "rgb(217, 34, 67)",
-      "rgb(198, 27, 114)",
-      "rgb(178, 20, 161)",
-      "rgb(166, 15, 189)",
-      "rgb(0, 128, 0)",
-      "rgb(38, 147, 0)",
-      "rgb(102, 179, 0)",
-      "rgb(153, 204, 0)",
-      "rgb(204, 230, 0)",
-      "rgb(242, 249, 0)",
-      "rgb(255, 192, 203)",
-      "rgb(230, 173, 208)",
-      "rgb(191, 144, 216)",
-      "rgb(128, 96, 229)",
-      "rgb(64, 48, 242)",
-      "rgb(13, 10, 252)",
-      "rgb(0, 255, 220)",
-      "rgb(0, 217, 225)"
-    ];
+    // this.scaleSequential = d3
+    //   .scaleSequential()
+    //   .domain([0, flower_data.length])
+    //   .interpolator(d3.interpolateRainbow);
+    // this.colors = [
+    //   "rgb(241, 43, 11)",
+    //   "rgb(237, 42, 20)",
+    //   "rgb(217, 34, 67)",
+    //   "rgb(198, 27, 114)",
+    //   "rgb(178, 20, 161)",
+    //   "rgb(166, 15, 189)",
+    //   "rgb(0, 128, 0)",
+    //   "rgb(38, 147, 0)",
+    //   "rgb(102, 179, 0)",
+    //   "rgb(153, 204, 0)",
+    //   "rgb(204, 230, 0)",
+    //   "rgb(242, 249, 0)",
+    //   "rgb(255, 192, 203)",
+    //   "rgb(230, 173, 208)",
+    //   "rgb(191, 144, 216)",
+    //   "rgb(128, 96, 229)",
+    //   "rgb(64, 48, 242)",
+    //   "rgb(13, 10, 252)",
+    //   "rgb(0, 255, 220)",
+    //   "rgb(0, 217, 225)"
+    // ];
 
     svg
       .append("g")
@@ -1032,9 +1034,7 @@ class FlowerComponent extends Component {
     let smap = [];
     let { treat, resultArr, runBool } = this.state;
     if (!resultArr.length || runBool) return;
-    this.setState({
-      runBool: true
-    });
+
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -1052,6 +1052,9 @@ class FlowerComponent extends Component {
       message.warn("分组不能少于两个！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.venn_run, {
       project_id: this.project_id,
       treat: treat,
@@ -1090,111 +1093,117 @@ class FlowerComponent extends Component {
 
   vennPlot = (params, type) => {
     let { selected, iconSelectedArr, labelSelect, exportArr } = this.state;
-    handleFetchPostJson(processApi.venn_plot, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let selectArr = [];
-        let downloadOptions = [];
-        let json_data = res.data.table.json_data;
-        let showData = res.data.table.show_data || [];
-        let originalObj = dataReorganization(showData);
-        downloadOptions.push({
-          down_format: "tsv",
-          down_url: res.data.table.down_link
-        });
-        if (
-          !json_data.venn_data.length &&
-          this.state.chartSet.plot_mode !== "flower"
-        ) {
-          selected.forEach((item, index) => {
-            selected[index] = false;
+    handleFetchPostJson(processApi.venn_plot, params)
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          let selectArr = [];
+          let downloadOptions = [];
+          let json_data = res.data.table.json_data;
+          let showData = res.data.table.show_data || [];
+          let originalObj = dataReorganization(showData);
+          downloadOptions.push({
+            down_format: "tsv",
+            down_url: res.data.table.down_link
           });
-          selected[2] = true;
-          labelSelect.forEach((item, i) => {
-            labelSelect[i].checked = true;
-            labelSelect[i].disabled = false;
-          });
-          exportArr.push({
-            value: "下载 pdf",
-            type: "pdf"
-          });
-        }
-
-        iconSelectedArr[0].disabled =
-          json_data.venn_data.length &&
-          json_data.venn_data.length >= 2 &&
-          json_data.venn_data.length <= 6
-            ? false
-            : true;
-        iconSelectedArr[1].disabled =
-          json_data.venn_data.length &&
-          json_data.venn_data.length >= 2 &&
-          json_data.venn_data.length <= 6
-            ? false
-            : true;
-        json_data.flower_data.forEach((item, index) => {
-          selectArr.push(item.sample);
-        });
-        let winWidth = window.screen.width;
-        let centerWidth = winWidth - 790;
-        this.setState(
-          state => ({
-            reSet: true,
-            chartSet: {
-              ...chartSet,
-              plot_mode: json_data.venn_data.length
-                ? state.chartSet.plot_mode
-                : "flower"
-            },
-            classSet: {
-              ...classSet,
-              sample: json_data.flower_data[0].sample,
-              sampleBg: json_data.flower_data[0].sample
-            },
-            themeSet: {
-              ...themeSet
-            },
-            labelSet: {
-              ...labelSet,
-              center_txt: json_data.flower_center
-            },
-            selectArr,
-            downloadOptions,
-            iconSelectedArr,
-            venn_data: json_data.venn_data,
-            flower_data: json_data.flower_data,
-            width:
-              this.container.clientWidth > centerWidth
-                ? centerWidth
-                : this.container.clientWidth,
-            height: this.container.clientHeight,
-            columns: originalObj.columns,
-            originalData: originalObj.data,
-            dataSource: originalObj.data,
-            columns_backend: originalObj.columns,
-            plainOptions: originalObj.plainOptions
-          }),
-          () => {
-            if (type === "exist") {
-              if (
-                this.state.chartSet.plot_mode === "flower" ||
-                !json_data.venn_data.length
-              ) {
-                this.flowerUpdate();
-              } else {
-                this.vennFn();
-              }
-            } else {
-              this.drawFlower();
-            }
-            this.setState({
-              reSet: false
+          if (
+            !json_data.venn_data.length &&
+            this.state.chartSet.plot_mode !== "flower"
+          ) {
+            selected.forEach((item, index) => {
+              selected[index] = false;
+            });
+            selected[2] = true;
+            labelSelect.forEach((item, i) => {
+              labelSelect[i].checked = true;
+              labelSelect[i].disabled = false;
+            });
+            exportArr.push({
+              value: "下载 pdf",
+              type: "pdf"
             });
           }
-        );
-      } else {
-        message.error(res.data.message);
-      }
-    });
+
+          iconSelectedArr[0].disabled =
+            json_data.venn_data.length &&
+            json_data.venn_data.length >= 2 &&
+            json_data.venn_data.length <= 6
+              ? false
+              : true;
+          iconSelectedArr[1].disabled =
+            json_data.venn_data.length &&
+            json_data.venn_data.length >= 2 &&
+            json_data.venn_data.length <= 6
+              ? false
+              : true;
+          json_data.flower_data.forEach((item, index) => {
+            selectArr.push(item.sample);
+          });
+          let winWidth = window.screen.width;
+          let centerWidth = winWidth - 790;
+          this.setState(
+            state => ({
+              reSet: true,
+              chartSet: {
+                ...chartSet,
+                plot_mode: json_data.venn_data.length
+                  ? state.chartSet.plot_mode
+                  : "flower"
+              },
+              classSet: {
+                ...classSet,
+                sample: json_data.flower_data[0].sample,
+                sampleBg: json_data.flower_data[0].sample
+              },
+              themeSet: {
+                ...themeSet
+              },
+              labelSet: {
+                ...labelSet,
+                center_txt: json_data.flower_center
+              },
+              colors: [...valueRgbArr.first_color],
+              labelColors: [...valueRgbArr.first_color],
+              selectArr,
+              downloadOptions,
+              iconSelectedArr,
+              venn_data: json_data.venn_data,
+              flower_data: json_data.flower_data,
+              width:
+                this.container.clientWidth > centerWidth
+                  ? centerWidth
+                  : this.container.clientWidth,
+              height: this.container.clientHeight,
+              columns: originalObj.columns,
+              originalData: originalObj.data,
+              dataSource: originalObj.data,
+              columns_backend: originalObj.columns,
+              plainOptions: originalObj.plainOptions
+            }),
+            () => {
+              if (type === "exist") {
+                if (
+                  this.state.chartSet.plot_mode === "flower" ||
+                  !json_data.venn_data.length
+                ) {
+                  this.flowerUpdate();
+                } else {
+                  this.vennFn();
+                }
+              } else {
+                this.drawFlower();
+              }
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
   };
   // 保留分析设置参数
   saveAnalysisSet = params => {
@@ -1239,9 +1248,17 @@ class FlowerComponent extends Component {
         prefix: "花瓣图",
         type: type,
         size: [width, height]
-      }).then(res => {
-        window.location.href = res.data.file_url;
-      });
+      })
+        .then(res => {
+          if (res.data.code === 200) {
+            window.location.href = res.data.file_url;
+          } else {
+            message.error("下载失败失败！");
+          }
+        })
+        .catch(err => {
+          message.error("下载失败失败！");
+        });
     }
   };
   // 新建分组方案回调
@@ -1446,21 +1463,21 @@ class FlowerComponent extends Component {
                       }}
                     />
                   </div>
-                  <div className="button-container">
-                    <Button
-                      className="button-container-custom"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </Button>
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    className="button-container-custom"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
