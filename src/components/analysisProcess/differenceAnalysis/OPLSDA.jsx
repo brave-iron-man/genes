@@ -2408,9 +2408,7 @@ class PcoaAnalysis extends Component {
     let smap = [];
     let { treat, resultArr, level, c_level, runBool } = this.state;
     if (!resultArr.length || runBool) return;
-    this.setState({
-      runBool: true
-    });
+
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -2430,6 +2428,9 @@ class PcoaAnalysis extends Component {
       message.warn("分组不能少于两个且总样品数不能少于3个！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.oplsda_run, {
       project_id: this.project_id,
       treat: treat,
@@ -2563,7 +2564,10 @@ class PcoaAnalysis extends Component {
           loading: false
         });
       }
-    });
+    })
+    .catch(err => {
+      message.error("获取数据失败！")
+    })
   };
 
   // 保留分析设置参数
@@ -2955,21 +2959,21 @@ class PcoaAnalysis extends Component {
                       isValue={true}
                     />
                   </div>
-                  <div className="button-container">
-                    <Button
-                      className="button-container-custom"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </Button>
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    className="button-container-custom"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

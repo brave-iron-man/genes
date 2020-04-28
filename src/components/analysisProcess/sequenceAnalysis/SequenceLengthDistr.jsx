@@ -90,17 +90,17 @@ const chartSet = {
 };
 const themeSet = {
   main_title: "Length Distribution",
-  main_title_font: "sans",
+  main_title_font: "Arial",
   main_title_size: "14",
   main_title_color: "#333333"
 };
 
 const xAxisSet = {
   x_title: "Length",
-  x_title_font: "sans",
+  x_title_font: "Arial",
   x_title_size: "14",
   x_text_size: "14",
-  x_text_font: "sans",
+  x_text_font: "Arial",
   x_text_rotate: "0",
   x_title_color: "#666666",
   x_text_color: "#666666"
@@ -108,10 +108,10 @@ const xAxisSet = {
 
 const yAxisSet = {
   y_title: "Number of Sequences",
-  y_title_font: "sans",
+  y_title_font: "Arial",
   y_title_size: "14",
   y_text_size: "14",
-  y_text_font: "sans",
+  y_text_font: "Arial",
   y_title_color: "#666666",
   y_text_color: "#666666"
 };
@@ -231,8 +231,8 @@ class SequentialDenoising extends Component {
         lineWidth: 1,
         gridLineWidth: chartSet.add_grid ? 1 : 0,
         tickWidth: 1,
-        lineColor: "#999999",
-        tickColor: "#999999"
+        lineColor: "#666",
+        tickColor: "#666"
       },
       yAxis: {
         title: {
@@ -257,8 +257,8 @@ class SequentialDenoising extends Component {
         gridLineWidth: chartSet.add_grid ? 1 : 0,
         minorGridLineWidth: 0,
         tickWidth: 1,
-        lineColor: "#999999",
-        tickColor: "#999999"
+        lineColor: "#666",
+        tickColor: "#666"
       },
       tooltip: {
         pointFormat: "<b>{point.y:.1f}</b>"
@@ -647,9 +647,7 @@ class SequentialDenoising extends Component {
     let smap = [];
     let { propertion, process, treat, resultArr, runBool } = this.state;
     if (!resultArr.length || runBool) return;
-    this.setState({
-      runBool: true
-    });
+
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       propertion: propertion,
@@ -669,6 +667,9 @@ class SequentialDenoising extends Component {
       message.warn("对应分组不能为空！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.asequences, {
       project_id: this.project_id,
       treat: treat,
@@ -1075,22 +1076,22 @@ class SequentialDenoising extends Component {
                       }}
                     />
                   </div>
-                  <div className="button-container">
-                    <Button
-                      // className="form-content-button"
-                      className="button-container-custom"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </Button>
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    // className="form-content-button"
+                    className="button-container-custom"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

@@ -485,29 +485,33 @@ class ClassificationTree extends Component {
             ...legendSet
           }
         };
-    handleFetchPostJson(processApi.taxa_record, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let download = {
-          png: res.data.result.png_url,
-          pdf: res.data.result.pdf_url,
-          svg: res.data.result.svg_url
-        };
-        this.setState({
-          ...obj,
-          download,
-          updateBool: false,
-          img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
-          level_max: res.data.level_max,
-          abund_top: res.data.abund_aft,
-          calculation: res.data.calculation
-        });
-        if (type && type !== "reload") {
-          message.success("更新任务已提交，请稍后选择刷新！");
+    handleFetchPostJson(processApi.taxa_record, params)
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          let download = {
+            png: res.data.result.png_url,
+            pdf: res.data.result.pdf_url,
+            svg: res.data.result.svg_url
+          };
+          this.setState({
+            ...obj,
+            download,
+            updateBool: false,
+            img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
+            level_max: res.data.level_max,
+            abund_top: res.data.abund_aft,
+            calculation: res.data.calculation
+          });
+          if (type && type !== "reload") {
+            message.success("更新任务已提交，请稍后选择刷新！");
+          }
+        } else {
+          message.error(res.data.message);
         }
-      } else {
-        message.error(res.data.message);
-      }
-    });
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
   };
 
   // 更新
@@ -555,9 +559,7 @@ class ClassificationTree extends Component {
   updateChart = () => {
     const { chartSet, themeSet, unitSet, legendSet, updateBool } = this.state;
     if (updateBool) return;
-    this.setState({
-      updateBool: true
-    });
+
     if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
       message.warn("请填写正确的分类单元数目！");
       return;
@@ -574,6 +576,9 @@ class ClassificationTree extends Component {
       message.warn("请填写正确的分类单元标签字号比例！");
       return;
     }
+    this.setState({
+      updateBool: true
+    });
     this.taxaPlot();
   };
 
@@ -858,20 +863,20 @@ class ClassificationTree extends Component {
                       />
                     </div>
                   </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>

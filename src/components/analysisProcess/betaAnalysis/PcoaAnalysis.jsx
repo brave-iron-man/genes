@@ -553,7 +553,15 @@ class PcoaAnalysis extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    let { chartSet, initialData, axisType, startIndex, endIndex } = this.state;
+    let {
+      chartSet,
+      xAxisSet,
+      yAxisSet,
+      initialData,
+      axisType,
+      startIndex,
+      endIndex
+    } = this.state;
     chartSet[name] = value;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
@@ -585,11 +593,16 @@ class PcoaAnalysis extends Component {
           message.warn("X轴不能和Y轴的值相同！");
           return;
         } else {
+          xAxisSet.x_title =
+            xyArr.indexOf(xAxisSet.x_title) !== -1
+              ? PCObj[value]
+              : xAxisSet.x_title;
           startIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
           axisType = value + "_" + chartSet.yValue;
           this.setState(
             {
               chartSet,
+              xAxisSet,
               axisType,
               startIndex
             },
@@ -603,12 +616,17 @@ class PcoaAnalysis extends Component {
           message.warn("Y轴不能和X轴的值相同！");
           return;
         } else {
+          yAxisSet.y_title =
+            xyArr.indexOf(yAxisSet.y_title) !== -1
+              ? PCObj[value]
+              : yAxisSet.y_title;
           endIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
           axisType = chartSet.xValue + "_" + value;
           this.setState(
             {
               chartSet,
               axisType,
+              yAxisSet,
               endIndex
             },
             () => {
@@ -885,17 +903,18 @@ class PcoaAnalysis extends Component {
   };
 
   selectLeftChange = value => {
-    const { chartSet } = this.state;
+    const { chartSet, selectLeftArr } = this.state;
     chartSet.groupClass = value;
     chartSet.symbolClass = legendClass[value];
-
+    let index = selectLeftArr.findIndex((item, index) => item.value === value);
     this.setState({
       chartSet,
-      selectLeftValue: value
+      selectLeftValue: selectLeftArr[index].name,
+      selectRightValue: selectLeftArr[index].type
     });
   };
   selectRightChange = value => {
-    const { chartSet, selectLeftValue, symbolObj } = this.state;
+    const { chartSet, selectLeftValue, symbolObj, selectLeftArr } = this.state;
     d3.selectAll(chartSet.groupClass).attr(
       "d",
       d3.symbol().type(symbolIcon[value])
@@ -905,7 +924,13 @@ class PcoaAnalysis extends Component {
       d3.symbol().type(symbolIcon[value])
     );
     symbolObj[selectLeftValue] = symbolIcon[value];
+    let index = selectLeftArr.findIndex(
+      (item, index) => item.name === selectLeftValue
+    );
+    selectLeftArr[index].type = value;
     this.setState({
+      symbolObj,
+      selectLeftArr,
       selectRightValue: value
     });
   };
@@ -1892,9 +1917,6 @@ class PcoaAnalysis extends Component {
     let smap = [];
     let { treat, resultArr, method, c_level, runBool } = this.state;
     if (!resultArr.length || runBool) return;
-    this.setState({
-      runBool: true
-    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -1914,6 +1936,9 @@ class PcoaAnalysis extends Component {
       message.warn("分组不能少于两个且总样品数不能少于3个！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.pcoa, {
       project_id: this.project_id,
       treat: treat,
@@ -1970,6 +1995,7 @@ class PcoaAnalysis extends Component {
             symbolObj[item.group] = d3.symbolCircle;
             selectLeftArr.push({
               name: item.group,
+              type: "circle",
               value: `.subsymbol-pca${index}`
             });
             groupIndex[item.group] = index;
@@ -2040,7 +2066,7 @@ class PcoaAnalysis extends Component {
         }
       })
       .catch(err => {
-        console.log(err);
+        message.error("获取数据失败！");
       });
   };
 
@@ -2083,9 +2109,17 @@ class PcoaAnalysis extends Component {
       prefix: "距离矩阵与PCoA分析",
       type: type,
       size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    })
+      .then(res => {
+        if (res.data.code === 200) {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
   };
   // 新建分组方案回调
   createPlan = () => {
@@ -2355,21 +2389,21 @@ class PcoaAnalysis extends Component {
                       isValue={true}
                     />
                   </div>
-                  <div className="button-container">
-                    <Button
-                      className="button-container-custom"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </Button>
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    className="button-container-custom"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

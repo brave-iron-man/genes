@@ -68,27 +68,27 @@ const fontsizeArr = [
 ];
 
 const valueName = {
-  first_color: "AAAS",
+  first_color: "Science",
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
-  fifth_color: "Report",
-  sixth_color: "DEF",
+  fifth_color: "Report1",
+  sixth_color: "Report2",
   seventh_color: "NPG"
 };
 const nameValue = {
-  AAAS: "first_color",
+  Science: "first_color",
   Lancet: "second_color",
   NEJM: "third_color",
   JAMA: "fourth_color",
-  Report: "fifth_color",
-  DEF: "sixth_color",
+  Report1: "fifth_color",
+  Report2: "sixth_color",
   NPG: "seventh_color"
 };
 
 const chartSet = {
   // color_name: "first_color"
-  color_name1: "AAAS",
+  color_name1: "Science",
   color_name2: "NPG",
   bar: "1",
   top: "10",
@@ -419,9 +419,7 @@ class UPGMA extends Component {
       message.warn("请输入正确的物种数！");
       return;
     }
-    this.setState({
-      runBool: true
-    });
+
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -442,6 +440,9 @@ class UPGMA extends Component {
       message.warn("分组不能少于两个且总样品数不能少于3个！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.hclust, {
       project_id: this.project_id,
       treat: treat,
@@ -508,29 +509,34 @@ class UPGMA extends Component {
             ...legendSet
           }
         };
-    handleFetchPostJson(processApi.hclust_record, params).then(res => {
-      if (res.data.code === 2000) {
-        let download = {
-          png: res.data.show_data.png_url,
-          pdf: res.data.show_data.pdf_url,
-          svg: res.data.show_data.svg_url
-        };
-        this.setState({
-          ...obj,
-          download,
-          dm: res.data.dm,
-          taxa: res.data.taxa,
-          method: res.data.method,
-          tre_url: res.data.show_data.tre_url,
-          img_data: res.data.show_data.img_data + `?key=${new Date().getTime()}`
-        });
-        if (type === "update") {
-          message.success(`更新成功！`);
+    handleFetchPostJson(processApi.hclust_record, params)
+      .then(res => {
+        if (res.data.code === 2000) {
+          let download = {
+            png: res.data.show_data.png_url,
+            pdf: res.data.show_data.pdf_url,
+            svg: res.data.show_data.svg_url
+          };
+          this.setState({
+            ...obj,
+            download,
+            dm: res.data.dm,
+            taxa: res.data.taxa,
+            method: res.data.method,
+            tre_url: res.data.show_data.tre_url,
+            img_data:
+              res.data.show_data.img_data + `?key=${new Date().getTime()}`
+          });
+          if (type === "update") {
+            message.success(`更新成功！`);
+          }
+        } else {
+          message.error(res.data.message);
         }
-      } else {
-        message.error(res.data.message);
-      }
-    });
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
   };
 
   // 数据更新
@@ -871,20 +877,20 @@ class UPGMA extends Component {
                       isValue={true}
                     />
                   </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>
@@ -919,6 +925,7 @@ class UPGMA extends Component {
                             }
                           /> */}
                           <SelectIconColumnComponent
+                            ponent
                             labelName="物种颜色"
                             value={nameValue[chartSet.color_name1]}
                             selectChartChange={value =>

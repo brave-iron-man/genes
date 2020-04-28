@@ -875,6 +875,7 @@ const valueArr = {
   ]
 };
 
+// venn图颜色
 const valueRgbArr = {
   first_color: [
     "rgba(59, 73, 146, 1)",
@@ -981,6 +982,7 @@ const flowerArr = [
     icon: "icon-option_four"
   }
 ];
+
 const coloArr = [
   {
     name: "NPG",

@@ -307,12 +307,20 @@ class GraPhlAn extends Component {
       project_id: this.project_id,
       marker_level: value,
       ...obj
-    }).then(res => {
-      markerNameArr = [...res.data.marker_name, "none"];
-      this.setState({
-        markerNameArr
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          markerNameArr = [...res.data.marker_name, "none"];
+          this.setState({
+            markerNameArr
+          });
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取物种名失败！");
       });
-    });
   };
   selectChartChange = (value, obj_name, name) => {
     let { chartSet, xAxisSet, legendSet, markerNameArr } = this.state;
@@ -712,56 +720,61 @@ class GraPhlAn extends Component {
           },
           legendSet: { ...legendSet }
         };
-    handleFetchPostJson(processApi.phytree_record, params).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let download = {
-          png: res.data.result.png_url,
-          pdf: res.data.result.pdf_url,
-          svg: res.data.result.svg_url
-        };
-        let otuData = res.data.result.otu.otu_data || [];
-        let taxData = res.data.result.tax.tax_data || [];
-        otuData[0].unshift("#");
-        taxData[0].unshift("#");
-        let otuTable = dataReorganization(otuData);
-        let taxTable = dataReorganization(taxData);
-        this.setState(
-          {
-            ...obj,
-            download,
-            markerNameArr,
-            selected: [...selected],
-            reSet: true,
-            top: res.data.top.toString(),
-            otu_url: res.data.result.otu.otu_url,
-            tax_url: res.data.result.tax.tax_url,
-            tre_url: res.data.result.tre_url,
-            tip_glpm: res.data.tip_glpm.toString(),
-            tax_glom: res.data.tax_glom,
-            calculation: res.data.calculation,
-            branch_select: "default",
-            columns: otuTable.columns,
-            originalData: otuTable.data,
-            dataSource: otuTable.data,
-            columns_backend: otuTable.columns,
-            plainOptions: otuTable.plainOptions,
-            otuTable: otuTable,
-            taxTable: taxTable,
-            img_data: res.data.result.img_data + `?key=${new Date().getTime()}`
-          },
-          () => {
-            this.setState({
-              reSet: false
-            });
+    handleFetchPostJson(processApi.phytree_record, params)
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          let download = {
+            png: res.data.result.png_url,
+            pdf: res.data.result.pdf_url,
+            svg: res.data.result.svg_url
+          };
+          let otuData = res.data.result.otu.otu_data || [];
+          let taxData = res.data.result.tax.tax_data || [];
+          otuData[0].unshift("#");
+          taxData[0].unshift("#");
+          let otuTable = dataReorganization(otuData);
+          let taxTable = dataReorganization(taxData);
+          this.setState(
+            {
+              ...obj,
+              download,
+              markerNameArr,
+              selected: [...selected],
+              reSet: true,
+              top: res.data.top.toString(),
+              otu_url: res.data.result.otu.otu_url,
+              tax_url: res.data.result.tax.tax_url,
+              tre_url: res.data.result.tre_url,
+              tip_glpm: res.data.tip_glpm.toString(),
+              tax_glom: res.data.tax_glom,
+              calculation: res.data.calculation,
+              branch_select: "default",
+              columns: otuTable.columns,
+              originalData: otuTable.data,
+              dataSource: otuTable.data,
+              columns_backend: otuTable.columns,
+              plainOptions: otuTable.plainOptions,
+              otuTable: otuTable,
+              taxTable: taxTable,
+              img_data:
+                res.data.result.img_data + `?key=${new Date().getTime()}`
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+          if (type && type !== "reload") {
+            message.success("更新任务已提交，请稍后选择刷新！");
           }
-        );
-        if (type && type !== "reload") {
-          message.success("更新任务已提交，请稍后选择刷新！");
+        } else {
+          message.error(res.data.message);
         }
-      } else {
-        message.error(res.data.message);
-      }
-    });
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
   };
 
   // 更新
@@ -1323,20 +1336,20 @@ class GraPhlAn extends Component {
                       />
                     </div>
                   </div>
-                  <div className="button-container">
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </div>
+                </div>
+                <div className="button-container">
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>

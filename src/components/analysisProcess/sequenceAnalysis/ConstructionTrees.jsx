@@ -61,23 +61,27 @@ class ConstructionTrees extends Component {
 
   // 获取各种树文件
   getTree = param => {
-    handleFetchPostJson(processApi.tree, param).then(res => {
-      if (res && res.data.code === 2000) {
-        let dataSource = [];
-        res.data.table.forEach((item, index) => {
-          dataSource.push({
-            key: item.name,
-            name: treeObj[item.name],
-            download: <a href={item.url}>{item.name}</a>
+    handleFetchPostJson(processApi.tree, param)
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          let dataSource = [];
+          res.data.table.forEach((item, index) => {
+            dataSource.push({
+              key: item.name,
+              name: treeObj[item.name],
+              download: <a href={item.url}>{item.name}</a>
+            });
           });
-        });
-        this.setState({
-          dataSource: dataSource
-        });
-      } else {
-        message.error(res.data.message);
-      }
-    });
+          this.setState({
+            dataSource: dataSource
+          });
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
   };
   // downLoadTreeFile = () => {
   //   window.location.href = this.state.tree_file_url;

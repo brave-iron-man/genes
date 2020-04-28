@@ -123,26 +123,26 @@ const chartSet = {
 };
 const themeSet = {
   main_title: "",
-  main_title_font: "sans",
+  main_title_font: "Arial",
   main_title_size: "14",
   main_title_color: "#333333"
 };
 const xAxisSet = {
   x_title: "number of samples",
-  x_title_font: "sans",
+  x_title_font: "Arial",
   x_title_size: "14",
   x_text_size: "14",
-  x_text_font: "sans",
+  x_text_font: "Arial",
   x_text_rotate: "0",
   x_title_color: "#666666",
   x_text_color: "#666666"
 };
 const yAxisSet = {
   y_title: "number of species",
-  y_title_font: "sans",
+  y_title_font: "Arial",
   y_title_size: "14",
   y_text_size: "14",
-  y_text_font: "sans",
+  y_text_font: "Arial",
   y_title_color: "#666666",
   y_text_color: "#666666"
 };
@@ -259,8 +259,8 @@ class SpeciesAccumulationCurve extends Component {
         lineWidth: 1,
         tickWidth: 1,
         gridLineWidth: chartSet.add_grid ? 1 : 0,
-        lineColor: "#999999",
-        tickColor: "#999999"
+        lineColor: "#666",
+        tickColor: "#666"
       },
       yAxis: {
         min: 0,
@@ -285,8 +285,8 @@ class SpeciesAccumulationCurve extends Component {
         lineWidth: 1,
         tickWidth: 1,
         gridLineWidth: chartSet.add_grid ? 1 : 0,
-        lineColor: "#999999",
-        tickColor: "#999999"
+        lineColor: "#666",
+        tickColor: "#666"
       },
       title: {
         text: ""
@@ -383,40 +383,44 @@ class SpeciesAccumulationCurve extends Component {
           opacity: 1
         }
       : {};
-    handleFetchPostJson(processApi.specaccum_plot, params).then(res => {
-      if (res && res.data.code === 2000) {
-        let table = res.data.table.replace(/NaN/g, null);
-        // let table_data = res.data.xls.show_data || [];
-        // let originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            ...JSON.parse(table),
-            ...obj,
-            // columns: originalResponse.columns,
-            // originalData: originalResponse.data,
-            // columns_backend: originalResponse.columns,
-            // plainOptions: originalResponse.plainOptions,
-            // downloadOptions: [
-            //   {
-            //     down_format: "xls",
-            //     down_url: res.data.xls.down_url
-            //   }
-            // ],
-            // dataSource: originalResponse.data,
-            reSet: true,
-            loading: false
-          },
-          () => {
-            this.setState({
-              reSet: false
-            });
-            this.highchartsFn();
-          }
-        );
-      } else {
-        message.error(res.data.message);
-      }
-    });
+    handleFetchPostJson(processApi.specaccum_plot, params)
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          let table = res.data.table.replace(/NaN/g, null);
+          // let table_data = res.data.xls.show_data || [];
+          // let originalResponse = dataReorganization(table_data);
+          this.setState(
+            {
+              ...JSON.parse(table),
+              ...obj,
+              // columns: originalResponse.columns,
+              // originalData: originalResponse.data,
+              // columns_backend: originalResponse.columns,
+              // plainOptions: originalResponse.plainOptions,
+              // downloadOptions: [
+              //   {
+              //     down_format: "xls",
+              //     down_url: res.data.xls.down_url
+              //   }
+              // ],
+              // dataSource: originalResponse.data,
+              reSet: true,
+              loading: false
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              this.highchartsFn();
+            }
+          );
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
   };
 
   searchChangeDebounce = debounce(value => {
@@ -857,9 +861,6 @@ class SpeciesAccumulationCurve extends Component {
     let smap = [];
     let { treat, resultArr, runBool } = this.state;
     if (!resultArr.length || runBool) return;
-    this.setState({
-      runBool: true
-    });
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -877,6 +878,9 @@ class SpeciesAccumulationCurve extends Component {
       message.warn("对应分组不能为空！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.new_specaccum, {
       project_id: this.project_id,
       treat: treat,
@@ -1137,22 +1141,22 @@ class SpeciesAccumulationCurve extends Component {
                       }}
                     />
                   </div>
-                  <div className="button-container">
-                    <Button
-                      // className="form-content-button"
-                      className="button-container-custom"
-                      onClick={this.submitClick}
-                    >
-                      {runBool ? (
-                        <span>
-                          <Icon type="loading" style={{ marginRight: 5 }} />
-                          运行中
-                        </span>
-                      ) : (
-                        "运行"
-                      )}
-                    </Button>
-                  </div>
+                </div>
+                <div className="button-container">
+                  <Button
+                    // className="form-content-button"
+                    className="button-container-custom"
+                    onClick={this.submitClick}
+                  >
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
+                  </Button>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
