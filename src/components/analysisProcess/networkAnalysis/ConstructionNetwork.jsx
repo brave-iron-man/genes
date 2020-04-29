@@ -457,7 +457,8 @@ class ConstructionNetwork extends Component {
                 <div
                   className="project-overview"
                   style={{
-                    minHeight: "400px"
+                    minHeight: "400px",
+                    textAlign: "center"
                   }}
                 >
                   {/* <div className="image-container">
@@ -532,6 +533,7 @@ class ConstructionNetwork extends Component {
                       labelName="丰度数目"
                       placeholder={`1~${nodeCount}内整数`}
                       isDisabled={nodeCount > 100 ? false : true}
+                      tipContents="图中只展示丰度最高的n个节点（去除与其他节点都不相关的节点）"
                     />
                   </div>
                 </div>

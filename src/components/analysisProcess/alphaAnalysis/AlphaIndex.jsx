@@ -820,7 +820,7 @@ class AlphaIndex extends Component {
                 </div>
                 <div
                   className="project-overview-other"
-                  style={{ minHeight: "500px" }}
+                  style={{ minHeight: "500px", textAlign: "center" }}
                 >
                   <div className="image-container">
                     <div className="image">
