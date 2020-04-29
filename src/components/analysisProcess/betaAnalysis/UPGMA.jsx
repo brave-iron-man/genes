@@ -95,24 +95,24 @@ const chartSet = {
   taxa_italic: "italic"
 };
 const themeSet = {
-  main_title: "Boxplots of Alpha Diversity Indices",
-  main_title_font: "serif",
+  main_title: "Hierarchical clustering analysis",
+  main_title_font: "sans",
   main_title_size: "16",
   main_title_color: "#000000",
   subtitle1: "Tree plot",
   subtitle2: "Bar plot",
-  subtitle_font: "serif",
+  subtitle_font: "sans",
   subtitle_size: "14",
   subtitle_color: "#000000",
   subtitle_bk: "#808080"
 };
 const xAxisSet = {
-  x_text_font: "serif",
+  x_text_font: "sans",
   x_text_size: "10",
   x_text_color: "#000000"
 };
 const yAxisSet = {
-  y_text_font: "serif",
+  y_text_font: "sans",
   y_text_size: "10",
   y_text_color: "#000000"
 };

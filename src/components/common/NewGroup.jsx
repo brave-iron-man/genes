@@ -531,6 +531,7 @@ export default class NewGroup extends PureComponent {
     return (
       <Modal
         // visible={true}
+        centered
         visible={this.props.visible}
         okText="确认"
         cancelText="取消"

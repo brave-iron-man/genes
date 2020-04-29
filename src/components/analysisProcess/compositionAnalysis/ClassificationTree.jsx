@@ -56,7 +56,7 @@ const exportArr = [
   }
 ];
 const valueName = {
-  first_color: "AAAS",
+  first_color: "Science",
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
@@ -65,7 +65,7 @@ const valueName = {
   seventh_color: "NPG"
 };
 const nameValue = {
-  AAAS: "first_color",
+  Science: "first_color",
   Lancet: "second_color",
   NEJM: "third_color",
   JAMA: "fourth_color",
@@ -75,7 +75,7 @@ const nameValue = {
 };
 const chartSet = {
   color_type: "group",
-  color_name1: "AAAS",
+  color_name1: "Science",
   color_name2: "NPG",
   top: "10",
   taxa_italic: "italic",
@@ -83,19 +83,19 @@ const chartSet = {
 };
 const themeSet = {
   main_title: "Taxonomic Tree in Packed Circles",
-  main_title_font: "serif",
+  main_title_font: "sans",
   main_title_size: "16",
   main_title_color: "#000000"
 };
 const unitSet = {
   label_level: "class",
   label_num: "20",
-  label_font: "serif",
+  label_font: "sans",
   label_size: "1",
   label_col: "#000000"
 };
 const legendSet = {
-  legend_title1: "Group|Taxa",
+  legend_title1: "Groups",
   legend_title2: "Taxonomic levels",
   legend_title_font: "sans",
   legend_title_size: "14",
@@ -212,8 +212,10 @@ class ClassificationTree extends Component {
         if (value === "group") {
           chartSet.color_name2 = "NPG";
           chartSet.top = "10";
+          legendSet.legend_title1 = "Group";
         } else {
-          chartSet.color_name1 = "AAAS";
+          chartSet.color_name1 = "Science";
+          legendSet.legend_title1 = "Taxa";
         }
       }
       if (name === "color_name1" || name === "color_name2") {
@@ -811,6 +813,7 @@ class ClassificationTree extends Component {
                           labelName: "OTU/ASV丰度",
                           placeholder: "取值范围20-1000",
                           inputValue: abund_top,
+                          addonBefore: "Top",
                           onChange: e =>
                             this.selectChange("abund_top", e.target.value),
                           inputStyle: {

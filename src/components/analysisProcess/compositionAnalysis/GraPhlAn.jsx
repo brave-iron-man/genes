@@ -70,7 +70,7 @@ const flatArr = [
 ];
 
 const valueName = {
-  first_color: "AAAS",
+  first_color: "Science",
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
@@ -79,7 +79,7 @@ const valueName = {
   seventh_color: "NPG"
 };
 const nameValue = {
-  AAAS: "first_color",
+  Science: "first_color",
   Lancet: "second_color",
   NEJM: "third_color",
   JAMA: "fourth_color",
@@ -98,11 +98,11 @@ const chartSet = {
   bar: "abund",
   bar_type: "phylum",
   bar_top: "10",
-  bar_fil: "AAAS",
+  bar_fil: "Science",
   bar_fil_other: "#808080",
-  tip_type: "phylum",
+  tip_type: "genus",
   tip_top: "10",
-  tip_fil: "AAAS",
+  tip_fil: "Lancet",
   tip_fil_other: "#000000",
   tip_size: "1",
   tip_label: true,
@@ -122,7 +122,7 @@ const chartSet = {
 };
 const themeSet = {
   main_title: "Phylogenetic tree plot",
-  main_title_font: "serif",
+  main_title_font: "sans",
   main_title_size: "16",
   main_title_color: "#000000"
 };
@@ -133,9 +133,9 @@ const xAxisSet = {
   x_text_angle: "90"
 };
 const legendSet = {
-  heatmap_legend_title: "abundance",
-  bar_legend_title: "Taxa|abundance",
-  tip_legend_title: "Tips Taxa",
+  heatmap_legend_title: "Abundance",
+  bar_legend_title: "Taxa",
+  tip_legend_title: "Tips taxa",
   legend_title_font: "sans",
   legend_title_size: "14",
   legend_title_color: "#000000",
@@ -191,7 +191,7 @@ class GraPhlAn extends Component {
       tableTitle: "树文件",
 
       top: "50",
-      tip_glpm: "0.01",
+      tip_glpm: "0",
       tax_glom: "genus",
       calculation: "sample",
       selected: [...selected],
@@ -346,6 +346,13 @@ class GraPhlAn extends Component {
           this.phytreeMarker(value);
         }
         chartSet.marker_name = "none";
+      }
+      if (name === "bar_type") {
+        if (value === "abund") {
+          legendSet.bar_legend_title = "Abundance";
+        } else {
+          legendSet.bar_legend_title = "Taxa";
+        }
       }
       if (name === "tip_fil" || name === "bar_fil") {
         chartSet[name] = valueName[value];
@@ -581,9 +588,7 @@ class GraPhlAn extends Component {
 
     if (!resultArr.length || runBool) {
       return;
-    } else if (
-      !(tip_glpm >= 0.001 && tip_glpm <= 0.5 && tip_glpm.length <= 5)
-    ) {
+    } else if (!(tip_glpm >= 0 && tip_glpm <= 0.5 && tip_glpm.length <= 5)) {
       message.error("请输入正确的进化距离！");
       return;
     } else if (!(top >= 10 && top <= 500)) {
@@ -1273,7 +1278,7 @@ class GraPhlAn extends Component {
                         {...{
                           value: tip_glpm,
                           labelName: "进化距离",
-                          placeholder: "取值范围：0.001-0.500",
+                          placeholder: "取值范围：0.000-0.500",
                           onChange: e =>
                             this.selectChange("tip_glpm", e.target.value),
                           labelNameStyle: {
@@ -1301,7 +1306,7 @@ class GraPhlAn extends Component {
                             marginLeft: 45
                           },
                           inputAddonStyle: {
-                            marginTop: 20
+                            marginTop: 40
                           }
                         }}
                       />

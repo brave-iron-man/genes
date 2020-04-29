@@ -1148,16 +1148,16 @@ class PcoaAnalysis extends Component {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
     });
-    let minX = d3.min(arr, function (d) {
+    let minX = d3.min(arr, function(d) {
       return d[0];
     });
-    let minY = d3.min(arr, function (d) {
+    let minY = d3.min(arr, function(d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function (d) {
+    let maxX = d3.max(arr, function(d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function (d) {
+    let maxY = d3.max(arr, function(d) {
       return d[1];
     });
 
@@ -1918,7 +1918,7 @@ class PcoaAnalysis extends Component {
     const { startIndex, endIndex } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(100));
         d3.select(".svgtooltip")
           .html(
@@ -1933,40 +1933,44 @@ class PcoaAnalysis extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(50));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function (d, i) {
-        d3.select(this).attr("fill", "#000").style("font-weight", "bold");
+      .on("mouseover", function(d, i) {
+        d3.select(this)
+          .attr("fill", "#000")
+          .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
-        d3.select(this).attr("fill", "#666").style("font-weight", "normal");
+      .on("mouseout", function(d, i) {
+        d3.select(this)
+          .attr("fill", "#666")
+          .style("font-weight", "normal");
         _this.opacityFn();
       });
 
-    d3.selectAll(".legend-pca text").on("click", function (d, i) {
+    d3.selectAll(".legend-pca text").on("click", function(d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
     });
-    d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
+    d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
@@ -2124,11 +2128,20 @@ class PcoaAnalysis extends Component {
 
     svg.append("g").attr("class", "symbol-scatter");
 
-    svg.append("g").attr("class", "t-title-scatter").append("text");
+    svg
+      .append("g")
+      .attr("class", "t-title-scatter")
+      .append("text");
 
-    svg.append("g").attr("class", "x-title-scatter").append("text");
+    svg
+      .append("g")
+      .attr("class", "x-title-scatter")
+      .append("text");
 
-    svg.append("g").attr("class", "y-title-scatter").append("text");
+    svg
+      .append("g")
+      .attr("class", "y-title-scatter")
+      .append("text");
     this.scatterUpdate();
   };
   // 散点图数据处理
@@ -2138,16 +2151,16 @@ class PcoaAnalysis extends Component {
     params.forEach((item, index) => {
       arr.push([Number(item[startIndex + 1]), Number(item[endIndex + 1])]);
     });
-    let minX = d3.min(arr, function (d) {
+    let minX = d3.min(arr, function(d) {
       return d[0];
     });
-    let minY = d3.min(arr, function (d) {
+    let minY = d3.min(arr, function(d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function (d) {
+    let maxX = d3.max(arr, function(d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function (d) {
+    let maxY = d3.max(arr, function(d) {
       return d[1];
     });
 
@@ -2233,7 +2246,7 @@ class PcoaAnalysis extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .text(function (d, i) {
+      .text(function(d, i) {
         return d[0];
       })
       .attr("font-size", 10)
@@ -2243,7 +2256,7 @@ class PcoaAnalysis extends Component {
       .attr("y", (d, i) => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
-      .attr("visibility", function (d, i) {
+      .attr("visibility", function(d, i) {
         return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
           ? "visible"
           : "hidden";
@@ -2256,7 +2269,7 @@ class PcoaAnalysis extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .text(function (d, i) {
+      .text(function(d, i) {
         return d[0];
       })
       .attr("font-size", 10)
@@ -2266,7 +2279,7 @@ class PcoaAnalysis extends Component {
       .attr("y", (d, i) => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
-      .attr("visibility", function (d, i) {
+      .attr("visibility", function(d, i) {
         return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
           ? "visible"
           : "hidden";
@@ -2275,11 +2288,20 @@ class PcoaAnalysis extends Component {
       .attr("dy", -8);
 
     textExit.remove();
-    let update = d3.select(".symbol-scatter").selectAll("path").data(taxaScore);
+    let update = d3
+      .select(".symbol-scatter")
+      .selectAll("path")
+      .data(taxaScore);
     let enter = update.enter();
     let exit = update.exit();
     update
-      .attr("d", d3.symbol().type(symbolIcon[chartSet.scatterSymbol]).size(50))
+      .attr(
+        "d",
+        d3
+          .symbol()
+          .type(symbolIcon[chartSet.scatterSymbol])
+          .size(50)
+      )
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -2300,7 +2322,13 @@ class PcoaAnalysis extends Component {
       .attr("fill-opacity", chartSet.scatterOpacity);
     enter
       .append("path")
-      .attr("d", d3.symbol().type(symbolIcon[chartSet.scatterSymbol]).size(50))
+      .attr(
+        "d",
+        d3
+          .symbol()
+          .type(symbolIcon[chartSet.scatterSymbol])
+          .size(50)
+      )
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -2334,7 +2362,7 @@ class PcoaAnalysis extends Component {
   scatterMouse = () => {
     const { startIndex, endIndex } = this.state;
     d3.selectAll(".symbol-scatter path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(100));
         d3.select(".svgtooltip")
           .html(
@@ -2348,7 +2376,7 @@ class PcoaAnalysis extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(50));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
@@ -3163,7 +3191,7 @@ class PcoaAnalysis extends Component {
                               disabled={
                                 chartSet.selectValue === "scatter"
                                   ? false
-                                  : chartType === "three"
+                                  : chartType !== "one"
                                   ? false
                                   : true
                               }
@@ -3202,7 +3230,7 @@ class PcoaAnalysis extends Component {
                               disabled:
                                 chartSet.selectValue === "scatter"
                                   ? false
-                                  : chartType === "three"
+                                  : chartType !== "one"
                                   ? false
                                   : true,
                               onChange: this.transparencyChange,

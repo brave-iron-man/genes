@@ -2528,6 +2528,7 @@ class PcoaAnalysis extends Component {
                             selectOptionsArr={lineShapeArr}
                             value={chartSet.lineShape}
                             labelName="线条形状"
+                            disabled={chartType !== "one" ? false : true}
                             defaulBool={true}
                             selectChartChange={value =>
                               this.selectChartChange(
@@ -2545,7 +2546,7 @@ class PcoaAnalysis extends Component {
                               step: 0.01,
                               value: chartSet.opacity,
                               labelName: "填充透明度",
-                              disabled: chartType === "three" ? false : true,
+                              disabled: chartType !== "one" ? false : true,
                               onChange: this.transparencyChange,
                               iconStyle: {
                                 marginLeft: 20
