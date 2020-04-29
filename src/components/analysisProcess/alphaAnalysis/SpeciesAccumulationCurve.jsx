@@ -39,15 +39,15 @@ const { Panel } = Collapse;
 const downloadType = {
   png: {
     type: "image/png",
-    filename: "column"
+    filename: "物种累积曲线"
   },
   pdf: {
     type: "application/pdf",
-    filename: "column"
+    filename: "物种累积曲线"
   },
   svg: {
     type: "image/svg+xml",
-    filename: "column"
+    filename: "物种累积曲线"
   }
 };
 const exportArr = [

@@ -75,6 +75,13 @@ const accountArr = [
   { name: "多样性测试技术支持", value: "mdexp_support" },
   { name: "开发测试技术支持", value: "test_support" }
 ];
+const supportArr =
+  location.origin === "https://www.genescloud.cn"
+    ? [{ name: "多样性技术支持", value: "md_support" }]
+    : [
+        { name: "多样性测试技术支持", value: "mdexp_support" },
+        { name: "开发测试技术支持", value: "test_support" }
+      ];
 const arr = [
   {
     txt: "选择产品类别",
@@ -163,11 +170,8 @@ const NewProject = props => {
     state.type === "editor" ? state.operator : "请选择"
   );
   // const [accArr, setAccArr] = useState(JSON.parse(JSON.stringify(accountArr)));
-  const [accArr, setAccArr] = useState([
-    // { name: "多样性技术支持", value: "md_support" },
-    { name: "多样性测试技术支持", value: "mdexp_support" },
-    { name: "开发测试技术支持", value: "test_support" }
-  ]);
+  const [accArr, setAccArr] = useState(supportArr);
+
   const [proArr, setProArr] = useState([]);
   const [tecArr, setTecArr] = useState([]);
   const [opeArr, setOpeArr] = useState([

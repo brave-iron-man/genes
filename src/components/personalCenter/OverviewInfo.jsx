@@ -549,9 +549,21 @@ export default class OverviewInfo extends Component {
                   <div className="progress-item1">
                     <div className="progress-bottom"></div>
                     <div
-                      className="progress-start"
+                      className={`progress-start${
+                        this.state.storage &&
+                        this.state.storage.percent >= "100%"
+                          ? " progress-end"
+                          : ""
+                      }`}
                       style={{
-                        width: this.state.storage && this.state.storage.percent
+                        width:
+                          this.state.storage &&
+                          this.state.storage.percent &&
+                          this.state.storage.percent >= "100%"
+                            ? "100%"
+                            : this.state.storage
+                            ? this.state.storage.percent
+                            : "0%"
                       }}
                     ></div>
 
@@ -559,12 +571,16 @@ export default class OverviewInfo extends Component {
                     {/* <div className="progress-start"></div> */}
                   </div>
                   <div className="progress-item2">
-                    {this.state.storage ? this.state.storage.percent : "0.00%"}
+                    {this.state.storage
+                      ? this.state.storage.percent >= "100%"
+                        ? "100%"
+                        : this.state.storage.percent
+                      : "0.00%"}
                   </div>
                 </div>
               </div>
             </div>
-            <div className="flow">
+            {/* <div className="flow">
               <div className="flow-padding">
                 <div className="title">数据流量</div>
                 <div className="size">
@@ -576,12 +592,12 @@ export default class OverviewInfo extends Component {
                   <div className="progress-item1">
                     <div className="progress-bottom"></div>
                     <div className=""></div>
-                    {/* <div className="progress-end"></div> */}
+                    <div className="progress-end"></div>
                   </div>
                   <div className="progress-item2">0%</div>
                 </div>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
         {/* 推荐、记录、进展tab */}

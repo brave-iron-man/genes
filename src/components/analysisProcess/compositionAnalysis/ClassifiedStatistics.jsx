@@ -53,15 +53,15 @@ const iconSelectedArr = [
 const downloadType = {
   png: {
     type: "image/png",
-    filename: "column"
+    filename: "分类单元数统计"
   },
   pdf: {
     type: "application/pdf",
-    filename: "column"
+    filename: "分类单元数统计"
   },
   svg: {
     type: "image/svg+xml",
-    filename: "column"
+    filename: "分类单元数统计"
   }
 };
 
@@ -817,7 +817,7 @@ class ClassifiedStatistics extends Component {
     let smap = [];
     let { level, process, treat, resultArr, runBool } = this.state;
     if (!resultArr.length || runBool) return;
-    
+
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       level: level,

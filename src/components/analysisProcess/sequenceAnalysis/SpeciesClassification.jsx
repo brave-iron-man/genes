@@ -54,15 +54,15 @@ const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 const downloadType = {
   png: {
     type: "image/png",
-    filename: "column"
+    filename: "物种分类学注释"
   },
   pdf: {
     type: "application/pdf",
-    filename: "column"
+    filename: "物种分类学注释"
   },
   svg: {
     type: "image/svg+xml",
-    filename: "column"
+    filename: "物种分类学注释"
   }
 };
 const exportArr = [

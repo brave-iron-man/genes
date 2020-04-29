@@ -26,7 +26,8 @@ import {
   checkBoxChangeMethod,
   dataReorganization,
   searchMethod,
-  debounce
+  debounce,
+  removeColPickMethod
 } from "../../../utils/tableMethods";
 import {
   SelectIconColumnComponent,
@@ -219,7 +220,7 @@ let lineShapeArr = [
     )
   }
 ];
-let chartSet = {
+const chartSet = {
   color_name: "first_color",
   xValue: "PC1",
   yValue: "PC2",
@@ -233,14 +234,14 @@ let chartSet = {
   scatterOpacity: 1,
   selectValue: "PCA"
 };
-let themeSet = {
+const themeSet = {
   main_title: "",
   main_title_font: "Arial",
   main_title_size: "13",
   main_title_color: "#000000"
 };
 
-let xAxisSet = {
+const xAxisSet = {
   x_title: "PC1",
   x_title_font: "Arial",
   x_title_size: "13",
@@ -250,7 +251,7 @@ let xAxisSet = {
   x_title_color: "#000000",
   x_text_color: "#000000"
 };
-let yAxisSet = {
+const yAxisSet = {
   y_title: "PC2",
   y_title_font: "Arial",
   y_title_size: "13",
@@ -381,6 +382,7 @@ class PcoaAnalysis extends Component {
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
+    removeColPickMethod();
   }
 
   resizeFn = () => {
@@ -442,6 +444,7 @@ class PcoaAnalysis extends Component {
         yAxisSet: { ...yAxisSet }
       },
       () => {
+        console.log(this.state.xAxisSet);
         if (value === "PCA") {
           this.chartUpdate();
         } else {
@@ -863,7 +866,7 @@ class PcoaAnalysis extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const { chartSet, themeSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -872,30 +875,53 @@ class PcoaAnalysis extends Component {
         if (obj_name === "chartSet") {
           chartSet[name] = `#${hex}`;
           d3.selectAll(".symbol-scatter path").attr("fill", `#${hex}`);
+          this.setState({
+            chartSet
+          });
         } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
           d3.select(".t-title-pca text").attr("fill", `#${hex}`);
+          this.setState({
+            themeSet
+          });
         } else if (obj_name === "xAxisSet") {
-          xAxisSet[name] = `#${hex}`;
-          if (name === "x_title_color") {
-            d3.select(".x-title-pca text").attr("fill", `#${hex}`);
+          this.state.xAxisSet[name] = `#${hex}`;
+          if (this.state.chartSet.selectValue === "PCA") {
+            if (name === "x_title_color") {
+              d3.select(".x-title-pca text").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".xAxis-pca text").attr("fill", `#${hex}`);
+            }
           } else {
-            d3.selectAll(".xAxis-pca text").attr("fill", `#${hex}`);
+            if (name === "x_title_color") {
+              d3.select(".x-title-scatter text").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".xAxis-scatter text").attr("fill", `#${hex}`);
+            }
           }
+          this.setState({
+            xAxisSet: this.state.xAxisSet
+          });
         } else {
-          yAxisSet[name] = `#${hex}`;
-          if (name === "y_title_color") {
-            d3.select(".y-title-pca text").attr("fill", `#${hex}`);
+          this.state.yAxisSet[name] = `#${hex}`;
+          if (this.state.chartSet.selectValue === "PCA") {
+            if (name === "y_title_color") {
+              d3.select(".y-title-pca text").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".yAxis-pca text").attr("fill", `#${hex}`);
+            }
           } else {
-            d3.selectAll(".yAxis-pca text").attr("fill", `#${hex}`);
+            if (name === "y_title_color") {
+              d3.select(".y-title-scatter text").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".yAxis-scatter text").attr("fill", `#${hex}`);
+            }
           }
+          this.setState({
+            yAxisSet: this.state.yAxisSet
+          });
         }
-        this.setState({
-          chartSet,
-          themeSet,
-          xAxisSet,
-          yAxisSet
-        });
+
         $(el).colpickHide();
       }
     });
@@ -2165,7 +2191,7 @@ class PcoaAnalysis extends Component {
       .attr(
         "transform",
         "translate(" +
-          scatterPadding.left +
+          (scatterPadding.left + 25) +
           ", " +
           (height - scatterPadding.top) +
           ")"
@@ -2176,7 +2202,11 @@ class PcoaAnalysis extends Component {
     d3.select(".yAxis-scatter")
       .attr(
         "transform",
-        "translate(" + scatterPadding.left + ", " + scatterPadding.top + ")"
+        "translate(" +
+          (scatterPadding.left + 25) +
+          ", " +
+          scatterPadding.top +
+          ")"
       )
       .call(syAxis);
   };
@@ -2400,7 +2430,7 @@ class PcoaAnalysis extends Component {
         (width - scatterPadding.left - scatterPadding.right) / 2 +
           scatterPadding.left
       )
-      .attr("y", `${height - 10}`)
+      .attr("y", `${height - 5}`)
       .attr("text-anchor", "middle")
       .attr("fill", `${xAxisSet.x_title_color}`)
       .attr("font-size", `${xAxisSet.x_title_size}`)
@@ -2415,7 +2445,7 @@ class PcoaAnalysis extends Component {
       // .attr("x", "10")
       // .attr("y", "51%")
       .attr("x", -height / 2)
-      .attr("y", "10")
+      .attr("y", "15")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
@@ -2636,7 +2666,7 @@ class PcoaAnalysis extends Component {
       size: [width, height]
     })
       .then(res => {
-        if (res.data.code === 200) {
+        if (res.data.errMsg === "ok") {
           window.location.href = res.data.file_url;
         } else {
           message.error("下载失败！");

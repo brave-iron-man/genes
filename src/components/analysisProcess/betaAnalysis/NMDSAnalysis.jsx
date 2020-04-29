@@ -2111,7 +2111,7 @@ class PcoaAnalysis extends Component {
       size: [width, height]
     })
       .then(res => {
-        if (res.data.code === 200) {
+        if (res.data.errMsg === "ok") {
           window.location.href = res.data.file_url;
         } else {
           message.error("下载失败！");
