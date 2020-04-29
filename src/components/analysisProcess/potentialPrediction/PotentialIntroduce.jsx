@@ -187,7 +187,7 @@ const PotentialIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>差异通路的物种组成</span>
+            <span>代谢通路的物种组成</span>
           </div>
           <div className="introduce-content">
             <div>
