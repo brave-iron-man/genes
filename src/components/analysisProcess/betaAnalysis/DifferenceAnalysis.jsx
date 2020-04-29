@@ -20,7 +20,8 @@ import {
   IconFoldComponent,
   CheckboxComponent,
   SelectIconColumnComponent,
-  valueArr
+  valueArr,
+  Transparency
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { differenceAnalysis_data } from "../../../utils/collapseData";
@@ -62,7 +63,8 @@ class DifferenceAnalysis extends Component {
       chartSet: {
         line_color: "#000000",
         add_border: true,
-        fill_color: "first_color"
+        fill_color: "first_color",
+        opacity: 1
       },
       themeSet: {
         main_title: "Distances to ",
@@ -214,6 +216,11 @@ class DifferenceAnalysis extends Component {
     const { chartSet } = this.state;
     chartSet[name] = value;
     this.differenceAnalysis();
+  };
+
+  transparencyChange = value => {
+    this.state.chartSet.opacity = value;
+    d3.selectAll(".path-line-detail").attr("fill-opacity", value);
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -678,6 +685,7 @@ class DifferenceAnalysis extends Component {
       .attr("fill", () => {
         return valueArr[this.state.chartSet.fill_color][index];
       })
+      .attr("fill-opacity", this.state.chartSet.opacity)
       .style("cursor", "pointer");
   };
 
@@ -1173,6 +1181,19 @@ class DifferenceAnalysis extends Component {
                             selectChartChange={value =>
                               this.selectChartChange(value, "fill_color")
                             }
+                          />
+                          <Transparency
+                            {...{
+                              min: 0,
+                              max: 1,
+                              step: 0.01,
+                              defaultValue: chartSet.opacity,
+                              // disabled: visible ? false : true,
+                              onChange: this.transparencyChange,
+                              iconStyle: {
+                                marginLeft: 48
+                              }
+                            }}
                           />
                           <CheckboxComponent
                             labelName="图表样式"

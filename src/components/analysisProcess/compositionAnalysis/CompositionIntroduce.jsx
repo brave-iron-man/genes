@@ -77,9 +77,9 @@ const CompositionIntroduce = () => {
             <span>Krona物种组成图</span>
           </div>
           <div className="introduce-content">
-            <div>分析软件：KronaTools (v2.7)</div>
+            {/* <div>分析软件：KronaTools (v2.7)</div> */}
             <div>
-              分析步骤：使用Krona软件 ({" "}
+              使用Krona软件(
               <a
                 target="_blank"
                 rel="noopener noreferrer"
@@ -87,8 +87,7 @@ const CompositionIntroduce = () => {
               >
                 https://github.com/marbl/Krona/wiki
               </a>
-              )进行群落分类学组成的交互展示(Ondov et al.,
-              2011)。相比于上述两种方法，Krona不仅可以对样本分类学组成进行可视化分析，更侧重于数据的交互展示。
+              )进行群落分类学组成的交互展示(Ondov et al., 2011)。
             </div>
           </div>
         </div>

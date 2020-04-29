@@ -131,13 +131,17 @@ const PotentialIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
+              使用归一化后的EC/KO/COG丰度表，计算样本间的Bray-Curtis距离(其他距离)矩阵，并对这些距离矩阵做
+              PCoA分析
+            </div>
+            {/* <div>
               由于功能单元(EC/KO)的数量往往也非常巨大，难以直接比较，我们同样也可以使用样本差异距离矩阵(默认采用Bray-Curtis距离)结合主坐标分析将样本功能差异在低维度展开。
             </div>
             <div>分析软件：R脚本，vegan包，ggplot2包</div>
             <div>
               分析步骤：使用归一化后的EC/KO丰度表，计算样本间的Bray-Curtis距离矩阵，并对这些距离矩阵做
               PCoA分析。
-            </div>
+            </div> */}
           </div>
         </div>
 

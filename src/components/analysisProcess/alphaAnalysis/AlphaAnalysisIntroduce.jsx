@@ -97,15 +97,12 @@ const AlphaAnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
-              物种累积曲线(Species accumulation
-              curves)与稀疏曲线类似，用于衡量和预测群落中物种丰富度随样本量扩大而增加的幅度，被广泛用于判断样本量是否足够并估计群落丰富度(Chao
-              and Shen,
-              2004)。一般而言，在样本量较少时，随着新样本的加入，将有较大可能性发现大量的新物种，此时曲线将呈现急剧上升的形态；当样本量已经较大时，此时群落中的ASV/OTU总数将不再随着新样本的加入而显著增加，曲线也将趋于平缓。因此，可以利用物种累积曲线判断样本量是否足够大：若曲线始终保持上升趋势，则表明样本量不足，需要扩大采样规模；反之，则表明样本量已足以反映群落的物种组成(建议在样本量不低于10个时分析)。
+              使用R脚本，对ASV/OTU丰度矩阵中每个样本所对应的ASV/OTU总数绘制Specaccum物种累积曲线。
             </div>
-            <div>分析软件：R脚本，vegan包</div>
+            {/* <div>分析软件：R脚本，vegan包</div>
             <div>
               方法步骤：使用R脚本，对ASV/OTU丰度矩阵中每个样本所对应的ASV/OTU总数绘制Specaccum物种累积曲线。
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -116,6 +113,11 @@ const AlphaAnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
+              将每个样本的ASV/OTU按其丰度从大到小沿横坐标依次排列后，将丰度值经Log2对数（Log10,
+              百分比,
+              无）转换作为纵坐标，在R软件中编写脚本绘制各样本及各样本组的丰度等级曲线。
+            </div>
+            {/* <div>
               与稀疏曲线不同，丰度等级曲线(Rank abundance
               curve)将每个样本中的ASV/OTU按其丰度大小沿横坐标依次排列，并以各自的丰度值为纵坐标，用折线或曲线将各ASV/OTU互相连接，从而反映各样本中ASV/OTU丰度的分布规律(详见{" "}
               <a
@@ -130,7 +132,7 @@ const AlphaAnalysisIntroduce = () => {
             <div>分析软件：R脚本，ggplot2包</div>
             <div>
               分析步骤:将每个样本的ASV/OTU按其丰度从大到小沿横坐标依次排列后，将丰度值经Log2对数转换作为纵坐标，在R软件中编写脚本绘制各样本及各样本组的丰度等级曲线。
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

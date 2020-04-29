@@ -32,6 +32,15 @@ const BetaAnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
+              关于qzv得描述： 使用抽平后的ASV/OTU表，调用“qiime diversity
+              core-metrics-phylogenetic”命令，计算四种差异距离矩阵，并对这些距离矩阵做
+              PCoA分析，输出QZV文件。将QZV文件拖入https://view.qiime2.org/相应区域可实现可视化，结果如下：
+            </div>
+            <div>
+              关于交互图得描述：
+              可使用R脚本将在R中进行PCoA分析，并将结果绘制成二维散点图
+            </div>
+            {/* <div>
               Beta多样性指数聚焦于不同生境间多样性的比较，也就是样本间的差异。事实上，每一个物种(ASV/OTU)在两个样本之间差异，即是反映这两个样本间群落差异的一个维度。而由于群落中物种的数量往往非常巨大，样本间群落的差异往往是多维度的，难以进行直接比较。此时，就需要相关算法对这个多维数据进行降维。不同的Beta多样性距离，其实就是采用了不同的算法(利用样本中物种(ASV/OTU)的丰度信息，特征/代表序列间的进化关系等)，来将多维度的物种数据降成一维数据——样本差异距离，从而在不同的角度表征这两个样本间的群落差异。常用的beta多样性距离如Jaccard距离(Jaccard，1908)，Bray-Curtis距离(Bray
               and Curtis, 1957)，unweighted UniFrac距离(Lozupone and Knight,
               2005)和weighted UniFrac距离(Lozupone and Knight,
@@ -64,7 +73,7 @@ const BetaAnalysisIntroduce = () => {
             </div>
             <div>
               也可使用R脚本将在R中进行PCoA分析，并将结果绘制成二维散点图。
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -75,13 +84,16 @@ const BetaAnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
+              使用R脚本对各个距离矩阵分别进行NMDS分析，并通过二维排序图描述群落样本的结构分布。
+            </div>
+            {/* <div>
               非量度多维尺度分析(NMDS)与上述PCoA分析类似，也是通过对样本距离矩阵作降维分解，简化数据结构，从而在特定距离尺度下描述样本的分布特征。与PCoA分析不同，NMDS分析不依赖于特征根和特征向量的计算，而是通过对样本距离进行等级排序，使样本在低维空间中的排序尽可能符合彼此之间的相似距离的远近关系(而非确切的距离数值)。因此，NMDS分析不受样本距离的数值影响，仅考虑彼此之间的大小关系，对于结构复杂的数据，排序结果可能更稳定。NMDS结果的应力值(Stress)越小越好，一般认为当该值小于0.2时，NMDS分析的结果较可靠(Legendre,
               1998)。
             </div>
             <div>分析软件：R脚本，vegan包，ggplot2包</div>
             <div>
               分析步骤:使用R脚本对各个距离矩阵分别进行NMDS分析，并通过二维排序图描述群落样本的结构分布
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -108,10 +120,13 @@ const BetaAnalysisIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>组间差异显著性分析</span>
+            <span>组间差异分析</span>
           </div>
           <div className="introduce-content">
             <div>
+              用4.1分析所获得的距离矩阵文件，通过python的scikit-bio计算，置换检验次数设为999，并分别设置检验方法为“permanova”，“anosim”，“permdisp”，调用PERMANOVA，Anosim和Permdisp算法检验各分组之间的差异显著性。通过R的vegan包计算，置换检验次数设为999，并分别设置检验方法为“adonis”，默认只计算本Treat的分组方式对距离矩阵方差的解释度(R2)及显著性(P)。
+            </div>
+            {/* <div>
               PCoA、NMDS等排序分析只是一种探索分析手段，并不是统计检验；对于排序图中呈现的分布规律，又或是聚类分析中所呈现的分组规律，我们需要使用检验手段进行验证。常用的有PERMANOVA，anosim和permdisp等，这里作简要介绍如下：
             </div>
             <div>
@@ -148,11 +163,11 @@ const BetaAnalysisIntroduce = () => {
                 https://view.qiime2.org/e
               </a>
               相应区域可实现可视化
-            </div>
+            </div> */}
           </div>
         </div>
 
-        <div className="modal-content">
+        {/* <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
             <span>Adonis差异分析</span>
@@ -169,7 +184,7 @@ const BetaAnalysisIntroduce = () => {
               adonis”命令，参数--p-permutations设为默认值999，默认只计算本Treat的分组方式对距离矩阵方差的解释度(R2)及显著性(P)。
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

@@ -243,7 +243,7 @@ class AbundanceGradeCurve extends Component {
         value +
           (this.state.scale == "none"
             ? ""
-            : this.state.scale == "precent"
+            : this.state.scale == "percent"
             ? "(%)"
             : `(${this.state.scale})`)
       );
@@ -418,11 +418,11 @@ class AbundanceGradeCurve extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([0, x_max_value]);
+      .domain([-20, x_max_value]);
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, y_max_value]);
+      .domain([-0.1, y_max_value]);
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
@@ -521,7 +521,7 @@ class AbundanceGradeCurve extends Component {
           yAxisSet.y_title +
           (this.state.scale == "none"
             ? ""
-            : this.state.scale == "precent"
+            : this.state.scale == "percent"
             ? "(%)"
             : `(${this.state.scale})`)
         );
@@ -861,11 +861,18 @@ class AbundanceGradeCurve extends Component {
         record: value
       });
     }
-    this.setState({
-      activeKey: "2",
-      recordValue: value
-    });
-    this.sequence(params);
+    this.setState(
+      {
+        activeKey: "2",
+        recordValue: value
+      },
+      () => {
+        if (value === "origin") {
+          this.state.scale = "log2";
+        }
+        this.sequence(params);
+      }
+    );
   };
 
   // 绘图导出或打印文件
@@ -1015,7 +1022,7 @@ class AbundanceGradeCurve extends Component {
                   <CollapseComponent collapseData={abundanceGradeCurve_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2">
+              <TabPane tab="分析设置" key="2" forceRender={true}>
                 <div className="right-process-overview">
                   <div className="form-container">
                     <AnalysisSetComponent
