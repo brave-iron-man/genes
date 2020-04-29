@@ -861,7 +861,7 @@ class StochasticAnalysis extends Component {
         let rectScaleMax = d3.max(dataMap.importanceData, d => {
           return d.value;
         });
-        margin["left"] = max * 7.5;
+        margin["left"] = max * 10;
 
         this.setState(
           {

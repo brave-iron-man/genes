@@ -147,7 +147,7 @@ class DifferentialPathway extends Component {
       const { clientWidth, clientHeight } = resize_node;
       const { chart_columns, margin, minHeight } = this.state;
       if (chart_columns.length <= 20) {
-        margin["right"] = 300;
+        margin["right"] = 280;
       } else if (chart_columns.length > 20 && chart_columns.length <= 40) {
         margin["right"] = 480;
       } else {
@@ -156,7 +156,7 @@ class DifferentialPathway extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth,
+            width: clientWidth * 0.9,
             height: (clientHeight - 120) * 1.5,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
@@ -1184,7 +1184,7 @@ class DifferentialPathway extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "差异通路的物种组成",
+      prefix: "代谢通路的物种组成",
       type: type,
       size: [this.state.width, this.state.height]
     }).then(res => {
@@ -1224,7 +1224,7 @@ class DifferentialPathway extends Component {
       <div className="analysis-container">
         <HeaderComponent
           firstTitle="功能潜能预测"
-          secondTitle="差异通路的物种组成"
+          secondTitle="代谢通路的物种组成"
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

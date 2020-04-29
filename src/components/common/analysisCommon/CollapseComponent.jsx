@@ -29,21 +29,68 @@ const CollapseComponent = props => {
               key={index + 1}
               style={customPanelStyle}
             >
-              {items.content.graphic_annotation ? (
+              {items.content.constructor === Array &&
+                items.content.map(data1 => {
+                  return (
+                    <div
+                      className="collapse-content-details"
+                      style={{ marginBottom: "5px" }}
+                    >
+                      {data1}
+                    </div>
+                  );
+                })}
+              {items.content.constructor === Object && (
                 <div>
                   <div
                     className="collapse-content-details"
                     style={{ marginBottom: "10px" }}
                   >
-                    <span className="text-tips">i</span>图注：
-                    {items.content.graphic_annotation}
+                    <span
+                      className="text-tips"
+                      style={{ marginBottom: "10px" }}
+                    >
+                      i
+                    </span>
+                    图注：
+                    {items.content.graphic_annotation.constructor === Array &&
+                      items.content.graphic_annotation.map(data2 => {
+                        return (
+                          <div style={{ marginBottom: "5px" }}>{data2}</div>
+                        );
+                      })}
+                    {items.content.graphic_annotation.constructor === String &&
+                      (items.content.graphic_annotation === "无" ? (
+                        items.content.graphic_annotation
+                      ) : (
+                        <div>{"1. " + items.content.graphic_annotation}</div>
+                      ))}
                   </div>
                   <div className="collapse-content-details">
-                    <span className="text-tips">i</span>表注：
-                    {items.content.table_notes}
+                    <span
+                      className="text-tips"
+                      style={{ marginBottom: "10px" }}
+                    >
+                      i
+                    </span>
+                    表注：
+                    {items.content.table_notes.constructor === Array &&
+                      items.content.table_notes.map(data2 => {
+                        return (
+                          <div style={{ marginBottom: "5px" }}>{data2}</div>
+                        );
+                      })}
+                    {items.content.table_notes.constructor === String &&
+                      (items.content.table_notes === "无" ? (
+                        items.content.table_notes
+                      ) : (
+                        <div>{"1. " + items.content.table_notes}</div>
+                      ))}
                   </div>
                 </div>
-              ) : (
+              )}
+
+              {items.content.constructor === String && (
                 <div className="collapse-content-details">{items.content}</div>
               )}
             </Panel>

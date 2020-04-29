@@ -57,9 +57,12 @@ const AnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
+              使用R脚本计算各样本以及各分类单元的聚类结果，以交互图的形式呈现：
+            </div>
+            {/* <div>
               为了进一步比较样本间的物种组成差异，实现对各样本的物种丰度分布趋势的展示，可以使用热图进行物种组成分析。研究中，一般常使用属水平的分类单元组成作为分析对象，因此我们默认使用平均丰度前50位的属的丰度数据绘制热图。热图的横、纵坐标可以按照特定的顺序进行的排列，如按照分类群的平均丰度、样本的采集时间等进行排序；也可根据类群间或者样本间的相关性绘制聚类树排序，即绘制聚类热图
             </div>
-            <div>分析软件：R脚本，pheatmap包； </div>
+            <div>分析软件：R脚本，pheatmap包； </div> */}
           </div>
         </div>
 
@@ -70,13 +73,16 @@ const AnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
+              使用R脚本计算各样本以及各分类单元的聚类结果，以交互图的形式呈现
+            </div>
+            {/* <div>
               在Beta多样性分析一章中，我们提到了PCoA相比于PCA更适合于生态数据的排序，这主要是由于微生物数据一般来说都非常复杂，物种(ASV/OTU)数远多于样本数，且常呈“长尾分布”，即高丰度物种较少，而大多数物种的丰度都极低；而PCA分析是基于物种丰度矩阵(欧式距离；PCoA分析则是基于样本距离矩阵)做降维处理的(Ramette,
               2007)，因此，物种数越多(维度越高)，其损失的信息就越多(特别是那些低丰度物种的差异信息)。然而相比于样本中的ASV/OTU数目，在特定分类水平下(如属)的物种数就减少很多了；这时，对于物种组成相对简单的研究样本(不建议特别复杂的样本使用，如土壤等)，我们或许可以尝试使用PCA分析，这一最常见的排序分析方法来展示样本(组)间的物种丰度组成差异。
             </div>
             <div>
               PCA分析设法将样本间的众多物种差异特征重新做线性组合，导出少数几个相互无关的的综合指标，使其尽可能多地保留原本的信息；这些指标便称为主成分。将主成分对原始数据中样本差异的解释比例排序，便得到了第一、二、三……主成分。依据各样本在这些主成分指标上的得分对其进行排序，便可以量化展示样本间物种组成的差异程度。
             </div>
-            <div>分析软件：R脚本，vegan包，ggplot2包等。</div>
+            <div>分析软件：R脚本，vegan包，ggplot2包等。</div> */}
           </div>
         </div>
 
@@ -141,6 +147,9 @@ const AnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
+              使用R脚本计算各样本以及各分类单元的聚类结果，以交互图的形式呈现：
+            </div>
+            {/* <div>
               寻找标志物的过程，其实就是模式识别的过程。之前介绍的PCA、层次聚类等分析方法，其实就属于无监督的模式识别方法。这里我们再介绍有监督的模式识别方法，即通过某种已知的样本关系(比如样本的来源，实验的分组)，尽可能地按照它们的变化规律提取原始数据中与之相关的变化模式，而不关注其它无关的数据信息。比如在LEfSe分析中使用的LDA分析就是一种基于监督的模式识别方法。
             </div>
             <div>
@@ -155,7 +164,7 @@ const AnalysisIntroduce = () => {
             <div>
               需要注意的是，PLS-DA或OPLS-DA更常见于代谢组学数据的分析中，对于一些微生物数据常出现的组间差异小、组内变异大(噪声大)的情况，二者的表现可能并不理想。此时，或许需要更为稳健和准确的手段，如下一小节提到的随机森林分析。因此，该方法并不是首选，但提供了一种分析的可能性。
             </div>
-            <div>分析软件：R脚本，muma包</div>
+            <div>分析软件：R脚本，muma包</div> */}
           </div>
         </div>
 
@@ -166,6 +175,10 @@ const AnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
+              分别使用未抽平的ASV/OTU表，以及分类水平在门、纲、目、科、属的分类单元丰度表，调用q2-sample-classifier中的“classify_samples_ncv”函数进行巢式分层交叉检验分析。当最大分组样本数不少于12时，进行10倍交叉检验(10-fold
+              cross-validations)；当最大分组样本数小于12且大于等于7时，进行5倍交叉检验；最大分组样本数小于7时，设置交叉检验倍数为该值减2。
+            </div>
+            {/* <div>
               LDA和OPLS-DA分析其实都可以归类为有监督的机器学习算法，当然在使用中，我们更强调了它们的物种重要性指标，即寻找标志物种。而寻找标志物种的目的之一就在于建立样本分类器。QIIME2就介绍了许多适用于多种组学数据的机器学习方法(machine-learning
               methods)，包括：ExtraTreesClassifier、LinearSVC、AdaBoostClassifier、SVC、GradientBoostingClassifier、KneighborsClassifier和RandomForestClassifier。这里我们选用默认的随机森林(Random
               Forests)(Breiman,
@@ -218,7 +231,7 @@ const AnalysisIntroduce = () => {
                 https://view.qiime2.org/
               </a>
               相应区域查看。为了更直观得展示物种的重要性排序，可绘制带柱状图的热图。
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

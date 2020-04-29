@@ -656,7 +656,7 @@ class MetagenomeSeq extends Component {
                 <div
                   className="project-overview"
                   style={{
-                    minHeight: "400px"
+                    minHeight: "500px"
                   }}
                 >
                   {/* <div className="image-container">

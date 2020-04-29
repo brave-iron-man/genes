@@ -3,11 +3,13 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
+import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+import { krona_data } from "../../../utils/collapseData";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -26,7 +28,7 @@ class Krona extends Component {
       treat: "",
       recordValue: "origin",
       newPlan: true,
-      activeKey: "2",
+      activeKey: "1",
       resultArr: [],
       renameArr: [],
       renameVisible: false,
@@ -198,7 +200,9 @@ class Krona extends Component {
               }}
             >
               <TabPane tab="图表说明" key="1">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <CollapseComponent collapseData={krona_data} />
+                </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">

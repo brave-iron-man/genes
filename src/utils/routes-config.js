@@ -492,7 +492,7 @@ const AnalysisProcessRoutes = [
       },
       {
         path: "/differentialPathway",
-        name: "差异通路的物种组成",
+        name: "代谢通路的物种组成",
         key: "differentialPathway",
         selected: false
       }
