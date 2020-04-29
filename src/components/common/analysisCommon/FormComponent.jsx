@@ -10,7 +10,7 @@ import {
   Tooltip
 } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
-import { IconFontSymbol } from "../IconFontComponent";
+import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import $ from "jquery";
 
 const fontSize = { fontSize: "45px" };
@@ -1626,6 +1626,22 @@ class RadioAnalysisComponent extends Component {
             })}
           </Radio.Group>
         )}
+
+        {this.props.tipContents && (
+          <Tooltip title={this.props.tipContents}>
+            <span
+              style={{
+                marginLeft: "10px",
+                cursor: "pointer",
+                color: "#cccccc",
+                position: "relative",
+                top: "0px"
+              }}
+            >
+              <IconFont icon="icon-doubt" />
+            </span>
+          </Tooltip>
+        )}
       </div>
     );
   }
@@ -1660,6 +1676,21 @@ class InputAddonAnalysisComponent extends Component {
           placeholder={placeholder ? placeholder : ""}
           disabled={isDisabled ? true : false}
         />
+        {this.props.tipContents && (
+          <Tooltip title={this.props.tipContents}>
+            <span
+              style={{
+                marginLeft: "10px",
+                cursor: "pointer",
+                color: "#cccccc",
+                position: "relative",
+                top: "5px"
+              }}
+            >
+              <IconFont icon="icon-doubt" />
+            </span>
+          </Tooltip>
+        )}
       </div>
     );
   }

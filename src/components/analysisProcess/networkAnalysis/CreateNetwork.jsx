@@ -969,6 +969,7 @@ class CreateNetwork extends Component {
                       labelName="物种"
                       leftTip="丰度低于"
                       placeholder="[3,30]"
+                      tipContents="去除丰度低于设定值的ASV/OTU。"
                     />
                     <InputAddonAnalysisComponent
                       inputValue={otu_freq}
@@ -978,6 +979,7 @@ class CreateNetwork extends Component {
                       labelName=""
                       leftTip="频数低于"
                       placeholder="[5,20]"
+                      tipContents="去除样品中出现次数低于设定值的ASV/OTU。"
                     />
 
                     <span
@@ -999,6 +1001,8 @@ class CreateNetwork extends Component {
                       ]}
                       radioChange={value => this.radioChange(value, "auto_r")}
                       isValue={true}
+                      tipContents="自动取值：根据RMT确定相似度阈值。如果RMT未能确定，使用0.6作为正/负相关 的相似度阈值。
+                      手动输入：自定义相似度阈值。 "
                     />
                     {!auto_r && (
                       <InputAddonAnalysisComponent

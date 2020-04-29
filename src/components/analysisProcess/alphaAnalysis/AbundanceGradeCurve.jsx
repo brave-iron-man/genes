@@ -140,7 +140,7 @@ class AbundanceGradeCurve extends Component {
         let minHeight = this.state.minHeight;
         this.setState(
           {
-            width: clientWidth * 0.95,
+            width: clientWidth * 0.9,
             height: minHeight ? minHeight - 25 : clientHeight - 135,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },

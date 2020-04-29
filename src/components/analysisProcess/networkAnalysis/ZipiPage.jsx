@@ -1015,6 +1015,7 @@ class ZipiPage extends Component {
                       }}
                       labelName="单元数目"
                       placeholder="1~10范围内的整数"
+                      tipContents="对丰度最高的n个分类单元的节点着色"
                     />
                   </div>
                 </div>
