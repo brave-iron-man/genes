@@ -153,14 +153,11 @@ const levelArr = [
   "none"
 ];
 const markerLevel = value => {
-  console.log(value);
   let index = levelArr.indexOf(value);
   if (value === "none") {
-    console.log(levelArr.slice(0, index));
     return levelArr.slice(0, index);
   } else {
     index = index + 1;
-    console.log(levelArr.slice(0, index));
     return levelArr.slice(0, index);
   }
 };
@@ -1410,6 +1407,7 @@ class GraPhlAn extends Component {
                           <div>分枝顶点</div>
                           <SelectComponent
                             labelName="展示水平"
+                            defaulBool={true}
                             selectOptionsArr={[...markerLevel(taxGlom), "none"]}
                             value={chartSet.tip_type}
                             selectChartChange={value =>
