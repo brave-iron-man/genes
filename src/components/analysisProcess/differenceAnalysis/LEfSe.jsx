@@ -74,6 +74,7 @@ class LEfSe extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      xls_url: "",
       selectValue: "first_image",
       project_id:
         store.getState().paramData.param_data &&
@@ -899,6 +900,7 @@ class LEfSe extends Component {
             png_url: res.data.result.png_url,
             pdf_url: res.data.result.pdf_url,
             svg_url: res.data.result.svg_url,
+            xls_url: res.data.result.xls_url,
             reSet: true,
             loading: false,
             columns: originalResponse.columns,
@@ -1241,7 +1243,12 @@ class LEfSe extends Component {
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="LEfse分析表"
+                    downloadOptions={[
+                      {
+                        down_format: "xls",
+                        down_url: this.state.xls_url
+                      }
+                    ]}
                   />
                   <TableComponent
                     columns={columns}

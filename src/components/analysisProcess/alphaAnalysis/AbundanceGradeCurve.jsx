@@ -966,7 +966,7 @@ class AbundanceGradeCurve extends Component {
                   </div>
                 </div>
               </TabPane>
-              <TabPane
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -979,7 +979,7 @@ class AbundanceGradeCurve extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  {/* <TableTitleComponent
+                  <TableTitleComponent
                     title="丰度等级统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
@@ -995,13 +995,13 @@ class AbundanceGradeCurve extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
-                  /> */}
+                  />
                   <div className="no-table">
                     <img src={require("../../../image/no_data.png")} />
                     <div className="bottom-text">暂无表格数据</div>
                   </div>
                 </div>
-              </TabPane>
+              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">
