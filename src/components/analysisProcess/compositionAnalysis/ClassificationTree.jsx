@@ -56,7 +56,7 @@ const exportArr = [
   }
 ];
 const valueName = {
-  first_color: "Science",
+  first_color: "AAAS",
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
@@ -65,7 +65,7 @@ const valueName = {
   seventh_color: "NPG"
 };
 const nameValue = {
-  Science: "first_color",
+  AAAS: "first_color",
   Lancet: "second_color",
   NEJM: "third_color",
   JAMA: "fourth_color",
@@ -75,7 +75,7 @@ const nameValue = {
 };
 const chartSet = {
   color_type: "group",
-  color_name1: "Science",
+  color_name1: "AAAS",
   color_name2: "NPG",
   top: "10",
   taxa_italic: "italic",
@@ -202,6 +202,7 @@ class ClassificationTree extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     const { chartSet, legendSet } = this.state;
+    console.log(value);
     if (obj_name === "chartSet") {
       if (name === "top") {
         if (value.length && !reD.test(value)) {
@@ -214,7 +215,7 @@ class ClassificationTree extends Component {
           chartSet.top = "10";
           legendSet.legend_title1 = "Group";
         } else {
-          chartSet.color_name1 = "Science";
+          chartSet.color_name1 = "AAAS";
           legendSet.legend_title1 = "Taxa";
         }
       }
@@ -226,6 +227,7 @@ class ClassificationTree extends Component {
     } else if (obj_name === "legendSet") {
       legendSet[name] = value;
     }
+    console.log(chartSet);
     this.setState({
       chartSet,
       legendSet

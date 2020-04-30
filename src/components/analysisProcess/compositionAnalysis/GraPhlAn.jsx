@@ -70,7 +70,7 @@ const flatArr = [
 ];
 
 const valueName = {
-  first_color: "Science",
+  first_color: "AAAS",
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
@@ -79,7 +79,7 @@ const valueName = {
   seventh_color: "NPG"
 };
 const nameValue = {
-  Science: "first_color",
+  AAAS: "first_color",
   Lancet: "second_color",
   NEJM: "third_color",
   JAMA: "fourth_color",
@@ -98,7 +98,7 @@ const chartSet = {
   bar: "abund",
   bar_type: "phylum",
   bar_top: "10",
-  bar_fil: "Science",
+  bar_fil: "AAAS",
   bar_fil_other: "#808080",
   tip_type: "genus",
   tip_top: "10",
