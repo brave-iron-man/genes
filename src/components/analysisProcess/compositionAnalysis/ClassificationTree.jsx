@@ -403,9 +403,7 @@ class ClassificationTree extends Component {
       message.warn("请填写正确的分类单元标签字号比例！");
       return;
     }
-    this.setState({
-      runBool: true
-    });
+
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -426,6 +424,9 @@ class ClassificationTree extends Component {
       message.warn("分组不能空！");
       return;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson(processApi.taxa_tree, {
       project_id: this.project_id,
       treat: treat,

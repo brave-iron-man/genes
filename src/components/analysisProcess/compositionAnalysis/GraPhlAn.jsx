@@ -153,11 +153,14 @@ const levelArr = [
   "none"
 ];
 const markerLevel = value => {
+  console.log(value);
   let index = levelArr.indexOf(value);
   if (value === "none") {
+    console.log(levelArr.slice(0, index));
     return levelArr.slice(0, index);
   } else {
     index = index + 1;
+    console.log(levelArr.slice(0, index));
     return levelArr.slice(0, index);
   }
 };
@@ -196,6 +199,7 @@ class GraPhlAn extends Component {
       calculation: "sample",
       selected: [...selected],
       branch_select: "default",
+      taxGlom: "genus",
       img_data: "",
       download: {},
       otu_url: "",
@@ -578,6 +582,7 @@ class GraPhlAn extends Component {
       top,
       tip_glpm,
       tax_glom,
+      taxGlom,
       calculation,
       chartSet,
       themeSet,
@@ -637,9 +642,7 @@ class GraPhlAn extends Component {
       message.error("请输入正确的模块间距！");
       return;
     }
-    this.setState({
-      runBool: true
-    });
+
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -661,7 +664,10 @@ class GraPhlAn extends Component {
       message.warn("分组不能为空！");
       return;
     }
-
+    this.setState({
+      runBool: true
+    });
+    chartSet.tip_type = tax_glom;
     handleFetchPostJson(processApi.phy_tree, {
       project_id: this.project_id,
       treat: treat,
@@ -701,12 +707,16 @@ class GraPhlAn extends Component {
           message.error(res.data.message);
         }
         this.setState({
-          runBool: false
+          chartSet,
+          runBool: false,
+          taxGlom: tax_glom
         });
       })
       .catch(err => {
         this.setState({
-          runBool: false
+          chartSet,
+          runBool: false,
+          taxGlom: tax_glom
         });
         message.error("运行失败，请重新提交！");
       });
@@ -716,7 +726,9 @@ class GraPhlAn extends Component {
   phytreeRecord = (params, type) => {
     let markerNameArr = ["none"];
     let obj = type
-      ? {}
+      ? {
+          chartSet: this.state.chartSet
+        }
       : {
           chartSet: { ...chartSet },
           themeSet: { ...themeSet },
@@ -727,7 +739,10 @@ class GraPhlAn extends Component {
         };
     handleFetchPostJson(processApi.phytree_record, params)
       .then(res => {
+        // tip_type
+
         if (res.data && res.data.code === 2000) {
+          obj.chartSet.tip_type = res.data.tax_glom;
           let download = {
             png: res.data.result.png_url,
             pdf: res.data.result.pdf_url,
@@ -737,6 +752,7 @@ class GraPhlAn extends Component {
           let taxData = res.data.result.tax.tax_data || [];
           let otuTable = dataReorganization(otuData);
           let taxTable = dataReorganization(taxData);
+          this.state.chartSet.tip_type = res.data.tax_glom;
           this.setState(
             {
               ...obj,
@@ -750,6 +766,7 @@ class GraPhlAn extends Component {
               tre_url: res.data.result.tre_url,
               tip_glpm: res.data.tip_glpm.toString(),
               tax_glom: res.data.tax_glom,
+              taxGlom: res.data.tax_glom,
               calculation: res.data.calculation,
               branch_select: "default",
               columns: otuTable.columns,
@@ -991,6 +1008,7 @@ class GraPhlAn extends Component {
       top,
       tip_glpm,
       tax_glom,
+      taxGlom,
       calculation,
       tableTitle,
       plainOptions,
@@ -1257,6 +1275,7 @@ class GraPhlAn extends Component {
                     <div style={{ marginTop: 15 }}>
                       <SelectAnalysisComponent
                         value={tax_glom}
+                        isValue={true}
                         selectOptionsArr={[
                           "phylum",
                           "class",
@@ -1391,10 +1410,7 @@ class GraPhlAn extends Component {
                           <div>分枝顶点</div>
                           <SelectComponent
                             labelName="展示水平"
-                            selectOptionsArr={[
-                              ...markerLevel(tax_glom),
-                              "none"
-                            ]}
+                            selectOptionsArr={[...markerLevel(taxGlom), "none"]}
                             value={chartSet.tip_type}
                             selectChartChange={value =>
                               this.selectChartChange(
@@ -1592,10 +1608,7 @@ class GraPhlAn extends Component {
                           <div>标记顶点</div>
                           <SelectComponent
                             labelName="标记水平"
-                            selectOptionsArr={[
-                              ...markerLevel(tax_glom),
-                              "none"
-                            ]}
+                            selectOptionsArr={[...markerLevel(taxGlom), "none"]}
                             value={chartSet.marker_level}
                             selectChartChange={value =>
                               this.selectChartChange(
@@ -1785,7 +1798,7 @@ class GraPhlAn extends Component {
                           <SelectComponent
                             labelName="着色模式"
                             selectOptionsArr={[
-                              ...markerLevel(tax_glom),
+                              ...markerLevel(taxGlom),
                               "abund"
                             ]}
                             value={chartSet.bar_type}
