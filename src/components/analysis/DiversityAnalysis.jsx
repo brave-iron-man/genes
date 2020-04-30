@@ -14,20 +14,56 @@ let timer = null;
 // 结果示例
 const result = [
   {
-    title: "分类学注释结果统计图",
-    img: require("./../../image/analysis_statistics.png")
+    title: "分类等级树",
+    img: require("./../../image/classification_tree.jpg")
   },
   {
-    title: "OTU 韦恩图",
-    img: require("./../../image/analysis_venn.png")
+    title: "进化树分析",
+    img: require("./../../image/evo_tree_analysis.jpg")
   },
   {
-    title: "NMDS二维排序图",
-    img: require("./../../image/analysis_sort.png")
+    title: "Beta多样性层次聚类分析",
+    img: require("./../../image/clustering_analysis.jpg")
   },
   {
-    title: "物种组成热图",
-    img: require("./../../image/analysis_heatmap.png")
+    title: "随机森林分析",
+    img: require("./../../image/forest_analysis.jpg")
+  },
+  {
+    title: "关联网络的模块化分析",
+    img: require("./../../image/modular_analysis.jpg")
+  },
+  {
+    title: "PICRUSt2预测代谢通路的物种组成分析",
+    img: require("./../../image/spe_composition_analysis.jpg")
+  }
+];
+
+const featureArr = [
+  {
+    title: "基于QIIME2 突破QIIME2",
+    children: [
+      "本可视化系统以QIIME2为内核，完美支持目前最新最前沿的微生物组分析方法，共包含序列处理分析、物种组成分析、Alpha/Beta多样性分析、网络分析和功能预测等7大模块，数十种最前沿的分析内容。同时，我们提供QIIME2原生的qzv文件在线下载，并率先实现在线交互分析，使分析结果呈现更加形象、直观！全新的交互分析流程，给您不一样的酷炫体验！"
+    ]
+  },
+  {
+    title: "分组方案 任意调整",
+    children: [
+      "本可视化系统可根据大家需要，随心创建分组方案，自由选择分组样品，灵活设置分析参数，在派森诺基因云做分析就是这么任性！"
+    ]
+  },
+  {
+    title: "图表丰富 交互炫酷",
+    children: [
+      "本可视化系统包含条形图、韦恩图、热图、网络图等多种交互图表类型，多种图表样式还能自由快速切换哦！图形结果支持png、pdf等多种常见高清/无损图像格式导出，图片查看还支持全屏、缩放、360度旋转。您还可以轻松享受Nature、Science等国际顶级期刊的专业配色方案、一键式快速出图，让您的科研成果从此惊艳世界！我们还贴心地提供了数据排序、搜索、导出等多种功能，让您的分析眼中有图，心中有数！",
+      "此外，我们还精心设计了三栏式布局：左侧导航栏可直达每个分析模块；中间的图表展示栏让您的结果永远在C位；右侧的参数设置栏，让您的分析调整随心所欲！"
+    ]
+  },
+  {
+    title: "样品名修改 实时响应",
+    children: [
+      "本平台分析系统交互分析图中，样品名可以实时修改，让您的结果图片调整更加灵活。"
+    ]
   }
 ];
 class DiversityAnalysis extends Component {
@@ -221,34 +257,49 @@ class DiversityAnalysis extends Component {
               key="1"
             >
               <div className="da-footer-feature">
-                <ul className="daf-feature-ul">
-                  <li className="daf-feature-ul-title">1. 分析流程全面完整</li>
-                  <li className="daf-feature-ul-txt">
-                    数据类型：支持单个或多个样本分组数据；支持原始数据及各个步骤的中间结果
+                {featureArr.map((item, index) => (
+                  <ul className="daf-feature-ul" key={item.title}>
+                    <li className="daf-feature-ul-title">
+                      {index + 1}. {item.title}
+                    </li>
+                    {item.children.map((val, i) => (
+                      <li className="daf-feature-ul-txt" key={val}>
+                        {val}
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+                {/* <ul className="daf-feature-ul">
+                  <li className="daf-feature-ul-title">
+                    1. 基于QIIME2 突破QIIME2
                   </li>
                   <li className="daf-feature-ul-txt">
-                    数据分析：包含OTU筛选,
-                    组成分析，alpha/beta多样性等多个完整的分析流程。
+                    本可视化系统以QIIME2为内核，完美支持目前最新最前沿的微生物组分析方法，共包含序列处理分析、物种组成分析、Alpha/Beta多样性分析、网络分析和功能预测等7大模块，数十种最前沿的分析内容。同时，我们提供QIIME2原生的qzv文件在线下载，并率先实现在线交互分析，使分析结果呈现更加形象、直观！全新的交互分析流程，给您不一样的酷炫体验！
+                  </li>
+                </ul>
+                <ul className="daf-feature-ul">
+                  <li className="daf-feature-ul-title">2. 分组方案 任意调整</li>
+                  <li className="daf-feature-ul-txt">
+                    本可视化系统可根据大家需要，随心创建分组方案，自由选择分组样品，灵活设置分析参数，在派森诺基因云做分析就是这么任性！
                   </li>
                 </ul>
                 <ul className="daf-feature-ul">
-                  <li className="daf-feature-ul-title">2. 数据展示形式多样</li>
+                  <li className="daf-feature-ul-title">3. 图表丰富 交互炫酷</li>
                   <li className="daf-feature-ul-txt">
-                    包含散点图、条形图、饼图、折线图、韦恩图、箱线图、热图、聚类图、网络图等多种图表种类;图形结果支持多种格式导出。
+                    本可视化系统包含条形图、韦恩图、热图、网络图等多种交互图表类型，多种图表样式还能自由快速切换哦！图形结果支持png、pdf等多种常见高清/无损图像格式导出，图片查看还支持全屏、缩放、360度旋转。您还可以轻松享受Nature、Science等国际顶级期刊的专业配色方案、一键式快速出图，让您的科研成果从此惊艳世界！我们还贴心地提供了数据排序、搜索、导出等多种功能，让您的分析眼中有图，心中有数！
+                  </li>
+                  <li className="daf-feature-ul-txt">
+                    此外，我们还精心设计了三栏式布局：左侧导航栏可直达每个分析模块；中间的图表展示栏让您的结果永远在C位；右侧的参数设置栏，让您的分析调整随心所欲！
                   </li>
                 </ul>
                 <ul className="daf-feature-ul">
-                  <li className="daf-feature-ul-title">3. 分析调整自由灵活</li>
-                  <li className="daf-feature-ul-txt">
-                    分析数据和内容可自由选择；
+                  <li className="daf-feature-ul-title">
+                    4. 样品名修改 实时响应
                   </li>
                   <li className="daf-feature-ul-txt">
-                    图表样式可个性化交互调整；
+                    本平台分析系统交互分析图中，样品名可以实时修改，让您的结果图片调整更加灵活。
                   </li>
-                  <li className="daf-feature-ul-txt">
-                    报告模块灵活选择进行导出。
-                  </li>
-                </ul>
+                </ul> */}
               </div>
             </TabPane>
             <TabPane
@@ -261,7 +312,7 @@ class DiversityAnalysis extends Component {
               key="2"
             >
               <div className="da-footer-process">
-                <ul className="daf-process-ul">
+                {/* <ul className="daf-process-ul">
                   <li>
                     <span>1)&nbsp;</span>
                     首先对高通量测序的原始下机数据根据序列质量进行初步筛查；对问题样本进行重测、补测。
@@ -304,10 +355,11 @@ class DiversityAnalysis extends Component {
                     <span>10)&nbsp;</span>
                     在以上结果的基础上，绘制具备论文发表水准的图表，并进行统计检验分析，分析结果文档可参见附录。
                   </li>
-                </ul>
+                </ul> */}
                 <div className="daf-process-img">
                   <img
-                    src={require("../../image/result.png")}
+                    src={require("../../image/analysis-process.png")}
+                    // src={require("../../image/result.png")}
                     style={{ width: "60%" }}
                   />
                 </div>
@@ -351,10 +403,14 @@ class DiversityAnalysis extends Component {
               key="4"
             >
               <div className="da-footer-record">
-                <div className="daf-record-item1">版本V1</div>
+                <div className="daf-record-item1">
+                  版本{this.state.analysis && this.state.analysis.app_version}
+                </div>
                 <div className="daf-record-item2">
                   <span>更新时间：</span>
-                  <span>待发布</span>
+                  <span>
+                    {this.state.analysis && this.state.analysis.app_createtime}
+                  </span>
                 </div>
                 <div className="daf-record-item3">
                   <span>更新说明：</span>
