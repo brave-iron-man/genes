@@ -138,7 +138,7 @@ class MetabolicPathwayAnalysis extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.getTreatData(this.state.base_record);
+    this.getTreatData(this.state.base_record, "origin");
 
     handleFetchPostJson("imdiv/pic2_rlist/", {
       project_id: this.state.project_id
@@ -245,7 +245,7 @@ class MetabolicPathwayAnalysis extends Component {
 
   getTreatData = (value, type) => {
     let params;
-    if (value === "origin") {
+    if (type === "origin") {
       params = {
         project_id: this.state.project_id
       };
@@ -258,7 +258,7 @@ class MetabolicPathwayAnalysis extends Component {
 
     handleFetchPostJson("imdiv/pic2_treat/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        if (value === "origin") {
+        if (type === "origin") {
           const groupList = res.data.treat_detail;
           const detailArr = ["请选择"];
           groupList[0][Object.keys(groupList[0])[0]].forEach(item => {
@@ -305,7 +305,11 @@ class MetabolicPathwayAnalysis extends Component {
         ].treat_detail
       },
       () => {
-        this.getTreatData(value, "select");
+        if (value == "origin") {
+          this.getTreatData(value, "origin");
+        } else {
+          this.getTreatData(value, "select");
+        }
       }
     );
   };
@@ -936,7 +940,12 @@ class MetabolicPathwayAnalysis extends Component {
               reSet: false
             });
             this.resizeChange();
-            this.getTreatData(res.data.base_record);
+            this.getTreatData(
+              res.data.base_record,
+              res.data.base_record == null || res.data.base_record === "origin"
+                ? "origin"
+                : "select"
+            );
           }
         );
       } else {

@@ -390,11 +390,11 @@ class ClassificationAnalysis extends Component {
         backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
         backupSamples1.splice(backupSamples.indexOf("Others"), 1);
 
-        if (backupEventsArr1.length <= 20) {
+        if (backupEventsArr1.length <= 21) {
           margin["right"] = 230;
         } else if (
-          backupEventsArr1.length > 20 &&
-          backupEventsArr1.length <= 40
+          backupEventsArr1.length > 21 &&
+          backupEventsArr1.length <= 42
         ) {
           margin["right"] = 300;
         } else {
@@ -770,8 +770,6 @@ class ClassificationAnalysis extends Component {
         "transform",
         `translate(${width - margin.right + 10},50)`
       );
-      console.log(eventsArr);
-      let arr = eventsArr.concat(eventsArr);
       for (let i = 0; i < eventsArr.length; i++) {
         let legend_items = legend
           .append("g")
@@ -781,21 +779,21 @@ class ClassificationAnalysis extends Component {
         legend_items
           .append("rect")
           .attr("x", () => {
-            if (i <= 19) {
+            if (i <= 20) {
               return 0;
-            } else if (i > 19 && i <= 39) {
+            } else if (i > 20 && i <= 40) {
               return 160;
             } else {
               return 320;
             }
           })
           .attr("y", () => {
-            if (i <= 19) {
+            if (i <= 20) {
               return 11 * i + 4 * i;
-            } else if (i > 19 && i <= 39) {
-              return 11 * (i - 20) + 4 * (i - 20);
+            } else if (i > 20 && i <= 40) {
+              return 11 * (i - 21) + 4 * (i - 21);
             } else {
-              return 11 * (i - 40) + 4 * (i - 40);
+              return 11 * (i - 41) + 4 * (i - 41);
             }
           })
           .attr("width", 11)
@@ -804,21 +802,21 @@ class ClassificationAnalysis extends Component {
         legend_items
           .append("text")
           .attr("x", () => {
-            if (i <= 19) {
+            if (i <= 20) {
               return 15;
-            } else if (i > 19 && i <= 39) {
+            } else if (i > 20 && i <= 40) {
               return 175;
             } else {
               return 335;
             }
           })
           .attr("y", () => {
-            if (i <= 19) {
+            if (i <= 20) {
               return 11 * i + 4 * i + 10;
-            } else if (i > 19 && i < 39) {
-              return 11 * (i - 20) + 4 * (i - 20) + 10;
+            } else if (i > 20 && i <= 40) {
+              return 11 * (i - 21) + 4 * (i - 21) + 10;
             } else {
-              return 11 * (i - 40) + 4 * (i - 40) + 10;
+              return 11 * (i - 41) + 4 * (i - 41) + 10;
             }
           })
           .text(eventsArr[i])
@@ -1087,11 +1085,11 @@ class ClassificationAnalysis extends Component {
           }
         });
         const margin = this.state.margin;
-        if (res.data.table.plot_data.columns.length <= 20) {
+        if (res.data.table.plot_data.columns.length <= 21) {
           margin["right"] = 230;
         } else if (
-          res.data.table.plot_data.columns.length > 20 &&
-          res.data.table.plot_data.columns.length <= 40
+          res.data.table.plot_data.columns.length > 21 &&
+          res.data.table.plot_data.columns.length <= 42
         ) {
           margin["right"] = 300;
         } else {

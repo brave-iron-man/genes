@@ -1042,7 +1042,7 @@ class SparseCurve extends Component {
                   <div className="charts"></div>
                 </div>
               </TabPane>
-              <TabPane
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -1060,7 +1060,7 @@ class SparseCurve extends Component {
                     <div className="bottom-text">暂无表格数据</div>
                   </div>
                 </div>
-              </TabPane>
+              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">

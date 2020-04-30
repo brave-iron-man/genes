@@ -189,7 +189,10 @@ class MetabolicPathway extends Component {
               (chartData.length - 1) * cellHeight +
               margin.top +
               margin.bottom,
-            scale_num: clientWidth * 0.05,
+            scale_num:
+              this.state.types == "abund"
+                ? clientWidth * 0.05
+                : clientWidth * 0.09,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
@@ -953,8 +956,10 @@ class MetabolicPathway extends Component {
 
         if (res.data.method == "abund") {
           xAxisSet["x_title"] = "Relative Abundance";
+          this.state.types = "abund";
         } else {
           xAxisSet["x_title"] = "Count";
+          this.state.types = "counts";
         }
 
         this.setState(
