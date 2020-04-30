@@ -201,7 +201,7 @@ class ClassificationTree extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    const { chartSet, legendSet } = this.state;
+    const { chartSet, legendSet, unitSet } = this.state;
     console.log(value);
     if (obj_name === "chartSet") {
       if (name === "top") {
@@ -226,10 +226,13 @@ class ClassificationTree extends Component {
       }
     } else if (obj_name === "legendSet") {
       legendSet[name] = value;
+    } else if (obj_name === "unitSet") {
+      console.log(name);
+      unitSet[name] = value;
     }
-    console.log(chartSet);
     this.setState({
       chartSet,
+      unitSet,
       legendSet
     });
   };
@@ -1135,7 +1138,7 @@ class ClassificationTree extends Component {
                             selectOptionsArr={["sans", "serif", "mono"]}
                             value={unitSet.label_font}
                             selectChartChange={value =>
-                              this.selectChartChange(value, "font", "unitSet")
+                              this.selecteOtherChange(value, "font", "unitSet")
                             }
                           />
                           <InputAddonComponent
