@@ -1367,6 +1367,7 @@ class ClassificationAnalysis extends Component {
                       inputValue={top}
                       inputAnalysisChange={this.inputAnalysisChange}
                       labelName="丰度取值"
+                      tipContents="展示相对丰度最高的n个物种，其余物种的相对丰度合并，并归为Others。"
                     />
                     {/* <RadioAnalysisComponent
                       labelName="柱形排序"

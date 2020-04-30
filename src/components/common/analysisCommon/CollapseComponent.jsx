@@ -63,7 +63,7 @@ const CollapseComponent = props => {
                       (items.content.graphic_annotation === "无" ? (
                         items.content.graphic_annotation
                       ) : (
-                        <div>{"1. " + items.content.graphic_annotation}</div>
+                        <div>{items.content.graphic_annotation}</div>
                       ))}
                   </div>
                   <div className="collapse-content-details">
@@ -84,7 +84,7 @@ const CollapseComponent = props => {
                       (items.content.table_notes === "无" ? (
                         items.content.table_notes
                       ) : (
-                        <div>{"1. " + items.content.table_notes}</div>
+                        <div>{items.content.table_notes}</div>
                       ))}
                   </div>
                 </div>

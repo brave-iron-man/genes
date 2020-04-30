@@ -1883,14 +1883,14 @@ class HeatMapComponent extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="物种组成分析表"
+                    title="分类单元丰度表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     reSet={this.state.reSet}
                     dataSource={dataSource}
                     columns={columns}
-                    fileName="物种组成分析表"
+                    fileName="分类单元丰度表"
                   />
                   <TableComponent
                     columns={columns}

@@ -229,7 +229,7 @@ class ClassifiedStatistics extends Component {
       renameArr,
       plotData
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -308,7 +308,7 @@ class ClassifiedStatistics extends Component {
             fontSize: yAxisSet.y_text_size,
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -1210,7 +1210,8 @@ class ClassifiedStatistics extends Component {
                           value: level,
                           labelName: "分类水平",
                           selectOptionsArr: levelArr,
-                          selectChange: this.selectChange
+                          selectChange: this.selectChange,
+                          tipContents: "统计/展示结果中的最高一级的分类水平。"
                         }}
                       />
                     </div>

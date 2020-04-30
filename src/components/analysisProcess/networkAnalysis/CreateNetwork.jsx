@@ -654,6 +654,8 @@ class CreateNetwork extends Component {
   };
 
   submitClick = () => {
+    message.warning("示例数据暂不支持分析！");
+    return false;
     let smap = [];
     let {
       otu_size,

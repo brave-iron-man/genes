@@ -742,7 +742,7 @@ class UPGMA extends Component {
                 key="2"
               >
                 <div className="project-overview left-process-overview">
-                  <a onClick={this.downloadTables}>点击下载树文件</a>
+                  <a onClick={this.downloadTables}>点击下载层次聚类树文件</a>
                   <div style={{ marginTop: "20px" }}>
                     <p>
                       树文件以Newick格式保存(

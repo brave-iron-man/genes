@@ -17,14 +17,11 @@ const SequenceIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
-              本项目采用Illumina
-              MiSeq平台对群落DNA片段进行双端（Paired-end）测序。测序原始数据以FASTQ格式保存（R1.fastq和R2.fastq，Read
+              本项目采用Illumina平台对群落DNA片段进行双端（Paired-end）测序。测序原始数据以FASTQ格式保存（R1.fastq和R2.fastq，Read
               1和Read
-              2序列一一配对）。FASTQ是一种存储序列信息的特定文本格式，推荐用Notepad++等文本编辑器打开，每四行对应一条测序Read：
-            </div>
-            <div>第一行以符号“@”起始，对应于序列ID和相应的描述信息；</div>
-            <div>第二行为实际测得的碱基序列；第三行以符号“+”起始；</div>
-            <div>
+              2序列一一配对）。FASTQ是一种存储序列信息的特定文本格式，推荐用Notepad++等文本编辑器打开。在FASTQ文件中（如下图），每四行对应一条测序Read：
+              第一行以符号“@”起始，对应于序列ID和相应的描述信息；
+              第二行为实际测得的碱基序列；第三行以符号“+”起始；
               而第四行的字符串则记录了第二行序列中，每个碱基所对应的测序质量（详见
               <a
                 target="_blank"
@@ -35,31 +32,16 @@ const SequenceIntroduce = () => {
               </a>
               ）。
             </div>
-            <p>FASTQ格式示例</p>
-            <div>@E00514:198:H52FCCCXY: 3: 1101: 1819 1: N: 0: CGATGT</div>
-            <div>
-              GGATGGGACTACCCAGAGAATGCATAGACTTAGGAGAGAACAGGGNAAGCNGTANAGATNTCCAA
-            </div>
-            <div>+</div>
-            <div>
-              AA-AAAFAFAJ&lt;JAJJJJJJJJJJJJJJJJJJJJFFJ-&lt;7FA7-A#-&lt;FJ#JJJ#JJ&lt;&lt;#&lt;-&lt;7I
-            </div>
-          </div>
-          <div>
-            <img
-              src={require("../../../image/fastq.png")}
-              style={{ width: "100%" }}
-            />
           </div>
         </div>
 
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>原始双端测序数据</span>
+            <span>序列去噪或聚类</span>
           </div>
           <div className="introduce-content">
-            <div>此步骤主要有DADA2和Vsearch两种方法</div>
+            <div>此步骤主要有DADA2和Vsearch两种方法：</div>
             <div>
               DADA2方法(Benjamin et al.,
               2016)主要进行去引物，质量过滤，去噪(denoise)，拼接和去嵌合体等步骤。它不再以相似度聚类，只进行去重(dereplication)或者说相当于以100%相似度聚类。使用DADA2质控后产生的每个去重的序列称为ASVs
@@ -68,7 +50,7 @@ const SequenceIntroduce = () => {
               features produced by clustering methods are known as operational
               taxonomic units (OTUs), which is Esperanto for suboptimal,
               imprecise
-              rubbish.”，它认为以OTUs聚类为基础建立的分析方法是不理想、不准确的(
+              rubbish.”，认为以OTUs聚类为基础建立的分析方法是不理想、不准确的({" "}
               <a
                 target="_blank"
                 rel="noopener noreferrer"
@@ -101,6 +83,27 @@ const SequenceIntroduce = () => {
               dada2
               denoise-paired调用DADA2进行质控、去噪、拼接、去嵌合体。以上步骤针对每个文库分别进行分析。完成对所有文库的去噪后，合并ASVs特征序列和ASV表格，并去除singletons
               ASVs (即，在全体样本中，序列总数仅为1的ASV，默认操作)。
+              序列长度分布统计
+            </div>
+            <div>
+              使用R语言脚本，对全部样本中所包含的高质量序列的长度分布进行统计。
+            </div>
+          </div>
+          <div className="introduce-content">
+            <div>Vsearch聚类</div>
+            <div>分析软件：Vsearch (v2.13.4_linux_x86_64)，cutadapt (v2.3)</div>
+            <div>
+              分析步骤：首先使用cutadapt切除序列的引物片段，设置-O为10，弃去未匹配引物的序列；使用Vsearch的fastq_mergepairs模块拼接序列；使用fastq_filter模块对拼接序列进行质控；使用
+              derep_fulllength模块去除重复序列；使用cluster_size模块，在98%相似度水平对去重后的序列聚类，并使用uchime_denovo模块去除嵌合体；再使用perl脚本(
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://github.com/torognes/vsearch/wiki/VSEARCH-pipeline"
+              >
+                https://github.com/torognes/vsearch/wiki/VSEARCH-pipeline
+              </a>
+              )，过滤质控后序列集中的嵌合体，从而获得高质量序列；使用cluster_size模块，在97%相似度水平对高质量序列聚类，并分别输出代表序列和OTU表。最后，去除OTU表格中的singletons
+              OTUs (即，在所有样本中丰度为1的OTU，默认操作)及其代表序列。
             </div>
           </div>
         </div>
@@ -108,10 +111,16 @@ const SequenceIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>序列长度分布统计</span>
+            <span>序列长度分布</span>
           </div>
           <div className="introduce-content">
-            使用R语言脚本，对全部样本中所包含的高质量序列的长度分布进行统计
+            <div>
+              获得了ASV特征序列或OTU代表序列之后，我们可以对其长度分布进行统计，以便检查这些序列的长度是否和测序目的片段的长度范围相当，是否存在异常长度的序列等。
+            </div>
+            <div>分析软件：自编perl脚本。</div>
+            <div>
+              分析步骤：对样本中所包含的高质量序列的长度分布进行统计。注意，这里的统计包含了singleton序列。
+            </div>
           </div>
         </div>
 
@@ -121,10 +130,19 @@ const SequenceIntroduce = () => {
             <span>物种分类学注释</span>
           </div>
           <div className="introduce-content">
-            <div>分析软件：QIIME2 (2019.4)</div>
             <div>
-              数据库：1）对于细菌或古菌的16S
-              rRNA基因，默认选用Greengenes数据库（Rlease 13.8,
+              物种的注释过程，其本质是与参考序列数据库进行比对，以及对比对结果进行打分判定的过程。因此，数据库的选择及其重要，一个好的物种注释数据库应该尽可能涵盖所有待测的序列的物种，同时，尽可能减少其他非待测的物种；这样的好处在于一方面提高真阳性，一方面降低假阳性，这相当于提高了物种注释分辨率。
+            </div>
+            <div>
+              值得注意的是，由于微生物种类繁多，而目前的数据库中的微生物序列还无法完全覆盖测序序列(以unassigned标记)，又或是参考序列缺少准确的物种信息(unidentified,
+              uncultivated, uncultured, incertae
+              sedis)；加之测序读长的限制，一些具体的种、属之间无法鉴别分开(unclassified)。因此，在实际分析过程中，并非所有特征序列都能获得种、属水平的注释信息。
+            </div>
+            <div>分析软件： QIIME2 (2019.4)</div>
+            <div>数据库：</div>
+            <div>
+              1）对于细菌或古菌的16S rRNA基因，默认选用Greengenes数据库（Rlease
+              13.8,
               <a
                 target="_blank"
                 rel="noopener noreferrer"
@@ -133,7 +151,7 @@ const SequenceIntroduce = () => {
                 http://greengenes.secondgenome.com/
               </a>
               )(DeSantis et
-              al,2006),也可选用Silva数据库也可选用Silva数据库(Release132,
+              al,2006),也可选用Silva数据库也可选用Silva数据库(Release132,{" "}
               <a
                 target="_blank"
                 rel="noopener noreferrer"
@@ -141,9 +159,13 @@ const SequenceIntroduce = () => {
               >
                 http://www.arb-silva.de
               </a>
-              (Quast et al., 2013)； 2) 对于真核微生物18S
-              rRNA基因，默认选用Silva数据库(Release132)；3) 对于真菌ITS序列的，
-              默认选用UNITE数据库(Release 8.0，
+              (Quast et al., 2013)；
+            </div>
+            <div>
+              2) 对于真核微生物18S rRNA基因，默认选用Silva数据库(Release132)；
+            </div>
+            <div>
+              3) 对于真菌ITS序列的， 默认选用UNITE数据库(Release 8.0，
               <a
                 target="_blank"
                 rel="noopener noreferrer"
@@ -151,8 +173,10 @@ const SequenceIntroduce = () => {
               >
                 https://unite.ut.ee/
               </a>
-              )(Koljalg et al., 2013)；4)对于功能基因或其他需求，
-              我们使用本地化的nt (2019.8下载，{" "}
+              )(Koljalg et al., 2013)；
+            </div>
+            <div>
+              4)对于功能基因或其他需求， 我们使用本地化的nt或nr(2019.8下载，
               <a
                 target="_blank"
                 rel="noopener noreferrer"
@@ -162,10 +186,10 @@ const SequenceIntroduce = () => {
               </a>
               )数据库进行注释。
             </div>
+            <div>分析步骤：</div>
             <div>
-              分析步骤：1.
-              对于前三类数据库，采用QIIME2的classify-sklearn算法(Bokulich et
-              al., 2018) ({" "}
+              1. 对于前三类数据库，采用QIIME2的classify-sklearn算法(Bokulich et
+              al., 2018) (
               <a
                 target="_blank"
                 rel="noopener noreferrer"
@@ -177,7 +201,7 @@ const SequenceIntroduce = () => {
               Bayes分类器进物种注释。
             </div>
             <div>
-              2. 对于nt数据库，采用BROCC算法(Nilsson et al., 2006) ({" "}
+              2. 对于nt或nr数据库，采用BROCC算法(Nilsson et al., 2006) (
               <a
                 target="_blank"
                 rel="noopener noreferrer"
@@ -185,15 +209,7 @@ const SequenceIntroduce = () => {
               >
                 https://github.com/kylebittinger/q2-brocc#the-brocc-algorithm
               </a>
-              )：首先使用blastn，将其与nt数据库(或从其中筛选的特定序列)比对；再调用brocc.py脚本，依据推荐的参数获取注释信息。
-            </div>
-            <div>
-              值得注意的是，由于微生物种类繁多，而目前的数据库中的微生物序列还无法完全覆盖测序序列(以unassigned标记)，又或是参考序列缺少准确的物种信息(unidentified,
-              uncultivated, uncultured, incertae
-              sedis)；加之测序读长的限制，一些具体的种、属之间无法鉴别分开(unclassified)。因此，在实际分析过程中，并非所有特征序列都能获得种、属水平的注释信息。
-            </div>
-            <div>
-              为展示物种注释情况，对鉴定结果进行统计，结果见下表；同时，也使用R软件将上述表中各样本在各分类水平的鉴定结果绘制成柱状图，以直观地比较不同样本的OTU数和分类地位鉴定结果的差异
+              )：首先使用blastn或balstx，将序列与nt或nr数据库中的核酸或蛋白序列进行比对；再调用brocc.py脚本，依据推荐的参数获取注释信息。需要注意的是，根据上文提及的数据库选择的原则，这里的nt或nr数据库一般都不是指整个数据库，而是根据测序目的物种和/或基因名称的Accession号或Gi号进行了限定的数据库子集。
             </div>
           </div>
         </div>
@@ -203,15 +219,23 @@ const SequenceIntroduce = () => {
             <span>构建系统发育树</span>
           </div>
           <div className="introduce-content">
+            <div>
+              微生物多样性组成谱分析中的许多分析都会用到系统发育树，因此，我们在获得了ASV特征序列或OTU代表序列之后，需要构建这些序列的系统发育树，以获得序列间的遗传距离或亲缘关系。构建系统发育树的方法很多，但基本可以归结为以下几类：UPGMA法，邻接法（neighbor
+              joining），最大简约法（most parsimonious），最大似然法（Maximum
+              Likelihood）以及贝叶斯法（Bayesian
+              inference）。其中又以后两者较常见。这里默认采用最大似然法中的FastTree进行构建，此外，qiime2也支IQtree和RaxML的方法。
+            </div>
+            <div>
+              需要注意的是，对于ITS序列，由于它在多序列对齐(multiple sequence
+              aligments)时的质量极差，若直接de-novo构建系统发育，其效果也不佳；对于部分功能基因序列，由于其核酸水平的序列差异性较大，不适合核酸水平的de-novo建树，因此，我们默认不对ITS序列、功能基因序列进行建树。
+            </div>
             <div>分析软件：QIIME2 (2019.4)</div>
             <div>
               分析步骤：使用“qiime phylogeny
               align-to-tree-mafft-fasttree”的分析流程，调用mafft (Katoh,
               2002)进行多序列对齐，并mask无系统发育信息的部分，再调用FastTree
               (Price et al.,
-              2009)构建了系统发育树，生成树文件。对于ITS序列，由于它在多序列对齐(multiple
-              sequence
-              aligments)时的质量极差，因此若直接de-novo构建系统发育，其效果也不佳；对于部分功能基因序列，由于其核酸水平的序列差异性较大，不适合核酸水平的de-novo建树，因此，我们默认不对ITS序列、功能基因序列建树。
+              2009)构建了系统发育树，生成无根树文件；再以中心点基础构建有根树文件。
             </div>
           </div>
         </div>

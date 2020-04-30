@@ -1580,6 +1580,21 @@ class SelectAnalysisComponent extends Component {
               : renderOptionMethod(selectOptionsArr)}
           </Select>
         )}
+        {this.props.tipContents && (
+          <Tooltip title={this.props.tipContents}>
+            <span
+              style={{
+                marginLeft: "10px",
+                cursor: "pointer",
+                color: "#cccccc",
+                position: "relative",
+                top: "2px"
+              }}
+            >
+              <IconFont icon="icon-doubt" />
+            </span>
+          </Tooltip>
+        )}
       </div>
     );
   }

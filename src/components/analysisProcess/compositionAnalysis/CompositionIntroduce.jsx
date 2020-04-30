@@ -19,8 +19,9 @@ const CompositionIntroduce = () => {
             <div>
               通过对抽平后的ASV/OTU表格进行统计，可以获得每个样本中的微生物群落在各分类水平的具体组成表。通过该表，首先可以计算不同样本在各分类水平所含有的分类单元的数目。
             </div>
+            <div>分析软件：自编perl脚本。</div>
             <div>
-              也可使用R脚本将上表中数据绘制成柱状图，以直观地展示不同样本各分类水平的分类单元数量
+              分析步骤：依据序列物种分类学注释的结果以及选择的样品，统计这些样本的物种注释结果中域、门、纲、目、科、属、种七个分类水平各自含有的分类单元的数量。注意，统计的数目中已去除了包含unclassifed，uncultured，uncultivated，unknown，metagenome等字段的分类单元。
             </div>
           </div>
         </div>
@@ -28,18 +29,14 @@ const CompositionIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>分类单元数统计</span>
+            <span>分类学组成分析</span>
           </div>
           <div className="introduce-content">
-            <div>分析软件：QIIME2 (2019.4)；R语言ggplot2包等 </div>
             <div>
-              分析步骤：调用“qiime taxa
-              barplot”命令，使用去除singleton后的特征表，实现各样本在门、纲、目、科、属、种六个分类水平上的组成分布的可视化，并以柱状图呈现分析结果。{" "}
+              物种组成的堆叠柱状图或简称柱状图是最常用的表征多样本物种组成情况的手段。通过对去除singleton后的特征表进行统计，实现各样本在门、纲、目、科、属、种六个分类水平上的组成分布的可视化，并以柱状图呈现分析结果。
             </div>
-            <div>同时，也可编写R脚本，在特定分类水平下绘制柱状图。</div>
-            <div>
-              同时，可使用组均物种丰度表，以相同的方法实现各分组的物种组成可视化；组均物种丰度表是先对各个物种的组内样本丰度值进行归一化后，再求样本平均值所得的表格。分组合并和未合并的可视化结果分别放置在名为ungrouped和grouped文件夹中。
-            </div>
+            <div>分析软件：QIIME2 (2019.4)；自编perl脚本等。 </div>
+            <div>分析步骤：调用“qiime taxa barplot”命令，进行绘图。</div>
           </div>
         </div>
 
@@ -53,7 +50,19 @@ const CompositionIntroduce = () => {
               以上方法都是在分别选取一个分类水平展示相应分类单元的组成情况，那么如何才能同时展示所有分类单元的组成情况呢？
             </div>
             <div>
-              一种方法是使用R语言的ggtree包，绘制微生物分类等级树并将每个taxa节点的分组的丰度数据以饼图的形式添加到图中。由于一些样本中的分类单元极多，我们默认设置相对丰度0.1%，0.5%，0.05%为阈值，只展示同分类水平下相对丰度大于这些阈值的taxa节点。
+              最早，我们采用层级树图配合饼图的形式展示每个水平下的组成情况（详见线下旧版报告），这种形式对于物种组成较为复杂的项目，往往无法通过有限的画幅展示样本的分类学全貌。
+            </div>
+            <div>
+              近来，我们关注到了Science杂志上一篇题为“Pathogen-induced
+              activation of disease-suppressive functions in the endophytic root
+              microbiome”的文章(Carrión etal.,
+              2019)，它的第一幅主图使用了圈堆积图(circle packing
+              chart)的形式来展示微生物群落的分类学构成，非常直观且生动，试想再辅以饼图，就可以同时展示不同分类学单元在不同分组中的组成比例了。
+            </div>
+            <div>分析软件：R语言，ggraph，ggplot2包等。</div>
+            <div>
+              分析步骤：以树图(Treemap;
+              圈堆积图是其中一种具体形式)的形式，绘制微生物分类等级树并将每个ASV或OTU的分组的丰度数据以饼图的形式添加到图中。此外，也可选定具体的水平学水平，通过对ASV或OTU圆点的不同着色来强调该水平下微生物的分类学组成情况。
             </div>
           </div>
         </div>
@@ -65,8 +74,15 @@ const CompositionIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
-              同时，还可以使用GraPhlAn工具(Asnicar et al.,
-              2015)，展示样本总体中的各ASV/OTU在进化树中的位置，同时以不同颜色区分各分类单元，并通过热图和柱状图等反映它们的分布与丰度信息。默认只画出所有样本中相对丰度在0.01%以上的ASV/OTU。
+              除了通过树图的形式来展示分类学组成形成，还可以使用ggtree作进化树来展示各ASV/OTU在进化树中的位置,以及相互间的进化距离，并通过热图和柱状图等反映它们的组成与丰度、分类学等信息。
+            </div>
+            <div>分析软件：R语言，ggtree，phyloseq等R包。</div>
+            <div>
+              分析步骤：
+              我们推荐在进行绘图之前，先对ASV特征序列或OTU代表序列进行合并、过滤以简化图形，主要分三种方式：1)
+              按照分类单元进行合并（采用R语言phyloseq包tax_glom功能），即具有相同分类单元注释的tips合并为一个tip（选择其中一个tip作为代表）；2)
+              按照进化距离进行合并(采用R语言phyloseq包tip_glom功能)，即进化距离小于一定阈值的tips合并为一个tip（选择其中一个tip作为代表）；3)
+              按照丰度对物种进行排序，在进化树图中保留排名前n的物种。当然，也可以不合并分支直接作图。相关绘图方法可参考ggtree的绘图说明文档（https://yulab-smu.github.io/treedata-book）。
             </div>
           </div>
         </div>
@@ -77,9 +93,8 @@ const CompositionIntroduce = () => {
             <span>Krona物种组成图</span>
           </div>
           <div className="introduce-content">
-            {/* <div>分析软件：KronaTools (v2.7)</div> */}
             <div>
-              使用Krona软件(
+              此外，还可以使用Krona软件(
               <a
                 target="_blank"
                 rel="noopener noreferrer"
