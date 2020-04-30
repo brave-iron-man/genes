@@ -70,7 +70,7 @@ const flatArr = [
 ];
 
 const valueName = {
-  first_color: "Science",
+  first_color: "AAAS",
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
@@ -79,7 +79,7 @@ const valueName = {
   seventh_color: "NPG"
 };
 const nameValue = {
-  Science: "first_color",
+  AAAS: "first_color",
   Lancet: "second_color",
   NEJM: "third_color",
   JAMA: "fourth_color",
@@ -98,7 +98,7 @@ const chartSet = {
   bar: "abund",
   bar_type: "phylum",
   bar_top: "10",
-  bar_fil: "Science",
+  bar_fil: "AAAS",
   bar_fil_other: "#808080",
   tip_type: "genus",
   tip_top: "10",
@@ -188,7 +188,7 @@ class GraPhlAn extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      tableTitle: "树文件",
+      tableTitle: "丰度信息表",
 
       top: "50",
       tip_glpm: "0",
@@ -735,8 +735,6 @@ class GraPhlAn extends Component {
           };
           let otuData = res.data.result.otu.otu_data || [];
           let taxData = res.data.result.tax.tax_data || [];
-          otuData[0].unshift("#");
-          taxData[0].unshift("#");
           let otuTable = dataReorganization(otuData);
           let taxTable = dataReorganization(taxData);
           this.setState(
@@ -1165,7 +1163,7 @@ class GraPhlAn extends Component {
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
 
-                  <div>
+                  <div style={{ marginTop: -140 }}>
                     <a href={tre_url}>点击下载树文件</a>
                     <div style={{ marginTop: "20px" }}>
                       <p>

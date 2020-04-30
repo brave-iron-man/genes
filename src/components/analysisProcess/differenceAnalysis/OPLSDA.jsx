@@ -280,7 +280,7 @@ class PcoaAnalysis extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      tableTitle: "距离矩阵表",
+      tableTitle: "主成分得分表",
       reSet: false,
       loading: false,
 

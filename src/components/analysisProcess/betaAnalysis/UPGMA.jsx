@@ -68,27 +68,27 @@ const fontsizeArr = [
 ];
 
 const valueName = {
-  first_color: "Science",
+  first_color: "AAAS",
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
-  fifth_color: "Report1",
-  sixth_color: "Report2",
+  fifth_color: "Report",
+  sixth_color: "DEF",
   seventh_color: "NPG"
 };
 const nameValue = {
-  Science: "first_color",
+  AAAS: "first_color",
   Lancet: "second_color",
   NEJM: "third_color",
   JAMA: "fourth_color",
-  Report1: "fifth_color",
-  Report2: "sixth_color",
+  Report: "fifth_color",
+  DEF: "sixth_color",
   NPG: "seventh_color"
 };
 
 const chartSet = {
   // color_name: "first_color"
-  color_name1: "Science",
+  color_name1: "AAAS",
   color_name2: "NPG",
   bar: "1",
   top: "10",
@@ -211,6 +211,8 @@ class UPGMA extends Component {
         chartSet[name] = value;
       }
     }
+
+    console.log(chartSet);
 
     this.setState({
       chartSet

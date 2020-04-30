@@ -449,11 +449,14 @@ export default class AnalyseProject extends Component {
               <span className={`${status(val.analysis_project_state).class}`}>
                 {val.analysis_project_state}
               </span>
-              <Icon
-                type="share-alt"
-                className="share-alt"
-                onClick={() => this.modalVisibleFn(val)}
-              />
+              <Tooltip title="分享功能暂未开放！">
+                <Icon
+                  type="share-alt"
+                  className="share-alt"
+                  style={{ cursor: "not-allowed" }}
+                  // onClick={() => this.modalVisibleFn(val)}
+                />
+              </Tooltip>
             </span>
           ) : (
             <span className={`${status(val.analysis_project_state).class}`}>
