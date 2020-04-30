@@ -140,6 +140,31 @@ const labelArr = [
     class: "color-button-labelSet-cente"
   }
 ];
+
+const flowerExport = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  }
+];
+const vennExport = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
 const long_chapter = "5_comparison/5.1_venn";
 const chapter = "venn";
 
@@ -219,20 +244,7 @@ class FlowerComponent extends Component {
           disabled: false
         }
       ],
-      exportArr: [
-        {
-          value: "下载 png",
-          type: "png"
-        },
-        {
-          value: "下载 svg",
-          type: "svg"
-        },
-        {
-          value: "下载 pdf",
-          type: "pdf"
-        }
-      ],
+      exportArr: [...JSON.parse(JSON.stringify(flowerExport))],
       selectArr: [],
       colors: [...valueRgbArr.first_color],
       labelColors: [...valueRgbArr.first_color],
@@ -378,13 +390,13 @@ class FlowerComponent extends Component {
   };
 
   selectClick = index => {
-    const {
+    let {
       chartSet,
       selected,
-      exportArr,
       labelSelect,
       flower_data,
-      venn_data
+      venn_data,
+      exportArr
     } = this.state;
     if (index !== 2 && !venn_data.length) return;
     selected.forEach((item, i) => {
@@ -397,20 +409,18 @@ class FlowerComponent extends Component {
         labelSelect[i].checked = true;
         labelSelect[i].disabled = false;
       });
-      exportArr.push({
-        value: "下载 pdf",
-        type: "pdf"
-      });
+      exportArr = [...JSON.parse(JSON.stringify(flowerExport))];
     } else {
       labelSelect.forEach((item, i) => {
         labelSelect[i].checked = false;
         labelSelect[i].disabled = true;
       });
-      exportArr.pop();
+      exportArr = [...JSON.parse(JSON.stringify(vennExport))];
     }
 
     this.setState(
       {
+        exportArr,
         selected,
         labelSelect,
         chartSet: {
@@ -1117,10 +1127,11 @@ class FlowerComponent extends Component {
               labelSelect[i].checked = true;
               labelSelect[i].disabled = false;
             });
-            exportArr.push({
-              value: "下载 pdf",
-              type: "pdf"
-            });
+            exportArr = [...JSON.parse(JSON.stringify(flowerExport))];
+            // exportArr.push({
+            //   value: "下载 pdf",
+            //   type: "pdf"
+            // });
           }
 
           iconSelectedArr[0].disabled =

@@ -625,7 +625,7 @@ class PcoaAnalysis extends Component {
       startIndex,
       endIndex
     } = this.state;
-    chartSet[name] = value;
+
     if (obj_name === "chartSet") {
       if (name === "color_name") {
         initialData.forEach((item, index) => {
@@ -651,6 +651,7 @@ class PcoaAnalysis extends Component {
             `${valueArr[value][index]}`
           );
         });
+        chartSet[name] = value;
         this.setState({
           chartSet
         });
@@ -659,6 +660,7 @@ class PcoaAnalysis extends Component {
           message.warn("X轴不能和Y轴的值相同！");
           return;
         } else {
+          chartSet[name] = value;
           xAxisSet.x_title =
             xyArr.indexOf(xAxisSet.x_title) !== -1 ? value : xAxisSet.x_title;
           startIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
@@ -684,6 +686,7 @@ class PcoaAnalysis extends Component {
           message.warn("Y轴不能和X轴的值相同！");
           return;
         } else {
+          chartSet[name] = value;
           yAxisSet.y_title =
             xyArr.indexOf(yAxisSet.y_title) !== -1 ? value : yAxisSet.y_title;
           endIndex = value === "PC1" ? 0 : value === "PC2" ? 1 : 2;
@@ -705,6 +708,7 @@ class PcoaAnalysis extends Component {
           );
         }
       } else {
+        chartSet[name] = value;
         this.setState(
           {
             chartSet
