@@ -188,7 +188,7 @@ class GraPhlAn extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      tableTitle: "树文件",
+      tableTitle: "丰度信息表",
 
       top: "50",
       tip_glpm: "0",
@@ -735,8 +735,6 @@ class GraPhlAn extends Component {
           };
           let otuData = res.data.result.otu.otu_data || [];
           let taxData = res.data.result.tax.tax_data || [];
-          otuData[0].unshift("#");
-          taxData[0].unshift("#");
           let otuTable = dataReorganization(otuData);
           let taxTable = dataReorganization(taxData);
           this.setState(
@@ -1165,7 +1163,7 @@ class GraPhlAn extends Component {
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
 
-                  <div>
+                  <div style={{ marginTop: -140 }}>
                     <a href={tre_url}>点击下载树文件</a>
                     <div style={{ marginTop: "20px" }}>
                       <p>

@@ -666,7 +666,7 @@ export default class OverviewInfo extends Component {
           </div>
         </div>
         {/* 推荐/记录 */}
-        {/* <div
+        <div
           className={`${
             this.state.tab === 2
               ? !this.state.plotApply.length && !this.state.analysisApply.length
@@ -730,8 +730,8 @@ export default class OverviewInfo extends Component {
             </div>
           </div>
         </div>
-        {/* 项目进展 */}
-        <div
+        {/* 项目进展
+        {/* <div
           className={`plot-project-container${
             this.state.tab === 3
               ? !this.state.plotProcess.length &&
@@ -787,8 +787,7 @@ export default class OverviewInfo extends Component {
               <div className="ppn-img-item2">暂无数据</div>
             </div>
           </div>
-        </div>{" "}
-        */}
+        </div> */}
       </div>
     );
   }
