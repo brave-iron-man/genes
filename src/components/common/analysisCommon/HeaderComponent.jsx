@@ -1,5 +1,5 @@
 import React from "react";
-import { Button } from "antd";
+import { Button, message } from "antd";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { modifyModal } from "../../../redux/actions/modifyModal";
@@ -7,7 +7,8 @@ import "../../../style/headerComponent";
 
 class HeaderComponent extends React.Component {
   presentationClick = () => {
-    this.props.modifyModalAction(true);
+    message.warning("敬请期待，暂未上线！");
+    // this.props.modifyModalAction(true);
   };
 
   render() {
