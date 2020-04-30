@@ -485,6 +485,7 @@ class ConstructionNetwork extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <a onClick={this.downloadMoreFile}>点击下载gml文件</a>
+                  ，可在gephi、Cytoscape软件中打开，可尝试通过改变节点颜色来注释该节点的各种拓扑学属性。
                 </div>
               </TabPane>
             </Tabs>

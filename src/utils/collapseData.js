@@ -432,21 +432,15 @@ export const stochasticAnalysis_data = [
 
 export const createNetwork_data = [
   {
-    title: "功能简介",
-    content: [
-      "1. 识别微生物成员之间相互关系，通常是通过相关性分析来实现的。但是，标准方法计算相关值可能会因为相对丰度的换算而产生偏差，从而导致错误的关联。SparCC方法避免了上述问题，能够根据微生物群落的组成数据估计成员之间的相关值。",
-      "2. 构建相关性矩阵之后需要确定一个阈值，以从随机噪声干扰中分离出具有生物学意义的相关值。随机矩阵理论（RMT）是一种将复杂系统中的非随机属性与随机噪声区分开的有效方法。在此，使用随机矩阵理论来确定相关阈值。"
-    ]
-  },
-  {
     title: "分析要求",
-    content: "至少10个样品。"
+    content:
+      "样本数≥10；推荐样本数≥20。进行网络分析的样本本身因具有空间、时间上的连续性或关联性，即需要满足网络分析的前提假设:微生物群落中的不同微生物种类之间存在共现、互斥、共变等生态关联性。如果分组方案中的微生物本身来自毫不相关的不同生境，那么强行进行网络分析也是不合理的，可能导致分析出错。"
   },
   {
     title: "图表注解",
     content: {
       graphic_annotation:
-        "节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识前10个节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。客户可使用.gml文件在gephi、Cytoscape软件中打开，通过改变节点颜色来注释该节点的各种拓扑学属性。",
+        "图中X和Y轴分别代表相关阈值（r)和卡方检验值（P）。绿线表示卡方检验的临界值 P = 0.001，红线表示卡方检验的临界值 P = 0.01，蓝线表示卡方检验的临界值 P = 0.05。 默认当P(r)大于临界值时，选择此时的r值作为构建关联网络的相关性阈值。",
       table_notes: "无"
     }
   }
@@ -454,20 +448,14 @@ export const createNetwork_data = [
 
 export const constructionNetwork_data = [
   {
-    title: "功能简介",
-    content: [
-      "1. 在微生物生态学的关联网络图中，每个点可称为一个node(或vertex)，它可以代表群落中的一个ASV/OTU,又或是一个分类单元；两个点之间的连接线可称为edge，代表所连接的两个点之间的正相关或负相关的分布趋势。通过关联分析的方法，寻找特定微生物群落在时空变化，环境过程驱动下所呈现的共现(Co-occurrence)或互斥(Co-exclusion)的固有模式。"
-    ]
-  },
-  {
     title: "分析要求",
-    content: "无"
+    content: "基于6.1(关联网络的构建)的分析结果"
   },
   {
     title: "图表注解",
     content: {
       graphic_annotation:
-        "节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识前10个节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。可使用.gml文件在gephi、Cytoscape软件中打开，通过改变节点颜色来注释该节点的各种拓扑学属性。",
+        "节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，默认以不同的颜色标识前10个节点最多的模块(module)；也可以选择按物种，按分组的组成比例来注释节点。节点间连线(edge)表示被连接的两个节点之间存在相关性。",
       table_notes: "无"
     }
   }
@@ -475,13 +463,8 @@ export const constructionNetwork_data = [
 
 export const topologicalIndex_data = [
   {
-    title: "功能简介",
-    content:
-      "微生物生态学研究中，常常会使用到关联网络的拓扑指数，这里我们计算了常见的网络水平和节点水平拓扑指数以供此类研究需求。"
-  },
-  {
     title: "分析要求",
-    content: "无"
+    content: "基于6.1(关联网络的构建)的分析结果"
   },
   {
     title: "图表注解",
@@ -498,21 +481,14 @@ export const topologicalIndex_data = [
 
 export const dominantSpecies_data = [
   {
-    title: "功能简介",
-    content: [
-      "1. 在自然界或人类社会中，绝大多数的网络都可以基于他们的拓扑结构分为随机网络、非随机网络、无尺度网络(或无标度网络)、小世界网络等。网络中某个节点与其他节点的连接数，称为这个节点的度(degree)。在随机网络中，节点的度服从泊松(poisson)分布。小世界网络的度分布与随机网络相似，但它具有更高的高集聚系数(Clustering Coefficient)。而在无尺度网络中，节点的度服从幂律分布(power-law)：多数节点可通过较短路径联系。现实世界里，一部分的微生物网络的度常呈现幂律分布规律，属于无尺度网络，而另一部则符合小世界网络的特征。不同的网络类型具有不同的群落结果特点：如小世界网络非常稳定，而无尺度网络则同时显现出对于随机故障的鲁棒性和对于针对性攻击的脆弱性。",
-      "2. 在此，可以通过节点度的分布初步判断网络的类型。   "
-    ]
-  },
-  {
     title: "分析要求",
-    content: "无"
+    content: "基于6.1(关联网络的构建)的分析结果"
   },
   {
     title: "图表注解",
     content: {
       graphic_annotation:
-        "图中，横坐标为节点的度(degree)，纵坐标为具有相应度的节点数。随机网络(Random network)与检验网络具有相同的节点数，通过Erdos-Renyi模型建立。若被检验的网络的度符合幂律分布，即只有少数节点具有大量的连接，而大多数节点则只有少数或没有连接，此时，该网络属于无尺度网络；若被检验的网络与随机网路的度分布相似，则需进一步比较二者的全局集聚系数值(Global clustering coefficient，也称Transitivity，见网络拓扑指数表)。若二者的集聚系数相当(一个数量级内)，则属于随机网路，若二者差异悬殊，则属于小世界网络。",
+        "图中，横坐标为节点的度(degree)，纵坐标为具有相应度的节点数。随机网络(Random network)与检验网络具有相同的节点数，通过Erdos-Renyi模型建立。若被检验的网络的度符合幂律分布，即只有少数节点具有大量的连接，而大多数节点则只有少数或没有连接，此时，该网络属于无尺度网络；若被检验的网络与随机网路的度分布相似（呈钟形分布），则需进一步比较二者的全局集聚系数值(Global clustering coefficient，也称Transitivity，见网络拓扑指数表)。若二者的集聚系数相当(一个数量级内)，则属于随机网路，若二者差异悬殊，则属于小世界网络。",
       table_notes:
         "表中第一列为节点的度，第二列为网络中对应的节点数量，第三列为网络类型。"
     }
@@ -521,19 +497,14 @@ export const dominantSpecies_data = [
 
 export const zipiPage_data = [
   {
-    title: "功能简介",
-    content:
-      "除了常用的用来指示关键物种(hubs or Keystone species)的拓扑指数如betweenness centrality score、PageRank score等。利用Zi、Pi 值可将network中的节点(ASV/OTU)分成了4部分，分别为peripherals, connectors, module hubs和 network hubs。在生态学研究中，peripherals代表了微生物网络中的一些specialists，module hubs和connectors主要代表一些接近generalists的物种，network hubs则代表微生物网络中的super-generalists。详细说明请见参考文献(Deng et al., 2012)。"
-  },
-  {
     title: "分析要求",
-    content: "无"
+    content: "基于6.1(关联网络的构建)的分析结果"
   },
   {
     title: "图表注解",
     content: {
       graphic_annotation:
-        "图中，X和Y轴分别代表相Pi值和Zi值。节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识前5个丰度最高的分类单元。",
+        "图中，X和Y轴分别代表网络中节点的Pi值和Zi值。节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识属于丰度最高的前5个分类单元的节点。",
       table_notes:
         "表中第一列为节点的ID，第二列为Zi值，第三列Pi值，第四列为节点所属模块。"
     }
@@ -542,12 +513,8 @@ export const zipiPage_data = [
 
 export const PICRUSt2_data = [
   {
-    title: "功能简介",
-    content: "无"
-  },
-  {
     title: "分析要求",
-    content: "无"
+    content: "分析项目为16S、真菌18S、真菌ITS项目。"
   },
   {
     title: "图标注解",
@@ -560,31 +527,27 @@ export const PICRUSt2_data = [
 
 export const functionalUnit_data = [
   {
-    title: "功能简介",
-    content: "无"
-  },
-  {
     title: "分析要求",
-    content: "无"
+    content:
+      "基于7.1(PICRUSt2分析)分析结果；分组数≥2，总样本数≥3；建议样本数≥10。"
   },
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation:
+        "图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的功能组成越相似。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。",
+      table_notes: [
+        "1. 主坐标样本得分表：第一列表示样本名，第二列表示这些样本所属的分组，之后二或三列表示这些样本在NMDS的第一、二和/或第三维度上的得分。",
+        "2. 矩阵矩阵表：行列分别表示样本名，其间单元格中的数值为相应两个样本之间距离（距离矩阵的类型依据距离算法参数的选择而定）。"
+      ]
     }
   }
 ];
 
 export const metabolicPathway_data = [
   {
-    title: "功能简介",
-    content:
-      "KEGG数据库的核心为生物代谢通路分析数据库(KEGG Pathway Database，http://www.genome.jp/kegg/pathway.html)，其中将代谢通路归为6大类，包括代谢(Metabolism)、遗传信息处理(Genetic Information Processing)、环境信息处理(Environmental Information Processing)、细胞进程(Cellular Processes)、生物体系统(Organismal Systems)和人类疾病(Human Diseases)，每一类代谢通路又被进一步划分为多个等级。目前，第二等级一共包括45种代谢通路子功能，第三等级即对应代谢通路图，而第四等级则对应代谢通路上各个KO (KEGG orthologous groups，KEGG直系同源基因簇)的具体注释信息。MetaCyc是生命科学领域内已通过实验数据阐明的最大的代谢参考数据库。目前，它包含了来自3009种不同生物体的2722个途径。MetaCyc包含了参与初级和次级代谢的各种通路以及相关代谢物，生物化学反应，酶和基因等信息，旨在通过存储具有代表性的实验验证的代谢通路，来对所有生命的代谢过程进行分类。COG数据库（http://www.ncbi.nlm.nih.gov/COG/）最早创建于1997年，一直是功能注释的主流工具。COG依赖完整的微生物基因组，从而可以可靠地分类大多数直系同源基因和旁系同源基因，直系同源基因簇通常具有相同的功能。目前COG数据库由4631个直系同源基因簇（COG）组成，分为26个功能类别。"
-  },
-  {
     title: "分析要求",
-    content: "无"
+    content: "基于7.1(PICRUSt2分析)分析结果"
   },
   {
     title: "图表注解",
@@ -599,13 +562,8 @@ export const metabolicPathway_data = [
 
 export const metabolicPathwayAnalysis_data = [
   {
-    title: "功能简介",
-    content:
-      "在获得代谢通路的丰度数据后，我们可以尝试找出组间具有显著差异代谢通路。这里我们使用metagenomeSeq的方法。"
-  },
-  {
     title: "分析要求",
-    content: "每组样本数≥3"
+    content: "基于7.1(PICRUSt2分析)分析结果;每组样本数≥3"
   },
   {
     title: "图表注解",
@@ -620,18 +578,16 @@ export const metabolicPathwayAnalysis_data = [
 
 export const differentialPathway_data = [
   {
-    title: "功能简介",
-    content: "无"
-  },
-  {
     title: "分析要求",
-    content: "无"
+    content: "物种数目不能超过50"
   },
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation:
+        "图中，横坐标为样本标签，以不同颜色标识其分组归属；纵坐标为相关代谢通路的相对丰度；以不同颜色分层展示同一分类水平(默认采用属水平)下不同分类单元对该代谢通路的贡献值比例。",
+      table_notes:
+        "表中，第一列为分类单元名称，第二列至最后一列为相应分类单元中所具有的代谢通路的丰度值（以每百万EC为单位），相当于该通路的物种组成。"
     }
   }
 ];
