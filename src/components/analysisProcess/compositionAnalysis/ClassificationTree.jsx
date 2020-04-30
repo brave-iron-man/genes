@@ -1243,7 +1243,12 @@ class ClassificationTree extends Component {
                           fontsizeValue={legendSet.legend_title_size}
                           fontValue={legendSet.legend_title_font}
                           selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(value, type, "legendSet");
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
                           }}
                         />
                         <TitleModalComponent
