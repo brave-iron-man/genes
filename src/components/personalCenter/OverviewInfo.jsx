@@ -551,7 +551,8 @@ export default class OverviewInfo extends Component {
                     <div
                       className={`progress-start${
                         this.state.storage &&
-                        this.state.storage.percent >= "100%"
+                        parseInt(this.state.storage.percent.replace(/%/, "")) >=
+                          100
                           ? " progress-end"
                           : ""
                       }`}
@@ -559,7 +560,9 @@ export default class OverviewInfo extends Component {
                         width:
                           this.state.storage &&
                           this.state.storage.percent &&
-                          this.state.storage.percent >= "100%"
+                          parseInt(
+                            this.state.storage.percent.replace(/%/, "")
+                          ) >= 100
                             ? "100%"
                             : this.state.storage
                             ? this.state.storage.percent
@@ -572,7 +575,8 @@ export default class OverviewInfo extends Component {
                   </div>
                   <div className="progress-item2">
                     {this.state.storage
-                      ? this.state.storage.percent >= "100%"
+                      ? parseInt(this.state.storage.percent.replace(/%/, "")) >=
+                        100
                         ? "100%"
                         : this.state.storage.percent
                       : "0.00%"}

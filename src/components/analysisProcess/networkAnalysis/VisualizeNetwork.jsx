@@ -59,7 +59,7 @@ const colorArr1 = {
   eighth_color: "Bwr"
 };
 
-class ConstructionNetwork extends Component {
+class VisualizeNetwork extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -777,4 +777,4 @@ class ConstructionNetwork extends Component {
   }
 }
 
-export default ConstructionNetwork;
+export default VisualizeNetwork;

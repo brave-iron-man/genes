@@ -112,7 +112,7 @@ const exportArr = [
 const long_chapter = "6_network/6.4_degree";
 const chapter = "degree";
 
-class DominantSpecies extends Component {
+class DegreeDistr extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -1251,4 +1251,4 @@ class DominantSpecies extends Component {
   }
 }
 
-export default DominantSpecies;
+export default DegreeDistr;

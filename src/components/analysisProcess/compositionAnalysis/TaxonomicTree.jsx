@@ -106,7 +106,7 @@ const legendSet = {
 };
 const long_chapter = "2_composition/2.3_taxa_tree";
 const chapter = "taxa_tree";
-class ClassificationTree extends Component {
+class TaxonomicTree extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -1292,4 +1292,4 @@ class ClassificationTree extends Component {
   }
 }
 
-export default ClassificationTree;
+export default TaxonomicTree;

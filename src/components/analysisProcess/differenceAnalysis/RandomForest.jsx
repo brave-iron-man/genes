@@ -55,7 +55,7 @@ const exportArr = [
 const long_chapter = "5_comparison/5.7_randomforest";
 const chapter = "randomforest";
 
-class StochasticAnalysis extends Component {
+class RandomForest extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -1280,4 +1280,4 @@ class StochasticAnalysis extends Component {
     );
   }
 }
-export default StochasticAnalysis;
+export default RandomForest;
