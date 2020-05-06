@@ -150,6 +150,21 @@ const AsyncAppendixPage = asyncProcessComponent(() =>
   import("../components/analysisProcess/AppendixPage")
 );
 
+const AsyncDocumentStructure = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/DocumentStructure")
+);
+const AsyncQiimeDescription = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/QiimeDescription")
+);
+const AsyncMethodExample = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/MethodExample")
+);
+const AsyncScheduleComponent = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/ScheduleComponent")
+);
+const AsyncMoreAnalysis = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/MoreAnalysis")
+);
 const AsyncReferencePage = asyncProcessComponent(() =>
   import("../components/analysisProcess/ReferencePage")
 );
@@ -382,6 +397,31 @@ class AnalysisRouter extends React.Component {
           path="/analysisProcess/referencePage"
           exact
           component={AsyncReferencePage}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/documentStructure"
+          exact
+          component={AsyncDocumentStructure}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/qiimeDescription"
+          exact
+          component={AsyncQiimeDescription}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/methodExample"
+          exact
+          component={AsyncMethodExample}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/schedule"
+          exact
+          component={AsyncScheduleComponent}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/moreAnalysis"
+          exact
+          component={AsyncMoreAnalysis}
         />
         <Route
           path="/analysisProcess/appendixPage"

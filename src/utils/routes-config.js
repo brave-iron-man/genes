@@ -499,17 +499,48 @@ const AnalysisProcessRoutes = [
     ]
   },
   {
-    path: "/referencePage",
-    name: "参考文献",
-    key: "referencePage",
-    icon: "icon-reference",
-    selected: false
-  },
-  {
     path: "/appendixPage",
     name: "附录",
     key: "appendixPage",
     icon: "icon-supplement",
+    childRoutes: [
+      {
+        path: "/documentStructure",
+        name: "文档结构",
+        key: "documentStructure",
+        selected: false
+      },
+      {
+        path: "/qiimeDescription",
+        name: "QIIME2文件格式说明",
+        key: "qiimeDescription",
+        selected: false
+      },
+      {
+        path: "/methodExample",
+        name: "方法描述示例",
+        key: "methodExample",
+        selected: false
+      },
+      {
+        path: "/schedule",
+        name: "附表",
+        key: "schedule",
+        selected: false
+      },
+      {
+        path: "/moreAnalysis",
+        name: "更多分析的可能性",
+        key: "moreAnalysis",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/referencePage",
+    name: "参考文献",
+    key: "referencePage",
+    icon: "icon-reference",
     selected: false
   }
 ];
