@@ -474,7 +474,6 @@ class MetagenomeSeq extends Component {
     handleFetchPostJson("imdiv/metaseq_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         const xls_data = res.data.result.xls_data;
-        xls_data[0].unshift("OTU_ID");
         const originalResponse = dataReorganization(xls_data);
         this.setState(
           {
