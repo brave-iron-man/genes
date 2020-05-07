@@ -203,11 +203,29 @@ class AbundanceGradeCurve extends Component {
   };
 
   radioChartChange = value => {
-    const chartSet = this.state.chartSet;
+    const { chartSet, margin, colorGroupArr, samplesArr } = this.state;
     chartSet["display_method"] = value;
+    if (value === "group") {
+      if (colorGroupArr.length <= 20) {
+        margin["right"] = 80;
+      } else if (colorGroupArr.length > 20 && colorGroupArr.length <= 40) {
+        margin["right"] = 140;
+      } else if (colorGroupArr.length > 40) {
+        margin["right"] = 200;
+      }
+    } else {
+      if (samplesArr.length <= 20) {
+        margin["right"] = 80;
+      } else if (samplesArr.length > 20 && samplesArr.length <= 40) {
+        margin["right"] = 140;
+      } else if (samplesArr.length > 40) {
+        margin["right"] = 200;
+      }
+    }
     this.setState(
       {
-        chartSet: chartSet
+        chartSet: chartSet,
+        margin: margin
       },
       () => {
         this.createLineCurve();

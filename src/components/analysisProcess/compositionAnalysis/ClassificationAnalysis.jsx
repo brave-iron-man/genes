@@ -1069,7 +1069,6 @@ class ClassificationAnalysis extends Component {
           ...res.data.table.table_data
         ]);
         let dataSource_chart = dataConversion([...plot_data]);
-        console.log(dataSource_chart);
         let down_table = res.data.table.down_table;
         let qzv_url;
         this.state.chartSet["isOthers"] = true;
