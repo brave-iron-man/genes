@@ -241,9 +241,10 @@ const dataConversion = dataSource => {
 
   for (let i = 0; i < dataSource.length; i++) {
     for (let j = 0; j < dataSource[i].length; j++) {
-      dataSource[i][j] = (dataSource[i][j] / totalArr[i]) * 100;
+      dataSource[i][j] = Math.round((dataSource[i][j] / totalArr[i]) * 100);
     }
   }
+  console.log(dataSource);
 
   for (let i = 0; i < dataSource.length; i++) {
     dataSource[i].splice(dataSource[i].length - 1, 1);

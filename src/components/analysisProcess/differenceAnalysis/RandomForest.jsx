@@ -145,7 +145,7 @@ class RandomForest extends Component {
         top: 50,
         left: 150,
         bottom: 50,
-        right: 0
+        right: 80
       },
       rect_W: 0,
       gridSize_H: 0,
@@ -188,13 +188,10 @@ class RandomForest extends Component {
               clientWidth * gride * xLines.length +
                 margin.left +
                 margin.right +
-                300
+                Number.parseInt(clientWidth * 0.15)
             ),
             height: Number.parseInt(
-              clientWidth * gride * yLines.length +
-                margin.top +
-                margin.bottom -
-                10
+              clientWidth * gride * yLines.length + margin.top + margin.bottom
             ),
             gridSize_W: Number.parseInt(clientWidth * gride),
             gridSize_H: Number.parseInt(clientWidth * gride),
