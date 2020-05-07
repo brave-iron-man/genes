@@ -316,6 +316,8 @@ class SpeciesClassification extends Component {
         tickColor: "#666"
       },
       tooltip: {
+        headerFormat:
+          '<span style="font-size: 14px; font-weight: bold">{point.key}</span><br/>',
         pointFormat:
           '<span style="color:{series.color}">{series.name}</span>: <b>{point.y}</b>' +
           "({point.percentage:.0f}%)<br/>",
@@ -351,6 +353,17 @@ class SpeciesClassification extends Component {
           color: legendSet.l_text_color,
           fontSize: legendSet.l_text_size,
           fontFamily: legendSet.l_text_font
+        },
+        navigation: {
+          activeColor: "#3E576F",
+          animation: true,
+          arrowSize: 12,
+          inactiveColor: "#CCC",
+          style: {
+            fontWeight: "bold",
+            color: "#333",
+            fontSize: "12px"
+          }
         }
       },
       series: plotData.reverse(),

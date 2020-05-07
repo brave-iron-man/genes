@@ -229,7 +229,7 @@ class ClassifiedStatistics extends Component {
       renameArr,
       plotData
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -276,6 +276,8 @@ class ClassifiedStatistics extends Component {
           }
         },
         labels: {
+          autoRotationLimit: 5,
+          autoRotation: false,
           rotation: Number(xAxisSet.x_text_rotate),
           style: {
             color: xAxisSet.x_text_color,
@@ -308,7 +310,7 @@ class ClassifiedStatistics extends Component {
             fontSize: yAxisSet.y_text_size,
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -319,8 +321,10 @@ class ClassifiedStatistics extends Component {
         tickColor: "#666"
       },
       tooltip: {
+        headerFormat:
+          '<span style="font-size: 14px; font-weight: bold">{point.key}</span><br/>',
         pointFormat:
-          '<span style="color:{series.color}">{series.name}</span>: <b>{point.y}</b>' +
+          '<span style="color:{series.color};">{series.name}</span>: <b>{point.y}</b>' +
           "({point.percentage:.0f}%)<br/>",
         shared: true
       },
@@ -351,6 +355,17 @@ class ClassifiedStatistics extends Component {
           color: legendSet.l_text_color,
           fontSize: legendSet.l_text_size,
           fontFamily: legendSet.l_text_font
+        },
+        navigation: {
+          activeColor: "#3E576F",
+          animation: true,
+          arrowSize: 12,
+          inactiveColor: "#CCC",
+          style: {
+            fontWeight: "bold",
+            color: "#333",
+            fontSize: "12px"
+          }
         }
       },
       series: plotData.reverse(),

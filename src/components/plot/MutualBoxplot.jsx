@@ -42,9 +42,6 @@ let myEcharts = null, // echarts实例
   otherEchartsData = [],
   otherEchartsLabel = [];
 
-// 绘图参数
-let plot = JSON.parse(storageFn("plotMB"));
-
 // 图表类型样式
 const typeStyle = [
   {
@@ -99,8 +96,11 @@ let legendPosition = {
 export default class MutualBoxplot extends Component {
   constructor(props) {
     super(props);
+    // 绘图参数
+    let plot = JSON.parse(storageFn("plotMB"));
     this.state = {
       cloudFile: false,
+      previewBool: false, // 判断是不是新的项目
       plotTitle: plot ? plot.other.plotTitle : "交互盒形图示例", //图形title
       tabMB: storageFn("tabMB") ? Number(storageFn("tabMB")) : 0, //图表切换0：图表数据，1：图表调整
       submitState: plot ? plot.other.submitState : 0, //提交绘图0：提交，2：禁止提交
@@ -983,6 +983,7 @@ export default class MutualBoxplot extends Component {
         plotTitle: "交互盒形图",
         saveAsImage: true,
         submitState: 1,
+        previewBool: true,
         project_id: "",
         chartOpen: true,
         tabMB: 1
@@ -1001,6 +1002,15 @@ export default class MutualBoxplot extends Component {
     if (this.state.project_id) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
+      });
+    } else if (
+      !this.state.previewBool &&
+      this.props.location.state &&
+      this.props.location.state.project_id
+    ) {
+      params = Object.assign(this.paramsFn(), {
+        project_id:
+          this.props.location.state && this.props.location.state.project_id
       });
     } else {
       params = this.paramsFn();

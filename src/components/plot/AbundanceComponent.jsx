@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Select, Checkbox } from "antd";
+import { Input, Select, Checkbox, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
@@ -46,6 +46,7 @@ class AbundanceComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      previewBool: false,
       project_id: "",
       plotTitle: "交互丰度图示例",
       tab: -1,
@@ -537,7 +538,14 @@ class AbundanceComponent extends Component {
     } else if (this.state.submitState) {
       return false;
     }
-    this.updateFn(true);
+    this.setState(
+      {
+        previewBool: true
+      },
+      () => {
+        this.updateFn(true);
+      }
+    );
   };
 
   updateFn = isRender => {
@@ -545,6 +553,15 @@ class AbundanceComponent extends Component {
     if (this.state.project_id) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
+      });
+    } else if (
+      !this.state.previewBool &&
+      this.props.location.state &&
+      this.props.location.state.project_id
+    ) {
+      params = Object.assign(this.paramsFn(), {
+        project_id: this.props.location.state.project_id
+        // plot_filepath: this.props.location.state.path
       });
     } else {
       params = this.paramsFn();
@@ -649,7 +666,7 @@ class AbundanceComponent extends Component {
                 dataSource: data.data,
                 uploadState: true,
                 columns: data.columns,
-                plot_file_path: res.data.sample_filepath,
+                plot_file_path: res.data.yun_data_path,
                 isFontweight: true,
                 abundanceData: res.data.plot_data,
                 error: "文件上传成功"

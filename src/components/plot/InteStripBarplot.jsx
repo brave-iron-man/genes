@@ -56,6 +56,7 @@ class InteStripBarplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      previewBool: false,
       project_id: "",
       plotTitle: "交互带状条形图示例",
       tab: -1,
@@ -608,7 +609,14 @@ class InteStripBarplot extends Component {
     } else if (this.state.submitState) {
       return false;
     }
-    this.updateFn(true);
+    this.setState(
+      {
+        previewBool: true
+      },
+      () => {
+        this.updateFn(true);
+      }
+    );
   };
 
   updateFn = isRender => {
@@ -616,6 +624,15 @@ class InteStripBarplot extends Component {
     if (this.state.project_id) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
+      });
+    } else if (
+      !this.state.previewBool &&
+      this.props.location.state &&
+      this.props.location.state.project_id
+    ) {
+      params = Object.assign(this.paramsFn(), {
+        project_id: this.props.location.state.project_id
+        // plot_filepath: this.props.location.state.path
       });
     } else {
       params = this.paramsFn();
@@ -731,11 +748,13 @@ class InteStripBarplot extends Component {
                 dataSource: data.data,
                 uploadState: true,
                 columns: data.columns,
-                plot_file_path: res.data.plot_file_path,
+                plot_file_path: res.data.yun_data_path,
                 isFontweight: true,
                 dataSource_chart: dataSource,
-                columns_chart: res.data.plot_data.columns,
-                samples: [...res.data.plot_data.samples],
+                // columns_chart: res.data.plot_data.columns,
+                // samples: [...res.data.plot_data.samples],
+                columns_chart: res.data.plot_data.samples,
+                samples: [...res.data.plot_data.columns],
                 eventsArr: [...res.data.plot_data.samples],
                 error: "文件上传成功"
               },
@@ -779,7 +798,6 @@ class InteStripBarplot extends Component {
       samples,
       eventsArr
     } = this.state;
-
     const eventsArrReverse = eventsArr.reverse();
 
     d3.select(".bar-container")

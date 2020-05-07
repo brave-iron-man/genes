@@ -736,10 +736,10 @@ class GraPhlAn extends Component {
         };
     handleFetchPostJson(processApi.phytree_record, params)
       .then(res => {
-        // tip_type
-
         if (res.data && res.data.code === 2000) {
-          obj.chartSet.tip_type = res.data.tax_glom;
+          obj.chartSet.tip_type = type
+            ? this.state.chartSet.tip_type
+            : res.data.tax_glom;
           let download = {
             png: res.data.result.png_url,
             pdf: res.data.result.pdf_url,
@@ -749,7 +749,7 @@ class GraPhlAn extends Component {
           let taxData = res.data.result.tax.tax_data || [];
           let otuTable = dataReorganization(otuData);
           let taxTable = dataReorganization(taxData);
-          this.state.chartSet.tip_type = res.data.tax_glom;
+          // this.state.chartSet.tip_type = res.data.tax_glom;
           this.setState(
             {
               ...obj,

@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-04-26 08:56:43
+ * @Last Modified time: 2020-05-07 19:54:07
  */
 
 import React, { Component } from "react";
@@ -864,8 +864,13 @@ export default class ProjectDetail extends Component {
           history.push({
             pathname: "/chart/" + this.props.location.state.en_name,
             state: {
+              project_id: this.props.location.state.project_id,
               path: res.data.result_list[0].return_data_path,
               params: res.data.result_list[1].para_list
+              // params: {
+              //   project_id: this.props.location.state.project_id,
+              //   ...res.data.result_list[1].para_list
+              // }
             }
           });
         } else {

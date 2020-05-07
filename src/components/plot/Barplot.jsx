@@ -34,6 +34,7 @@ export default class Barplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      previewBool: false,
       cloudFile: false,
       plotTitle: "柱状图示例", //图形title
       tab: -1, //图表切换0：图表数据，1：图表调整
@@ -1169,6 +1170,7 @@ export default class Barplot extends Component {
         series: this.state.otherSeries,
         plotTitle: "柱状图",
         submitState: 1,
+        previewBool: true,
         project_id: "",
         tab: 1
       },
@@ -1185,6 +1187,15 @@ export default class Barplot extends Component {
     if (this.state.project_id) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
+      });
+    } else if (
+      !this.state.previewBool &&
+      this.props.location.state &&
+      this.props.location.state.project_id
+    ) {
+      params = Object.assign(this.paramsFn(), {
+        project_id:
+          this.props.location.state && this.props.location.state.project_id
       });
     } else {
       params = this.paramsFn();

@@ -161,6 +161,7 @@ export default class Barplot extends PureComponent {
   constructor(props) {
     super(props);
     this.state = {
+      previewBool: false,
       cloudFile: false,
       submitTxt: "提交绘图",
       plotTitle: "交互散点图示例", //图形title
@@ -1088,6 +1089,7 @@ export default class Barplot extends PureComponent {
         classValue: 5,
         classShape: "circle",
         classColor: "#7cb5ec",
+        previewBool: true,
         color: [...this.state.otherColor],
         series: [...this.state.otherSeries],
         legend: [...this.state.otherLegend]
@@ -1105,6 +1107,15 @@ export default class Barplot extends PureComponent {
     if (this.state.project_id) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
+      });
+    } else if (
+      !this.state.previewBool &&
+      this.props.location.state &&
+      this.props.location.state.project_id
+    ) {
+      params = Object.assign(this.paramsFn(), {
+        project_id:
+          this.props.location.state && this.props.location.state.project_id
       });
     } else {
       params = this.paramsFn();

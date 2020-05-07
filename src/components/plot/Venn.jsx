@@ -77,6 +77,7 @@ export default class Venn extends Component {
     super(props);
     this.state = {
       cloudFile: false,
+      previewBool: false,
       plotTitle: "韦恩图示例", //图形title
       tab: -1, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，2：禁止提交
@@ -352,7 +353,7 @@ export default class Venn extends Component {
                 uploadState: true,
                 labelOtherArr: arr,
                 columns: data.columns,
-                plot_file_path: res.data.local_filepath,
+                plot_file_path: res.data.sample_filepath,
                 isFontweight: true,
                 otherSeries: res.data.plot_data,
                 error: "文件上传成功"
@@ -758,6 +759,7 @@ export default class Venn extends Component {
         labelFill: this.state.labelOtherArr[0],
         plotTitle: "韦恩图",
         submitState: 1,
+        previewBool: true,
         project_id: "",
         tab: 1
       },
@@ -775,6 +777,15 @@ export default class Venn extends Component {
     if (this.state.project_id) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
+      });
+    } else if (
+      !this.state.previewBool &&
+      this.props.location.state &&
+      this.props.location.state.project_id
+    ) {
+      params = Object.assign(this.paramsFn(), {
+        project_id:
+          this.props.location.state && this.props.location.state.project_id
       });
     } else {
       params = this.paramsFn();

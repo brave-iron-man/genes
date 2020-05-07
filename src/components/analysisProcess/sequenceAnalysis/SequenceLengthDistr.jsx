@@ -261,7 +261,16 @@ class SequentialDenoising extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        pointFormat: "<b>{point.y:.1f}</b>"
+        formatter: function() {
+          return `<span>
+          <span style="font-size: 14px; font-weight: bold">${this.key}</span>
+          <br />
+          <span>${this.point.y}</span>
+        </span>`;
+        }
+        // headerFormat:
+        //   '<span style="font-size: 14px; font-weight: bold">{point.key}</span><br/>',
+        // pointFormat: '<b style="font-weight: normal">{point.y}</b>'
       },
       plotOptions: {
         // column: {

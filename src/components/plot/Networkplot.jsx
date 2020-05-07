@@ -31,6 +31,7 @@ export default class Networkplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      previewBool: false,
       cloudFile: false,
       plotTitle: "网络图示例", //图形title
       tab: -1, //图表切换0：图表数据，1：图表调整
@@ -774,6 +775,7 @@ export default class Networkplot extends Component {
         plotTitle: "网络图",
         submitState: 1,
         project_id: "",
+        previewBool: true,
         tab: 1
       },
       () => {
@@ -790,6 +792,15 @@ export default class Networkplot extends Component {
     if (this.state.project_id) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
+      });
+    } else if (
+      !this.state.previewBool &&
+      this.props.location.state &&
+      this.props.location.state.project_id
+    ) {
+      params = Object.assign(this.paramsFn(), {
+        project_id:
+          this.props.location.state && this.props.location.state.project_id
       });
     } else {
       params = this.paramsFn();

@@ -224,15 +224,20 @@ export default class AnalysisSetComponent extends Component {
     } else if (!renameValue) {
       message.warn("请输入修改后名称！");
       return;
-    } else if (arr.indexOf(selectValue) !== -1) {
-      message.warn("改名称已经存在！");
+    } else if (arr.findIndex((item, index) => item === renameValue) !== -1) {
+      message.warn("该名称已经存在！");
       return;
     }
     let index = arr.findIndex((val, i) => val === selectValue);
     arr[index] = renameValue;
     this.props.showHideRename({
       renameVisible: false,
-      renameArr: arr
+      renameArr: arr,
+      renameValue: ""
+    });
+    this.setState({
+      renameValue: "",
+      selectValue: ""
     });
   };
   render() {
@@ -387,6 +392,8 @@ export default class AnalysisSetComponent extends Component {
           cancelText="取消"
           title="修改样品名称"
           onOk={this.renameOk}
+          forceRender={true}
+          destroyOnClose={true}
           onCancel={() =>
             showHideRename({
               renameVisible: false
