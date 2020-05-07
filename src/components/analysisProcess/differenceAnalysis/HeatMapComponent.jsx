@@ -221,7 +221,7 @@ class HeatMapComponent extends Component {
         top: 50,
         left: 10,
         bottom: 50,
-        right: 120
+        right: 150
       },
       gridSize: 0,
       backup_xLines: [],
@@ -938,8 +938,8 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left + gridSize * xLines.length + toRight + 170},${
-          margin.top + toBottom + 140
+        `translate(${margin.left + gridSize * xLines.length + toRight + 205},${
+          margin.top + toBottom
         })`
       )
       .style("display", this.state.chartSet.isGroup ? "block" : "none");

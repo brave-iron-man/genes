@@ -548,11 +548,11 @@ class CreateNetwork extends Component {
       .attr("y2", d => {
         return yScale(d.value);
       })
-      .style("stroke-dasharray", "5,5")
+      .style("stroke-dasharray", "5,1")
       .attr("stroke", (d, i) => {
         return colorArr[i];
       })
-      .attr("stroke-width", "2");
+      .attr("stroke-width", "1.5");
 
     this.legendContainer(svg, chartSet.legend_pos);
   };

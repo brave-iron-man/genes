@@ -38,8 +38,8 @@ const AsyncClassificationAnalysis = asyncProcessComponent(() =>
     "../components/analysisProcess/compositionAnalysis/ClassificationAnalysis"
   )
 );
-const AsyncClassificationTree = asyncProcessComponent(() =>
-  import("../components/analysisProcess/compositionAnalysis/ClassificationTree")
+const AsyncTaxonomicTree = asyncProcessComponent(() =>
+  import("../components/analysisProcess/compositionAnalysis/TaxonomicTree")
 );
 const AsyncGraPhlAn = asyncProcessComponent(() =>
   import("../components/analysisProcess/compositionAnalysis/GraPhlAn")
@@ -83,8 +83,8 @@ const AsyncAdonisAnalysis = asyncProcessComponent(() =>
 const AsyncAnalysisIntroduce = asyncProcessComponent(() =>
   import("../components/analysisProcess/differenceAnalysis/AnalysisIntroduce")
 );
-const AsyncVeenComponent = asyncProcessComponent(() =>
-  import("../components/analysisProcess/differenceAnalysis/VeenComponent")
+const AsyncVennComponent = asyncProcessComponent(() =>
+  import("../components/analysisProcess/differenceAnalysis/VennComponent")
 );
 const AsyncHeatMapComponent = asyncProcessComponent(() =>
   import("../components/analysisProcess/differenceAnalysis/HeatMapComponent")
@@ -101,8 +101,8 @@ const AsyncLEfSe = asyncProcessComponent(() =>
 const AsyncOPLSDA = asyncProcessComponent(() =>
   import("../components/analysisProcess/differenceAnalysis/OPLSDA")
 );
-const AsyncStochasticAnalysis = asyncProcessComponent(() =>
-  import("../components/analysisProcess/differenceAnalysis/StochasticAnalysis")
+const AsyncRandomForest = asyncProcessComponent(() =>
+  import("../components/analysisProcess/differenceAnalysis/RandomForest")
 );
 const AsyncNetworkIntroduce = asyncProcessComponent(() =>
   import("../components/analysisProcess/networkAnalysis/NetworkIntroduce")
@@ -110,14 +110,14 @@ const AsyncNetworkIntroduce = asyncProcessComponent(() =>
 const AsyncCreateNetwork = asyncProcessComponent(() =>
   import("../components/analysisProcess/networkAnalysis/CreateNetwork")
 );
-const AsyncConstructionNetwork = asyncProcessComponent(() =>
-  import("../components/analysisProcess/networkAnalysis/ConstructionNetwork")
+const AsyncVisualizeNetwork = asyncProcessComponent(() =>
+  import("../components/analysisProcess/networkAnalysis/VisualizeNetwork")
 );
 const AsyncTopologicalIndex = asyncProcessComponent(() =>
   import("../components/analysisProcess/networkAnalysis/TopologicalIndex")
 );
-const AsyncDominantSpecies = asyncProcessComponent(() =>
-  import("../components/analysisProcess/networkAnalysis/DominantSpecies")
+const AsyncDegreeDistr = asyncProcessComponent(() =>
+  import("../components/analysisProcess/networkAnalysis/DegreeDistr")
 );
 const AsyncZipiPage = asyncProcessComponent(() =>
   import("../components/analysisProcess/networkAnalysis/ZipiPage")
@@ -150,6 +150,21 @@ const AsyncAppendixPage = asyncProcessComponent(() =>
   import("../components/analysisProcess/AppendixPage")
 );
 
+const AsyncDocumentStructure = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/DocumentStructure")
+);
+const AsyncQiimeDescription = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/QiimeDescription")
+);
+const AsyncMethodExample = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/MethodExample")
+);
+const AsyncScheduleComponent = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/ScheduleComponent")
+);
+const AsyncMoreAnalysis = asyncProcessComponent(() =>
+  import("../components/analysisProcess/appendixPage/MoreAnalysis")
+);
 const AsyncReferencePage = asyncProcessComponent(() =>
   import("../components/analysisProcess/ReferencePage")
 );
@@ -209,12 +224,12 @@ class AnalysisRouter extends React.Component {
           component={AsyncClassificationAnalysis}
         />
         <Route
-          path="/analysisProcess/compositionAnalysis/classificationTree"
+          path="/analysisProcess/compositionAnalysis/taxonomicTree"
           exact
-          component={AsyncClassificationTree}
+          component={AsyncTaxonomicTree}
         />
         <Route
-          path="/analysisProcess/compositionAnalysis/phyTree"
+          path="/analysisProcess/compositionAnalysis/phyloTree"
           exact
           component={AsyncGraPhlAn}
         />
@@ -234,17 +249,17 @@ class AnalysisRouter extends React.Component {
           component={AsyncAlphaIndex}
         />
         <Route
-          path="/analysisProcess/alphaAnalysis/sparseCurve"
+          path="/analysisProcess/alphaAnalysis/arare"
           exact
           component={AsyncSparseCurve}
         />
         <Route
-          path="/analysisProcess/alphaAnalysis/speciesAccumulationCurve"
+          path="/analysisProcess/alphaAnalysis/specaccum"
           exact
           component={AsyncSpeciesAccumulationCurve}
         />
         <Route
-          path="/analysisProcess/alphaAnalysis/abundanceGradeCurve"
+          path="/analysisProcess/alphaAnalysis/rabund"
           exact
           component={AsyncAbundanceGradeCurve}
         />
@@ -284,9 +299,9 @@ class AnalysisRouter extends React.Component {
           component={AsyncAnalysisIntroduce}
         />
         <Route
-          path="/analysisProcess/differenceAnalysis/veen"
+          path="/analysisProcess/differenceAnalysis/venn"
           exact
-          component={AsyncVeenComponent}
+          component={AsyncVennComponent}
         />
         <Route
           path="/analysisProcess/differenceAnalysis/heatMap"
@@ -314,9 +329,9 @@ class AnalysisRouter extends React.Component {
           component={AsyncOPLSDA}
         />
         <Route
-          path="/analysisProcess/differenceAnalysis/stochasticAnalysis"
+          path="/analysisProcess/differenceAnalysis/randomForest"
           exact
-          component={AsyncStochasticAnalysis}
+          component={AsyncRandomForest}
         />
         <Route
           path="/analysisProcess/networkAnalysis/networkIntroduce"
@@ -324,9 +339,9 @@ class AnalysisRouter extends React.Component {
           component={AsyncNetworkIntroduce}
         />
         <Route
-          path="/analysisProcess/networkAnalysis/constructionNetwork"
+          path="/analysisProcess/networkAnalysis/visualizeNetwork"
           exact
-          component={AsyncConstructionNetwork}
+          component={AsyncVisualizeNetwork}
         />
         <Route
           path="/analysisProcess/networkAnalysis/createNetwork"
@@ -339,9 +354,9 @@ class AnalysisRouter extends React.Component {
           component={AsyncTopologicalIndex}
         />
         <Route
-          path="/analysisProcess/networkAnalysis/dominantSpecies"
+          path="/analysisProcess/networkAnalysis/degreeDistr"
           exact
-          component={AsyncDominantSpecies}
+          component={AsyncDegreeDistr}
         />
         <Route
           path="/analysisProcess/networkAnalysis/zipiPage"
@@ -359,7 +374,7 @@ class AnalysisRouter extends React.Component {
           component={AsyncPICRUSt2}
         />
         <Route
-          path="/analysisProcess/potentialPrediction/functionalUnit"
+          path="/analysisProcess/potentialPrediction/functionalBeta"
           exact
           component={AsyncFunctionalUnit}
         />
@@ -382,6 +397,31 @@ class AnalysisRouter extends React.Component {
           path="/analysisProcess/referencePage"
           exact
           component={AsyncReferencePage}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/documentStructure"
+          exact
+          component={AsyncDocumentStructure}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/qiimeDescription"
+          exact
+          component={AsyncQiimeDescription}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/methodExample"
+          exact
+          component={AsyncMethodExample}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/schedule"
+          exact
+          component={AsyncScheduleComponent}
+        />
+        <Route
+          path="/analysisProcess/appendixPage/moreAnalysis"
+          exact
+          component={AsyncMoreAnalysis}
         />
         <Route
           path="/analysisProcess/appendixPage"

@@ -100,7 +100,7 @@ class ClassificationAnalysis extends Component {
         x_title: "Sample",
         x_title_font: "Arial",
         x_title_size: "13",
-        x_text_size: "13",
+        x_text_size: "12",
         x_text_font: "Arial",
         x_text_rotate: "0",
         x_title_color: "#000000",
@@ -110,7 +110,7 @@ class ClassificationAnalysis extends Component {
         y_title: "Relative Abundance (%)",
         y_title_font: "Arial",
         y_title_size: "13",
-        y_text_size: "13",
+        y_text_size: "12",
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -164,7 +164,7 @@ class ClassificationAnalysis extends Component {
         this.setState(
           {
             width: clientWidth * 0.92,
-            height: (minHeight ? minHeight : clientHeight - 115) * 0.85,
+            height: minHeight ? minHeight : clientHeight - 115,
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {

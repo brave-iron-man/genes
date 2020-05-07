@@ -249,16 +249,16 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/classificationTree",
+        path: "/taxonomicTree",
         name: "分类等级树图",
-        key: "classificationTree",
+        key: "taxonomicTree",
         selected: false
       },
       {
-        path: "/phyTree",
+        path: "/phyloTree",
         // path: "/graPhlAn",
         name: "进化树图",
-        key: "phyTree",
+        key: "phyloTree",
         // key: "graPhlAn",
         selected: false
       },
@@ -289,21 +289,21 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/sparseCurve",
+        path: "/arare",
         name: "稀疏曲线",
-        key: "sparseCurve",
+        key: "arare",
         selected: false
       },
       {
-        path: "/speciesAccumulationCurve",
+        path: "/specaccum",
         name: "物种累积曲线",
-        key: "speciesAccumulationCurve",
+        key: "specaccum",
         selected: false
       },
       {
-        path: "/abundanceGradeCurve",
+        path: "/rabund",
         name: "丰度等级曲线",
-        key: "abundanceGradeCurve",
+        key: "rabund",
         selected: false
       }
     ]
@@ -367,9 +367,9 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/veen",
+        path: "/venn",
         name: "ASV/OTU韦恩图",
-        key: "veen",
+        key: "venn",
         selected: false
       },
       {
@@ -403,9 +403,9 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/stochasticAnalysis",
+        path: "/randomForest",
         name: "随机森林分析",
-        key: "stochasticAnalysis",
+        key: "randomForest",
         selected: false
       }
     ]
@@ -429,9 +429,9 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/constructionNetwork",
+        path: "/visualizeNetwork",
         name: "关联网络的绘制",
-        key: "constructionNetwork",
+        key: "visualizeNetwork",
         selected: false
       },
       {
@@ -441,9 +441,9 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/dominantSpecies",
+        path: "/degreeDistr",
         name: "度分布",
-        key: "dominantSpecies",
+        key: "degreeDistr",
         selected: false
       },
       {
@@ -473,9 +473,9 @@ const AnalysisProcessRoutes = [
         selected: false
       },
       {
-        path: "/functionalUnit",
+        path: "/functionalBeta",
         name: "功能单元PCoA分析",
-        key: "functionalUnit",
+        key: "functionalBeta",
         selected: false
       },
       {
@@ -499,17 +499,48 @@ const AnalysisProcessRoutes = [
     ]
   },
   {
-    path: "/referencePage",
-    name: "参考文献",
-    key: "referencePage",
-    icon: "icon-reference",
-    selected: false
-  },
-  {
     path: "/appendixPage",
     name: "附录",
     key: "appendixPage",
     icon: "icon-supplement",
+    childRoutes: [
+      {
+        path: "/documentStructure",
+        name: "文档结构",
+        key: "documentStructure",
+        selected: false
+      },
+      {
+        path: "/qiimeDescription",
+        name: "QIIME2文件格式说明",
+        key: "qiimeDescription",
+        selected: false
+      },
+      {
+        path: "/methodExample",
+        name: "方法描述示例",
+        key: "methodExample",
+        selected: false
+      },
+      {
+        path: "/schedule",
+        name: "附表",
+        key: "schedule",
+        selected: false
+      },
+      {
+        path: "/moreAnalysis",
+        name: "更多分析的可能性",
+        key: "moreAnalysis",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/referencePage",
+    name: "参考文献",
+    key: "referencePage",
+    icon: "icon-reference",
     selected: false
   }
 ];

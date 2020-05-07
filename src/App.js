@@ -15,6 +15,7 @@ import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
 import PrintPreview from "./components/analysisProcess/PrintPreview";
 import ProjectManageContainer from "./containers/ProjectManageContainer";
 import "./style/base";
+import "./style/appendixPage";
 
 import { Provider } from "react-redux";
 import store from "./redux/config/Store";
@@ -24,7 +25,7 @@ message.config({
   top: 100
 });
 // 页面刷新操作，防止store 数据丢失
-window.onbeforeunload = function() {
+window.onbeforeunload = function () {
   if (window.event === undefined) {
     return;
   } else {
