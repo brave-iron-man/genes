@@ -100,7 +100,7 @@ class ClassificationAnalysis extends Component {
         x_title: "Sample",
         x_title_font: "Arial",
         x_title_size: "13",
-        x_text_size: "8",
+        x_text_size: "10",
         x_text_font: "Arial",
         x_text_rotate: "0",
         x_title_color: "#000000",
@@ -110,7 +110,7 @@ class ClassificationAnalysis extends Component {
         y_title: "Relative Abundance (%)",
         y_title_font: "Arial",
         y_title_size: "13",
-        y_text_size: "8",
+        y_text_size: "12",
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -976,34 +976,27 @@ class ClassificationAnalysis extends Component {
 
   rotateMethods = (params, rotate) => {
     const { xAxisSet } = this.state;
-    let { xLines_path } = params,
-      translate_v = 0,
-      translate_h = 10;
+    const { xLines_path } = params;
     xLines_path
       .selectAll("text")
       .attr("fill", xAxisSet.x_text_color)
       .attr("font-size", xAxisSet.x_text_size)
       .attr("font-family", xAxisSet.x_text_font);
-    if (rotate === "45") {
+    if (rotate == "45" || rotate == "30") {
       xLines_path
         .selectAll("text")
         .attr("text-anchor", "start")
-        .attr("transform", `rotate(${rotate} ${0} ${0})`);
-    } else if (rotate === "0") {
+        .attr("transform", `rotate(${rotate} 2 2)`);
+    } else if (rotate == "0") {
       xLines_path
         .selectAll("text")
         .attr("text-anchor", "middle")
-        .attr("transform", `rotate(${rotate} ${0} ${0})`);
-    } else if (rotate === "30") {
-      xLines_path
-        .selectAll("text")
-        .attr("text-anchor", "start")
-        .attr("transform", `rotate(${rotate} ${0} ${0})`);
+        .attr("transform", `rotate(${rotate} 0 0)`);
     } else {
       xLines_path
         .selectAll("text")
         .attr("text-anchor", "start")
-        .attr("transform", `rotate(${rotate} ${translate_v} ${translate_h})`);
+        .attr("transform", `rotate(${rotate} 3 7)`);
     }
   };
 
@@ -1076,6 +1069,7 @@ class ClassificationAnalysis extends Component {
           ...res.data.table.table_data
         ]);
         let dataSource_chart = dataConversion([...plot_data]);
+        console.log(dataSource_chart);
         let down_table = res.data.table.down_table;
         let qzv_url;
         this.state.chartSet["isOthers"] = true;

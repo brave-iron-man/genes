@@ -781,7 +781,7 @@ class AbundanceGradeCurve extends Component {
           x_max_value = res.data.table.max_sample;
 
         const { chartSet, margin } = this.state;
-        if (chartSet.display_method === "group" ? colorGroupArr : samplesArr) {
+        if (chartSet.display_method === "group") {
           if (colorGroupArr.length <= 20) {
             margin["right"] = 80;
           } else if (colorGroupArr.length > 20 && colorGroupArr.length <= 40) {
