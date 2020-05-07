@@ -926,7 +926,7 @@ class AlphaIndex extends Component {
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
                     />
-                    <div className="form-details">
+                    <div className="element-detail">
                       <span className="form-content-label checkbox-group-label">
                         指数选择
                       </span>
