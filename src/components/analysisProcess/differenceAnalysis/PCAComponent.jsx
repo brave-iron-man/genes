@@ -3197,8 +3197,8 @@ class PcoaAnalysis extends Component {
                               defaulBool={true}
                               disabled={
                                 chartSet.selectValue === "scatter"
-                                  ? false
-                                  : chartType !== "three"
+                                  ? true
+                                  : chartType !== "one"
                                   ? false
                                   : true
                               }
@@ -3236,8 +3236,8 @@ class PcoaAnalysis extends Component {
                               labelName: "填充透明度",
                               disabled:
                                 chartSet.selectValue === "scatter"
-                                  ? false
-                                  : chartType !== "three"
+                                  ? true
+                                  : chartType !== "one"
                                   ? false
                                   : true,
                               onChange: this.transparencyChange,

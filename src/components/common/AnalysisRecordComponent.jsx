@@ -224,6 +224,9 @@ export default class AnalysisSetComponent extends Component {
     } else if (!renameValue) {
       message.warn("请输入修改后名称！");
       return;
+    } else if (arr.indexOf(selectValue) !== -1) {
+      message.warn("改名称已经存在！");
+      return;
     }
     let index = arr.findIndex((val, i) => val === selectValue);
     arr[index] = renameValue;

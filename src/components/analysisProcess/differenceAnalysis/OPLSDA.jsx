@@ -151,7 +151,7 @@ const addLine = {
 
 const flatArr = [
   {
-    name: "主成分得分表",
+    name: "样品得分表",
     type: "matrixTable"
   },
   // {
@@ -280,7 +280,7 @@ class PcoaAnalysis extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      tableTitle: "主成分得分表",
+      tableTitle: "样品得分表",
       reSet: false,
       loading: false,
 
@@ -3194,7 +3194,7 @@ class PcoaAnalysis extends Component {
                               defaulBool={true}
                               disabled={
                                 chartSet.selectValue === "scatter"
-                                  ? false
+                                  ? true
                                   : chartType !== "one"
                                   ? false
                                   : true
@@ -3233,7 +3233,7 @@ class PcoaAnalysis extends Component {
                               labelName: "填充透明度",
                               disabled:
                                 chartSet.selectValue === "scatter"
-                                  ? false
+                                  ? true
                                   : chartType !== "one"
                                   ? false
                                   : true,
