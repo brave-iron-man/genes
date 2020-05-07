@@ -221,7 +221,7 @@ class HeatMapComponent extends Component {
         top: 50,
         left: 10,
         bottom: 50,
-        right: 150
+        right: 300
       },
       gridSize: 0,
       backup_xLines: [],
@@ -269,16 +269,10 @@ class HeatMapComponent extends Component {
         this.setState(
           {
             width: Number.parseInt(
-              clientWidth * gride * xLines.length +
-                margin.left +
-                margin.right +
-                200
+              clientWidth * gride * xLines.length + margin.left + margin.right
             ),
             height: Number.parseInt(
-              clientWidth * gride * yLines.length +
-                margin.top +
-                margin.bottom +
-                120
+              clientWidth * gride * yLines.length + margin.top + margin.bottom
             ),
             gridSize: Number.parseInt(clientWidth * gride),
             minHeight: minHeight ? minHeight : clientHeight - 110
@@ -638,8 +632,8 @@ class HeatMapComponent extends Component {
       .select(".charts")
       .append("svg")
       .attr("id", "heatmap_chart")
-      .attr("width", width)
-      .attr("height", height);
+      .attr("width", width + toRight)
+      .attr("height", height + toBottom);
 
     svg
       .append("g")
