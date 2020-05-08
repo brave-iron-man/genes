@@ -444,7 +444,6 @@ class PcoaAnalysis extends Component {
         yAxisSet: { ...yAxisSet }
       },
       () => {
-        console.log(this.state.xAxisSet);
         if (value === "PCA") {
           this.chartUpdate();
         } else {
@@ -2255,7 +2254,9 @@ class PcoaAnalysis extends Component {
       })
       .attr("font-size", 10)
       .attr("x", (d, i) => {
-        return this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left;
+        return (
+          this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left + 25
+        );
       })
       .attr("y", (d, i) => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
@@ -2278,7 +2279,9 @@ class PcoaAnalysis extends Component {
       })
       .attr("font-size", 10)
       .attr("x", (d, i) => {
-        return this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left;
+        return (
+          this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left + 25
+        );
       })
       .attr("y", (d, i) => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
@@ -2315,7 +2318,7 @@ class PcoaAnalysis extends Component {
       .attr("transform", (d, i) => {
         return (
           "translate(" +
-          (this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left) +
+          (this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left + 25) +
           ", " +
           (this.syScale(Number(d[endIndex + 1])) + scatterPadding.top) +
           ")"
@@ -2342,7 +2345,7 @@ class PcoaAnalysis extends Component {
       .attr("transform", (d, i) => {
         return (
           "translate(" +
-          (this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left) +
+          (this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left + 25) +
           ", " +
           (this.syScale(Number(d[endIndex + 1])) + scatterPadding.top) +
           ")"

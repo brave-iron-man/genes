@@ -522,11 +522,11 @@ class FlowerComponent extends Component {
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
     const {
-      chartSet,
-      classSet,
-      themeSet,
-      labelSet,
-      numberSet,
+      // chartSet,
+      // classSet,
+      // themeSet,
+      // labelSet,
+      // numberSet,
       selectArr,
       colors,
       labelColors
@@ -537,33 +537,33 @@ class FlowerComponent extends Component {
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "chartSet") {
-          chartSet[name] = `#${hex}`;
+          this.state.chartSet[name] = `#${hex}`;
         } else if (obj_name === "themeSet") {
-          themeSet[name] = `#${hex}`;
+          this.state.themeSet[name] = `#${hex}`;
         } else if (obj_name === "classSet") {
-          classSet[name] = `#${hex}`;
+          this.state.classSet[name] = `#${hex}`;
           if (name === "sample_color") {
-            let index = selectArr.indexOf(classSet.sample);
+            let index = selectArr.indexOf(this.state.classSet.sample);
             labelColors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
           } else {
-            let index = selectArr.indexOf(classSet.sampleBg);
+            let index = selectArr.indexOf(this.state.classSet.sampleBg);
             colors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
           }
         } else {
-          labelSet[name] = `#${hex}`;
+          this.state.labelSet[name] = `#${hex}`;
         }
         this.setState(
           {
-            chartSet,
-            themeSet,
-            classSet,
-            labelSet,
-            numberSet,
+            chartSet: this.state.chartSet,
+            themeSet: this.state.themeSet,
+            classSet: this.state.classSet,
+            labelSet: this.state.labelSet,
+            numberSet: this.state.numberSet,
             colors,
             labelColors
           },
           () => {
-            if (chartSet.plot_mode !== "flower") {
+            if (this.state.chartSet.plot_mode !== "flower") {
               this.vennFn();
             } else {
               this.flowerUpdate();
