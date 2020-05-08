@@ -1085,7 +1085,7 @@ class DifferentialPathway extends Component {
         chartData.forEach(item => {
           let obj = {};
           obj["group"] = item.group;
-          obj["length"] = item.matrix.length - 1;
+          obj["length"] = item.matrix ? item.matrix.length - 1 : 0;
           groupArr.push(obj);
           item.matrix.forEach((data, index) => {
             let object = [];
@@ -1135,7 +1135,14 @@ class DifferentialPathway extends Component {
             this.setState({
               reSet: false
             });
-            this.resizeChange();
+            if (
+              res.data.table.plot_data.length == 0 ||
+              JSON.stringify(res.data.table.plot_data[0]) === "{}"
+            ) {
+              message.error("分组或样品数据不满足分析要求");
+            } else {
+              this.resizeChange();
+            }
             this.getPathwayList();
           }
         );

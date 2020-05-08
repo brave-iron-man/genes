@@ -571,7 +571,6 @@ class DifferenceAnalysis extends Component {
 
     //计算其余各点的坐标点
     //line1 最上方的直线
-
     lineArr[0] = {
       drop1: {
         x: item.x - linesWidth,
@@ -852,7 +851,14 @@ class DifferenceAnalysis extends Component {
             this.setState({
               reSet: false
             });
-            this.resizeChange();
+            if (
+              res.data.table.plot_data.length == 0 ||
+              JSON.stringify(res.data.table.plot_data[0]) === "{}"
+            ) {
+              message.error("分组或样品数据不满足分析要求");
+            } else {
+              this.resizeChange();
+            }
           }
         );
       } else {
@@ -1188,7 +1194,6 @@ class DifferenceAnalysis extends Component {
                               max: 1,
                               step: 0.01,
                               defaultValue: chartSet.opacity,
-                              // disabled: visible ? false : true,
                               onChange: this.transparencyChange,
                               iconStyle: {
                                 marginLeft: 48

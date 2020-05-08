@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message, Select } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -12,8 +12,7 @@ import {
   dataReorganization,
   searchMethod,
   debounce,
-  removeColPickMethod,
-  renderOptionMethod
+  removeColPickMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -880,7 +879,6 @@ class MetabolicPathwayAnalysis extends Component {
           [...res.data.table.plot_data] || [];
         const table_data = [...res.data.table.table_data];
         const originalResponse = dataReorganization(table_data);
-
         let allNameLengthArr = [],
           allValueArr = [],
           leftWidth = 0,
@@ -890,7 +888,7 @@ class MetabolicPathwayAnalysis extends Component {
           groupArr = [];
         metabolicPathwayAnalysisData.forEach(item => {
           let obj = {};
-          allNameLengthArr.push(item.name.length);
+          allNameLengthArr.push(item.name ? item.name.length : 0);
           allNameArr.push(item.name);
           obj["group"] = item.group;
           obj["value"] = item.value;
@@ -939,7 +937,14 @@ class MetabolicPathwayAnalysis extends Component {
             this.setState({
               reSet: false
             });
-            this.resizeChange();
+            if (
+              res.data.table.plot_data.length == 0 ||
+              JSON.stringify(res.data.table.plot_data[0]) === "{}"
+            ) {
+              message.error("分组或样品数据不满足分析要求");
+            } else {
+              this.resizeChange();
+            }
             this.getTreatData(
               res.data.base_record,
               res.data.base_record == null || res.data.base_record === "origin"

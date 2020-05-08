@@ -911,8 +911,8 @@ class MetabolicPathway extends Component {
         chartData.forEach(item => {
           item.detail.forEach(data => {
             newChartData.push(data.value);
-            allValueArr.push(data.name.length);
-            groupText.push(item.group.length);
+            allValueArr.push(data.name ? data.name.length : 0);
+            groupText.push(item.group ? item.group.length : 0);
           });
         });
 
@@ -986,7 +986,14 @@ class MetabolicPathway extends Component {
             this.setState({
               reSet: false
             });
-            this.resizeChange();
+            if (
+              res.data.table.plot_data.length == 0 ||
+              JSON.stringify(res.data.table.plot_data[0]) === "{}"
+            ) {
+              message.error("分组或样品数据不满足分析要求");
+            } else {
+              this.resizeChange();
+            }
           }
         );
       } else {

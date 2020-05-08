@@ -749,7 +749,11 @@ class CreateNetwork extends Component {
             lineArr: [...res.data.table.lineValue]
           },
           () => {
-            this.resizeChange();
+            if (res.data.table.chartData.length == 0) {
+              message.error("分组或样品数据不满足分析要求");
+            } else {
+              this.resizeChange();
+            }
           }
         );
       } else {
@@ -904,25 +908,6 @@ class CreateNetwork extends Component {
                   </div>
                 </div>
               </TabPane>
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview">
-                  <div className="no-table">
-                    <img src={require("../../../image/no_data.png")} />
-                    <div className="bottom-text">暂无表格数据</div>
-                  </div>
-                </div>
-              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">
