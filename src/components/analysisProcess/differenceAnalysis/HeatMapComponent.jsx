@@ -84,8 +84,8 @@ class HeatMapComponent extends Component {
           value: "row"
         },
         {
-          name: "col",
-          value: "col"
+          name: "column",
+          value: "column"
         }
       ],
       levelOptions: [
