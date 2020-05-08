@@ -74,7 +74,7 @@ const valueName = {
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
-  fifth_color: "Report",
+  fifth_color: "report",
   sixth_color: "DEF",
   seventh_color: "NPG"
 };
@@ -83,7 +83,7 @@ const nameValue = {
   Lancet: "second_color",
   NEJM: "third_color",
   JAMA: "fourth_color",
-  Report: "fifth_color",
+  report: "fifth_color",
   DEF: "sixth_color",
   NPG: "seventh_color"
 };

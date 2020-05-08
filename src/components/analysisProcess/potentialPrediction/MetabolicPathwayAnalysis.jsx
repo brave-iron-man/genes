@@ -834,7 +834,7 @@ class MetabolicPathwayAnalysis extends Component {
         return false;
       }
 
-      if (this.state.groupArr.length < 2) {
+      if (groups.length < 2) {
         message.warning("分组数必须≥2");
         return false;
       }
