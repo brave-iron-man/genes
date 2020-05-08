@@ -1698,7 +1698,10 @@ class HeatMapComponent extends Component {
       source: xml,
       prefix: "物种组成热图",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [
+        this.state.width + this.state.toRight,
+        this.state.height + this.state.toBottom
+      ]
     }).then(res => {
       window.location.href = res.data.file_url;
     });
