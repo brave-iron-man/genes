@@ -192,7 +192,14 @@ class MetabolicPathwayAnalysis extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (
+          this.state.chartData.length == 0 ||
+          JSON.stringify(this.state.chartData[0]) === "{}"
+        ) {
+          // message.error("分组或样品数据不满足分析要求");
+        } else {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -557,11 +564,13 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("stroke", "#000000")
       .attr("stroke-width", "2")
       .attr("fill", "none");
-
     const xScale = d3
       .scaleLinear()
       .range([0, rightRectWidth])
-      .domain([minScale - 2, maxScale + 2]);
+      .domain([
+        minScale - 2 >= 0 ? 0 : minScale - 2,
+        maxScale + 2 <= 0 ? 0 : maxScale + 2
+      ]);
 
     const xAxis = d3.axisBottom(xScale).ticks(6).tickPadding(6);
 
