@@ -3,8 +3,6 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import * as d3 from "d3";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -17,13 +15,7 @@ import {
   valueArr,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
-import {
-  checkBoxChangeMethod,
-  dataReorganization,
-  searchMethod,
-  debounce,
-  removeColPickMethod
-} from "../../../utils/tableMethods";
+import { removeColPickMethod } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { abundanceGradeCurve_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -109,7 +101,6 @@ class AbundanceGradeCurve extends Component {
       activeKey: "1",
       resultArr: [],
       record: "",
-      //reSet: false,
       renameArr: [],
       renameVisible: false,
       searchValue: "",
@@ -119,7 +110,6 @@ class AbundanceGradeCurve extends Component {
       downloadOptions: [],
       columns_backend: [],
       originalData: [],
-      //loading: false,
       updateing: false,
       isFold: false
     };
@@ -162,33 +152,6 @@ class AbundanceGradeCurve extends Component {
       }
     );
   };
-
-  // searchChangeDebounce = debounce(value => {
-  //   this.searchChange(value);
-  // });
-
-  // searchChange = value => {
-  //   const arr = [];
-  //   searchMethod(this.state.originalData, this.state.columns, value, arr);
-  //   this.setState({
-  //     searchValue: value,
-  //     dataSource: arr
-  //   });
-  // };
-
-  // checkBoxChange = value => {
-  //   const new_columns = [];
-  //   const columns_backend = this.state.columns_backend;
-  //   checkBoxChangeMethod(value, columns_backend, new_columns);
-  //   this.setState(
-  //     {
-  //       columns: new_columns
-  //     },
-  //     () => {
-  //       this.searchChange(this.state.searchValue);
-  //     }
-  //   );
-  // };
 
   radioChange = (value, name) => {
     this.setState({
@@ -770,16 +733,12 @@ class AbundanceGradeCurve extends Component {
 
   // 获取绘图数据
   sequence = params => {
-    // this.setState({
-    //   loading: true
-    // });
     handleFetchPostJson("imdiv/rank_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         const chartData = res.data.table.plot_data,
           newChartData = [],
           groupArr = [],
           samplesArr = [];
-        // originalResponse = dataReorganization([...res.data.xls.show_data]);
         chartData.forEach(item => {
           item["spot"] = [];
           groupArr.push(item.group);
@@ -823,26 +782,17 @@ class AbundanceGradeCurve extends Component {
             y_max_value: y_max_value,
             colorGroupArr: colorGroupArr,
             samplesArr: samplesArr,
-            // loading: false,
-            // reSet: true,
             chartData: chartData
-            // columns: originalResponse.columns,
-            // originalData: originalResponse.data,
-            // columns_backend: originalResponse.columns,
-            // plainOptions: originalResponse.plainOptions,
-            // dataSource: originalResponse.data,
-            // downloadOptions: [
-            //   {
-            //     down_format: "xls",
-            //     down_url: res.data.xls.down_url
-            //   }
-            // ]
           },
           () => {
-            // this.setState({
-            //   reSet: false
-            // });
-            this.resizeChange();
+            if (
+              res.data.table.plot_data.length == 0 ||
+              JSON.stringify(res.data.table.plot_data[0]) === "{}"
+            ) {
+              message.error("分组或样品数据不满足分析要求");
+            } else {
+              this.resizeChange();
+            }
           }
         );
       } else {
@@ -925,12 +875,7 @@ class AbundanceGradeCurve extends Component {
       recordValue,
       renameVisible,
       renameArr,
-      // dataSource,
-      // columns,
-      // loading,
-      // plainOptions,
       updateing
-      // downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -984,42 +929,6 @@ class AbundanceGradeCurve extends Component {
                   </div>
                 </div>
               </TabPane>
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="iicon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title="丰度等级统计表"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    dataSource={dataSource}
-                    columns={columns}
-                    reSet={this.state.reSet}
-                    downloadOptions={downloadOptions}
-                    fileName="丰度等级统计表"
-                    isQuestion={true}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
-                  <div className="no-table">
-                    <img src={require("../../../image/no_data.png")} />
-                    <div className="bottom-text">暂无表格数据</div>
-                  </div>
-                </div>
-              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">

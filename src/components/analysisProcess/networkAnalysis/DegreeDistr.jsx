@@ -867,7 +867,14 @@ class DegreeDistr extends Component {
             this.setState({
               reSet: false
             });
-            this.resizeChange();
+            if (
+              res.data.table.plot_data.length == 0 ||
+              JSON.stringify(res.data.table.plot_data[0]) === "{}"
+            ) {
+              message.error("分组或样品数据不满足分析要求");
+            } else {
+              this.resizeChange();
+            }
           }
         );
       } else {

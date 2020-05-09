@@ -917,7 +917,14 @@ class SparseCurve extends Component {
             chartData: chartData
           },
           () => {
-            this.resizeChange();
+            if (
+              res.data.table == 0 ||
+              JSON.stringify(res.data.table) === "{}"
+            ) {
+              message.error("分组或样品数据不满足分析要求");
+            } else {
+              this.resizeChange();
+            }
           }
         );
       } else {
@@ -1042,25 +1049,6 @@ class SparseCurve extends Component {
                   <div className="charts"></div>
                 </div>
               </TabPane>
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview">
-                  <div className="no-table">
-                    <img src={require("../../../image/no_data.png")} />
-                    <div className="bottom-text">暂无表格数据</div>
-                  </div>
-                </div>
-              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">
