@@ -918,6 +918,9 @@ class SpeciesClassification extends Component {
               this.highchartsFn();
             }
           );
+          if (!res.data.table.plot_data.series.length) {
+            message.error("分组或样品数据不满足要求！");
+          }
         } else {
           message.error(res.data.message);
         }

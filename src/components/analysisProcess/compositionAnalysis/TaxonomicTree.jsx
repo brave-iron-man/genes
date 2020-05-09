@@ -702,7 +702,7 @@ class TaxonomicTree extends Component {
                     height: "100%"
                   }}
                 >
-                  <div style={{ position: "relative", marginBottom: 20 }}>
+                  <div style={{ position: "relative", height: "100%" }}>
                     <AnalysisRecordComponent
                       {...{
                         refresh: true,
@@ -727,7 +727,16 @@ class TaxonomicTree extends Component {
                         }
                       }}
                     />
-                    <Zmage src={img_data} style={{ width: "100%" }} />
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        height: "calc(100% - 32px)"
+                      }}
+                    >
+                      <Zmage src={img_data} style={{ width: "80%" }} />
+                    </div>
                   </div>
                 </div>
               </TabPane>

@@ -1079,8 +1079,8 @@ class GraPhlAn extends Component {
                 <div
                   className="project-overview"
                   style={{
-                    minHeight: "480px",
-                    overflow: "auto",
+                    // minHeight: "480px",
+                    // overflow: "auto",
                     // display: "inline-table",
                     width: "100%",
                     height: "100%"
@@ -1112,7 +1112,15 @@ class GraPhlAn extends Component {
                       }}
                     />
                   </div>
-                  <Zmage src={img_data} style={{ width: "100%" }} />
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center"
+                    }}
+                  >
+                    <Zmage src={img_data} style={{ width: "80%" }} />
+                  </div>
                 </div>
               </TabPane>
               <TabPane

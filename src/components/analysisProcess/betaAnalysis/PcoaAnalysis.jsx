@@ -446,8 +446,10 @@ class PcoaAnalysis extends Component {
       checkedArr,
       themeSet,
       width,
-      height
+      height,
+      initialData
     } = this.state;
+    if (!initialData.length) return;
     this.processData();
     // 画X轴
     d3.select(".xAxis-pca")
@@ -2053,14 +2055,19 @@ class PcoaAnalysis extends Component {
               sampleTable: originalSample
             },
             () => {
-              if (type === "exist") {
-                this.chartUpdate();
-              } else {
-                this.drawPCA();
-              }
               this.setState({
                 reSet: false
               });
+              if (!res.data.table.list.length) {
+                message.error("分组或样品数据不满足要求！");
+                return;
+              } else {
+                if (type === "exist" && !d3.select(".svg-pca").empty()) {
+                  this.chartUpdate();
+                } else {
+                  this.drawPCA();
+                }
+              }
             }
           );
         } else {
