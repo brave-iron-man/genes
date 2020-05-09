@@ -253,7 +253,7 @@ class HeatMapComponent extends Component {
     });
     window.addEventListener("resize", () => {
       if (this.state.isFold) {
-        this.resizeChange(0.022);
+        this.resizeChange(0.02);
       } else {
         this.resizeChange(0.02);
       }
@@ -899,10 +899,10 @@ class HeatMapComponent extends Component {
       newGroup.push(obj);
     });
 
-    const groupScale = d3
-      .scaleLinear()
-      .domain([0, uniqueArr.length - 1])
-      .range(valueArr[chartSet.column_color_name]);
+    // const groupScale = d3
+    //   .scaleLinear()
+    //   .domain([0, uniqueArr.length - 1])
+    //   .range(valueArr[chartSet.column_color_name]);
 
     const group_container = svg
       .append("g")
@@ -924,7 +924,7 @@ class HeatMapComponent extends Component {
       })
       .attr("height", this.state.groupHeight - 3)
       .style("fill", d => {
-        return groupScale(d.group);
+        return valueArr[chartSet.column_color_name][d.group];
       });
 
     const group_legend_container = svg
@@ -950,7 +950,7 @@ class HeatMapComponent extends Component {
       .attr("height", 20)
       .attr("width", 20)
       .style("fill", (d, i) => {
-        return groupScale(i);
+        return valueArr[chartSet.column_color_name][i];
       });
 
     group_legend_container
@@ -1627,7 +1627,7 @@ class HeatMapComponent extends Component {
               () => {
                 this.timer = setTimeout(() => {
                   if (this.state.isFold) {
-                    this.resizeChange(0.022);
+                    this.resizeChange(0.02);
                   } else {
                     this.resizeChange(0.02);
                   }
@@ -1718,7 +1718,7 @@ class HeatMapComponent extends Component {
       isFold: value
     });
     if (value) {
-      this.resizeChange(0.022);
+      this.resizeChange(0.02);
     } else {
       this.resizeChange(0.02);
     }
