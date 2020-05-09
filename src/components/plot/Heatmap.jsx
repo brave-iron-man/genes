@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { saveAs } from "file-saver";
-import { Input, Select, Radio, Checkbox } from "antd";
+import { Input, Select, Radio, Checkbox, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -22,12 +22,22 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import { SelectIconStyleComponent } from "../common/analysisCommon/FormComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import $ from "jquery";
 
 const { Option } = Select;
-
+const hpColor = {
+  first_color: "BrBG",
+  second_color: "PiYG",
+  third_color: "RdBu",
+  fourth_color: "bl2rd",
+  fifth_color: "gnbu",
+  sixth_color: "Gwr",
+  seventh_color: "matlablike",
+  eighth_color: "Bwr"
+};
 export default class Heatmap extends Component {
   constructor(props) {
     super(props);
@@ -52,7 +62,7 @@ export default class Heatmap extends Component {
       plot_file_path: "", //文件路径
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      hp_color: "Accent", //图表默认brgb
+      hp_color: "first_color", //图表默认brgb
       hp_style: "0", //图表样式
       hp_styleleft: false, //显示数值
       hp_styleright: false, //添加网格线
@@ -475,6 +485,11 @@ export default class Heatmap extends Component {
       hp_color: value
     });
   };
+  selectChartChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+  };
 
   //图表样式转换
   hpStyleState = () => {
@@ -763,7 +778,10 @@ export default class Heatmap extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.heatmap, this.paramsFn())
+    handleFetchPostJson(api.heatmap, {
+      ...this.paramsFn(),
+      hp_color: hpColor[this.state.hp_color]
+    })
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -814,7 +832,10 @@ export default class Heatmap extends Component {
     });
     var params = Object.assign(
       { project_path: this.state.project_path },
-      this.paramsFn()
+      this.paramsFn(),
+      {
+        hp_color: hpColor[this.state.hp_color]
+      }
     );
 
     handleFetchPostJson(api.updateheatmap, params)
@@ -885,46 +906,61 @@ export default class Heatmap extends Component {
         onSuccess,
         withCredentials
       }) => {
-        const formData = new FormData();
-        formData.append("localfile", file);
-        handleFetchPostJson(api.uploadlocal, formData)
+        handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
-              if (this.ready) {
-                var data = columnsData(res.data);
-                this.setState(
-                  {
-                    plot_file_path: res.data.file_save_path,
-                    isFontweight: true,
-                    columns: data.columns,
-                    data: data.data,
-                    error: "文件上传成功",
-                    submitState: 0,
-                    uploadState: true
-                  },
-                  () => {
-                    this.state.timer = setTimeout(() => {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.uploadlocal, formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      if (this.ready) {
+                        var data = columnsData(res.data);
+                        this.setState(
+                          {
+                            plot_file_path: res.data.file_save_path,
+                            isFontweight: true,
+                            columns: data.columns,
+                            data: data.data,
+                            error: "文件上传成功",
+                            submitState: 0,
+                            uploadState: true
+                          },
+                          () => {
+                            this.state.timer = setTimeout(() => {
+                              this.setState({
+                                uploadState: false,
+                                error: ""
+                              });
+                            }, 3000);
+                          }
+                        );
+                      }
+                    } else {
                       this.setState({
-                        uploadState: false,
-                        error: ""
+                        error:
+                          (res &&
+                            res.data &&
+                            (res.data.message ||
+                              (res.data.non_field_errors &&
+                                res.data.non_field_errors[0]))) ||
+                          "文件格式有问题，请重新上传！"
                       });
-                    }, 3000);
-                  }
-                );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
               }
-            } else {
-              this.setState({
-                error:
-                  (res &&
-                    res.data &&
-                    (res.data.message ||
-                      (res.data.non_field_errors &&
-                        res.data.non_field_errors[0]))) ||
-                  "文件格式有问题，请重新上传！"
-              });
             }
           })
-          .catch(onError);
+          .catch(err => {});
       }
     };
     return (
@@ -1002,7 +1038,14 @@ export default class Heatmap extends Component {
                 />
                 <ItemListContainer tips={this.state.graphState}>
                   {/* 图表颜色 */}
-                  <div className="chart-color">
+                  <SelectIconStyleComponent
+                    value={this.state.hp_color}
+                    labelName="图表颜色"
+                    selectChartChange={value =>
+                      this.selectChartChange(value, "hp_color")
+                    }
+                  />
+                  {/* <div className="chart-color">
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
                       value={this.state.hp_color}
@@ -1013,7 +1056,7 @@ export default class Heatmap extends Component {
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
-                  </div>
+                  </div> */}
                   {/* 图表样式 */}
                   <div className="chart-style">
                     <div className="chart-style-item1">图表样式</div>

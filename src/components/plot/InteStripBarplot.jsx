@@ -30,8 +30,13 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import axios from "axios";
-import { handleFetchPostJson, GETSERIALIZE } from "../../request/request";
+import {
+  handleFetchPostJson,
+  GETSERIALIZE,
+  handleFetchGet
+} from "../../request/request";
 import $ from "jquery";
+import api from "../../fetch/fetch";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
@@ -1318,50 +1323,65 @@ class InteStripBarplot extends Component {
         onSuccess,
         withCredentials
       }) => {
-        const formData = new FormData();
-        formData.append("localfile", file);
-        handleFetchPostJson("plot/strip_local/", formData)
+        handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
-              if (this.ready) {
-                var data = columnsData(res.data);
-                let originData = [...res.data.show_data];
-                let dataSource = [...res.data.plot_data.dataSource];
-                dataSource = dataConversion(dataSource);
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson("plot/strip_local/", formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      if (this.ready) {
+                        var data = columnsData(res.data);
+                        let originData = [...res.data.show_data];
+                        let dataSource = [...res.data.plot_data.dataSource];
+                        dataSource = dataConversion(dataSource);
 
-                this.setState(
-                  {
-                    submitState: 0,
-                    dataSource: data.data,
-                    uploadState: true,
-                    columns: data.columns,
-                    plot_file_path: res.data.local_filepath,
-                    isFontweight: true,
-                    error: "文件上传成功",
-                    dataSource_chart: dataSource,
-                    columns_chart: res.data.plot_data.samples,
-                    samples: [...res.data.plot_data.columns],
-                    eventsArr: [...res.data.plot_data.columns]
-                  },
-                  () => {
-                    timer = setTimeout(() => {
+                        this.setState(
+                          {
+                            submitState: 0,
+                            dataSource: data.data,
+                            uploadState: true,
+                            columns: data.columns,
+                            plot_file_path: res.data.local_filepath,
+                            isFontweight: true,
+                            error: "文件上传成功",
+                            dataSource_chart: dataSource,
+                            columns_chart: res.data.plot_data.samples,
+                            samples: [...res.data.plot_data.columns],
+                            eventsArr: [...res.data.plot_data.columns]
+                          },
+                          () => {
+                            timer = setTimeout(() => {
+                              this.setState({
+                                error: "",
+                                uploadState: false
+                              });
+                            }, 3000);
+                          }
+                        );
+                      }
+                    } else {
                       this.setState({
-                        error: "",
-                        uploadState: false
+                        error:
+                          (res && res.data && res.data.message) ||
+                          "文件格式有问题，请重新上传！"
                       });
-                    }, 3000);
-                  }
-                );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
               }
-            } else {
-              this.setState({
-                error:
-                  (res && res.data && res.data.message) ||
-                  "文件格式有问题，请重新上传！"
-              });
             }
           })
-          .catch(onError);
+          .catch(err => {});
       }
     };
 

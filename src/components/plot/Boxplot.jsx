@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { saveAs } from "file-saver";
-import { Input, Icon, Select, Radio } from "antd";
+import { Input, Icon, Select, Radio, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -22,12 +22,25 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import {
+  SelectIconStyleComponent,
+  SelectIconColumnStyle
+} from "../common/analysisCommon/FormComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import $ from "jquery";
 import "../../style/boxplot";
 const { Option } = Select;
 let timer = null; //定时器
+const bpColor = {
+  first_color: "AAAS",
+  seventh_color: "NPG",
+  second_color: "Lancet",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "report",
+  sixth_color: "DEF"
+};
 export default class Boxplot extends Component {
   constructor(props) {
     super(props);
@@ -53,7 +66,7 @@ export default class Boxplot extends Component {
       project_path: "", //图片路径
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      bp_color: "Accent", //图表默认brgb
+      bp_color: "first_color", //图表默认brgb
       bp_type: "boxplot", //图表类型默认boxplot
       bp_fig_direction: "v", //图表类型方向默认v
       bp_legend_pos: "right", //图注位置;默认right;
@@ -478,6 +491,11 @@ export default class Boxplot extends Component {
       bp_color: value
     });
   };
+  selectChartChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+  };
 
   // 切换图表类型
   chartTypeFn = index => {
@@ -714,7 +732,10 @@ export default class Boxplot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.boxplot, this.paramsFn())
+    handleFetchPostJson(api.boxplot, {
+      ...this.paramsFn(),
+      bp_color: bpColor[this.state.bp_color]
+    })
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -760,7 +781,10 @@ export default class Boxplot extends Component {
     });
     var params = Object.assign(
       { project_path: this.state.project_path },
-      this.paramsFn()
+      this.paramsFn(),
+      {
+        bp_color: bpColor[this.state.bp_color]
+      }
     );
     handleFetchPostJson(api.updateboxplot, params)
       .then(res => {
@@ -831,46 +855,61 @@ export default class Boxplot extends Component {
         onSuccess,
         withCredentials
       }) => {
-        const formData = new FormData();
-        formData.append("localfile", file);
-        handleFetchPostJson(api.uploadlocal, formData)
+        handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
-              if (this.ready) {
-                var data = columnsData(res.data);
-                this.setState(
-                  {
-                    plot_file_path: res.data.file_save_path,
-                    isFontweight: true,
-                    columns: data.columns,
-                    data: data.data,
-                    error: "文件上传成功",
-                    submitState: 0,
-                    uploadState: true
-                  },
-                  () => {
-                    timer = setTimeout(() => {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.uploadlocal, formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      if (this.ready) {
+                        var data = columnsData(res.data);
+                        this.setState(
+                          {
+                            plot_file_path: res.data.file_save_path,
+                            isFontweight: true,
+                            columns: data.columns,
+                            data: data.data,
+                            error: "文件上传成功",
+                            submitState: 0,
+                            uploadState: true
+                          },
+                          () => {
+                            timer = setTimeout(() => {
+                              this.setState({
+                                uploadState: false,
+                                error: ""
+                              });
+                            }, 3000);
+                          }
+                        );
+                      }
+                    } else {
                       this.setState({
-                        uploadState: false,
-                        error: ""
+                        error:
+                          (res &&
+                            res.data &&
+                            (res.data.message ||
+                              (res.data.non_field_errors &&
+                                res.data.non_field_errors[0]))) ||
+                          "文件格式有问题，请重新上传！"
                       });
-                    }, 3000);
-                  }
-                );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
               }
-            } else {
-              this.setState({
-                error:
-                  (res &&
-                    res.data &&
-                    (res.data.message ||
-                      (res.data.non_field_errors &&
-                        res.data.non_field_errors[0]))) ||
-                  "文件格式有问题，请重新上传！"
-              });
             }
           })
-          .catch(onError);
+          .catch(err => {});
       }
     };
     return (
@@ -950,7 +989,15 @@ export default class Boxplot extends Component {
                 />
                 <ItemListContainer tips={this.state.graphState}>
                   {/* 图表颜色 */}
-                  <div className="chart-color">
+                  <SelectIconColumnStyle
+                    value={this.state.bp_color}
+                    labelName="图表颜色"
+                    selectChartChange={value =>
+                      this.selectChartChange(value, "bp_color")
+                    }
+                  />
+
+                  {/* <div className="chart-color">
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
                       value={this.state.bp_color}
@@ -961,7 +1008,7 @@ export default class Boxplot extends Component {
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
-                  </div>
+                  </div> */}
                   {/* 图表类型 */}
                   <div className="chart-type">
                     <div className="chart-type-item1">图表类型</div>

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { saveAs } from "file-saver";
-import { Input, Icon, Select, Checkbox, Radio, Slider } from "antd";
+import { Input, Icon, Select, Checkbox, Radio, Slider, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -776,46 +776,61 @@ export default class NMDSPlot extends Component {
         onSuccess,
         withCredentials
       }) => {
-        const formData = new FormData();
-        formData.append("localfile", file);
-        handleFetchPostJson(api.uploadlocal, formData)
+        handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
-              if (this.ready) {
-                var data = columnsData(res.data);
-                this.setState(
-                  {
-                    plot_file_path: res.data.file_save_path,
-                    isFontweight: true,
-                    columns: data.columns,
-                    data: data.data,
-                    error: "文件上传成功",
-                    submitState: 0,
-                    uploadState: true
-                  },
-                  () => {
-                    timer = setTimeout(() => {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.uploadlocal, formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      if (this.ready) {
+                        var data = columnsData(res.data);
+                        this.setState(
+                          {
+                            plot_file_path: res.data.file_save_path,
+                            isFontweight: true,
+                            columns: data.columns,
+                            data: data.data,
+                            error: "文件上传成功",
+                            submitState: 0,
+                            uploadState: true
+                          },
+                          () => {
+                            timer = setTimeout(() => {
+                              this.setState({
+                                uploadState: false,
+                                error: ""
+                              });
+                            }, 3000);
+                          }
+                        );
+                      }
+                    } else {
                       this.setState({
-                        uploadState: false,
-                        error: ""
+                        error:
+                          (res &&
+                            res.data &&
+                            (res.data.message ||
+                              (res.data.non_field_errors &&
+                                res.data.non_field_errors[0]))) ||
+                          "文件格式有问题，请重新上传！"
                       });
-                    }, 3000);
-                  }
-                );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
               }
-            } else {
-              this.setState({
-                error:
-                  (res &&
-                    res.data &&
-                    (res.data.message ||
-                      (res.data.non_field_errors &&
-                        res.data.non_field_errors[0]))) ||
-                  "文件格式有问题，请重新上传！"
-              });
             }
           })
-          .catch(onError);
+          .catch(err => {});
       }
     };
     return (

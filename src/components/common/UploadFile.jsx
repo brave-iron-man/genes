@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { Icon, Upload, message } from "antd";
 import axios from "axios";
 import api from "../../fetch/fetch";
+import { handleFetchGet } from "../../request/request";
 import { forbidFile, keepTwoDec, storageFn } from "../../utils/utils";
 import "../../style/uploadFile";
 // 定时器
@@ -28,10 +29,26 @@ export default class uploadFile extends Component {
   handleUpload = () => {
     if (!this.state.newFile) return;
     const { fileList } = this.state;
+
     fileList.forEach((file, index) => {
       if (uidArr.indexOf(file.uid) === -1) {
         uidArr.push(file.uid);
-        this.uploadApi(file.originFileObj, index);
+        handleFetchGet(api.storage)
+          .then(res => {
+            if (res.data.code === 2000) {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                this.uploadApi(file.originFileObj, index);
+              } else {
+                message.error("存储空间已达上限！");
+              }
+            }
+          })
+          .catch(err => {});
       }
     });
     this.setState({

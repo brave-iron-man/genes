@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-04-21 18:17:18
+ * @Last Modified time: 2020-05-09 10:39:43
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -104,7 +104,7 @@ export default {
   upload_sequence: "micdiv/upload_sequence/", // 用户上传序列文件
   upload_group: "micdiv/upload_group/", // 用户上传分组文件
   get_yun_seq: "micdiv/get_yun_seq/", // 获取云端序列文件目录
-  sample_seq: "/micdiv/sample_seq/", //用户选择示例文件目录
+  sample_seq: "micdiv/sample_seq/", //用户选择示例文件目录
   seq_table: "micdiv/seq_table/", // 生成序列文件编辑表
   seq_tsvlink: "micdiv/seq_tsvlink/", // 生成编辑表的下载链接
   upload_seqtsv: "micdiv/upload_seqtsv/", // 用户上传编辑后的tsv文件
@@ -159,5 +159,5 @@ export default {
   update_unique: "doc/update_unique/", // 更新文档标题唯一性校验
   update_doc: "doc/update_doc/", // 更新文档
   show_doc: "doc/show_doc/", // 展示列表获取
-  analysis_demo: "imdiv/demo/",
+  analysis_demo: "imdiv/demo/"
 };

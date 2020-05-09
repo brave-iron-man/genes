@@ -4,7 +4,7 @@ import Dependencywheel from "highcharts/modules/dependency-wheel";
 import Sankey from "highcharts/modules/sankey";
 import Oldie from "highcharts/modules/oldie";
 import Exporting from "highcharts/modules/exporting";
-import { Input, Icon, Select } from "antd";
+import { Input, Icon, Select, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -778,35 +778,50 @@ export default class Chordplot extends Component {
         onSuccess,
         withCredentials
       }) => {
-        const formData = new FormData();
-        formData.append("localfile", file);
-        handleFetchPostJson(api.chordplotLocal, formData)
+        handleFetchGet(api.storage)
           .then(res => {
-            if (this.ready) {
-              var data = columnsData(res.data);
-              this.setState(
-                {
-                  submitState: 0,
-                  uploadState: true,
-                  data: data.data,
-                  error: "文件上传成功",
-                  columns: data.columns,
-                  otherSeries: res.data.plot_data,
-                  plot_file_path: res.data.local_filepath,
-                  isFontweight: true
-                },
-                () => {
-                  this.timer = setTimeout(() => {
-                    this.setState({
-                      error: "",
-                      uploadState: false
-                    });
-                  }, 3000);
-                }
-              );
+            if (res.data.code === 2000) {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.chordplotLocal, formData)
+                  .then(res => {
+                    if (this.ready) {
+                      var data = columnsData(res.data);
+                      this.setState(
+                        {
+                          submitState: 0,
+                          uploadState: true,
+                          data: data.data,
+                          error: "文件上传成功",
+                          columns: data.columns,
+                          otherSeries: res.data.plot_data,
+                          plot_file_path: res.data.local_filepath,
+                          isFontweight: true
+                        },
+                        () => {
+                          this.timer = setTimeout(() => {
+                            this.setState({
+                              error: "",
+                              uploadState: false
+                            });
+                          }, 3000);
+                        }
+                      );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
+              }
             }
           })
-          .catch(onError);
+          .catch(err => {});
       }
     };
     return (

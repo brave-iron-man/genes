@@ -8,7 +8,8 @@ import {
   Upload,
   Checkbox,
   Radio,
-  Switch
+  Switch,
+  message
 } from "antd";
 import {
   columnsData,
@@ -1064,125 +1065,140 @@ export default class PieNetwork extends Component {
         onSuccess,
         withCredentials
       }) => {
-        const formData = new FormData();
-        formData.append("localfile", file);
-        handleFetchPostJson(api.uploadlocal, formData)
+        handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
-              if (this.ready) {
-                var data = columnsData(res.data);
-                if (!this.state.selectIndex) {
-                  this.setState(
-                    () => ({
-                      errorData: "文件上传成功",
-                      submitState: 0,
-                      uploadData: true,
-                      datumData: data.data,
-                      datumColumns: data.columns,
-                      data_file: res.data.file_save_path,
-                      isFontweight1: true
-                    }),
-                    () => {
-                      timerData = setTimeout(() => {
-                        this.setState(
-                          () => ({
-                            uploadData: false,
-                            errorData: ""
-                          }),
-                          () => {
-                            clearTimeout(timerData);
-                          }
-                        );
-                      }, 3000);
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.uploadlocal, formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      if (this.ready) {
+                        var data = columnsData(res.data);
+                        if (!this.state.selectIndex) {
+                          this.setState(
+                            () => ({
+                              errorData: "文件上传成功",
+                              submitState: 0,
+                              uploadData: true,
+                              datumData: data.data,
+                              datumColumns: data.columns,
+                              data_file: res.data.file_save_path,
+                              isFontweight1: true
+                            }),
+                            () => {
+                              timerData = setTimeout(() => {
+                                this.setState(
+                                  () => ({
+                                    uploadData: false,
+                                    errorData: ""
+                                  }),
+                                  () => {
+                                    clearTimeout(timerData);
+                                  }
+                                );
+                              }, 3000);
+                            }
+                          );
+                        } else if (this.state.selectIndex === 1) {
+                          this.setState(
+                            () => ({
+                              errorGroup: "文件上传成功",
+                              submitState: 0,
+                              uploadGroup: true,
+                              groupData: data.data,
+                              groupColumns: data.columns,
+                              group_file: res.data.file_save_path,
+                              isFontweight2: true
+                            }),
+                            () => {
+                              timerGroup = setTimeout(() => {
+                                this.setState(
+                                  () => ({
+                                    uploadGroup: false,
+                                    errorGroup: ""
+                                  }),
+                                  () => {
+                                    clearTimeout(timerGroup);
+                                  }
+                                );
+                              }, 3000);
+                            }
+                          );
+                        } else {
+                          this.setState(
+                            () => ({
+                              errorNetwork: "文件上传成功",
+                              submitState: 0,
+                              uploadNetwork: true,
+                              networkData: data.data,
+                              networkColumns: data.columns,
+                              network_file: res.data.file_save_path,
+                              isFontweight3: true
+                            }),
+                            () => {
+                              timerNetwork = setTimeout(() => {
+                                this.setState(
+                                  () => ({
+                                    uploadNetwork: false,
+                                    errorNetwork: ""
+                                  }),
+                                  () => {
+                                    clearTimeout(timerNetwork);
+                                  }
+                                );
+                              }, 3000);
+                            }
+                          );
+                        }
+                      }
+                    } else {
+                      if (!this.state.selectIndex) {
+                        this.setState(() => ({
+                          errorData:
+                            (res &&
+                              res.data &&
+                              (res.data.message ||
+                                (res.data.non_field_errors &&
+                                  res.data.non_field_errors[0]))) ||
+                            "文件格式有问题，请重新上传！"
+                        }));
+                      } else if (this.state.selectIndex === 1) {
+                        this.setState(() => ({
+                          errorGroup:
+                            (res &&
+                              res.data &&
+                              (res.data.message ||
+                                (res.data.non_field_errors &&
+                                  res.data.non_field_errors[0]))) ||
+                            "文件格式有问题，请重新上传！"
+                        }));
+                      } else {
+                        this.setState(() => ({
+                          errorNetwork:
+                            (res &&
+                              res.data &&
+                              (res.data.message ||
+                                (res.data.non_field_errors &&
+                                  res.data.non_field_errors[0]))) ||
+                            "文件格式有问题，请重新上传！"
+                        }));
+                      }
                     }
-                  );
-                } else if (this.state.selectIndex === 1) {
-                  this.setState(
-                    () => ({
-                      errorGroup: "文件上传成功",
-                      submitState: 0,
-                      uploadGroup: true,
-                      groupData: data.data,
-                      groupColumns: data.columns,
-                      group_file: res.data.file_save_path,
-                      isFontweight2: true
-                    }),
-                    () => {
-                      timerGroup = setTimeout(() => {
-                        this.setState(
-                          () => ({
-                            uploadGroup: false,
-                            errorGroup: ""
-                          }),
-                          () => {
-                            clearTimeout(timerGroup);
-                          }
-                        );
-                      }, 3000);
-                    }
-                  );
-                } else {
-                  this.setState(
-                    () => ({
-                      errorNetwork: "文件上传成功",
-                      submitState: 0,
-                      uploadNetwork: true,
-                      networkData: data.data,
-                      networkColumns: data.columns,
-                      network_file: res.data.file_save_path,
-                      isFontweight3: true
-                    }),
-                    () => {
-                      timerNetwork = setTimeout(() => {
-                        this.setState(
-                          () => ({
-                            uploadNetwork: false,
-                            errorNetwork: ""
-                          }),
-                          () => {
-                            clearTimeout(timerNetwork);
-                          }
-                        );
-                      }, 3000);
-                    }
-                  );
-                }
-              }
-            } else {
-              if (!this.state.selectIndex) {
-                this.setState(() => ({
-                  errorData:
-                    (res &&
-                      res.data &&
-                      (res.data.message ||
-                        (res.data.non_field_errors &&
-                          res.data.non_field_errors[0]))) ||
-                    "文件格式有问题，请重新上传！"
-                }));
-              } else if (this.state.selectIndex === 1) {
-                this.setState(() => ({
-                  errorGroup:
-                    (res &&
-                      res.data &&
-                      (res.data.message ||
-                        (res.data.non_field_errors &&
-                          res.data.non_field_errors[0]))) ||
-                    "文件格式有问题，请重新上传！"
-                }));
+                  })
+                  .catch(onError);
               } else {
-                this.setState(() => ({
-                  errorNetwork:
-                    (res &&
-                      res.data &&
-                      (res.data.message ||
-                        (res.data.non_field_errors &&
-                          res.data.non_field_errors[0]))) ||
-                    "文件格式有问题，请重新上传！"
-                }));
+                message.error("存储空间已达上限！");
               }
             }
           })
-          .catch(onError);
+          .catch(err => {});
       }
     };
     return (

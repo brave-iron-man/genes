@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import Highcharts from "highcharts";
 import Highcharts3D from "highcharts/highcharts-3d";
 import Exporting from "highcharts/modules/exporting";
-import { Input, Icon, Select, Radio } from "antd";
+import { Input, Icon, Select, Radio, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -21,7 +21,15 @@ import {
   XaxisSet,
   YaxisSet
 } from "../common/plotCommon/SetComponent";
-import { handleFetchPostJson, GETSERIALIZE } from "../../request/request";
+import {
+  SelectIconColumnStyle,
+  valueArr
+} from "../common/analysisCommon/FormComponent";
+import {
+  handleFetchPostJson,
+  GETSERIALIZE,
+  handleFetchGet
+} from "../../request/request";
 import api from "../../fetch/fetch";
 import $ from "jquery";
 import "../../style/barplot";
@@ -62,7 +70,7 @@ export default class Barplot extends Component {
       layout: "horizontal", //
       plot_file_path: "", //文件路径
       submitTxt: "提交绘图",
-      plot_color: "暂无颜色", //图表颜色
+      plot_color: "first_color", //图表颜色
       plot_style: "0", //图表样式
       legend_pos: "bottom", //图注位置;默认right;
       maintitle: "", //主标题
@@ -371,6 +379,7 @@ export default class Barplot extends Component {
           viewDistance: 25
         }
       },
+      colors: valueArr[this.state.plot_color],
       credits: {
         enabled: false
       },
@@ -383,10 +392,6 @@ export default class Barplot extends Component {
         }
       },
       legend: {
-        /* 图例显示顺序反转
-         * 这是因为堆叠的顺序默认是反转的，可以设置
-         * yAxis.reversedStacks = false 来达到类似的效果
-         */
         reversed: this.state.reversed,
         align: this.state.align,
         verticalAlign: this.state.verticalAlign,
@@ -407,6 +412,7 @@ export default class Barplot extends Component {
         }
       },
       xAxis: {
+        // type: "category",
         title: {
           text: this.state.x_axis_title,
           style: {
@@ -425,8 +431,8 @@ export default class Barplot extends Component {
         gridLineWidth: 1,
         endOnTick: true,
         tickPixelInterval: 50,
-        minorTickInterval: "auto",
-        categories: this.state.categories
+        minorTickInterval: "auto"
+        // categories: this.state.categories
       },
       yAxis: {
         min: 0,
@@ -456,6 +462,32 @@ export default class Barplot extends Component {
           stacking: this.state.stacking
         }
       },
+      // series: [
+      //   {
+      //     data: [
+      //       ["上海", 24.25],
+      //       ["卡拉奇", 23.5],
+      //       ["北京", 21.51],
+      //       ["德里", 16.78],
+      //       ["拉各斯", 16.06],
+      //       ["天津", 15.2],
+      //       ["伊斯坦布尔", 14.16],
+      //       ["东京", 13.51],
+      //       ["广州", 13.08],
+      //       ["孟买", 12.44],
+      //       ["莫斯科", 12.19],
+      //       ["圣保罗", 12.03],
+      //       ["深圳", 10.46],
+      //       ["雅加达", 10.07],
+      //       ["拉合尔", 10.05],
+      //       ["首尔", 9.99],
+      //       ["武汉", 9.78],
+      //       ["金沙萨", 9.73],
+      //       ["开罗", 9.27],
+      //       ["墨西哥", 8.87]
+      //     ]
+      //   }
+      // ],
       series: this.state.series,
       noData: {
         style: {
@@ -746,6 +778,14 @@ export default class Barplot extends Component {
   chartColorFn = value => {
     this.setState({
       plot_color: value
+    });
+  };
+  selectChartChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+    this.chartInstance.update({
+      colors: valueArr[value]
     });
   };
 
@@ -1251,44 +1291,59 @@ export default class Barplot extends Component {
         onSuccess,
         withCredentials
       }) => {
-        const formData = new FormData();
-        formData.append("localfile", file);
-        handleFetchPostJson(api.barplotLocal, formData)
+        handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
-              if (this.ready) {
-                var data = columnsData(res.data);
-                this.setState(
-                  {
-                    submitState: 0,
-                    data: data.data,
-                    uploadState: true,
-                    columns: data.columns,
-                    plot_file_path: res.data.local_filepath,
-                    isFontweight: true,
-                    otherCategories: res.data.plot_data.category,
-                    otherSeries: res.data.plot_data.serials,
-                    error: "文件上传成功"
-                  },
-                  () => {
-                    timer = setTimeout(() => {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.barplotLocal, formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      if (this.ready) {
+                        var data = columnsData(res.data);
+                        this.setState(
+                          {
+                            submitState: 0,
+                            data: data.data,
+                            uploadState: true,
+                            columns: data.columns,
+                            plot_file_path: res.data.local_filepath,
+                            isFontweight: true,
+                            otherCategories: res.data.plot_data.category,
+                            otherSeries: res.data.plot_data.serials,
+                            error: "文件上传成功"
+                          },
+                          () => {
+                            timer = setTimeout(() => {
+                              this.setState({
+                                error: "",
+                                uploadState: false
+                              });
+                            }, 3000);
+                          }
+                        );
+                      }
+                    } else {
                       this.setState({
-                        error: "",
-                        uploadState: false
+                        error:
+                          (res && res.data && res.data.message) ||
+                          "文件格式有问题，请重新上传！"
                       });
-                    }, 3000);
-                  }
-                );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
               }
-            } else {
-              this.setState({
-                error:
-                  (res && res.data && res.data.message) ||
-                  "文件格式有问题，请重新上传！"
-              });
             }
           })
-          .catch(onError);
+          .catch(err => {});
       }
     };
     return (
@@ -1343,7 +1398,14 @@ export default class Barplot extends Component {
 
                 <ItemListContainer tips={this.state.graphState}>
                   {/* 图表颜色 */}
-                  <div className="chart-color">
+                  <SelectIconColumnStyle
+                    value={this.state.plot_color}
+                    labelName="图表颜色"
+                    selectChartChange={value =>
+                      this.selectChartChange(value, "plot_color")
+                    }
+                  />
+                  {/* <div className="chart-color">
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
                       value={this.state.plot_color}
@@ -1354,7 +1416,7 @@ export default class Barplot extends Component {
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
-                  </div>
+                  </div> */}
                   {/* 图表类型 */}
                   <div className="chart-type">
                     <div className="chart-type-item1">图表类型</div>

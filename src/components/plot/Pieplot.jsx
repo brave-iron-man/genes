@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import Highcharts from "highcharts";
 import Highcharts3D from "highcharts/highcharts-3d";
 import Exporting from "highcharts/modules/exporting";
-import { Input, Icon, Select, Checkbox, Radio } from "antd";
+import { Input, Icon, Select, Checkbox, Radio, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -1245,43 +1245,58 @@ export default class Pieplot extends Component {
         onSuccess,
         withCredentials
       }) => {
-        const formData = new FormData();
-        formData.append("localfile", file);
-        handleFetchPostJson(api.pieplotLocal, formData)
+        handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
-              if (this.ready) {
-                var data = columnsData(res.data);
-                this.setState(
-                  {
-                    data: data.data,
-                    submitState: 0,
-                    uploadState: true,
-                    error: "文件上传成功",
-                    columns: data.columns,
-                    otherSeries: res.data.plot_data,
-                    plot_file_path: res.data.local_filepath,
-                    isFontweight: true
-                  },
-                  () => {
-                    this.timer = setTimeout(() => {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.pieplotLocal, formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      if (this.ready) {
+                        var data = columnsData(res.data);
+                        this.setState(
+                          {
+                            data: data.data,
+                            submitState: 0,
+                            uploadState: true,
+                            error: "文件上传成功",
+                            columns: data.columns,
+                            otherSeries: res.data.plot_data,
+                            plot_file_path: res.data.local_filepath,
+                            isFontweight: true
+                          },
+                          () => {
+                            this.timer = setTimeout(() => {
+                              this.setState({
+                                error: "",
+                                uploadState: false
+                              });
+                            }, 3000);
+                          }
+                        );
+                      }
+                    } else {
                       this.setState({
-                        error: "",
-                        uploadState: false
+                        error:
+                          (res && res.data && res.data.message) ||
+                          "文件格式有问题，请重新上传！"
                       });
-                    }, 3000);
-                  }
-                );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
               }
-            } else {
-              this.setState({
-                error:
-                  (res && res.data && res.data.message) ||
-                  "文件格式有问题，请重新上传！"
-              });
             }
           })
-          .catch(onError);
+          .catch(err => {});
       }
     };
     return (

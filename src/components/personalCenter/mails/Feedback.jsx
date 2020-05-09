@@ -280,24 +280,38 @@ export default class Feedback extends Component {
         }
       },
       customRequest: obj => {
-        console.log(obj);
-        if (this.state.attach.indexOf(obj.file.name) === -1) {
-          ++count;
-        }
-        let data = new FormData();
-        data.append("attach", obj.file);
-        handleFetchPostJson(api.mess_attach, data)
+        handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
-              if (this.state.attach.indexOf(obj.file.name) === -1) {
-                this.setState(state => ({
-                  attach: [...state.attach, obj.file.name],
-                  attachUrl: [...state.attachUrl, res.data.info]
-                }));
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + obj.file.size / 1024 / 1024 <= storageAll) {
+                if (this.state.attach.indexOf(obj.file.name) === -1) {
+                  ++count;
+                }
+                let data = new FormData();
+                data.append("attach", obj.file);
+                handleFetchPostJson(api.mess_attach, data)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      if (this.state.attach.indexOf(obj.file.name) === -1) {
+                        this.setState(state => ({
+                          attach: [...state.attach, obj.file.name],
+                          attachUrl: [...state.attachUrl, res.data.info]
+                        }));
+                      }
+                    } else {
+                      --count;
+                      message.error("上传失败！");
+                    }
+                  })
+                  .catch(err => {});
+              } else {
+                message.error("存储空间已达上限！");
               }
-            } else {
-              --count;
-              message.error("上传失败！");
             }
           })
           .catch(err => {});

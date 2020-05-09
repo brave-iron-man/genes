@@ -136,6 +136,75 @@ class SelectIconComponent extends Component {
     );
   }
 }
+class SelectIconStyleComponent extends Component {
+  selectChange = value => {
+    this.props.selectChartChange(value);
+  };
+
+  render() {
+    const {
+      value,
+      labelName,
+      disabled,
+      defaultBool,
+      selectBoxStyle,
+      labelNameStyle,
+      selectWrapStyle,
+      selectStyle
+    } = this.props;
+    const defaultValue = defaultBool
+      ? {
+          defaultValue: value
+        }
+      : {
+          value: value
+        };
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          marginTop: 30,
+          ...selectBoxStyle
+        }}
+      >
+        <span
+          style={{
+            fontSize: 14,
+            marginRight: 50,
+            color: "rgba(0, 0, 0, 0.6)",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div style={{ position: "relative", ...selectWrapStyle }}>
+          <Select
+            {...defaultValue}
+            disabled={disabled}
+            onChange={this.selectChange}
+            style={{ width: 200, background: "#fff", ...selectStyle }}
+          >
+            {heatMapcoloArr.map((item, index) => {
+              return (
+                <Option key={index} value={item.value}>
+                  <span style={{ position: "absolute", top: -35 }}>
+                    <IconFontSymbol
+                      icon={item.icon}
+                      style={{ fontSize: 100 }}
+                    />
+                  </span>
+                  <span style={{ marginRight: 110 }}></span>
+                  {item.name}
+                </Option>
+              );
+            })}
+          </Select>
+        </div>
+      </div>
+    );
+  }
+}
 
 // const valueArr = {
 //   first_color: [
@@ -1076,6 +1145,71 @@ class SelectIconColumnComponent extends Component {
                   </span>
                   <span
                     style={{ marginRight: marginRight ? marginRight : 110 }}
+                  ></span>
+                  {item.name}
+                </Option>
+              );
+            })}
+          </Select>
+        </div>
+      </div>
+    );
+  }
+}
+class SelectIconColumnStyle extends Component {
+  selectChange = value => {
+    this.props.selectChartChange(value);
+  };
+  render() {
+    const {
+      value,
+      labelName,
+      disabled,
+      colorsArr,
+      selectBoxStyle,
+      labelNameStyle,
+      selectWrapStyle,
+      selectStyle,
+      optionValueStyle
+    } = this.props;
+    const colors = colorsArr && colorsArr.length ? colorsArr : coloArr;
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          marginTop: 30,
+          ...selectBoxStyle
+        }}
+      >
+        <span
+          style={{
+            color: "rgba(0, 0, 0, 0.6)",
+            fontSize: 14,
+            marginRight: 50,
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div style={{ position: "relative", ...selectWrapStyle }}>
+          <Select
+            defaultValue={value}
+            onChange={this.selectChange}
+            disabled={disabled}
+            style={{ width: 200, ...selectStyle }}
+          >
+            {colors.map((item, index) => {
+              return (
+                <Option key={index} value={item.value}>
+                  <span style={{ position: "absolute", top: "-35px" }}>
+                    <IconFontSymbol
+                      icon={item.icon}
+                      style={{ fontSize: "100px" }}
+                    />
+                  </span>
+                  <span
+                    style={{ marginRight: 110, ...optionValueStyle }}
                   ></span>
                   {item.name}
                 </Option>
@@ -2077,5 +2211,7 @@ export {
   InputOtherComponent,
   SelectColpickComponent,
   flowerColors,
-  flowerArr
+  flowerArr,
+  SelectIconStyleComponent,
+  SelectIconColumnStyle
 };

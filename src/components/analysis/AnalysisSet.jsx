@@ -574,53 +574,70 @@ class AnalysisSet extends Component {
     customRequest: obj => {
       let { cloudProps } = this.state;
       let data = new FormData();
-      data.append(fileFormatObj[cloudProps].name, obj.file);
-      const CancelToken = axios.CancelToken;
-      this[cloudProps] = CancelToken.source();
-      axios({
-        method: "post",
-        data: data,
-        url: url + fileFormatObj[cloudProps].api,
-        headers: headers,
-        onUploadProgress: progress => {
-          if (cloudProps === "otuTable") {
-            this.setState(() => ({
-              progress: parseInt((progress.loaded / progress.total) * 100)
-            }));
-          }
-        },
-        cancelToken: this[cloudProps].token
-      })
+      handleFetchGet(api.storage)
         .then(res => {
           if (res.data.code === 2000) {
-            let path;
-            if (cloudProps === "otuTable") {
-              path = res.data.otu_path;
-            } else if (cloudProps === "otuFile") {
-              path = res.data.group_path;
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+              data.append(fileFormatObj[cloudProps].name, obj.file);
+              const CancelToken = axios.CancelToken;
+              this[cloudProps] = CancelToken.source();
+              axios({
+                method: "post",
+                data: data,
+                url: url + fileFormatObj[cloudProps].api,
+                headers: headers,
+                onUploadProgress: progress => {
+                  if (cloudProps === "otuTable") {
+                    this.setState(() => ({
+                      progress: parseInt(
+                        (progress.loaded / progress.total) * 100
+                      )
+                    }));
+                  }
+                },
+                cancelToken: this[cloudProps].token
+              })
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    let path;
+                    if (cloudProps === "otuTable") {
+                      path = res.data.otu_path;
+                    } else if (cloudProps === "otuFile") {
+                      path = res.data.group_path;
+                    } else {
+                      path = res.data.tree_path;
+                    }
+                    this.setState({
+                      [cloudProps]: path,
+                      [fileFormatObj[cloudProps].err]: false
+                    });
+                  } else {
+                    this.setState({
+                      [cloudProps]: "文件上传出错，请重新上传！",
+                      [fileFormatObj[cloudProps].err]: true
+                    });
+                  }
+                  this.setState({
+                    progress: 0
+                  });
+                })
+                .catch(err => {
+                  this.setState({
+                    progress: 0,
+                    otuTable: ""
+                  });
+                });
             } else {
-              path = res.data.tree_path;
+              message.error("存储空间已达上限！");
             }
-            this.setState({
-              [cloudProps]: path,
-              [fileFormatObj[cloudProps].err]: false
-            });
-          } else {
-            this.setState({
-              [cloudProps]: "文件上传出错，请重新上传！",
-              [fileFormatObj[cloudProps].err]: true
-            });
           }
-          this.setState({
-            progress: 0
-          });
         })
-        .catch(err => {
-          this.setState({
-            progress: 0,
-            otuTable: ""
-          });
-        });
+        .catch(err => {});
     }
   };
 

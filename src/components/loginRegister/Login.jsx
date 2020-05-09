@@ -192,7 +192,6 @@ class Login extends Component {
             pVal: "用户名或密码错误"
           });
         } else {
-          console.log(11);
           this.spaceFn();
           if (this.state.checked) {
             storageFn("userVal", this.state.userVal);
