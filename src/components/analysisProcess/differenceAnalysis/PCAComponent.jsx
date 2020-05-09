@@ -267,7 +267,7 @@ let scatterPadding = {
   top: 50,
   bottom: 50,
   left: 50,
-  right: 50
+  right: 70
 };
 class PcoaAnalysis extends Component {
   constructor(props) {
@@ -411,12 +411,19 @@ class PcoaAnalysis extends Component {
   chartTypeChange = (e, value) => {
     e.stopPropagation();
     let obj = {};
-    let { checkedArr, selected, selectLeftArr, symbolObj } = this.state;
+    let {
+      checkedArr,
+      selected,
+      selectLeftArr,
+      symbolObj,
+      taxaScore
+    } = this.state;
     if (value === "PCA") {
       checkedArr.forEach((item, index) => {
         checkedArr[index].checked = false;
         selected[index] = false;
       });
+      checkedArr[3].checked = true;
       selected[0] = true;
       for (let i in symbolObj) {
         symbolObj[i] = d3.symbolCircle;
@@ -448,7 +455,7 @@ class PcoaAnalysis extends Component {
         if (value === "PCA") {
           this.chartUpdate();
         } else {
-          if (d3.select(".svg-scatter").empty()) {
+          if (d3.select(".svg-scatter").empty() && taxaScore.length) {
             this.drawScatter();
           } else {
             this.scatterUpdate();
@@ -507,8 +514,10 @@ class PcoaAnalysis extends Component {
       checkedArr,
       themeSet,
       width,
-      height
+      height,
+      initialData
     } = this.state;
+    if (!initialData.length) return;
     this.processData();
     // 画X轴
     d3.select(".xAxis-pca")
@@ -2233,6 +2242,7 @@ class PcoaAnalysis extends Component {
   // 散点图更新
   scatterUpdate = () => {
     const { chartSet, taxaScore, startIndex, endIndex } = this.state;
+    if (!taxaScore.length) return;
     this.scatterData(taxaScore);
 
     let textUpate = d3
@@ -2604,22 +2614,37 @@ class PcoaAnalysis extends Component {
               taxaTable: originTaxa
             },
             () => {
+              this.setState({
+                reSet: false
+              });
               if (type === "exist") {
                 if (chartSet.selectValue === "PCA") {
-                  this.chartUpdate();
+                  if (!res.data.table.list) {
+                    message.error("分组或样品数据不满足要求！");
+                    return;
+                  } else if (d3.select(".svg-pca").empty()) {
+                    this.drawPCA();
+                  } else {
+                    this.chartUpdate();
+                  }
                 } else {
-                  if (d3.select(".svg-scatter").empty()) {
+                  if (!this.state.taxaScore.length) {
+                    message.error("分组或样品数据不满足要求！");
+                    return;
+                  }
+                  if (this.state.taxaScore.length) {
                     this.drawScatter();
                   } else {
                     this.scatterUpdate();
                   }
                 }
               } else {
-                this.drawPCA();
+                if (!res.data.table.list) {
+                  message.error("分组或样品数据不满足要求！");
+                } else {
+                  this.drawPCA();
+                }
               }
-              this.setState({
-                reSet: false
-              });
             }
           );
         } else {
@@ -3240,7 +3265,7 @@ class PcoaAnalysis extends Component {
                               labelName: "填充透明度",
                               disabled:
                                 chartSet.selectValue === "scatter"
-                                  ? true
+                                  ? false
                                   : chartType !== "one"
                                   ? false
                                   : true,

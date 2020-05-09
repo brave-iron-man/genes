@@ -2,7 +2,11 @@ import React, { Component } from "react";
 import { history } from "../../App";
 import { Input, Checkbox } from "antd";
 import api from "../../fetch/fetch";
-import { GETSERIALIZE, handleFetchPostJson } from "../../request/request";
+import {
+  GETSERIALIZE,
+  handleFetchPostJson,
+  handleFetchGet
+} from "../../request/request";
 import {
   eRe,
   isElevenNum,
@@ -188,6 +192,8 @@ class Login extends Component {
             pVal: "用户名或密码错误"
           });
         } else {
+          console.log(11);
+          this.spaceFn();
           if (this.state.checked) {
             storageFn("userVal", this.state.userVal);
           } else {
@@ -253,6 +259,9 @@ class Login extends Component {
             verify: "",
             tVal: "登陆失败"
           });
+        } else {
+          console.log(22);
+          this.spaceFn();
         }
       })
       .catch(err => {});
@@ -313,6 +322,12 @@ class Login extends Component {
     }
   };
 
+  // 统计文件大小
+  spaceFn = () => {
+    handleFetchGet("user/used_space/")
+      .then(res => {})
+      .catch(err => {});
+  };
   render() {
     return (
       <div className="login">

@@ -35,6 +35,7 @@ const CollapseComponent = props => {
                     <div
                       className="collapse-content-details"
                       style={{ marginBottom: "5px" }}
+                      key={data1}
                     >
                       {data1}
                     </div>
@@ -56,7 +57,9 @@ const CollapseComponent = props => {
                     {items.content.graphic_annotation.constructor === Array &&
                       items.content.graphic_annotation.map(data2 => {
                         return (
-                          <div style={{ marginBottom: "5px" }}>{data2}</div>
+                          <div style={{ marginBottom: "5px" }} key={data2}>
+                            {data2}
+                          </div>
                         );
                       })}
                     {items.content.graphic_annotation.constructor === String &&
@@ -77,7 +80,9 @@ const CollapseComponent = props => {
                     {items.content.table_notes.constructor === Array &&
                       items.content.table_notes.map(data2 => {
                         return (
-                          <div style={{ marginBottom: "5px" }}>{data2}</div>
+                          <div style={{ marginBottom: "5px" }} key={data2}>
+                            {data2}
+                          </div>
                         );
                       })}
                     {items.content.table_notes.constructor === String &&

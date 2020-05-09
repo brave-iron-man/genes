@@ -447,8 +447,10 @@ class PcoaAnalysis extends Component {
       width,
       height,
       stress,
-      stressValue
+      stressValue,
+      initialData
     } = this.state;
+    if (!initialData.length) return;
     this.processData();
     // 画X轴
     d3.select(".xAxis-pca")
@@ -956,16 +958,16 @@ class PcoaAnalysis extends Component {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
     });
-    let minX = d3.min(arr, function (d) {
+    let minX = d3.min(arr, function(d) {
       return d[0];
     });
-    let minY = d3.min(arr, function (d) {
+    let minY = d3.min(arr, function(d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function (d) {
+    let maxX = d3.max(arr, function(d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function (d) {
+    let maxY = d3.max(arr, function(d) {
       return d[1];
     });
 
@@ -1741,7 +1743,7 @@ class PcoaAnalysis extends Component {
     const { startIndex, endIndex } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(100));
         d3.select(".svgtooltip")
           .html(
@@ -1756,40 +1758,44 @@ class PcoaAnalysis extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(50));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function (d, i) {
-        d3.select(this).attr("fill", "#000").style("font-weight", "bold");
+      .on("mouseover", function(d, i) {
+        d3.select(this)
+          .attr("fill", "#000")
+          .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
-        d3.select(this).attr("fill", "#666").style("font-weight", "normal");
+      .on("mouseout", function(d, i) {
+        d3.select(this)
+          .attr("fill", "#666")
+          .style("font-weight", "normal");
         _this.opacityFn();
       });
 
-    d3.selectAll(".legend-pca text").on("click", function (d, i) {
+    d3.selectAll(".legend-pca text").on("click", function(d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
     });
-    d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
+    d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
@@ -2048,14 +2054,19 @@ class PcoaAnalysis extends Component {
               sampleTable: originalSample
             },
             () => {
-              if (type === "exist") {
-                this.chartUpdate();
-              } else {
-                this.drawPCA();
-              }
               this.setState({
                 reSet: false
               });
+              if (!res.data.table.list.length) {
+                message.error("分组或样品数据不满足要求！");
+                return;
+              } else {
+                if (type === "exist" && !d3.select(".svg-pca").empty()) {
+                  this.chartUpdate();
+                } else {
+                  this.drawPCA();
+                }
+              }
             }
           );
         } else {

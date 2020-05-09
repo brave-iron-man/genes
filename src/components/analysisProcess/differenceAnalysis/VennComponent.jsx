@@ -775,6 +775,7 @@ class FlowerComponent extends Component {
       labelSelect,
       flower_data
     } = this.state;
+    if (!flower_data.length) return;
     d3.select(".g-flower").attr(
       "transform",
       `translate(${width / 2}, ${height / 2 + 20})`
@@ -1191,7 +1192,7 @@ class FlowerComponent extends Component {
               plainOptions: originalObj.plainOptions
             }),
             () => {
-              if (type === "exist") {
+              if (type === "exist" && !d3.select("#svg").empty()) {
                 if (
                   this.state.chartSet.plot_mode === "flower" ||
                   !json_data.venn_data.length
@@ -1201,7 +1202,11 @@ class FlowerComponent extends Component {
                   this.vennFn();
                 }
               } else {
-                this.drawFlower();
+                if (!json_data.flower_data.length) {
+                  message.error("分组或样品数据不满足要求！");
+                } else {
+                  this.drawFlower();
+                }
               }
               this.setState({
                 reSet: false
@@ -1291,7 +1296,6 @@ class FlowerComponent extends Component {
         height: this.container.clientHeight
       },
       () => {
-        console.log(this.state.width);
         if (this.state.chartSet.plot_mode === "flower") {
           this.flowerUpdate();
         } else {

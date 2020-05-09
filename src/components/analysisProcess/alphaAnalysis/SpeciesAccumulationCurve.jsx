@@ -387,11 +387,12 @@ class SpeciesAccumulationCurve extends Component {
       .then(res => {
         if (res && res.data.code === 2000) {
           let table = res.data.table.replace(/NaN/g, null);
+          let tableObj = JSON.parse(table);
           // let table_data = res.data.xls.show_data || [];
           // let originalResponse = dataReorganization(table_data);
           this.setState(
             {
-              ...JSON.parse(table),
+              ...tableObj,
               ...obj,
               // columns: originalResponse.columns,
               // originalData: originalResponse.data,
@@ -414,6 +415,9 @@ class SpeciesAccumulationCurve extends Component {
               this.highchartsFn();
             }
           );
+          if (!tableObj.arange_data.length) {
+            message.error("分组或样品数据不满足要求！");
+          }
         } else {
           message.error(res.data.message);
         }
