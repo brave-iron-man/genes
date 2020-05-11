@@ -387,6 +387,7 @@ class ClassificationAnalysis extends Component {
         plot_data_backup1.forEach(item => {
           item.splice(backupEventsArr.indexOf("Others"), 1);
         });
+
         let backupDataSource_chart1 = dataConversion(plot_data_backup1);
         backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
         backupSamples1.splice(backupSamples.indexOf("Others"), 1);
@@ -676,7 +677,7 @@ class ClassificationAnalysis extends Component {
             .text(columns_chart[index]);
           d3.select(".color-circle").style("background", color[i]);
           d3.select(".tips-name").text(samples[i] + ":");
-          d3.select(".tips-value").text(d + "%");
+          d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
         .on("mousemove", function () {
           const id = d3.select(this).attr("id");
