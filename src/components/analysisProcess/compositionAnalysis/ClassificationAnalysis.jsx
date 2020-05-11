@@ -343,11 +343,11 @@ class ClassificationAnalysis extends Component {
         margin
       } = this.state;
       if (value) {
-        if (backupEventsArr.length <= 20) {
+        if (backupEventsArr.length <= 21) {
           margin["right"] = 230;
         } else if (
-          backupEventsArr.length > 20 &&
-          backupEventsArr.length <= 40
+          backupEventsArr.length > 21 &&
+          backupEventsArr.length <= 42
         ) {
           margin["right"] = 300;
         } else {
@@ -391,7 +391,7 @@ class ClassificationAnalysis extends Component {
         let backupDataSource_chart1 = dataConversion(plot_data_backup1);
         backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
         backupSamples1.splice(backupSamples.indexOf("Others"), 1);
-
+        console.log(backupEventsArr1);
         if (backupEventsArr1.length <= 21) {
           margin["right"] = 230;
         } else if (
