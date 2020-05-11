@@ -376,6 +376,7 @@ class ClassificationAnalysis extends Component {
         backupEventsArr.forEach(item => {
           backupEventsArr1.push(item);
         });
+
         plot_data_backup.forEach(item => {
           let arr = [];
           item.forEach(data => {
@@ -1068,7 +1069,19 @@ class ClassificationAnalysis extends Component {
         let originalResponse = dataReorganization([
           ...res.data.table.table_data
         ]);
-        let dataSource_chart = dataConversion([...plot_data]);
+        let plot_data1 = [],
+          plot_data2 = [];
+        plot_data.forEach(item => {
+          let obj1 = [],
+            obj2 = [];
+          item.forEach(data => {
+            obj1.push(data);
+            obj2.push(data);
+          });
+          plot_data1.push(obj1);
+          plot_data2.push(obj2);
+        });
+        let dataSource_chart = dataConversion([...plot_data1]);
         let down_table = res.data.table.down_table;
         let qzv_url;
         this.state.chartSet["isOthers"] = true;
@@ -1098,7 +1111,7 @@ class ClassificationAnalysis extends Component {
             backupSamples: [...res.data.table.plot_data.columns],
             backupEventsArr: [...res.data.table.plot_data.columns],
             backupDataSource_chart: [...dataSource_chart],
-            plot_data_backup: [...plot_data],
+            plot_data_backup: [...plot_data2],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
