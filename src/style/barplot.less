@@ -2,146 +2,163 @@
  * @Author: wangyao 
  * @Date: 2019-08-16 15:54:56 
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-08-21 18:02:25
+ * @Last Modified time: 2020-05-12 16:31:09
  */
 .bar-plot {
-    .absolute-one {
-        left: -28px !important;
-        top: 45px !important;
-    }
-    .absolute-two {
-        top: 45px !important;
-        left: -41px !important;
-    }
-    .absolute-three {
-        top: 45px !important;
-        left: -45px !important;
-    }
-    .absolute-four {
-        left: -27px !important;
-        top: 45px !important;
-    }
-    .absolute-five {
-        left: -41px !important;
-        top: 45px !important;
-    }
-    .absolute-six {
-        top: 45px !important;
-        left: -46px !important;
-    }
-    .absolute-seven {
-        top: 45px !important;
-        left: -23px !important;
-    }
-    .absolute-eight {
-        width: 96px !important;
-        top: 45px !important;
-        left: -40px !important;
-    }
-    .absolute-nine {
-        width: 104px !important;
-        top: 45px !important;
-        left: -44px !important;
-    }
-    .absolute-three-item1 {
-        width: 115px !important;
-    }
-    .absolute-three-item2 {
-        left: 52px !important;
-    }
-    .absolute-four-item2 {
-        left: 34px !important;
-    }
-    .absolute-five-item2 {
-        left: 48px !important;
-    }
-    .absolute-six-item2 {
-        left: 53px !important;
-    }
-    .absolute-six-item1 {
-        width: 117px !important;
-    }
-    .absolute-seven-item1 {
-        width: 70px !important;
-    }
-    .absolute-seven-item2 {
-        left: 29px !important;
-    }
-    .absolute-eight-item2 {
-        left: 43px !important;
-    }
-    .absolute-nine-item2 {
-        left: 48px !important;
-    }
-    .wh {
-        width: 25px;
-        height: 25px; 
-    }
-    // 图表样式图片
-    .bar-base {
-        .wh;
-        background: url(../image/bar-base.png) no-repeat center;
-    }
-    .bar-based {
-        background: url(../image/bar-based.png) no-repeat center;
-    }
-    .bar-base-h {
-        .wh;
-        background: url(../image/bar-base-h.png) no-repeat center;
-    }
-    .bar-based-h {
-        background: url(../image/bar-based-h.png) no-repeat center;
-    }
-    .bar-3dbase {
-        width: 24px;
-        height: 24px;
-        background: url(../image/bar-3dbase.png) no-repeat center;
-    }
-    .bar-3dbased {
-        background: url(../image/bar-3dbased.png) no-repeat center;
-    }
-    .bar-stack {
-        .wh;
-        background: url(../image/bar-stack.png) no-repeat center;
-    }
-    .bar-stacked {
-        background: url(../image/bar-stacked.png) no-repeat center;
-    }
-    .bar-stack-h {
-        .wh;
-        background: url(../image/bar-stack-h.png) no-repeat center;
-    }
-    .bar-stacked-h {
-        background: url(../image/bar-stacked-h.png) no-repeat center;
-    }
-    .bar-3dstack {
-        width: 17px;
-        height: 25px;
-        background: url(../image/bar-3dstack.png) no-repeat center;
-    }
-    .bar-3dstacked {
-        background: url(../image/bar-3dstacked.png) no-repeat center;
-    }
-    .bar-stack-p {
-        .wh;
-        background: url(../image/bar-stack-p.png) no-repeat center;
-    }
-    .bar-stacked-p {
-        background: url(../image/bar-stacked-p.png) no-repeat center;
-    }
-    .bar-stack-ph {
-        .wh;
-        background: url(../image/bar-stack-ph.png) no-repeat center;
-    }
-    .bar-stacked-ph {
-        background: url(../image/bar-stacked-ph.png) no-repeat center;
-    }
-    .bar-3dstack-p {
-        width: 17px;
-        height: 25px;
-        background: url(../image/bar-3dstack-p.png) no-repeat center;
-    }
-    .bar-3dstacked-p {
-        background: url(../image/bar-3dstacked-p.png) no-repeat center;
-    }
+  .chart-type-item1 {
+    margin-top: 0;
+    white-space: nowrap;
+  }
+  .chart-type-item2 {
+    display: flex;
+    flex-wrap: wrap;
+    width: 200px;
+  }
+  .absolute-one {
+    left: -28px !important;
+    top: 45px !important;
+  }
+  .absolute-two {
+    top: 45px !important;
+    left: -41px !important;
+  }
+  .absolute-three {
+    top: 45px !important;
+    left: -45px !important;
+  }
+  .absolute-four {
+    left: -27px !important;
+    top: 45px !important;
+  }
+  .absolute-five {
+    left: -41px !important;
+    top: 45px !important;
+  }
+  .absolute-six {
+    top: 45px !important;
+    left: -46px !important;
+  }
+  .absolute-seven {
+    top: 45px !important;
+    left: -23px !important;
+  }
+  .absolute-eight {
+    width: 96px !important;
+    top: 45px !important;
+    left: -40px !important;
+  }
+  .absolute-nine {
+    width: 104px !important;
+    top: 45px !important;
+    left: -44px !important;
+  }
+  .absolute-three-item1 {
+    width: 115px !important;
+  }
+  .absolute-three-item2 {
+    left: 52px !important;
+  }
+  .absolute-four-item2 {
+    left: 34px !important;
+  }
+  .absolute-five-item2 {
+    left: 48px !important;
+  }
+  .absolute-six-item2 {
+    left: 53px !important;
+  }
+  .absolute-six-item1 {
+    width: 117px !important;
+  }
+  .absolute-seven-item1 {
+    width: 70px !important;
+  }
+  .absolute-seven-item2 {
+    left: 29px !important;
+  }
+  .absolute-eight-item2 {
+    left: 43px !important;
+  }
+  .absolute-nine-item2 {
+    left: 48px !important;
+  }
+  .wh {
+    width: 25px;
+    height: 25px;
+  }
+  // 图表样式图片
+  .bar-base {
+    .wh;
+    background: url(../image/bar-base.png) no-repeat center;
+  }
+  .bar-based {
+    background: url(../image/bar-based.png) no-repeat center;
+  }
+  .bar-base-h {
+    .wh;
+    background: url(../image/bar-base-h.png) no-repeat center;
+  }
+  .bar-based-h {
+    background: url(../image/bar-based-h.png) no-repeat center;
+  }
+  .bar-3dbase {
+    width: 24px;
+    height: 24px;
+    background: url(../image/bar-3dbase.png) no-repeat center;
+  }
+  .bar-3dbased {
+    background: url(../image/bar-3dbased.png) no-repeat center;
+  }
+  .bar-stack {
+    .wh;
+    background: url(../image/bar-stack.png) no-repeat center;
+  }
+  .bar-stacked {
+    background: url(../image/bar-stacked.png) no-repeat center;
+  }
+  .bar-stack-h {
+    .wh;
+    background: url(../image/bar-stack-h.png) no-repeat center;
+  }
+  .bar-stacked-h {
+    background: url(../image/bar-stacked-h.png) no-repeat center;
+  }
+  .bar-3dstack {
+    width: 17px;
+    height: 25px;
+    background: url(../image/bar-3dstack.png) no-repeat center;
+  }
+  .bar-3dstacked {
+    background: url(../image/bar-3dstacked.png) no-repeat center;
+  }
+  .bar-stack-p {
+    .wh;
+    background: url(../image/bar-stack-p.png) no-repeat center;
+  }
+  .bar-stacked-p {
+    background: url(../image/bar-stacked-p.png) no-repeat center;
+  }
+  .bar-stack-ph {
+    .wh;
+    background: url(../image/bar-stack-ph.png) no-repeat center;
+  }
+  .bar-stacked-ph {
+    background: url(../image/bar-stacked-ph.png) no-repeat center;
+  }
+  .bar-3dstack-p {
+    width: 17px;
+    height: 25px;
+    background: url(../image/bar-3dstack-p.png) no-repeat center;
+  }
+  .bar-3dstacked-p {
+    background: url(../image/bar-3dstacked-p.png) no-repeat center;
+  }
+}
+.chart-type-tooltip {
+  .ant-tooltip-inner {
+    background-color: #53a9ff;
+  }
+  .ant-tooltip-arrow:before {
+    background-color: #53a9ff;
+  }
 }

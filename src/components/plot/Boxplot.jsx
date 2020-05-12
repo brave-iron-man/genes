@@ -11,6 +11,7 @@ import {
 import DownloadComponent from "../common/plotCommon/DownloadComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -49,6 +50,7 @@ const bpColor = {
   fourteenth_color: "matlablike",
   fifteenth_color: "Bwr"
 };
+
 export default class Boxplot extends Component {
   constructor(props) {
     super(props);
@@ -500,6 +502,7 @@ export default class Boxplot extends Component {
     });
   };
   selectChartChange = (value, name) => {
+    if (value === "gradient_color" || value === "disperse_color") return;
     this.setState({
       [name]: value
     });

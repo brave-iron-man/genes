@@ -6,6 +6,146 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "14650104",
+      "name": "accumulation",
+      "font_class": "accumulation",
+      "unicode": "e6f4",
+      "unicode_decimal": 59124
+    },
+    {
+      "icon_id": "14650105",
+      "name": "g_accumulation",
+      "font_class": "g_accumulation",
+      "unicode": "e6f5",
+      "unicode_decimal": 59125
+    },
+    {
+      "icon_id": "14650106",
+      "name": "g_3d_histogram",
+      "font_class": "g_3d_histogram",
+      "unicode": "e6f6",
+      "unicode_decimal": 59126
+    },
+    {
+      "icon_id": "14650107",
+      "name": "g_cluster",
+      "font_class": "g_cluster",
+      "unicode": "e6f7",
+      "unicode_decimal": 59127
+    },
+    {
+      "icon_id": "14650108",
+      "name": "g_histogram",
+      "font_class": "g_histogram",
+      "unicode": "e6f8",
+      "unicode_decimal": 59128
+    },
+    {
+      "icon_id": "14650109",
+      "name": "g_hundred",
+      "font_class": "g_hundred",
+      "unicode": "e6f9",
+      "unicode_decimal": 59129
+    },
+    {
+      "icon_id": "14650110",
+      "name": "g_percentage_accumulation",
+      "font_class": "g_percentage_accumulation",
+      "unicode": "e6fa",
+      "unicode_decimal": 59130
+    },
+    {
+      "icon_id": "14650111",
+      "name": "g_strip",
+      "font_class": "g_strip",
+      "unicode": "e6fb",
+      "unicode_decimal": 59131
+    },
+    {
+      "icon_id": "14650112",
+      "name": "g_sacked_cluster",
+      "font_class": "g_sacked_cluster",
+      "unicode": "e6fc",
+      "unicode_decimal": 59132
+    },
+    {
+      "icon_id": "14650113",
+      "name": "g_percentage",
+      "font_class": "g_percentage",
+      "unicode": "e6fd",
+      "unicode_decimal": 59133
+    },
+    {
+      "icon_id": "14650114",
+      "name": "g_three_clusters",
+      "font_class": "g_three_clusters",
+      "unicode": "e6fe",
+      "unicode_decimal": 59134
+    },
+    {
+      "icon_id": "14649389",
+      "name": "histogram",
+      "font_class": "histogram",
+      "unicode": "e6eb",
+      "unicode_decimal": 59115
+    },
+    {
+      "icon_id": "14649390",
+      "name": "3d_histogram",
+      "font_class": "3d_histogram",
+      "unicode": "e6ec",
+      "unicode_decimal": 59116
+    },
+    {
+      "icon_id": "14649391",
+      "name": "hundred",
+      "font_class": "hundred",
+      "unicode": "e6ed",
+      "unicode_decimal": 59117
+    },
+    {
+      "icon_id": "14649392",
+      "name": "cluster",
+      "font_class": "cluster",
+      "unicode": "e6ee",
+      "unicode_decimal": 59118
+    },
+    {
+      "icon_id": "14649393",
+      "name": "strip",
+      "font_class": "strip",
+      "unicode": "e6ef",
+      "unicode_decimal": 59119
+    },
+    {
+      "icon_id": "14649394",
+      "name": "three_clusters",
+      "font_class": "three_clusters",
+      "unicode": "e6f0",
+      "unicode_decimal": 59120
+    },
+    {
+      "icon_id": "14649395",
+      "name": "sacked_cluster",
+      "font_class": "sacked_cluster",
+      "unicode": "e6f1",
+      "unicode_decimal": 59121
+    },
+    {
+      "icon_id": "14649396",
+      "name": "percentage",
+      "font_class": "percentage",
+      "unicode": "e6f2",
+      "unicode_decimal": 59122
+    },
+    {
+      "icon_id": "14649397",
+      "name": "percentage_accumulation",
+      "font_class": "percentage_accumulation",
+      "unicode": "e6f3",
+      "unicode_decimal": 59123
+    },
+    {
       "icon_id": "14378893",
       "name": "matlablike",
       "font_class": "matlablike",

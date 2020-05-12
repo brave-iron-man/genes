@@ -1169,11 +1169,15 @@ const colorAllObj = {
   fifteenth_color: ["#3399CC", "#ffffff", "#FF6666"]
 };
 const colorAllArr = [
-  // {
-  //   name: "渐变色",
-  //   value: "zero_color"
-  // },
+  {
+    name: "渐变色",
+    value: "gradient_color"
+  },
   ...coloArr,
+  {
+    name: "离散色",
+    value: "disperse_color"
+  },
   {
     name: "BrBG",
     value: "eighth_color",
@@ -1224,6 +1228,7 @@ class SelectIconColumnStyle extends Component {
       value,
       labelName,
       disabled,
+      defaultBool,
       colorsArr,
       colorBool,
       selectBoxStyle,
@@ -1238,6 +1243,13 @@ class SelectIconColumnStyle extends Component {
       ? colorsArr
       : coloArr;
 
+    let valueObj = defaultBool
+      ? {
+          defaultValue: value
+        }
+      : {
+          value: value
+        };
     return (
       <div
         style={{
@@ -1259,7 +1271,8 @@ class SelectIconColumnStyle extends Component {
         </span>
         <div style={{ position: "relative", ...selectWrapStyle }}>
           <Select
-            defaultValue={value}
+            {...valueObj}
+            // defaultValue={value}
             onChange={this.selectChange}
             disabled={disabled}
             style={{ width: 200, ...selectStyle }}
@@ -1267,16 +1280,22 @@ class SelectIconColumnStyle extends Component {
             {colors.map((item, index) => {
               return (
                 <Option key={index} value={item.value}>
-                  <span style={{ position: "absolute", top: "-35px" }}>
-                    <IconFontSymbol
-                      icon={item.icon}
-                      style={{ fontSize: "100px" }}
-                    />
-                  </span>
-                  <span
-                    style={{ marginRight: 110, ...optionValueStyle }}
-                  ></span>
-                  {item.name}
+                  {item.icon ? (
+                    <span>
+                      <span style={{ position: "absolute", top: "-35px" }}>
+                        <IconFontSymbol
+                          icon={item.icon}
+                          style={{ fontSize: "100px" }}
+                        />
+                      </span>
+                      <span
+                        style={{ marginRight: 110, ...optionValueStyle }}
+                      ></span>
+                      {item.name}
+                    </span>
+                  ) : (
+                    <div>{item.name}</div>
+                  )}
                 </Option>
               );
             })}

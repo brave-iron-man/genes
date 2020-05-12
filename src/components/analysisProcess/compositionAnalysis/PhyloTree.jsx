@@ -191,7 +191,7 @@ class PhyloTree extends Component {
       tableTitle: "丰度信息表",
 
       top: "50",
-      tip_glpm: "0",
+      tip_glom: "0",
       tax_glom: "genus",
       calculation: "sample",
       selected: [...selected],
@@ -281,7 +281,7 @@ class PhyloTree extends Component {
 
   selectChange = (name, value) => {
     const { chartSet } = this.state;
-    if (name === "tip_glpm") {
+    if (name === "tip_glom") {
       if (!reAll.test(value)) {
         return;
       }
@@ -577,7 +577,7 @@ class PhyloTree extends Component {
       treat,
       resultArr,
       top,
-      tip_glpm,
+      tip_glom,
       tax_glom,
       taxGlom,
       calculation,
@@ -590,7 +590,7 @@ class PhyloTree extends Component {
 
     if (!resultArr.length || runBool) {
       return;
-    } else if (!(tip_glpm >= 0 && tip_glpm <= 0.5 && tip_glpm.length <= 5)) {
+    } else if (!(tip_glom >= 0 && tip_glom <= 0.5 && tip_glom.length <= 5)) {
       message.error("请输入正确的进化距离！");
       return;
     } else if (!(top >= 10 && top <= 500)) {
@@ -645,7 +645,7 @@ class PhyloTree extends Component {
       treat: treat,
       arr: resultArr,
       top,
-      tip_glpm,
+      tip_glom,
       tax_glom,
       calculation
     };
@@ -672,7 +672,7 @@ class PhyloTree extends Component {
       smap: smap,
       jmap: jmap,
       top,
-      tip_glpm,
+      tip_glom,
       tax_glom,
       calculation,
       plot_data: {
@@ -761,7 +761,7 @@ class PhyloTree extends Component {
               otu_url: res.data.result.otu.otu_url,
               tax_url: res.data.result.tax.tax_url,
               tre_url: res.data.result.tre_url,
-              tip_glpm: res.data.tip_glpm.toString(),
+              tip_glom: res.data.tip_glpm.toString(),
               tax_glom: res.data.tax_glom,
               taxGlom: res.data.tax_glom,
               calculation: res.data.calculation,
@@ -1003,7 +1003,7 @@ class PhyloTree extends Component {
       xAxisSet,
       legendSet,
       top,
-      tip_glpm,
+      tip_glom,
       tax_glom,
       taxGlom,
       calculation,
@@ -1298,11 +1298,11 @@ class PhyloTree extends Component {
                       />
                       <InputAddonComponent
                         {...{
-                          value: tip_glpm,
+                          value: tip_glom,
                           labelName: "进化距离",
                           placeholder: "取值范围：0.000-0.500",
                           onChange: e =>
-                            this.selectChange("tip_glpm", e.target.value),
+                            this.selectChange("tip_glom", e.target.value),
                           labelNameStyle: {
                             color: "rgba(0, 0, 0, 0.4)"
                           },
@@ -1412,41 +1412,49 @@ class PhyloTree extends Component {
                               />
                             </div>
                           </div>
-                          <div>分枝顶点</div>
-                          <SelectComponent
-                            labelName="展示水平"
-                            defaulBool={true}
-                            selectOptionsArr={[...markerLevel(taxGlom), "none"]}
-                            value={chartSet.tip_type}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "tip_type"
-                              )
-                            }
-                          />
-                          <InputAddonComponent
-                            {...{
-                              labelName: "物种数目",
-                              inputValue: chartSet.tip_top,
-                              placeholder: "取值范围：5-50",
-                              onChange: e =>
-                                this.selectChartChange(
-                                  e.target.value,
-                                  "chartSet",
-                                  "tip_top"
-                                ),
-                              labelNameStyle: {
-                                marginRight: 24
-                              },
-                              inputAddonStyle: {
-                                marginTop: 15,
-                                marginBottom: 15
-                              }
-                            }}
-                          />
-                          {/* <SelectComponent
+                          <Collapse
+                            bordered={false}
+                            className="chartSet-collapse"
+                          >
+                            <Panel header="分枝顶点" key="1">
+                              {/* <div>分枝顶点</div> */}
+                              <SelectComponent
+                                labelName="展示水平"
+                                defaulBool={true}
+                                selectOptionsArr={[
+                                  ...markerLevel(taxGlom),
+                                  "none"
+                                ]}
+                                value={chartSet.tip_type}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "tip_type"
+                                  )
+                                }
+                              />
+                              <InputAddonComponent
+                                {...{
+                                  labelName: "物种数目",
+                                  inputValue: chartSet.tip_top,
+                                  placeholder: "取值范围：5-50",
+                                  onChange: e =>
+                                    this.selectChartChange(
+                                      e.target.value,
+                                      "chartSet",
+                                      "tip_top"
+                                    ),
+                                  labelNameStyle: {
+                                    marginRight: 24
+                                  },
+                                  inputAddonStyle: {
+                                    marginTop: 15,
+                                    marginBottom: 15
+                                  }
+                                }}
+                              />
+                              {/* <SelectComponent
                             labelName="填充颜色"
                             selectOptionsArr={["AAAS", "NPG"]}
                             value={chartSet.tip_fil}
@@ -1458,118 +1466,120 @@ class PhyloTree extends Component {
                               )
                             }
                           /> */}
-                          <SelectIconColumnComponent
-                            labelName="填充颜色"
-                            value={nameValue[chartSet.tip_fil]}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "tip_fil"
-                              )
-                            }
-                          />
-                          <ColpickComponent
-                            bg_color={chartSet.tip_fil_other}
-                            color_button={"color-button-chartSet-tip_other"}
-                            label_name={
-                              <span style={{ position: "relative", top: 8 }}>
-                                其它物种
-                                <br />
-                                颜色
-                              </span>
-                            }
-                          />
-                          <InputAddonComponent
-                            {...{
-                              labelName: "顶点大小",
-                              inputValue: chartSet.tip_size,
-                              placeholder: "取值范围：0.1-5",
-                              onChange: e =>
-                                this.selectChartChange(
-                                  e.target.value,
-                                  "chartSet",
-                                  "tip_size"
-                                ),
-                              labelNameStyle: {
-                                marginRight: 24
-                              },
-                              inputAddonStyle: {
-                                marginTop: 15,
-                                marginBottom: 30
-                              }
-                            }}
-                          />
-                          <RadioWordwrap
-                            {...{
-                              value: chartSet.tip_label,
-                              labelName: "顶点标签",
-                              radioArr: [
-                                {
-                                  name: "是",
-                                  value: true
-                                },
-                                {
-                                  name: "否",
-                                  value: false
+                              <SelectIconColumnComponent
+                                labelName="填充颜色"
+                                value={nameValue[chartSet.tip_fil]}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "tip_fil"
+                                  )
                                 }
-                              ],
-                              radioStyle: {
-                                marginBottom: 30
-                              },
-                              labelNameStyle: {
-                                fontWeight: 500,
-                                color: "rgba(0, 0, 0, 0.6)",
-                                marginRight: 34
-                              },
-                              radioChange: e =>
-                                this.selectChartChange(
-                                  e,
-                                  "chartSet",
-                                  "tip_label"
-                                ),
-                              radioGroupSubStyle: {
-                                marginRight: 0
-                              }
-                            }}
-                          />
-                          <SelectComponent
-                            selectOptionsArr={["sans", "serif", "mono"]}
-                            value={chartSet.tip_label_font}
-                            labelName="标签字体"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "tip_label_font"
-                              )
-                            }
-                          />
-                          <InputAddonComponent
-                            {...{
-                              labelName: "字号比例",
-                              onChange: e =>
-                                this.inputChartChange(
-                                  e.target.value,
-                                  "chartSet",
-                                  "tip_label_size"
-                                ),
-                              placeholder: "取值范围0.1-2",
-                              value: chartSet.tip_label_size,
-                              labelNameStyle: {
-                                fontFamily: "PingFang SC"
-                              },
-                              inputStyle: {
-                                width: 220,
-                                marginLeft: 33
-                              },
-                              inputAddonStyle: {
-                                marginTop: 15,
-                                marginBottom: 15
-                              }
-                            }}
-                          />
-                          {/* <MultiSelectComponent
+                              />
+                              <ColpickComponent
+                                bg_color={chartSet.tip_fil_other}
+                                color_button={"color-button-chartSet-tip_other"}
+                                label_name={
+                                  <span
+                                    style={{ position: "relative", top: 8 }}
+                                  >
+                                    其它物种
+                                    <br />
+                                    颜色
+                                  </span>
+                                }
+                              />
+                              <InputAddonComponent
+                                {...{
+                                  labelName: "顶点大小",
+                                  inputValue: chartSet.tip_size,
+                                  placeholder: "取值范围：0.1-5",
+                                  onChange: e =>
+                                    this.selectChartChange(
+                                      e.target.value,
+                                      "chartSet",
+                                      "tip_size"
+                                    ),
+                                  labelNameStyle: {
+                                    marginRight: 24
+                                  },
+                                  inputAddonStyle: {
+                                    marginTop: 15,
+                                    marginBottom: 30
+                                  }
+                                }}
+                              />
+                              <RadioWordwrap
+                                {...{
+                                  value: chartSet.tip_label,
+                                  labelName: "顶点标签",
+                                  radioArr: [
+                                    {
+                                      name: "是",
+                                      value: true
+                                    },
+                                    {
+                                      name: "否",
+                                      value: false
+                                    }
+                                  ],
+                                  radioStyle: {
+                                    marginBottom: 30
+                                  },
+                                  labelNameStyle: {
+                                    fontWeight: 500,
+                                    color: "rgba(0, 0, 0, 0.6)",
+                                    marginRight: 34
+                                  },
+                                  radioChange: e =>
+                                    this.selectChartChange(
+                                      e,
+                                      "chartSet",
+                                      "tip_label"
+                                    ),
+                                  radioGroupSubStyle: {
+                                    marginRight: 0
+                                  }
+                                }}
+                              />
+                              <SelectComponent
+                                selectOptionsArr={["sans", "serif", "mono"]}
+                                value={chartSet.tip_label_font}
+                                labelName="标签字体"
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "tip_label_font"
+                                  )
+                                }
+                              />
+                              <InputAddonComponent
+                                {...{
+                                  labelName: "字号比例",
+                                  onChange: e =>
+                                    this.inputChartChange(
+                                      e.target.value,
+                                      "chartSet",
+                                      "tip_label_size"
+                                    ),
+                                  placeholder: "取值范围0.1-2",
+                                  value: chartSet.tip_label_size,
+                                  labelNameStyle: {
+                                    fontFamily: "PingFang SC"
+                                  },
+                                  inputStyle: {
+                                    width: 220,
+                                    marginLeft: 33
+                                  },
+                                  inputAddonStyle: {
+                                    marginTop: 15,
+                                    marginBottom: 15
+                                  }
+                                }}
+                              />
+                              {/* <MultiSelectComponent
                             {...{
                               labelName: "标签字体",
                               selectLeftValue: chartSet.tip_label_font,
@@ -1606,237 +1616,264 @@ class PhyloTree extends Component {
                             }}
                           /> */}
 
-                          <ColpickComponent
-                            bg_color={chartSet.tip_label_color}
-                            color_button={"color-button-chartSet-tip_label"}
-                            label_name="标签颜色"
-                          />
-                          <div>标记顶点</div>
-                          <SelectComponent
-                            labelName="标记水平"
-                            selectOptionsArr={[...markerLevel(taxGlom), "none"]}
-                            value={chartSet.marker_level}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "marker_level"
-                              )
-                            }
-                          />
-                          <SelectComponent
-                            defaulBool={true}
-                            labelName="物种名"
-                            selectOptionsArr={markerNameArr}
-                            value={chartSet.marker_name}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "marker_name"
-                              )
-                            }
-                          />
-                          <ColpickComponent
-                            bg_color={chartSet.marker_fil}
-                            color_button={"color-button-chartSet-marke_fill"}
-                            label_name="填充颜色"
-                          />
-                          <ColpickComponent
-                            bg_color={chartSet.marker_col}
-                            color_button={"color-button-chartSet-marke_color"}
-                            label_name="轮廓颜色"
-                          />
-                          <SelectComponent
-                            labelName="顶点形状"
-                            selectOptionsArr={[
-                              {
-                                name: "圆形",
-                                value: "21"
-                              },
-                              {
-                                name: "方形",
-                                value: "22"
-                              },
-                              {
-                                name: "菱形",
-                                value: "23"
-                              },
-                              {
-                                name: "三角形",
-                                value: "24"
-                              }
-                            ]}
-                            value={chartSet.marker_shape}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "marker_shape"
-                              )
-                            }
-                          />
-                          <InputAddonComponent
-                            {...{
-                              labelName: "顶点大小",
-                              inputValue: chartSet.marker_size,
-                              placeholder: "取值范围：0.5-5",
-                              onChange: e =>
-                                this.selectChartChange(
-                                  e.target.value,
-                                  "chartSet",
-                                  "marker_size"
-                                ),
-                              labelNameStyle: {
-                                marginRight: 37
-                              },
-                              inputStyle: {
-                                marginLeft: -3
-                              },
-                              inputAddonStyle: {
-                                marginTop: 15,
-                                marginBottom: 25
-                              }
-                            }}
-                          />
-                          <div>丰度热图</div>
-                          <SelectComponent
-                            labelName="展示方式"
-                            selectOptionsArr={[
-                              { name: "按组", value: "group" },
-                              { name: "按样本", value: "sample" },
-                              { name: "不显示", value: "none" }
-                            ]}
-                            value={chartSet.heatmap}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "heatmap"
-                              )
-                            }
-                          />
-                          <SelectComponent
-                            labelName="填充颜色"
-                            selectOptionsArr={[
-                              "BrBG",
-                              "PiYG",
-                              "RdBu",
-                              "bl2rd",
-                              "gnbu",
-                              "matlablike",
-                              "Gwr",
-                              "Bwr"
-                            ]}
-                            value={chartSet.heatmap_fil}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "heatmap_fil"
-                              )
-                            }
-                          />
-                          <ColpickComponent
-                            bg_color={chartSet.heatmap_col}
-                            color_button={"color-button-chartSet-line"}
-                            label_name="线条颜色"
-                          />
-                          <div>组间差异热图</div>
-                          <RadioWordwrap
-                            {...{
-                              value: chartSet.wilcox,
-                              labelName: "是否显示",
-                              radioArr: heatArr,
-                              radioStyle: {
-                                marginTop: 15,
-                                marginBottom: 15
-                              },
-                              labelNameStyle: {
-                                fontWeight: 500,
-                                color: "rgba(0, 0, 0, 0.6)",
-                                marginRight: 34
-                              },
-                              radioChange: e =>
-                                this.selectChartChange(e, "chartSet", "wilcox"),
-                              radioGroupSubStyle: {
-                                marginRight: 0
-                              }
-                            }}
-                          />
-                          <ColpickComponent
-                            bg_color={chartSet.enrich_col}
-                            color_button={"color-button-chartSet-group"}
-                            label_name={
-                              <span style={{ position: "relative", top: 8 }}>
-                                丰度最高的
-                                <br />
-                                组的颜色
-                              </span>
-                            }
-                          />
-                          <ColpickComponent
-                            bg_color={chartSet.sig_col}
-                            color_button={"color-button-chartSet-mark"}
-                            label_name={
-                              <span style={{ position: "relative", top: 8 }}>
-                                差异显著的
-                                <br />
-                                标记颜色
-                              </span>
-                            }
-                          />
-                          <div>柱状图</div>
-                          <SelectComponent
-                            labelName="展示方式"
-                            selectOptionsArr={[
-                              "abund",
-                              "log2",
-                              "log10",
-                              "sqrt",
-                              "none"
-                            ]}
-                            value={chartSet.bar}
-                            selectChartChange={value =>
-                              this.selectChartChange(value, "chartSet", "bar")
-                            }
-                          />
-                          <SelectComponent
-                            labelName="着色模式"
-                            selectOptionsArr={[
-                              ...markerLevel(taxGlom),
-                              "abund"
-                            ]}
-                            value={chartSet.bar_type}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "bar_type"
-                              )
-                            }
-                          />
-                          <InputAddonComponent
-                            {...{
-                              labelName: "物种数目",
-                              inputValue: chartSet.bar_top,
-                              placeholder: "取值范围：5-50",
-                              onChange: e =>
-                                this.selectChartChange(
-                                  e.target.value,
-                                  "chartSet",
-                                  "bar_top"
-                                ),
-                              labelNameStyle: {
-                                marginRight: 24
-                              },
-                              inputAddonStyle: {
-                                marginTop: 15,
-                                marginBottom: 15
-                              }
-                            }}
-                          />
-                          {/* <SelectComponent
+                              <ColpickComponent
+                                bg_color={chartSet.tip_label_color}
+                                color_button={"color-button-chartSet-tip_label"}
+                                label_name="标签颜色"
+                              />
+                            </Panel>
+                            <Panel header="标记顶点" key="2">
+                              {/* <div>标记顶点</div> */}
+                              <SelectComponent
+                                labelName="标记水平"
+                                selectOptionsArr={[
+                                  ...markerLevel(taxGlom),
+                                  "none"
+                                ]}
+                                value={chartSet.marker_level}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "marker_level"
+                                  )
+                                }
+                              />
+                              <SelectComponent
+                                defaulBool={true}
+                                labelName="物种名"
+                                selectOptionsArr={markerNameArr}
+                                value={chartSet.marker_name}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "marker_name"
+                                  )
+                                }
+                              />
+                              <ColpickComponent
+                                bg_color={chartSet.marker_fil}
+                                color_button={
+                                  "color-button-chartSet-marke_fill"
+                                }
+                                label_name="填充颜色"
+                              />
+                              <ColpickComponent
+                                bg_color={chartSet.marker_col}
+                                color_button={
+                                  "color-button-chartSet-marke_color"
+                                }
+                                label_name="轮廓颜色"
+                              />
+                              <SelectComponent
+                                labelName="顶点形状"
+                                selectOptionsArr={[
+                                  {
+                                    name: "圆形",
+                                    value: "21"
+                                  },
+                                  {
+                                    name: "方形",
+                                    value: "22"
+                                  },
+                                  {
+                                    name: "菱形",
+                                    value: "23"
+                                  },
+                                  {
+                                    name: "三角形",
+                                    value: "24"
+                                  }
+                                ]}
+                                value={chartSet.marker_shape}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "marker_shape"
+                                  )
+                                }
+                              />
+                              <InputAddonComponent
+                                {...{
+                                  labelName: "顶点大小",
+                                  inputValue: chartSet.marker_size,
+                                  placeholder: "取值范围：0.5-5",
+                                  onChange: e =>
+                                    this.selectChartChange(
+                                      e.target.value,
+                                      "chartSet",
+                                      "marker_size"
+                                    ),
+                                  labelNameStyle: {
+                                    marginRight: 37
+                                  },
+                                  inputStyle: {
+                                    marginLeft: -3
+                                  },
+                                  inputAddonStyle: {
+                                    marginTop: 15,
+                                    marginBottom: 25
+                                  }
+                                }}
+                              />
+                            </Panel>
+                            <Panel header="丰度热图" key="3">
+                              {/* <div>丰度热图</div> */}
+                              <SelectComponent
+                                labelName="展示方式"
+                                selectOptionsArr={[
+                                  { name: "按组", value: "group" },
+                                  { name: "按样本", value: "sample" },
+                                  { name: "不显示", value: "none" }
+                                ]}
+                                value={chartSet.heatmap}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "heatmap"
+                                  )
+                                }
+                              />
+                              <SelectComponent
+                                labelName="填充颜色"
+                                selectOptionsArr={[
+                                  "BrBG",
+                                  "PiYG",
+                                  "RdBu",
+                                  "bl2rd",
+                                  "gnbu",
+                                  "matlablike",
+                                  "Gwr",
+                                  "Bwr"
+                                ]}
+                                value={chartSet.heatmap_fil}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "heatmap_fil"
+                                  )
+                                }
+                              />
+                              <ColpickComponent
+                                bg_color={chartSet.heatmap_col}
+                                color_button={"color-button-chartSet-line"}
+                                label_name="线条颜色"
+                              />
+                            </Panel>
+                            <Panel header="组间差异热图" key="4">
+                              {/* <div>组间差异热图</div> */}
+                              <RadioWordwrap
+                                {...{
+                                  value: chartSet.wilcox,
+                                  labelName: "是否显示",
+                                  radioArr: heatArr,
+                                  radioStyle: {
+                                    marginTop: 15,
+                                    marginBottom: 15
+                                  },
+                                  labelNameStyle: {
+                                    fontWeight: 500,
+                                    color: "rgba(0, 0, 0, 0.6)",
+                                    marginRight: 34
+                                  },
+                                  radioChange: e =>
+                                    this.selectChartChange(
+                                      e,
+                                      "chartSet",
+                                      "wilcox"
+                                    ),
+                                  radioGroupSubStyle: {
+                                    marginRight: 0
+                                  }
+                                }}
+                              />
+                              <ColpickComponent
+                                bg_color={chartSet.enrich_col}
+                                color_button={"color-button-chartSet-group"}
+                                label_name={
+                                  <span
+                                    style={{ position: "relative", top: 8 }}
+                                  >
+                                    丰度最高的
+                                    <br />
+                                    组的颜色
+                                  </span>
+                                }
+                              />
+                              <ColpickComponent
+                                bg_color={chartSet.sig_col}
+                                color_button={"color-button-chartSet-mark"}
+                                label_name={
+                                  <span
+                                    style={{ position: "relative", top: 8 }}
+                                  >
+                                    差异显著的
+                                    <br />
+                                    标记颜色
+                                  </span>
+                                }
+                              />
+                            </Panel>
+                            <Panel header="柱状图" key="5">
+                              {/* <div>柱状图</div> */}
+                              <SelectComponent
+                                labelName="展示方式"
+                                selectOptionsArr={[
+                                  "abund",
+                                  "log2",
+                                  "log10",
+                                  "sqrt",
+                                  "none"
+                                ]}
+                                value={chartSet.bar}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "bar"
+                                  )
+                                }
+                              />
+                              <SelectComponent
+                                labelName="着色模式"
+                                selectOptionsArr={[
+                                  ...markerLevel(taxGlom),
+                                  "abund"
+                                ]}
+                                value={chartSet.bar_type}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "bar_type"
+                                  )
+                                }
+                              />
+                              <InputAddonComponent
+                                {...{
+                                  labelName: "物种数目",
+                                  inputValue: chartSet.bar_top,
+                                  placeholder: "取值范围：5-50",
+                                  onChange: e =>
+                                    this.selectChartChange(
+                                      e.target.value,
+                                      "chartSet",
+                                      "bar_top"
+                                    ),
+                                  labelNameStyle: {
+                                    marginRight: 24
+                                  },
+                                  inputAddonStyle: {
+                                    marginTop: 15,
+                                    marginBottom: 15
+                                  }
+                                }}
+                              />
+                              {/* <SelectComponent
                             labelName="填充颜色"
                             selectOptionsArr={["AAAS", "NPG"]}
                             value={chartSet.bar_fil}
@@ -1848,134 +1885,140 @@ class PhyloTree extends Component {
                               )
                             }
                           /> */}
-                          <SelectIconColumnComponent
-                            labelName="填充颜色"
-                            value={nameValue[chartSet.bar_fil]}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "bar_fil"
-                              )
-                            }
-                          />
-                          <ColpickComponent
-                            bg_color={chartSet.bar_fil_other}
-                            color_button={"color-button-chartSet-bar"}
-                            label_name={
-                              <span style={{ position: "relative", top: 8 }}>
-                                其它物种
-                                <br />
-                                颜色
-                              </span>
-                            }
-                          />
-                          <SelectColpickComponent
-                            {...{
-                              labelName: "进化枝颜色",
-                              selectValue: branch_select,
-                              colorBgValue:
-                                chartSet.branch_col === "tip"
-                                  ? "#000000"
-                                  : chartSet.branch_col,
-                              colorType: "bg",
-                              selectArr: [
-                                {
-                                  name: "与顶点一致",
-                                  value: "default"
-                                },
-                                {
-                                  name: "自定义",
-                                  value: "own"
+                              <SelectIconColumnComponent
+                                labelName="填充颜色"
+                                value={nameValue[chartSet.bar_fil]}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "bar_fil"
+                                  )
                                 }
-                              ],
-                              colorId: "color-button-chartSet-branch",
-                              selectChange: value =>
-                                this.selectChange("branch_select", value),
-                              colorDisabled:
-                                chartSet.branch_col === "tip" ? true : false,
-                              selectBoxStyle: {
-                                marginLeft: 20
-                              },
-                              selectColpickStyle: {
-                                marginBottom: 25
-                              }
-                            }}
-                          />
-                          <InputAddonComponent
-                            {...{
-                              labelName: "进化枝宽度",
-                              inputValue: chartSet.branch_size,
-                              placeholder: "取值范围：0.1-5",
-                              onChange: e =>
-                                this.selectChartChange(
-                                  e.target.value,
-                                  "chartSet",
-                                  "branch_size"
-                                ),
-                              labelNameStyle: {
-                                marginRight: 24
-                              },
-                              inputStyle: {
-                                marginLeft: -3
-                              }
-                            }}
-                          />
-                          <InputAddonComponent
-                            {...{
-                              labelName: "模块间距",
-                              inputValue: chartSet.offset,
-                              placeholder: "取值范围：0-0.10",
-                              onChange: e =>
-                                this.selectChartChange(
-                                  e.target.value,
-                                  "chartSet",
-                                  "offset"
-                                ),
-                              labelNameStyle: {
-                                marginRight: 24
-                              },
-                              inputStyle: {
-                                marginLeft: 11
-                              },
-                              inputAddonStyle: {
-                                marginTop: 25
-                              }
-                            }}
-                          />
-                          <RadioWordwrap
-                            {...{
-                              value: chartSet.taxa_italic,
-                              labelName: "物种名斜体",
-                              radioArr: [
-                                {
-                                  name: "是",
-                                  value: "italic"
-                                },
-                                {
-                                  name: "否",
-                                  value: "plain"
+                              />
+                              <ColpickComponent
+                                bg_color={chartSet.bar_fil_other}
+                                color_button={"color-button-chartSet-bar"}
+                                label_name={
+                                  <span
+                                    style={{ position: "relative", top: 8 }}
+                                  >
+                                    其它物种
+                                    <br />
+                                    颜色
+                                  </span>
                                 }
-                              ],
-                              radioStyle: {
-                                marginTop: 15
-                              },
-                              labelNameStyle: {
-                                fontWeight: 500,
-                                color: "rgba(0, 0, 0, 0.6)",
-                                marginRight: 21
-                              },
-                              radioChange: e =>
-                                this.selectChartChange(
-                                  e,
-                                  "chartSet",
-                                  "taxa_italic"
-                                ),
-                              radioGroupSubStyle: {
-                                marginRight: 0
-                              }
-                            }}
-                          />
+                              />
+                              <SelectColpickComponent
+                                {...{
+                                  labelName: "进化枝颜色",
+                                  selectValue: branch_select,
+                                  colorBgValue:
+                                    chartSet.branch_col === "tip"
+                                      ? "#000000"
+                                      : chartSet.branch_col,
+                                  colorType: "bg",
+                                  selectArr: [
+                                    {
+                                      name: "与顶点一致",
+                                      value: "default"
+                                    },
+                                    {
+                                      name: "自定义",
+                                      value: "own"
+                                    }
+                                  ],
+                                  colorId: "color-button-chartSet-branch",
+                                  selectChange: value =>
+                                    this.selectChange("branch_select", value),
+                                  colorDisabled:
+                                    chartSet.branch_col === "tip"
+                                      ? true
+                                      : false,
+                                  selectBoxStyle: {
+                                    marginLeft: 20
+                                  },
+                                  selectColpickStyle: {
+                                    marginBottom: 25
+                                  }
+                                }}
+                              />
+                              <InputAddonComponent
+                                {...{
+                                  labelName: "进化枝宽度",
+                                  inputValue: chartSet.branch_size,
+                                  placeholder: "取值范围：0.1-5",
+                                  onChange: e =>
+                                    this.selectChartChange(
+                                      e.target.value,
+                                      "chartSet",
+                                      "branch_size"
+                                    ),
+                                  labelNameStyle: {
+                                    marginRight: 24
+                                  },
+                                  inputStyle: {
+                                    marginLeft: -3
+                                  }
+                                }}
+                              />
+                              <InputAddonComponent
+                                {...{
+                                  labelName: "模块间距",
+                                  inputValue: chartSet.offset,
+                                  placeholder: "取值范围：0-0.10",
+                                  onChange: e =>
+                                    this.selectChartChange(
+                                      e.target.value,
+                                      "chartSet",
+                                      "offset"
+                                    ),
+                                  labelNameStyle: {
+                                    marginRight: 24
+                                  },
+                                  inputStyle: {
+                                    marginLeft: 11
+                                  },
+                                  inputAddonStyle: {
+                                    marginTop: 25
+                                  }
+                                }}
+                              />
+                              <RadioWordwrap
+                                {...{
+                                  value: chartSet.taxa_italic,
+                                  labelName: "物种名斜体",
+                                  radioArr: [
+                                    {
+                                      name: "是",
+                                      value: "italic"
+                                    },
+                                    {
+                                      name: "否",
+                                      value: "plain"
+                                    }
+                                  ],
+                                  radioStyle: {
+                                    marginTop: 15
+                                  },
+                                  labelNameStyle: {
+                                    fontWeight: 500,
+                                    color: "rgba(0, 0, 0, 0.6)",
+                                    marginRight: 21
+                                  },
+                                  radioChange: e =>
+                                    this.selectChartChange(
+                                      e,
+                                      "chartSet",
+                                      "taxa_italic"
+                                    ),
+                                  radioGroupSubStyle: {
+                                    marginRight: 0
+                                  }
+                                }}
+                              />
+                            </Panel>
+                          </Collapse>
                         </div>
                       </div>
                     </Panel>
