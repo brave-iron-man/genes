@@ -39,7 +39,7 @@ class ProjectOverview extends Component {
                 return (
                   <div className="render-tip" style={{ width: "100px" }}>
                     <div>{record.detail.methods}</div>
-                    <div>
+                    {/* <div>
                       {record.detail.methods === "dada2" &&
                         `最大预期错误碱基数：正向 ${record.detail
                           .maxerrorbase &&
@@ -49,14 +49,14 @@ class ProjectOverview extends Component {
                           record.detail.maxerrorbase.split(".")[1]}`}
                       {record.detail.methods === "vesearch" &&
                         `最大预期错误碱基数：${record.detail.maxerrorbase}`}
-                    </div>
-                    <div>
+                    </div> */}
+                    {/* <div>
                       嵌合体子序列与父母序列比例阈值：{record.detail.ratio}
                     </div>
                     <div>
                       去除singleton ：
                       {record.detail.rmsingleton === "1" ? "是" : "否"}
-                    </div>
+                    </div> */}
                   </div>
                 );
               } else {
