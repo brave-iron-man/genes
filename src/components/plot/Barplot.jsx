@@ -431,8 +431,8 @@ export default class Barplot extends Component {
         gridLineWidth: 1,
         endOnTick: true,
         tickPixelInterval: 50,
-        minorTickInterval: "auto"
-        // categories: this.state.categories
+        minorTickInterval: "auto",
+        categories: this.state.categories
       },
       yAxis: {
         min: 0,

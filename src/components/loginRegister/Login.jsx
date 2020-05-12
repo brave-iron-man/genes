@@ -192,7 +192,7 @@ class Login extends Component {
             pVal: "用户名或密码错误"
           });
         } else {
-          this.spaceFn();
+          // this.spaceFn();
           if (this.state.checked) {
             storageFn("userVal", this.state.userVal);
           } else {
@@ -259,8 +259,7 @@ class Login extends Component {
             tVal: "登陆失败"
           });
         } else {
-          console.log(22);
-          this.spaceFn();
+          // this.spaceFn();
         }
       })
       .catch(err => {});

@@ -35,11 +35,19 @@ let timer = null; //定时器
 const bpColor = {
   first_color: "AAAS",
   seventh_color: "NPG",
-  second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
   fifth_color: "report",
-  sixth_color: "DEF"
+  sixth_color: "DEF",
+  second_color: "Lancet",
+  eighth_color: "BrBG",
+  ninth_color: "PiYG",
+  tenth_color: "RdBu",
+  eleventh_color: "bl2rd",
+  twelfth_color: "gnbu",
+  thirteenth_color: "Gwr",
+  fourteenth_color: "matlablike",
+  fifteenth_color: "Bwr"
 };
 export default class Boxplot extends Component {
   constructor(props) {
@@ -992,6 +1000,7 @@ export default class Boxplot extends Component {
                   <SelectIconColumnStyle
                     value={this.state.bp_color}
                     labelName="图表颜色"
+                    colorBool={true}
                     selectChartChange={value =>
                       this.selectChartChange(value, "bp_color")
                     }

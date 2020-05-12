@@ -1156,6 +1156,65 @@ class SelectIconColumnComponent extends Component {
     );
   }
 }
+
+const colorAllObj = {
+  ...valueArr,
+  eighth_color: ["#8C510A", "#F5F1E7", "#01665E"],
+  ninth_color: ["#C51B7D", "#F8F0F4", "#4D9221"],
+  tenth_color: ["#B2182B", "#F8EFE9", "#2166AC"],
+  eleventh_color: ["#0000FF", "#0CE2F2", "#FF0000"],
+  twelfth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
+  thirteenth_color: ["#0000FF", "#ffffff", "#FF0000"],
+  fourteenth_color: ["#0000AA", "#A1FFDB", "#AA0000"],
+  fifteenth_color: ["#3399CC", "#ffffff", "#FF6666"]
+};
+const colorAllArr = [
+  // {
+  //   name: "渐变色",
+  //   value: "zero_color"
+  // },
+  ...coloArr,
+  {
+    name: "BrBG",
+    value: "eighth_color",
+    icon: "icon-brbg"
+  },
+  {
+    name: "PiYG",
+    value: "ninth_color",
+    icon: "icon-piyg"
+  },
+  {
+    name: "RdBu",
+    value: "tenth_color",
+    icon: "icon-rdbu"
+  },
+  {
+    name: "bl2rd",
+    value: "eleventh_color",
+    icon: "icon-blrd"
+  },
+  {
+    name: "gnbu",
+    value: "twelfth_color",
+    icon: "icon-gnbu"
+  },
+  {
+    name: "Gwr",
+    value: "thirteenth_color",
+    icon: "icon-gwr"
+  },
+  {
+    name: "matlablike",
+    value: "fourteenth_color",
+    icon: "icon-matlablike"
+  },
+  {
+    name: "Bwr",
+    value: "fifteenth_color",
+    icon: "icon-bwr"
+  }
+];
 class SelectIconColumnStyle extends Component {
   selectChange = value => {
     this.props.selectChartChange(value);
@@ -1166,13 +1225,19 @@ class SelectIconColumnStyle extends Component {
       labelName,
       disabled,
       colorsArr,
+      colorBool,
       selectBoxStyle,
       labelNameStyle,
       selectWrapStyle,
       selectStyle,
       optionValueStyle
     } = this.props;
-    const colors = colorsArr && colorsArr.length ? colorsArr : coloArr;
+    const colors = colorBool
+      ? colorAllArr
+      : colorsArr && colorsArr.length
+      ? colorsArr
+      : coloArr;
+
     return (
       <div
         style={{
