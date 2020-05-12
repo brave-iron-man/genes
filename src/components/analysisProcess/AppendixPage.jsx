@@ -639,13 +639,13 @@ class AppendixPage extends Component {
             {
               key: "1",
               name: "graphlan_willcoxon.png",
-              value: "含显著性分析的GraPhlAn图",
+              value: "含显著性分析的PhyloTree图",
               type: "second"
             },
             {
               key: "2",
               name: "graphlan.png",
-              value: "不含显著性分析的GraPhlAn图",
+              value: "不含显著性分析的PhyloTree图",
               type: "second"
             }
           ]
@@ -846,13 +846,13 @@ class AppendixPage extends Component {
             {
               key: "1",
               name: "upgma.*.pdf",
-              value: "基于距离矩阵的UPGMA聚类树图",
+              value: "基于距离矩阵的Hclust聚类树图",
               type: "second"
             },
             {
               key: "2",
               name: "upgma.*.tre",
-              value: "基于距离矩阵的UPGMA聚类树的tre文件",
+              value: "基于距离矩阵的Hclust聚类树的tre文件",
               type: "second"
             }
           ]
@@ -966,13 +966,11 @@ class AppendixPage extends Component {
         title: "网站地址",
         dataIndex: "contents",
         render: (value, row, index) => {
-          return  <a
-          target="_blank"
-          rel="noopener noreferrer"
-          href={value}
-        >
-         {value}
-        </a>;
+          return (
+            <a target="_blank" rel="noopener noreferrer" href={value}>
+              {value}
+            </a>
+          );
         }
       }
     ];

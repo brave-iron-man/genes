@@ -109,7 +109,7 @@ class PrintPreview extends Component {
               color: "rgba(0, 0, 0, 0.6)"
             },
             {
-              title: "GraPhlAn可视化展示",
+              title: "PhyloTree可视化展示",
               key: "second_node_four",
               color: "rgba(0, 0, 0, 0.6)"
             },
@@ -889,11 +889,11 @@ class PrintPreview extends Component {
                       className="details-contents-body-title"
                       id="second_node_four"
                     >
-                      GraPhlAn可视化展示
+                      PhyloTree可视化展示
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        同时，还可以使用GraPhlAn工具(Asnicar et al.,
+                        同时，还可以使用PhyloTree工具(Asnicar et al.,
                         2015)，展示样本总体中的各ASV/OTU在进化树中的位置，同时以不同颜色区分各分类单元，并通过热图和柱状图
                         等反映它们的分布与丰度信息。默认只画出所有样本中相对丰度在0.01%以上的ASV/OTU。分析结果如下：{" "}
                       </p>

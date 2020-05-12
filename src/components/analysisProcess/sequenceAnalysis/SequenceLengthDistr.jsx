@@ -263,9 +263,9 @@ class SequentialDenoising extends Component {
       tooltip: {
         formatter: function() {
           return `<span>
-          <span style="font-size: 14px; font-weight: bold">${this.key}</span>
+          <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
-          <span>${this.point.y}</span>
+          <span>Y: </span><span>${this.point.y}</span>
         </span>`;
         }
         // headerFormat:

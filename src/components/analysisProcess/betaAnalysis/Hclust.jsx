@@ -134,7 +134,7 @@ const legendSet = {
 };
 const long_chapter = "4_beta_div/4.3_hclust";
 const chapter = "hclust";
-class UPGMA extends Component {
+class Hclust extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -211,8 +211,6 @@ class UPGMA extends Component {
         chartSet[name] = value;
       }
     }
-
-    console.log(chartSet);
 
     this.setState({
       chartSet
@@ -1370,4 +1368,4 @@ class UPGMA extends Component {
     );
   }
 }
-export default UPGMA;
+export default Hclust;
