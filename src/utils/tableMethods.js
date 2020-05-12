@@ -241,7 +241,7 @@ const dataConversion = dataSource => {
 
   for (let i = 0; i < dataSource.length; i++) {
     for (let j = 0; j < dataSource[i].length; j++) {
-      dataSource[i][j] = Math.round((dataSource[i][j] / totalArr[i]) * 100);
+      dataSource[i][j] = (dataSource[i][j] / totalArr[i]) * 100;
     }
   }
   for (let i = 0; i < dataSource.length; i++) {
@@ -258,7 +258,6 @@ const dataConversion = dataSource => {
   for (let i = 0; i < dataSource.length; i++) {
     dataSource[i].push(100 - totalArr_other[i]);
   }
-
   return dataSource;
 };
 

@@ -343,11 +343,11 @@ class ClassificationAnalysis extends Component {
         margin
       } = this.state;
       if (value) {
-        if (backupEventsArr.length <= 20) {
+        if (backupEventsArr.length <= 21) {
           margin["right"] = 230;
         } else if (
-          backupEventsArr.length > 20 &&
-          backupEventsArr.length <= 40
+          backupEventsArr.length > 21 &&
+          backupEventsArr.length <= 42
         ) {
           margin["right"] = 300;
         } else {
@@ -376,6 +376,7 @@ class ClassificationAnalysis extends Component {
         backupEventsArr.forEach(item => {
           backupEventsArr1.push(item);
         });
+
         plot_data_backup.forEach(item => {
           let arr = [];
           item.forEach(data => {
@@ -386,10 +387,11 @@ class ClassificationAnalysis extends Component {
         plot_data_backup1.forEach(item => {
           item.splice(backupEventsArr.indexOf("Others"), 1);
         });
+
         let backupDataSource_chart1 = dataConversion(plot_data_backup1);
         backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
         backupSamples1.splice(backupSamples.indexOf("Others"), 1);
-
+        console.log(backupEventsArr1);
         if (backupEventsArr1.length <= 21) {
           margin["right"] = 230;
         } else if (
@@ -675,7 +677,7 @@ class ClassificationAnalysis extends Component {
             .text(columns_chart[index]);
           d3.select(".color-circle").style("background", color[i]);
           d3.select(".tips-name").text(samples[i] + ":");
-          d3.select(".tips-value").text(d + "%");
+          d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
         .on("mousemove", function () {
           const id = d3.select(this).attr("id");
@@ -1068,7 +1070,19 @@ class ClassificationAnalysis extends Component {
         let originalResponse = dataReorganization([
           ...res.data.table.table_data
         ]);
-        let dataSource_chart = dataConversion([...plot_data]);
+        let plot_data1 = [],
+          plot_data2 = [];
+        plot_data.forEach(item => {
+          let obj1 = [],
+            obj2 = [];
+          item.forEach(data => {
+            obj1.push(data);
+            obj2.push(data);
+          });
+          plot_data1.push(obj1);
+          plot_data2.push(obj2);
+        });
+        let dataSource_chart = dataConversion([...plot_data1]);
         let down_table = res.data.table.down_table;
         let qzv_url;
         this.state.chartSet["isOthers"] = true;
@@ -1098,7 +1112,7 @@ class ClassificationAnalysis extends Component {
             backupSamples: [...res.data.table.plot_data.columns],
             backupEventsArr: [...res.data.table.plot_data.columns],
             backupDataSource_chart: [...dataSource_chart],
-            plot_data_backup: [...plot_data],
+            plot_data_backup: [...plot_data2],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
