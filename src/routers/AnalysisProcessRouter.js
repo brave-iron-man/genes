@@ -41,8 +41,8 @@ const AsyncClassificationAnalysis = asyncProcessComponent(() =>
 const AsyncTaxonomicTree = asyncProcessComponent(() =>
   import("../components/analysisProcess/compositionAnalysis/TaxonomicTree")
 );
-const AsyncGraPhlAn = asyncProcessComponent(() =>
-  import("../components/analysisProcess/compositionAnalysis/GraPhlAn")
+const AsyncPhyloTree = asyncProcessComponent(() =>
+  import("../components/analysisProcess/compositionAnalysis/PhyloTree")
 );
 const AsyncKrona = asyncProcessComponent(() =>
   import("../components/analysisProcess/compositionAnalysis/Krona")
@@ -71,8 +71,8 @@ const AsyncPcoaAnalysis = asyncProcessComponent(() =>
 const AsyncNMDSAnalysis = asyncProcessComponent(() =>
   import("../components/analysisProcess/betaAnalysis/NMDSAnalysis")
 );
-const AsyncUPGMA = asyncProcessComponent(() =>
-  import("../components/analysisProcess/betaAnalysis/UPGMA")
+const AsyncHclust = asyncProcessComponent(() =>
+  import("../components/analysisProcess/betaAnalysis/Hclust")
 );
 const AsyncDifferenceAnalysis = asyncProcessComponent(() =>
   import("../components/analysisProcess/betaAnalysis/DifferenceAnalysis")
@@ -231,7 +231,7 @@ class AnalysisRouter extends React.Component {
         <Route
           path="/analysisProcess/compositionAnalysis/phyloTree"
           exact
-          component={AsyncGraPhlAn}
+          component={AsyncPhyloTree}
         />
         <Route
           path="/analysisProcess/compositionAnalysis/krona"
@@ -281,7 +281,7 @@ class AnalysisRouter extends React.Component {
         <Route
           path="/analysisProcess/BetaAnalysis/hclust"
           exact
-          component={AsyncUPGMA}
+          component={AsyncHclust}
         />
         <Route
           path="/analysisProcess/BetaAnalysis/differenceAnalysis"

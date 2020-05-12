@@ -176,7 +176,7 @@ const iconSelectedArr = [
 ];
 const long_chapter = "2_composition/2.4_phylogenetic_tree";
 const chapter = "phylogenetic_tree";
-class GraPhlAn extends Component {
+class PhyloTree extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -2225,4 +2225,4 @@ class GraPhlAn extends Component {
     );
   }
 }
-export default GraPhlAn;
+export default PhyloTree;

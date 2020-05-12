@@ -70,7 +70,7 @@ const CompositionIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>GraPhlAn进化树图</span>
+            <span>PhyloTree进化树图</span>
           </div>
           <div className="introduce-content">
             <div>

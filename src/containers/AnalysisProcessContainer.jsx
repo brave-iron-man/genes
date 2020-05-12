@@ -114,7 +114,7 @@ class AnalysisProcessContainer extends Component {
                     key: "II-2-3"
                   },
                   {
-                    title: "2.2.4 GraPhlAn进化树图",
+                    title: "2.2.4 PhyloTree进化树图",
                     key: "II-2-4"
                   },
                   {

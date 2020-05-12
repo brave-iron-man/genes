@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-05-07 19:54:07
+ * @Last Modified time: 2020-05-12 11:41:07
  */
 
 import React, { Component } from "react";
@@ -223,7 +223,7 @@ export default class ProjectDetail extends Component {
               detail: (
                 <div>
                   <div>{res.data.para_info.primary_methods.methods}</div>
-                  <div>
+                  {/* <div>
                     {res.data.para_info.primary_methods.methods === "dada2"
                       ? `最大预期错误碱基数：正向 ${
                           res.data.para_info.primary_methods.maxerrorbase
@@ -244,8 +244,8 @@ export default class ProjectDetail extends Component {
                             ? res.data.para_info.primary_methods.maxerrorbase
                             : "--"
                         }`}
-                  </div>
-                  <div>
+                  </div> */}
+                  {/* <div>
                     嵌合体子序列与父母序列比例阈值{" "}
                     {res.data.para_info.primary_methods.ratio
                       ? res.data.para_info.primary_methods.ratio
@@ -258,7 +258,7 @@ export default class ProjectDetail extends Component {
                         ? " 是"
                         : " 否"
                       : "--"}
-                  </div>
+                  </div> */}
                 </div>
               )
             },

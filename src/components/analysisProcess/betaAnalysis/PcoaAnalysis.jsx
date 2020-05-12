@@ -988,8 +988,8 @@ class PcoaAnalysis extends Component {
     //   xDomain: [minX * 1.2, maxX * 1.2],
     //   yDomain: [minY * 1.2, maxY * 1.2]
     // };
-    this.xDomain = [minX * 1.2, maxX * 1.2];
-    this.yDomain = [minY * 1.2, maxY * 1.2];
+    this.xDomain = [minX - (maxX - minX) * 0.05, maxX + (maxX - minX) * 0.05];
+    this.yDomain = [minY - (maxY - minY) * 0.05, maxY + (maxY - minY) * 0.05];
     // x轴取值范围
     this.xScale = d3
       .scaleLinear()
