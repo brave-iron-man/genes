@@ -82,12 +82,15 @@ class TableTitleComponent extends Component {
 
   downloadButton = value => {
     let fields = [];
+    if (this.state.dataSource.length === 0) {
+      message.info("无数据不可使用！", 1);
+      return;
+    }
     this.state.columns.forEach(item => {
       fields.push(item.dataIndex);
     });
     let json2csvParser = new Parser({ delimiter: "\t" });
     const data = json2csvParser.parse(this.state.dataSource);
-
     let blob = new Blob([data.replace(/\"/g, "")], { type: `text/${value}` });
     let pom = document.createElement("a");
     pom.setAttribute("href", URL.createObjectURL(blob));

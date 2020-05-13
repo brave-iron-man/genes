@@ -126,7 +126,9 @@ class CreateNetwork extends Component {
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
-            this.createNetwork();
+            if (!this.state.message_tip) {
+              this.createNetwork();
+            }
           }
         );
       }
@@ -139,7 +141,9 @@ class CreateNetwork extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (!this.state.message_tip) {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -730,32 +734,33 @@ class CreateNetwork extends Component {
     });
     handleFetchPostJson("imdiv/construction_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const chartData = [...res.data.table.chartData];
-        const xScale_max = d3.max(chartData, d => {
-          return d[0];
-        });
-        const xScale_min = d3.min(chartData, d => {
-          return d[0];
-        });
-        const yScale_max = d3.max(chartData, d => {
-          return d[1];
-        });
-        this.setState(
-          {
-            xScale_max: xScale_max,
-            xScale_min: xScale_min,
-            yScale_max: yScale_max,
-            chartData: chartData,
-            lineArr: [...res.data.table.lineValue]
-          },
-          () => {
-            if (res.data.table.chartData.length == 0) {
-              message.error("分组或样品数据不满足分析要求");
-            } else {
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
+        } else {
+          const chartData = [...res.data.table.chartData];
+          const xScale_max = d3.max(chartData, d => {
+            return d[0];
+          });
+          const xScale_min = d3.min(chartData, d => {
+            return d[0];
+          });
+          const yScale_max = d3.max(chartData, d => {
+            return d[1];
+          });
+          this.setState(
+            {
+              xScale_max: xScale_max,
+              xScale_min: xScale_min,
+              yScale_max: yScale_max,
+              chartData: chartData,
+              lineArr: [...res.data.table.lineValue]
+            },
+            () => {
               this.resizeChange();
             }
-          }
-        );
+          );
+        }
       } else {
         message.error(res.data.message);
       }
@@ -800,6 +805,10 @@ class CreateNetwork extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#createNetwork");
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,

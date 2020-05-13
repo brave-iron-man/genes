@@ -166,7 +166,9 @@ class ZipiPage extends Component {
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
-            this.zipiPage();
+            if (!this.state.message_tip) {
+              this.zipiPage();
+            }
           }
         );
       }
@@ -179,7 +181,9 @@ class ZipiPage extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (!this.state.message_tip) {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -747,55 +751,69 @@ class ZipiPage extends Component {
     });
     handleFetchPostJson("imdiv/zipi_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const chartData = [...res.data.table.plot_data],
-          line = res.data.table.line || [0.6, 2.5],
-          words = res.data.table.words || [
-            "Module hubs",
-            "Networks hubs",
-            "Peripherals",
-            "Connectors"
-          ];
-        const table_data = [...res.data.table.table_data];
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
+        } else {
+          const chartData = [...res.data.table.plot_data],
+            line = res.data.table.line || [0.6, 2.5],
+            words = res.data.table.words || [
+              "Module hubs",
+              "Networks hubs",
+              "Peripherals",
+              "Connectors"
+            ];
+          const groupArr = [],
+            xScaleArr = [],
+            yScaleArr = [],
+            sizeArr = [];
+          chartData.forEach(item => {
+            groupArr.push(item.group);
+            xScaleArr.push(item.pi_value);
+            yScaleArr.push(item.zi_value);
+            sizeArr.push(item.size);
+          });
+
+          const yScale_max = d3.max(yScaleArr, d => {
+            return d;
+          });
+          const xScale_max = d3.max(xScaleArr, d => {
+            return d;
+          });
+          const yScale_min = d3.min(yScaleArr, d => {
+            return d;
+          });
+          const max_size = d3.max(sizeArr, d => {
+            return d;
+          });
+          this.setState(
+            {
+              groupArr: [...new Set(groupArr)],
+              yScale_max: yScale_max,
+              xScale_max: xScale_max,
+              yScale_min: yScale_min,
+              max_size: max_size,
+              chartData: chartData,
+              line: line,
+              words: words,
+              base_record:
+                res.data.base_record == null ? "origin" : res.data.base_record,
+              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
+              top: res.data.top,
+              level: res.data.level
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        }
+
+        const table_data = res.data.table.table_data
+          ? [...res.data.table.table_data]
+          : [];
         const originalResponse = dataReorganization(table_data);
-        const groupArr = [],
-          xScaleArr = [],
-          yScaleArr = [],
-          sizeArr = [];
-        chartData.forEach(item => {
-          groupArr.push(item.group);
-          xScaleArr.push(item.pi_value);
-          yScaleArr.push(item.zi_value);
-          sizeArr.push(item.size);
-        });
-
-        const yScale_max = d3.max(yScaleArr, d => {
-          return d;
-        });
-        const xScale_max = d3.max(xScaleArr, d => {
-          return d;
-        });
-        const yScale_min = d3.min(yScaleArr, d => {
-          return d;
-        });
-        const max_size = d3.max(sizeArr, d => {
-          return d;
-        });
-
         this.setState(
           {
-            groupArr: [...new Set(groupArr)],
-            yScale_max: yScale_max,
-            xScale_max: xScale_max,
-            yScale_min: yScale_min,
-            max_size: max_size,
-            chartData: chartData,
-            line: line,
-            words: words,
-            base_record:
-              res.data.base_record == null ? "origin" : res.data.base_record,
-            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
-            top: res.data.top,
-            level: res.data.level,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -808,14 +826,6 @@ class ZipiPage extends Component {
             this.setState({
               reSet: false
             });
-            if (
-              res.data.table.plot_data.length == 0 ||
-              JSON.stringify(res.data.table.plot_data[0]) === "{}"
-            ) {
-              message.error("分组或样品数据不满足分析要求");
-            } else {
-              this.resizeChange();
-            }
           }
         );
       } else {
@@ -841,6 +851,10 @@ class ZipiPage extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#metabolicPathway");
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
