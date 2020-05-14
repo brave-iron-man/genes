@@ -63,7 +63,8 @@ class TopologicalIndex extends Component {
       updateing: false,
       tag: true,
       treat_detail: [],
-      table_name: "网络水平的拓扑指数表"
+      table_name: "网络水平的拓扑指数表",
+      table_data: []
     };
   }
 
@@ -165,30 +166,37 @@ class TopologicalIndex extends Component {
     });
     handleFetchPostJson("imdiv/topo_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const network_topo = res.data.table["network_topo"];
-        const originalResponse = dataReorganization(network_topo);
-        this.setState(
-          {
-            table_data: res.data.table,
-            tab: "network_topo",
-            reSet: true,
-            loading: false,
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data,
-            base_record:
-              res.data.base_record == null ? "origin" : res.data.base_record,
-            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
-            table_name: "网络水平的拓扑指数表"
-          },
-          () => {
-            this.setState({
-              reSet: false
-            });
-          }
-        );
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.setState({
+            loading: false
+          });
+        } else {
+          const network_topo = res.data.table["network_topo"];
+          const originalResponse = dataReorganization(network_topo);
+          this.setState(
+            {
+              table_data: res.data.table,
+              tab: "network_topo",
+              reSet: true,
+              loading: false,
+              columns: originalResponse.columns,
+              originalData: originalResponse.data,
+              columns_backend: originalResponse.columns,
+              plainOptions: originalResponse.plainOptions,
+              dataSource: originalResponse.data,
+              base_record:
+                res.data.base_record == null ? "origin" : res.data.base_record,
+              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
+              table_name: "网络水平的拓扑指数表"
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        }
       } else {
         message.error(res.data.message);
       }

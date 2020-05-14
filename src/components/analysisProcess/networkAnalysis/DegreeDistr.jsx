@@ -224,7 +224,9 @@ class DegreeDistr extends Component {
             minHeight: minHeight ? minHeight : clientHeight - 110
           },
           () => {
-            this.dominantSpecies();
+            if (!this.state.message_tip) {
+              this.dominantSpecies();
+            }
           }
         );
       }
@@ -237,7 +239,9 @@ class DegreeDistr extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (!this.state.message_tip) {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -807,54 +811,66 @@ class DegreeDistr extends Component {
     });
     handleFetchPostJson("imdiv/degree_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const { chartSet } = this.state;
-        const table_data = [...res.data.table.table_data];
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
+        } else {
+          const { chartSet } = this.state;
+          const shapeArr = [];
+          const legendColor = [];
+          const chartData = [...res.data.table.plot_data];
+          const xScaleArr = [],
+            yScaleArr = [],
+            groupArr = [];
+          chartData.forEach(item => {
+            xScaleArr.push(item.count);
+            yScaleArr.push(item.value);
+            groupArr.push(item.group);
+          });
+          const xScale_max = d3.max(xScaleArr, d => {
+            return d;
+          });
+          const yScale_max = d3.max(yScaleArr, d => {
+            return d;
+          });
+          chartSet["selectLeftValue"] = [...new Set(groupArr)][0];
+          const newGroup = [...new Set(groupArr)];
+          newGroup.forEach((item, index) => {
+            const obj = {},
+              colorObj = {};
+            obj["name"] = item;
+            obj["shape"] = "circle";
+            colorObj["name"] = item;
+            colorObj["color"] = colorArr[index];
+            shapeArr.push(obj);
+            legendColor.push(colorObj);
+          });
+
+          this.setState(
+            {
+              xScale_max: xScale_max,
+              yScale_max: yScale_max,
+              selectLeftArr: [...new Set(groupArr)],
+              chartSet: chartSet,
+              shapeArr: shapeArr,
+              legendColor: legendColor,
+              chartData: chartData,
+              base_record:
+                res.data.base_record == null ? "origin" : res.data.base_record,
+              treat_detail: res.data.treat_detail ? res.data.treat_detail : []
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        }
+
+        const table_data = res.data.table.table_data
+          ? [...res.data.table.table_data]
+          : [];
         const originalResponse = dataReorganization(table_data);
-        const shapeArr = [];
-        const legendColor = [];
-        const chartData = [...res.data.table.plot_data];
-        const xScaleArr = [],
-          yScaleArr = [],
-          groupArr = [];
-        chartData.forEach(item => {
-          xScaleArr.push(item.count);
-          yScaleArr.push(item.value);
-          groupArr.push(item.group);
-        });
-
-        const xScale_max = d3.max(xScaleArr, d => {
-          return d;
-        });
-
-        const yScale_max = d3.max(yScaleArr, d => {
-          return d;
-        });
-
-        chartSet["selectLeftValue"] = [...new Set(groupArr)][0];
-        const newGroup = [...new Set(groupArr)];
-        newGroup.forEach((item, index) => {
-          const obj = {},
-            colorObj = {};
-          obj["name"] = item;
-          obj["shape"] = "circle";
-          colorObj["name"] = item;
-          colorObj["color"] = colorArr[index];
-          shapeArr.push(obj);
-          legendColor.push(colorObj);
-        });
-
         this.setState(
           {
-            xScale_max: xScale_max,
-            yScale_max: yScale_max,
-            selectLeftArr: [...new Set(groupArr)],
-            chartSet: chartSet,
-            shapeArr: shapeArr,
-            legendColor: legendColor,
-            chartData: chartData,
-            base_record:
-              res.data.base_record == null ? "origin" : res.data.base_record,
-            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -867,14 +883,6 @@ class DegreeDistr extends Component {
             this.setState({
               reSet: false
             });
-            if (
-              res.data.table.plot_data.length == 0 ||
-              JSON.stringify(res.data.table.plot_data[0]) === "{}"
-            ) {
-              message.error("分组或样品数据不满足分析要求");
-            } else {
-              this.resizeChange();
-            }
           }
         );
       } else {
@@ -900,6 +908,10 @@ class DegreeDistr extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#metabolicPathway");
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,

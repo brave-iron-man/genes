@@ -355,7 +355,11 @@ class VisualizeNetwork extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    window.location.href = this.state[`${type}_url`];
+    if (this.state[`${type}_url`] !== null) {
+      window.location.href = this.state[`${type}_url`];
+    } else {
+      message.info("暂不支持下载");
+    }
   };
 
   updateChart = () => {
@@ -388,7 +392,11 @@ class VisualizeNetwork extends Component {
   };
 
   downloadMoreFile = () => {
-    window.location.href = this.state.gml_url;
+    if (this.state.gml_url !== null) {
+      window.location.href = this.state.gml_url;
+    } else {
+      message.info("暂不支持下载");
+    }
   };
 
   render() {
