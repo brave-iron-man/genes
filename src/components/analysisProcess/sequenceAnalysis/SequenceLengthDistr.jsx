@@ -37,13 +37,13 @@ const { Panel } = Collapse;
 const yAxisTitle = ["Number of Sequences", "Percent of Sequences(%)"];
 const iconSelectedArr = [
   {
-    icon: "icon-gray_sequence_level",
-    iconActive: "icon-sequence_level",
+    icon: "icon-single_horizontal_histogram",
+    iconActive: "icon-single_histogram",
     name: "垂直柱状图"
   },
   {
-    icon: "icon-gray_sequence_vertical",
-    iconActive: "icon-sequence_vertical",
+    icon: "icon-g_single_horizontal_histogram",
+    iconActive: "icon-g_single_histogram",
     name: "水平柱状图"
   }
 ];

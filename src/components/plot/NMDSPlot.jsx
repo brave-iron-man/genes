@@ -54,6 +54,7 @@ export default class NMDSPlot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       cloudFile: false,
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -302,6 +303,7 @@ export default class NMDSPlot extends Component {
               submitState: 0,
               data: data.data,
               columns: data.columns,
+              downloadUrl: res.data.sample_file_path,
               plot_file_path: res.data.sample_file_path,
               isFontweight: index === 3 ? true : false
             });
@@ -313,6 +315,7 @@ export default class NMDSPlot extends Component {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -877,6 +880,7 @@ export default class NMDSPlot extends Component {
 
             {/* 文件上传 */}
             <UploadfileComponent
+              downloadUrl={this.state.downloadUrl}
               tab={this.state.tabNM}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}

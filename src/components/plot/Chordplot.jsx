@@ -33,6 +33,7 @@ export default class Chordplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       previewBool: false,
       cloudFile: false,
       plotTitle: "和弦图示例", //图形title
@@ -177,6 +178,7 @@ export default class Chordplot extends Component {
     Highcharts.setOptions({
       lang: {
         noData: "暂无数据",
+        viewFullscreen: "全屏显示",
         downloadJPEG: "下载 JPEG 图片",
         downloadPDF: "下载 PDF 文件",
         downloadPNG: "下载 PNG 图片",
@@ -207,6 +209,7 @@ export default class Chordplot extends Component {
         buttons: {
           contextButton: {
             menuItems: [
+              dafaultMenuItem[0],
               dafaultMenuItem[3],
               dafaultMenuItem[4],
               dafaultMenuItem[5],
@@ -234,7 +237,7 @@ export default class Chordplot extends Component {
             },
             distance: 20
           },
-          size: "80%"
+          size: "60%"
         }
       },
       series: [
@@ -387,6 +390,7 @@ export default class Chordplot extends Component {
               columns: data.columns,
               series: res.data.plot_data,
               otherSeries: res.data.plot_data,
+              downloadUrl: res.data.sample_filepath,
               plot_file_path: res.data.sample_filepath,
               isFontweight: index === 3 ? true : false,
               error: ""
@@ -401,6 +405,7 @@ export default class Chordplot extends Component {
       })
       .catch(err => {
         this.setState({
+          downloadUrl: "",
           error:
             (err.response && err.response.data && err.response.data.message) ||
             "示例文件出错啦"
@@ -848,6 +853,7 @@ export default class Chordplot extends Component {
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
+              downloadUrl={this.state.downloadUrl}
               select={this.state.select}
               fileTab={this.fileTab}
               beforeUpload={this.beforeUpload}

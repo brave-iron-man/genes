@@ -131,6 +131,7 @@ export default class Boxplot extends Component {
       y_axis_color: "#666666", //支持hex、rgba;Y轴字体颜色
       y_axis_colorrgb: "RGB(102, 102, 102)",
       zoomInState: false, //判断是不是默认图，默认图不放大
+      downloadUrl: "",
       downloadArr: [
         //下载类型
         {
@@ -389,12 +390,14 @@ export default class Boxplot extends Component {
               columns: data.columns,
               data: data.data,
               error: "",
+              downloadUrl: res.data.sample_file_path,
               submitState: 0,
               project_path: res.data.sample_png_path
             });
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: "示例文件出错啦"
           });
         }
@@ -971,6 +974,7 @@ export default class Boxplot extends Component {
                 tab={this.state.tab}
                 plot_file_path={this.state.plot_file_path}
                 showUpload={this.showUpload}
+                downloadUrl={this.state.downloadUrl}
                 select={this.state.select}
                 fileTab={this.fileTab}
                 uploadProps={uploadProps}

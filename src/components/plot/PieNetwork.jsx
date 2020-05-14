@@ -139,6 +139,9 @@ export default class PieNetwork extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl_data: "",
+      downloadUrl_group: "",
+      downloadUrl_net: "",
       cloudFile: false,
       fileIndex: -1, //下载文件类型
       downloadState: false, //隐藏下载下拉
@@ -480,6 +483,7 @@ export default class PieNetwork extends Component {
             if (type === "data") {
               this.setState(() => ({
                 errorData: "",
+                downloadUrl_data: res.data.sample_file_path,
                 datumData: data.data,
                 datumColumns: data.columns,
                 data_file: res.data.sample_file_path,
@@ -488,6 +492,7 @@ export default class PieNetwork extends Component {
             } else if (type === "group") {
               this.setState(() => ({
                 errorGroup: "",
+                downloadUrl_group: res.data.sample_file_path,
                 groupData: data.data,
                 groupColumns: data.columns,
                 group_file: res.data.sample_file_path,
@@ -496,6 +501,7 @@ export default class PieNetwork extends Component {
             } else {
               this.setState(() => ({
                 errorNetwork: "",
+                downloadUrl_net: res.data.sample_file_path,
                 networkData: data.data,
                 networkColumns: data.columns,
                 network_file: res.data.sample_file_path,
@@ -1034,7 +1040,48 @@ export default class PieNetwork extends Component {
       .catch(err => {});
   };
 
+  sampleDownload = () => {
+    const {
+      selectIndex,
+      downloadUrl_data,
+      downloadUrl_group,
+      downloadUrl_net
+    } = this.state;
+    this.setState({
+      select: false
+    });
+    if (!selectIndex && downloadUrl_data) {
+      this.sampleDownloadApi(downloadUrl_data);
+    } else if (selectIndex === 1 && downloadUrl_group) {
+      this.sampleDownloadApi(downloadUrl_group);
+    } else if (selectIndex === 2 && downloadUrl_net) {
+      this.sampleDownloadApi(downloadUrl_net);
+    } else {
+      message.error("示例文件不存在！");
+      return;
+    }
+  };
+  sampleDownloadApi = url => {
+    handleFetchPostJson(api.down_sample, {
+      sample_file: url
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          location.href = res.data.sample_url;
+        } else {
+          message.error("示例文件不存在！");
+        }
+      })
+      .catch(err => {});
+  };
+
   render() {
+    const {
+      selectIndex,
+      downloadUrl_data,
+      downloadUrl_group,
+      downloadUrl_net
+    } = this.state;
     this.documentReady = true;
     // 本地文件上传
     const uploadProps = {
@@ -1397,6 +1444,21 @@ export default class PieNetwork extends Component {
                   <div className="bottom">
                     <div className="bottom-item1">支持文件类型：</div>
                     <div className="bottom-item2">txt、tsv、csv</div>
+                    <a
+                      style={{ marginLeft: 5 }}
+                      onClick={this.sampleDownload}
+                      className={
+                        !selectIndex && downloadUrl_data
+                          ? ""
+                          : selectIndex === 1 && downloadUrl_group
+                          ? ""
+                          : selectIndex === 2 && downloadUrl_net
+                          ? ""
+                          : "hide"
+                      }
+                    >
+                      (下载示例文件)
+                    </a>
                   </div>
                 </div>
               </div>

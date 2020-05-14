@@ -2597,7 +2597,7 @@ class PcoaAnalysis extends Component {
               xAxisSet: { ...xAxisSetObj },
               yAxisSet: { ...yAxisSetObj },
               c_level: res.data.c_level,
-              level: "genus",
+              level: res.data.level,
               lineAdd: res.data.table.line_add,
               chartType: res.data.table.type,
               xyAxis: res.data.table.axis,

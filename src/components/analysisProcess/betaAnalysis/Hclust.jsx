@@ -1214,7 +1214,7 @@ class Hclust extends Component {
                       <div className="chart-adjustment-detail">
                         {/* 物种图例 */}
                         <TitleModalComponent
-                          modalTitle="物种图例"
+                          modalTitle="分组图例"
                           isImage={true}
                           isValue={true}
                           inputValue={legendSet.legend_title2}
@@ -1278,7 +1278,7 @@ class Hclust extends Component {
                           />
                         </div>
                         <TitleModalComponent
-                          modalTitle="分组图例"
+                          modalTitle="物种图例"
                           isImage={true}
                           isValue={true}
                           inputValue={legendSet.legend_title}

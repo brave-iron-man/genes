@@ -51,6 +51,7 @@ class AbundanceComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       previewBool: false,
       project_id: "",
       plotTitle: "交互丰度图示例",
@@ -174,6 +175,7 @@ class AbundanceComponent extends Component {
           plot_file_path: res.data.sample_filepath,
           submitState: 0,
           error: "",
+          downloadUrl: res.data.sample_filepath,
           abundanceData: res.data.plot_data
         });
         if (index === 3) {
@@ -188,6 +190,7 @@ class AbundanceComponent extends Component {
         }
       } else {
         this.setState({
+          downloadUrl: "",
           error: (res && res.data && res.data.message) || "示例文件出错啦"
         });
       }
@@ -442,6 +445,7 @@ class AbundanceComponent extends Component {
     } = this.state;
     Highcharts.setOptions({
       lang: {
+        viewFullscreen: "全屏显示",
         downloadJPEG: "下载 JPEG 图片",
         downloadPDF: "下载 PDF 文件",
         downloadPNG: "下载 PNG 图片",
@@ -524,6 +528,7 @@ class AbundanceComponent extends Component {
         buttons: {
           contextButton: {
             menuItems: [
+              dafaultMenuItem[0],
               dafaultMenuItem[3],
               dafaultMenuItem[4],
               dafaultMenuItem[5],
@@ -824,6 +829,7 @@ class AbundanceComponent extends Component {
 
             <UploadfileComponent
               tab={tab}
+              downloadUrl={this.state.downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

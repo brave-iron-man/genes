@@ -857,7 +857,7 @@ class MetagenomeSeq extends Component {
                               { value: false, name: "否" }
                             ]}
                             value={chartSet.top_by_abund}
-                            labelName="是否排序"
+                            labelName="按丰度排序"
                             radioChartChange={value => {
                               this.radioChartChange(
                                 value,
@@ -970,7 +970,7 @@ class MetagenomeSeq extends Component {
                                 { value: false, name: "否" }
                               ]}
                               value={chartSet.bottom_by_abund}
-                              labelName="是否排序"
+                              labelName="按丰度排序"
                               radioChartChange={value => {
                                 this.radioChartChange(
                                   value,

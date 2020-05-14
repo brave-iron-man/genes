@@ -42,7 +42,7 @@ const chartType = [
   {
     icon: "icon-g_histogram",
     active: "icon-histogram",
-    txt: "垂直柱状图",
+    txt: "多个垂直柱状图",
     select: true
   },
   {
@@ -60,7 +60,7 @@ const chartType = [
   {
     icon: "icon-g_cluster",
     active: "icon-cluster",
-    txt: "水平柱状图",
+    txt: "多个水平柱状图",
     select: false
   },
   {
@@ -71,7 +71,7 @@ const chartType = [
   },
   {
     icon: "icon-g_strip",
-    active: "icon-g_strip",
+    active: "icon-strip",
     txt: "水平百分比堆积图",
     select: false
   },
@@ -94,15 +94,15 @@ const chartType = [
     select: false
   },
   {
-    icon: "icon-gray_sequence_level",
-    active: "icon-sequence_level",
-    txt: "123",
+    icon: "icon-single_horizontal_histogram",
+    active: "icon-single_histogram",
+    txt: "单个垂直柱状图",
     select: false
   },
   {
-    icon: "icon-gray_sequence_vertical",
-    active: "icon-sequence_vertical",
-    txt: "456",
+    icon: "icon-g_single_horizontal_histogram",
+    active: "icon-g_single_histogram",
+    txt: "单个水平柱状图",
     select: false
   }
 ];
@@ -175,6 +175,7 @@ export default class Barplot extends Component {
       maintitleFontsize: ["12", "13", "14", "15", "16"], //主标题字体大小列表
       xaxisRotate: ["0", "45", "90"], //X轴文字旋转角度;默认0
       project_id: "", //项目ID
+      downloadUrl: "",
       chartType: [...JSON.parse(JSON.stringify(chartType))],
       plotStyle: [
         {
@@ -442,6 +443,13 @@ export default class Barplot extends Component {
 
   // 绘图方法
   highchartsFn = index => {
+    const {
+      series,
+      singleSeries,
+      chartType,
+      plot_style,
+      plotStyle
+    } = this.state;
     Highcharts.error = function(code) {
       this.chartPlot = "failed";
       Highcharts.charts[0].renderer
@@ -462,6 +470,7 @@ export default class Barplot extends Component {
     Highcharts.setOptions({
       lang: {
         noData: "暂无数据",
+        viewFullscreen: "全屏显示",
         downloadJPEG: "下载 JPEG 图片",
         downloadPDF: "下载 PDF 文件",
         downloadPNG: "下载 PNG 图片",
@@ -497,6 +506,7 @@ export default class Barplot extends Component {
         }
       },
       legend: {
+        enabled: plotStyle[plot_style].lEnabled,
         reversed: this.state.reversed,
         align: this.state.align,
         verticalAlign: this.state.verticalAlign,
@@ -507,6 +517,7 @@ export default class Barplot extends Component {
         buttons: {
           contextButton: {
             menuItems: [
+              dafaultMenuItem[0],
               dafaultMenuItem[3],
               dafaultMenuItem[4],
               dafaultMenuItem[5],
@@ -536,7 +547,8 @@ export default class Barplot extends Component {
         endOnTick: true,
         tickPixelInterval: 50,
         minorTickInterval: "auto",
-        categories: this.state.categories
+        type: plotStyle[plot_style].type,
+        categories: plot_style <= 8 ? this.state.categories : null
       },
       yAxis: {
         min: 0,
@@ -566,33 +578,7 @@ export default class Barplot extends Component {
           stacking: this.state.stacking
         }
       },
-      // series: [
-      //   {
-      //     data: [
-      //       ["上海", 24.25],
-      //       ["卡拉奇", 23.5],
-      //       ["北京", 21.51],
-      //       ["德里", 16.78],
-      //       ["拉各斯", 16.06],
-      //       ["天津", 15.2],
-      //       ["伊斯坦布尔", 14.16],
-      //       ["东京", 13.51],
-      //       ["广州", 13.08],
-      //       ["孟买", 12.44],
-      //       ["莫斯科", 12.19],
-      //       ["圣保罗", 12.03],
-      //       ["深圳", 10.46],
-      //       ["雅加达", 10.07],
-      //       ["拉合尔", 10.05],
-      //       ["首尔", 9.99],
-      //       ["武汉", 9.78],
-      //       ["金沙萨", 9.73],
-      //       ["开罗", 9.27],
-      //       ["墨西哥", 8.87]
-      //     ]
-      //   }
-      // ],
-      series: this.state.series,
+      series: plot_style <= 8 ? series : singleSeries,
       noData: {
         style: {
           fontWeight: "bold",
@@ -752,6 +738,7 @@ export default class Barplot extends Component {
     GETSERIALIZE(api.barplotSample)
       .then(res => {
         if (res.data.code === 2000) {
+          let downloadUrl = res.data.sample_filepath;
           if (this.ready) {
             let singleSeries = [
               {
@@ -764,6 +751,7 @@ export default class Barplot extends Component {
             var data = columnsData(res.data);
             if (index === 3) {
               this.setState({
+                downloadUrl,
                 singleSeries,
                 submitState: 0,
                 data: data.data,
@@ -777,6 +765,7 @@ export default class Barplot extends Component {
             } else {
               this.setState(
                 {
+                  downloadUrl,
                   singleSeries,
                   data: data.data,
                   columns: data.columns,
@@ -797,6 +786,7 @@ export default class Barplot extends Component {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -919,7 +909,6 @@ export default class Barplot extends Component {
       chartType[i].select = false;
     });
     chartType[index].select = true;
-    console.log(singleSeries);
     this.setState(
       {
         chartType,
@@ -930,55 +919,32 @@ export default class Barplot extends Component {
         stacking: plotStyle[index].stacking
       },
       () => {
-        this.chartInstance.update({
-          chart: {
-            inverted: plotStyle[index].inverted,
-            options3d: {
-              enabled: plotStyle[index].enabled
-            }
-          },
-          legend: {
-            reversed: plotStyle[index].reversed,
-            enabled: plotStyle[index].lEnabled
-          },
-          xAxis: {
-            type: plotStyle[index].type,
-            categories: index <= 8 ? categories : null
-          },
-          plotOptions: {
-            series: {
-              stacking: plotStyle[index].stacking
-            }
-          },
-          series: index <= 8 ? series : singleSeries
-        });
+        // this.chartInstance.update({
+        //   chart: {
+        //     inverted: plotStyle[index].inverted,
+        //     options3d: {
+        //       enabled: plotStyle[index].enabled
+        //     }
+        //   },
+        //   legend: {
+        //     reversed: plotStyle[index].reversed,
+        //     enabled: plotStyle[index].lEnabled
+        //   },
+        //   xAxis: {
+        //     type: plotStyle[index].type,
+        //     categories: index <= 8 ? categories : null
+        //   },
+        //   plotOptions: {
+        //     series: {
+        //       stacking: plotStyle[index].stacking
+        //     }
+        //   },
+        //   series: index <= 8 ? series : singleSeries
+        // });
+        this.highchartsFn();
         this.updateFn();
       }
     );
-    // if (index <= 8) {
-
-    // } else {
-    //   this.setState(
-    //     {
-    //       chartType
-    //     },
-    //     () => {
-    //       console.log(singleSeries);
-    //       this.chartInstance.update({
-    //         legend: {},
-    //         xAxis: {
-    //           type: "category",
-    //           categories: null
-    //         },
-    //         series: [
-    //           {
-    //             data: singleSeries
-    //           }
-    //         ]
-    //       });
-    //     }
-    //   );
-    // }
   };
 
   //图注位置
@@ -1323,6 +1289,7 @@ export default class Barplot extends Component {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
+        chartType: this.state.chartType,
         singleSeries: this.state.singleSeries,
         data: this.state.data,
         align: this.state.align,
@@ -1531,6 +1498,7 @@ export default class Barplot extends Component {
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
+              downloadUrl={this.state.downloadUrl}
               select={this.state.select}
               fileTab={this.fileTab}
               uploadProps={uploadProps}
@@ -1585,7 +1553,7 @@ export default class Barplot extends Component {
                       {this.state.chartType.map((item, index) => (
                         <Tooltip
                           title={item.txt}
-                          key={item.txt}
+                          key={item.icon}
                           overlayClassName="chart-type-tooltip"
                         >
                           <div
