@@ -779,6 +779,7 @@ class PhyloTree extends Component {
           chartSet: this.state.chartSet
         }
       : {
+          branch_select: "default",
           chartSet: { ...chartSet },
           themeSet: { ...themeSet },
           xAxisSet: {
@@ -817,7 +818,6 @@ class PhyloTree extends Component {
               tax_glom: res.data.tax_glom,
               taxGlom: res.data.tax_glom,
               calculation: res.data.calculation,
-              branch_select: "default",
               columns: otuTable.columns,
               originalData: otuTable.data,
               dataSource: otuTable.data,
