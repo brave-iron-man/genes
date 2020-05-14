@@ -29,6 +29,7 @@ export default class Pieplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       previewBool: false,
       cloudFile: false,
       plotTitle: "饼状图示例", //图形title
@@ -539,10 +540,12 @@ export default class Pieplot extends Component {
     handleFetchGet(api.pieplotSample)
       .then(res => {
         if (res.data.code === 2000) {
+          let downloadUrl = res.data.sample_filepath;
           if (this.ready) {
             var data = columnsData(res.data);
             if (index === 3) {
               this.setState({
+                downloadUrl,
                 submitState: 0,
                 data: data.data,
                 columns: data.columns,
@@ -554,6 +557,7 @@ export default class Pieplot extends Component {
             } else {
               this.setState(
                 {
+                  downloadUrl,
                   submitState: 0,
                   data: data.data,
                   columns: data.columns,
@@ -571,6 +575,7 @@ export default class Pieplot extends Component {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (rese && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -1323,6 +1328,7 @@ export default class Pieplot extends Component {
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
+              downloadUrl={this.state.downloadUrl}
               select={this.state.select}
               fileTab={this.fileTab}
               // beforeUpload={this.beforeUpload}

@@ -1,5 +1,7 @@
 import React, { Component } from "react";
-import { Input, Table, Upload } from "antd";
+import { Input, Table, Upload, message } from "antd";
+import api from "../../../fetch/fetch";
+import { handleFetchPostJson } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
 
 class UploadfileComponent extends Component {
@@ -23,6 +25,23 @@ class UploadfileComponent extends Component {
     this.props.submitImg();
   };
 
+  download = () => {
+    if (!this.props.downloadUrl) {
+      message.error("文件不存在！");
+    } else {
+      handleFetchPostJson(api.down_sample, {
+        sample_file: this.props.downloadUrl
+      })
+        .then(res => {
+          if (res.data.code === 2000) {
+            location.href = res.data.sample_url;
+          } else {
+            message.error("文件不存在！");
+          }
+        })
+        .catch(err => {});
+    }
+  };
   render() {
     return (
       <div
@@ -124,6 +143,13 @@ class UploadfileComponent extends Component {
             <div className="bottom">
               <div className="bottom-item1">支持文件类型：</div>
               <div className="bottom-item2">txt、tsv、csv</div>
+              <a
+                style={{ marginLeft: 5 }}
+                onClick={this.download}
+                className={this.props.downloadUrl ? "" : "hide"}
+              >
+                (下载示例)
+              </a>
             </div>
           </div>
         </div>

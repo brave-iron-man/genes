@@ -33,6 +33,7 @@ export default class Chordplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       previewBool: false,
       cloudFile: false,
       plotTitle: "和弦图示例", //图形title
@@ -387,6 +388,7 @@ export default class Chordplot extends Component {
               columns: data.columns,
               series: res.data.plot_data,
               otherSeries: res.data.plot_data,
+              downloadUrl: res.data.sample_filepath,
               plot_file_path: res.data.sample_filepath,
               isFontweight: index === 3 ? true : false,
               error: ""
@@ -401,6 +403,7 @@ export default class Chordplot extends Component {
       })
       .catch(err => {
         this.setState({
+          downloadUrl: "",
           error:
             (err.response && err.response.data && err.response.data.message) ||
             "示例文件出错啦"
@@ -848,6 +851,7 @@ export default class Chordplot extends Component {
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
+              downloadUrl={this.state.downloadUrl}
               select={this.state.select}
               fileTab={this.fileTab}
               beforeUpload={this.beforeUpload}

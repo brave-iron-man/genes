@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "14670962",
+      "name": "g_single_horizontal_histogram",
+      "font_class": "g_single_horizontal_histogram",
+      "unicode": "e6ff",
+      "unicode_decimal": 59135
+    },
+    {
+      "icon_id": "14670963",
+      "name": "single_histogram",
+      "font_class": "single_histogram",
+      "unicode": "e700",
+      "unicode_decimal": 59136
+    },
+    {
+      "icon_id": "14670964",
+      "name": "single_horizontal_histogram",
+      "font_class": "single_horizontal_histogram",
+      "unicode": "e701",
+      "unicode_decimal": 59137
+    },
+    {
+      "icon_id": "14670965",
+      "name": "g_single_histogram ",
+      "font_class": "g_single_histogram",
+      "unicode": "e702",
+      "unicode_decimal": 59138
+    },
+    {
       "icon_id": "14650104",
       "name": "accumulation",
       "font_class": "accumulation",

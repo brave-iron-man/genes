@@ -161,6 +161,7 @@ export default class Barplot extends PureComponent {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       previewBool: false,
       cloudFile: false,
       submitTxt: "提交绘图",
@@ -613,6 +614,7 @@ export default class Barplot extends PureComponent {
               otherSeries: [...series.data],
               otherLegend: [...series.legend],
               otherColor: [...series.color],
+              downloadUrl: res.data.sample_filepath,
               plot_file_path: res.data.sample_filepath
             });
             if (index === 3) {
@@ -635,6 +637,7 @@ export default class Barplot extends PureComponent {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -1251,6 +1254,7 @@ export default class Barplot extends PureComponent {
             {/* 文件上传 */}
             <UploadfileComponent
               tab={this.state.tab}
+              downloadUrl={this.state.downloadUrl}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
               select={this.state.select}

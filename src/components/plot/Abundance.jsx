@@ -54,6 +54,7 @@ export default class Abundance extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       cloudFile: false,
@@ -295,6 +296,7 @@ export default class Abundance extends Component {
             var data = columnsData(res.data);
             this.setState({
               error: "",
+              downloadUrl: res.data.sample_file_path,
               submitState: 0,
               data: data.data,
               columns: data.columns,
@@ -309,6 +311,7 @@ export default class Abundance extends Component {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -822,6 +825,7 @@ export default class Abundance extends Component {
             {/* 文件上传 */}
             <UploadfileComponent
               tab={this.state.tabAbu}
+              downloadUrl={this.state.downloadUrl}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
               select={this.state.select}

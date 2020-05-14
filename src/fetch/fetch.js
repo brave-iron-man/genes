@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-05-09 10:39:43
+ * @Last Modified time: 2020-05-13 17:35:04
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -159,5 +159,6 @@ export default {
   update_unique: "doc/update_unique/", // 更新文档标题唯一性校验
   update_doc: "doc/update_doc/", // 更新文档
   show_doc: "doc/show_doc/", // 展示列表获取
-  analysis_demo: "imdiv/demo/"
+  analysis_demo: "imdiv/demo/",
+  down_sample: "plot/down_sample/" // 下载示例文件
 };

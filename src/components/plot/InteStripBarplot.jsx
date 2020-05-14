@@ -61,6 +61,7 @@ class InteStripBarplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       previewBool: false,
       project_id: "",
       plotTitle: "交互带状条形图示例",
@@ -243,6 +244,7 @@ class InteStripBarplot extends Component {
           plot_file_path: res.data.sample_filepath,
           submitState: 0,
           error: "",
+          downloadUrl: res.data.sample_filepath,
           dataSource_chart: dataSource,
           columns_chart: res.data.plot_data.samples,
           samples: [...res.data.plot_data.columns],
@@ -1430,6 +1432,7 @@ class InteStripBarplot extends Component {
 
             <UploadfileComponent
               tab={tab}
+              downloadUrl={this.state.downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

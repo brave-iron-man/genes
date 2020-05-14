@@ -80,6 +80,7 @@ export default class Venn extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       cloudFile: false,
       previewBool: false,
       plotTitle: "韦恩图示例", //图形title
@@ -403,6 +404,7 @@ export default class Venn extends Component {
                 columns: data.columns,
                 series: res.data.plot_data,
                 otherSeries: res.data.plot_data,
+                downloadUrl: res.data.sample_filepath,
                 plot_file_path: res.data.sample_filepath,
                 isFontweight: index === 3 ? true : false,
                 labelName: res.data.plot_data[0].name,
@@ -417,6 +419,7 @@ export default class Venn extends Component {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -938,6 +941,7 @@ export default class Venn extends Component {
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
+              downloadUrl={this.state.downloadUrl}
               select={this.state.select}
               fileTab={this.fileTab}
               // beforeUpload={this.beforeUpload}

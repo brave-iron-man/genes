@@ -1170,13 +1170,13 @@ const colorAllObj = {
 };
 const colorAllArr = [
   {
-    name: "渐变色",
-    value: "gradient_color"
+    name: "离散色",
+    value: "disperse_color"
   },
   ...coloArr,
   {
-    name: "离散色",
-    value: "disperse_color"
+    name: "渐变色",
+    value: "gradient_color"
   },
   {
     name: "BrBG",

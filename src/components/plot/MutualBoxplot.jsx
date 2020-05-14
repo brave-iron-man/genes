@@ -103,6 +103,7 @@ export default class MutualBoxplot extends Component {
     // 绘图参数
     let plot = JSON.parse(storageFn("plotMB"));
     this.state = {
+      downloadUrl: "",
       cloudFile: false,
       previewBool: false, // 判断是不是新的项目
       plotTitle: plot ? plot.other.plotTitle : "交互盒形图示例", //图形title
@@ -540,6 +541,7 @@ export default class MutualBoxplot extends Component {
             var data = columnsData(res.data);
             this.setState({
               error: "",
+              downloadUrl: res.data.sample_filepath,
               submitState: 0,
               data: data.data,
               columns: data.columns,
@@ -562,6 +564,7 @@ export default class MutualBoxplot extends Component {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -1147,6 +1150,7 @@ export default class MutualBoxplot extends Component {
             {/* 文件上传 */}
             <UploadfileComponent
               tab={this.state.tabMB}
+              downloadUrl={this.state.downloadUrl}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
               select={this.state.select}

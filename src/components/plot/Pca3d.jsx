@@ -67,6 +67,7 @@ export default class Pca3d extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       cloudFile: false,
       fileIndex: -1, //下载文件类型
       downloadState: false, //隐藏下载下拉
@@ -362,6 +363,7 @@ export default class Pca3d extends Component {
               submitState: 0,
               data: data.data,
               columns: data.columns,
+              downloadUrl: res.data.sample_file_path,
               project_path: res.data.sample_png_path,
               plot_file_path: res.data.sample_file_path,
               isFontweight: isFontweight
@@ -369,6 +371,7 @@ export default class Pca3d extends Component {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -1017,6 +1020,7 @@ export default class Pca3d extends Component {
             {/* 文件上传 */}
             {/* 文件上传 */}
             <UploadfileComponent
+              downloadUrl={this.state.downloadUrl}
               tab={this.state.tab3d}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}

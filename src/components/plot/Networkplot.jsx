@@ -31,6 +31,7 @@ export default class Networkplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       previewBool: false,
       cloudFile: false,
       plotTitle: "网络图示例", //图形title
@@ -435,6 +436,7 @@ export default class Networkplot extends Component {
                 submitState: 0,
                 columns: data.columns,
                 data: data.data,
+                downloadUrl: res.data.sample_filepath,
                 max_key: res.data.plot_data.max_key,
                 series: res.data.plot_data.out_list,
                 otherSeries: res.data.plot_data.out_list,
@@ -451,6 +453,7 @@ export default class Networkplot extends Component {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -932,6 +935,7 @@ export default class Networkplot extends Component {
             {/* 文件上传 */}
             <UploadfileComponent
               tab={this.state.tab}
+              downloadUrl={this.state.downloadUrl}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
               select={this.state.select}

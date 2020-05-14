@@ -202,7 +202,6 @@ class TaxonomicTree extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     const { chartSet, legendSet, unitSet } = this.state;
-    console.log(value);
     if (obj_name === "chartSet") {
       if (name === "top") {
         if (value.length && !reD.test(value)) {
@@ -227,7 +226,6 @@ class TaxonomicTree extends Component {
     } else if (obj_name === "legendSet") {
       legendSet[name] = value;
     } else if (obj_name === "unitSet") {
-      console.log(name);
       unitSet[name] = value;
     }
     this.setState({

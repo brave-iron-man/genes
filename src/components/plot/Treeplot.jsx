@@ -28,6 +28,7 @@ export default class Treeplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      downloadUrl: "",
       cloudFile: false,
       fileIndex: -1, //下载文件类型
       downloadState: false, //隐藏下载下拉
@@ -306,6 +307,7 @@ export default class Treeplot extends Component {
           if (this.ready) {
             var data = columnsData(res.data);
             this.setState({
+              downloadUrl: res.data.sample_file_path,
               plot_file_path: res.data.sample_file_path,
               isFontweight: isFontweight,
               columns: data.columns,
@@ -317,6 +319,7 @@ export default class Treeplot extends Component {
           }
         } else {
           this.setState({
+            downloadUrl: "",
             error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
         }
@@ -791,6 +794,7 @@ export default class Treeplot extends Component {
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
               showUpload={this.showUpload}
+              downloadUrl={this.state.downloadUrl}
               select={this.state.select}
               fileTab={this.fileTab}
               // beforeUpload={this.beforeUpload}
