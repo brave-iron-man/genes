@@ -16,7 +16,8 @@ import {
   debounce,
   removeColPickMethod,
   stripscript,
-  dataConversion
+  dataConversion,
+  getGroupMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -125,7 +126,7 @@ class ClassificationAnalysis extends Component {
       height: 0,
       margin: {
         top: 50,
-        right: 230,
+        right: 220,
         bottom: 70,
         left: 70
       },
@@ -160,12 +161,10 @@ class ClassificationAnalysis extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let minHeight = this.state.minHeight;
         this.setState(
           {
             width: clientWidth * 0.92,
-            height: minHeight ? minHeight : clientHeight - 115,
-            minHeight: minHeight ? minHeight : clientHeight - 110
+            height: clientHeight - 130
           },
           () => {
             this.drawChart();
@@ -343,23 +342,30 @@ class ClassificationAnalysis extends Component {
         margin
       } = this.state;
       if (value) {
-        if (backupEventsArr.length <= 21) {
-          margin["right"] = 230;
-        } else if (
-          backupEventsArr.length > 21 &&
-          backupEventsArr.length <= 42
-        ) {
-          margin["right"] = 300;
-        } else {
-          margin["right"] = 380;
-        }
+        const groupDetail = getGroupMethod(backupEventsArr.length, 21, 220, 80);
+        const columnLength = backupEventsArr.length;
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (columnLength <= item.all) {
+              margin["right"] = item.marginRight;
+            }
+          } else {
+            if (
+              columnLength > groupDetail.arr[index - 1].all &&
+              columnLength <= item.all
+            ) {
+              margin["right"] = item.marginRight;
+            }
+          }
+        });
 
         this.setState(
           {
             eventsArr: backupEventsArr,
             samples: backupSamples,
             dataSource_chart: backupDataSource_chart,
-            chartSet: chartSet
+            chartSet: chartSet,
+            groupDetail: groupDetail
           },
           () => {
             this.drawChart();
@@ -391,17 +397,28 @@ class ClassificationAnalysis extends Component {
         let backupDataSource_chart1 = dataConversion(plot_data_backup1);
         backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
         backupSamples1.splice(backupSamples.indexOf("Others"), 1);
-        if (backupEventsArr1.length <= 21) {
-          margin["right"] = 230;
-        } else if (
-          backupEventsArr1.length > 21 &&
-          backupEventsArr1.length <= 42
-        ) {
-          margin["right"] = 300;
-        } else {
-          margin["right"] = 380;
-        }
 
+        const groupDetail = getGroupMethod(
+          backupEventsArr1.length,
+          21,
+          220,
+          80
+        );
+        const columnLength = backupEventsArr1.length;
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (columnLength <= item.all) {
+              margin["right"] = item.marginRight;
+            }
+          } else {
+            if (
+              columnLength > groupDetail.arr[index - 1].all &&
+              columnLength <= item.all
+            ) {
+              margin["right"] = item.marginRight;
+            }
+          }
+        });
         this.setState(
           {
             dataSource_chart: backupDataSource_chart1,
@@ -760,7 +777,14 @@ class ClassificationAnalysis extends Component {
   };
 
   legendMethods = legend_pos => {
-    const { width, margin, samples, eventsArr, chartSet } = this.state;
+    const {
+      width,
+      margin,
+      samples,
+      eventsArr,
+      chartSet,
+      groupDetail
+    } = this.state;
     const color = valueArr[chartSet.color_name];
     let legend = d3.select(".legend-container");
 
@@ -777,53 +801,93 @@ class ClassificationAnalysis extends Component {
           .attr("class", "legend-items")
           .attr("id", eventsArr[i])
           .style("cursor", "pointer");
-        legend_items
+        let rect_details = legend_items
           .append("rect")
-          .attr("x", () => {
-            if (i <= 20) {
-              return 0;
-            } else if (i > 20 && i <= 40) {
-              return 160;
-            } else {
-              return 320;
-            }
-          })
-          .attr("y", () => {
-            if (i <= 20) {
-              return 11 * i + 4 * i;
-            } else if (i > 20 && i <= 40) {
-              return 11 * (i - 21) + 4 * (i - 21);
-            } else {
-              return 11 * (i - 41) + 4 * (i - 41);
-            }
-          })
           .attr("width", 11)
           .attr("height", 11)
           .attr("fill", color[i]);
-        legend_items
+
+        if (groupDetail.group == 1) {
+          rect_details
+            .attr("x", () => {
+              return 0;
+            })
+            .attr("y", () => {
+              return 11 * i + 4 * i;
+            });
+        } else {
+          groupDetail.arr.forEach((item, index) => {
+            if (index == 0) {
+              if (i <= item.all - 1) {
+                rect_details
+                  .attr("x", () => {
+                    return 0;
+                  })
+                  .attr("y", () => {
+                    return 11 * i + 4 * i;
+                  });
+              }
+            } else {
+              if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+                rect_details
+                  .attr("x", () => {
+                    return index * 160;
+                  })
+                  .attr("y", () => {
+                    return (
+                      11 * (i - groupDetail.arr[index - 1].all) +
+                      4 * (i - groupDetail.arr[index - 1].all)
+                    );
+                  });
+              }
+            }
+          });
+        }
+
+        const text_details = legend_items
           .append("text")
-          .attr("x", () => {
-            if (i <= 20) {
-              return 15;
-            } else if (i > 20 && i <= 40) {
-              return 175;
-            } else {
-              return 335;
-            }
-          })
-          .attr("y", () => {
-            if (i <= 20) {
-              return 11 * i + 4 * i + 10;
-            } else if (i > 20 && i <= 40) {
-              return 11 * (i - 21) + 4 * (i - 21) + 10;
-            } else {
-              return 11 * (i - 41) + 4 * (i - 41) + 10;
-            }
-          })
           .text(eventsArr[i])
           .attr("fill", "#000000")
           .attr("font-size", "11px")
           .attr("font-style", chartSet.latin_italics ? "italic" : "normal");
+
+        if (groupDetail.group == 1) {
+          text_details
+            .attr("x", () => {
+              return 15;
+            })
+            .attr("y", () => {
+              return 11 * i + 4 * i + 10;
+            });
+        } else {
+          groupDetail.arr.forEach((item, index) => {
+            if (index == 0) {
+              if (i <= item.all - 1) {
+                text_details
+                  .attr("x", () => {
+                    return 15;
+                  })
+                  .attr("y", () => {
+                    return 11 * i + 4 * i + 10;
+                  });
+              }
+            } else {
+              if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+                text_details
+                  .attr("x", () => {
+                    return index * 160 + 15;
+                  })
+                  .attr("y", () => {
+                    return (
+                      11 * (i - groupDetail.arr[index - 1].all) +
+                      4 * (i - groupDetail.arr[index - 1].all) +
+                      10
+                    );
+                  });
+              }
+            }
+          });
+        }
 
         this.timeOut = setTimeout(() => {
           legend_items
@@ -1090,17 +1154,31 @@ class ClassificationAnalysis extends Component {
             qzv_url = item.down_url;
           }
         });
+
+        const groupDetail = getGroupMethod(
+          res.data.table.plot_data.columns.length,
+          21,
+          220,
+          100
+        );
         const margin = this.state.margin;
-        if (res.data.table.plot_data.columns.length <= 21) {
-          margin["right"] = 230;
-        } else if (
-          res.data.table.plot_data.columns.length > 21 &&
-          res.data.table.plot_data.columns.length <= 42
-        ) {
-          margin["right"] = 300;
-        } else {
-          margin["right"] = 380;
-        }
+        const columnLength = res.data.table.plot_data
+          ? res.data.table.plot_data.columns.length
+          : 0;
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (columnLength <= item.all) {
+              margin["right"] = item.marginRight;
+            }
+          } else {
+            if (
+              columnLength > groupDetail.arr[index - 1].all &&
+              columnLength <= item.all
+            ) {
+              margin["right"] = item.marginRight;
+            }
+          }
+        });
         this.setState(
           {
             columns_chart: [...res.data.table.plot_data.samples],
@@ -1119,7 +1197,8 @@ class ClassificationAnalysis extends Component {
             dataSource: originalResponse.data,
             qzv_url: qzv_url,
             loading: false,
-            reSet: true
+            reSet: true,
+            groupDetail: groupDetail
           },
           () => {
             this.resizeChange();
@@ -1273,14 +1352,7 @@ class ClassificationAnalysis extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview-other chart-container"
-                  style={{
-                    overflow: "auto",
-                    marginTop: "10px",
-                    minHeight: this.state.minHeight
-                  }}
-                >
+                <div className="project-overview-other chart-container">
                   <div className="charts">
                     <div className="bar-container"></div>
                     <div className="tool-tips">

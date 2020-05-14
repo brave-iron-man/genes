@@ -15,7 +15,10 @@ import {
   valueArr,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  getGroupMethod
+} from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { abundanceGradeCurve_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -83,7 +86,7 @@ class AbundanceGradeCurve extends Component {
       height: 0,
       margin: {
         top: 80,
-        right: 200,
+        right: 80,
         bottom: 80,
         left: 80
       },
@@ -127,12 +130,10 @@ class AbundanceGradeCurve extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let minHeight = this.state.minHeight;
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: minHeight ? minHeight - 25 : clientHeight - 135,
-            minHeight: minHeight ? minHeight : clientHeight - 110
+            height: clientHeight - 130
           },
           () => {
             this.createLineCurve();
@@ -168,27 +169,45 @@ class AbundanceGradeCurve extends Component {
   radioChartChange = value => {
     const { chartSet, margin, colorGroupArr, samplesArr } = this.state;
     chartSet["display_method"] = value;
+
+    let groupDetail, columnLength;
     if (value === "group") {
-      if (colorGroupArr.length <= 20) {
-        margin["right"] = 80;
-      } else if (colorGroupArr.length > 20 && colorGroupArr.length <= 40) {
-        margin["right"] = 140;
-      } else if (colorGroupArr.length > 40) {
-        margin["right"] = 200;
-      }
+      columnLength = colorGroupArr.length;
+      groupDetail = getGroupMethod(
+        colorGroupArr.length,
+        20, //每组个数
+        80, //marginRight 向右移动的margin.right
+        60 //addRight 每组加上一个right
+      );
     } else {
-      if (samplesArr.length <= 20) {
-        margin["right"] = 80;
-      } else if (samplesArr.length > 20 && samplesArr.length <= 40) {
-        margin["right"] = 140;
-      } else if (samplesArr.length > 40) {
-        margin["right"] = 200;
-      }
+      columnLength = samplesArr.length;
+      groupDetail = getGroupMethod(
+        samplesArr.length,
+        20, //每组个数
+        80, //marginRight 向右移动的margin.right
+        60 //addRight 每组加上一个right
+      );
     }
+    groupDetail.arr.forEach((item, index) => {
+      if (index == 0) {
+        if (columnLength <= item.all) {
+          margin["right"] = item.marginRight;
+        }
+      } else {
+        if (
+          columnLength > groupDetail.arr[index - 1].all &&
+          columnLength <= item.all
+        ) {
+          margin["right"] = item.marginRight;
+        }
+      }
+    });
+
     this.setState(
       {
         chartSet: chartSet,
-        margin: margin
+        margin: margin,
+        groupDetail: groupDetail
       },
       () => {
         this.createLineCurve();
@@ -384,7 +403,8 @@ class AbundanceGradeCurve extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      grid_color
+      grid_color,
+      groupDetail
     } = this.state;
 
     d3.selectAll(".charts").select("svg").remove();
@@ -399,11 +419,11 @@ class AbundanceGradeCurve extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-20, x_max_value]);
+      .domain([-x_max_value / 30, x_max_value]);
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([-0.1, y_max_value]);
+      .domain([-y_max_value / 20, y_max_value]);
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
@@ -567,115 +587,145 @@ class AbundanceGradeCurve extends Component {
         `translate(${width - margin.right + 20},${margin.top})`
       );
 
-    legend_container
-      .selectAll(".legend-line")
-      .data(chartSet.display_method === "group" ? colorGroupArr : samplesArr)
-      .enter()
-      .append("line")
-      .attr("x1", (d, i) => {
-        if (i <= 19) {
-          return 0;
-        } else if (i > 19 && i <= 39) {
-          return 60;
-        } else {
-          return 120;
-        }
-      })
-      .attr("y1", (d, i) => {
-        if (i <= 19) {
-          return i * 18 + 2;
-        } else if (i > 19 && i <= 39) {
-          return (i - 20) * 18 + 2;
-        } else {
-          return (i - 40) * 18 + 2;
-        }
-      })
-      .attr("x2", (d, i) => {
-        if (i <= 19) {
-          return 20;
-        } else if (i > 19 && i <= 39) {
-          return 80;
-        } else {
-          return 140;
-        }
-      })
-      .attr("y2", (d, i) => {
-        if (i <= 19) {
-          return i * 18 + 2;
-        } else if (i > 19 && i <= 39) {
-          return (i - 20) * 18 + 2;
-        } else {
-          return (i - 40) * 18 + 2;
-        }
-      })
-      .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][i];
-      })
-      .attr("stroke-width", "2px");
+    let chartArr =
+      chartSet.display_method === "group" ? colorGroupArr : samplesArr;
 
-    legend_container
-      .selectAll(".legend-text")
-      .data(chartSet.display_method === "group" ? colorGroupArr : samplesArr)
-      .enter()
-      .append("text")
-      .text(d => {
-        return d;
-      })
-      .attr("x", (d, i) => {
-        if (i <= 19) {
-          return 30;
-        } else if (i > 19 && i <= 39) {
-          return 90;
-        } else {
-          return 150;
-        }
-      })
-      .attr("y", (d, i) => {
-        if (i <= 19) {
-          return i * 18 + 6;
-        } else if (i > 19 && i <= 39) {
-          return (i - 20) * 18 + 6;
-        } else {
-          return (i - 40) * 18 + 6;
-        }
-      })
-      .style("cursor", "pointer")
-      .attr("text-anchor", "start")
-      .attr("fill", "#000000")
-      .attr("font-family", "Arial")
-      .attr("font-size", "13px")
-      .on("mouseover", function (e) {
-        const newArr = [];
-        if (chartSet.display_method === "group") {
-          colorGroupArr.forEach(item => {
-            if (item !== e) {
-              newArr.push(item);
-            }
-          });
-        } else {
-          samplesArr.forEach(item => {
-            if (item !== e) {
-              newArr.push(item);
-            }
-          });
-        }
+    for (let i = 0; i < chartArr.length; i++) {
+      let line_details = legend_container
+        .append("line")
+        .attr("stroke", valueArr[chartSet.color_name][i])
+        .attr("stroke-width", "2px");
 
-        d3.selectAll(`.line-detail-${e}`).attr("opacity", 1);
-        newArr.forEach(item => {
-          d3.selectAll(`.line-detail-${item}`).attr("opacity", 0.1);
+      if (groupDetail.group == 1) {
+        line_details
+          .attr("x1", () => {
+            return 0;
+          })
+          .attr("y1", () => {
+            return i * 18 + 2;
+          })
+          .attr("x2", () => {
+            return 20;
+          })
+          .attr("y2", () => {
+            return i * 18 + 2;
+          });
+      } else {
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (i <= item.all - 1) {
+              line_details
+                .attr("x1", () => {
+                  return 0;
+                })
+                .attr("y1", () => {
+                  return i * 18 + 2;
+                })
+                .attr("x2", () => {
+                  return 20;
+                })
+                .attr("y2", () => {
+                  return i * 18 + 2;
+                });
+            }
+          } else {
+            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              line_details
+                .attr("x1", () => {
+                  return index * 60;
+                })
+                .attr("y1", () => {
+                  return (i - groupDetail.arr[index - 1].all) * 18 + 2;
+                })
+                .attr("x2", () => {
+                  return 20 + index * 60;
+                })
+                .attr("y2", () => {
+                  return (i - groupDetail.arr[index - 1].all) * 18 + 2;
+                });
+            }
+          }
         });
-      })
-      .on("mouseout", function () {
-        if (chartSet.display_method === "group") {
-          colorGroupArr.forEach(item => {
-            d3.selectAll(`.line-detail-${item}`).attr("opacity", 1);
+      }
+
+      let text_details = legend_container
+        .append("text")
+        .text(chartArr[i])
+        .style("cursor", "pointer")
+        .attr("text-anchor", "start")
+        .attr("fill", "#000000")
+        .attr("font-family", "Arial")
+        .attr("font-size", "13px")
+        .on("mouseover", function () {
+          const newArr = [];
+          if (chartSet.display_method === "group") {
+            colorGroupArr.forEach(item => {
+              if (item !== d3.select(this).text()) {
+                newArr.push(item);
+              }
+            });
+          } else {
+            samplesArr.forEach(item => {
+              if (item !== d3.select(this).text()) {
+                newArr.push(item);
+              }
+            });
+          }
+
+          d3.selectAll(`.line-detail-${d3.select(this).text()}`).attr(
+            "opacity",
+            1
+          );
+          newArr.forEach(item => {
+            d3.selectAll(`.line-detail-${item}`).attr("opacity", 0.1);
           });
-        } else {
-          samplesArr.forEach(item => {
-            d3.selectAll(`.line-detail-${item}`).attr("opacity", 1);
+        })
+        .on("mouseout", function () {
+          if (chartSet.display_method === "group") {
+            colorGroupArr.forEach(item => {
+              d3.selectAll(`.line-detail-${item}`).attr("opacity", 1);
+            });
+          } else {
+            samplesArr.forEach(item => {
+              d3.selectAll(`.line-detail-${item}`).attr("opacity", 1);
+            });
+          }
+        });
+
+      if (groupDetail.group == 1) {
+        text_details
+          .attr("x", () => {
+            return 25;
+          })
+          .attr("y", () => {
+            return 18 * i + 6;
           });
-        }
-      });
+      } else {
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (i <= item.all - 1) {
+              text_details
+                .attr("x", () => {
+                  return 25;
+                })
+                .attr("y", () => {
+                  return 18 * i + 6;
+                });
+            }
+          } else {
+            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              text_details
+                .attr("x", () => {
+                  return index * 60 + 25;
+                })
+                .attr("y", () => {
+                  return 18 * (i - groupDetail.arr[index - 1].all) + 6;
+                });
+            }
+          }
+        });
+      }
+    }
   };
 
   submitClick = () => {
@@ -758,23 +808,39 @@ class AbundanceGradeCurve extends Component {
           x_max_value = res.data.table.max_sample;
 
         const { chartSet, margin } = this.state;
+        let groupDetail, columnLength;
+
         if (chartSet.display_method === "group") {
-          if (colorGroupArr.length <= 20) {
-            margin["right"] = 80;
-          } else if (colorGroupArr.length > 20 && colorGroupArr.length <= 40) {
-            margin["right"] = 140;
-          } else if (colorGroupArr.length > 40) {
-            margin["right"] = 200;
-          }
+          columnLength = colorGroupArr.length;
+          groupDetail = getGroupMethod(
+            colorGroupArr.length,
+            20, //每组个数
+            80, //marginRight 向右移动的margin.right
+            60 //addRight 每组加上一个right
+          );
         } else {
-          if (samplesArr.length <= 20) {
-            margin["right"] = 80;
-          } else if (samplesArr.length > 20 && samplesArr.length <= 40) {
-            margin["right"] = 140;
-          } else if (samplesArr.length > 40) {
-            margin["right"] = 200;
-          }
+          columnLength = samplesArr.length;
+          groupDetail = getGroupMethod(
+            samplesArr.length,
+            20, //每组个数
+            80, //marginRight 向右移动的margin.right
+            60 //addRight 每组加上一个right
+          );
         }
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (columnLength <= item.all) {
+              margin["right"] = item.marginRight;
+            }
+          } else {
+            if (
+              columnLength > groupDetail.arr[index - 1].all &&
+              columnLength <= item.all
+            ) {
+              margin["right"] = item.marginRight;
+            }
+          }
+        });
 
         this.setState(
           {
@@ -782,7 +848,8 @@ class AbundanceGradeCurve extends Component {
             y_max_value: y_max_value,
             colorGroupArr: colorGroupArr,
             samplesArr: samplesArr,
-            chartData: chartData
+            chartData: chartData,
+            groupDetail: groupDetail
           },
           () => {
             if (
@@ -916,14 +983,7 @@ class AbundanceGradeCurve extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview-other chart-container"
-                  style={{
-                    minHeight: this.state.minHeight,
-                    overflow: "auto",
-                    marginTop: "10px"
-                  }}
-                >
+                <div className="project-overview-other chart-container">
                   <div className="charts">
                     <div className="bar-container"></div>
                   </div>

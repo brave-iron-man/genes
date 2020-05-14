@@ -14,7 +14,10 @@ import {
   IconFoldComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  getGroupMethod
+} from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { sparseCurve_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
@@ -88,13 +91,14 @@ class SparseCurve extends Component {
       height: 0,
       margin: {
         top: 50,
-        right: 190,
+        right: 90,
         bottom: 50,
         left: 100
       },
       chartData: [],
       x_max_value: 0,
       y_max_value: 0,
+      y_min_value: 0,
       linesWidth: 2, //箱线图的上边线与下边线定义的宽度值
       rectWidth: 6, //中间矩形的宽度值
       index: "Chao1",
@@ -126,12 +130,10 @@ class SparseCurve extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let minHeight = this.state.minHeight;
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: minHeight ? minHeight - 10 : clientHeight - 120,
-            minHeight: minHeight ? minHeight : clientHeight - 110
+            height: clientHeight - 130
           },
           () => {
             this.createSparseCurve();
@@ -334,11 +336,13 @@ class SparseCurve extends Component {
       margin,
       x_max_value,
       y_max_value,
+      y_min_value,
       chartData,
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      groupDetail
     } = this.state;
 
     d3.selectAll(".charts").select("svg").remove();
@@ -356,14 +360,8 @@ class SparseCurve extends Component {
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
       .domain([
-        0,
-        y_max_value < 1
-          ? y_max_value + 0.1
-          : y_max_value >= 1 && y_max_value <= 10
-          ? y_max_value + 0.5
-          : y_max_value > 10 && y_max_value <= 100
-          ? y_max_value + 5
-          : y_max_value + 10
+        y_min_value - 0.1 * (y_max_value - y_min_value),
+        y_max_value + 0.1 * (y_max_value - y_min_value)
       ]);
     const xAxis = d3
       .axisBottom(xScale)
@@ -527,139 +525,162 @@ class SparseCurve extends Component {
         `translate(${width - margin.right + 15},${margin.top})`
       );
 
-    legend_container
-      .selectAll(".legend-rect")
-      .data(chartData)
-      .enter()
-      .append("rect")
-      .attr("class", (d, i) => {
-        return `line-legend${i}`;
-      })
-      .attr("x", (d, i) => {
-        if (i <= 19) {
-          return 0;
-        } else if (i > 19 && i <= 39) {
-          return 90;
-        } else {
-          return 180;
-        }
-      })
-      .attr("y", (d, i) => {
-        if (i <= 19) {
-          return 15 * i + 2;
-        } else if (i > 19 && i <= 39) {
-          return 15 * (i - 20) + 2;
-        } else {
-          return 15 * (i - 40) + 2;
-        }
-      })
-      .style("cursor", "pointer")
-      .attr("width", 20)
-      .attr("height", 6)
-      .attr("isClick", "true")
-      .attr("index", (d, i) => {
-        return i;
-      })
-      .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
-      })
-      .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][i];
-      })
-      .on("click", function (e) {
-        const index = parseInt(d3.select(this).attr("index"));
-        if (d3.select(this).attr("isClick") === "true") {
-          d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
-          d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
-        } else {
-          d3.select(this)
-            .attr("isClick", "true")
-            .attr("fill", valueArr[chartSet.color_name][index]);
-          d3.selectAll(`.line-detail${index}`).attr("visibility", "visible");
-        }
-      });
+    for (let i = 0; i < chartData.length; i++) {
+      let rect_details = legend_container
+        .append("rect")
+        .attr("class", `line-legend${i}`)
+        .style("cursor", "pointer")
+        .attr("width", 20)
+        .attr("height", 6)
+        .attr("isClick", "true")
+        .attr("index", i)
+        .attr("fill", valueArr[chartSet.color_name][i])
+        .attr("stroke", valueArr[chartSet.color_name][i])
+        .on("click", function (e) {
+          const index = parseInt(d3.select(this).attr("index"));
+          if (d3.select(this).attr("isClick") === "true") {
+            d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
+            d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
+          } else {
+            d3.select(this)
+              .attr("isClick", "true")
+              .attr("fill", valueArr[chartSet.color_name][index]);
+            d3.selectAll(`.line-detail${index}`).attr("visibility", "visible");
+          }
+        });
 
-    legend_container
-      .selectAll(".legend-circle")
-      .data(chartData)
-      .enter()
-      .append("circle")
-      .attr("class", (d, i) => {
-        return `box-legend${i}`;
-      })
-      .attr("cx", (d, i) => {
-        if (i <= 19) {
-          return 35;
-        } else if (i > 19 && i <= 39) {
-          return 125;
-        } else {
-          return 215;
-        }
-      })
-      .attr("cy", (d, i) => {
-        if (i <= 19) {
-          return 15 * i + 5;
-        } else if (i > 19 && i <= 39) {
-          return 15 * (i - 20) + 5;
-        } else {
-          return 15 * (i - 40) + 5;
-        }
-      })
-      .attr("r", "5")
-      .style("cursor", "pointer")
-      .attr("index", (d, i) => {
-        return i;
-      })
-      .attr("isClick", "true")
-      .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
-      })
-      .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][i];
-      })
-      .on("click", function (e) {
-        const index = parseInt(d3.select(this).attr("index"));
-        if (d3.select(this).attr("isClick") === "true") {
-          d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
-          d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
-        } else {
-          d3.select(this)
-            .attr("isClick", "true")
-            .attr("fill", valueArr[chartSet.color_name][index]);
-          d3.selectAll(`.box-detail${index}`).attr("visibility", "visible");
-        }
-      });
+      if (groupDetail.group == 1) {
+        rect_details
+          .attr("x", () => {
+            return 0;
+          })
+          .attr("y", () => {
+            return 15 * i + 2;
+          });
+      } else {
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (i <= item.all - 1) {
+              rect_details
+                .attr("x", () => {
+                  return 0;
+                })
+                .attr("y", () => {
+                  return 15 * i + 2;
+                });
+            }
+          } else {
+            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              rect_details
+                .attr("x", () => {
+                  return index * 90;
+                })
+                .attr("y", () => {
+                  return 15 * (i - groupDetail.arr[index - 1].all) + 2;
+                });
+            }
+          }
+        });
+      }
 
-    legend_container
-      .selectAll(".legend-text")
-      .data(chartData)
-      .enter()
-      .append("text")
-      .text(d => {
-        return d.line;
-      })
-      .attr("x", (d, i) => {
-        if (i <= 19) {
-          return 50;
-        } else if (i > 19 && i <= 39) {
-          return 145;
-        } else {
-          return 235;
-        }
-      })
-      .attr("y", (d, i) => {
-        if (i <= 19) {
-          return 15 * i + 3 + 5;
-        } else if (i > 19 && i <= 39) {
-          return 15 * (i - 20) + 5 + 3;
-        } else {
-          return 15 * (i - 40) + 5 + 3;
-        }
-      })
-      .attr("text-anchor", "start")
-      .attr("fill", "#000000")
-      .attr("font-family", "Arial")
-      .attr("font-size", "12px");
+      let circle_details = legend_container
+        .append("circle")
+        .attr("class", `box-legend${i}`)
+        .attr("r", "5")
+        .style("cursor", "pointer")
+        .attr("index", i)
+        .attr("isClick", "true")
+        .attr("fill", valueArr[chartSet.color_name][i])
+        .attr("stroke", valueArr[chartSet.color_name][i])
+        .on("click", function (e) {
+          const index = parseInt(d3.select(this).attr("index"));
+          if (d3.select(this).attr("isClick") === "true") {
+            d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
+            d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
+          } else {
+            d3.select(this)
+              .attr("isClick", "true")
+              .attr("fill", valueArr[chartSet.color_name][index]);
+            d3.selectAll(`.box-detail${index}`).attr("visibility", "visible");
+          }
+        });
+
+      if (groupDetail.group == 1) {
+        circle_details
+          .attr("cx", () => {
+            return 35;
+          })
+          .attr("cy", () => {
+            return 15 * i + 5;
+          });
+      } else {
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (i <= item.all - 1) {
+              circle_details
+                .attr("cx", () => {
+                  return 35;
+                })
+                .attr("cy", () => {
+                  return 15 * i + 5;
+                });
+            }
+          } else {
+            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              circle_details
+                .attr("cx", () => {
+                  return index * 90 + 35;
+                })
+                .attr("cy", () => {
+                  return 15 * (i - groupDetail.arr[index - 1].all) + 5;
+                });
+            }
+          }
+        });
+      }
+
+      let text_details = legend_container
+        .append("text")
+        .text(chartData[i].line)
+        .attr("text-anchor", "start")
+        .attr("fill", "#000000")
+        .attr("font-family", "Arial")
+        .attr("font-size", "12px");
+
+      if (groupDetail.group == 1) {
+        text_details
+          .attr("x", () => {
+            return 45;
+          })
+          .attr("y", () => {
+            return 15 * i + 5 + 3;
+          });
+      } else {
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (i <= item.all - 1) {
+              text_details
+                .attr("x", () => {
+                  return 45;
+                })
+                .attr("y", () => {
+                  return 15 * i + 5 + 3;
+                });
+            }
+          } else {
+            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              text_details
+                .attr("x", () => {
+                  return index * 90 + 45;
+                })
+                .attr("y", () => {
+                  return 15 * (i - groupDetail.arr[index - 1].all) + 5 + 3;
+                });
+            }
+          }
+        });
+      }
+    }
   };
 
   drawBoxMethods = (box_container_detail, item, index) => {
@@ -887,7 +908,6 @@ class SparseCurve extends Component {
 
             item["lineValue"].push(obj);
             item["boxValue"].push(box_obj);
-
             depthArr.push(data[0]);
             data.forEach((d, index) => {
               if (index !== 0) {
@@ -903,18 +923,39 @@ class SparseCurve extends Component {
         const y_max_value = d3.max(valueArr, d => {
           return d;
         });
-        if (chartData.length <= 20) {
-          margin["right"] = 90;
-        } else if (chartData.length > 20 && chartData.length <= 40) {
-          margin["right"] = 180;
-        } else if (chartData.length > 40) {
-          margin["right"] = 270;
-        }
+        const y_min_value = d3.min(valueArr, d => {
+          return d;
+        });
+
+        const groupDetail = getGroupMethod(
+          chartData.length,
+          20, //每组个数
+          90, //marginRight 向右移动的margin.right
+          100 //addRight 每组加上一个right
+        );
+        const columnLength = chartData.length;
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (columnLength <= item.all) {
+              margin["right"] = item.marginRight;
+            }
+          } else {
+            if (
+              columnLength > groupDetail.arr[index - 1].all &&
+              columnLength <= item.all
+            ) {
+              margin["right"] = item.marginRight;
+            }
+          }
+        });
+
         this.setState(
           {
             x_max_value: x_max_value,
             y_max_value: y_max_value,
-            chartData: chartData
+            y_min_value: y_min_value,
+            chartData: chartData,
+            groupDetail: groupDetail
           },
           () => {
             if (
@@ -1038,14 +1079,7 @@ class SparseCurve extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview-other chart-container"
-                  style={{
-                    minHeight: this.state.minHeight,
-                    overflow: "auto",
-                    marginTop: "10px"
-                  }}
-                >
+                <div className="project-overview-other chart-container">
                   <div className="charts"></div>
                 </div>
               </TabPane>

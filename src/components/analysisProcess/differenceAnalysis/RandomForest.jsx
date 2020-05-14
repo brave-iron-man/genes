@@ -179,7 +179,7 @@ class RandomForest extends Component {
   resizeChange = gride => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const { margin, yLines, xLines, minHeight } = this.state;
+      const { margin, yLines, xLines } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         this.setState(
@@ -195,8 +195,7 @@ class RandomForest extends Component {
             ),
             gridSize_W: Number.parseInt(clientWidth * gride),
             gridSize_H: Number.parseInt(clientWidth * gride),
-            rect_W: Number.parseInt(clientWidth * 0.15),
-            minHeight: minHeight ? minHeight : clientHeight - 110
+            rect_W: Number.parseInt(clientWidth * 0.15)
           },
           () => {
             this.createHeatMap();
@@ -1040,14 +1039,7 @@ class RandomForest extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview-other chart-container"
-                  style={{
-                    minHeight: this.state.minHeight,
-                    overflow: "auto",
-                    marginTop: "10px"
-                  }}
-                >
+                <div className="project-overview-other chart-container">
                   <div className="charts">
                     <div className="tips-content">
                       <div>

@@ -169,14 +169,13 @@ class MetabolicPathwayAnalysis extends Component {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
-      const { rightRectHeight, margin, leftWidth, minHeight } = this.state;
+      const { rightRectHeight, margin, leftWidth } = this.state;
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
             width: clientWidth * 0.2 + margin.left + margin.right + leftWidth,
             height: rightRectHeight + margin.top + margin.bottom,
-            rightRectWidth: clientWidth * 0.2,
-            minHeight: minHeight ? minHeight : clientHeight - 110
+            rightRectWidth: clientWidth * 0.2
           },
           () => {
             this.createMetabolicPathway();
@@ -1055,14 +1054,7 @@ class MetabolicPathwayAnalysis extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview-other chart-container"
-                  style={{
-                    minHeight: this.state.minHeight,
-                    overflow: "auto",
-                    marginTop: "10px"
-                  }}
-                >
+                <div className="project-overview-other chart-container">
                   <div className="charts">
                     <div className="tips-content1">
                       <div>

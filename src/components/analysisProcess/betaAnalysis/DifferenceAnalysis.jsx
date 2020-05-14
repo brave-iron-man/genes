@@ -140,12 +140,10 @@ class DifferenceAnalysis extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let minHeight = this.state.minHeight;
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: minHeight ? minHeight - 5 : clientHeight - 115,
-            minHeight: minHeight ? minHeight : clientHeight - 110
+            height: clientHeight - 130
           },
           () => {
             this.differenceAnalysis();
@@ -801,7 +799,8 @@ class DifferenceAnalysis extends Component {
         });
         const chartData = [...plot_data[0][groupSelect[0]]];
         const allValue = [],
-          allGroup = [];
+          allGroup = [],
+          allOtherSpot = [];
         chartData.forEach(item => {
           let obj = {};
           obj["x"] = item.group;
@@ -815,13 +814,29 @@ class DifferenceAnalysis extends Component {
           item.matrix.forEach(data => {
             allValue.push(data);
           });
+          item.otherSpot.forEach(item => {
+            allOtherSpot.push(item);
+          });
         });
+        const yScale_max_spot = d3.max(allOtherSpot, d => {
+          return d;
+        });
+        const yScale_min_spot = d3.min(allOtherSpot, d => {
+          return d;
+        });
+
         const yScale_max = d3.max(allValue, d => {
           return d;
         });
         const yScale_min = d3.min(allValue, d => {
           return d;
         });
+
+        let yScale_max_last =
+            yScale_max_spot <= yScale_max ? yScale_max : yScale_max_spot,
+          yScale_min_last =
+            yScale_min_spot <= yScale_min ? yScale_min_spot : yScale_min;
+
         const themeSet = this.state.themeSet;
         if (this.state.isinputValue) {
         } else {
@@ -829,8 +844,8 @@ class DifferenceAnalysis extends Component {
         }
         this.setState(
           {
-            yScale_max: yScale_max,
-            yScale_min: yScale_min,
+            yScale_max: yScale_max_last,
+            yScale_min: yScale_min_last,
             allGroup: allGroup,
             groupSelect: groupSelect,
             selectValue: groupSelect[0],
@@ -872,7 +887,8 @@ class DifferenceAnalysis extends Component {
       groupSelect = this.state.groupSelect;
     const chartData = [...plot_data[groupSelect.indexOf(value)][value]];
     const allValue = [],
-      allGroup = [];
+      allGroup = [],
+      allOtherSpot = [];
     chartData.forEach(item => {
       let obj = {};
       obj["x"] = item.group;
@@ -886,6 +902,15 @@ class DifferenceAnalysis extends Component {
       item.matrix.forEach(data => {
         allValue.push(data);
       });
+      item.otherSpot.forEach(item => {
+        allOtherSpot.push(item);
+      });
+    });
+    const yScale_max_spot = d3.max(allOtherSpot, d => {
+      return d;
+    });
+    const yScale_min_spot = d3.min(allOtherSpot, d => {
+      return d;
     });
 
     const yScale_max = d3.max(allValue, d => {
@@ -894,11 +919,17 @@ class DifferenceAnalysis extends Component {
     const yScale_min = d3.min(allValue, d => {
       return d;
     });
+
+    let yScale_max_last =
+        yScale_max_spot <= yScale_max ? yScale_max : yScale_max_spot,
+      yScale_min_last =
+        yScale_min_spot <= yScale_min ? yScale_min_spot : yScale_min;
+
     if (this.state.isinputValue) {
       this.setState(
         {
-          yScale_max: yScale_max,
-          yScale_min: yScale_min,
+          yScale_max: yScale_max_last,
+          yScale_min: yScale_min_last,
           allGroup: allGroup,
           chartData: chartData,
           selectValue: value
@@ -912,8 +943,8 @@ class DifferenceAnalysis extends Component {
       themeSet["main_title"] = "Distances to " + value;
       this.setState(
         {
-          yScale_max: yScale_max,
-          yScale_min: yScale_min,
+          yScale_max: yScale_max_last,
+          yScale_min: yScale_min_last,
           allGroup: allGroup,
           chartData: chartData,
           selectValue: value,
@@ -1041,14 +1072,7 @@ class DifferenceAnalysis extends Component {
                     {renderOptionMethod(groupSelect)}
                   </Select>
                 </div>
-                <div
-                  className="project-overview-other chart-container"
-                  style={{
-                    minHeight: this.state.minHeight,
-                    overflow: "auto",
-                    marginTop: "10px"
-                  }}
-                >
+                <div className="project-overview-other chart-container">
                   <div className="charts"></div>
                 </div>
               </TabPane>

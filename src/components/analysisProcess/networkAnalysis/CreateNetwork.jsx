@@ -118,12 +118,10 @@ class CreateNetwork extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let minHeight = this.state.minHeight;
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: minHeight ? minHeight - 5 : clientHeight - 115,
-            minHeight: minHeight ? minHeight : clientHeight - 110
+            height: clientHeight - 130
           },
           () => {
             if (!this.state.message_tip) {
@@ -895,14 +893,7 @@ class CreateNetwork extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview-other chart-container"
-                  style={{
-                    minHeight: this.state.minHeight,
-                    overflow: "auto",
-                    marginTop: "10px"
-                  }}
-                >
+                <div className="project-overview-other chart-container">
                   <div className="charts">
                     <div className="tips-content1">
                       <div>

@@ -818,10 +818,7 @@ class AlphaIndex extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview-other"
-                  style={{ minHeight: "500px", textAlign: "center" }}
-                >
+                <div className="project-overview-other image-chart-container">
                   <div className="image-container">
                     <div className="image">
                       <Zmage src={img_data + `?key=${new Date().getTime()}`} />
