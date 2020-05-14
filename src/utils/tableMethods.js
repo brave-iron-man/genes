@@ -397,6 +397,32 @@ const stripscript = s => {
   return rs;
 };
 
+const getGroupMethod = (num1, num2, marginRight, addRight) => {
+  let Num = parseFloat(num1 / num2);
+  let result = "";
+  //整数部分
+  let a = Math.floor(Num);
+  //余数部分
+  let b = parseInt(num1 % num2);
+  //返回整数+";"+ 余数
+  if (b > 0) {
+    result = a + 1;
+  } else {
+    result = a;
+  }
+  let arr = [];
+  for (let i = 0; i < result; i++) {
+    let obj = {};
+    obj["all"] = i * num2 + num2;
+    obj["marginRight"] = addRight * i + marginRight;
+    arr.push(obj);
+  }
+  return {
+    arr: arr,
+    group: result
+  };
+};
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -411,5 +437,6 @@ export {
   dataConversion,
   dataJsonMethod,
   dataStochasticMethod,
-  stripscript
+  stripscript,
+  getGroupMethod
 };

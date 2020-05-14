@@ -170,8 +170,7 @@ class MetabolicPathway extends Component {
         scale_arr,
         maxLength,
         maxLength_num,
-        groupTextMaxLength,
-        minHeight
+        groupTextMaxLength
       } = this.state;
       if (clientWidth != null && clientHeight != null) {
         this.setState(
@@ -192,8 +191,7 @@ class MetabolicPathway extends Component {
             scale_num:
               this.state.types == "abund"
                 ? clientWidth * 0.05
-                : clientWidth * 0.09,
-            minHeight: minHeight ? minHeight : clientHeight - 110
+                : clientWidth * 0.09
           },
           () => {
             this.creatMetabolicPathway();
@@ -1082,14 +1080,7 @@ class MetabolicPathway extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview-other chart-container"
-                  style={{
-                    minHeight: this.state.minHeight,
-                    overflow: "auto",
-                    marginTop: "10px"
-                  }}
-                >
+                <div className="project-overview-other chart-container">
                   <div className="charts">
                     <div className="tips-content1">
                       <div>

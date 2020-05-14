@@ -1205,13 +1205,7 @@ class LEfSe extends Component {
                     </div>
                   </Dropdown>
                 </div>
-                <div
-                  className="project-overview"
-                  style={{
-                    minHeight: "450px",
-                    textAlign: "center"
-                  }}
-                >
+                <div className="project-overview-other image-chart-container">
                   {this.state.selectValue ? (
                     <Zmage
                       src={img_data}

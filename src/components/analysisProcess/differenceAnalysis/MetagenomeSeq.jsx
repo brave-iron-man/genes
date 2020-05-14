@@ -652,13 +652,7 @@ class MetagenomeSeq extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview"
-                  style={{
-                    minHeight: "500px",
-                    textAlign: "center"
-                  }}
-                >
+                <div className="project-overview-other image-chart-container">
                   <Zmage
                     src={img_data + `?key=${new Date().getTime()}`}
                     style={{ width: "90%" }}

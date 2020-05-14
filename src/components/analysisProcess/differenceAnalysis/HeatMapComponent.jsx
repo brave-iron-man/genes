@@ -263,7 +263,7 @@ class HeatMapComponent extends Component {
   resizeChange = gride => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const { margin, yLines, xLines, minHeight } = this.state;
+      const { margin, yLines, xLines } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         this.setState(
@@ -274,8 +274,7 @@ class HeatMapComponent extends Component {
             height: Number.parseInt(
               clientWidth * gride * yLines.length + margin.top + margin.bottom
             ),
-            gridSize: Number.parseInt(clientWidth * gride),
-            minHeight: minHeight ? minHeight : clientHeight - 110
+            gridSize: Number.parseInt(clientWidth * gride)
           },
           () => {
             this.createHeatMap();
@@ -710,7 +709,7 @@ class HeatMapComponent extends Component {
 
     const data_tip_backup = [];
     data_tip.map(item => {
-      data_tip_backup.push(item.toFixed(2));
+      data_tip_backup.push(item.toFixed(4));
     });
 
     const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
@@ -897,11 +896,6 @@ class HeatMapComponent extends Component {
       newGroup.push(obj);
     });
 
-    // const groupScale = d3
-    //   .scaleLinear()
-    //   .domain([0, uniqueArr.length - 1])
-    //   .range(valueArr[chartSet.column_color_name]);
-
     const group_container = svg
       .append("g")
       .attr("class", "group-container")
@@ -930,7 +924,7 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left + gridSize * xLines.length + toRight + 215},${
+        `translate(${margin.left + gridSize * xLines.length + toRight + 240},${
           margin.top + toBottom
         })`
       )
@@ -1838,14 +1832,7 @@ class HeatMapComponent extends Component {
                     }}
                   />
                 </div>
-                <div
-                  className="project-overview-other chart-container"
-                  style={{
-                    minHeight: this.state.minHeight,
-                    overflow: "auto",
-                    marginTop: "10px"
-                  }}
-                >
+                <div className="project-overview-other chart-container">
                   <div className="charts">
                     <div className="tips-content">
                       <div>
