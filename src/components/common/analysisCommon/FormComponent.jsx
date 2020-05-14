@@ -2297,5 +2297,7 @@ export {
   flowerColors,
   flowerArr,
   SelectIconStyleComponent,
-  SelectIconColumnStyle
+  SelectIconColumnStyle,
+  coloArr,
+  heatMapcoloArr
 };
