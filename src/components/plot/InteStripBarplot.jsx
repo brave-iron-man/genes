@@ -262,6 +262,7 @@ class InteStripBarplot extends Component {
         }
       } else {
         this.setState({
+          downloadUrl: "",
           error: (res && res.data && res.data.message) || "示例文件出错啦"
         });
       }

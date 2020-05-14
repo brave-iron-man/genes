@@ -445,6 +445,7 @@ class AbundanceComponent extends Component {
     } = this.state;
     Highcharts.setOptions({
       lang: {
+        viewFullscreen: "全屏显示",
         downloadJPEG: "下载 JPEG 图片",
         downloadPDF: "下载 PDF 文件",
         downloadPNG: "下载 PNG 图片",
@@ -527,6 +528,7 @@ class AbundanceComponent extends Component {
         buttons: {
           contextButton: {
             menuItems: [
+              dafaultMenuItem[0],
               dafaultMenuItem[3],
               dafaultMenuItem[4],
               dafaultMenuItem[5],

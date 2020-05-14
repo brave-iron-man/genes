@@ -267,6 +267,7 @@ export default class Pieplot extends Component {
     Highcharts.setOptions({
       lang: {
         noData: "暂无数据",
+        viewFullscreen: "全屏显示",
         downloadJPEG: "下载 JPEG 图片",
         downloadPDF: "下载 PDF 文件",
         downloadPNG: "下载 PNG 图片",
@@ -306,6 +307,7 @@ export default class Pieplot extends Component {
         buttons: {
           contextButton: {
             menuItems: [
+              dafaultMenuItem[0],
               dafaultMenuItem[3],
               dafaultMenuItem[4],
               dafaultMenuItem[5],
