@@ -714,6 +714,11 @@ class ZipiPage extends Component {
   };
 
   submitClick = () => {
+    if (parseFloat(this.state.top) > 10) {
+      message.warning("单元数目不能超过10");
+      return false;
+    }
+
     this.setState({
       updateing: true
     });
