@@ -847,15 +847,14 @@ class RandomForest extends Component {
     handleFetchPostJson("imdiv/rforest_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         let dataJson = res.data.table;
-        let data = eval("(" + dataJson + ")");
-        let originalResponse = data.topn
-          ? dataReorganization(data.topn)
+        let originalResponse = dataJson.topn
+          ? dataReorganization(dataJson.topn)
           : dataReorganization([]);
-        if (data.messages) {
-          message.error(data.messages);
+        if (dataJson.messages) {
+          message.error(dataJson.messages);
           this.state.message_tip = true;
         } else {
-          let dataMap = dataStochasticMethod(data);
+          let dataMap = dataStochasticMethod(dataJson);
           let arr = [];
           dataMap.yLabel.forEach(item => {
             arr.push(item.length);
@@ -866,13 +865,12 @@ class RandomForest extends Component {
             return d.value;
           });
           margin["left"] = max * 10;
-
           this.setState(
             {
               yLines: dataMap.yLabel,
               xLines: dataMap.xLabel,
               renameArr: dataMap.xLabel,
-              dataOrigonal: data,
+              dataOrigonal: dataJson,
               heatMapData: dataMap.heatMapData,
               importanceData: dataMap.importanceData,
               columns: originalResponse.columns,
