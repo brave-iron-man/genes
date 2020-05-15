@@ -32,7 +32,7 @@ class SelectComponent extends Component {
     } = this.props;
     let changeValue = defaulBool ? { value: value } : { defaultValue: value };
     return (
-      <div className="form-details">
+      <div className="form-details element-detail">
         <span className={labelClass ? "form-label-width" : "form-label"}>
           {labelName}
         </span>
@@ -46,6 +46,21 @@ class SelectComponent extends Component {
             {renderOptionMethod(selectOptionsArr)}
           </Select>
         </div>
+        {this.props.tipContents && (
+          <Tooltip title={this.props.tipContents} placement="topLeft">
+            <span
+              style={{
+                marginLeft: "10px",
+                cursor: "pointer",
+                position: "relative",
+                top: "2px",
+                opacity: 0.4
+              }}
+            >
+              <IconFont icon="icon-doubt" />
+            </span>
+          </Tooltip>
+        )}
       </div>
     );
   }
@@ -1409,6 +1424,21 @@ class RadioComponent extends Component {
             })}
           </Radio.Group>
         </div>
+        {this.props.tipContents && (
+          <Tooltip title={this.props.tipContents} placement="topLeft">
+            <span
+              style={{
+                marginLeft: "10px",
+                cursor: "pointer",
+                position: "relative",
+                top: "2px",
+                opacity: 0.4
+              }}
+            >
+              <IconFont icon="icon-doubt" />
+            </span>
+          </Tooltip>
+        )}
       </div>
     );
   }
@@ -1564,6 +1594,21 @@ class InputOtherComponent extends Component {
                 value={value}
               />
             </div>
+            {this.props.tipContents && (
+              <Tooltip title={this.props.tipContents} placement="topLeft">
+                <span
+                  style={{
+                    marginLeft: "10px",
+                    cursor: "pointer",
+                    position: "relative",
+                    top: "2px",
+                    opacity: 0.4
+                  }}
+                >
+                  <IconFont icon="icon-doubt" />
+                </span>
+              </Tooltip>
+            )}
           </div>
         ) : (
           <div className="form-details">
@@ -1576,6 +1621,21 @@ class InputOtherComponent extends Component {
                 value={value}
               />
             </div>
+            {this.props.tipContents && (
+              <Tooltip title={this.props.tipContents} placement="topLeft">
+                <span
+                  style={{
+                    marginLeft: "10px",
+                    cursor: "pointer",
+                    position: "relative",
+                    top: "2px",
+                    opacity: 0.4
+                  }}
+                >
+                  <IconFont icon="icon-doubt" />
+                </span>
+              </Tooltip>
+            )}
           </div>
         )}
       </div>
@@ -1839,7 +1899,11 @@ class RadioAnalysisComponent extends Component {
       >
         <span className="form-content-label">{labelName}</span>
         {isValue ? (
-          <Radio.Group value={radioValue} onChange={this.radioChange}>
+          <Radio.Group
+            value={radioValue}
+            onChange={this.radioChange}
+            style={isOtherStyle ? { width: "140px" } : {}}
+          >
             {radioList.map((item, index) => {
               return (
                 <Radio value={item.value} key={index}>
@@ -1958,7 +2022,7 @@ class IconFoldComponent extends Component {
     if (this.props.isFold) {
       $(".right-process-content").animate(
         {
-          width: "445px"
+          width: "455px"
         },
         () => {
           this.props.foldCallBack(false);

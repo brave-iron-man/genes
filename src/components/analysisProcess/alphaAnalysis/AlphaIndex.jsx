@@ -818,12 +818,8 @@ class AlphaIndex extends Component {
                     }}
                   />
                 </div>
-                <div className="project-overview-other image-chart-container">
-                  <div className="image-container">
-                    <div className="image">
-                      <Zmage src={img_data + `?key=${new Date().getTime()}`} />
-                    </div>
-                  </div>
+                <div className="project-overview image-chart-container">
+                  <Zmage src={img_data + `?key=${new Date().getTime()}`} />
                 </div>
               </TabPane>
               <TabPane

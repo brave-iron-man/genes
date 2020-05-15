@@ -12,7 +12,9 @@ import {
   SelectAnalysisComponent,
   RadioAnalysisComponent,
   IconFoldComponent,
-  CheckboxComponent
+  CheckboxComponent,
+  SelectComponent,
+  RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -60,7 +62,9 @@ class SparseCurve extends Component {
     this.state = {
       chartSet: {
         color_name: "first_color",
-        add_border: true
+        add_border: true,
+        bar_width: "0.8",
+        isDisplay: true
       },
       themeSet: {
         main_title: "",
@@ -175,6 +179,19 @@ class SparseCurve extends Component {
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
     chartSet["add_border"] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.createSparseCurve();
+      }
+    );
+  };
+
+  radioChartChange = (value, name) => {
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
     this.setState(
       {
         chartSet: chartSet
@@ -345,6 +362,14 @@ class SparseCurve extends Component {
       groupDetail
     } = this.state;
 
+    let color = valueArr[chartSet.color_name];
+    let backup_color = [...valueArr[chartSet.color_name]];
+    groupDetail.arr.forEach((item, index) => {
+      if (index >= 2) {
+        color = color.concat(backup_color);
+      }
+    });
+
     d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
@@ -355,7 +380,7 @@ class SparseCurve extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-200, x_max_value + 500]);
+      .domain([-200, x_max_value + 1000]);
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
@@ -483,9 +508,9 @@ class SparseCurve extends Component {
         .duration(1500)
         .attr("d", lineGen(item.lineValue))
         .attr("stroke", () => {
-          return valueArr[chartSet.color_name][index];
+          return color[index];
         })
-        .attr("stroke-width", 2)
+        .attr("stroke-width", chartSet.bar_width)
         .attr("fill", "none")
         .style("cursor", "pointer");
       // .style("stroke-dasharray", "10, 10, 4, 4");
@@ -507,14 +532,16 @@ class SparseCurve extends Component {
 
     let box_container = svg.append("g").attr("class", "box-container");
 
-    chartData.forEach((item, index) => {
-      let box_container_detail = box_container
-        .append("g")
-        .attr("class", `box-detail${index}`);
-      item.boxSpot.forEach(data => {
-        this.drawBoxMethods(box_container_detail, data, index);
+    if (chartSet.isDisplay) {
+      chartData.forEach((item, index) => {
+        let box_container_detail = box_container
+          .append("g")
+          .attr("class", `box-detail${index}`);
+        item.boxSpot.forEach(data => {
+          this.drawBoxMethods(box_container_detail, data, index, color);
+        });
       });
-    });
+    }
 
     //下面是图例
     let legend_container = svg
@@ -534,20 +561,52 @@ class SparseCurve extends Component {
         .attr("height", 6)
         .attr("isClick", "true")
         .attr("index", i)
-        .attr("fill", valueArr[chartSet.color_name][i])
-        .attr("stroke", valueArr[chartSet.color_name][i])
+        .attr("fill", color[i])
+        .attr("stroke", color[i])
         .on("click", function (e) {
           const index = parseInt(d3.select(this).attr("index"));
           if (d3.select(this).attr("isClick") === "true") {
             d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
             d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
           } else {
-            d3.select(this)
-              .attr("isClick", "true")
-              .attr("fill", valueArr[chartSet.color_name][index]);
+            d3.select(this).attr("isClick", "true").attr("fill", color[index]);
             d3.selectAll(`.line-detail${index}`).attr("visibility", "visible");
           }
         });
+
+      let circle_details;
+
+      if (chartSet.isDisplay) {
+        circle_details = legend_container
+          .append("circle")
+          .attr("class", `box-legend${i}`)
+          .attr("r", "5")
+          .style("cursor", "pointer")
+          .attr("index", i)
+          .attr("isClick", "true")
+          .attr("fill", color[i])
+          .attr("stroke", color[i])
+          .on("click", function (e) {
+            const index = parseInt(d3.select(this).attr("index"));
+            if (d3.select(this).attr("isClick") === "true") {
+              d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
+              d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
+            } else {
+              d3.select(this)
+                .attr("isClick", "true")
+                .attr("fill", color[index]);
+              d3.selectAll(`.box-detail${index}`).attr("visibility", "visible");
+            }
+          });
+      }
+
+      let text_details = legend_container
+        .append("text")
+        .text(chartData[i].line)
+        .attr("text-anchor", "start")
+        .attr("fill", "#000000")
+        .attr("font-family", "Arial")
+        .attr("font-size", "12px");
 
       if (groupDetail.group == 1) {
         rect_details
@@ -556,6 +615,24 @@ class SparseCurve extends Component {
           })
           .attr("y", () => {
             return 15 * i + 2;
+          });
+
+        if (chartSet.isDisplay) {
+          circle_details
+            .attr("cx", () => {
+              return 35;
+            })
+            .attr("cy", () => {
+              return 15 * i + 5;
+            });
+        }
+
+        text_details
+          .attr("x", () => {
+            return chartSet.isDisplay ? 45 : 30;
+          })
+          .attr("y", () => {
+            return 15 * i + 5 + 3;
           });
       } else {
         groupDetail.arr.forEach((item, index) => {
@@ -568,6 +645,24 @@ class SparseCurve extends Component {
                 .attr("y", () => {
                   return 15 * i + 2;
                 });
+
+              if (chartSet.isDisplay) {
+                circle_details
+                  .attr("cx", () => {
+                    return 35;
+                  })
+                  .attr("cy", () => {
+                    return 15 * i + 5;
+                  });
+              }
+
+              text_details
+                .attr("x", () => {
+                  return chartSet.isDisplay ? 45 : 30;
+                })
+                .attr("y", () => {
+                  return 15 * i + 5 + 3;
+                });
             }
           } else {
             if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
@@ -578,100 +673,20 @@ class SparseCurve extends Component {
                 .attr("y", () => {
                   return 15 * (i - groupDetail.arr[index - 1].all) + 2;
                 });
-            }
-          }
-        });
-      }
 
-      let circle_details = legend_container
-        .append("circle")
-        .attr("class", `box-legend${i}`)
-        .attr("r", "5")
-        .style("cursor", "pointer")
-        .attr("index", i)
-        .attr("isClick", "true")
-        .attr("fill", valueArr[chartSet.color_name][i])
-        .attr("stroke", valueArr[chartSet.color_name][i])
-        .on("click", function (e) {
-          const index = parseInt(d3.select(this).attr("index"));
-          if (d3.select(this).attr("isClick") === "true") {
-            d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
-            d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
-          } else {
-            d3.select(this)
-              .attr("isClick", "true")
-              .attr("fill", valueArr[chartSet.color_name][index]);
-            d3.selectAll(`.box-detail${index}`).attr("visibility", "visible");
-          }
-        });
+              if (chartSet.isDisplay) {
+                circle_details
+                  .attr("cx", () => {
+                    return index * 90 + 35;
+                  })
+                  .attr("cy", () => {
+                    return 15 * (i - groupDetail.arr[index - 1].all) + 5;
+                  });
+              }
 
-      if (groupDetail.group == 1) {
-        circle_details
-          .attr("cx", () => {
-            return 35;
-          })
-          .attr("cy", () => {
-            return 15 * i + 5;
-          });
-      } else {
-        groupDetail.arr.forEach((item, index) => {
-          if (index == 0) {
-            if (i <= item.all - 1) {
-              circle_details
-                .attr("cx", () => {
-                  return 35;
-                })
-                .attr("cy", () => {
-                  return 15 * i + 5;
-                });
-            }
-          } else {
-            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
-              circle_details
-                .attr("cx", () => {
-                  return index * 90 + 35;
-                })
-                .attr("cy", () => {
-                  return 15 * (i - groupDetail.arr[index - 1].all) + 5;
-                });
-            }
-          }
-        });
-      }
-
-      let text_details = legend_container
-        .append("text")
-        .text(chartData[i].line)
-        .attr("text-anchor", "start")
-        .attr("fill", "#000000")
-        .attr("font-family", "Arial")
-        .attr("font-size", "12px");
-
-      if (groupDetail.group == 1) {
-        text_details
-          .attr("x", () => {
-            return 45;
-          })
-          .attr("y", () => {
-            return 15 * i + 5 + 3;
-          });
-      } else {
-        groupDetail.arr.forEach((item, index) => {
-          if (index == 0) {
-            if (i <= item.all - 1) {
               text_details
                 .attr("x", () => {
-                  return 45;
-                })
-                .attr("y", () => {
-                  return 15 * i + 5 + 3;
-                });
-            }
-          } else {
-            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
-              text_details
-                .attr("x", () => {
-                  return index * 90 + 45;
+                  return index * 90 + chartSet.isDisplay ? 45 : 30;
                 })
                 .attr("y", () => {
                   return 15 * (i - groupDetail.arr[index - 1].all) + 5 + 3;
@@ -683,7 +698,7 @@ class SparseCurve extends Component {
     }
   };
 
-  drawBoxMethods = (box_container_detail, item, index) => {
+  drawBoxMethods = (box_container_detail, item, index, color) => {
     const { linesWidth, rectWidth, chartSet, margin } = this.state;
     const lineArr = [];
 
@@ -799,8 +814,8 @@ class SparseCurve extends Component {
           pathDrop.drop1.y
         }${this.getPathMethods(lineArr)}`
       )
-      .attr("stroke", valueArr[chartSet.color_name][index])
-      .attr("stroke-width", 1)
+      .attr("stroke", color[index])
+      .attr("stroke-width", chartSet.bar_width)
       .attr("fill", "#ffffff")
       .style("cursor", "pointer");
   };
@@ -1187,6 +1202,36 @@ class SparseCurve extends Component {
                             checkboxName="添加边框"
                             checked={chartSet.add_border}
                             checkboxChartChange={this.checkboxChartChange}
+                          />
+                          <SelectComponent
+                            labelName="线条宽度"
+                            selectOptionsArr={[
+                              "0.4",
+                              "0.8",
+                              "1.2",
+                              "1.6",
+                              "2.0",
+                              "2.4"
+                            ]}
+                            value={chartSet.bar_width}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "bar_width"
+                              )
+                            }
+                          />
+                          <RadioComponent
+                            radioArr={[
+                              { value: true, name: "是" },
+                              { value: false, name: "否" }
+                            ]}
+                            value={chartSet.isDisplay}
+                            labelName="图形显示"
+                            radioChartChange={value => {
+                              this.radioChartChange(value, "isDisplay");
+                            }}
                           />
                         </div>
                       </div>

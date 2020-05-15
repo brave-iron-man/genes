@@ -929,7 +929,7 @@ class ZipiPage extends Component {
                         <span className="value-tips1"></span>
                       </div>
                       <div>
-                        <span>group</span>
+                        <span>phylum</span>
                         <span className="group-tips1"></span>
                       </div>
                     </div>

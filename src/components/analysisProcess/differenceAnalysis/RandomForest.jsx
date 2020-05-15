@@ -198,7 +198,9 @@ class RandomForest extends Component {
             rect_W: Number.parseInt(clientWidth * 0.15)
           },
           () => {
-            this.createHeatMap();
+            if (!this.state.message_tip) {
+              this.createHeatMap();
+            }
           }
         );
       }
@@ -846,46 +848,65 @@ class RandomForest extends Component {
       if (res.data && res.data.code === 2000) {
         let dataJson = res.data.table;
         let data = eval("(" + dataJson + ")");
-        let originalResponse = dataReorganization(data.topn);
-        let dataMap = dataStochasticMethod(data);
-        let arr = [];
-        dataMap.yLabel.forEach(item => {
-          arr.push(item.length);
-        });
-        let max = Math.max.apply(Math, arr);
-        let margin = this.state.margin;
-        let rectScaleMax = d3.max(dataMap.importanceData, d => {
-          return d.value;
-        });
-        margin["left"] = max * 10;
+        let originalResponse = data.topn
+          ? dataReorganization(data.topn)
+          : dataReorganization([]);
+        if (data.messages) {
+          message.error(data.messages);
+          this.state.message_tip = true;
+        } else {
+          let dataMap = dataStochasticMethod(data);
+          let arr = [];
+          dataMap.yLabel.forEach(item => {
+            arr.push(item.length);
+          });
+          let max = Math.max.apply(Math, arr);
+          let margin = this.state.margin;
+          let rectScaleMax = d3.max(dataMap.importanceData, d => {
+            return d.value;
+          });
+          margin["left"] = max * 10;
+
+          this.setState(
+            {
+              yLines: dataMap.yLabel,
+              xLines: dataMap.xLabel,
+              renameArr: dataMap.xLabel,
+              dataOrigonal: data,
+              heatMapData: dataMap.heatMapData,
+              importanceData: dataMap.importanceData,
+              columns: originalResponse.columns,
+              originalData: originalResponse.data,
+              columns_backend: originalResponse.columns,
+              plainOptions: originalResponse.plainOptions,
+              dataSource: originalResponse.data,
+              margin: margin,
+              rectScaleMax: rectScaleMax
+            },
+            () => {
+              if (this.state.isFold) {
+                this.resizeChange(0.015);
+              } else {
+                this.resizeChange(0.02);
+              }
+            }
+          );
+        }
 
         this.setState(
           {
-            yLines: dataMap.yLabel,
-            xLines: dataMap.xLabel,
-            renameArr: dataMap.xLabel,
-            dataOrigonal: data,
-            heatMapData: dataMap.heatMapData,
-            importanceData: dataMap.importanceData,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             loading: false,
-            reSet: true,
-            margin: margin,
-            rectScaleMax: rectScaleMax
+            reSet: true
           },
           () => {
             this.setState({
               reSet: false
             });
-            if (this.state.isFold) {
-              this.resizeChange(0.015);
-            } else {
-              this.resizeChange(0.02);
-            }
           }
         );
       } else {
@@ -952,10 +973,12 @@ class RandomForest extends Component {
     this.setState({
       isFold: value
     });
-    if (value) {
-      this.resizeChange(0.015);
-    } else {
-      this.resizeChange(0.02);
+    if (!this.state.message_tip) {
+      if (value) {
+        this.resizeChange(0.015);
+      } else {
+        this.resizeChange(0.02);
+      }
     }
   };
 

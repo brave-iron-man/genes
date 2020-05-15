@@ -390,11 +390,11 @@ class ClassificationAnalysis extends Component {
           });
           plot_data_backup1.push(arr);
         });
-        plot_data_backup1.forEach(item => {
-          item.splice(backupEventsArr.indexOf("Others"), 1);
-        });
 
         let backupDataSource_chart1 = dataConversion(plot_data_backup1);
+        backupDataSource_chart1.forEach(item => {
+          item.splice(backupEventsArr.indexOf("Others"), 1);
+        });
         backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
         backupSamples1.splice(backupSamples.indexOf("Others"), 1);
 
@@ -548,9 +548,16 @@ class ClassificationAnalysis extends Component {
       chartSet,
       themeSet,
       yAxisSet,
-      xAxisSet
+      xAxisSet,
+      groupDetail
     } = this.state;
-    const color = valueArr[chartSet.color_name];
+    let color = valueArr[chartSet.color_name];
+    let backup_color = [...valueArr[chartSet.color_name]];
+    groupDetail.arr.forEach((item, index) => {
+      if (index >= 2) {
+        color = color.concat(backup_color);
+      }
+    });
     const eventsArrReverse = [...eventsArr];
     d3.select(".bar-container").select("svg").remove();
     const svg = d3
@@ -785,7 +792,13 @@ class ClassificationAnalysis extends Component {
       chartSet,
       groupDetail
     } = this.state;
-    const color = valueArr[chartSet.color_name];
+    let color = valueArr[chartSet.color_name];
+    let backup_color = [...valueArr[chartSet.color_name]];
+    groupDetail.arr.forEach((item, index) => {
+      if (index >= 2) {
+        color = color.concat(backup_color);
+      }
+    });
     let legend = d3.select(".legend-container");
 
     d3.select(".legend-container").selectAll("g").remove();
@@ -807,6 +820,13 @@ class ClassificationAnalysis extends Component {
           .attr("height", 11)
           .attr("fill", color[i]);
 
+        let text_details = legend_items
+          .append("text")
+          .text(eventsArr[i])
+          .attr("fill", "#000000")
+          .attr("font-size", "11px")
+          .attr("font-style", chartSet.latin_italics ? "italic" : "normal");
+
         if (groupDetail.group == 1) {
           rect_details
             .attr("x", () => {
@@ -814,6 +834,14 @@ class ClassificationAnalysis extends Component {
             })
             .attr("y", () => {
               return 11 * i + 4 * i;
+            });
+
+          text_details
+            .attr("x", () => {
+              return 15;
+            })
+            .attr("y", () => {
+              return 11 * i + 4 * i + 10;
             });
         } else {
           groupDetail.arr.forEach((item, index) => {
@@ -825,6 +853,13 @@ class ClassificationAnalysis extends Component {
                   })
                   .attr("y", () => {
                     return 11 * i + 4 * i;
+                  });
+                text_details
+                  .attr("x", () => {
+                    return 15;
+                  })
+                  .attr("y", () => {
+                    return 11 * i + 4 * i + 10;
                   });
               }
             } else {
@@ -839,40 +874,6 @@ class ClassificationAnalysis extends Component {
                       4 * (i - groupDetail.arr[index - 1].all)
                     );
                   });
-              }
-            }
-          });
-        }
-
-        const text_details = legend_items
-          .append("text")
-          .text(eventsArr[i])
-          .attr("fill", "#000000")
-          .attr("font-size", "11px")
-          .attr("font-style", chartSet.latin_italics ? "italic" : "normal");
-
-        if (groupDetail.group == 1) {
-          text_details
-            .attr("x", () => {
-              return 15;
-            })
-            .attr("y", () => {
-              return 11 * i + 4 * i + 10;
-            });
-        } else {
-          groupDetail.arr.forEach((item, index) => {
-            if (index == 0) {
-              if (i <= item.all - 1) {
-                text_details
-                  .attr("x", () => {
-                    return 15;
-                  })
-                  .attr("y", () => {
-                    return 11 * i + 4 * i + 10;
-                  });
-              }
-            } else {
-              if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
                 text_details
                   .attr("x", () => {
                     return index * 160 + 15;

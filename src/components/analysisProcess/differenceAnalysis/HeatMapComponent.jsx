@@ -2119,7 +2119,7 @@ class HeatMapComponent extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
-                          modalTitle="物种图例"
+                          modalTitle="丰度图例"
                           bg_color={legendSet.legend_title_color}
                           color_button={"color-button-legend-title"}
                           inputChartChange={value =>
@@ -2144,7 +2144,7 @@ class HeatMapComponent extends Component {
                         />
 
                         <TitleModalComponent
-                          modalTitle="物种图例标签"
+                          modalTitle="丰度图例标签"
                           bg_color={legendSet.legend_text_color}
                           color_button={"color-button-legend-text"}
                           type="tag"

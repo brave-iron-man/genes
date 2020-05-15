@@ -1205,7 +1205,7 @@ class LEfSe extends Component {
                     </div>
                   </Dropdown>
                 </div>
-                <div className="project-overview-other image-chart-container">
+                <div className="project-overview image-chart-container">
                   {this.state.selectValue ? (
                     <Zmage
                       src={img_data}
@@ -1300,6 +1300,7 @@ class LEfSe extends Component {
                         this.radioChange("isDisplay", value);
                       }}
                       isValue={true}
+                      tipContents="可选择设置二级分组，即一级分组的子分组，也可不设置；详见分析介绍界面"
                     />
                     {isDisplay && (
                       <div className="lefse-content">
@@ -1332,6 +1333,8 @@ class LEfSe extends Component {
                         this.radioChange("method", value);
                       }}
                       isValue={true}
+                      isOtherStyle={true}
+                      tipContents="多组比较时，找出丰度最高组的方式；详见分析介绍界面LEfSe分析相应内容"
                     />
                     <InputAnalysisComponent
                       inputValue={lda}
@@ -1378,6 +1381,7 @@ class LEfSe extends Component {
                         this.radioChange("wilcoxon", value);
                       }}
                       isValue={true}
+                      tipContents="二级分组的比较和检验方式；详见分析介绍界面"
                     />
                     <RadioAnalysisComponent
                       labelName="数据处理"
@@ -1394,6 +1398,7 @@ class LEfSe extends Component {
                       }}
                       isValue={true}
                       isOtherStyle={true}
+                      tipContents="计算物种总体丰度值，用于进行过滤或可视化"
                     />
                   </div>
                 </div>
@@ -1453,6 +1458,7 @@ class LEfSe extends Component {
                                   "level_max"
                                 )
                               }
+                              tipContents="分支图展示的最外层的分类学水平"
                             />
 
                             <InputOtherComponent
@@ -1466,6 +1472,7 @@ class LEfSe extends Component {
                                 )
                               }
                               value={chartSet_first.lda}
+                              tipContents="基于LEfSe分析结果中的LDA的阈值进一步进行过滤"
                             />
 
                             <InputOtherComponent
@@ -1479,6 +1486,7 @@ class LEfSe extends Component {
                                 )
                               }
                               value={chartSet_first.abund_aft}
+                              tipContents="通过设置丰度比值，在图中去除不显著的低丰度物种，提高图片可读性"
                             />
 
                             <InputOtherComponent
@@ -1493,6 +1501,7 @@ class LEfSe extends Component {
                                 )
                               }
                               value={chartSet_first.top}
+                              tipContents="图中展示的标记物种的上限，若进过LDA阈值过滤后，标记物种超过该数值，将自动提高LDA阈值"
                             />
 
                             <RadioComponent
@@ -1525,7 +1534,6 @@ class LEfSe extends Component {
                               )
                             }
                             fontsizeValue={themeSet_first.main_title_size}
-                            // isImage={true}
                             fontValue={themeSet_first.main_title_font}
                             selecteOtherChange={(value, type) => {
                               this.selecteOtherChangeFirst(
@@ -1543,16 +1551,8 @@ class LEfSe extends Component {
                             color_button={"color-sub-button-first"}
                             fontsizeValue={themeSet_first.subtitle_size}
                             fontValue={themeSet_first.subtitle_font}
-                            // inputChartChange={value =>
-                            //   this.inputChartChangeFirst(
-                            //     value,
-                            //     "themeSet_first",
-                            //     "subtitle"
-                            //   )
-                            // }
                             isSubtitle={true}
                             subtitle={themeSet_first.subtitle}
-                            // isImage={true}
                             selecteOtherChange={(value, type) => {
                               this.selecteOtherChangeFirst(
                                 value,
@@ -1564,6 +1564,7 @@ class LEfSe extends Component {
                             radioChartChange={value =>
                               this.radioChartChangeFirstTheme("subtitle", value)
                             }
+                            tipContents="图中是否显示副标题，副标题将给出实际的LDA阈值"
                           />
                         </div>
                       </Panel>

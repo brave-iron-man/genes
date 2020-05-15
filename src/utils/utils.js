@@ -135,7 +135,7 @@ export const colorPrefix = str => {
 };
 
 //localStorage保存和获取
-export const storageFn = function(key, value) {
+export const storageFn = function (key, value) {
   if (key && value) {
     if (typeof key != "string") {
       key = key.toString();
@@ -153,7 +153,7 @@ export const storageFn = function(key, value) {
 };
 
 //localStorage移除
-export const storageDel = function(key) {
+export const storageDel = function (key) {
   if (!key) return;
   if (typeof key != "string") {
     key = key.toString();

@@ -549,7 +549,7 @@ class DifferenceAnalysis extends Component {
       .attr("cx", d => {
         return d.x;
       })
-      .attr("r", "3")
+      .attr("r", "2")
       .attr("cy", margin.top)
       .transition()
       .duration(1000)
@@ -818,6 +818,7 @@ class DifferenceAnalysis extends Component {
             allOtherSpot.push(item);
           });
         });
+
         const yScale_max_spot = d3.max(allOtherSpot, d => {
           return d;
         });
@@ -833,9 +834,13 @@ class DifferenceAnalysis extends Component {
         });
 
         let yScale_max_last =
-            yScale_max_spot <= yScale_max ? yScale_max : yScale_max_spot,
+            yScale_max_spot <= yScale_max || allOtherSpot.length == 0
+              ? yScale_max
+              : yScale_max_spot,
           yScale_min_last =
-            yScale_min_spot <= yScale_min ? yScale_min_spot : yScale_min;
+            yScale_min_spot >= yScale_min || allOtherSpot.length == 0
+              ? yScale_min
+              : yScale_min_spot;
 
         const themeSet = this.state.themeSet;
         if (this.state.isinputValue) {
@@ -921,9 +926,13 @@ class DifferenceAnalysis extends Component {
     });
 
     let yScale_max_last =
-        yScale_max_spot <= yScale_max ? yScale_max : yScale_max_spot,
+        yScale_max_spot <= yScale_max || allOtherSpot.length == 0
+          ? yScale_max
+          : yScale_max_spot,
       yScale_min_last =
-        yScale_min_spot <= yScale_min ? yScale_min_spot : yScale_min;
+        yScale_min_spot >= yScale_min || allOtherSpot.length == 0
+          ? yScale_min
+          : yScale_min_spot;
 
     if (this.state.isinputValue) {
       this.setState(

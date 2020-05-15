@@ -13,7 +13,8 @@ import {
   checkBoxChangeMethod,
   dataReorganization,
   searchMethod,
-  debounce
+  debounce,
+  getGroupMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -21,7 +22,8 @@ import {
   InputAddonAnalysisComponent,
   SelectAnalysisComponent,
   valueArr,
-  IconFoldComponent
+  IconFoldComponent,
+  RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -60,7 +62,8 @@ class DifferentialPathway extends Component {
         store.getState().paramData.param_data.project_id,
       chartSet: {
         color_name: "first_color",
-        group_color_name: "first_color"
+        group_color_name: "seventh_color",
+        latin_italics: true
       },
       themeSet: {
         main_title: "",
@@ -118,7 +121,7 @@ class DifferentialPathway extends Component {
       height: 0,
       margin: {
         top: 50,
-        right: 300,
+        right: 200,
         bottom: 100,
         left: 80
       },
@@ -146,18 +149,34 @@ class DifferentialPathway extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       const { chart_columns, margin } = this.state;
-      if (chart_columns.length <= 20) {
-        margin["right"] = 280;
-      } else if (chart_columns.length > 20 && chart_columns.length <= 40) {
-        margin["right"] = 480;
-      } else {
-        margin["right"] = 560;
-      }
+
+      const groupDetail = getGroupMethod(
+        chart_columns.length,
+        20, //每组个数
+        220, //marginRight 向右移动的margin.right
+        200 //addRight 每组加上一个right
+      );
+      const columnLength = chart_columns.length;
+      groupDetail.arr.forEach((item, index) => {
+        if (index == 0) {
+          if (columnLength <= item.all) {
+            margin["right"] = item.marginRight;
+          }
+        } else {
+          if (
+            columnLength > groupDetail.arr[index - 1].all &&
+            columnLength <= item.all
+          ) {
+            margin["right"] = item.marginRight;
+          }
+        }
+      });
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: (clientHeight - 120) * 1.5
+            height: (clientHeight - 120) * 1.5,
+            groupDetail: groupDetail
           },
           () => {
             this.createDifferentialPathway();
@@ -240,6 +259,18 @@ class DifferentialPathway extends Component {
       () => {
         this.searchChange(this.state.searchValue);
       }
+    );
+  };
+
+  radioChartChange = (value, name) => {
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+    d3.selectAll(".legend-text-detail").attr(
+      "font-style",
+      value ? "italic" : "normal"
     );
   };
 
@@ -540,11 +571,20 @@ class DifferentialPathway extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
+      groupDetail
     } = this.state;
 
-    const colorArr = valueArr[chartSet.color_name];
-    const colorArr1 = valueArr[chartSet.group_color_name];
+    let colorArr = valueArr[chartSet.color_name];
+    let colorArr1 = valueArr[chartSet.group_color_name];
+    let backup_color = [...valueArr[chartSet.color_name]];
+    let backup_color1 = [...valueArr[chartSet.group_color_name]];
+    groupDetail.arr.forEach((item, index) => {
+      if (index >= 2) {
+        colorArr = colorArr.concat(backup_color);
+        colorArr1 = colorArr1.concat(backup_color1);
+      }
+    });
 
     d3.selectAll(".bar-container").select("svg").remove();
     const svg = d3
@@ -845,66 +885,79 @@ class DifferentialPathway extends Component {
       )
       .attr("class", "lengend-container");
 
-    legend_container
-      .selectAll(".legend-detail")
-      .data(chart_columns)
-      .enter()
-      .append("rect")
-      .attr("x", (d, i) => {
-        if (i <= 19) {
-          return 0;
-        } else if (i > 19 && i <= 39) {
-          return 210;
-        } else {
-          return 420;
-        }
-      })
-      .attr("y", (d, i) => {
-        if (i <= 19) {
-          return 15 * i + 8;
-        } else if (i > 19 && i <= 39) {
-          return 15 * (i - 20) + 8;
-        } else {
-          return 15 * (i - 40) + 8;
-        }
-      })
-      .attr("height", 8)
-      .attr("width", 15)
-      .attr("fill", (d, i) => {
-        return colorArr[i];
-      });
+    for (let i = 0; i < chart_columns.length; i++) {
+      let rect_details = legend_container
+        .append("rect")
+        .attr("height", 8)
+        .attr("width", 15)
+        .attr("fill", colorArr[i]);
 
-    legend_container
-      .selectAll(".legend-text-detail")
-      .data(chart_columns)
-      .enter()
-      .append("text")
-      .attr("class", "legend-text-detail")
-      .text(d => {
-        return d;
-      })
-      .attr("x", (d, i) => {
-        if (i <= 19) {
-          return 20;
-        } else if (i > 19 && i <= 39) {
-          return 230;
-        } else {
-          return 440;
-        }
-      })
-      .attr("y", (d, i) => {
-        if (i <= 19) {
-          return 15 * i + 15;
-        } else if (i > 19 && i <= 39) {
-          return 15 * (i - 20) + 15;
-        } else {
-          return 15 * (i - 40) + 15;
-        }
-      })
-      .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color)
-      .attr("font-family", legendSet.legend_text_font)
-      .attr("font-size", legendSet.legend_text_size);
+      let text_details = legend_container
+        .append("text")
+        .attr("class", "legend-text-detail")
+        .text(chart_columns[i])
+        .attr("text-anchor", "start")
+        .attr("fill", legendSet.legend_text_color)
+        .attr("font-family", legendSet.legend_text_font)
+        .attr("font-size", legendSet.legend_text_size)
+        .attr("font-style", chartSet.latin_italics ? "italic" : "normal");
+
+      if (groupDetail.group == 1) {
+        rect_details
+          .attr("x", () => {
+            return 0;
+          })
+          .attr("y", () => {
+            return 15 * i + 8;
+          });
+        text_details
+          .attr("x", () => {
+            return 20;
+          })
+          .attr("y", () => {
+            return 15 * i + 15;
+          });
+      } else {
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (i <= item.all - 1) {
+              rect_details
+                .attr("x", () => {
+                  return 0;
+                })
+                .attr("y", () => {
+                  return 15 * i + 8;
+                });
+
+              text_details
+                .attr("x", () => {
+                  return 20;
+                })
+                .attr("y", () => {
+                  return 15 * i + 15;
+                });
+            }
+          } else {
+            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              rect_details
+                .attr("x", () => {
+                  return index * 210;
+                })
+                .attr("y", () => {
+                  return 15 * (i - groupDetail.arr[index - 1].all) + 8;
+                });
+              text_details
+                .attr("x", () => {
+                  return 20 + index * 210;
+                })
+                .attr("y", () => {
+                  return 15 * (i - groupDetail.arr[index - 1].all) + 15;
+                });
+            }
+          }
+        });
+      }
+    }
 
     legend_container
       .append("g")
@@ -920,10 +973,7 @@ class DifferentialPathway extends Component {
 
     let group_legend_container = legend_container
       .append("g")
-      .attr(
-        "transform",
-        `translate(0,${chart_columns.length > 20 ? 400 : 350})`
-      );
+      .attr("transform", `translate(0,330)`);
 
     group_legend_container
       .append("g")
@@ -934,66 +984,78 @@ class DifferentialPathway extends Component {
       .attr("font-family", legendSet.legend_title_font2)
       .attr("font-size", legendSet.legend_title_size2);
 
-    group_legend_container
-      .selectAll("group-legend-detail")
-      .data(groupName)
-      .enter()
-      .append("rect")
-      .attr("x", (d, i) => {
-        if (i <= 19) {
-          return 0;
-        } else if (i > 19 && i <= 39) {
-          return 30;
-        } else {
-          return 60;
-        }
-      })
-      .attr("y", (d, i) => {
-        if (i <= 19) {
-          return i * 15 + 10;
-        } else if (i > 19 && i <= 39) {
-          return (i - 20) * 15 + 10;
-        } else {
-          return (i - 40) * 15 + 10;
-        }
-      })
-      .attr("height", 8)
-      .attr("width", 15)
-      .attr("fill", (d, i) => {
-        return colorArr1[i];
-      });
+    for (let i = 0; i < groupName.length; i++) {
+      let rect_details_group = group_legend_container
+        .append("rect")
+        .attr("height", 8)
+        .attr("width", 15)
+        .attr("fill", colorArr1[i]);
 
-    group_legend_container
-      .selectAll("group-legend-text")
-      .data(groupName)
-      .enter()
-      .append("text")
-      .attr("class", "legend-group-detail")
-      .text(d => {
-        return d;
-      })
-      .attr("x", (d, i) => {
-        if (i <= 19) {
-          return 20;
-        } else if (i > 19 && i <= 39) {
-          return 50;
-        } else {
-          return 80;
-        }
-      })
-      .attr("y", (d, i) => {
-        if (i <= 19) {
-          return i * 15 + 18;
-        } else if (i > 19 && i <= 39) {
-          return (i - 20) * 15 + 18;
-        } else {
-          return (i - 40) * 15 + 18;
-        }
-      })
-      .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color2)
-      .attr("font-family", legendSet.legend_text_font2)
-      .attr("font-size", legendSet.legend_text_size2);
+      let text_details_group = group_legend_container
+        .append("text")
+        .attr("class", "legend-group-detail")
+        .text(groupName[i])
+        .attr("text-anchor", "start")
+        .attr("fill", legendSet.legend_text_color2)
+        .attr("font-family", legendSet.legend_text_font2)
+        .attr("font-size", legendSet.legend_text_size2);
+
+      if (groupDetail.group == 1) {
+        rect_details_group
+          .attr("x", () => {
+            return 0;
+          })
+          .attr("y", () => {
+            return i * 15 + 10;
+          });
+        text_details_group
+          .attr("x", () => {
+            return 20;
+          })
+          .attr("y", () => {
+            return i * 15 + 18;
+          });
+      } else {
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (i <= item.all - 1) {
+              rect_details_group
+                .attr("x", () => {
+                  return 0;
+                })
+                .attr("y", () => {
+                  return i * 15 + 10;
+                });
+              text_details_group
+                .attr("x", () => {
+                  return 20;
+                })
+                .attr("y", () => {
+                  return i * 15 + 18;
+                });
+            }
+          } else {
+            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              rect_details_group
+                .attr("x", () => {
+                  return index * 30;
+                })
+                .attr("y", () => {
+                  return 15 * (i - groupDetail.arr[index - 1].all) + 10;
+                });
+
+              text_details_group
+                .attr("x", () => {
+                  return index * 30 + 20;
+                })
+                .attr("y", () => {
+                  return 15 * (i - groupDetail.arr[index - 1].all) + 18;
+                });
+            }
+          }
+        });
+      }
+    }
   };
 
   componentWillUnmount() {
@@ -1025,10 +1087,6 @@ class DifferentialPathway extends Component {
     }
     if (topn == "") {
       message.warn("物种数目不能为空");
-      return;
-    }
-    if (topn.toString() > 50) {
-      message.warn("物种数目不能超过50");
       return;
     }
     this.setState({
@@ -1387,7 +1445,6 @@ class DifferentialPathway extends Component {
                       inputValue={topn}
                       inputAnalysisChange={this.inputAnalysisChange}
                       labelName="物种数目"
-                      placeholder="小于等于50"
                     />
                   </div>
                 </div>
@@ -1444,6 +1501,17 @@ class DifferentialPathway extends Component {
                                 "group_color_name"
                               )
                             }
+                          />
+                          <RadioComponent
+                            radioArr={[
+                              { value: true, name: "是" },
+                              { value: false, name: "否" }
+                            ]}
+                            value={chartSet.latin_italics}
+                            labelName="物种名斜体"
+                            radioChartChange={value => {
+                              this.radioChartChange(value, "latin_italics");
+                            }}
                           />
                         </div>
                       </div>
