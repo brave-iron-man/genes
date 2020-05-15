@@ -462,7 +462,7 @@ class VisualizeNetwork extends Component {
                     }}
                   />
                 </div>
-                <div className="project-overview-other image-chart-container">
+                <div className="project-overview image-chart-container">
                   <Zmage
                     src={img_data + `?key=${new Date().getTime()}`}
                     style={{ width: "90%" }}

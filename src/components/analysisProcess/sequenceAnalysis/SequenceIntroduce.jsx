@@ -150,8 +150,7 @@ const SequenceIntroduce = () => {
               >
                 http://greengenes.secondgenome.com/
               </a>
-              )(DeSantis et
-              al,2006),也可选用Silva数据库也可选用Silva数据库(Release132,{" "}
+              )(DeSantis et al,2006),也可选用Silva数据库(Release132,
               <a
                 target="_blank"
                 rel="noopener noreferrer"

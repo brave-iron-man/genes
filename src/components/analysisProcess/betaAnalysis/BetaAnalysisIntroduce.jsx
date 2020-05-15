@@ -17,7 +17,7 @@ const BetaAnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
-              eta多样性是指沿着环境梯度变化的不同群落之间，物种组成的相异性或物种沿环境梯度的更替速率，因此也被称为生境间多样性(between-habitat
+              beta多样性是指沿着环境梯度变化的不同群落之间，物种组成的相异性或物种沿环境梯度的更替速率，因此也被称为生境间多样性(between-habitat
               diversity)。可通过主坐标分析(Principal coordinate
               analysis，PCoA)，非度量多维尺度分析(Nonmetric Multidimensional
               scaling，NMDS)等非约束排序手段对多维的微生物数据进行降维，并通过对样本在连续排序轴的分布，展示数据变化的主要趋势；同时也可通过聚类分析(Clustering
@@ -35,7 +35,7 @@ const BetaAnalysisIntroduce = () => {
               Beta多样性指数聚焦于不同生境间多样性的比较，也就是样本间的差异。事实上，每一个物种(ASV/OTU)在两个样本之间差异，即是反映这两个样本间群落差异的一个维度。而由于群落中物种的数量往往非常巨大，样本间群落的差异往往就会是多维度的，进而难以进行直接比较。此时，就需要相关算法对这个多维数据进行降维。不同的Beta多样性距离，其实就是采用了不同的算法(利用样本中物种(ASV/OTU)的丰度信息，特征/代表序列间的进化关系等)，来将多维度的物种数据降成一维数据——样本差异距离，从而在不同的角度表征这两个样本间的群落差异。常用的beta多样性距离如Jaccard距离(Jaccard，1908)，Bray-Curtis距离(Bray
               and Curtis, 1957)，unweighted UniFrac距离(Lozupone and Knight,
               2005)和weighted UniFrac距离(Lozupone and Knight,
-              2005)等。对这些距离的介绍可参见附表12。
+              2005)等。对这些距离的介绍可参见附表。
             </div>
             <div>
               每一对样本都可以计算这样的差异距离，便形成了样本差异距离矩阵(distance

@@ -26,7 +26,7 @@ const AlphaAnalysisIntroduce = () => {
               b)和Simpson (Simpson, 1949)指数表征多样性，以Faith’s PD (Faith,
               1992)指数表征基于进化的多样性，以Pielou’s evenness (Pielou,
               1966)指数表征均匀度，以Good’s coverage (Good,
-              1953)指数表征覆盖度。对这些alpha多样性指数的计算方法可参见附表11，或详见
+              1953)指数表征覆盖度。对这些alpha多样性指数的计算方法可参见附表，或详见
               <a
                 target="_blank"
                 rel="noopener noreferrer"

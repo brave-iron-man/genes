@@ -117,6 +117,7 @@ class TitleModalComponent extends Component {
               value={subtitle}
               labelName="标题"
               radioChartChange={this.props.radioChartChange}
+              tipContents={this.props.tipContents}
             />
           ) : null}
 

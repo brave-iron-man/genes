@@ -407,6 +407,14 @@ class AbundanceGradeCurve extends Component {
       groupDetail
     } = this.state;
 
+    let color = valueArr[chartSet.color_name];
+    let backup_color = [...valueArr[chartSet.color_name]];
+    groupDetail.arr.forEach((item, index) => {
+      if (index >= 2) {
+        color = color.concat(backup_color);
+      }
+    });
+
     d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
@@ -568,7 +576,7 @@ class AbundanceGradeCurve extends Component {
         .duration(1000)
         .attr("d", lineGen(item.spot))
         .attr("stroke", () => {
-          return valueArr[chartSet.color_name][
+          return color[
             chartSet.display_method === "group"
               ? colorGroupArr.indexOf(item.group)
               : index
@@ -593,60 +601,8 @@ class AbundanceGradeCurve extends Component {
     for (let i = 0; i < chartArr.length; i++) {
       let line_details = legend_container
         .append("line")
-        .attr("stroke", valueArr[chartSet.color_name][i])
+        .attr("stroke", color[i])
         .attr("stroke-width", "2px");
-
-      if (groupDetail.group == 1) {
-        line_details
-          .attr("x1", () => {
-            return 0;
-          })
-          .attr("y1", () => {
-            return i * 18 + 2;
-          })
-          .attr("x2", () => {
-            return 20;
-          })
-          .attr("y2", () => {
-            return i * 18 + 2;
-          });
-      } else {
-        groupDetail.arr.forEach((item, index) => {
-          if (index == 0) {
-            if (i <= item.all - 1) {
-              line_details
-                .attr("x1", () => {
-                  return 0;
-                })
-                .attr("y1", () => {
-                  return i * 18 + 2;
-                })
-                .attr("x2", () => {
-                  return 20;
-                })
-                .attr("y2", () => {
-                  return i * 18 + 2;
-                });
-            }
-          } else {
-            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
-              line_details
-                .attr("x1", () => {
-                  return index * 60;
-                })
-                .attr("y1", () => {
-                  return (i - groupDetail.arr[index - 1].all) * 18 + 2;
-                })
-                .attr("x2", () => {
-                  return 20 + index * 60;
-                })
-                .attr("y2", () => {
-                  return (i - groupDetail.arr[index - 1].all) * 18 + 2;
-                });
-            }
-          }
-        });
-      }
 
       let text_details = legend_container
         .append("text")
@@ -693,6 +649,20 @@ class AbundanceGradeCurve extends Component {
         });
 
       if (groupDetail.group == 1) {
+        line_details
+          .attr("x1", () => {
+            return 0;
+          })
+          .attr("y1", () => {
+            return i * 18 + 2;
+          })
+          .attr("x2", () => {
+            return 20;
+          })
+          .attr("y2", () => {
+            return i * 18 + 2;
+          });
+
         text_details
           .attr("x", () => {
             return 25;
@@ -704,6 +674,20 @@ class AbundanceGradeCurve extends Component {
         groupDetail.arr.forEach((item, index) => {
           if (index == 0) {
             if (i <= item.all - 1) {
+              line_details
+                .attr("x1", () => {
+                  return 0;
+                })
+                .attr("y1", () => {
+                  return i * 18 + 2;
+                })
+                .attr("x2", () => {
+                  return 20;
+                })
+                .attr("y2", () => {
+                  return i * 18 + 2;
+                });
+
               text_details
                 .attr("x", () => {
                   return 25;
@@ -714,6 +698,20 @@ class AbundanceGradeCurve extends Component {
             }
           } else {
             if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              line_details
+                .attr("x1", () => {
+                  return index * 60;
+                })
+                .attr("y1", () => {
+                  return (i - groupDetail.arr[index - 1].all) * 18 + 2;
+                })
+                .attr("x2", () => {
+                  return 20 + index * 60;
+                })
+                .attr("y2", () => {
+                  return (i - groupDetail.arr[index - 1].all) * 18 + 2;
+                });
+
               text_details
                 .attr("x", () => {
                   return index * 60 + 25;
