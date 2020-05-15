@@ -970,13 +970,19 @@ class FunctionalUnit extends Component {
       axisType,
       startIndex,
       endIndex,
-      checkedArr
+      checkedArr,
+      chartType
     } = this.state;
     // console.log(data);
     // console.log(axisType);
     let arr = [];
     initialData.forEach((item, index) => {
-      arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
+      if (chartType === "two") {
+        arr.push(...item.line[axisType].hull);
+      } else if (chartType === "three") {
+        arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
+      }
+
       item.data.forEach((val, i) => {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
@@ -2009,8 +2015,8 @@ class FunctionalUnit extends Component {
     handleFetchPostJson(processApi.fun_plot, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {
-          let matrixData = res.data.table.table_data || [];
-          let sampleData = res.data.show_data || [];
+          let matrixData = res.data.show_data || [];
+          let sampleData = res.data.table.table_data || [];
           let originalMatrix = dataReorganization(matrixData);
           let originalSample = dataReorganization(sampleData);
           res.data.table.list.forEach((item, index) => {

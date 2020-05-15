@@ -209,6 +209,31 @@ const PCObj = {
   PC2: "PCo2",
   PC3: "PCo3"
 };
+const symbolR = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const realR = {
+  1: 10,
+  2: 20,
+  3: 30,
+  4: 40,
+  5: 50,
+  6: 60,
+  7: 70,
+  8: 80,
+  9: 90,
+  10: 100
+};
+const hoverR = {
+  1: 15,
+  2: 30,
+  3: 45,
+  4: 60,
+  5: 75,
+  6: 90,
+  7: 105,
+  8: 120,
+  9: 135,
+  10: 150
+};
 let chartSet = {
   color_name: "first_color",
   xValue: "PC1",
@@ -268,6 +293,7 @@ class PcoaAnalysis extends Component {
         // C: d3.symbolCircle,
         // D: d3.symbolCircle
       },
+      symbolRadius: {},
       runBool: false,
       chartSet: {
         ...chartSet
@@ -339,8 +365,11 @@ class PcoaAnalysis extends Component {
         //   value: ".subsymbol-pca3"
         // }
       ],
+      selectLeftSizeArr: [],
       selectLeftValue: "A",
       selectRightValue: "circle",
+      selectLeftSizeValue: "",
+      selectRightSizeValue: "5",
       axisType: "PC1_PC2",
       startIndex: 0,
       endIndex: 1,
@@ -920,6 +949,24 @@ class PcoaAnalysis extends Component {
       selectRightValue: selectLeftArr[index].type
     });
   };
+  selectLeftSizeChange = value => {
+    const {
+      symbolRadius,
+      selectLeftSizeValue,
+      selectRightSizeValue
+    } = this.state;
+    let obj = {};
+    if (value !== "所有") {
+      obj = {
+        selectRightSizeValue: symbolRadius[value]
+      };
+    }
+    this.setState({
+      ...obj,
+      selectLeftSizeValue: value
+    });
+  };
+
   selectRightChange = value => {
     const { chartSet, selectLeftValue, symbolObj, selectLeftArr } = this.state;
     d3.selectAll(chartSet.groupClass).attr(
@@ -939,6 +986,31 @@ class PcoaAnalysis extends Component {
       symbolObj,
       selectLeftArr,
       selectRightValue: value
+    });
+  };
+
+  selectRightSizeChange = value => {
+    const {
+      symbolRadius,
+      selectLeftSizeValue,
+      selectRightSizeValue
+    } = this.state;
+    if (selectLeftSizeValue === "所有") {
+      for (let key in symbolRadius) {
+        symbolRadius[key] = value;
+      }
+      d3.selectAll(".subsymbol-g-pca path")
+        .attr("d", d3.symbol().size(realR[value]))
+        .attr("radius", value);
+    } else {
+      symbolRadius[selectLeftSizeValue] = value;
+      d3.selectAll(`.${selectLeftSizeValue}`)
+        .attr("d", d3.symbol().size(realR[value]))
+        .attr("radius", value);
+    }
+    this.setState({
+      symbolRadius,
+      selectRightSizeValue: value
     });
   };
 
@@ -962,11 +1034,16 @@ class PcoaAnalysis extends Component {
       axisType,
       startIndex,
       endIndex,
-      checkedArr
+      checkedArr,
+      chartType
     } = this.state;
     let arr = [];
     initialData.forEach((item, index) => {
-      arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
+      if (chartType === "two") {
+        arr.push(...item.line[axisType].hull);
+      } else if (chartType === "three") {
+        arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
+      }
       item.data.forEach((val, i) => {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
@@ -1378,6 +1455,7 @@ class PcoaAnalysis extends Component {
       initialData,
       width,
       symbolObj,
+      symbolRadius,
       chartSet,
       startIndex,
       endIndex
@@ -1401,14 +1479,15 @@ class PcoaAnalysis extends Component {
           .type((d, i) => {
             return symbolObj[d.group];
           })
-          .size(50)
+          .size(d => realR[symbolRadius[d.group]])
       )
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
       .attr("class", (d, i) => {
-        return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca`;
+        return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
+      .attr("radius", d => symbolRadius[d.group])
       .attr("transform", (d, i) => {
         return (
           "translate(" +
@@ -1428,12 +1507,11 @@ class PcoaAnalysis extends Component {
           .type((d, i) => {
             return symbolObj[d.group];
           })
-          .size(50)
+          .size(d => realR[symbolRadius[d.group]])
       )
       .attr("color", (d, i) => {
         return valueArr[chartSet.color_name][groupIndex[d.group]];
       })
-      .attr("group", d => d[0])
       .attr("fill", (d, i) => {
         return valueArr[chartSet.color_name][groupIndex[d.group]];
       })
@@ -1441,8 +1519,9 @@ class PcoaAnalysis extends Component {
       .duration(1000)
       .ease(d3.easeLinear)
       .attr("class", (d, i) => {
-        return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca`;
+        return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
+      .attr("radius", d => symbolRadius[d.group])
       .attr("transform", (d, i) => {
         return (
           "translate(" +
@@ -1469,12 +1548,11 @@ class PcoaAnalysis extends Component {
           .type((d, i) => {
             return symbolObj[d.group];
           })
-          .size(50)
+          .size(d => realR[symbolRadius[d.group]])
       )
       .attr("color", (d, i) => {
         return valueArr[chartSet.color_name][groupIndex[d.group]];
       })
-      .attr("group", d => d[0])
       .attr("fill", (d, i) => {
         return valueArr[chartSet.color_name][groupIndex[d.group]];
       })
@@ -1482,8 +1560,9 @@ class PcoaAnalysis extends Component {
       .duration(1000)
       .ease(d3.easeLinear)
       .attr("class", (d, i) => {
-        return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca`;
+        return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
+      .attr("radius", d => symbolRadius[d.group])
       .attr("transform", (d, i) => {
         return (
           "translate(" +
@@ -1744,7 +1823,10 @@ class PcoaAnalysis extends Component {
     let _this = this;
     d3.selectAll(".symbol-pca path")
       .on("mouseover", function(d, i) {
-        d3.select(this).attr("d", d3.symbol().size(100));
+        d3.select(this).attr(
+          "d",
+          d3.symbol().size(hoverR[d3.select(this).attr("radius")])
+        );
         d3.select(".svgtooltip")
           .html(
             `<div>X轴：${d.data[startIndex + 1]}</div><div>Y轴：${
@@ -1759,7 +1841,10 @@ class PcoaAnalysis extends Component {
           .style("border-color", d3.select(this).attr("color"));
       })
       .on("mouseout", function(d, i) {
-        d3.select(this).attr("d", d3.symbol().size(50));
+        d3.select(this).attr(
+          "d",
+          d3.symbol().size(realR[d3.select(this).attr("radius")])
+        );
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
@@ -1985,7 +2070,9 @@ class PcoaAnalysis extends Component {
 
   pcoaPlot = (params, type) => {
     let symbolObj = {};
+    let symbolRadius = {};
     let selectLeftArr = [];
+    let selectLeftSizeArr = [];
     let { checkedArr, selected, iconSelectedArr } = this.state;
     this.setState({
       loading: true
@@ -2005,8 +2092,11 @@ class PcoaAnalysis extends Component {
               type: "circle",
               value: `.subsymbol-pca${index}`
             });
+            symbolRadius[item.group] = "5";
+            selectLeftSizeArr.push(item.group);
             groupIndex[item.group] = index;
           });
+          selectLeftSizeArr.push("所有");
           checkedArr.forEach((item, index) => {
             checkedArr[index].checked = index === 3 ? true : false;
             selected[index] = index ? false : true;
@@ -2021,7 +2111,9 @@ class PcoaAnalysis extends Component {
             {
               selected,
               symbolObj,
+              symbolRadius,
               selectLeftArr,
+              selectLeftSizeArr,
               loading: false,
               reSet: true,
               checkedArr,
@@ -2045,6 +2137,7 @@ class PcoaAnalysis extends Component {
               width: this.container.clientWidth,
               height: this.container.clientHeight - 20,
               selectLeftValue: res.data.table.list[0].group,
+              selectLeftSizeValue: res.data.table.list[0].group,
               initialData: this.dataTransform(res.data.table.list),
               columns: originalMatrix.columns,
               originalData: originalMatrix.data,
@@ -2182,7 +2275,10 @@ class PcoaAnalysis extends Component {
       // groupArr,
       selectLeftValue,
       selectRightValue,
+      selectLeftSizeValue,
+      selectRightSizeValue,
       selectLeftArr,
+      selectLeftSizeArr,
       method,
       c_level,
       tab,
@@ -2490,6 +2586,30 @@ class PcoaAnalysis extends Component {
                               },
                               selectLeftChange: this.selectLeftChange,
                               selectRightChange: this.selectRightChange,
+                              selectStyle: {
+                                marginLeft: 34
+                              },
+                              selectLeftStyle: {
+                                fontWeight: "normal"
+                              },
+                              selectRightStyle: {
+                                fontWeight: "normal"
+                              }
+                            }}
+                          />
+                          <MultiSelectComponent
+                            {...{
+                              labelName: "点的大小",
+                              selectLeftValue: selectLeftSizeValue,
+                              selectRightValue: selectRightSizeValue,
+                              selectLeftArr: selectLeftSizeArr,
+                              selectRightArr: symbolR,
+                              selectContainer: {
+                                marginTop: 30,
+                                marginBottom: 15
+                              },
+                              selectLeftChange: this.selectLeftSizeChange,
+                              selectRightChange: this.selectRightSizeChange,
                               selectStyle: {
                                 marginLeft: 34
                               },

@@ -149,7 +149,7 @@ const addLine = {
 
 const flatArr = [
   {
-    name: "主成分得分表",
+    name: "样品得分表",
     type: "matrixTable"
   },
   // {
@@ -279,7 +279,7 @@ class PcoaAnalysis extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      tableTitle: "主成分得分表",
+      tableTitle: "样品得分表",
       reSet: false,
       loading: false,
       runBool: false,
@@ -1152,13 +1152,18 @@ class PcoaAnalysis extends Component {
       axisType,
       startIndex,
       endIndex,
-      checkedArr
+      checkedArr,
+      chartType
     } = this.state;
     // console.log(data);
     // console.log(axisType);
     let arr = [];
     initialData.forEach((item, index) => {
-      arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
+      if (chartType === "two") {
+        arr.push(...item.line[axisType].hull);
+      } else if (chartType === "three") {
+        arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
+      }
       item.data.forEach((val, i) => {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
