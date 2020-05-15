@@ -1353,14 +1353,14 @@ class DifferentialPathway extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="差异通路的物种组成统计表"
+                    title="差异通路的物种贡献组成统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="差异通路的物种组成统计表"
+                    fileName="差异通路的物种贡献组成统计表"
                   />
                   <TableComponent
                     columns={columns}

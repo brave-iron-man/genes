@@ -685,9 +685,11 @@ class ClassificationAnalysis extends Component {
         .attr("y", () => {
           return y(0);
         })
-        .attr("fill", (d, i) => {
-          colorArr.push(color[i]);
-          return color[i];
+        .attr("fill", (d, index) => {
+          if (i == 0) {
+            colorArr.push(color[index]);
+          }
+          return color[index];
         })
         .attr("class", (d, i) => {
           return `rect_${stripscript(samples[i])}`;
@@ -945,7 +947,7 @@ class ClassificationAnalysis extends Component {
         rightXArr = [],
         newYSpotArr = this.group(params.YSpotArr, params.samples.length),
         newYSpotArrBackUp = this.group(params.YSpotArr, params.samples.length),
-        newColorArr = [...new Set(params.colorArr)].reverse(),
+        newColorArr = [...params.colorArr].reverse(),
         trendLine_g = params.svg
           .append("g")
           .attr("class", "trend-line-container");
