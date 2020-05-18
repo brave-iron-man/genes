@@ -864,16 +864,10 @@ class AbundanceGradeCurve extends Component {
               groupDetail: groupDetail
             },
             () => {
-              if (
-                res.data.table.plot_data.length == 0 ||
-                JSON.stringify(res.data.table.plot_data[0]) === "{}"
-              ) {
-                message.error("分组或样品数据不满足分析要求");
-              } else {
-                this.resizeChange();
-              }
+              this.resizeChange();
             }
           );
+          this.state.message_tip = false;
         }
       } else {
         message.error(res.data.message);

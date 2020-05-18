@@ -148,42 +148,50 @@ class DifferentialPathway extends Component {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
-      const { chart_columns, margin } = this.state;
-
-      const groupDetail = getGroupMethod(
-        chart_columns.length,
-        20, //每组个数
-        220, //marginRight 向右移动的margin.right
-        200 //addRight 每组加上一个right
-      );
-      const columnLength = chart_columns.length;
-      groupDetail.arr.forEach((item, index) => {
-        if (index == 0) {
-          if (columnLength <= item.all) {
-            margin["right"] = item.marginRight;
-          }
-        } else {
-          if (
-            columnLength > groupDetail.arr[index - 1].all &&
-            columnLength <= item.all
-          ) {
-            margin["right"] = item.marginRight;
-          }
-        }
-      });
-      if (clientWidth != null && clientHeight != null) {
-        this.setState(
-          {
-            width: clientWidth * 0.9,
-            height: (clientHeight - 120) * 1.5,
-            groupDetail: groupDetail
-          },
-          () => {
-            if (!this.state.message_tip) {
-              this.createDifferentialPathway();
+      const { chart_columns, margin, groupArr } = this.state;
+      if (!this.state.message_tip) {
+        const groupDetail = getGroupMethod(
+          chart_columns.length,
+          20, //每组个数
+          220, //marginRight 向右移动的margin.right
+          200 //addRight 每组加上一个right
+        );
+        const columnLength = chart_columns.length;
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (columnLength <= item.all) {
+              margin["right"] = item.marginRight;
+            }
+          } else {
+            if (
+              columnLength > groupDetail.arr[index - 1].all &&
+              columnLength <= item.all
+            ) {
+              margin["right"] = item.marginRight;
             }
           }
-        );
+        });
+        if (clientWidth != null && clientHeight != null) {
+          this.setState(
+            {
+              width: clientWidth * 0.9,
+              // height: (clientHeight - 120) * 1.5,
+              height:
+                margin.top +
+                margin.bottom +
+                (chart_columns.length <= 20
+                  ? chart_columns.length * 15
+                  : 20 * 15) +
+                30 +
+                (groupArr.length <= 20 ? groupArr.length * 15 : 20 * 15) +
+                10,
+              groupDetail: groupDetail
+            },
+            () => {
+              this.createDifferentialPathway();
+            }
+          );
+        }
       }
     }
   };
@@ -885,7 +893,7 @@ class DifferentialPathway extends Component {
       .append("g")
       .attr(
         "transform",
-        `translate(${width - margin.right + 20},${margin.top})`
+        `translate(${width - margin.right + 20},${margin.top + 15})`
       )
       .attr("class", "lengend-container");
 
@@ -977,7 +985,13 @@ class DifferentialPathway extends Component {
 
     let group_legend_container = legend_container
       .append("g")
-      .attr("transform", `translate(0,330)`);
+      .attr(
+        "transform",
+        `translate(0,${
+          (chart_columns.length <= 20 ? chart_columns.length * 15 : 20 * 15) +
+          30
+        })`
+      );
 
     group_legend_container
       .append("g")
@@ -1192,6 +1206,7 @@ class DifferentialPathway extends Component {
               this.getPathwayList();
             }
           );
+          this.state.message_tip = false;
         }
 
         const table_data = res.data.table.table_data || [];

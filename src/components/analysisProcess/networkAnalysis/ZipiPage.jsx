@@ -773,7 +773,7 @@ class ZipiPage extends Component {
             yScaleArr = [],
             sizeArr = [];
           chartData.forEach(item => {
-            groupArr.push(item.group);
+            groupArr.push(item.group ? item.group : "Others");
             xScaleArr.push(item.pi_value);
             yScaleArr.push(item.zi_value);
             sizeArr.push(item.size);
@@ -811,6 +811,7 @@ class ZipiPage extends Component {
               this.resizeChange();
             }
           );
+          this.state.message_tip = false;
         }
 
         const table_data = res.data.table.table_data

@@ -983,6 +983,7 @@ class MetabolicPathway extends Component {
               this.resizeChange();
             }
           );
+          this.state.message_tip = false;
         }
         const table_data = res.data.table.table_data || [];
         const originalResponse = dataReorganization(table_data);

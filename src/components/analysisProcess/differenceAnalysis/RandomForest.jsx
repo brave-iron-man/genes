@@ -889,6 +889,7 @@ class RandomForest extends Component {
               }
             }
           );
+          this.state.message_tip = false;
         }
 
         this.setState(

@@ -861,6 +861,7 @@ class DegreeDistr extends Component {
               this.resizeChange();
             }
           );
+          this.state.message_tip = false;
         }
 
         const table_data = res.data.table.table_data

@@ -1622,6 +1622,7 @@ class HeatMapComponent extends Component {
               }, 500);
             }
           );
+          this.state.message_tip = false;
         }
 
         this.setState(
