@@ -336,7 +336,7 @@ class AlphaIndex extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    const { chartSet, xAxisSet } = this.state;
+    const { chartSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     } else if (obj_name === "xAxisSet") {
