@@ -473,12 +473,7 @@ class AbundanceGradeCurve extends Component {
           .attr("fill", yAxisSet.y_text_color)
           .attr("font-size", yAxisSet.y_text_size)
           .attr("font-family", yAxisSet.y_text_font);
-        g.selectAll(".tick")
-          .filter(function (d, i) {
-            return i !== 0;
-          })
-          .selectAll("line")
-          .attr("stroke", grid_color);
+        g.selectAll(".tick").selectAll("line").attr("stroke", grid_color);
       });
 
     svg
