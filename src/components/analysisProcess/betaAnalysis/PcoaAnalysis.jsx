@@ -352,18 +352,6 @@ class PcoaAnalysis extends Component {
         //   name: "A",
         //   value: ".subsymbol-pca0"
         // },
-        // {
-        //   name: "B",
-        //   value: ".subsymbol-pca1"
-        // },
-        // {
-        //   name: "C",
-        //   value: ".subsymbol-pca2"
-        // },
-        // {
-        //   name: "D",
-        //   value: ".subsymbol-pca3"
-        // }
       ],
       selectLeftSizeArr: [],
       selectLeftValue: "A",
