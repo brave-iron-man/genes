@@ -419,12 +419,21 @@ class ClassificationAnalysis extends Component {
             }
           }
         });
+        const max_y_arr = [];
+        backupDataSource_chart1.forEach(item => {
+          let sum = item.reduce((prev, item) => {
+            return prev + item;
+          }, 0);
+          max_y_arr.push(sum);
+        });
+        const max_y = Math.floor(Math.max(...max_y_arr)) + 2;
         this.setState(
           {
             dataSource_chart: backupDataSource_chart1,
             eventsArr: backupEventsArr1,
             samples: backupSamples1,
-            chartSet: chartSet
+            chartSet: chartSet,
+            max_y: max_y
           },
           () => {
             this.drawChart();
@@ -573,7 +582,7 @@ class ClassificationAnalysis extends Component {
       .padding(0.4);
     const y = d3
       .scaleLinear()
-      .domain([0, 100])
+      .domain([0, chartSet.isOthers ? 100 : this.state.max_y])
       .rangeRound([height - margin.bottom, margin.top]);
 
     svg
