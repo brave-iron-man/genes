@@ -182,27 +182,27 @@ class RandomForest extends Component {
       const { margin, yLines, xLines } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
-        this.setState(
-          {
-            width: Number.parseInt(
-              clientWidth * gride * xLines.length +
-                margin.left +
-                margin.right +
-                Number.parseInt(clientWidth * 0.15)
-            ),
-            height: Number.parseInt(
-              clientWidth * gride * yLines.length + margin.top + margin.bottom
-            ),
-            gridSize_W: Number.parseInt(clientWidth * gride),
-            gridSize_H: Number.parseInt(clientWidth * gride),
-            rect_W: Number.parseInt(clientWidth * 0.15)
-          },
-          () => {
-            if (!this.state.message_tip) {
+        if (!this.state.message_tip) {
+          this.setState(
+            {
+              width: Number.parseInt(
+                clientWidth * gride * xLines.length +
+                  margin.left +
+                  margin.right +
+                  Number.parseInt(clientWidth * 0.15)
+              ),
+              height: Number.parseInt(
+                clientWidth * gride * yLines.length + margin.top + margin.bottom
+              ),
+              gridSize_W: Number.parseInt(clientWidth * gride),
+              gridSize_H: Number.parseInt(clientWidth * gride),
+              rect_W: Number.parseInt(clientWidth * 0.15)
+            },
+            () => {
               this.createHeatMap();
             }
-          }
-        );
+          );
+        }
       }
     }
   };

@@ -178,7 +178,9 @@ class DifferenceAnalysis extends Component {
             height: clientHeight - 130
           },
           () => {
-            this.differenceAnalysis();
+            if (!this.state.message_tip) {
+              this.differenceAnalysis();
+            }
           }
         );
       }
@@ -191,7 +193,9 @@ class DifferenceAnalysis extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (!this.state.message_tip) {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -822,95 +826,101 @@ class DifferenceAnalysis extends Component {
     });
     handleFetchPostJson("imdiv/diff_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const plot_data = [...res.data.table.plot_data];
-        const groupSelect = [];
-        const table_data = [...res.data.table.table_data];
-        const originalResponse = dataReorganization(table_data);
-        plot_data.forEach(item => {
-          groupSelect.push(Object.keys(item).toString());
-        });
-        const chartData = [...plot_data[0][groupSelect[0]]];
-        const allValue = [],
-          allGroup = [],
-          allOtherSpot = [];
-        chartData.forEach(item => {
-          let obj = {};
-          obj["x"] = item.group;
-          obj["y1"] = item.matrix[0];
-          obj["y2"] = item.matrix[1];
-          obj["y3"] = item.matrix[2];
-          obj["y4"] = item.matrix[3];
-          obj["y5"] = item.matrix[4];
-          item["boxValue"] = obj;
-          allGroup.push(item.group);
-          item.matrix.forEach(data => {
-            allValue.push(data);
-          });
-          item.otherSpot.forEach(item => {
-            allOtherSpot.push(item);
-          });
-        });
-
-        const yScale_max_spot = d3.max(allOtherSpot, d => {
-          return d;
-        });
-        const yScale_min_spot = d3.min(allOtherSpot, d => {
-          return d;
-        });
-
-        const yScale_max = d3.max(allValue, d => {
-          return d;
-        });
-        const yScale_min = d3.min(allValue, d => {
-          return d;
-        });
-
-        let yScale_max_last =
-            yScale_max_spot <= yScale_max || allOtherSpot.length == 0
-              ? yScale_max
-              : yScale_max_spot,
-          yScale_min_last =
-            yScale_min_spot >= yScale_min || allOtherSpot.length == 0
-              ? yScale_min
-              : yScale_min_spot;
-
-        const themeSet = this.state.themeSet;
-        if (this.state.isinputValue) {
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
         } else {
-          themeSet["main_title"] = "Distances to " + groupSelect[0];
+          const plot_data = [...res.data.table.plot_data];
+          const groupSelect = [];
+
+          plot_data.forEach(item => {
+            groupSelect.push(Object.keys(item).toString());
+          });
+          const chartData = [...plot_data[0][groupSelect[0]]];
+          const allValue = [],
+            allGroup = [],
+            allOtherSpot = [];
+          chartData.forEach(item => {
+            let obj = {};
+            obj["x"] = item.group;
+            obj["y1"] = item.matrix[0];
+            obj["y2"] = item.matrix[1];
+            obj["y3"] = item.matrix[2];
+            obj["y4"] = item.matrix[3];
+            obj["y5"] = item.matrix[4];
+            item["boxValue"] = obj;
+            allGroup.push(item.group);
+            item.matrix.forEach(data => {
+              allValue.push(data);
+            });
+            item.otherSpot.forEach(item => {
+              allOtherSpot.push(item);
+            });
+          });
+
+          const yScale_max_spot = d3.max(allOtherSpot, d => {
+            return d;
+          });
+          const yScale_min_spot = d3.min(allOtherSpot, d => {
+            return d;
+          });
+
+          const yScale_max = d3.max(allValue, d => {
+            return d;
+          });
+          const yScale_min = d3.min(allValue, d => {
+            return d;
+          });
+
+          let yScale_max_last =
+              yScale_max_spot <= yScale_max || allOtherSpot.length == 0
+                ? yScale_max
+                : yScale_max_spot,
+            yScale_min_last =
+              yScale_min_spot >= yScale_min || allOtherSpot.length == 0
+                ? yScale_min
+                : yScale_min_spot;
+
+          const themeSet = this.state.themeSet;
+          if (this.state.isinputValue) {
+          } else {
+            themeSet["main_title"] = "Distances to " + groupSelect[0];
+          }
+          this.setState(
+            {
+              yScale_max: yScale_max_last,
+              yScale_min: yScale_min_last,
+              allGroup: allGroup,
+              groupSelect: groupSelect,
+              selectValue: groupSelect[0],
+              themeSet: themeSet,
+              plot_data: plot_data,
+              chartData: chartData,
+
+              method: res.data.method,
+              test: res.data.test
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
         }
+        const table_data = res.data.table.table_data || [];
+        const originalResponse = dataReorganization(table_data);
         this.setState(
           {
-            yScale_max: yScale_max_last,
-            yScale_min: yScale_min_last,
-            allGroup: allGroup,
-            groupSelect: groupSelect,
-            selectValue: groupSelect[0],
-            themeSet: themeSet,
-            plot_data: plot_data,
-            chartData: chartData,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             loading: false,
-            reSet: true,
-            method: res.data.method,
-            test: res.data.test
+            reSet: true
           },
           () => {
             this.setState({
               reSet: false
             });
-            if (
-              res.data.table.plot_data.length == 0 ||
-              JSON.stringify(res.data.table.plot_data[0]) === "{}"
-            ) {
-              message.error("分组或样品数据不满足分析要求");
-            } else {
-              this.resizeChange();
-            }
           }
         );
       } else {
@@ -920,81 +930,83 @@ class DifferenceAnalysis extends Component {
   };
 
   groupSelectMethod = value => {
-    const plot_data = this.state.plot_data,
-      groupSelect = this.state.groupSelect;
-    const chartData = [...plot_data[groupSelect.indexOf(value)][value]];
-    const allValue = [],
-      allGroup = [],
-      allOtherSpot = [];
-    chartData.forEach(item => {
-      let obj = {};
-      obj["x"] = item.group;
-      obj["y1"] = item.matrix[0];
-      obj["y2"] = item.matrix[1];
-      obj["y3"] = item.matrix[2];
-      obj["y4"] = item.matrix[3];
-      obj["y5"] = item.matrix[4];
-      item["boxValue"] = obj;
-      allGroup.push(item.group);
-      item.matrix.forEach(data => {
-        allValue.push(data);
+    if (!this.state.message_tip) {
+      const plot_data = this.state.plot_data,
+        groupSelect = this.state.groupSelect;
+      const chartData = [...plot_data[groupSelect.indexOf(value)][value]];
+      const allValue = [],
+        allGroup = [],
+        allOtherSpot = [];
+      chartData.forEach(item => {
+        let obj = {};
+        obj["x"] = item.group;
+        obj["y1"] = item.matrix[0];
+        obj["y2"] = item.matrix[1];
+        obj["y3"] = item.matrix[2];
+        obj["y4"] = item.matrix[3];
+        obj["y5"] = item.matrix[4];
+        item["boxValue"] = obj;
+        allGroup.push(item.group);
+        item.matrix.forEach(data => {
+          allValue.push(data);
+        });
+        item.otherSpot.forEach(item => {
+          allOtherSpot.push(item);
+        });
       });
-      item.otherSpot.forEach(item => {
-        allOtherSpot.push(item);
+      const yScale_max_spot = d3.max(allOtherSpot, d => {
+        return d;
       });
-    });
-    const yScale_max_spot = d3.max(allOtherSpot, d => {
-      return d;
-    });
-    const yScale_min_spot = d3.min(allOtherSpot, d => {
-      return d;
-    });
+      const yScale_min_spot = d3.min(allOtherSpot, d => {
+        return d;
+      });
 
-    const yScale_max = d3.max(allValue, d => {
-      return d;
-    });
-    const yScale_min = d3.min(allValue, d => {
-      return d;
-    });
+      const yScale_max = d3.max(allValue, d => {
+        return d;
+      });
+      const yScale_min = d3.min(allValue, d => {
+        return d;
+      });
 
-    let yScale_max_last =
-        yScale_max_spot <= yScale_max || allOtherSpot.length == 0
-          ? yScale_max
-          : yScale_max_spot,
-      yScale_min_last =
-        yScale_min_spot >= yScale_min || allOtherSpot.length == 0
-          ? yScale_min
-          : yScale_min_spot;
+      let yScale_max_last =
+          yScale_max_spot <= yScale_max || allOtherSpot.length == 0
+            ? yScale_max
+            : yScale_max_spot,
+        yScale_min_last =
+          yScale_min_spot >= yScale_min || allOtherSpot.length == 0
+            ? yScale_min
+            : yScale_min_spot;
 
-    if (this.state.isinputValue) {
-      this.setState(
-        {
-          yScale_max: yScale_max_last,
-          yScale_min: yScale_min_last,
-          allGroup: allGroup,
-          chartData: chartData,
-          selectValue: value
-        },
-        () => {
-          this.resizeChange();
-        }
-      );
-    } else {
-      let themeSet = this.state.themeSet;
-      themeSet["main_title"] = "Distances to " + value;
-      this.setState(
-        {
-          yScale_max: yScale_max_last,
-          yScale_min: yScale_min_last,
-          allGroup: allGroup,
-          chartData: chartData,
-          selectValue: value,
-          themeSet: themeSet
-        },
-        () => {
-          this.resizeChange();
-        }
-      );
+      if (this.state.isinputValue) {
+        this.setState(
+          {
+            yScale_max: yScale_max_last,
+            yScale_min: yScale_min_last,
+            allGroup: allGroup,
+            chartData: chartData,
+            selectValue: value
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        let themeSet = this.state.themeSet;
+        themeSet["main_title"] = "Distances to " + value;
+        this.setState(
+          {
+            yScale_max: yScale_max_last,
+            yScale_min: yScale_min_last,
+            allGroup: allGroup,
+            chartData: chartData,
+            selectValue: value,
+            themeSet: themeSet
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      }
     }
   };
 

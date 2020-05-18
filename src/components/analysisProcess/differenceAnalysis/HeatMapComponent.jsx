@@ -266,20 +266,22 @@ class HeatMapComponent extends Component {
       const { margin, yLines, xLines } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
-        this.setState(
-          {
-            width: Number.parseInt(
-              clientWidth * gride * xLines.length + margin.left + margin.right
-            ),
-            height: Number.parseInt(
-              clientWidth * gride * yLines.length + margin.top + margin.bottom
-            ),
-            gridSize: Number.parseInt(clientWidth * gride)
-          },
-          () => {
-            this.createHeatMap();
-          }
-        );
+        if (!this.state.message_tip) {
+          this.setState(
+            {
+              width: Number.parseInt(
+                clientWidth * gride * xLines.length + margin.left + margin.right
+              ),
+              height: Number.parseInt(
+                clientWidth * gride * yLines.length + margin.top + margin.bottom
+              ),
+              gridSize: Number.parseInt(clientWidth * gride)
+            },
+            () => {
+              this.createHeatMap();
+            }
+          );
+        }
       }
     }
   };
@@ -785,11 +787,11 @@ class HeatMapComponent extends Component {
           `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
         ).style("opacity", "1");
 
-        !that.state.xSelectedArr.includes(stripscript(e.hour)) &&
-          d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "black");
+        !that.state.xSelectedArr.includes(e.hour) &&
+          d3.selectAll(`.x-${stripscript(e.hour)}`).attr("fill", "black");
 
-        !that.state.ySelectedArr.includes(stripscript(e.day)) &&
-          d3.select(`.y-${stripscript(e.day)}`).attr("fill", "black");
+        !that.state.ySelectedArr.includes(e.day) &&
+          d3.selectAll(`.y-${stripscript(e.day)}`).attr("fill", "black");
       })
       .style("fill", d => {
         return colorScale(d.value);
@@ -1586,23 +1588,44 @@ class HeatMapComponent extends Component {
     handleFetchPostJson("imdiv/heatmap_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         let dataJson = res.data.table;
-        let data;
-        let originalResponse = dataReorganization(dataJson.topn);
-        if (dataJson.grouporder) {
-          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        let originalResponse = dataJson.topn
+          ? dataReorganization(dataJson.topn)
+          : dataReorganization([]);
+        if (dataJson.messages) {
+          message.error(dataJson.messages);
+          this.state.message_tip = true;
         } else {
-          data = dataJsonMethod(dataJson);
+          let data;
+          if (dataJson.grouporder) {
+            data = dataJsonMethod(dataJson, dataJson.grouporder);
+          } else {
+            data = dataJsonMethod(dataJson);
+          }
+          this.setState(
+            {
+              yLines: data.yLabel,
+              xLines: data.xLabel,
+              renameArr: data.xLabel,
+              heatMapData: data.heatMapData,
+              colJSON: data.colJSON,
+              rowJSON: data.rowJSON,
+              groupArr: data.groupArr,
+              uniqueArr: data.uniqueArr
+            },
+            () => {
+              this.timer = setTimeout(() => {
+                if (this.state.isFold) {
+                  this.resizeChange(0.02);
+                } else {
+                  this.resizeChange(0.02);
+                }
+              }, 500);
+            }
+          );
         }
+
         this.setState(
           {
-            yLines: data.yLabel,
-            xLines: data.xLabel,
-            renameArr: data.xLabel,
-            heatMapData: data.heatMapData,
-            colJSON: data.colJSON,
-            rowJSON: data.rowJSON,
-            groupArr: data.groupArr,
-            uniqueArr: data.uniqueArr,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -1612,20 +1635,9 @@ class HeatMapComponent extends Component {
             reSet: true
           },
           () => {
-            this.setState(
-              {
-                reSet: false
-              },
-              () => {
-                this.timer = setTimeout(() => {
-                  if (this.state.isFold) {
-                    this.resizeChange(0.02);
-                  } else {
-                    this.resizeChange(0.02);
-                  }
-                }, 500);
-              }
-            );
+            this.setState({
+              reSet: false
+            });
           }
         );
       } else {
@@ -1709,10 +1721,12 @@ class HeatMapComponent extends Component {
     this.setState({
       isFold: value
     });
-    if (value) {
-      this.resizeChange(0.02);
-    } else {
-      this.resizeChange(0.02);
+    if (!this.state.message_tip) {
+      if (value) {
+        this.resizeChange(0.02);
+      } else {
+        this.resizeChange(0.02);
+      }
     }
   };
 

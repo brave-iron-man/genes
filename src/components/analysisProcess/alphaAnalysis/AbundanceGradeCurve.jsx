@@ -17,7 +17,8 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
-  getGroupMethod
+  getGroupMethod,
+  stripscript
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { abundanceGradeCurve_data } from "../../../utils/collapseData";
@@ -136,7 +137,9 @@ class AbundanceGradeCurve extends Component {
             height: clientHeight - 130
           },
           () => {
-            this.createLineCurve();
+            if (!this.state.message_tip) {
+              this.createLineCurve();
+            }
           }
         );
       }
@@ -149,7 +152,9 @@ class AbundanceGradeCurve extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (!this.state.message_tip) {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -562,7 +567,9 @@ class AbundanceGradeCurve extends Component {
         .attr(
           "class",
           `line-detail-${
-            chartSet.display_method === "group" ? item.group : item.name
+            chartSet.display_method === "group"
+              ? stripscript(item.group)
+              : stripscript(item.name)
           }`
         )
         .append("path")
@@ -611,34 +618,42 @@ class AbundanceGradeCurve extends Component {
           const newArr = [];
           if (chartSet.display_method === "group") {
             colorGroupArr.forEach(item => {
-              if (item !== d3.select(this).text()) {
+              if (stripscript(item) !== stripscript(d3.select(this).text())) {
                 newArr.push(item);
               }
             });
           } else {
             samplesArr.forEach(item => {
-              if (item !== d3.select(this).text()) {
+              if (stripscript(item) !== stripscript(d3.select(this).text())) {
                 newArr.push(item);
               }
             });
           }
 
-          d3.selectAll(`.line-detail-${d3.select(this).text()}`).attr(
-            "opacity",
-            1
-          );
+          d3.selectAll(
+            `.line-detail-${stripscript(d3.select(this).text())}`
+          ).attr("opacity", 1);
           newArr.forEach(item => {
-            d3.selectAll(`.line-detail-${item}`).attr("opacity", 0.1);
+            d3.selectAll(`.line-detail-${stripscript(item)}`).attr(
+              "opacity",
+              0.1
+            );
           });
         })
         .on("mouseout", function () {
           if (chartSet.display_method === "group") {
             colorGroupArr.forEach(item => {
-              d3.selectAll(`.line-detail-${item}`).attr("opacity", 1);
+              d3.selectAll(`.line-detail-${stripscript(item)}`).attr(
+                "opacity",
+                1
+              );
             });
           } else {
             samplesArr.forEach(item => {
-              d3.selectAll(`.line-detail-${item}`).attr("opacity", 1);
+              d3.selectAll(`.line-detail-${stripscript(item)}`).attr(
+                "opacity",
+                1
+              );
             });
           }
         });
@@ -778,83 +793,88 @@ class AbundanceGradeCurve extends Component {
   sequence = params => {
     handleFetchPostJson("imdiv/rank_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const chartData = res.data.table.plot_data,
-          newChartData = [],
-          groupArr = [],
-          samplesArr = [];
-        chartData.forEach(item => {
-          item["spot"] = [];
-          groupArr.push(item.group);
-          samplesArr.push(item.name);
-          item.data.forEach((data, index) => {
-            const obj = {};
-            obj["x"] = index;
-            obj["y"] = data;
-            item["spot"].push(obj);
-            newChartData.push(data);
-          });
-        });
-        const colorGroupArr = [...new Set(groupArr)],
-          y_max_value = d3.max(newChartData, d => {
-            return d;
-          }),
-          x_max_value = res.data.table.max_sample;
-
-        const { chartSet, margin } = this.state;
-        let groupDetail, columnLength;
-
-        if (chartSet.display_method === "group") {
-          columnLength = colorGroupArr.length;
-          groupDetail = getGroupMethod(
-            colorGroupArr.length,
-            20, //每组个数
-            80, //marginRight 向右移动的margin.right
-            60 //addRight 每组加上一个right
-          );
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
         } else {
-          columnLength = samplesArr.length;
-          groupDetail = getGroupMethod(
-            samplesArr.length,
-            20, //每组个数
-            80, //marginRight 向右移动的margin.right
-            60 //addRight 每组加上一个right
+          const chartData = res.data.table.plot_data,
+            newChartData = [],
+            groupArr = [],
+            samplesArr = [];
+          chartData.forEach(item => {
+            item["spot"] = [];
+            groupArr.push(item.group);
+            samplesArr.push(item.name);
+            item.data.forEach((data, index) => {
+              const obj = {};
+              obj["x"] = index;
+              obj["y"] = data;
+              item["spot"].push(obj);
+              newChartData.push(data);
+            });
+          });
+          const colorGroupArr = [...new Set(groupArr)],
+            y_max_value = d3.max(newChartData, d => {
+              return d;
+            }),
+            x_max_value = res.data.table.max_sample;
+
+          const { chartSet, margin } = this.state;
+          let groupDetail, columnLength;
+
+          if (chartSet.display_method === "group") {
+            columnLength = colorGroupArr.length;
+            groupDetail = getGroupMethod(
+              colorGroupArr.length,
+              20, //每组个数
+              80, //marginRight 向右移动的margin.right
+              60 //addRight 每组加上一个right
+            );
+          } else {
+            columnLength = samplesArr.length;
+            groupDetail = getGroupMethod(
+              samplesArr.length,
+              20, //每组个数
+              80, //marginRight 向右移动的margin.right
+              60 //addRight 每组加上一个right
+            );
+          }
+          groupDetail.arr.forEach((item, index) => {
+            if (index == 0) {
+              if (columnLength <= item.all) {
+                margin["right"] = item.marginRight;
+              }
+            } else {
+              if (
+                columnLength > groupDetail.arr[index - 1].all &&
+                columnLength <= item.all
+              ) {
+                margin["right"] = item.marginRight;
+              }
+            }
+          });
+
+          this.setState(
+            {
+              x_max_value: x_max_value,
+              y_max_value: y_max_value,
+              colorGroupArr: colorGroupArr,
+              samplesArr: samplesArr,
+              chartData: chartData,
+              groupDetail: groupDetail
+            },
+            () => {
+              if (
+                res.data.table.plot_data.length == 0 ||
+                JSON.stringify(res.data.table.plot_data[0]) === "{}"
+              ) {
+                message.error("分组或样品数据不满足分析要求");
+              } else {
+                this.resizeChange();
+              }
+            }
           );
         }
-        groupDetail.arr.forEach((item, index) => {
-          if (index == 0) {
-            if (columnLength <= item.all) {
-              margin["right"] = item.marginRight;
-            }
-          } else {
-            if (
-              columnLength > groupDetail.arr[index - 1].all &&
-              columnLength <= item.all
-            ) {
-              margin["right"] = item.marginRight;
-            }
-          }
-        });
-
-        this.setState(
-          {
-            x_max_value: x_max_value,
-            y_max_value: y_max_value,
-            colorGroupArr: colorGroupArr,
-            samplesArr: samplesArr,
-            chartData: chartData,
-            groupDetail: groupDetail
-          },
-          () => {
-            if (
-              res.data.table.plot_data.length == 0 ||
-              JSON.stringify(res.data.table.plot_data[0]) === "{}"
-            ) {
-              message.error("分组或样品数据不满足分析要求");
-            } else {
-              this.resizeChange();
-            }
-          }
-        );
       } else {
         message.error(res.data.message);
       }

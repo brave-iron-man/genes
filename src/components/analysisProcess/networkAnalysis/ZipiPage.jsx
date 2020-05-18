@@ -540,7 +540,7 @@ class ZipiPage extends Component {
       .enter()
       .append("circle")
       .attr("class", d => {
-        return `circle-details-${stripscript(d.group)}`;
+        return `circle-details-${stripscript(d.group ? d.group : "Others")}`;
       })
       .attr("cx", d => {
         return xScale(d.pi_value);
@@ -552,7 +552,9 @@ class ZipiPage extends Component {
         return (d.size * max_r) / max_size;
       })
       .attr("fill", d => {
-        return valueArr[chartSet.color_name][groupArr.indexOf(d.group)];
+        return valueArr[chartSet.color_name][
+          groupArr.indexOf(d.group ? d.group : "Others")
+        ];
       })
       .attr("cursor", "pointer")
       .on("mouseover", function (e) {
