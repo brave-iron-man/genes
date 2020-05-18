@@ -161,6 +161,7 @@ class RandomForest extends Component {
       renameVisible: false,
       updateing: false
     };
+    this.timer = null;
   }
 
   componentDidMount() {
@@ -357,6 +358,7 @@ class RandomForest extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    clearTimeout(this.timer);
   }
 
   createHeatMap = () => {
@@ -576,13 +578,15 @@ class RandomForest extends Component {
       d3.min(heatMapData, d => {
         return d.value;
       }),
-      (d3.min(heatMapData, d => {
-        return d.value;
-      }) +
-        d3.max(heatMapData, d => {
-          return d.value;
-        })) /
-        2,
+      this.state.scale == "col" || this.state.scale == "row"
+        ? 0
+        : (d3.min(heatMapData, d => {
+            return d.value;
+          }) +
+            d3.max(heatMapData, d => {
+              return d.value;
+            })) /
+          2,
       d3.max(heatMapData, d => {
         return d.value;
       })
@@ -882,11 +886,13 @@ class RandomForest extends Component {
               rectScaleMax: rectScaleMax
             },
             () => {
-              if (this.state.isFold) {
-                this.resizeChange(0.015);
-              } else {
-                this.resizeChange(0.02);
-              }
+              this.timer = setTimeout(() => {
+                if (this.state.isFold) {
+                  this.resizeChange(0.015);
+                } else {
+                  this.resizeChange(0.02);
+                }
+              }, 500);
             }
           );
           this.state.message_tip = false;
