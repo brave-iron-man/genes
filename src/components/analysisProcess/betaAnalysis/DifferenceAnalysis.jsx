@@ -124,7 +124,8 @@ class DifferenceAnalysis extends Component {
       loading: false,
       reSet: false,
       updateing: false,
-      isFold: false
+      isFold: false,
+      isTree: true
     };
   }
 
@@ -132,6 +133,37 @@ class DifferenceAnalysis extends Component {
     window.addEventListener("resize", this.resizeChange);
     this.sequence({
       project_id: this.state.project_id
+    });
+
+    handleFetchPostJson(processApi.tree, {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        let isTreeArr = [];
+        res.data.table.forEach(item => {
+          if (item.name === "unrooted_tree.tre" && item.url !== null) {
+            isTreeArr.push(item.name);
+          }
+          if (item.name === "rooted_tree.tre" && item.url !== null) {
+            isTreeArr.push(item.name);
+          }
+        });
+
+        if (
+          isTreeArr.indexOf("unrooted_tree.tre") !== -1 &&
+          isTreeArr.indexOf("rooted_tree.tre") !== -1
+        ) {
+          this.setState({
+            isTree: true
+          });
+        } else {
+          this.setState({
+            isTree: false
+          });
+        }
+      } else {
+        message.error(res.data.message);
+      }
     });
   }
 
@@ -1152,12 +1184,16 @@ class DifferenceAnalysis extends Component {
 
                     <SelectAnalysisComponent
                       value={method}
-                      selectOptionsArr={[
-                        "jaccard",
-                        "bray_curtis",
-                        "unweighted_unifrac",
-                        "weighted_unifrac"
-                      ]}
+                      selectOptionsArr={
+                        this.state.isTree
+                          ? [
+                              "jaccard",
+                              "bray_curtis",
+                              "unweighted_unifrac",
+                              "weighted_unifrac"
+                            ]
+                          : ["jaccard", "bray_curtis"]
+                      }
                       labelName="距离算法"
                       selectChange={value => this.selectChange("method", value)}
                       isValue={true}
