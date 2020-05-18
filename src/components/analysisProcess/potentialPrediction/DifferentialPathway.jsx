@@ -148,40 +148,50 @@ class DifferentialPathway extends Component {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
-      const { chart_columns, margin } = this.state;
-
-      const groupDetail = getGroupMethod(
-        chart_columns.length,
-        20, //每组个数
-        220, //marginRight 向右移动的margin.right
-        200 //addRight 每组加上一个right
-      );
-      const columnLength = chart_columns.length;
-      groupDetail.arr.forEach((item, index) => {
-        if (index == 0) {
-          if (columnLength <= item.all) {
-            margin["right"] = item.marginRight;
-          }
-        } else {
-          if (
-            columnLength > groupDetail.arr[index - 1].all &&
-            columnLength <= item.all
-          ) {
-            margin["right"] = item.marginRight;
-          }
-        }
-      });
-      if (clientWidth != null && clientHeight != null) {
-        this.setState(
-          {
-            width: clientWidth * 0.9,
-            height: (clientHeight - 120) * 1.5,
-            groupDetail: groupDetail
-          },
-          () => {
-            this.createDifferentialPathway();
-          }
+      const { chart_columns, margin, groupArr } = this.state;
+      if (!this.state.message_tip) {
+        const groupDetail = getGroupMethod(
+          chart_columns.length,
+          20, //每组个数
+          220, //marginRight 向右移动的margin.right
+          200 //addRight 每组加上一个right
         );
+        const columnLength = chart_columns.length;
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (columnLength <= item.all) {
+              margin["right"] = item.marginRight;
+            }
+          } else {
+            if (
+              columnLength > groupDetail.arr[index - 1].all &&
+              columnLength <= item.all
+            ) {
+              margin["right"] = item.marginRight;
+            }
+          }
+        });
+        if (clientWidth != null && clientHeight != null) {
+          this.setState(
+            {
+              width: clientWidth * 0.9,
+              // height: (clientHeight - 120) * 1.5,
+              height:
+                margin.top +
+                margin.bottom +
+                (chart_columns.length <= 20
+                  ? chart_columns.length * 15
+                  : 20 * 15) +
+                30 +
+                (groupArr.length <= 20 ? groupArr.length * 15 : 20 * 15) +
+                10,
+              groupDetail: groupDetail
+            },
+            () => {
+              this.createDifferentialPathway();
+            }
+          );
+        }
       }
     }
   };
@@ -192,7 +202,9 @@ class DifferentialPathway extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (!this.state.message_tip) {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -881,7 +893,7 @@ class DifferentialPathway extends Component {
       .append("g")
       .attr(
         "transform",
-        `translate(${width - margin.right + 20},${margin.top})`
+        `translate(${width - margin.right + 20},${margin.top + 15})`
       )
       .attr("class", "lengend-container");
 
@@ -973,7 +985,13 @@ class DifferentialPathway extends Component {
 
     let group_legend_container = legend_container
       .append("g")
-      .attr("transform", `translate(0,330)`);
+      .attr(
+        "transform",
+        `translate(0,${
+          (chart_columns.length <= 20 ? chart_columns.length * 15 : 20 * 15) +
+          30
+        })`
+      );
 
     group_legend_container
       .append("g")
@@ -1129,57 +1147,72 @@ class DifferentialPathway extends Component {
     });
     handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const table_data = [...res.data.table.table_data];
-        const chartData = [...res.data.table.plot_data];
-        const chart_columns = [...chartData[0].matrix[0]],
-          samples = [],
-          newDataArr = [],
-          groupArr = [],
-          groupName = [],
-          groupAndSamples = [];
-        const originalResponse = dataReorganization(table_data);
-        chart_columns.splice(0, 1);
-        chartData.forEach(item => {
-          let obj = {};
-          obj["group"] = item.group;
-          obj["length"] = item.matrix ? item.matrix.length - 1 : 0;
-          groupArr.push(obj);
-          item.matrix.forEach((data, index) => {
-            let object = [];
-            if (index !== 0) {
-              samples.push(data[0]);
-              let dataBackup = [...data];
-              dataBackup.splice(0, 1);
-              newDataArr.push(dataBackup);
-              groupName.push(item.group);
-              object["sample"] = data[0];
-              object["group"] = item.group;
-              groupAndSamples.push(object);
-            }
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
+        } else {
+          const chartData = [...res.data.table.plot_data];
+          const chart_columns = [...chartData[0].matrix[0]],
+            samples = [],
+            newDataArr = [],
+            groupArr = [],
+            groupName = [],
+            groupAndSamples = [];
+          chart_columns.splice(0, 1);
+          chartData.forEach(item => {
+            let obj = {};
+            obj["group"] = item.group;
+            obj["length"] = item.matrix ? item.matrix.length - 1 : 0;
+            groupArr.push(obj);
+            item.matrix.forEach((data, index) => {
+              let object = [];
+              if (index !== 0) {
+                samples.push(data[0]);
+                let dataBackup = [...data];
+                dataBackup.splice(0, 1);
+                newDataArr.push(dataBackup);
+                groupName.push(item.group);
+                object["sample"] = data[0];
+                object["group"] = item.group;
+                groupAndSamples.push(object);
+              }
+            });
           });
-        });
 
-        const sumArr = [];
-        newDataArr.forEach(item => {
-          let sum = item.reduce(function (prev, cur) {
-            return prev + cur;
-          }, 0);
-          sumArr.push(sum);
-        });
-        const maxScale = d3.max(sumArr, item => {
-          return item;
-        });
+          const sumArr = [];
+          newDataArr.forEach(item => {
+            let sum = item.reduce(function (prev, cur) {
+              return prev + cur;
+            }, 0);
+            sumArr.push(sum);
+          });
+          const maxScale = d3.max(sumArr, item => {
+            return item;
+          });
 
+          this.setState(
+            {
+              samples: samples,
+              chart_columns: chart_columns,
+              newDataArr: newDataArr,
+              maxScale: maxScale,
+              groupArr: groupArr,
+              groupName: [...new Set(groupName)],
+              groupAndSamples: groupAndSamples,
+              chartData: chartData
+            },
+            () => {
+              this.resizeChange();
+              this.getPathwayList();
+            }
+          );
+          this.state.message_tip = false;
+        }
+
+        const table_data = res.data.table.table_data || [];
+        const originalResponse = dataReorganization(table_data);
         this.setState(
           {
-            samples: samples,
-            chart_columns: chart_columns,
-            newDataArr: newDataArr,
-            maxScale: maxScale,
-            groupArr: groupArr,
-            groupName: [...new Set(groupName)],
-            groupAndSamples: groupAndSamples,
-            chartData: chartData,
             loading: false,
             reSet: true,
             columns: originalResponse.columns,
@@ -1192,15 +1225,6 @@ class DifferentialPathway extends Component {
             this.setState({
               reSet: false
             });
-            if (
-              res.data.table.plot_data.length == 0 ||
-              JSON.stringify(res.data.table.plot_data[0]) === "{}"
-            ) {
-              message.error("分组或样品数据不满足分析要求");
-            } else {
-              this.resizeChange();
-            }
-            this.getPathwayList();
           }
         );
       } else {

@@ -140,7 +140,9 @@ class SparseCurve extends Component {
             height: clientHeight - 130
           },
           () => {
-            this.createSparseCurve();
+            if (!this.state.message_tip) {
+              this.createSparseCurve();
+            }
           }
         );
       }
@@ -153,7 +155,9 @@ class SparseCurve extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (!this.state.message_tip) {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -902,87 +906,86 @@ class SparseCurve extends Component {
     });
     handleFetchPostJson("imdiv/rare_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const chartData = res.data.table;
-        const margin = this.state.margin;
-        const depthArr = [],
-          valueArr = [];
-        chartData.forEach(item => {
-          item["lineValue"] = [];
-          item["boxValue"] = [];
-          item.matrix.forEach(data => {
-            const obj = {},
-              box_obj = {};
-            obj["x"] = data[0];
-            obj["y"] = data[3];
-            box_obj["x"] = data[0];
-            box_obj["y1"] = data[5];
-            box_obj["y2"] = data[4];
-            box_obj["y3"] = data[3];
-            box_obj["y4"] = data[2];
-            box_obj["y5"] = data[1];
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
+        } else {
+          const chartData = res.data.table;
+          const margin = this.state.margin;
+          const depthArr = [],
+            valueArr = [];
+          chartData.forEach(item => {
+            item["lineValue"] = [];
+            item["boxValue"] = [];
+            item.matrix.forEach(data => {
+              const obj = {},
+                box_obj = {};
+              obj["x"] = data[0];
+              obj["y"] = data[3];
+              box_obj["x"] = data[0];
+              box_obj["y1"] = data[5];
+              box_obj["y2"] = data[4];
+              box_obj["y3"] = data[3];
+              box_obj["y4"] = data[2];
+              box_obj["y5"] = data[1];
 
-            item["lineValue"].push(obj);
-            item["boxValue"].push(box_obj);
-            depthArr.push(data[0]);
-            data.forEach((d, index) => {
-              if (index !== 0) {
-                valueArr.push(d);
-              }
+              item["lineValue"].push(obj);
+              item["boxValue"].push(box_obj);
+              depthArr.push(data[0]);
+              data.forEach((d, index) => {
+                if (index !== 0) {
+                  valueArr.push(d);
+                }
+              });
             });
           });
-        });
 
-        const x_max_value = d3.max(depthArr, d => {
-          return d;
-        });
-        const y_max_value = d3.max(valueArr, d => {
-          return d;
-        });
-        const y_min_value = d3.min(valueArr, d => {
-          return d;
-        });
+          const x_max_value = d3.max(depthArr, d => {
+            return d;
+          });
+          const y_max_value = d3.max(valueArr, d => {
+            return d;
+          });
+          const y_min_value = d3.min(valueArr, d => {
+            return d;
+          });
 
-        const groupDetail = getGroupMethod(
-          chartData.length,
-          20, //每组个数
-          90, //marginRight 向右移动的margin.right
-          100 //addRight 每组加上一个right
-        );
-        const columnLength = chartData.length;
-        groupDetail.arr.forEach((item, index) => {
-          if (index == 0) {
-            if (columnLength <= item.all) {
-              margin["right"] = item.marginRight;
-            }
-          } else {
-            if (
-              columnLength > groupDetail.arr[index - 1].all &&
-              columnLength <= item.all
-            ) {
-              margin["right"] = item.marginRight;
-            }
-          }
-        });
-
-        this.setState(
-          {
-            x_max_value: x_max_value,
-            y_max_value: y_max_value,
-            y_min_value: y_min_value,
-            chartData: chartData,
-            groupDetail: groupDetail
-          },
-          () => {
-            if (
-              res.data.table == 0 ||
-              JSON.stringify(res.data.table) === "{}"
-            ) {
-              message.error("分组或样品数据不满足分析要求");
+          const groupDetail = getGroupMethod(
+            chartData.length,
+            20, //每组个数
+            90, //marginRight 向右移动的margin.right
+            100 //addRight 每组加上一个right
+          );
+          const columnLength = chartData.length;
+          groupDetail.arr.forEach((item, index) => {
+            if (index == 0) {
+              if (columnLength <= item.all) {
+                margin["right"] = item.marginRight;
+              }
             } else {
+              if (
+                columnLength > groupDetail.arr[index - 1].all &&
+                columnLength <= item.all
+              ) {
+                margin["right"] = item.marginRight;
+              }
+            }
+          });
+
+          this.setState(
+            {
+              x_max_value: x_max_value,
+              y_max_value: y_max_value,
+              y_min_value: y_min_value,
+              chartData: chartData,
+              groupDetail: groupDetail
+            },
+            () => {
               this.resizeChange();
             }
-          }
-        );
+          );
+          this.state.message_tip = false;
+        }
       } else {
         message.error(res.data.message);
       }

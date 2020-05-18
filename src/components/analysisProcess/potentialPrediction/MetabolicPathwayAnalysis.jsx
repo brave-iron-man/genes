@@ -178,7 +178,9 @@ class MetabolicPathwayAnalysis extends Component {
             rightRectWidth: clientWidth * 0.2
           },
           () => {
-            this.createMetabolicPathway();
+            if (!this.state.message_tip) {
+              this.createMetabolicPathway();
+            }
           }
         );
       }
@@ -191,12 +193,7 @@ class MetabolicPathwayAnalysis extends Component {
         isFold: value
       },
       () => {
-        if (
-          this.state.chartData.length == 0 ||
-          JSON.stringify(this.state.chartData[0]) === "{}"
-        ) {
-          // message.error("分组或样品数据不满足分析要求");
-        } else {
+        if (!this.state.message_tip) {
           this.resizeChange();
         }
       }
@@ -883,82 +880,89 @@ class MetabolicPathwayAnalysis extends Component {
     });
     handleFetchPostJson("imdiv/pathcom_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const metabolicPathwayAnalysisData =
-          [...res.data.table.plot_data] || [];
-        const table_data = [...res.data.table.table_data];
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
+        } else {
+          const metabolicPathwayAnalysisData =
+            [...res.data.table.plot_data] || [];
+
+          let allNameLengthArr = [],
+            allValueArr = [],
+            leftWidth = 0,
+            minScale = 0,
+            maxScale = 0,
+            allNameArr = [],
+            groupArr = [];
+          metabolicPathwayAnalysisData.forEach(item => {
+            let obj = {};
+            allNameLengthArr.push(item.name ? item.name.length : 0);
+            allNameArr.push(item.name);
+            obj["group"] = item.group;
+            obj["value"] = item.value;
+            obj["name"] = item.name;
+            obj["description"] = item.description ? item.description : "";
+            allValueArr.push(obj);
+            groupArr.push(item.group);
+          });
+
+          leftWidth = d3.max(allNameLengthArr, d => {
+            return d;
+          });
+
+          minScale = d3.min(allValueArr, d => {
+            return d.value;
+          });
+
+          maxScale = d3.max(allValueArr, d => {
+            return d.value;
+          });
+
+          this.setState(
+            {
+              leftWidth: leftWidth * this.state.maxLength_num,
+              minScale: Math.round(minScale),
+              maxScale: Math.floor(maxScale),
+              chartData: metabolicPathwayAnalysisData,
+              rightRectHeight: this.state.barHeight * allValueArr.length + 4,
+              allNameArr: allNameArr,
+              allValueArr: allValueArr,
+              groupArr: [...new Set(groupArr)],
+              base_record:
+                res.data.base_record == null ? "origin" : res.data.base_record,
+              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
+              grp_down: res.data.grp_down,
+              grp_up: res.data.grp_up
+            },
+            () => {
+              this.resizeChange();
+              this.getTreatData(
+                res.data.base_record,
+                res.data.base_record == null ||
+                  res.data.base_record === "origin"
+                  ? "origin"
+                  : "select"
+              );
+            }
+          );
+          this.state.message_tip = false;
+        }
+        const table_data = res.data.table.table_data || [];
         const originalResponse = dataReorganization(table_data);
-        let allNameLengthArr = [],
-          allValueArr = [],
-          leftWidth = 0,
-          minScale = 0,
-          maxScale = 0,
-          allNameArr = [],
-          groupArr = [];
-        metabolicPathwayAnalysisData.forEach(item => {
-          let obj = {};
-          allNameLengthArr.push(item.name ? item.name.length : 0);
-          allNameArr.push(item.name);
-          obj["group"] = item.group;
-          obj["value"] = item.value;
-          obj["name"] = item.name;
-          obj["description"] = item.description ? item.description : "";
-          allValueArr.push(obj);
-          groupArr.push(item.group);
-        });
-
-        leftWidth = d3.max(allNameLengthArr, d => {
-          return d;
-        });
-
-        minScale = d3.min(allValueArr, d => {
-          return d.value;
-        });
-
-        maxScale = d3.max(allValueArr, d => {
-          return d.value;
-        });
-
         this.setState(
           {
-            loading: false,
-            reSet: true,
-            leftWidth: leftWidth * this.state.maxLength_num,
-            minScale: Math.round(minScale),
-            maxScale: Math.floor(maxScale),
-            chartData: metabolicPathwayAnalysisData,
-            rightRectHeight: this.state.barHeight * allValueArr.length + 4,
-            allNameArr: allNameArr,
-            allValueArr: allValueArr,
-            groupArr: [...new Set(groupArr)],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            base_record:
-              res.data.base_record == null ? "origin" : res.data.base_record,
-            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
-            grp_down: res.data.grp_down,
-            grp_up: res.data.grp_up
+            loading: false,
+            reSet: true
           },
           () => {
             this.setState({
               reSet: false
             });
-            if (
-              res.data.table.plot_data.length == 0 ||
-              JSON.stringify(res.data.table.plot_data[0]) === "{}"
-            ) {
-              message.error("分组或样品数据不满足分析要求");
-            } else {
-              this.resizeChange();
-            }
-            this.getTreatData(
-              res.data.base_record,
-              res.data.base_record == null || res.data.base_record === "origin"
-                ? "origin"
-                : "select"
-            );
           }
         );
       } else {

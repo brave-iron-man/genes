@@ -161,42 +161,44 @@ class MetabolicPathway extends Component {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
-      const {
-        newChartData,
-        chartData,
-        margin,
-        cellHeight,
-        lineHeight,
-        scale_arr,
-        maxLength,
-        maxLength_num,
-        groupTextMaxLength
-      } = this.state;
-      if (clientWidth != null && clientHeight != null) {
-        this.setState(
-          {
-            width:
-              clientWidth * 0.1 * scale_arr.length +
-              margin.left +
-              margin.right +
-              maxLength * maxLength_num +
-              groupTextMaxLength,
-            height:
-              newChartData.length * lineHeight +
-              newChartData.length * cellHeight +
-              chartData.length * cellHeight +
-              (chartData.length - 1) * cellHeight +
-              margin.top +
-              margin.bottom,
-            scale_num:
-              this.state.types == "abund"
-                ? clientWidth * 0.05
-                : clientWidth * 0.09
-          },
-          () => {
-            this.creatMetabolicPathway();
-          }
-        );
+      if (!this.state.message_tip) {
+        const {
+          newChartData,
+          chartData,
+          margin,
+          cellHeight,
+          lineHeight,
+          scale_arr,
+          maxLength,
+          maxLength_num,
+          groupTextMaxLength
+        } = this.state;
+        if (clientWidth != null && clientHeight != null) {
+          this.setState(
+            {
+              width:
+                clientWidth * 0.1 * scale_arr.length +
+                margin.left +
+                margin.right +
+                maxLength * maxLength_num +
+                groupTextMaxLength,
+              height:
+                newChartData.length * lineHeight +
+                newChartData.length * cellHeight +
+                chartData.length * cellHeight +
+                (chartData.length - 1) * cellHeight +
+                margin.top +
+                margin.bottom,
+              scale_num:
+                this.state.types == "abund"
+                  ? clientWidth * 0.05
+                  : clientWidth * 0.09
+            },
+            () => {
+              this.creatMetabolicPathway();
+            }
+          );
+        }
       }
     }
   };
@@ -207,7 +209,9 @@ class MetabolicPathway extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (!this.state.message_tip) {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -899,79 +903,92 @@ class MetabolicPathway extends Component {
     });
     handleFetchPostJson("imdiv/path_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        const table_data = [...res.data.table.table_data];
-        const chartData = [...res.data.table.plot_data] || [];
-        const originalResponse = dataReorganization(table_data);
-        const xAxisSet = this.state.xAxisSet;
-        const newChartData = [],
-          allValueArr = [],
-          groupText = [];
-        chartData.forEach(item => {
-          item.detail.forEach(data => {
-            newChartData.push(data.value);
-            allValueArr.push(data.name ? data.name.length : 0);
-            groupText.push(item.group ? item.group.length : 0);
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
+        } else {
+          const chartData = [...res.data.table.plot_data] || [];
+          const xAxisSet = this.state.xAxisSet;
+          const newChartData = [],
+            allValueArr = [],
+            groupText = [];
+          chartData.forEach(item => {
+            item.detail.forEach(data => {
+              newChartData.push(data.value);
+              allValueArr.push(data.name ? data.name.length : 0);
+              groupText.push(item.group ? item.group.length : 0);
+            });
           });
-        });
 
-        const num = d3.max(newChartData, d => {
-          return d;
-        });
-        const maxLength = d3.max(allValueArr, d => {
-          return d;
-        });
-        const groupTextMaxLength = d3.max(groupText, d => {
-          return d;
-        });
-        let scale_other = 0;
-        if (num > 100000) {
-          scale_other = 40000;
-        } else if (num <= 100000 && num >= 50000) {
-          scale_other = 20000;
-        } else if (num < 50000 && num >= 10000) {
-          scale_other = 6000;
-        } else if (num < 10000 && num >= 1000) {
-          scale_other = 1000;
-        } else if (num >= 200 && num < 1000) {
-          scale_other = 100;
-        } else if (num < 200 && num >= 60) {
-          scale_other = 50;
-        } else if (num >= 20 && num < 60) {
-          scale_other = 10;
-        } else {
-          scale_other = 5;
-        }
-
-        //求出刻度的最大值
-        const scale_max = Math.floor(num / scale_other) * scale_other;
-        //求出所有被五整除的数字
-        const scale_arr = [];
-        for (let i = 0; i <= scale_max; i++) {
-          if (i % scale_other == 0) {
-            scale_arr.push(i);
+          const num = d3.max(newChartData, d => {
+            return d;
+          });
+          const maxLength = d3.max(allValueArr, d => {
+            return d;
+          });
+          const groupTextMaxLength = d3.max(groupText, d => {
+            return d;
+          });
+          let scale_other = 0;
+          if (num > 100000) {
+            scale_other = 40000;
+          } else if (num <= 100000 && num >= 50000) {
+            scale_other = 20000;
+          } else if (num < 50000 && num >= 10000) {
+            scale_other = 6000;
+          } else if (num < 10000 && num >= 1000) {
+            scale_other = 1000;
+          } else if (num >= 200 && num < 1000) {
+            scale_other = 100;
+          } else if (num < 200 && num >= 60) {
+            scale_other = 50;
+          } else if (num >= 20 && num < 60) {
+            scale_other = 10;
+          } else {
+            scale_other = 5;
           }
-        }
 
-        if (res.data.method == "abund") {
-          xAxisSet["x_title"] = "Relative Abundance";
-          this.state.types = "abund";
-        } else {
-          xAxisSet["x_title"] = "Count";
-          this.state.types = "counts";
-        }
+          //求出刻度的最大值
+          const scale_max = Math.floor(num / scale_other) * scale_other;
+          //求出所有被五整除的数字
+          const scale_arr = [];
+          for (let i = 0; i <= scale_max; i++) {
+            if (i % scale_other == 0) {
+              scale_arr.push(i);
+            }
+          }
 
+          if (res.data.method == "abund") {
+            xAxisSet["x_title"] = "Relative Abundance";
+            this.state.types = "abund";
+          } else {
+            xAxisSet["x_title"] = "Count";
+            this.state.types = "counts";
+          }
+
+          this.setState(
+            {
+              base_record:
+                res.data.base_record == null ? "origin" : res.data.base_record,
+              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
+              method: res.data.method,
+              scale_arr: scale_arr,
+              newChartData: newChartData,
+              maxLength: maxLength,
+              scale_max: scale_max,
+              groupTextMaxLength: groupTextMaxLength * 8,
+              chartData: [...res.data.table.plot_data]
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+          this.state.message_tip = false;
+        }
+        const table_data = res.data.table.table_data || [];
+        const originalResponse = dataReorganization(table_data);
         this.setState(
           {
-            base_record:
-              res.data.base_record == null ? "origin" : res.data.base_record,
-            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
-            method: res.data.method,
-            scale_arr: scale_arr,
-            newChartData: newChartData,
-            maxLength: maxLength,
-            scale_max: scale_max,
-            groupTextMaxLength: groupTextMaxLength * 8,
-            chartData: [...res.data.table.plot_data],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -984,14 +1001,6 @@ class MetabolicPathway extends Component {
             this.setState({
               reSet: false
             });
-            if (
-              res.data.table.plot_data.length == 0 ||
-              JSON.stringify(res.data.table.plot_data[0]) === "{}"
-            ) {
-              message.error("分组或样品数据不满足分析要求");
-            } else {
-              this.resizeChange();
-            }
           }
         );
       } else {

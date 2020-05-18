@@ -426,7 +426,10 @@ class ClassificationAnalysis extends Component {
           }, 0);
           max_y_arr.push(sum);
         });
-        const max_y = Math.floor(Math.max(...max_y_arr)) + 2;
+        const max_y =
+          Math.floor(Math.max(...max_y_arr)) == 100
+            ? Math.floor(Math.max(...max_y_arr))
+            : Math.floor(Math.max(...max_y_arr)) + 2;
         this.setState(
           {
             dataSource_chart: backupDataSource_chart1,
@@ -1141,79 +1144,92 @@ class ClassificationAnalysis extends Component {
     });
     handleFetchPostJson("imdiv/taxa_com_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        let plot_data = [...res.data.table.plot_data.dataSource];
-        let originalResponse = dataReorganization([
-          ...res.data.table.table_data
-        ]);
-        let plot_data1 = [],
-          plot_data2 = [];
-        plot_data.forEach(item => {
-          let obj1 = [],
-            obj2 = [];
-          item.forEach(data => {
-            obj1.push(data);
-            obj2.push(data);
+        if (res.data.table.messages) {
+          message.error(res.data.table.messages);
+          this.state.message_tip = true;
+        } else {
+          let plot_data = [...res.data.table.plot_data.dataSource];
+          let plot_data1 = [],
+            plot_data2 = [];
+          plot_data.forEach(item => {
+            let obj1 = [],
+              obj2 = [];
+            item.forEach(data => {
+              obj1.push(data);
+              obj2.push(data);
+            });
+            plot_data1.push(obj1);
+            plot_data2.push(obj2);
           });
-          plot_data1.push(obj1);
-          plot_data2.push(obj2);
-        });
-        let dataSource_chart = dataConversion([...plot_data1]);
-        let down_table = res.data.table.down_table;
-        let qzv_url;
-        this.state.chartSet["isOthers"] = true;
-        down_table.forEach(item => {
-          if (item.down_format === "qzv") {
-            qzv_url = item.down_url;
-          }
-        });
+          let dataSource_chart = dataConversion([...plot_data1]);
+          let down_table = res.data.table.down_table;
+          let qzv_url;
+          this.state.chartSet["isOthers"] = true;
+          down_table.forEach(item => {
+            if (item.down_format === "qzv") {
+              qzv_url = item.down_url;
+            }
+          });
 
-        const groupDetail = getGroupMethod(
-          res.data.table.plot_data.columns.length,
-          21,
-          220,
-          100
+          const groupDetail = getGroupMethod(
+            res.data.table.plot_data.columns.length,
+            21,
+            220,
+            100
+          );
+          const margin = this.state.margin;
+          const columnLength = res.data.table.plot_data
+            ? res.data.table.plot_data.columns.length
+            : 0;
+          groupDetail.arr.forEach((item, index) => {
+            if (index == 0) {
+              if (columnLength <= item.all) {
+                margin["right"] = item.marginRight;
+              }
+            } else {
+              if (
+                columnLength > groupDetail.arr[index - 1].all &&
+                columnLength <= item.all
+              ) {
+                margin["right"] = item.marginRight;
+              }
+            }
+          });
+          this.setState(
+            {
+              columns_chart: [...res.data.table.plot_data.samples],
+              samples: [...res.data.table.plot_data.columns],
+              dataSource_chart: [...dataSource_chart],
+              eventsArr: [...res.data.table.plot_data.columns],
+              renameArr: [...res.data.table.plot_data.samples],
+              backupSamples: [...res.data.table.plot_data.columns],
+              backupEventsArr: [...res.data.table.plot_data.columns],
+              backupDataSource_chart: [...dataSource_chart],
+              plot_data_backup: [...plot_data2],
+              qzv_url: qzv_url,
+              groupDetail: groupDetail
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+          this.state.message_tip = false;
+        }
+
+        let originalResponse = dataReorganization(
+          res.data.table.table_data || []
         );
-        const margin = this.state.margin;
-        const columnLength = res.data.table.plot_data
-          ? res.data.table.plot_data.columns.length
-          : 0;
-        groupDetail.arr.forEach((item, index) => {
-          if (index == 0) {
-            if (columnLength <= item.all) {
-              margin["right"] = item.marginRight;
-            }
-          } else {
-            if (
-              columnLength > groupDetail.arr[index - 1].all &&
-              columnLength <= item.all
-            ) {
-              margin["right"] = item.marginRight;
-            }
-          }
-        });
         this.setState(
           {
-            columns_chart: [...res.data.table.plot_data.samples],
-            samples: [...res.data.table.plot_data.columns],
-            dataSource_chart: [...dataSource_chart],
-            eventsArr: [...res.data.table.plot_data.columns],
-            renameArr: [...res.data.table.plot_data.samples],
-            backupSamples: [...res.data.table.plot_data.columns],
-            backupEventsArr: [...res.data.table.plot_data.columns],
-            backupDataSource_chart: [...dataSource_chart],
-            plot_data_backup: [...plot_data2],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            qzv_url: qzv_url,
             loading: false,
-            reSet: true,
-            groupDetail: groupDetail
+            reSet: true
           },
           () => {
-            this.resizeChange();
             this.setState({
               reSet: false
             });

@@ -758,6 +758,7 @@ class CreateNetwork extends Component {
               this.resizeChange();
             }
           );
+          this.state.message_tip = false;
         }
       } else {
         message.error(res.data.message);
