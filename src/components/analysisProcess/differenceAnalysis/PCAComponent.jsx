@@ -218,6 +218,31 @@ let lineShapeArr = [
     )
   }
 ];
+const symbolR = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const realR = {
+  1: 10,
+  2: 20,
+  3: 30,
+  4: 40,
+  5: 50,
+  6: 60,
+  7: 70,
+  8: 80,
+  9: 90,
+  10: 100
+};
+const hoverR = {
+  1: 15,
+  2: 30,
+  3: 45,
+  4: 60,
+  5: 75,
+  6: 90,
+  7: 105,
+  8: 120,
+  9: 135,
+  10: 150
+};
 let chartSetObj = {
   color_name: "first_color",
   xValue: "PC1",
@@ -340,6 +365,8 @@ class PcoaAnalysis extends Component {
       selectLeftArr: [],
       selectLeftValue: "A",
       selectRightValue: "circle",
+      selectLeftSizeValue: "",
+      selectRightSizeValue: "5",
       axisType: "PC1_PC2",
       startIndex: 0,
       endIndex: 1,

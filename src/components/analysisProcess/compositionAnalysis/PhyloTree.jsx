@@ -28,7 +28,8 @@ import {
   SelectIconColumnStyle,
   IconFoldComponent,
   coloArr,
-  heatMapcoloArr
+  heatMapcoloArr,
+  SelectIconComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -111,7 +112,7 @@ const nameValue = {
 const chartSet = {
   fan: false,
   heatmap: "sample",
-  heatmap_fil: "RdBu",
+  heatmap_fil: "third_color",
   heatmap_col: "#ffffff",
   wilcox: true,
   enrich_col: "#0000ff",
@@ -631,6 +632,7 @@ class PhyloTree extends Component {
       legendSet,
       runBool
     } = this.state;
+    console.log(valueAbundName[chartSet.heatmap_fil]);
 
     if (!resultArr.length || runBool) {
       return;
@@ -709,63 +711,94 @@ class PhyloTree extends Component {
       runBool: true
     });
     chartSet.tip_type = tax_glom;
-    handleFetchPostJson(processApi.phy_tree, {
-      project_id: this.project_id,
-      treat: treat,
-      chapter: chapter,
-      smap: smap,
-      jmap: jmap,
-      top,
-      tip_glom,
-      tax_glom,
-      calculation,
-      plot_data: {
-        ...chartSet,
-        bar_type: chartSet.bar_type === "自定义" ? "abund" : chartSet.bar_type,
-        bar_fil:
-          chartSet.bar_type === "abund"
-            ? valueAbundName[chartSet.bar_fil]
-            : chartSet.bar_type !== "自定义"
-            ? valueName[chartSet.bar_fil]
-            : chartSet.bar_fil,
-        tip_fil: valueName[chartSet.tip_fil],
-        tip_label_size: chartSet.tip_label_size,
-        ...themeSet,
-        ...xAxisSet,
-        x_text_size: xAxisSet.x_text_size,
-        ...legendSet
-      }
+    handleFetchPostJson(processApi.tree, {
+      project_id: this.project_id
     })
       .then(res => {
-        if (res && res.data && res.data.code === 2000) {
-          message.success(
-            <span
-              style={{
-                display: "inline-block",
-                textAlign: "left",
-                verticalAlign: "top"
-              }}
-            >
-              分析任务已提交，请稍后选择刷新！ <br />
-              <span style={{ marginLeft: -25 }}>
-                记录号为：{res.data.rnumber}
-              </span>
-            </span>
-          );
+        if (
+          res &&
+          res.data.code === 2000 &&
+          res.data.table[0].url &&
+          res.data.table[1].url
+        ) {
+          handleFetchPostJson(processApi.phy_tree, {
+            project_id: this.project_id,
+            treat: treat,
+            chapter: chapter,
+            smap: smap,
+            jmap: jmap,
+            top,
+            tip_glom,
+            tax_glom,
+            calculation,
+            plot_data: {
+              ...chartSet,
+              bar_type:
+                chartSet.bar_type === "自定义" ? "abund" : chartSet.bar_type,
+              bar_fil:
+                chartSet.bar_type === "abund"
+                  ? valueAbundName[chartSet.bar_fil]
+                  : chartSet.bar_type !== "自定义"
+                  ? valueName[chartSet.bar_fil]
+                  : chartSet.bar_fil,
+              heatmap_fil: valueAbundName[chartSet.heatmap_fil],
+              tip_fil: valueName[chartSet.tip_fil],
+              tip_label_size: chartSet.tip_label_size,
+              ...themeSet,
+              ...xAxisSet,
+              x_text_size: xAxisSet.x_text_size,
+              ...legendSet
+            }
+          })
+            .then(res => {
+              if (res && res.data && res.data.code === 2000) {
+                message.success(
+                  <span
+                    style={{
+                      display: "inline-block",
+                      textAlign: "left",
+                      verticalAlign: "top"
+                    }}
+                  >
+                    分析任务已提交，请稍后选择刷新！ <br />
+                    <span style={{ marginLeft: -25 }}>
+                      记录号为：{res.data.rnumber}
+                    </span>
+                  </span>
+                );
+              } else {
+                message.error(res.data.message);
+              }
+              this.setState({
+                chartSet,
+                runBool: false,
+                taxGlom: tax_glom
+              });
+            })
+            .catch(err => {
+              this.setState({
+                chartSet,
+                runBool: false,
+                taxGlom: tax_glom
+              });
+              message.error("运行失败，请重新提交！");
+            });
+        } else if (
+          res &&
+          res.data.code === 2000 &&
+          (!res.data.table[0].url || !res.data.table[1].url)
+        ) {
+          message.error("此项目本章节不能进行分析!");
         } else {
           message.error(res.data.message);
         }
         this.setState({
-          chartSet,
-          runBool: false,
-          taxGlom: tax_glom
+          runBool: false
         });
       })
       .catch(err => {
         this.setState({
-          chartSet,
-          runBool: false,
-          taxGlom: tax_glom
+          runBool: false
         });
         message.error("运行失败，请重新提交！");
       });
@@ -922,35 +955,65 @@ class PhyloTree extends Component {
     this.setState({
       updateBool: true
     });
-    handleFetchPostJson(processApi.phytree_plot, {
-      project_id: this.project_id,
-      record: recordValue === "origin" ? null : recordValue,
-      plot_data: {
-        ...chartSet,
-        bar_type: chartSet.bar_type === "自定义" ? "abund" : chartSet.bar_type,
-        bar_fil:
-          chartSet.bar_type === "abund"
-            ? valueAbundName[chartSet.bar_fil]
-            : chartSet.bar_type !== "自定义"
-            ? valueName[chartSet.bar_fil]
-            : chartSet.bar_fil,
-        tip_fil: valueName[chartSet.tip_fil],
-        tip_label_size: chartSet.tip_label_size,
-        ...themeSet,
-        ...xAxisSet,
-        x_text_size: xAxisSet.x_text_size,
-        ...legendSet
-      }
+    handleFetchPostJson(processApi.tree, {
+      project_id: this.project_id
     })
       .then(res => {
-        if (res.data.code === 2000) {
-          this.phytreeRecord(
-            {
-              project_id: this.project_id,
-              record: recordValue === "origin" ? null : recordValue
-            },
-            "update"
-          );
+        if (
+          res &&
+          res.data.code === 2000 &&
+          res.data.table[0].url &&
+          res.data.table[1].url
+        ) {
+          handleFetchPostJson(processApi.phytree_plot, {
+            project_id: this.project_id,
+            record: recordValue === "origin" ? null : recordValue,
+            plot_data: {
+              ...chartSet,
+              bar_type:
+                chartSet.bar_type === "自定义" ? "abund" : chartSet.bar_type,
+              bar_fil:
+                chartSet.bar_type === "abund"
+                  ? valueAbundName[chartSet.bar_fil]
+                  : chartSet.bar_type !== "自定义"
+                  ? valueName[chartSet.bar_fil]
+                  : chartSet.bar_fil,
+              heatmap_fil: valueAbundName[chartSet.heatmap_fil],
+              tip_fil: valueName[chartSet.tip_fil],
+              tip_label_size: chartSet.tip_label_size,
+              ...themeSet,
+              ...xAxisSet,
+              x_text_size: xAxisSet.x_text_size,
+              ...legendSet
+            }
+          })
+            .then(res => {
+              if (res.data.code === 2000) {
+                this.phytreeRecord(
+                  {
+                    project_id: this.project_id,
+                    record: recordValue === "origin" ? null : recordValue
+                  },
+                  "update"
+                );
+              } else {
+                message.error(res.data.message);
+              }
+              this.setState({
+                updateBool: false
+              });
+            })
+            .catch(err => {
+              this.setState({
+                updateBool: false
+              });
+              message.error("更新失败，请重新提交！");
+            });
+        } else if (
+          res.data.code === 2000 &&
+          (!res.data.table[0].url || !res.data.table[1].url)
+        ) {
+          message.error("此项目本章节不能进行分析!");
         } else {
           message.error(res.data.message);
         }
@@ -1925,7 +1988,7 @@ class PhyloTree extends Component {
                                   )
                                 }
                               />
-                              <SelectComponent
+                              {/* <SelectComponent
                                 labelName="填充颜色"
                                 selectOptionsArr={[
                                   "BrBG",
@@ -1937,6 +2000,17 @@ class PhyloTree extends Component {
                                   "Gwr",
                                   "Bwr"
                                 ]}
+                                value={chartSet.heatmap_fil}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "heatmap_fil"
+                                  )
+                                }
+                              /> */}
+                              <SelectIconComponent
+                                labelName="填充颜色"
                                 value={chartSet.heatmap_fil}
                                 selectChartChange={value =>
                                   this.selectChartChange(
