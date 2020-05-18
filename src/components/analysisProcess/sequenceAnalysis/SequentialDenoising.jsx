@@ -48,6 +48,7 @@ class SequentialDenoising extends Component {
     this.state = {
       project_id: "",
       // downloadOptions: [],
+      downloadUrl: "",
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -106,31 +107,41 @@ class SequentialDenoising extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(processApi.denoise, param).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let table_data = res.data.table.table_data || [];
-        let originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            // downloadOptions: res.data.table.down_table,
-            dataSource: originalResponse.data,
-            loading: false,
-            reSet: true
-          },
-          () => {
-            this.setState({
-              reSet: false
-            });
-          }
-        );
-      } else {
-        message.error(res.data.message);
-      }
-    });
+    handleFetchPostJson(processApi.denoise, param)
+      .then(res => {
+        if (res.data && res.data.code === 2000) {
+          let table_data = res.data.table.table_data || [];
+          let originalResponse = dataReorganization(table_data);
+          this.setState(
+            {
+              downloadUrl: res.data.rep_url,
+              columns: originalResponse.columns,
+              originalData: originalResponse.data,
+              columns_backend: originalResponse.columns,
+              plainOptions: originalResponse.plainOptions,
+              // downloadOptions: res.data.table.down_table,
+              dataSource: originalResponse.data,
+              loading: false,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: ""
+          });
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {
+        this.setState({
+          downloadUrl: ""
+        });
+      });
   };
 
   searchChangeDebounce = debounce(value => {
@@ -314,6 +325,13 @@ class SequentialDenoising extends Component {
   componentWillUnmount() {
     removeColPickMethod();
   }
+  downloadFn = () => {
+    if (!this.state.downloadUrl) {
+      message.error("改文件不存在！");
+    } else {
+      location.href = this.state.downloadUrl;
+    }
+  };
 
   render() {
     const {
@@ -410,6 +428,16 @@ class SequentialDenoising extends Component {
                     dataSource={dataSource}
                     loading={loading}
                   />
+                  <div
+                    style={{
+                      position: "relative",
+                      zIndex: 999,
+                      marginTop: -135
+                    }}
+                  >
+                    <a onClick={this.downloadFn}>点击下载</a>
+                    去除嵌合体后的特征序列或代表序列文件，解压文件后可通过Notepad++等编辑器打开。
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
