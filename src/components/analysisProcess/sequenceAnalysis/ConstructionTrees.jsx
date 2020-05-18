@@ -69,7 +69,9 @@ class ConstructionTrees extends Component {
             dataSource.push({
               key: item.name,
               name: treeObj[item.name],
-              download: <a href={item.url}>{item.name}</a>
+              download: (
+                <a onClick={() => this.download(item.url)}>{item.name}</a>
+              )
             });
           });
           this.setState({
@@ -82,6 +84,14 @@ class ConstructionTrees extends Component {
       .catch(err => {
         message.error("获取数据失败！");
       });
+  };
+  download = url => {
+    if (!url) {
+      message.error("改文件不存在！");
+      return;
+    } else {
+      location.url = url;
+    }
   };
   // downLoadTreeFile = () => {
   //   window.location.href = this.state.tree_file_url;
