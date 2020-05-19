@@ -699,13 +699,9 @@ class HeatMapComponent extends Component {
       }),
       this.state.scale == "row" || this.state.scale == "column"
         ? 0
-        : (d3.min(heatMapData, d => {
+        : d3.median(heatMapData, d => {
             return d.value;
-          }) +
-            d3.max(heatMapData, d => {
-              return d.value;
-            })) /
-          2,
+          }),
       d3.max(heatMapData, d => {
         return d.value;
       })

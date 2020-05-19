@@ -580,13 +580,9 @@ class RandomForest extends Component {
       }),
       this.state.scale == "col" || this.state.scale == "row"
         ? 0
-        : (d3.min(heatMapData, d => {
+        : d3.median(heatMapData, d => {
             return d.value;
-          }) +
-            d3.max(heatMapData, d => {
-              return d.value;
-            })) /
-          2,
+          }),
       d3.max(heatMapData, d => {
         return d.value;
       })
