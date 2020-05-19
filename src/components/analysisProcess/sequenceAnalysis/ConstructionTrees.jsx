@@ -90,7 +90,7 @@ class ConstructionTrees extends Component {
       message.error("改文件不存在！");
       return;
     } else {
-      location.url = url;
+      location.href = url;
     }
   };
   // downLoadTreeFile = () => {
