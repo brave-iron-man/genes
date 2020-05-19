@@ -697,13 +697,11 @@ class HeatMapComponent extends Component {
       d3.min(heatMapData, d => {
         return d.value;
       }),
-      (d3.min(heatMapData, d => {
-        return d.value;
-      }) +
-        d3.max(heatMapData, d => {
-          return d.value;
-        })) /
-        2,
+      this.state.scale == "row" || this.state.scale == "column"
+        ? 0
+        : d3.median(heatMapData, d => {
+            return d.value;
+          }),
       d3.max(heatMapData, d => {
         return d.value;
       })
@@ -711,7 +709,7 @@ class HeatMapComponent extends Component {
 
     const data_tip_backup = [];
     data_tip.map(item => {
-      data_tip_backup.push(item.toFixed(4));
+      data_tip_backup.push(item.toFixed(2));
     });
 
     const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
