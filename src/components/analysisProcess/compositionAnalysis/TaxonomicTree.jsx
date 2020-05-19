@@ -913,27 +913,56 @@ class TaxonomicTree extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectComponent
-                            labelName="着色方式"
-                            labelClass={true}
-                            selectOptionsArr={[
-                              "group",
-                              "phylum",
-                              "class",
-                              "order",
-                              "family",
-                              "genus",
-                              "species"
-                            ]}
-                            value={chartSet.color_type}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_type"
-                              )
-                            }
-                          />
+                          <div style={{ display: "flex" }}>
+                            <SelectComponent
+                              labelName="着色方式"
+                              labelClass={true}
+                              selectOptionsArr={[
+                                "group",
+                                "phylum",
+                                "class",
+                                "order",
+                                "family",
+                                "genus",
+                                "species"
+                              ]}
+                              value={chartSet.color_type}
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_type"
+                                )
+                              }
+                            />
+                            <Tooltip
+                              title={
+                                <span>
+                                  当着色方式为group时，
+                                  <br />
+                                  以分组丰度比例填充圆
+                                  <br />
+                                  点为饼图；当着色方式
+                                  <br />
+                                  为分类水平时，以该圆
+                                  <br />
+                                  点的分类学归属填充
+                                  <br />
+                                  该圆点为实心点。
+                                </span>
+                              }
+                            >
+                              <Icon
+                                type="question-circle"
+                                style={{
+                                  marginTop: 24,
+                                  marginLeft: 5,
+                                  fontSize: 16,
+                                  color: "#ccc"
+                                }}
+                              />
+                            </Tooltip>
+                          </div>
                           {/* <SelectComponent
                             labelName="分组颜色"
                             labelClass={true}
@@ -951,11 +980,11 @@ class TaxonomicTree extends Component {
                             }
                           /> */}
                           <SelectIconColumnComponent
-                            disabled={
-                              chartSet.color_type !== "group" ? true : false
-                            }
+                            // disabled={
+                            //   chartSet.color_type !== "group" ? true : false
+                            // }
                             labelClass={true}
-                            labelName="分组颜色"
+                            labelName="圆点颜色"
                             value={nameValue[chartSet.color_name1]}
                             selectChartChange={value =>
                               this.selectChartChange(
@@ -981,21 +1010,7 @@ class TaxonomicTree extends Component {
                               )
                             }
                           /> */}
-                          <SelectIconColumnComponent
-                            disabled={
-                              chartSet.color_type === "group" ? true : false
-                            }
-                            labelName="分类单元颜色"
-                            labelClass={true}
-                            value={nameValue[chartSet.color_name2]}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name2"
-                              )
-                            }
-                          />
+
                           <InputAddonComponent
                             {...{
                               labelName: "分类单元数目",
@@ -1023,6 +1038,21 @@ class TaxonomicTree extends Component {
                             bg_color={chartSet.col_other}
                             color_button={"color-button-chartSet"}
                             label_name="Other颜色"
+                          />
+                          <SelectIconColumnComponent
+                            // disabled={
+                            //   chartSet.color_type === "group" ? true : false
+                            // }
+                            labelName="圈线颜色"
+                            labelClass={true}
+                            value={nameValue[chartSet.color_name2]}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name2"
+                              )
+                            }
                           />
                           <RadioWordwrap
                             {...{

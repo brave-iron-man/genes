@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "14792619",
+      "name": "celebrity",
+      "font_class": "celebrity",
+      "unicode": "e703",
+      "unicode_decimal": 59139
+    },
+    {
+      "icon_id": "14792620",
+      "name": "video",
+      "font_class": "video1",
+      "unicode": "e704",
+      "unicode_decimal": 59140
+    },
+    {
+      "icon_id": "14792621",
+      "name": "image",
+      "font_class": "image2",
+      "unicode": "e705",
+      "unicode_decimal": 59141
+    },
+    {
+      "icon_id": "14792622",
+      "name": "play",
+      "font_class": "play",
+      "unicode": "e706",
+      "unicode_decimal": 59142
+    },
+    {
       "icon_id": "14670962",
       "name": "g_single_horizontal_histogram",
       "font_class": "g_single_horizontal_histogram",

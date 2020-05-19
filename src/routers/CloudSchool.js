@@ -8,6 +8,12 @@ const AsyncCloudClassroom = asyncAnalysisComponent(() =>
 const AsyncCloudDoc = asyncAnalysisComponent(() =>
   import("../components/school/CloudDoc")
 );
+const AsyncCourseDetails = asyncAnalysisComponent(() =>
+  import("../components/school/CourseDetails")
+);
+const AsyncVideoPlay = asyncAnalysisComponent(() =>
+  import("../components/school/VideoPlay")
+);
 
 class AnalysisRouter extends React.Component {
   render() {
@@ -19,6 +25,12 @@ class AnalysisRouter extends React.Component {
           exact
           component={AsyncCloudDoc}
         />
+        <Route
+          path="/cloudClassroom/courseDetails"
+          exact
+          component={AsyncCourseDetails}
+        />
+        <Route path="/cloudClassroom/video" exact component={AsyncVideoPlay} />
       </Switch>
     );
   }

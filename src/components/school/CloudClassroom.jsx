@@ -86,9 +86,13 @@ const CourseList = props => {
       <div className="clbt-doc-icon" style={{ marginLeft: 12 }}>
         {props.title}
       </div>
-      <ul className="clb-tab-course clear">
+      <ul className="clb-tab-course">
         {props.arr.map((item, index) => (
-          <li className="clbt-course-li fl" key={item.title + index}>
+          <li
+            className="clbt-course-li"
+            key={item.title + index}
+            onClick={props.fn}
+          >
             <div className="clbtc-li-type">
               <img
                 src={require("./../../image/banner_two_shadow.png")}
@@ -161,6 +165,61 @@ class CloudClassroom extends Component {
       courseArr: [
         {
           title: "云图汇",
+          arr: [
+            {
+              time: "30:23:45",
+              title: "箱线图图表使用教程",
+              persons: 141,
+              free: "免费观看"
+            }
+          ]
+        },
+        {
+          title: "云图汇2",
+          arr: [
+            {
+              time: "30:23:45",
+              title: "箱线图图表使用教程",
+              persons: 141,
+              free: "免费观看"
+            }
+          ]
+        },
+        {
+          title: "云图汇3",
+          arr: [
+            {
+              time: "30:23:45",
+              title: "箱线图图表使用教程",
+              persons: 141,
+              free: "免费观看"
+            }
+          ]
+        },
+        {
+          title: "云图汇4",
+          arr: [
+            {
+              time: "30:23:45",
+              title: "箱线图图表使用教程",
+              persons: 141,
+              free: "免费观看"
+            }
+          ]
+        },
+        {
+          title: "云图汇5",
+          arr: [
+            {
+              time: "30:23:45",
+              title: "箱线图图表使用教程",
+              persons: 141,
+              free: "免费观看"
+            }
+          ]
+        },
+        {
+          title: "云图汇6",
           arr: [
             {
               time: "30:23:45",
@@ -279,6 +338,12 @@ class CloudClassroom extends Component {
       }
     });
   };
+  // 云课程
+  goCourse = () => {
+    history.push({
+      pathname: "/cloudClassroom/courseDetails"
+    });
+  };
   render() {
     return (
       <div className="cloud-classroom-container">
@@ -375,19 +440,23 @@ class CloudClassroom extends Component {
                 </div> */}
               </TabPane>
               <TabPane key="1">
-                {/* {this.state.courseArr.map((item, idnex) => (
-                  <CourseList {...item} key={item.title} />
-                ))} */}
-                <div className="clb-tab-nodata">
-                  <div style={{ textAlign: "center" }}>
+                {/* {this.state.courseArr.map((item, idnex) => ( */}
+                <CourseList
+                  arr={this.state.courseArr}
+                  title="云图绘"
+                  fn={this.goCourse}
+                />
+                {/* ))} */}
+                {/* <div className="clb-tab-nodata"> */}
+                {/* <div style={{ textAlign: "center" }}>
                     <img
                       src={require("../../image/develop.png")}
                       className="clbt-nodata-icon"
                       alt="图片"
                     />
                     <div className="clbt-nodata-txt">正在开发中…</div>
-                  </div>
-                </div>
+                  </div> */}
+                {/* </div> */}
               </TabPane>
               <TabPane key="2">
                 <div className="clb-tab-nodata">
