@@ -327,7 +327,7 @@ class SequentialDenoising extends Component {
   }
   downloadFn = () => {
     if (!this.state.downloadUrl) {
-      message.error("改文件不存在！");
+      message.error("该文件不存在！");
     } else {
       location.href = this.state.downloadUrl;
     }

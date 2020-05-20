@@ -232,7 +232,9 @@ class DiversityAnalysis extends Component {
                 <div
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
                   onClick={() => {
-                    message.warning("分析功能暂未开放，敬请期待!");
+                    message.warning(
+                      "需要提供项目数据，详情请联系当地销售或者售后支持！"
+                    );
                     // this.showModal
                   }}
                 >
