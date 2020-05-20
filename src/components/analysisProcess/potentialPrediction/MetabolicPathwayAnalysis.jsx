@@ -548,6 +548,9 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("width", width)
       .attr("height", height);
 
+    const offsetX =
+      $("#metabolicPathwayAnalysis").offset().left - $(".charts").offset().left;
+
     svg
       .append("g")
       .attr("class", "rect-container")
@@ -720,8 +723,14 @@ class MetabolicPathwayAnalysis extends Component {
           .style(
             "left",
             e.value < 0
-              ? leftWidth + margin.left + xScale(0) + 5 + "px"
-              : leftWidth + margin.left + e.width + xScale(0) + 5 + "px"
+              ? leftWidth + margin.left + xScale(0) + 5 + offsetX + "px"
+              : leftWidth +
+                  margin.left +
+                  e.width +
+                  xScale(0) +
+                  5 +
+                  offsetX +
+                  "px"
           )
           .style("top", margin.top + e.y + 5 + "px");
         d3.select(".data-tips1").text(e.description);
@@ -880,8 +889,13 @@ class MetabolicPathwayAnalysis extends Component {
     });
     handleFetchPostJson("imdiv/pathcom_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        if (res.data.table.messages) {
-          message.error(res.data.table.messages);
+        if (
+          res.data.table.messages ||
+          JSON.stringify(res.data.table.plot_data[0]) == "{}"
+        ) {
+          message.error(
+            res.data.table.messages || "分析参数不符合分析要求，不能绘图"
+          );
           this.state.message_tip = true;
         } else {
           const metabolicPathwayAnalysisData =
@@ -988,6 +1002,10 @@ class MetabolicPathwayAnalysis extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#metabolicPathwayAnalysis");
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,

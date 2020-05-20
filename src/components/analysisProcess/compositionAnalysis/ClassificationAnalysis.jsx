@@ -164,7 +164,7 @@ class ClassificationAnalysis extends Component {
         this.setState(
           {
             width: clientWidth * 0.92,
-            height: clientHeight - 130
+            height: clientHeight * 0.7
           },
           () => {
             this.drawChart();
@@ -578,6 +578,9 @@ class ClassificationAnalysis extends Component {
       .attr("id", "svg")
       .attr("height", height)
       .attr("width", width);
+
+    const offsetX = $("#svg").offset().left - $(".bar-container").offset().left;
+
     const x = d3
       .scaleBand()
       .domain(columns_chart)
@@ -722,7 +725,7 @@ class ClassificationAnalysis extends Component {
             top_num = id.split("@@")[1];
           d3.select(".tool-tips")
             .style("top", top_num + "px")
-            .style("left", `${parseFloat(left_num) + x.bandwidth()}px`);
+            .style("left", `${Number(left_num) + x.bandwidth() + offsetX}px`);
         })
         .on("mouseout", () => {
           d3.select(".tool-tips").style("visibility", "hidden");
@@ -1281,6 +1284,10 @@ class ClassificationAnalysis extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#svg");
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,

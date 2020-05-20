@@ -118,7 +118,6 @@ class ZipiPage extends Component {
       originalData: [],
       loading: false,
       reSet: false,
-      updateing: false,
       treat_detail: [],
       isFold: false
     };
@@ -161,7 +160,7 @@ class ZipiPage extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight - 130
+            height: clientHeight * 0.75
           },
           () => {
             if (!this.state.message_tip) {
@@ -432,17 +431,20 @@ class ZipiPage extends Component {
       .attr("width", width)
       .attr("height", height);
 
+    const offsetX =
+      $("#metabolicPathway").offset().left - $(".charts").offset().left;
+
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-0.02, xScale_max + 0.5]);
+      .domain([-0.02, xScale_max * 1.4]);
 
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
       .domain([
         yScale_min - 1,
-        line[1] > yScale_max ? line[1] + 1 : yScale_max + 1
+        line[1] > yScale_max ? line[1] * 1.2 : yScale_max * 1.2
       ]);
 
     const xAxis = d3
@@ -560,7 +562,7 @@ class ZipiPage extends Component {
       .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
-          .style("left", xScale(e.pi_value) + 15 + "px")
+          .style("left", xScale(e.pi_value) + 15 + offsetX + "px")
           .style("top", yScale(e.zi_value) - 40 + "px");
         d3.select(".data-tips1").text(e.pi_value);
         d3.select(".value-tips1").text(e.zi_value);
@@ -720,11 +722,6 @@ class ZipiPage extends Component {
       message.warning("单元数目不能超过10");
       return false;
     }
-
-    this.setState({
-      updateing: true
-    });
-
     handleFetchPostJson("imdiv/zipi/", {
       project_id: this.state.project_id,
       chapter: chapter,
@@ -734,15 +731,9 @@ class ZipiPage extends Component {
       level: this.state.level
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success(`分析成功，记录号为：${res.data.rnumber}`);
-        this.setState({
-          recordValue: res.data.rnumber,
-          updateing: false
-        });
-        this.sequence({
-          project_id: this.state.project_id,
-          record: res.data.rnumber
-        });
+        message.success(
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
+        );
       } else {
         message.error(res.data.message);
       }
@@ -887,8 +878,7 @@ class ZipiPage extends Component {
       dataSource,
       columns,
       loading,
-      plainOptions,
-      updateing
+      plainOptions
     } = this.state;
 
     return (
@@ -912,6 +902,8 @@ class ZipiPage extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      refresh: true,
+                      spinTime: 1000,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -921,7 +913,17 @@ class ZipiPage extends Component {
                       exportFile: this.exportFile,
                       exportArr: exportArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      reload: () => {
+                        this.sequence(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
                     }}
                   />
                 </div>
@@ -1040,18 +1042,12 @@ class ZipiPage extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
-                    <div className="form-content-button">
-                      <Icon type="loading" /> 运行中
-                    </div>
-                  ) : (
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
-                  )}
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
+                  </div>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

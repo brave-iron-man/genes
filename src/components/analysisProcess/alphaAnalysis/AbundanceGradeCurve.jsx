@@ -134,7 +134,7 @@ class AbundanceGradeCurve extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight - 130
+            height: clientHeight * 0.75
           },
           () => {
             if (!this.state.message_tip) {
@@ -920,6 +920,10 @@ class AbundanceGradeCurve extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#svg");
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,

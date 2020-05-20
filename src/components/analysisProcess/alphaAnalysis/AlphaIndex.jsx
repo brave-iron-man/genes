@@ -259,7 +259,7 @@ class AlphaIndex extends Component {
     });
   };
 
-  determineClick = type => {
+  determineClick = (type, name) => {
     if (this.state.table_data[type] === undefined) {
       message.warning("暂无此表格!");
       return false;
@@ -273,7 +273,8 @@ class AlphaIndex extends Component {
         columns_backend: originalResponse.columns,
         plainOptions: originalResponse.plainOptions,
         dataSource: originalResponse.data,
-        tab: type
+        tab: type,
+        table_title: name
       },
       () => {
         this.setState({
@@ -616,7 +617,8 @@ class AlphaIndex extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data
+            dataSource: originalResponse.data,
+            table_title: "指数表"
           },
           () => {
             this.setState({
@@ -740,7 +742,8 @@ class AlphaIndex extends Component {
       loading,
       plainOptions,
       updateing,
-      drawing
+      drawing,
+      table_title
     } = this.state;
 
     const menu = (
@@ -749,7 +752,7 @@ class AlphaIndex extends Component {
           <Menu.Item
             key={item.type}
             onClick={() => {
-              this.determineClick(item.type);
+              this.determineClick(item.type, item.name);
             }}
           >
             <div
@@ -872,7 +875,7 @@ class AlphaIndex extends Component {
                   </Tooltip>
 
                   <TableTitleComponent
-                    title="统计表"
+                    title={table_title}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

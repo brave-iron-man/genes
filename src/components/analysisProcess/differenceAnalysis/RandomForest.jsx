@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Menu, Dropdown, Tooltip } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -50,6 +50,17 @@ const exportArr = [
   {
     value: "下载 svg",
     type: "svg"
+  }
+];
+
+const flatArr = [
+  {
+    name: "随机森林分析特征重要性表",
+    type: "topn"
+  },
+  {
+    name: "样本分组预测正误表",
+    type: "pred"
   }
 ];
 const long_chapter = "5_comparison/5.7_randomforest";
@@ -159,7 +170,9 @@ class RandomForest extends Component {
       reSet: false,
       renameArr: [],
       renameVisible: false,
-      updateing: false
+      tab: "topn",
+      table_data: {},
+      table_title: "随机森林分析特征重要性表"
     };
     this.timer = null;
   }
@@ -388,6 +401,9 @@ class RandomForest extends Component {
       .attr("width", width)
       .attr("height", height);
 
+    const offsetX =
+      $("#heatmap_chart").offset().left - $(".charts").offset().left;
+
     svg
       .append("g")
       .attr("class", "yLabels-container")
@@ -551,7 +567,7 @@ class RandomForest extends Component {
           .style("display", "block")
           .style(
             "left",
-            xLines.length * gridSize_W + margin.left + 15 + e.w + "px"
+            xLines.length * gridSize_W + margin.left + 15 + e.w + offsetX + "px"
           )
           .style(
             "top",
@@ -590,7 +606,7 @@ class RandomForest extends Component {
 
     const data_tip_backup = [];
     data_tip.map(item => {
-      data_tip_backup.push(Math.floor(item));
+      data_tip_backup.push(item.toFixed(2));
     });
 
     const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
@@ -635,7 +651,10 @@ class RandomForest extends Component {
           .style("display", "block")
           .style(
             "left",
-            (xLines.indexOf(e.hour) + 1) * gridSize_W + margin.left + "px"
+            (xLines.indexOf(e.hour) + 1) * gridSize_W +
+              margin.left +
+              offsetX +
+              "px"
           )
           .style(
             "top",
@@ -806,9 +825,6 @@ class RandomForest extends Component {
       return false;
     }
 
-    this.setState({
-      updateing: true
-    });
     handleFetchPostJson("imdiv/randomforest/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -821,19 +837,10 @@ class RandomForest extends Component {
       scale: scale
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success(`分析成功，记录号为：${res.data.rnumber}`);
-        this.setState({
-          recordValue: res.data.rnumber,
-          updateing: false
-        });
-        this.sequence({
-          project_id: this.state.project_id,
-          record: res.data.rnumber
-        });
+        message.success(
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
+        );
       } else {
-        this.setState({
-          updateing: false
-        });
         message.error(res.data.message);
       }
     });
@@ -873,11 +880,6 @@ class RandomForest extends Component {
               dataOrigonal: dataJson,
               heatMapData: dataMap.heatMapData,
               importanceData: dataMap.importanceData,
-              columns: originalResponse.columns,
-              originalData: originalResponse.data,
-              columns_backend: originalResponse.columns,
-              plainOptions: originalResponse.plainOptions,
-              dataSource: originalResponse.data,
               margin: margin,
               rectScaleMax: rectScaleMax
             },
@@ -902,7 +904,10 @@ class RandomForest extends Component {
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             loading: false,
-            reSet: true
+            reSet: true,
+            tab: "topn",
+            table_data: dataJson || {},
+            table_title: "随机森林分析特征重要性表"
           },
           () => {
             this.setState({
@@ -1003,6 +1008,33 @@ class RandomForest extends Component {
     }
   };
 
+  determineClick = (type, name) => {
+    if (this.state.table_data[type] === undefined) {
+      message.warning("暂无此表格!");
+      return false;
+    }
+    const originalResponse = dataReorganization(
+      this.state.table_data[type] || []
+    );
+    this.setState(
+      {
+        reSet: true,
+        columns: originalResponse.columns,
+        originalData: originalResponse.data,
+        columns_backend: originalResponse.columns,
+        plainOptions: originalResponse.plainOptions,
+        dataSource: originalResponse.data,
+        tab: type,
+        table_title: name
+      },
+      () => {
+        this.setState({
+          reSet: false
+        });
+      }
+    );
+  };
+
   render() {
     const {
       classificationLevelOptions,
@@ -1021,8 +1053,31 @@ class RandomForest extends Component {
       recordValue,
       renameVisible,
       renameArr,
-      updateing
+      table_title,
+      tab
     } = this.state;
+
+    const menu = (
+      <Menu>
+        {flatArr.map(item => (
+          <Menu.Item
+            key={item.type}
+            onClick={() => {
+              this.determineClick(item.type, item.name);
+            }}
+          >
+            <div
+              style={{
+                textAlign: "center",
+                color: tab === item.type ? "#1d6af2" : "inherit"
+              }}
+            >
+              {item.name}
+            </div>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
 
     return (
       <div className="analysis-container">
@@ -1048,6 +1103,8 @@ class RandomForest extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      refresh: true,
+                      spinTime: 1000,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -1059,7 +1116,17 @@ class RandomForest extends Component {
                       renameVisible,
                       renameArr,
                       showHideRename: this.showRename,
-                      rename: true
+                      rename: true,
+                      reload: () => {
+                        this.sequence(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
                     }}
                   />
                 </div>
@@ -1104,16 +1171,49 @@ class RandomForest extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview">
+                <div className="project-overview left-process-overview asvOtu-project-overview">
+                  <Tooltip
+                    title={
+                      <span>
+                        本表仅展示部分数据，
+                        <br />
+                        可点击下载全部数据
+                      </span>
+                    }
+                    placement="top"
+                    overlayStyle={{ whiteSpace: "nowrap" }}
+                  >
+                    <Dropdown
+                      trigger={["click"]}
+                      overlay={menu}
+                      placement="bottomCenter"
+                      getPopupContainer={() => {
+                        return document.getElementById("asvOtu");
+                      }}
+                    >
+                      <div id="asvOtu">
+                        <IconFont
+                          icon="icon-g_form"
+                          style={{ marginRight: "5px" }}
+                        />
+                        <span>表格切换</span>
+                        <Icon
+                          type="down"
+                          style={{ marginBottom: -3, fontSize: 12 }}
+                        />
+                      </div>
+                    </Dropdown>
+                  </Tooltip>
+
                   <TableTitleComponent
-                    title="随机森林分析特征重要性表"
+                    title={table_title}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     reSet={this.state.reSet}
                     dataSource={dataSource}
                     columns={columns}
-                    fileName="随机森林分析特征重要性表"
+                    fileName={table_title}
                   />
                   <TableComponent
                     columns={columns}
@@ -1191,18 +1291,12 @@ class RandomForest extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
-                    <div className="form-content-button">
-                      <Icon type="loading" /> 运行中
-                    </div>
-                  ) : (
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
-                  )}
+                  <div
+                    className="form-content-button"
+                    onClick={this.submitClick}
+                  >
+                    运行
+                  </div>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

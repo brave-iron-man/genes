@@ -606,10 +606,13 @@ class DifferentialPathway extends Component {
       .attr("width", width)
       .attr("height", height);
 
+    const offsetX =
+      $("#differentialPathway-plot").offset().left - $(".charts").offset().left;
+
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, maxScale + 0.1]);
+      .domain([0, maxScale * 1.05]);
 
     const xScale = d3
       .scaleBand()
@@ -791,7 +794,7 @@ class DifferentialPathway extends Component {
       .on("mousemove", d => {
         d3.select(".tool-tips")
           .style("top", d.y + "px")
-          .style("left", d.x + xScale.bandwidth() + "px");
+          .style("left", d.x + xScale.bandwidth() + offsetX + "px");
       })
       .on("mouseout", () => {
         d3.select(".tool-tips").style("visibility", "hidden");
@@ -1269,6 +1272,10 @@ class DifferentialPathway extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#differentialPathway-plot");
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
