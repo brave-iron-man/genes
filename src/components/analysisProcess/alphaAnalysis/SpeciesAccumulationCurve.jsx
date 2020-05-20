@@ -240,6 +240,8 @@ class SpeciesAccumulationCurve extends Component {
       xAxis: {
         min: 1,
         // max: 32,
+        allowDecimals: false,
+        // tickInterval: 1,
         title: {
           text: xAxisSet.x_title,
           style: {
