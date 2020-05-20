@@ -833,8 +833,8 @@ class RandomForest extends Component {
       jmap: jmap,
       level: level,
       TopN: TopN,
-      group: group,
-      scale: scale
+      group: group
+      // scale: scale
     }).then(res => {
       if (res && res.data.code === 2000) {
         message.success(
@@ -1268,13 +1268,13 @@ class RandomForest extends Component {
                       inputAnalysisChange={this.inputAnalysisChange}
                       labelName="柱状图数目"
                     />
-                    <SelectAnalysisComponent
+                    {/* <SelectAnalysisComponent
                       value={scale}
                       selectOptionsArr={scaleOptions}
                       labelName="标准化处理"
                       selectChange={value => this.selectChange(value, "scale")}
                       isValue={true}
-                    />
+                    /> */}
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={group}
