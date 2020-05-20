@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-05-12 11:41:07
+ * @Last Modified time: 2020-05-20 10:30:39
  */
 
 import React, { Component } from "react";
@@ -306,6 +306,16 @@ export default class ProjectDetail extends Component {
               key: "1",
               name: "测序区域",
               detail: res.data.para_info.sequencing_region
+            },
+            {
+              key: "2",
+              name: "合同号",
+              detail: res.data.project_info.contract_id
+            },
+            {
+              key: "3",
+              name: "开题单号",
+              detail: res.data.project_info.iproject_id
             },
             {
               key: "2",

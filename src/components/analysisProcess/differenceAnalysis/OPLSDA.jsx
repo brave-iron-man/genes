@@ -1091,6 +1091,7 @@ class PcoaAnalysis extends Component {
         selected
       },
       () => {
+        this.chartUpdate();
         if (index === 2) {
           this.ellipseFn();
         } else if (index === 1) {
@@ -1219,15 +1220,17 @@ class PcoaAnalysis extends Component {
       startIndex,
       endIndex,
       checkedArr,
-      chartType
+      chartType,
+      selected
     } = this.state;
     // console.log(data);
     // console.log(axisType);
     let arr = [];
+    let selectIndex = selected.findIndex((item, index) => item === true);
     initialData.forEach((item, index) => {
-      if (chartType === "two") {
+      if (chartType === "two" && selectIndex === 1) {
         arr.push(...item.line[axisType].hull);
-      } else if (chartType === "three") {
+      } else if (chartType === "three" && selectIndex === 2) {
         arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
       }
       item.data.forEach((val, i) => {
