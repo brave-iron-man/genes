@@ -137,7 +137,7 @@ const PotentialIntroduce = () => {
             </div>
             <div> 分析软件：R语言，vegan、ape包等。</div>
             <div>
-              分析步骤：使用抽平后的ASV/OTU表，使用R脚本在R中计算距离矩阵并进行PCoA分析输出样本点的PCoA坐标，并将其绘制成二维散点图。
+              分析步骤：使用归一化后的功能单元丰度表（每个样本丰度和为1M），使用R脚本在R中计算距离矩阵并进行PCoA分析输出样本点的PCoA坐标，并将其绘制成二维散点图。
             </div>
           </div>
         </div>
