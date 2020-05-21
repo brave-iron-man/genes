@@ -14,6 +14,7 @@ import CloudClassromContainer from "./containers/CloudClassromContainer";
 import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
 import PrintPreview from "./components/analysisProcess/PrintPreview";
 import ProjectManageContainer from "./containers/ProjectManageContainer";
+import VideoContainer from "./containers/VideoContainer";
 import "./style/base";
 import "./style/appendixPage";
 
@@ -25,7 +26,7 @@ message.config({
   top: 100
 });
 // 页面刷新操作，防止store 数据丢失
-window.onbeforeunload = function () {
+window.onbeforeunload = function() {
   if (window.event === undefined) {
     return;
   } else {
@@ -68,6 +69,7 @@ class App extends Component {
               component={RetrievePasswordContainer}
             />
             <Route path="/project" component={ProjectManageContainer} />
+            <Route path="/video" component={VideoContainer} />
             {/* <Route path="/UpdateSuccess" component={UpdateSuccess} /> */}
             <Route path="/sportContainer" component={SportContainer} />
             <Redirect to="/home" />

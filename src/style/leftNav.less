@@ -193,3 +193,42 @@
     padding-left: 48px;
   }
 }
+
+.left-nav-video {
+  position: fixed;
+  width: 236px;
+  height: calc(~"100vh - 140px");
+  overflow: auto;
+  background: #fff;
+  .ln-video-portrait {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 186px;
+    border-bottom: 1px solid #e1e1e1;
+  }
+  .lnv-portrait-wrap {
+    text-align: center;
+  }
+  .lnv-portrait-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+  }
+  .lnv-portrait-txt {
+    margin-top: 10px;
+    font-size: 14px;
+    font-family: Helvetica;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .ln-video-txt {
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .ant-menu-item-selected {
+    .ln-video-txt {
+      color: #1d6af2 !important;
+    }
+  }
+}
