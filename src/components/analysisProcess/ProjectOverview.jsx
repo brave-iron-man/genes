@@ -75,6 +75,14 @@ class ProjectOverview extends Component {
           detail: ""
         },
         {
+          name: "合同号",
+          detail: ""
+        },
+        {
+          name: "开题单号",
+          detail: ""
+        },
+        {
           name: "项目名称",
           detail: ""
         },
@@ -170,11 +178,13 @@ class ProjectOverview extends Component {
           project_info = res.data.project_info,
           sample_file_content = res.data.sample_data.sample_file_content || [];
         first_data[0]["detail"] = project_info.project_id;
-        first_data[1]["detail"] = project_info.project_name;
-        first_data[2]["detail"] = project_info.project_class;
-        first_data[3]["detail"] = project_info.project_description;
-        first_data[4]["detail"] = project_info.project_type;
-        first_data[5]["detail"] = project_info.project_endtime
+        first_data[1]["detail"] = project_info.contract_id;
+        first_data[2]["detail"] = project_info.iproject_id;
+        first_data[3]["detail"] = project_info.project_name;
+        first_data[4]["detail"] = project_info.project_class;
+        first_data[5]["detail"] = project_info.project_description;
+        first_data[6]["detail"] = project_info.project_type;
+        first_data[7]["detail"] = project_info.project_endtime
           ? formatDate(new Date(project_info.project_endtime))
           : "--";
         third_data[0]["detail"] =

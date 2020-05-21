@@ -177,7 +177,7 @@ class MetabolicPathway extends Component {
           this.setState(
             {
               width:
-                clientWidth * 0.1 * scale_arr.length +
+                clientWidth * 0.06 * scale_arr.length +
                 margin.left +
                 margin.right +
                 maxLength * maxLength_num +
@@ -461,6 +461,9 @@ class MetabolicPathway extends Component {
       .attr("id", "metabolicPathway")
       .attr("width", width)
       .attr("height", height);
+
+    const offsetX =
+      $("#metabolicPathway").offset().left - $(".charts").offset().left;
 
     svg
       .append("g")
@@ -802,6 +805,7 @@ class MetabolicPathway extends Component {
               e.rectOriginX +
               e.rectWidth +
               10 +
+              offsetX +
               "px"
           )
           .style("top", margin.top + e.rectOriginY + "px");
@@ -1026,6 +1030,10 @@ class MetabolicPathway extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#metabolicPathway");
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,

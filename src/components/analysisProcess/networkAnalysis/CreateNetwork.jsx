@@ -121,7 +121,7 @@ class CreateNetwork extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight - 130
+            height: clientHeight * 0.75
           },
           () => {
             if (!this.state.message_tip) {
@@ -361,15 +361,18 @@ class CreateNetwork extends Component {
       .attr("width", width)
       .attr("height", height);
 
+    const offsetX =
+      $("#createNetwork").offset().left - $(".charts").offset().left;
+
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([xScale_min - 0.01, xScale_max + 0.05]);
+      .domain([xScale_min * 0.95, xScale_max * 1.02]);
 
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, yScale_max + 100]);
+      .domain([0, yScale_max * 1.05]);
 
     const xAxis = d3
       .axisBottom(xScale)
@@ -527,7 +530,7 @@ class CreateNetwork extends Component {
       .on("mouseover", e => {
         d3.select(".tips-content1")
           .style("display", "block")
-          .style("left", xScale(e.x) + 15 + "px")
+          .style("left", xScale(e.x) + 15 + offsetX + "px")
           .style("top", yScale(e.y) - 15 + "px");
         d3.select(".data-tips1").text(e.x);
         d3.select(".value-tips1").text(e.y);
@@ -732,8 +735,8 @@ class CreateNetwork extends Component {
     });
     handleFetchPostJson("imdiv/construction_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
-        if (res.data.table.messages) {
-          message.error(res.data.table.messages);
+        if (res.data.table.messages || res.data.table.message) {
+          message.error(res.data.table.messages || res.data.table.message);
           this.state.message_tip = true;
         } else {
           const chartData = [...res.data.table.chartData];

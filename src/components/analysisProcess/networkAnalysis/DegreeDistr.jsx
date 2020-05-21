@@ -163,6 +163,8 @@ class DegreeDistr extends Component {
       },
       yScale_max: 0,
       xScale_max: 0,
+      xScale_min: 0,
+      yScale_min: 0,
       chartData: [],
       base_record: "origin",
       recordArr: [],
@@ -219,7 +221,7 @@ class DegreeDistr extends Component {
         this.setState(
           {
             width: clientWidth * 0.9,
-            height: clientHeight - 130
+            height: clientHeight * 0.75
           },
           () => {
             if (!this.state.message_tip) {
@@ -511,6 +513,8 @@ class DegreeDistr extends Component {
       margin,
       xScale_max,
       yScale_max,
+      xScale_min,
+      yScale_min,
       chartData,
       chartSet,
       themeSet,
@@ -519,7 +523,9 @@ class DegreeDistr extends Component {
       shapeArr,
       legendColor
     } = this.state;
+
     d3.selectAll(".charts").select("svg").remove();
+
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -527,15 +533,18 @@ class DegreeDistr extends Component {
       .attr("width", width)
       .attr("height", height);
 
+    const offsetX =
+      $("#metabolicPathway").offset().left - $(".charts").offset().left;
+
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-3, xScale_max + 1]);
+      .domain([xScale_min >= 0 ? 0 : xScale_min * 1.05, xScale_max * 1.05]);
 
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, yScale_max + 10]);
+      .domain([yScale_min >= 0 ? 0 : yScale_min * 1.05, yScale_max * 1.05]);
 
     const xAxis = d3
       .axisBottom(xScale)
@@ -655,7 +664,7 @@ class DegreeDistr extends Component {
           .type(d => {
             return symbolIcon[d.shape];
           })
-          .size(50)
+          .size(30)
       )
       .attr("transform", (d, i) => {
         return `translate(${xScale(d.count)},${yScale(d.value)})`;
@@ -667,7 +676,7 @@ class DegreeDistr extends Component {
       .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
-          .style("left", xScale(e.count) + 15 + "px")
+          .style("left", xScale(e.count) + 15 + offsetX + "px")
           .style("top", yScale(e.value) - 40 + "px");
         d3.select(".data-tips1").text(e.count);
         d3.select(".value-tips1").text(e.value);
@@ -828,7 +837,14 @@ class DegreeDistr extends Component {
           const xScale_max = d3.max(xScaleArr, d => {
             return d;
           });
+          const xScale_min = d3.min(xScaleArr, d => {
+            return d;
+          });
+
           const yScale_max = d3.max(yScaleArr, d => {
+            return d;
+          });
+          const yScale_min = d3.min(yScaleArr, d => {
             return d;
           });
           chartSet["selectLeftValue"] = [...new Set(groupArr)][0];
@@ -855,7 +871,9 @@ class DegreeDistr extends Component {
               chartData: chartData,
               base_record:
                 res.data.base_record == null ? "origin" : res.data.base_record,
-              treat_detail: res.data.treat_detail ? res.data.treat_detail : []
+              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
+              xScale_min: xScale_min,
+              yScale_min: yScale_min
             },
             () => {
               this.resizeChange();

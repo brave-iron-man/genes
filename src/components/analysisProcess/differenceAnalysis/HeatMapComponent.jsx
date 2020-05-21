@@ -221,7 +221,7 @@ class HeatMapComponent extends Component {
         top: 50,
         left: 10,
         bottom: 50,
-        right: 300
+        right: 0
       },
       gridSize: 0,
       backup_xLines: [],
@@ -242,7 +242,8 @@ class HeatMapComponent extends Component {
       reSet: false,
       renameArr: [],
       renameVisible: false,
-      updateing: false
+      updateing: false,
+      max_length: 0
     };
     this.timer = null;
   }
@@ -635,7 +636,8 @@ class HeatMapComponent extends Component {
       .attr("id", "heatmap_chart")
       .attr("width", width + toRight)
       .attr("height", height + toBottom);
-
+    
+    const offsetX = $("#heatmap_chart").offset().left - $(".charts").offset().left
     svg
       .append("g")
       .attr("class", "yLabels-container")
@@ -759,6 +761,7 @@ class HeatMapComponent extends Component {
             (xLines.indexOf(e.hour) + 1) * gridSize +
               toRight +
               margin.left +
+              offsetX +
               "px"
           )
           .style(
@@ -806,9 +809,12 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left + gridSize * xLines.length + toRight + 170},${
-          margin.top + toBottom
-        })`
+        `translate(${
+          margin.left +
+          gridSize * xLines.length +
+          toRight +
+          this.state.max_length * 8
+        },${margin.top + toBottom})`
       );
 
     legend_container
@@ -924,9 +930,13 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left + gridSize * xLines.length + toRight + 240},${
-          margin.top + toBottom
-        })`
+        `translate(${
+          margin.left +
+          gridSize * xLines.length +
+          toRight +
+          50 +
+          this.state.max_length * 8
+        },${margin.top + toBottom})`
       )
       .style("display", this.state.chartSet.isGroup ? "block" : "none");
 
@@ -1599,6 +1609,14 @@ class HeatMapComponent extends Component {
           } else {
             data = dataJsonMethod(dataJson);
           }
+          let yLabel_length = [];
+          data.yLabel.forEach(item => {
+            yLabel_length.push(item.length);
+          });
+          let max_length = d3.max(yLabel_length, d => {
+            return d;
+          });
+          this.state.margin.right = max_length * 8 + 100;
           this.setState(
             {
               yLines: data.yLabel,
@@ -1608,7 +1626,8 @@ class HeatMapComponent extends Component {
               colJSON: data.colJSON,
               rowJSON: data.rowJSON,
               groupArr: data.groupArr,
-              uniqueArr: data.uniqueArr
+              uniqueArr: data.uniqueArr,
+              max_length: max_length
             },
             () => {
               this.timer = setTimeout(() => {
@@ -1696,6 +1715,10 @@ class HeatMapComponent extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#heatmap_chart");
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
@@ -1846,20 +1869,19 @@ class HeatMapComponent extends Component {
                   />
                 </div>
                 <div className="project-overview-other chart-container">
-                  <div className="charts">
-                    <div className="tips-content">
-                      <div>
-                        <span>样品</span>
-                        <span className="hour-tips"></span>
-                      </div>
-                      <div>
-                        <span>物种</span>
-                        <span className="data-tips"></span>
-                      </div>
-                      <div>
-                        <span>数值</span>
-                        <span className="value-tips"></span>
-                      </div>
+                  <div className="charts"></div>
+                  <div className="tips-content">
+                    <div>
+                      <span>样品</span>
+                      <span className="hour-tips"></span>
+                    </div>
+                    <div>
+                      <span>物种</span>
+                      <span className="data-tips"></span>
+                    </div>
+                    <div>
+                      <span>数值</span>
+                      <span className="value-tips"></span>
                     </div>
                   </div>
                 </div>
