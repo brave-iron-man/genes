@@ -21,8 +21,13 @@ const IconFontSymbol = ({ icon, style, onClick }) => {
     </svg>
   );
 };
-const IconFont = ({ icon, style }) => {
-  return <i style={style} className={`iconfont ${icon}`}></i>;
+const IconFont = ({ icon, style, iconClass }) => {
+  return (
+    <i
+      style={style}
+      className={`iconfont ${icon} ${iconClass ? iconClass : ""}`}
+    ></i>
+  );
 };
 
 export { IconFontSymbol, IconFont };

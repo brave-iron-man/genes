@@ -630,6 +630,37 @@ const projectManageTecRoutes = [
   }
 ];
 
+const videoRoutes = [
+  {
+    path: "/history",
+    name: "观看历史",
+    key: "history",
+    icon: "",
+    selected: false
+  },
+  {
+    path: "/collection",
+    name: "我的收藏",
+    key: "collection",
+    icon: "",
+    selected: false
+  },
+  {
+    path: "/upload",
+    name: "上传视频",
+    key: "upload",
+    icon: "",
+    selected: false
+  },
+  {
+    path: "/manage",
+    name: "视频管理",
+    key: "manage",
+    icon: "",
+    selected: false
+  }
+];
+
 export {
   backendRoutesAdmin,
   backendRoutes,
@@ -638,5 +669,6 @@ export {
   backendRoutesManage,
   projectManageRoutes,
   projectManageOperateRoutes,
-  projectManageTecRoutes
+  projectManageTecRoutes,
+  videoRoutes
 };

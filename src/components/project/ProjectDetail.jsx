@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-05-20 10:30:39
+ * @Last Modified time: 2020-05-21 14:50:20
  */
 
 import React, { Component } from "react";
@@ -1096,7 +1096,11 @@ export default class ProjectDetail extends Component {
                       .then(res => {
                         if (res.data.code === 2000) {
                           message.success("上传成功！");
-                          this.getFileinfo();
+                          if (this.state.path) {
+                            this.getFileinfo();
+                          } else {
+                            this.projectAnalysisFile();
+                          }
                         } else {
                           message.error(res.data.message);
                         }

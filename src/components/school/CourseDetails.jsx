@@ -1,10 +1,19 @@
 import React, { useState } from "react";
-import { Tabs } from "antd";
+import { Tabs, Collapse, Icon } from "antd";
 import HomeNav from "../../components/home/HomeNav";
 import { IconFont } from "../common/IconFontComponent";
 import { handleFetchPost, handleFetchGet } from "../../request/request";
 import "../../style/courseDetails";
+const { Panel } = Collapse;
+
 const { TabPane } = Tabs;
+const customPanelStyle = {
+  background: "#f7f7f7",
+  borderRadius: 4,
+  marginBottom: 24,
+  border: 0,
+  overflow: "hidden"
+};
 const CourseDetails = () => {
   return (
     <div className="course-details">
@@ -56,7 +65,123 @@ const CourseDetails = () => {
                 key="2"
               >
                 <div className="cdwc-left-wrap">
-                  <div className="cdwcl-wrap-title">
+                  <Collapse
+                    bordered={false}
+                    expandIconPosition="right"
+                    className="cdwcl-wrap-collapse"
+                  >
+                    <Panel
+                      header={
+                        <span className="cdwclw-collapse-title">
+                          <span className="cdwclwc-title-item1">第一章节</span>
+                          <span className="cdwclwc-title-item2">图表绘制</span>
+                        </span>
+                      }
+                      key="1"
+                    >
+                      <ul className="cdwcl-wrap-ul">
+                        <li className="cdwclw-ul-li">
+                          <div className="cdwclwu-li-title">
+                            <IconFont
+                              icon="icon-video1"
+                              style={{
+                                fontSize: 16,
+                                marginRight: 5
+                              }}
+                              className="cdwclwul-title-item1"
+                            />
+                            <span className="cdwclwul-title-item2">课时1:</span>
+                            <span className="cdwclwul-title-item3">
+                              如何快速绘制图表？
+                            </span>
+                          </div>
+                          <div className="cdwclwu-li-time">12:32</div>
+                        </li>
+                        <li>
+                          <Collapse
+                            bordered={false}
+                            className="cdwclwu-li-collapse"
+                            expandIcon={({ isActive }) => (
+                              <Icon
+                                type="caret-right"
+                                rotate={isActive ? 90 : 0}
+                              />
+                            )}
+                          >
+                            <Panel
+                              header={
+                                <span className="cdwclwul-collapse-title">
+                                  1.1序列处理分析
+                                </span>
+                              }
+                              key="11"
+                              // style={customPanelStyle}
+                            >
+                              <ul className="cdwcl-wrap-ul">
+                                <li className="cdwclw-ul-li">
+                                  <div className="cdwclwu-li-title">
+                                    <IconFont
+                                      icon="icon-video1"
+                                      style={{
+                                        fontSize: 16,
+                                        marginRight: 5
+                                      }}
+                                      className="cdwclwul-title-item1"
+                                    />
+                                    <span className="cdwclwul-title-item2">
+                                      课时1:
+                                    </span>
+                                    <span className="cdwclwul-title-item3">
+                                      如何快速绘制图表？
+                                    </span>
+                                  </div>
+                                  <div className="cdwclwu-li-time">12:32</div>
+                                </li>
+                              </ul>
+                            </Panel>
+                          </Collapse>
+                          {/* <div className="cdwclwu-li-title">
+                            <IconFont
+                              icon="icon-video1"
+                              style={{
+                                fontSize: 16,
+                                marginRight: 5
+                              }}
+                              className="cdwclwul-title-item1"
+                            />
+                            <span className="cdwclwul-title-item2">课时1:</span>
+                            <span className="cdwclwul-title-item3">
+                              如何快速绘制图表？
+                            </span>
+                          </div>
+                          <div className="cdwclwu-li-time">12:32</div> */}
+                        </li>
+                        <li className="cdwclw-ul-li">
+                          <div className="cdwclwu-li-title">
+                            <IconFont
+                              icon="icon-video1"
+                              style={{
+                                fontSize: 16,
+                                marginRight: 5
+                              }}
+                              className="cdwclwul-title-item1"
+                            />
+                            <span className="cdwclwul-title-item2">课时1:</span>
+                            <span className="cdwclwul-title-item3">
+                              如何快速绘制图表？
+                            </span>
+                          </div>
+                          <div className="cdwclwu-li-time">12:32</div>
+                        </li>
+                      </ul>
+                    </Panel>
+                  </Collapse>
+                  {/* <div className="cdwcl-wrap-title">
+                    <span className="cdwclw-title-item1">第一章节</span>
+                    <span className="cdwclw-title-item2">图表绘制</span>
+                  </div> */}
+
+                  {/* <div className="cdwcl-wrap-title">
                     <span className="cdwclw-title-item1">第一章节</span>
                     <span className="cdwclw-title-item2">图表绘制</span>
                   </div>
@@ -79,31 +204,7 @@ const CourseDetails = () => {
                       </div>
                       <div className="cdwclwu-li-time">12:32</div>
                     </li>
-                  </ul>
-                  <div className="cdwcl-wrap-title">
-                    <span className="cdwclw-title-item1">第一章节</span>
-                    <span className="cdwclw-title-item2">图表绘制</span>
-                  </div>
-                  <ul className="cdwcl-wrap-ul">
-                    <li className="cdwclw-ul-li">
-                      <div className="cdwclwu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            // color: "#666",
-                            marginRight: 5
-                          }}
-                          className="cdwclwul-title-item1"
-                        />
-                        <span className="cdwclwul-title-item2">课时1:</span>
-                        <span className="cdwclwul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="cdwclwu-li-time">12:32</div>
-                    </li>
-                  </ul>
+                  </ul> */}
                 </div>
               </TabPane>
             </Tabs>
