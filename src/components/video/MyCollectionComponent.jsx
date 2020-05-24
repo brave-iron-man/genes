@@ -1,0 +1,283 @@
+import React, { PureComponent, Component, Fragment } from "react";
+import { Checkbox } from "antd";
+import { IconFont } from "../common/IconFontComponent";
+import { history } from "../../App";
+import "../../style/myCollection";
+
+class List extends Component {
+  render() {
+    const { route, type, arr, batch, singleDel, time, change } = this.props;
+    return (
+      <ul className="mcc-content-ul">
+        {arr.map((item, index) => (
+          <li className="mccc-ul-li" key={index}>
+            <div
+              className={`mcccu-li-top ${batch ? "" : " mcccu-li-top--active"}`}
+              onClick={() => route(index, time)}
+            >
+              <img
+                src={require("../../image/chart.png")}
+                alt="mycollection"
+                className="mcccul-top-img"
+              />
+              <div
+                className="mcccul-top-del"
+                onClick={e => {
+                  e.stopPropagation();
+                  singleDel(index, time);
+                }}
+              >
+                <IconFont icon="icon-delete" iconClass="mcccult-del-icon" />
+              </div>
+              <div className={`mcccul-top-check${batch ? "" : " hide"}`}>
+                <Checkbox checked={item.checked} />
+              </div>
+              <IconFont icon="icon-video" iconClass="mcccul-top-play" />
+            </div>
+            <div className="mcccu-li-title" onClick={route}>
+              1. 序列分析序列分析序列分析序列
+            </div>
+            <div
+              className={`mcccu-li-time${type === "collection" ? " hide" : ""}`}
+            >
+              2020/05/12 16:03:28
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+}
+export default class MyCollection extends Component {
+  state = {
+    batch: false,
+    select: false,
+    collectionArr: [
+      {
+        checked: false
+      },
+      {
+        checked: false
+      }
+    ],
+    historyArr: [
+      {
+        time: "今天",
+        arr: [
+          {
+            checked: false
+          },
+          {
+            checked: false
+          }
+        ]
+      },
+      {
+        time: "更早",
+        arr: [
+          {
+            checked: false
+          },
+          {
+            checked: false
+          }
+        ]
+      }
+    ]
+  };
+
+  // 批量处理、取消
+  batchFn = bool => {
+    let { batch, historyArr, collectionArr } = this.state;
+    if (batch) {
+      if (this.props.type === "collection") {
+        collectionArr.forEach((item, index) => {
+          collectionArr[index].checked = false;
+        });
+      } else {
+        historyArr.forEach((item, index) => {
+          item.arr.forEach((value, i) => {
+            historyArr[index].arr[i].checked = false;
+          });
+        });
+      }
+    }
+    this.setState({
+      batch: bool,
+      historyArr,
+      collectionArr
+    });
+  };
+
+  // 全选
+  selectAll = () => {
+    let { historyArr, collectionArr, select } = this.state;
+    select = select ? false : true;
+    if (this.props.type === "collection") {
+      collectionArr.forEach((item, index) => {
+        collectionArr[index].checked = select;
+      });
+    } else {
+      historyArr.forEach((item, index) => {
+        historyArr.forEach((value, i) => {
+          historyArr[index].arr[i].checked = select;
+        });
+      });
+    }
+    this.setState({
+      select,
+      historyArr,
+      collectionArr
+    });
+  };
+
+  // 全部删除
+  delAll = () => {
+    let { collectionArr, historyArr } = this.state;
+    if (this.props.type === "collection") {
+      collectionArr = collectionArr.filter(
+        (item, index) => item.checked !== true
+      );
+    } else {
+      let arr = [...JSON.parse(JSON.stringify(historyArr))];
+      arr.forEach((item, index) => {
+        historyArr[index].arr = historyArr[index].arr.filter(
+          (value, i) => value.checked !== true
+        );
+      });
+      historyArr = historyArr.filter((item, index) => item.arr.length !== 0);
+    }
+
+    this.setState({
+      historyArr,
+      collectionArr
+    });
+  };
+
+  // 跳转、单选
+  goRoute = (index, time) => {
+    let { collectionArr, historyArr, select } = this.state;
+    if (this.state.batch) {
+      if (time) {
+        let curIndex = historyArr.findIndex((item, i) => item.time === time);
+        historyArr[curIndex].arr[index].checked = historyArr[curIndex].arr[
+          index
+        ].checked
+          ? false
+          : true;
+        let arr = [];
+        historyArr.forEach((item, i) => {
+          arr.push(...item.arr);
+        });
+        let selectIndex = arr.findIndex((item, i) => item.checked === false);
+        select = selectIndex === -1 ? true : false;
+      } else {
+        collectionArr[index].checked = collectionArr[index].checked
+          ? false
+          : true;
+
+        let selectIndex = collectionArr.findIndex(
+          (item, i) => item.checked === false
+        );
+        select = selectIndex === -1 ? true : false;
+      }
+      this.setState({
+        collectionArr,
+        historyArr,
+        select
+      });
+      return;
+    }
+    history.push({
+      pathname: "/cloudClassroom/video"
+    });
+  };
+  // 单个删除
+  singleDel = (index, time) => {
+    let { collectionArr, historyArr } = this.state;
+    if (time) {
+      let curIndex = historyArr.findIndex((item, i) => item.time === time);
+      historyArr[curIndex].arr.splice(index, 1);
+      historyArr = historyArr.filter((item, i) => item.arr.length !== 0);
+    } else {
+      collectionArr.splice(index, 1);
+    }
+    this.setState({
+      historyArr,
+      collectionArr
+    });
+  };
+
+  render() {
+    const { collectionArr, historyArr, batch, select } = this.state;
+    const { type } = this.props;
+    return (
+      <div className="my-collection-component">
+        <div className="mc-component-content">
+          <div className="mcc-content-title">
+            <div className="mccc-title-left">观看历史</div>
+            {/* <div className="mccc-title-right">
+              <IconFont icon="icon-delete" className="mccct-right-icon" />
+              <span className="mccct-right-txt">清空历史</span>
+            </div> */}
+          </div>
+          <div className="mcc-content-batch">
+            <div
+              className={`mccc-batch-manage${batch ? " hide" : ""}`}
+              onClick={() => this.batchFn(true)}
+            >
+              <IconFont icon="icon-select1" iconClass="mcccb-manage-item1" />
+              <span className="mcccb-manage-item2">批量管理</span>
+            </div>
+            <div className={`mccc-batch-wrap${batch ? "" : " hide"}`}>
+              <div className="mccc-batch-all" onClick={this.selectAll}>
+                {select ? "取消全选" : "全部"}
+              </div>
+              <div className="mccc-batch-del" onClick={this.delAll}>
+                <IconFont icon="icon-delete" iconClass="mcccb-del-item1" />
+                <span className="mcccb-del-item2">删除</span>
+              </div>
+              <div
+                className="mccc-batch-cancel"
+                onClick={() => this.batchFn(false)}
+              >
+                取消
+              </div>
+            </div>
+          </div>
+          <div className="mcc-content-history">
+            {type === "collection" ? (
+              <List
+                route={this.goRoute}
+                type={type}
+                arr={collectionArr}
+                batch={batch}
+                singleDel={this.singleDel}
+              />
+            ) : (
+              historyArr.map((item, index) => (
+                <Fragment key={item.time}>
+                  <div className="mccc-history-title">
+                    <IconFont
+                      icon="icon-g_watch_history"
+                      iconClass="mccch-title-item1"
+                    />
+                    <span className="mccch-title-item2">{item.time}</span>
+                  </div>
+                  <List
+                    route={this.goRoute}
+                    type={type}
+                    arr={item.arr}
+                    batch={batch}
+                    time={item.time}
+                    singleDel={this.singleDel}
+                  />
+                </Fragment>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}

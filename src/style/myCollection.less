@@ -1,0 +1,203 @@
+.my-collection-component {
+  display: flex;
+  flex: auto;
+  flex-direction: column;
+  margin-bottom: 40px;
+  padding-left: 24px;
+  padding-right: 16px;
+  background: #fff;
+  .mcc-content-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    border-bottom: 1px solid #e1e1e1;
+  }
+  .mccc-title-left {
+    font-size: 18px;
+    font-family: "PingFang";
+    font-weight: bold;
+    color: rgba(29, 106, 242, 1);
+  }
+  // .mccc-title-right {
+  //   display: flex;
+  //   justify-content: center;
+  //   align-items: center;
+  //   width: 80px;
+  //   height: 32px;
+  //   background: rgba(255, 255, 255, 1);
+  //   border-radius: 2px;
+  //   font-size: 12px;
+  //   font-family: "PingFang";
+  //   color: rgba(0, 0, 0, 0.4);
+  //   border: 1px solid rgba(225, 225, 225, 1);
+  //   cursor: pointer;
+  //   &:hover {
+  //     color: rgba(29, 106, 242, 1);
+  //     border-color: rgba(29, 106, 242, 1);
+  //   }
+  // }
+  // .mccct-right-txt {
+  //   margin-left: 5px;
+  // }
+  .mcc-content-batch {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+  .mccc-batch-manage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 32px;
+    border-radius: 2px;
+    border: 1px solid rgba(225, 225, 225, 1);
+    font-size: 12px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    &:hover {
+      color: #1d6af2;
+      border-color: #1d6af2;
+    }
+  }
+  .mcccb-manage-item2 {
+    margin-left: 5px;
+  }
+  .mccc-batch-wrap {
+    display: flex;
+  }
+  .mccc-batch-all,
+  .mccc-batch-cancel,
+  .mccc-batch-del {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    margin-left: 10px;
+    font-size: 12px;
+    border-radius: 2px;
+    font-family: "PingFang";
+    cursor: pointer;
+    color: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(225, 225, 225, 1);
+    &:hover {
+      color: #1d6af2;
+      border-color: #1d6af2;
+    }
+  }
+  .mccc-batch-cancel {
+    width: 54px;
+  }
+  .mccc-batch-del {
+    width: 72px;
+  }
+  .mccc-batch-all {
+    padding: 0 15px;
+  }
+  .mcccb-del-item2 {
+    margin-left: 5px;
+  }
+
+  .mccc-history-title {
+    display: flex;
+    align-items: center;
+    margin-top: 20px;
+  }
+
+  .mccch-title-item1 {
+    font-size: 16px;
+    font-weight: bold;
+    color: #979797;
+  }
+  .mccch-title-item2 {
+    font-size: 18px;
+    font-family: "PingFang";
+    font-weight: bold;
+    margin-left: 10px;
+    color: rgba(0, 0, 0, 0.8);
+  }
+
+  .mcc-content-ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  .mccc-ul-li {
+    margin-right: 20px;
+    margin-bottom: 20px;
+  }
+  .mcccu-li-top {
+    position: relative;
+    width: 220px;
+    height: 120px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .mcccu-li-top--active {
+    &:hover {
+      // .mcccul-top-img {
+      //   filter: contrast(1.2) saturate(1.1);
+      // }
+      .mcccul-top-play {
+        display: block;
+      }
+      .mcccul-top-del {
+        display: flex;
+      }
+    }
+  }
+  .mcccul-top-img {
+    width: 220px;
+    height: 120px;
+    border-radius: 2px;
+  }
+  .mcccul-top-del {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 25px;
+    height: 26px;
+    // cursor: pointer;
+    font-size: 18;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 0px 2px 1px 1px;
+  }
+  .mcccul-top-check {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+  }
+  .mcccul-top-play {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 45px;
+    transform: translate(-50%, -50%);
+    color: #fff;
+  }
+  .mcccu-li-title {
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+    line-height: 22px;
+    margin-top: 10px;
+    cursor: pointer;
+    &:hover {
+      color: rgba(29, 106, 242, 1);
+    }
+  }
+  .mcccu-li-time {
+    margin-top: 10px;
+    font-size: 12px;
+    font-family: Helvetica;
+    color: rgba(0, 0, 0, 0.6);
+    line-height: 14px;
+  }
+}

@@ -956,7 +956,9 @@ export default class Treeplot extends Component {
                       className="family-item2"
                     >
                       {this.state.clusterMethod.map((val, index) => (
-                        <Option key={index}>{val}</Option>
+                        <Option key={index} value={val}>
+                          {val}
+                        </Option>
                       ))}
                     </Select>
                   </div>

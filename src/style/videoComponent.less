@@ -1,10 +1,17 @@
+.video-label-component() {
+  font-size: 14px;
+  font-family: "PingFang";
+  color: rgba(0, 0, 0, 0.8);
+}
+
 .video-input-component {
   display: flex;
   align-items: center;
   .vi-component-label {
-    font-size: 14px;
-    font-family: "PingFang";
-    color: rgba(0, 0, 0, 0.8);
+    // font-size: 14px;
+    // font-family: "PingFang";
+    // color: rgba(0, 0, 0, 0.8);
+    .video-label-component;
   }
   .vi-component-input {
     width: 307px;
@@ -16,6 +23,13 @@
 
 .video-input-upload {
   display: flex;
+  .vi-upload-label {
+    margin-top: 8px;
+    .video-label-component;
+    // font-size: 14px;
+    // font-family: "PingFang";
+    // color: rgba(0, 0, 0, 0.8);
+  }
   .vi-upload-area {
     margin-left: 20px;
   }
@@ -63,5 +77,142 @@
     font-size: 12px;
     font-family: "PingFang";
     color: rgba(0, 0, 0, 0.4);
+  }
+}
+
+.video-textArea-wrap {
+  display: flex;
+  .vt-wrap-label {
+    vertical-align: top;
+    .video-label-component;
+  }
+  .vt-wrap-content {
+    position: relative;
+  }
+  .vt-wrap-area {
+    width: 306px;
+    height: 140px;
+    margin-left: 20px;
+    border-radius: 2px;
+  }
+  .vt-wrap-number {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(102, 102, 102, 1);
+  }
+}
+
+.video-charge-component {
+  display: flex;
+  margin: 20px 0;
+  .vc-component-label {
+    .video-label-component;
+  }
+
+  .vc-component-area {
+    margin-left: 20px;
+  }
+  .vcc-area-radio {
+    margin-bottom: 20px;
+  }
+
+  .vcc-area-input {
+    width: 115px;
+    height: 36px;
+  }
+}
+
+.video-radio-group {
+  display: flex;
+  .vr-group-label {
+    .video-label-component;
+  }
+  .vr-group-area {
+    margin-left: 20px;
+  }
+}
+
+.video-cover-width() {
+  width: 228px;
+  height: 120px;
+  border-radius: 2px;
+}
+.video-cover-component {
+  display: flex;
+  .vc-component-label {
+    .video-label-component;
+  }
+  .vc-component-content {
+    margin-left: 20px;
+  }
+  .vcc-content-wrap {
+    display: flex;
+  }
+  .vcc-content-tooltip {
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+    line-height: 20px;
+    margin-bottom: 10px;
+  }
+  .vcc-content-own {
+    position: relative;
+    .video-cover-width;
+    cursor: pointer;
+  }
+  .vccc-own-img {
+    .video-cover-width;
+  }
+
+  .vccc-own-mask {
+    position: absolute;
+    .video-cover-width;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border: 1px dashed #e1e1e1;
+    color: rgba(83, 169, 255, 1);
+  }
+
+  .vccc-own-mask--active {
+    color: #fff;
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .vcccom-wrap-item2 {
+    font-size: 14px;
+    font-family: "PingFang";
+    line-height: 18px;
+  }
+
+  .vcccd-radio-img {
+    width: 114px;
+    height: 60px;
+    border-radius: 2px;
+  }
+  .vcc-content-default {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 120px;
+    padding-left: 20px;
+    padding-right: 10px;
+    margin-left: 20px;
+    border: 1px solid #e1e1e1;
+  }
+  .vccc-default-row {
+    position: absolute;
+    background-color: #fff;
+    width: 15px;
+    height: 15px;
+    left: -8px;
+    border-left: 1px solid #e1e1e1;
+    border-bottom: 1px solid #e1e1e1;
+    transform: rotate(45deg);
+    z-index: 10;
   }
 }

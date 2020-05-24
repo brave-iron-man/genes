@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "7312367",
+      "name": "video",
+      "font_class": "video2",
+      "unicode": "e638",
+      "unicode_decimal": 58936
+    },
+    {
+      "icon_id": "14864414",
+      "name": "cloud_upload",
+      "font_class": "cloud_upload",
+      "unicode": "e70e",
+      "unicode_decimal": 59150
+    },
+    {
+      "icon_id": "14864415",
+      "name": "local_upload",
+      "font_class": "local_upload1",
+      "unicode": "e70f",
+      "unicode_decimal": 59151
+    },
+    {
+      "icon_id": "14856943",
+      "name": "g_upload",
+      "font_class": "g_upload",
+      "unicode": "e709",
+      "unicode_decimal": 59145
+    },
+    {
+      "icon_id": "14856944",
+      "name": "g_collect",
+      "font_class": "g_collect",
+      "unicode": "e70a",
+      "unicode_decimal": 59146
+    },
+    {
+      "icon_id": "14856945",
+      "name": "g_management",
+      "font_class": "g_management",
+      "unicode": "e70b",
+      "unicode_decimal": 59147
+    },
+    {
+      "icon_id": "14856946",
+      "name": "g_watch_history",
+      "font_class": "g_watch_history",
+      "unicode": "e70c",
+      "unicode_decimal": 59148
+    },
+    {
       "icon_id": "14828105",
       "name": "unfold",
       "font_class": "unfold",

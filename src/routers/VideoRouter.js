@@ -8,11 +8,17 @@ const AsyncWatchHistory = asyncAnalysisComponent(() =>
 const AsyncMyCollection = asyncAnalysisComponent(() =>
   import("../components/video/MyCollection")
 );
-const AsyncVideoMange = asyncAnalysisComponent(() =>
-  import("../components/video/VideoMange")
+const AsyncVideoManage = asyncAnalysisComponent(() =>
+  import("../components/video/VideoManage")
 );
 const AsyncUploadVideo = asyncAnalysisComponent(() =>
   import("../components/video/UploadVideo")
+);
+const AsyncNewProject = asyncAnalysisComponent(() =>
+  import("../components/video/NewProject")
+);
+const AsyncEditVideo = asyncAnalysisComponent(() =>
+  import("../components/video/EditVideo")
 );
 
 class VideoRouter extends React.Component {
@@ -22,7 +28,9 @@ class VideoRouter extends React.Component {
         <Route path="/video/history" exact component={AsyncWatchHistory} />
         <Route path="/video/collection" exact component={AsyncMyCollection} />
         <Route path="/video/upload" exact component={AsyncUploadVideo} />
-        <Route path="/video/manage" exact component={AsyncVideoMange} />
+        <Route path="/video/manage" exact component={AsyncVideoManage} />
+        <Route path="/video/project" exact component={AsyncNewProject} />
+        <Route path="/video/edit" exact component={AsyncEditVideo} />
       </Switch>
     );
   }

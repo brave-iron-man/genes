@@ -1,7 +1,8 @@
 import React, { PureComponent, Component } from "react";
-import { Input, Upload } from "antd";
+import { Input, Upload, Radio, Icon } from "antd";
+import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import "../../style/videoComponent";
-
+const { TextArea } = Input;
 class VideoInput extends Component {
   render() {
     const {
@@ -58,19 +59,17 @@ class VideoInputUpload extends Component {
             <div className="viua-file-top">
               <Upload>
                 <div className="viuaf-top-left">
-                  <img
-                    src={require("../../image/local_upload.png")}
-                    alt="local"
-                    className="viuaft-left-img"
+                  <IconFontSymbol
+                    icon="icon-local_upload1"
+                    style={{ fontSize: 46 }}
                   />
                   <div className="viuaft-left-txt">本地上传</div>
                 </div>
               </Upload>
               <div className="viuaf-top-right">
-                <img
-                  src={require("../../image/cloud_upload.png")}
-                  alt="cloud"
-                  className="viuaft-right-img"
+                <IconFontSymbol
+                  icon="icon-cloud_upload"
+                  style={{ fontSize: 46 }}
                 />
                 <div className="viuaft-right-txt">云端上传</div>
               </div>
@@ -90,4 +89,236 @@ class VideoInputUpload extends Component {
   }
 }
 
-export { VideoInput, VideoInputUpload };
+class VideoTextArea extends Component {
+  render() {
+    const {
+      labelName,
+      value,
+      defaultBool,
+      textAreaBoxStyle,
+      textAreaStyle,
+      labelStyle,
+      numberStyle,
+      ...other
+    } = this.props;
+    const valueObj = defaultBool ? { defaultValue: value } : { value: value };
+    return (
+      <div className="video-textArea-wrap" style={{ ...textAreaBoxStyle }}>
+        <span className="vt-wrap-label" style={{ ...labelStyle }}>
+          {labelName}
+        </span>
+        <div className="vt-wrap-content">
+          <TextArea
+            className="vt-wrap-area"
+            {...valueObj}
+            {...other}
+            autosize={false}
+            style={{ ...textAreaStyle }}
+          />
+          <div className="vt-wrap-number" style={{ ...numberStyle }}>
+            <span className="vtw-number-item1">0</span>/
+            <span className="vtw-number-item2">100</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+class VideoCharge extends Component {
+  render() {
+    const {
+      labelName,
+      radioValue,
+      inputValue,
+      radioArr,
+      addonBefore,
+      prefix,
+      radioDefaultBool,
+      inputDefaultBool,
+      radioInputStyle,
+      labelStyle,
+      areaStyle,
+      radioBoxStyle,
+      radioStyle,
+      inputStyle,
+      inputOnChange,
+      ...other
+    } = this.props;
+    const radioValueObj = radioDefaultBool
+      ? { defaultValue: radioValue }
+      : { value: radioValue };
+    const inputValueObj = inputDefaultBool
+      ? { defaultValue: inputValue }
+      : { value: inputValue };
+    return (
+      <div className="video-charge-component" style={{ ...radioInputStyle }}>
+        <span className="vc-component-label" style={{ ...labelStyle }}>
+          {labelName}
+        </span>
+        <div className="vc-component-area" style={{ ...areaStyle }}>
+          <div className="vcc-area-radio" style={{ ...radioBoxStyle }}>
+            <Radio.Group
+              {...radioValueObj}
+              {...other}
+              className="vcca-radio-group"
+              style={{ ...radioStyle }}
+            >
+              {radioArr.map((item, index) => (
+                <Radio
+                  value={typeof item === "object" ? item.value : item}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  {typeof item === "object" ? item.name : item}
+                </Radio>
+              ))}
+            </Radio.Group>
+          </div>
+          <Input
+            style={{ ...inputStyle }}
+            className="vcc-area-input"
+            addonBefore={addonBefore}
+            prefix={prefix ? prefix : "￥"}
+            {...inputValueObj}
+            onChange={inputOnChange}
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
+class VideoRadioGroup extends Component {
+  render() {
+    const {
+      labelName,
+      radioArr,
+      value,
+      defaultBool,
+      radioBoxStyle,
+      labelStyle,
+      radioStyle,
+      radioWrapStyle,
+      ...other
+    } = this.props;
+    const valueObj = defaultBool ? { defaultValue: value } : { value: value };
+    return (
+      <div className="video-radio-group" style={{ ...radioBoxStyle }}>
+        <span className="vr-group-label" style={{ ...labelStyle }}>
+          {labelName}
+        </span>
+        <div className="vr-group-area" style={{ ...radioWrapStyle }}>
+          <Radio.Group
+            className="vrg-area-radio"
+            {...valueObj}
+            {...other}
+            style={{ ...radioStyle }}
+          >
+            {radioArr.map((item, index) => (
+              <Radio
+                value={typeof item === "object" ? item.value : item}
+                key={typeof item === "object" ? item.value : item}
+              >
+                {typeof item === "object" ? item.name : item}
+              </Radio>
+            ))}
+          </Radio.Group>
+        </div>
+      </div>
+    );
+  }
+}
+
+class VideoCover extends Component {
+  render() {
+    const {
+      value,
+      defaultBool,
+      labelName,
+      coverBoxStyle,
+      labelStyle,
+      coverWrapStyle,
+      coverLeftStyle,
+      coverMaskStyle,
+      coverRightStyle,
+      coverRadioStyle,
+      ...other
+    } = this.props;
+    const valueObj = defaultBool ? { defaultValue: value } : { value: value };
+    return (
+      <div className="video-cover-component" style={{ ...coverBoxStyle }}>
+        <span className="vc-component-label" style={{ ...labelStyle }}>
+          {labelName}
+        </span>
+        <div className="vc-component-content" style={{ ...coverWrapStyle }}>
+          <div className="vcc-content-tooltip">
+            （格式jpeg、png，文件大小≤3MB，建议尺寸≥570*300，最低尺寸≥228*200）
+          </div>
+          <div className="vcc-content-wrap">
+            <div className="vcc-content-own" style={{ ...coverLeftStyle }}>
+              {/* <img
+              src={require("../../image/Interactive_box.png")}
+              alt="uploadcover"
+              className="vccc-own-img"
+            /> */}
+              <div
+                className="vccc-own-mask vccc-own-mask--active"
+                style={{ ...coverMaskStyle }}
+              >
+                <div className="vcco-mask-wrap">
+                  <IconFont
+                    icon="icon-image2"
+                    style={{ fontSize: 25 }}
+                    className="vcccom-wrap-item1"
+                  />
+                  <div className="vcccom-wrap-item2">上传封面</div>
+                </div>
+              </div>
+            </div>
+            <div className="vcc-content-default" style={{ ...coverRightStyle }}>
+              {/* <Icon type="left" className="vccc-default-row" /> */}
+              <div className="vccc-default-row"></div>
+              <Radio.Group
+                className="vccc-default-radio"
+                style={{ ...coverRadioStyle }}
+                {...valueObj}
+                {...other}
+              >
+                <Radio>
+                  <img
+                    src={require("../../image/chart.png")}
+                    alt="cover"
+                    className="vcccd-radio-img"
+                  />
+                </Radio>
+                <Radio>
+                  <img
+                    src={require("../../image/chart.png")}
+                    alt="cover"
+                    className="vcccd-radio-img"
+                  />
+                </Radio>
+                <Radio>
+                  <img
+                    src={require("../../image/chart.png")}
+                    alt="cover"
+                    className="vcccd-radio-img"
+                  />
+                </Radio>
+              </Radio.Group>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export {
+  VideoInput,
+  VideoInputUpload,
+  VideoTextArea,
+  VideoCharge,
+  VideoRadioGroup,
+  VideoCover
+};
