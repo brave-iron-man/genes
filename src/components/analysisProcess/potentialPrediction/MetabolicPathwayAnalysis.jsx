@@ -851,6 +851,36 @@ class MetabolicPathwayAnalysis extends Component {
         message.warning("分组数必须≥2");
         return false;
       }
+    } else {
+      const treat_detail = this.state.treat_detail;
+      const treat_backup = treat_detail[0];
+      let keys = Object.keys(treat_backup)[0];
+      let groups = [],
+        a_group = [],
+        b_group = [];
+      treat_backup[keys].forEach(item => {
+        groups.push(Object.keys(item)[0]);
+        if (Object.keys(item)[0] === this.state.grp_up) {
+          item[this.state.grp_up].forEach(data => {
+            a_group.push(data);
+          });
+        }
+        if (Object.keys(item)[0] === this.state.grp_down) {
+          item[this.state.grp_down].forEach(data => {
+            b_group.push(data);
+          });
+        }
+      });
+
+      if (a_group.length < 3 || a_group.length < 3) {
+        message.warning("进行比较的组的样本数≥3");
+        return false;
+      }
+
+      if (groups.length < 2) {
+        message.warning("分组数必须≥2");
+        return false;
+      }
     }
     this.setState({
       updateing: true

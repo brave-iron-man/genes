@@ -54,7 +54,7 @@ class AbundanceComponent extends Component {
       downloadUrl: "",
       previewBool: false,
       project_id: "",
-      plotTitle: "交互丰度图示例",
+      plotTitle: "丰度等级曲线示例",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -582,7 +582,7 @@ class AbundanceComponent extends Component {
         this.chartOpen = true;
         this.setState(
           {
-            plotTitle: "交互丰度图",
+            plotTitle: "丰度等级曲线",
             submitState: 1,
             tab: 1
           },
@@ -659,7 +659,7 @@ class AbundanceComponent extends Component {
                   tab: 1,
                   project_id: "",
                   submitState: 1,
-                  plotTitle: "交互丰度图",
+                  plotTitle: "丰度等级曲线",
                   abundanceData: res.data.plot_data
                 }
               : {

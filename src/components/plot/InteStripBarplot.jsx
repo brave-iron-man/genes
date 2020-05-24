@@ -808,9 +808,7 @@ class InteStripBarplot extends Component {
     } = this.state;
     const eventsArrReverse = eventsArr.reverse();
 
-    d3.select(".bar-container")
-      .select("svg")
-      .remove();
+    d3.select(".bar-container").select("svg").remove();
 
     const svg = d3
       .select(".bar-container")
@@ -875,13 +873,9 @@ class InteStripBarplot extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container")
-      .select("path")
-      .attr("stroke", "#999999");
+    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
 
-    d3.select(".xaxis-container")
-      .selectAll("line")
-      .attr("stroke-width", "0");
+    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -950,7 +944,7 @@ class InteStripBarplot extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d + "%");
         })
-        .on("mousemove", function() {
+        .on("mousemove", function () {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -1036,18 +1030,15 @@ class InteStripBarplot extends Component {
     const { height, width, margin, samples, eventsArr } = this.state;
 
     let legend = d3.select(".legend-container");
-    d3.select(".legend-container")
-      .selectAll("g")
-      .remove();
+    d3.select(".legend-container").selectAll("g").remove();
 
     if (legend_pos === "bottom") {
     } else {
       d3.select(".legend-container").attr(
         "transform",
-        `translate(${width - margin.right / 2 - 40},${(height -
-          margin.bottom -
-          (samples.length - 2) * 12) /
-          2})`
+        `translate(${width - margin.right / 2 - 40},${
+          (height - margin.bottom - (samples.length - 2) * 12) / 2
+        })`
       );
       for (let i = 0; i < eventsArr.length; i++) {
         let legend_items = legend
@@ -1055,7 +1046,7 @@ class InteStripBarplot extends Component {
           .attr("class", "legend-items")
           .attr("id", eventsArr[i])
           .style("cursor", "pointer")
-          .on("mouseover", function() {
+          .on("mouseover", function () {
             const arr = [...samples];
             const arr_backup = [...samples];
             const id = d3.select(this).attr("id");
@@ -1073,7 +1064,7 @@ class InteStripBarplot extends Component {
                 .attr("fill-opacity", 0);
             }
           })
-          .on("mouseout", function() {
+          .on("mouseout", function () {
             const arr = [...samples];
             for (let item of arr) {
               d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
@@ -1485,7 +1476,7 @@ class InteStripBarplot extends Component {
                     </div>
                   </div>
 
-                  <div className="legend">
+                  {/* <div className="legend">
                     <div className="legend-item1">图注位置</div>
                     <div className="legend-item2">
                       <Radio.Group
@@ -1496,7 +1487,7 @@ class InteStripBarplot extends Component {
                         <Radio value={"bottom"}>下</Radio>
                       </Radio.Group>
                     </div>
-                  </div>
+                  </div> */}
                 </ItemListContainer>
 
                 <ThemeSet
