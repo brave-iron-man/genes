@@ -15,7 +15,10 @@ export default class VideoMange extends Component {
   };
   goEdit = index => {
     history.push({
-      pathname: "/video/edit"
+      pathname: "/video/edit",
+      state: {
+        type: "videoMange"
+      }
     });
   };
   del = index => {
