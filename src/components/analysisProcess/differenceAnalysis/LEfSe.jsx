@@ -101,7 +101,7 @@ class LEfSe extends Component {
         level_max: "genus",
         lda: "2",
         abund_aft: "0.005",
-        top: "200",
+        top: "100",
         taxa_italic: "italic"
       },
       themeSet_first: {
