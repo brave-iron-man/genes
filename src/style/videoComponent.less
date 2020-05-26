@@ -216,3 +216,88 @@
     z-index: 10;
   }
 }
+
+.add-tags-component {
+  display: flex;
+  margin-top: 20px;
+  .at-component-content {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: 20px;
+  }
+  .at-component-label {
+    .video-label-component;
+    white-space: nowrap;
+    padding-top: 8px;
+  }
+  .atc-content-tag {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 36px;
+    margin-right: 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    padding: 0 15px;
+    font-family: "PingFang";
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.4);
+    border-radius: 2px;
+    border: 1px solid rgba(225, 225, 225, 1);
+    cursor: pointer;
+  }
+  .atc-content-tag-hover {
+    &:hover {
+      color: #53a9ff;
+      border-color: #53a9ff;
+      .atcc-tag-icon {
+        opacity: 1;
+      }
+    }
+  }
+  .atc-content-tag-select {
+    color: #fff;
+    border-color: #53a9ff;
+    background: #53a9ff;
+    .atcc-tag-icon {
+      opacity: 1;
+      color: #fff;
+    }
+  }
+
+  .atcc-tag-icon {
+    margin-left: 8px;
+    opacity: 0;
+  }
+
+  .atc-content-input {
+    display: flex;
+    align-items: center;
+  }
+  .atcc-input-item1 {
+    width: 86px;
+    height: 36px;
+    margin-right: 20px;
+    margin-bottom: 20px;
+    padding: 0 5px;
+    border-radius: 2px;
+    border: 1px solid #e1e1e1;
+  }
+  .atcc-input-item2 {
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+  .atc-content-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    border-radius: 2px;
+    color: #53a9ff;
+    border: 1px solid rgba(87, 171, 255, 1);
+  }
+}

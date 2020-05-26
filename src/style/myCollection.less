@@ -1,17 +1,36 @@
+.my-collection-component-height {
+  height: 100%;
+}
 .my-collection-component {
+  position: relative;
   display: flex;
   flex: auto;
   flex-direction: column;
   margin-bottom: 40px;
-  padding-left: 24px;
-  padding-right: 16px;
   background: #fff;
+  .mc-component-content {
+    height: 100%;
+  }
+  .mc-component-gray {
+    position: fixed;
+    width: 944px;
+    height: 40px;
+    top: 64px;
+    z-index: 999;
+    background: #f2f2f2;
+  }
   .mcc-content-title {
+    position: fixed;
+    width: 944px;
+    padding-left: 24px;
+    padding-right: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     height: 60px;
     border-bottom: 1px solid #e1e1e1;
+    background: #fff;
+    z-index: 9;
   }
   .mccc-title-left {
     font-size: 18px;
@@ -40,6 +59,24 @@
   // .mccct-right-txt {
   //   margin-left: 5px;
   // }
+
+  .mcc-content-nodata {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    // height: calc(~"100% - 60px");
+    text-align: center;
+    height: 100%;
+    padding-top: 60px;
+    overflow: hidden;
+  }
+  .mccc-nodata-txt {
+    margin-top: 20px;
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.4);
+    line-height: 20px;
+  }
   .mcc-content-batch {
     display: flex;
     justify-content: flex-end;
@@ -130,16 +167,19 @@
   }
   .mcccu-li-top {
     position: relative;
-    width: 220px;
+    width: 228px;
     height: 120px;
     border-radius: 2px;
     cursor: pointer;
   }
   .mcccu-li-top--active {
     &:hover {
-      // .mcccul-top-img {
-      //   filter: contrast(1.2) saturate(1.1);
-      // }
+      .mcccul-top-mask {
+        display: block;
+      }
+      .mcccul-top-img {
+        filter: contrast(1.2) saturate(1.1);
+      }
       .mcccul-top-play {
         display: block;
       }
@@ -148,8 +188,18 @@
       }
     }
   }
+  .mcccul-top-mask {
+    display: none;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.2);
+  }
   .mcccul-top-img {
-    width: 220px;
+    width: 228px;
     height: 120px;
     border-radius: 2px;
   }
@@ -185,7 +235,7 @@
   .mcccu-li-title {
     font-size: 14px;
     font-family: "PingFang";
-    color: rgba(0, 0, 0, 0.6);
+    color: rgba(0, 0, 0, 0.8);
     line-height: 22px;
     margin-top: 10px;
     cursor: pointer;
@@ -197,7 +247,7 @@
     margin-top: 10px;
     font-size: 12px;
     font-family: Helvetica;
-    color: rgba(0, 0, 0, 0.6);
+    color: rgba(0, 0, 0, 0.4);
     line-height: 14px;
   }
 }

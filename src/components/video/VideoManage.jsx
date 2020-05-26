@@ -5,7 +5,7 @@ import { history } from "../../App";
 import "../../style/videoMange";
 export default class VideoMange extends Component {
   state = {
-    arr: [{ a: 1 }]
+    arr: [{ a: 1 }, { a: 1 }, { a: 1 }, { a: 1 }, { a: 1 }]
   };
   // 去播放
   goVideo = params => {
@@ -13,6 +13,7 @@ export default class VideoMange extends Component {
       pathname: "/cloudClassroom/video"
     });
   };
+  // go编辑
   goEdit = index => {
     history.push({
       pathname: "/video/edit",
@@ -21,6 +22,7 @@ export default class VideoMange extends Component {
       }
     });
   };
+  // 删除
   del = index => {
     let { arr } = this.state;
     arr.splice(index, 1);
@@ -28,13 +30,37 @@ export default class VideoMange extends Component {
       arr
     });
   };
+
+  // 新建视频
+  goAdd = () => {
+    history.push({
+      pathname: "/video/upload"
+    });
+  };
   render() {
     const { arr } = this.state;
     return (
-      <div className="video-manage-component">
+      <div
+        className={`video-manage-component${
+          arr.length ? "" : " video-manage-component--height"
+        }`}
+      >
+        <div className="vm-component-gray"></div>
         <div className="vm-component-content">
           <div className="vmc-content-title">视频管理</div>
-          <ul className="vmc-content-ul">
+          <div className={`vmc-content-nodata${arr.length ? " hide" : ""}`}>
+            <div className="vmcc-nodata-wrap">
+              <img
+                src={require("../../image/watch_history.png")}
+                alt="watch_history.png"
+                className="vmccn-wrap-img"
+              />
+              <div className="vmccn-wrap-btn" onClick={this.goAdd}>
+                新建视频
+              </div>
+            </div>
+          </div>
+          <ul className={`vmc-content-ul${arr.length ? "" : " hide"}`}>
             {arr.map((item, index) => (
               <li className="vmcc-ul-li" key={index}>
                 <div className="vmccu-li-left">

@@ -1,4 +1,4 @@
-import React, { PureComponent, Component } from "react";
+import React, { PureComponent, Component, Fragment } from "react";
 import { Input, Upload, Radio, Icon } from "antd";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import "../../style/videoComponent";
@@ -112,11 +112,14 @@ class VideoTextArea extends Component {
             className="vt-wrap-area"
             {...valueObj}
             {...other}
-            autosize={false}
+            autosize={{
+              minRows: 6,
+              maxRows: 6
+            }}
             style={{ ...textAreaStyle }}
           />
           <div className="vt-wrap-number" style={{ ...numberStyle }}>
-            <span className="vtw-number-item1">0</span>/
+            <span className="vtw-number-item1">{value.length}</span>/
             <span className="vtw-number-item2">100</span>
           </div>
         </div>
@@ -176,7 +179,7 @@ class VideoCharge extends Component {
           </div>
           <Input
             style={{ ...inputStyle }}
-            className="vcc-area-input"
+            className={`vcc-area-input${radioValue ? " hide" : ""}`}
             addonBefore={addonBefore}
             prefix={prefix ? prefix : "￥"}
             {...inputValueObj}
@@ -232,6 +235,7 @@ class VideoRadioGroup extends Component {
 class VideoCover extends Component {
   render() {
     const {
+      coverArr,
       value,
       defaultBool,
       labelName,
@@ -276,7 +280,6 @@ class VideoCover extends Component {
               </div>
             </div>
             <div className="vcc-content-default" style={{ ...coverRightStyle }}>
-              {/* <Icon type="left" className="vccc-default-row" /> */}
               <div className="vccc-default-row"></div>
               <Radio.Group
                 className="vccc-default-radio"
@@ -284,7 +287,16 @@ class VideoCover extends Component {
                 {...valueObj}
                 {...other}
               >
-                <Radio>
+                {coverArr.map((item, index) => (
+                  <Radio key={index} value={item.value}>
+                    <img
+                      src={item.url}
+                      alt="cover"
+                      className="vcccd-radio-img"
+                    />
+                  </Radio>
+                ))}
+                {/* <Radio>
                   <img
                     src={require("../../image/chart.png")}
                     alt="cover"
@@ -304,7 +316,7 @@ class VideoCover extends Component {
                     alt="cover"
                     className="vcccd-radio-img"
                   />
-                </Radio>
+                </Radio> */}
               </Radio.Group>
             </div>
           </div>
@@ -314,11 +326,87 @@ class VideoCover extends Component {
   }
 }
 
+class AddTags extends Component {
+  render() {
+    const {
+      tagsArr,
+      value,
+      inputErr,
+      labelName,
+      newTag,
+      defaultBool,
+      addTagsBoxStyle,
+      labelStyle,
+      addTagsStyle,
+      selectTags,
+      delTags,
+      addClick,
+      tagChange,
+      pressEnter
+    } = this.props;
+    const valueObj = defaultBool ? { defaultValue: value } : { value: value };
+    return (
+      <div className="add-tags-component" style={{ ...addTagsBoxStyle }}>
+        <span className="at-component-label" style={{ ...labelStyle }}>
+          {labelName}
+        </span>
+        <div className="at-component-content" style={{ ...addTagsStyle }}>
+          {tagsArr.map((item, index) => (
+            <Fragment key={item.value + index}>
+              <div
+                className={`atc-content-tag ${
+                  item.checked
+                    ? " atc-content-tag-select"
+                    : " atc-content-tag-hover"
+                }`}
+                onClick={() => selectTags(index)}
+              >
+                <span className="atcc-tag-txt">12312</span>
+                <Icon
+                  type="close"
+                  className="atcc-tag-icon"
+                  onClick={e => delTags(e, index)}
+                />
+              </div>
+            </Fragment>
+          ))}
+
+          <div className={`atc-content-input${newTag ? "" : " hide"}`}>
+            <Input
+              {...valueObj}
+              onChange={tagChange}
+              onPressEnter={pressEnter}
+              ref={input => {
+                this.inputRef = input;
+              }}
+              className="atcc-input-item1"
+            />
+            <div className="atcc-input-item2 fail-color">{inputErr}</div>
+          </div>
+          <div
+            className={`atc-content-btn${newTag ? " hide" : ""}`}
+            onClick={() => addClick(this.inputRef)}
+          >
+            <Icon type="plus" className="atcc-btn-icon" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+class addCatalog extends Component {
+  render() {
+    return <div className="add-catalog-component"></div>;
+  }
+}
+
 export {
   VideoInput,
   VideoInputUpload,
   VideoTextArea,
   VideoCharge,
   VideoRadioGroup,
-  VideoCover
+  VideoCover,
+  AddTags
 };

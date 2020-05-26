@@ -20,6 +20,7 @@ class List extends Component {
                 alt="mycollection"
                 className="mcccul-top-img"
               />
+              <div className="mcccul-top-mask"></div>
               <div
                 className="mcccul-top-del"
                 onClick={e => {
@@ -53,6 +54,21 @@ export default class MyCollection extends Component {
     batch: false,
     select: false,
     collectionArr: [
+      {
+        checked: false
+      },
+      {
+        checked: false
+      },
+      {
+        checked: false
+      },
+      {
+        checked: false
+      },
+      {
+        checked: false
+      },
       {
         checked: false
       },
@@ -212,69 +228,119 @@ export default class MyCollection extends Component {
     const { collectionArr, historyArr, batch, select } = this.state;
     const { type } = this.props;
     return (
-      <div className="my-collection-component">
+      <div
+        className={`my-collection-component${
+          type === "collection"
+            ? collectionArr.length
+              ? ""
+              : " my-collection-component-height"
+            : historyArr.length
+            ? ""
+            : " my-collection-component-height"
+        }`}
+      >
+        <div className="mc-component-gray"></div>
         <div className="mc-component-content">
           <div className="mcc-content-title">
-            <div className="mccc-title-left">观看历史</div>
+            <div className="mccc-title-left">
+              {type === "collection" ? "我的收藏" : "观看历史"}
+            </div>
             {/* <div className="mccc-title-right">
               <IconFont icon="icon-delete" className="mccct-right-icon" />
               <span className="mccct-right-txt">清空历史</span>
             </div> */}
           </div>
-          <div className="mcc-content-batch">
-            <div
-              className={`mccc-batch-manage${batch ? " hide" : ""}`}
-              onClick={() => this.batchFn(true)}
-            >
-              <IconFont icon="icon-select1" iconClass="mcccb-manage-item1" />
-              <span className="mcccb-manage-item2">批量管理</span>
-            </div>
-            <div className={`mccc-batch-wrap${batch ? "" : " hide"}`}>
-              <div className="mccc-batch-all" onClick={this.selectAll}>
-                {select ? "取消全选" : "全部"}
-              </div>
-              <div className="mccc-batch-del" onClick={this.delAll}>
-                <IconFont icon="icon-delete" iconClass="mcccb-del-item1" />
-                <span className="mcccb-del-item2">删除</span>
-              </div>
-              <div
-                className="mccc-batch-cancel"
-                onClick={() => this.batchFn(false)}
-              >
-                取消
+          <div
+            className={`mcc-content-nodata${
+              type === "collection"
+                ? collectionArr.length
+                  ? " hide"
+                  : ""
+                : historyArr.length
+                ? " hide"
+                : ""
+            }`}
+          >
+            <div>
+              <img
+                src={require("../../image/history-collection.png")}
+                alt="history-collection.png"
+                className="mccc-nodata-img"
+              />
+              <div className="mccc-nodata-txt">
+                暂无内容，快去看看精彩视频吧
               </div>
             </div>
           </div>
-          <div className="mcc-content-history">
-            {type === "collection" ? (
-              <List
-                route={this.goRoute}
-                type={type}
-                arr={collectionArr}
-                batch={batch}
-                singleDel={this.singleDel}
-              />
-            ) : (
-              historyArr.map((item, index) => (
-                <Fragment key={item.time}>
-                  <div className="mccc-history-title">
-                    <IconFont
-                      icon="icon-g_watch_history"
-                      iconClass="mccch-title-item1"
+          <div
+            className={`${
+              type === "collection"
+                ? collectionArr.length
+                  ? ""
+                  : "hide"
+                : historyArr.length
+                ? ""
+                : "hide"
+            }`}
+            style={{
+              padding: "60px 16px 0 24px"
+            }}
+          >
+            <div className="mcc-content-batch">
+              <div
+                className={`mccc-batch-manage${batch ? " hide" : ""}`}
+                onClick={() => this.batchFn(true)}
+              >
+                <IconFont icon="icon-select1" iconClass="mcccb-manage-item1" />
+                <span className="mcccb-manage-item2">批量管理</span>
+              </div>
+              <div className={`mccc-batch-wrap${batch ? "" : " hide"}`}>
+                <div className="mccc-batch-all" onClick={this.selectAll}>
+                  {select ? "取消全选" : "全部"}
+                </div>
+                <div className="mccc-batch-del" onClick={this.delAll}>
+                  <IconFont icon="icon-delete" iconClass="mcccb-del-item1" />
+                  <span className="mcccb-del-item2">删除</span>
+                </div>
+                <div
+                  className="mccc-batch-cancel"
+                  onClick={() => this.batchFn(false)}
+                >
+                  取消
+                </div>
+              </div>
+            </div>
+            <div className="mcc-content-history">
+              {type === "collection" ? (
+                <List
+                  route={this.goRoute}
+                  type={type}
+                  arr={collectionArr}
+                  batch={batch}
+                  singleDel={this.singleDel}
+                />
+              ) : (
+                historyArr.map((item, index) => (
+                  <Fragment key={item.time}>
+                    <div className="mccc-history-title">
+                      <IconFont
+                        icon="icon-g_watch_history"
+                        iconClass="mccch-title-item1"
+                      />
+                      <span className="mccch-title-item2">{item.time}</span>
+                    </div>
+                    <List
+                      route={this.goRoute}
+                      type={type}
+                      arr={item.arr}
+                      batch={batch}
+                      time={item.time}
+                      singleDel={this.singleDel}
                     />
-                    <span className="mccch-title-item2">{item.time}</span>
-                  </div>
-                  <List
-                    route={this.goRoute}
-                    type={type}
-                    arr={item.arr}
-                    batch={batch}
-                    time={item.time}
-                    singleDel={this.singleDel}
-                  />
-                </Fragment>
-              ))
-            )}
+                  </Fragment>
+                ))
+              )}
+            </div>
           </div>
         </div>
       </div>

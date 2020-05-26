@@ -366,7 +366,7 @@ class SpeciesClassification extends Component {
           }
         }
       },
-      series: plotData.reverse(),
+      series: plotData,
       noData: {
         style: {
           fontWeight: "bold",
@@ -906,7 +906,9 @@ class SpeciesClassification extends Component {
               plainOptions: originalResponse.plainOptions,
               // downloadOptions: res.data.table.down_table,
               dataSource: originalResponse.data,
-              plotData: res.data.table.plot_data.series,
+              plotData: [
+                ...JSON.parse(JSON.stringify(res.data.table.plot_data.series))
+              ],
               renameArr: res.data.table.plot_data.xAxis,
               loading: false,
               reSet: true

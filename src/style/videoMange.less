@@ -1,22 +1,71 @@
+.video-manage-component--height {
+  height: 100%;
+}
 .video-manage-component {
+  position: relative;
   display: flex;
   flex: auto;
   flex-direction: column;
   margin-bottom: 40px;
-  padding-left: 20px;
-  padding-right: 20px;
+  // padding-left: 20px;
+  // padding-right: 20px;
+  // padding-top: 60px;
   background: #fff;
+  .vm-component-gray {
+    position: fixed;
+    width: 944px;
+    background: #f2f2f2;
+    height: 36px;
+    top: 64px;
+    z-index: 999999;
+  }
+  .vm-component-content {
+    height: 100%;
+  }
   .vmc-content-title {
+    position: fixed;
+    width: 944px;
+    z-index: 999;
     font-size: 18px;
+    padding: 0 20px;
     font-family: "PingFang";
     font-weight: bold;
     color: rgba(29, 106, 242, 1);
     height: 60px;
     line-height: 60px;
     border-bottom: 1px solid #e1e1e1;
+    background: #fff;
+  }
+  .vmc-content-nodata {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    padding-top: 60px;
+    overflow: hidden;
+  }
+  .vmccn-wrap-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 99px;
+    height: 36px;
+    font-size: 14px;
+    font-family: "PingFang";
+    font-weight: 500;
+    color: rgba(255, 255, 255, 1);
+    border-radius: 2px;
+    cursor: pointer;
+    margin: 0 auto;
+    margin-top: 20px;
+    background: rgba(83, 169, 255, 1);
+    box-shadow: 0px 2px 4px 0px rgba(1, 98, 255, 0.31);
   }
   .vmc-content-ul {
-    margin: 20px 0;
+    // margin: 20px 0;
+    margin-top: 80px;
+    margin-bottom: 20px;
+    padding: 0 20px;
   }
   .vmcc-ul-li {
     display: flex;
@@ -34,7 +83,7 @@
     cursor: pointer;
   }
   .vmccull-area-img {
-    width: 180px;
+    width: 190px;
     height: 100px;
     background: rgba(216, 216, 216, 1);
     border-radius: 2px;
