@@ -276,14 +276,19 @@ export default class TecMange extends Component {
     page: 1,
     page_size: 10,
     order_regulation: "",
-    order_fileds: ""
+    order_fileds: "",
+    searchBtn: false
   };
+  timer = null;
 
   componentDidMount() {
     this.supportList({
       page: 1,
       page_size: 10
     });
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
   }
 
   dataFn = res => {
@@ -511,13 +516,37 @@ export default class TecMange extends Component {
       page: this.state.page,
       page_size: this.state.page_size
     });
+    this.setState({
+      searchBtn: true
+    });
   };
 
   // 搜索
   searchChange = e => {
+    let value = e.target.value.replace(/\s/g, "");
     this.setState({
-      content: e.target.value.replace(/\s/g, "")
+      update: true,
+      content: value
     });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+      if (this.state.update && !value.length) {
+        this.supportList({
+          page: 1,
+          page_size: 10,
+          range: this.state.range
+        });
+        this.setState({
+          page: 1,
+          page_size: 10,
+          searchBtn: true
+        });
+      }
+      this.setState({
+        update: false
+      });
+    }, 1000);
   };
 
   // 时间选择
@@ -548,10 +577,10 @@ export default class TecMange extends Component {
       // query += `page=${page}&page_size=${page_size}&fields=${this.state.fields}`;
     }
     if (range && range[0]) {
-      query += `&start_time=${range[0]}&end_time=${range[1]}&fields=${this.state.fields}`;
+      query += `&start_time=${range[0]}&end_time=${range[1]}`;
     }
     if (content) {
-      query += `&content=${content}`;
+      query += `&content=${content}&fields=${this.state.fields}`;
     }
     if (order_regulation) {
       query += `&order_regulation=${order_regulation}&order_fileds=${order_fileds}`;
@@ -584,28 +613,38 @@ export default class TecMange extends Component {
   tecChange = (pagination, filters, sorter) => {
     // console.log(sorter);
     // console.log(pagination);
-    let obj = {
-      page: pagination.current,
-      page_size: pagination.pageSize,
-      order_regulation: sorter.order
-        ? sorter.order === "ascend"
-          ? "asc"
-          : "desc"
-        : "",
-      order_fileds: sorter.field ? sorter.field : ""
-    };
+    let obj = this.state.searchBtn
+      ? {
+          page: pagination.current,
+          page_size: pagination.pageSize,
+          order_regulation: sorter.order
+            ? sorter.order === "ascend"
+              ? "asc"
+              : "desc"
+            : "",
+          order_fileds: sorter.field ? sorter.field : ""
+        }
+      : {
+          page: pagination.current,
+          page_size: pagination.pageSize
+        };
     this.setState({
       ...obj,
       columns: [...JSON.parse(JSON.stringify(columns))]
     });
+    let params = this.state.searchBtn
+      ? {
+          content: this.state.content,
+          range: this.state.content
+            ? this.state.range.length
+              ? this.state.range
+              : ["2020-05-01", "2020-06-01"]
+            : this.state.range
+        }
+      : {};
     this.supportList({
       ...obj,
-      range: this.state.content
-        ? this.state.range.length
-          ? this.state.range
-          : ["2020-05-01", "2020-06-01"]
-        : this.state.range,
-      content: this.state.content
+      ...params
     });
   };
 
@@ -642,13 +681,22 @@ export default class TecMange extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
+          let params = this.state.searchBtn
+            ? {
+                range: this.state.content
+                  ? this.state.range.length
+                    ? this.state.range
+                    : ["2020-05-01", "2020-06-01"]
+                  : this.state.range,
+                content: this.state.content,
+                order_fileds: this.state.order_fileds,
+                order_regulation: this.state.order_regulation
+              }
+            : {};
           this.supportList({
+            ...params,
             page: this.state.page,
-            range: this.state.range,
-            content: this.state.content,
-            page_size: this.state.page_size,
-            order_fileds: this.state.order_fileds,
-            order_regulation: this.state.order_regulation
+            page_size: this.state.page_size
           });
         } else {
           message.error("审核失败，请重新尝试！");
@@ -678,13 +726,22 @@ export default class TecMange extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
+          let params = this.state.searchBtn
+            ? {
+                range: this.state.content
+                  ? this.state.range.length
+                    ? this.state.range
+                    : ["2020-05-01", "2020-06-01"]
+                  : this.state.range,
+                content: this.state.content,
+                order_fileds: this.state.order_fileds,
+                order_regulation: this.state.order_regulation
+              }
+            : {};
           this.supportList({
+            ...params,
             page: this.state.page,
-            range: this.state.range,
-            content: this.state.content,
-            page_size: this.state.page_size,
-            order_fileds: this.state.order_fileds,
-            order_regulation: this.state.order_regulation
+            page_size: this.state.page_size
           });
         } else {
           message.error(res.data.message);
