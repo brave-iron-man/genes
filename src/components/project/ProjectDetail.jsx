@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-05-21 14:50:20
+ * @Last Modified time: 2020-05-26 18:02:52
  */
 
 import React, { Component } from "react";
@@ -1120,6 +1120,17 @@ export default class ProjectDetail extends Component {
                 <span>上传</span>
               </Upload>
             </div>
+            {/* <div
+              className={`btn-item4${
+                sessionStorage.getItem("role") === "support" &&
+                location.state.userType === "inner"
+                  ? ""
+                  : " hide"
+              }`}
+            >
+              <div className="folder"></div>
+              <span>新建文件夹</span>
+            </div> */}
           </div>
           {/* Breadcrumb面包屑 */}
           <div className="breadcrumb">

@@ -1,5 +1,6 @@
 import React, { PureComponent, Component, Fragment } from "react";
-import { Input, Upload, Radio, Icon } from "antd";
+import { Input, Upload, Radio, Icon, Dropdown, Menu } from "antd";
+import $ from "jquery";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import "../../style/videoComponent";
 const { TextArea } = Input;
@@ -15,6 +16,7 @@ class VideoInput extends Component {
       ...other
     } = this.props;
     const valueObj = defaultBool ? { defaultValue: value } : { value: value };
+
     return (
       <div className="video-input-component" style={{ ...videoStyle }}>
         <span className="vi-component-label" style={{ ...labelStyle }}>
@@ -395,9 +397,107 @@ class AddTags extends Component {
   }
 }
 
-class addCatalog extends Component {
+class AddCatalog extends Component {
+  componentDidMount() {
+    $(".accculf-right-dropdown")
+      .mouseenter(function() {
+        $(this)
+          .parents(".acccul-first-right")
+          .addClass("acccul-first-right-active")
+          .parents(".acccu-li-first")
+          .addClass("acccu-li-first--active");
+      })
+      .mouseleave(function() {
+        $(this)
+          .parents(".acccul-first-right")
+          .removeClass("acccul-first-right-active")
+          .parents(".acccu-li-first")
+          .removeClass("acccu-li-first--active");
+      });
+  }
+
   render() {
-    return <div className="add-catalog-component"></div>;
+    const menu = (
+      <Menu>
+        <Menu.Item>重命名</Menu.Item>
+        <Menu.Item>删除目录</Menu.Item>
+      </Menu>
+    );
+    return (
+      <div className="add-catalog-component">
+        <span className="ac-component-label">专题目录</span>
+        <div className="ac-component-content">
+          <Input
+            className="acc-content-input"
+            addonAfter={
+              <Icon
+                type="plus"
+                onClick={() => {
+                  console.log(11);
+                }}
+              />
+            }
+          />
+          <ul className="acc-content-ul">
+            <li className="accc-ul-li">
+              <div className="acccu-li-first">
+                <div className="acccul-first-left">
+                  <Icon type="caret-right" className="accculf-left-icon" />
+                  <div className="accculf-left-title">
+                    <Input className="accculfl-title-input hide" />
+                    <div className="accculfl-title-txt">12</div>
+                  </div>
+                </div>
+                <div className="acccul-first-right">
+                  <div
+                    className="accculf-right-add"
+                    onClick={() => {
+                      console.log(22);
+                    }}
+                  >
+                    <Icon type="plus" />
+                  </div>
+                  <Dropdown
+                    overlay={menu}
+                    placement="topCenter"
+                    getPopupContainer={() =>
+                      document.getElementsByClassName(
+                        "accculf-right-operate"
+                      )[0]
+                    }
+                    overlayClassName="accculf-right-dropdown"
+                  >
+                    <div className="accculf-right-operate">
+                      <Icon type="ellipsis" />
+                    </div>
+                  </Dropdown>
+                </div>
+              </div>
+              <div>
+                <div className="acccu-li-second">
+                  <div className="acccul-second-left">
+                    <div className="accculs-left-txt">1212</div>
+                    <Input className="accculs-left-input hide" />
+                  </div>
+                  <Dropdown
+                    overlay={menu}
+                    placement="topCenter"
+                    getPopupContainer={() =>
+                      document.getElementsByClassName("acccul-second-right")[0]
+                    }
+                    overlayClassName="accul-second-right-dropdown"
+                  >
+                    <div className="acccul-second-right">
+                      <Icon type="ellipsis" />
+                    </div>
+                  </Dropdown>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    );
   }
 }
 
@@ -408,5 +508,6 @@ export {
   VideoCharge,
   VideoRadioGroup,
   VideoCover,
-  AddTags
+  AddTags,
+  AddCatalog
 };

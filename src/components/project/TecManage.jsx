@@ -260,8 +260,6 @@ export default class TecMange extends Component {
     audit_id: "",
     select_id: "",
     selectedRowKeys: [], //keys
-    pageSize: 10, //每页10
-    page: 1, //第几页
     total: 0, //总数
     checked: false, //删除
     loading: false, //加载
@@ -272,21 +270,19 @@ export default class TecMange extends Component {
     checkAll: false,
     indeterminate: false,
     checkedList: [],
-    fields: "",
+    fields: "iproject_id",
     content: "",
     range: [],
     page: 1,
     page_size: 10,
     order_regulation: "",
-    order_fileds: "",
-    searchStart: false
+    order_fileds: ""
   };
 
   componentDidMount() {
     this.supportList({
       page: 1,
-      page_size: 10,
-      searchStart: false
+      page_size: 10
     });
   }
 
@@ -346,14 +342,12 @@ export default class TecMange extends Component {
               <Tooltip placement="top" title="选择文件">
                 <a
                   onClick={() => {
-                    if (
-                      item.data_state === "拷贝成功" ||
-                      item.data_state === "拷贝中"
-                    )
-                      return;
-                    // if ( item.check_state === "通过") return;
+                    // if (
+                    //   item.data_state === "拷贝成功" ||
+                    //   item.data_state === "拷贝中"
+                    // )
+                    //   return;
                     this.setState({
-                      // tableAlert: true,
                       tablevisible: true,
                       contract_id: item.contract_id,
                       iproject_id: item.iproject_id,
@@ -362,12 +356,12 @@ export default class TecMange extends Component {
                   }}
                   style={{
                     verticalAlign: -1,
-                    cursor:
-                      item.data_state === "拷贝成功" ||
-                      item.data_state === "拷贝中"
-                        ? "not-allowed"
-                        : "pointer"
-                    // item.check_state === "通过" ? "not-allowed" : "pointer"
+                    cursor: "pointer"
+                    // cursor:
+                    //   item.data_state === "拷贝成功" ||
+                    //   item.data_state === "拷贝中"
+                    //     ? "not-allowed"
+                    //     : "pointer"
                   }}
                 >
                   <IconFontSymbol icon="icon-select_file" />
@@ -431,10 +425,8 @@ export default class TecMange extends Component {
       page: 1,
       type: "excel",
       range: this.state.range,
-      fields: this.state.fields,
       content: this.state.content,
-      page_size: this.state.total,
-      searchStart: this.state.searchStart
+      page_size: this.state.total
     });
   };
 
@@ -507,23 +499,18 @@ export default class TecMange extends Component {
 
   // 搜索按钮
   inputSearch = () => {
-    if (this.state.range[0] && this.state.fields && this.state.content) {
-      this.supportList({
-        order_regulation: this.state.order_regulation,
-        order_fileds: this.state.order_fileds,
-        range: this.state.range,
-        fields: this.state.fields,
-        content: this.state.content,
-        page: 1,
-        page_size: 10,
-        searchStart: true
-      });
-      this.setState({
-        page: 1,
-        page_size: 10,
-        searchStart: true
-      });
-    }
+    this.supportList({
+      order_regulation: this.state.order_regulation,
+      order_fileds: this.state.order_fileds,
+      range: this.state.content
+        ? this.state.range.length
+          ? this.state.range
+          : ["2020-05-01", "2020-06-01"]
+        : this.state.range,
+      content: this.state.content,
+      page: this.state.page,
+      page_size: this.state.page_size
+    });
   };
 
   // 搜索
@@ -536,19 +523,8 @@ export default class TecMange extends Component {
   // 时间选择
   rangeChange = (dates, dateStrings) => {
     // console.log(dateStrings);
-    let obj = {
-      range: dateStrings,
-      order_fileds: this.state.order_fileds,
-      order_regulation: this.state.order_regulation,
-      searchStart: dateStrings[0] && !(this.state.fields && this.state.content)
-    };
-    if (!dateStrings[0] || obj.searchStart) {
-      obj.page = 1;
-      obj.page_size = 10;
-      this.supportList(obj);
-    }
     this.setState({
-      ...obj
+      range: dateStrings
     });
   };
 
@@ -557,26 +533,25 @@ export default class TecMange extends Component {
     let {
       type,
       range,
-      fields,
       content,
       page,
       page_size,
       order_regulation,
-      order_fileds,
-      searchStart
+      order_fileds
     } = obj;
     let query = "";
     this.setState({
       loading: type ? false : true
     });
-    if (searchStart && range && range[0]) {
-      query += `start_time=${range[0]}&end_time=${range[1]}&`;
-    }
-    if (searchStart && range && range[0] && fields && content) {
-      query += `fields=${obj.fields}&content=${obj.content}&`;
-    }
     if (page) {
       query += `page=${page}&page_size=${page_size}`;
+      // query += `page=${page}&page_size=${page_size}&fields=${this.state.fields}`;
+    }
+    if (range && range[0]) {
+      query += `&start_time=${range[0]}&end_time=${range[1]}&fields=${this.state.fields}`;
+    }
+    if (content) {
+      query += `&content=${content}`;
     }
     if (order_regulation) {
       query += `&order_regulation=${order_regulation}&order_fileds=${order_fileds}`;
@@ -598,7 +573,11 @@ export default class TecMange extends Component {
           this.dataFn(res.data);
         }
       })
-      .catch(err => {});
+      .catch(err => {
+        this.setState({
+          loading: false
+        });
+      });
   };
 
   // 分页、排序
@@ -621,10 +600,12 @@ export default class TecMange extends Component {
     });
     this.supportList({
       ...obj,
-      range: this.state.range,
-      fields: this.state.fields,
-      content: this.state.content,
-      searchStart: this.state.searchStart
+      range: this.state.content
+        ? this.state.range.length
+          ? this.state.range
+          : ["2020-05-01", "2020-06-01"]
+        : this.state.range,
+      content: this.state.content
     });
   };
 
@@ -664,10 +645,8 @@ export default class TecMange extends Component {
           this.supportList({
             page: this.state.page,
             range: this.state.range,
-            fields: this.state.fields,
             content: this.state.content,
             page_size: this.state.page_size,
-            searchStart: this.state.searchStart,
             order_fileds: this.state.order_fileds,
             order_regulation: this.state.order_regulation
           });
@@ -702,10 +681,8 @@ export default class TecMange extends Component {
           this.supportList({
             page: this.state.page,
             range: this.state.range,
-            fields: this.state.fields,
             content: this.state.content,
             page_size: this.state.page_size,
-            searchStart: this.state.searchStart,
             order_fileds: this.state.order_fileds,
             order_regulation: this.state.order_regulation
           });

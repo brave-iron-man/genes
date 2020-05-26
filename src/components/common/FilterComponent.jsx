@@ -91,6 +91,9 @@ const downloadFilter = fn => {
   );
 };
 const FilterComponent = props => {
+  let valueObj = props.defaultBool
+    ? { defaultValue: props.select }
+    : { value: props.select };
   return (
     <div style={style.container}>
       <span style={style.dateTitle}>时间范围</span>
@@ -107,6 +110,8 @@ const FilterComponent = props => {
       </ConfigProvider>
       <Select
         showSearch
+        {...valueObj}
+        defaultValue={"iproject_id"}
         style={{ width: 200 }}
         placeholder="请选择"
         optionFilterProp="children"
@@ -127,9 +132,9 @@ const FilterComponent = props => {
         onSearch={props.inputSearch}
         prefix={<Icon type="search" style={{ color: "#ccc", fontSize: 18 }} />}
         style={{ ...style.search, ...style.marLeft }}
-        className={`${
-          props.search && props.select && props.range[0] ? "" : "search-btn"
-        }`}
+        // className={`${
+        //   props.search && props.select && props.range[0] ? "" : "search-btn"
+        // }`}
       />
       {props.columnsCheckbox ? (
         <Dropdown

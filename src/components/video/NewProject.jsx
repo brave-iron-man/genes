@@ -6,7 +6,8 @@ import {
   VideoTextArea,
   VideoCharge,
   VideoRadioGroup,
-  VideoCover
+  VideoCover,
+  AddCatalog
 } from "./VideoComponent";
 import "../../style/uploadVideo";
 const radioArr = [
@@ -95,7 +96,6 @@ export default class UploadVideo extends Component {
         <div className="uv-wrap-top"></div>
         <div className="uv-wrap-title">新建专题</div>
         <div className="uv-wrap-content">
-          {/* <div className="uvw-content-title">新建专题</div> */}
           <VideoInput
             labelName="专题名称"
             value={subject}
@@ -117,6 +117,7 @@ export default class UploadVideo extends Component {
             onChange={e => this.radioFn("isFree", e.target.value)}
             inputOnChange={e => this.inputFn("charge", e.target.value)}
           />
+          <AddCatalog />
           <VideoCover
             coverArr={coverArr}
             value={coverValue}
