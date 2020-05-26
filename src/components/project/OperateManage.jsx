@@ -414,11 +414,19 @@ export default class OperateMange extends Component {
 
   // 搜索按钮
   inputSearch = () => {
+    console.log(this.state.content);
+    console.log(
+      this.state.content
+        ? this.state.range[0].length
+          ? this.state.range
+          : ["2020-05-01", "2020-06-01"]
+        : this.state.range
+    );
     this.operatorList({
       order_regulation: this.state.order_regulation,
       order_fileds: this.state.order_fileds,
       range: this.state.content
-        ? this.state.range.length
+        ? this.state.range[0].length
           ? this.state.range
           : ["2020-05-01", "2020-06-01"]
         : this.state.range,
@@ -437,7 +445,8 @@ export default class OperateMange extends Component {
     let value = e.target.value.replace(/\s/g, "");
     this.setState({
       update: true,
-      content: value
+      content: value,
+      searchBtn: false
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -462,9 +471,10 @@ export default class OperateMange extends Component {
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    // console.log(dateStrings);
+    console.log(dateStrings);
     this.setState({
-      range: dateStrings
+      range: dateStrings,
+      searchBtn: false
     });
   };
   // 获取项目
@@ -547,7 +557,7 @@ export default class OperateMange extends Component {
       ? {
           content: this.state.content,
           range: this.state.content
-            ? this.state.range.length
+            ? this.state.range[0].length
               ? this.state.range
               : ["2020-05-01", "2020-06-01"]
             : this.state.range
@@ -582,7 +592,7 @@ export default class OperateMange extends Component {
           let params = this.state.searchBtn
             ? {
                 range: this.state.content
-                  ? this.state.range.length
+                  ? this.state.range[0].length
                     ? this.state.range
                     : ["2020-05-01", "2020-06-01"]
                   : this.state.range,
@@ -643,7 +653,7 @@ export default class OperateMange extends Component {
           let obj = this.state.searchBtn
             ? {
                 range: this.state.content
-                  ? this.state.range.length
+                  ? this.state.range[0].length
                     ? this.state.range
                     : ["2020-05-01", "2020-06-01"]
                   : this.state.range,
