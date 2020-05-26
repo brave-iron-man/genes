@@ -508,7 +508,7 @@ export default class TecMange extends Component {
       order_regulation: this.state.order_regulation,
       order_fileds: this.state.order_fileds,
       range: this.state.content
-        ? this.state.range[0].length
+        ? this.state.range.length && this.state.range[0].length
           ? this.state.range
           : ["2020-05-01", "2020-06-01"]
         : this.state.range,
@@ -638,7 +638,7 @@ export default class TecMange extends Component {
       ? {
           content: this.state.content,
           range: this.state.content
-            ? this.state.range[0].length
+            ? this.state.range.length && this.state.range[0].length
               ? this.state.range
               : ["2020-05-01", "2020-06-01"]
             : this.state.range
@@ -686,7 +686,7 @@ export default class TecMange extends Component {
           let params = this.state.searchBtn
             ? {
                 range: this.state.content
-                  ? this.state.range[0].length
+                  ? this.state.range.length && this.state.range[0].length
                     ? this.state.range
                     : ["2020-05-01", "2020-06-01"]
                   : this.state.range,
@@ -731,7 +731,7 @@ export default class TecMange extends Component {
           let params = this.state.searchBtn
             ? {
                 range: this.state.content
-                  ? this.state.range[0].length
+                  ? this.state.range.length && this.state.range[0].length
                     ? this.state.range
                     : ["2020-05-01", "2020-06-01"]
                   : this.state.range,
