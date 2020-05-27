@@ -46,6 +46,7 @@ class PICRUSt2 extends Component {
     super(props);
     this.state = {
       database: "MetaCyc",
+      databaseArr: [],
       project_id:
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
@@ -80,6 +81,23 @@ class PICRUSt2 extends Component {
   }
 
   componentDidMount() {
+    handleFetchPostJson("imdiv/pic2_db/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let databaseArr = [];
+        res.data.db.forEach(item => {
+          let obj = {};
+          obj["name"] = item;
+          obj["value"] = item;
+          databaseArr.push(obj);
+        });
+        this.setState({
+          databaseArr: databaseArr,
+          database: databaseArr[0]["value"]
+        });
+      }
+    });
     this.sequence({ project_id: this.state.project_id });
   }
 
@@ -237,6 +255,7 @@ class PICRUSt2 extends Component {
       recordValue,
       columns,
       dataSource,
+      databaseArr,
       loading,
       updateing
     } = this.state;
@@ -323,17 +342,7 @@ class PICRUSt2 extends Component {
                     <RadioAnalysisComponent
                       labelName="数据库选择"
                       radioValue={database}
-                      radioList={[
-                        { value: "MetaCyc", name: "MetaCyc" },
-                        {
-                          value: "KEGG",
-                          name: "KEGG"
-                        },
-                        {
-                          value: "COG",
-                          name: "COG"
-                        }
-                      ]}
+                      radioList={databaseArr}
                       radioChange={value => this.radioChange(value, "database")}
                       isValue={true}
                     />
