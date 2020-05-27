@@ -971,12 +971,7 @@ class MetabolicPathwayAnalysis extends Component {
               rightRectHeight: this.state.barHeight * allValueArr.length + 4,
               allNameArr: allNameArr,
               allValueArr: allValueArr,
-              groupArr: [...new Set(groupArr)],
-              base_record:
-                res.data.base_record == null ? "origin" : res.data.base_record,
-              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
-              grp_down: res.data.grp_down,
-              grp_up: res.data.grp_up
+              groupArr: [...new Set(groupArr)]
             },
             () => {
               this.resizeChange();
@@ -995,6 +990,11 @@ class MetabolicPathwayAnalysis extends Component {
         const originalResponse = dataReorganization(table_data);
         this.setState(
           {
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
+            grp_down: res.data.grp_down,
+            grp_up: res.data.grp_up,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,

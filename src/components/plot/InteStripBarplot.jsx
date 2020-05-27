@@ -1,15 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import {
-  Input,
-  Select,
-  Radio,
-  Checkbox,
-  Menu,
-  Dropdown,
-  Icon,
-  message
-} from "antd";
+import { Input, Select, Checkbox, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
@@ -29,7 +20,6 @@ import {
   XaxisSet,
   YaxisSet
 } from "../common/plotCommon/SetComponent";
-import axios from "axios";
 import {
   handleFetchPostJson,
   GETSERIALIZE,
@@ -128,6 +118,7 @@ class InteStripBarplot extends Component {
     this.documentReady = false;
     this.chartOpen = false;
     this.ready = true;
+    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -136,8 +127,8 @@ class InteStripBarplot extends Component {
     const resize_node = document.getElementById("plot-content-img-box");
     const { clientWidth, clientHeight } = resize_node;
     this.setState({
-      width: clientWidth * 0.98,
-      height: clientHeight * 0.9
+      width: clientWidth * 0.9,
+      height: clientHeight * 0.85
     });
 
     this.colorSelectWrap();
@@ -154,13 +145,6 @@ class InteStripBarplot extends Component {
           ...plot.other
         },
         () => {
-          if (plot.submit.xaxisParam.x_title != "") {
-            if (plot.submit.chartParam.legend_pos === "right") {
-              this.state.margin.bottom = 50;
-            } else {
-              this.state.margin.bottom = 110;
-            }
-          }
           this.drawChart();
         }
       );
@@ -198,8 +182,8 @@ class InteStripBarplot extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.98,
-            height: clientHeight * 0.9,
+            width: clientWidth * 0.9,
+            height: clientHeight * 0.85,
             eventsArr: [...this.state.samples]
           },
           () => {
@@ -227,6 +211,7 @@ class InteStripBarplot extends Component {
     storageDel("tab");
     storageDel("InteStripBarplot");
     clearTimeout(timer);
+    clearTimeout(this.timeOut);
     this.documentReady = false;
   }
 
@@ -234,10 +219,8 @@ class InteStripBarplot extends Component {
     GETSERIALIZE("plot/strip_sample/").then(res => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
-        let originData = [...res.data.show_data];
         let dataSource = [...res.data.plot_data.dataSource];
         dataSource = dataConversion(dataSource);
-
         this.setState({
           dataSource: data.data,
           columns: data.columns,
@@ -288,7 +271,6 @@ class InteStripBarplot extends Component {
             let originData = [...res.data.show_data];
             let dataSource = [...res.data.plot_data.dataSource];
             dataSource = dataConversion(originData, dataSource);
-
             this.setState(
               {
                 submitState: 0,
@@ -410,21 +392,9 @@ class InteStripBarplot extends Component {
       this.updateMethod(param);
       if (name === "x_title") {
         if (value !== "") {
-          if (this.state.chartParam.legend_pos === "right") {
-            this.state.margin.bottom = 50;
-          } else {
-            this.state.margin.bottom = 110;
-          }
-
           this.state.eventsArr = [...this.state.samples];
           this.drawChart(true);
         } else if (value === "") {
-          if (this.state.chartParam.legend_pos === "right") {
-            this.state.margin.bottom === 50;
-          } else {
-            this.state.margin.bottom = 110;
-          }
-
           this.state.eventsArr = [...this.state.samples];
           this.drawChart(true);
         }
@@ -517,26 +487,6 @@ class InteStripBarplot extends Component {
       this.addTrendline({}, false);
     }
     this.updateFn(false);
-  };
-
-  radioPosition = e => {
-    const chartParam = this.state.chartParam;
-    chartParam["legend_pos"] = e.target.value;
-    if (e.target.value === "bottom") {
-      this.state.margin.bottom = 110;
-    } else {
-      this.state.margin.bottom = 50;
-    }
-    this.setState(
-      {
-        chartParam: chartParam,
-        eventsArr: [...this.state.samples]
-      },
-      () => {
-        this.updateFn(false);
-        this.drawChart(true);
-      }
-    );
   };
 
   colorSelectWrap = () => {
@@ -640,7 +590,6 @@ class InteStripBarplot extends Component {
     ) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.props.location.state.project_id
-        // plot_filepath: this.props.location.state.path
       });
     } else {
       params = this.paramsFn();
@@ -684,7 +633,6 @@ class InteStripBarplot extends Component {
       xaxisParam,
       yaxisParam
     );
-    // params["style"] = params.style;
     params["plot_filepath"] = plot_file_path;
     params["project_state"] = "successed";
     return params;
@@ -727,7 +675,6 @@ class InteStripBarplot extends Component {
         if (res.data.code === 2000) {
           if (this.ready) {
             var data = columnsData(res.data);
-            let originData = [...res.data.show_data];
             let dataSource = [...res.data.plot_data.dataSource];
             dataSource = dataConversion(dataSource);
 
@@ -759,8 +706,6 @@ class InteStripBarplot extends Component {
                 plot_file_path: res.data.yun_data_path,
                 isFontweight: true,
                 dataSource_chart: dataSource,
-                // columns_chart: res.data.plot_data.columns,
-                // samples: [...res.data.plot_data.samples],
                 columns_chart: res.data.plot_data.samples,
                 samples: [...res.data.plot_data.columns],
                 eventsArr: [...res.data.plot_data.samples],
@@ -942,7 +887,7 @@ class InteStripBarplot extends Component {
             .text(columns_chart[index]);
           d3.select(".color-circle").style("background", color(i));
           d3.select(".tips-name").text(samples[i] + ":");
-          d3.select(".tips-value").text(d + "%");
+          d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
         .on("mousemove", function () {
           const id = d3.select(this).attr("id");
@@ -1023,29 +968,27 @@ class InteStripBarplot extends Component {
 
     //以下是图例的生成
     svg.append("g").attr("class", "legend-container");
-    this.legendMethods(this.state.chartParam.legend_pos);
+    this.legendMethods();
   };
 
-  legendMethods = legend_pos => {
-    const { height, width, margin, samples, eventsArr } = this.state;
+  legendMethods = () => {
+    const { width, margin, samples, eventsArr } = this.state;
 
     let legend = d3.select(".legend-container");
     d3.select(".legend-container").selectAll("g").remove();
 
-    if (legend_pos === "bottom") {
-    } else {
-      d3.select(".legend-container").attr(
-        "transform",
-        `translate(${width - margin.right / 2 - 40},${
-          (height - margin.bottom - (samples.length - 2) * 12) / 2
-        })`
-      );
-      for (let i = 0; i < eventsArr.length; i++) {
-        let legend_items = legend
-          .append("g")
-          .attr("class", "legend-items")
-          .attr("id", eventsArr[i])
-          .style("cursor", "pointer")
+    d3.select(".legend-container").attr(
+      "transform",
+      `translate(${width - margin.right / 2 - 40},${margin.top + 20})`
+    );
+    for (let i = 0; i < eventsArr.length; i++) {
+      let legend_items = legend
+        .append("g")
+        .attr("class", "legend-items")
+        .attr("id", eventsArr[i])
+        .style("cursor", "pointer");
+      this.timeOut = setTimeout(() => {
+        legend_items
           .on("mouseover", function () {
             const arr = [...samples];
             const arr_backup = [...samples];
@@ -1077,21 +1020,22 @@ class InteStripBarplot extends Component {
                 .attr("fill-opacity", 0.2);
             }
           });
-        legend_items
-          .append("rect")
-          .attr("x", 0)
-          .attr("y", 12 * i + 10 * i)
-          .attr("width", 12)
-          .attr("height", 12)
-          .attr("fill", color(eventsArr.length - 1 - i));
-        legend_items
-          .append("text")
-          .text("test")
-          .attr("x", 20)
-          .attr("y", 12 * i + 10 * i + 10)
-          .text(eventsArr[i])
-          .attr("fill", "#000000");
-      }
+      }, 1000);
+
+      legend_items
+        .append("rect")
+        .attr("x", 0)
+        .attr("y", 20 * i)
+        .attr("width", 12)
+        .attr("height", 12)
+        .attr("fill", color(eventsArr.length - 1 - i));
+      legend_items
+        .append("text")
+        .text("test")
+        .attr("x", 20)
+        .attr("y", 20 * i + 9)
+        .text(eventsArr[i])
+        .attr("fill", "#000000");
     }
   };
 
@@ -1306,17 +1250,7 @@ class InteStripBarplot extends Component {
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
+      customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
@@ -1333,7 +1267,6 @@ class InteStripBarplot extends Component {
                     if (res.data.code === 2000) {
                       if (this.ready) {
                         var data = columnsData(res.data);
-                        let originData = [...res.data.show_data];
                         let dataSource = [...res.data.plot_data.dataSource];
                         dataSource = dataConversion(dataSource);
 
@@ -1401,7 +1334,6 @@ class InteStripBarplot extends Component {
                 </Dropdown>
               </div>
               <div className="plot-content-img-download">
-                {/* <div id="highcharts-box" className="plot-area"></div> */}
                 <div className="chart-container">
                   <div className="bar-container"></div>
                   <div className="tool-tips">
@@ -1430,8 +1362,6 @@ class InteStripBarplot extends Component {
               select={select}
               fileTab={this.fileTab}
               uploadProps={uploadProps}
-              // beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
               fileState={fileState}
               uploadState={uploadState}
               error={error}
@@ -1475,19 +1405,6 @@ class InteStripBarplot extends Component {
                       </Checkbox>
                     </div>
                   </div>
-
-                  {/* <div className="legend">
-                    <div className="legend-item1">图注位置</div>
-                    <div className="legend-item2">
-                      <Radio.Group
-                        onChange={this.radioPosition}
-                        value={chartParam.legend_pos}
-                      >
-                        <Radio value={"right"}>右</Radio>
-                        <Radio value={"bottom"}>下</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div> */}
                 </ItemListContainer>
 
                 <ThemeSet
