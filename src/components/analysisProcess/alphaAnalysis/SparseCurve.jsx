@@ -690,7 +690,7 @@ class SparseCurve extends Component {
 
               text_details
                 .attr("x", () => {
-                  return index * 90 + chartSet.isDisplay ? 45 : 30;
+                  return chartSet.isDisplay ? index * 90 + 45 : index * 90 + 30;
                 })
                 .attr("y", () => {
                   return 15 * (i - groupDetail.arr[index - 1].all) + 5 + 3;
