@@ -869,9 +869,6 @@ class DegreeDistr extends Component {
               shapeArr: shapeArr,
               legendColor: legendColor,
               chartData: chartData,
-              base_record:
-                res.data.base_record == null ? "origin" : res.data.base_record,
-              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
               xScale_min: xScale_min,
               yScale_min: yScale_min
             },
@@ -888,6 +885,9 @@ class DegreeDistr extends Component {
         const originalResponse = dataReorganization(table_data);
         this.setState(
           {
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,

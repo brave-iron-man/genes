@@ -185,9 +185,6 @@ class TopologicalIndex extends Component {
               columns_backend: originalResponse.columns,
               plainOptions: originalResponse.plainOptions,
               dataSource: originalResponse.data,
-              base_record:
-                res.data.base_record == null ? "origin" : res.data.base_record,
-              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
               table_name: "网络水平的拓扑指数表"
             },
             () => {
@@ -197,6 +194,12 @@ class TopologicalIndex extends Component {
             }
           );
         }
+
+        this.setState({
+          base_record:
+            res.data.base_record == null ? "origin" : res.data.base_record,
+          treat_detail: res.data.treat_detail ? res.data.treat_detail : []
+        });
       } else {
         message.error(res.data.message);
       }

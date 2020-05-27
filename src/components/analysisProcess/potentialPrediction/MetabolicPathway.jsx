@@ -972,9 +972,6 @@ class MetabolicPathway extends Component {
 
           this.setState(
             {
-              base_record:
-                res.data.base_record == null ? "origin" : res.data.base_record,
-              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
               method: res.data.method,
               scale_arr: scale_arr,
               newChartData: newChartData,
@@ -993,6 +990,9 @@ class MetabolicPathway extends Component {
         const originalResponse = dataReorganization(table_data);
         this.setState(
           {
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,

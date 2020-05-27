@@ -791,12 +791,7 @@ class ZipiPage extends Component {
               max_size: max_size,
               chartData: chartData,
               line: line,
-              words: words,
-              base_record:
-                res.data.base_record == null ? "origin" : res.data.base_record,
-              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
-              top: res.data.top,
-              level: res.data.level
+              words: words
             },
             () => {
               this.resizeChange();
@@ -811,6 +806,11 @@ class ZipiPage extends Component {
         const originalResponse = dataReorganization(table_data);
         this.setState(
           {
+            top: res.data.top,
+            level: res.data.level,
+            base_record:
+              res.data.base_record == null ? "origin" : res.data.base_record,
+            treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
