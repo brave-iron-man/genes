@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-10-23 11:44:29
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-01-15 10:43:01
+ * @Last Modified time: 2020-05-27 11:38:58
  */
 import React from "react";
 import { Breadcrumb } from "antd";
@@ -61,7 +61,7 @@ const BreadcrumbOwn = props => {
       {props.breadcrumb &&
         props.breadcrumb.map((item, index) => (
           <Breadcrumb.Item
-            key={item}
+            key={item + index}
             onClick={() => goBack(index)}
             style={active(index)}
           >

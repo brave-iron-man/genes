@@ -557,12 +557,11 @@ class EditableTable extends React.Component {
     })
       .then(res => {
         if (res.data.data === 2000) {
-          console.log(11);
           this.dataFn(res.data.result_list, "personData");
           this.setState({
             addPer: true,
             perEditKey: [],
-            perPath: res.data.parent_path + "/work/output/analysisapp"
+            perPath: res.data.parent_path + "/work/output/analysisapp/"
           });
         } else {
           message.error("获取数据失败");
