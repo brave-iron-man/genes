@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, Component } from "react";
-import { Modal, Table, Breadcrumb } from "antd";
+import { Modal, Table, Breadcrumb, Select } from "antd";
 import { handleFetchGet, handleFetchPost } from "../../request/request";
 import api from "../../fetch/manageApi";
 import { fileType } from "../../utils/utils";
+const { Option } = Select;
 const format = ["zip", "tar", "gz"];
 // 转换路径
 const pathReplace = params => {
@@ -36,13 +37,66 @@ export default class AddNotes extends Component {
   state = {
     path: "",
     source: [],
+    sourceOrigin: [],
     loading: false,
     bread: ["home"]
   };
+  timer = null;
   componentDidMount() {
     this.getFile();
   }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+
   dataFn = data => {
+    let arr = [];
+    data.length &&
+      data.forEach((item, index) => {
+        arr.push({
+          key: item.path,
+          fname: (
+            <span
+              className={`${item.type === "directory" ? " name" : ""}`}
+              onClick={e => {
+                if (format.indexOf(item.suffix) === -1) {
+                  e.stopPropagation();
+                }
+                if (item.type !== "directory") return;
+                this.getFile(item.path);
+              }}
+            >
+              <span
+                className={`file ${
+                  item.type === "directory"
+                    ? " directory-icon"
+                    : item.suffix
+                    ? fileType[item.suffix]
+                      ? fileType[item.suffix]
+                      : " unknown-icon"
+                    : " unknown-icon"
+                }`}
+              ></span>
+              <span style={{ verticalAlign: 2, marginLeft: 5 }}>
+                {item.fname}
+              </span>
+            </span>
+          ),
+          fsize: item.fsize,
+          ftime: item.ftime,
+          type: item.type,
+          suffix: item.suffix,
+          searchValue: item.fname
+        });
+      });
+    this.setState({
+      path: "",
+      source: arr,
+      sourceOrigin: [...JSON.parse(JSON.stringify(data))],
+      loading: false
+    });
+  };
+  dataOriginFn = data => {
     let arr = [];
     data.length &&
       data.forEach((item, index) => {
@@ -82,9 +136,7 @@ export default class AddNotes extends Component {
         });
       });
     this.setState({
-      path: "",
-      source: arr,
-      loading: false
+      source: arr
     });
   };
   // 获取列别
@@ -109,6 +161,45 @@ export default class AddNotes extends Component {
         this.dataFn(res.data.result_list);
       })
       .catch(err => {});
+  };
+
+  selectChange = value => {
+    let { sourceOrigin } = this.state;
+    if (!value) {
+      this.dataOriginFn(sourceOrigin);
+    }
+  };
+
+  selectSearch = value => {
+    let { sourceOrigin } = this.state;
+    if (value.length) {
+      let source = [];
+      let arr = [...JSON.parse(JSON.stringify(sourceOrigin))];
+      source = arr.filter((item, index) => item.fname.indexOf(value) !== -1);
+      if (!source.length) {
+        this.setState({
+          source
+        });
+      } else {
+        this.dataOriginFn(source);
+      }
+    } else if (!value.length) {
+      this.dataOriginFn(sourceOrigin);
+    }
+  };
+
+  selectShow = value => {
+    let { sourceOrigin } = this.state;
+    let source = [];
+    let arr = [...JSON.parse(JSON.stringify(sourceOrigin))];
+    source = arr.filter((item, index) => item.fname.indexOf(value) !== -1);
+    if (!source.length) {
+      this.setState({
+        source
+      });
+    } else {
+      this.dataOriginFn(source);
+    }
   };
 
   render() {
@@ -148,7 +239,7 @@ export default class AddNotes extends Component {
             </Breadcrumb.Item>
           ))}
         </Breadcrumb>
-        <span>
+        {/* <span>
           <span>
             合同编号：
             <span style={{ color: "#1d6af2" }}>{this.props.contract_id}</span>
@@ -157,7 +248,27 @@ export default class AddNotes extends Component {
             开题单号：
             <span style={{ color: "#1d6af2" }}>{this.props.iproject_id}</span>
           </span>
-        </span>
+        </span> */}
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <Select
+            showSearch
+            allowClear={true}
+            style={{ width: 250 }}
+            placeholder="请选择"
+            notFoundContent=""
+            optionFilterProp="children"
+            onChange={this.selectChange}
+            onSearch={this.selectSearch}
+            onSelect={this.selectShow}
+          >
+            <Option value={this.props.contract_id}>
+              合同编号：{this.props.contract_id}
+            </Option>
+            <Option value={this.props.iproject_id}>
+              开题单号：{this.props.iproject_id}
+            </Option>
+          </Select>
+        </div>
         <div className="sf-modal-table">
           <Table
             columns={columns}

@@ -398,6 +398,19 @@ class AddTags extends Component {
 }
 
 class AddCatalog extends Component {
+  state = {
+    catalogArr: [
+      {
+        value: "1212",
+        children: ["afadf", "dfasdfas"]
+      },
+      {
+        value: "3222",
+        children: ["afadf", "dfasdfas"]
+      }
+    ],
+    catalogValue: ""
+  };
   componentDidMount() {
     $(".accculf-right-dropdown")
       .mouseenter(function() {
@@ -416,84 +429,135 @@ class AddCatalog extends Component {
       });
   }
 
-  render() {
-    const menu = (
+  catalogChange = e => {
+    this.setState({
+      catalogValue: e.target.value
+    });
+  };
+  addFirstCatalog = () => {
+    let { catalogArr, catalogValue } = this.state;
+    if (!catalogValue) return;
+    catalogArr.unshift({
+      value: catalogValue,
+      children: []
+    });
+    this.setState({
+      catalogArr,
+      catalogValue: ""
+    });
+  };
+  collapseFn = index => {
+    if ($(`.acccu-li-second-collapse${index}`).hasClass("hide")) {
+      $(`.acccu-li-second-collapse${index}`).removeClass("hide");
+      $(`.accculf-left-icon${index}`).addClass("accculf-left-icon-rotate");
+    } else {
+      $(`.acccu-li-second-collapse${index}`).addClass("hide");
+      $(`.accculf-left-icon${index}`).removeClass("accculf-left-icon-rotate");
+    }
+  };
+  renameCatalog = firstIndex => {
+    console.log(firstIndex);
+  };
+  delCatalog = (firstIndex, secondIndex) => {
+    console.log(firstIndex);
+    console.log(secondIndex);
+  };
+
+  menu = (firstIndex, secondIndex) => {
+    return (
       <Menu>
-        <Menu.Item>重命名</Menu.Item>
-        <Menu.Item>删除目录</Menu.Item>
+        <Menu.Item onClick={() => this.renameCatalog(firstIndex)}>
+          重命名
+        </Menu.Item>
+        <Menu.Item onClick={() => this.delCatalog(firstIndex, secondIndex)}>
+          删除目录
+        </Menu.Item>
       </Menu>
     );
+  };
+  render() {
+    const { catalogValue } = this.state;
     return (
       <div className="add-catalog-component">
         <span className="ac-component-label">专题目录</span>
         <div className="ac-component-content">
           <Input
+            value={catalogValue}
             className="acc-content-input"
-            addonAfter={
-              <Icon
-                type="plus"
-                onClick={() => {
-                  console.log(11);
-                }}
-              />
-            }
+            onChange={this.catalogChange}
+            addonAfter={<Icon type="plus" onClick={this.addFirstCatalog} />}
           />
           <ul className="acc-content-ul">
-            <li className="accc-ul-li">
-              <div className="acccu-li-first">
-                <div className="acccul-first-left">
-                  <Icon type="caret-right" className="accculf-left-icon" />
-                  <div className="accculf-left-title">
-                    <Input className="accculfl-title-input hide" />
-                    <div className="accculfl-title-txt">12</div>
-                  </div>
-                </div>
-                <div className="acccul-first-right">
-                  <div
-                    className="accculf-right-add"
-                    onClick={() => {
-                      console.log(22);
-                    }}
-                  >
-                    <Icon type="plus" />
-                  </div>
-                  <Dropdown
-                    overlay={menu}
-                    placement="topCenter"
-                    getPopupContainer={() =>
-                      document.getElementsByClassName(
-                        "accculf-right-operate"
-                      )[0]
-                    }
-                    overlayClassName="accculf-right-dropdown"
-                  >
-                    <div className="accculf-right-operate">
-                      <Icon type="ellipsis" />
+            {this.state.catalogArr.map((item, index) => (
+              <li className="accc-ul-li" key={index}>
+                <div className="acccu-li-first">
+                  <div className="acccul-first-left">
+                    <Icon
+                      type="caret-right"
+                      className={`accculf-left-icon accculf-left-icon${index} ${
+                        item.children.length ? "" : " hide"
+                      }`}
+                      onClick={() => this.collapseFn(index)}
+                    />
+                    <div className="accculf-left-title">
+                      <Input className="accculfl-title-input hide" />
+                      <div className="accculfl-title-txt">12</div>
                     </div>
-                  </Dropdown>
-                </div>
-              </div>
-              <div>
-                <div className="acccu-li-second">
-                  <div className="acccul-second-left">
-                    <div className="accculs-left-txt">1212</div>
-                    <Input className="accculs-left-input hide" />
                   </div>
-                  <Dropdown
-                    overlay={menu}
-                    placement="topCenter"
-                    getPopupContainer={() =>
-                      document.getElementsByClassName("acccul-second-right")[0]
-                    }
-                    overlayClassName="accul-second-right-dropdown"
-                  >
-                    <div className="acccul-second-right">
-                      <Icon type="ellipsis" />
+                  <div className="acccul-first-right">
+                    <div
+                      className="accculf-right-add"
+                      onClick={() => {
+                        console.log(22);
+                      }}
+                    >
+                      <Icon type="plus" />
                     </div>
-                  </Dropdown>
+                    <Dropdown
+                      overlay={this.menu(1)}
+                      placement="topCenter"
+                      getPopupContainer={() =>
+                        document.getElementsByClassName(
+                          "accculf-right-operate"
+                        )[0]
+                      }
+                      overlayClassName="accculf-right-dropdown"
+                    >
+                      <div className="accculf-right-operate">
+                        <Icon type="ellipsis" />
+                      </div>
+                    </Dropdown>
+                  </div>
                 </div>
-              </div>
-            </li>
+                <div
+                  className={`acccu-li-second-wrap hide acccu-li-second-collapse${index}`}
+                >
+                  <Input className="accculs-left-add hide" />
+                  {item.children.map((val, i) => (
+                    <div className="acccu-li-second" key={i}>
+                      <div className="acccul-second-left">
+                        <div className="accculs-left-txt">1212</div>
+                        <Input className="accculs-left-input hide" />
+                      </div>
+                      <Dropdown
+                        overlay={this.menu(1, 2)}
+                        placement="topCenter"
+                        getPopupContainer={() =>
+                          document.getElementsByClassName(
+                            "acccul-second-right"
+                          )[0]
+                        }
+                        overlayClassName="accul-second-right-dropdown"
+                      >
+                        <div className="acccul-second-right">
+                          <Icon type="ellipsis" />
+                        </div>
+                      </Dropdown>
+                    </div>
+                  ))}
+                </div>
+              </li>
+            ))}
           </ul>
         </div>
       </div>

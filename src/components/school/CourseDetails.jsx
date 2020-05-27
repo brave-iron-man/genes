@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Tabs, Collapse, Icon } from "antd";
 import HomeNav from "../../components/home/HomeNav";
 import { IconFont } from "../common/IconFontComponent";
+import { history } from "../../App";
 import { handleFetchPost, handleFetchGet } from "../../request/request";
 import "../../style/courseDetails";
 const { Panel } = Collapse;
@@ -15,13 +16,18 @@ const customPanelStyle = {
   overflow: "hidden"
 };
 const CourseDetails = () => {
+  const goPlay = () => {
+    history.push({
+      pathname: "/cloudClassroom/video"
+    });
+  };
   return (
     <div className="course-details">
       <HomeNav class="class-home" isClassroom={true} />
       <div className="course-details-wrap">
         <div className="cd-wrap-header">
           <img
-            src={require("../../image/analysis_statistics.png")}
+            src={require("../../image/banner.png")}
             alt="图片"
             className="cdw-header-img"
           />
@@ -41,7 +47,9 @@ const CourseDetails = () => {
               <span className="cdwhi-price-item1">价格：</span>
               <span className="cdwhi-price-item2">限时免费</span>
             </div>
-            <div className="cdwh-introduce-btn">免费学习</div>
+            <div className="cdwh-introduce-btn" onClick={goPlay}>
+              免费学习
+            </div>
           </div>
         </div>
         <div className="cd-wrap-content">
@@ -80,7 +88,7 @@ const CourseDetails = () => {
                       key="1"
                     >
                       <ul className="cdwcl-wrap-ul">
-                        <li className="cdwclw-ul-li">
+                        <li className="cdwclw-ul-li" onClick={goPlay}>
                           <div className="cdwclwu-li-title">
                             <IconFont
                               icon="icon-video1"
@@ -118,7 +126,7 @@ const CourseDetails = () => {
                               // style={customPanelStyle}
                             >
                               <ul className="cdwcl-wrap-ul">
-                                <li className="cdwclw-ul-li">
+                                <li className="cdwclw-ul-li" onClick={goPlay}>
                                   <div className="cdwclwu-li-title">
                                     <IconFont
                                       icon="icon-video1"
@@ -140,23 +148,8 @@ const CourseDetails = () => {
                               </ul>
                             </Panel>
                           </Collapse>
-                          {/* <div className="cdwclwu-li-title">
-                            <IconFont
-                              icon="icon-video1"
-                              style={{
-                                fontSize: 16,
-                                marginRight: 5
-                              }}
-                              className="cdwclwul-title-item1"
-                            />
-                            <span className="cdwclwul-title-item2">课时1:</span>
-                            <span className="cdwclwul-title-item3">
-                              如何快速绘制图表？
-                            </span>
-                          </div>
-                          <div className="cdwclwu-li-time">12:32</div> */}
                         </li>
-                        <li className="cdwclw-ul-li">
+                        <li className="cdwclw-ul-li" onClick={goPlay}>
                           <div className="cdwclwu-li-title">
                             <IconFont
                               icon="icon-video1"
@@ -176,35 +169,6 @@ const CourseDetails = () => {
                       </ul>
                     </Panel>
                   </Collapse>
-                  {/* <div className="cdwcl-wrap-title">
-                    <span className="cdwclw-title-item1">第一章节</span>
-                    <span className="cdwclw-title-item2">图表绘制</span>
-                  </div> */}
-
-                  {/* <div className="cdwcl-wrap-title">
-                    <span className="cdwclw-title-item1">第一章节</span>
-                    <span className="cdwclw-title-item2">图表绘制</span>
-                  </div>
-                  <ul className="cdwcl-wrap-ul">
-                    <li className="cdwclw-ul-li">
-                      <div className="cdwclwu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            // color: "#666",
-                            marginRight: 5
-                          }}
-                          className="cdwclwul-title-item1"
-                        />
-                        <span className="cdwclwul-title-item2">课时1:</span>
-                        <span className="cdwclwul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="cdwclwu-li-time">12:32</div>
-                    </li>
-                  </ul> */}
                 </div>
               </TabPane>
             </Tabs>
@@ -212,7 +176,38 @@ const CourseDetails = () => {
           <div className="cdw-content-right">
             <div className="cdwc-right-title">相关推荐</div>
             <ul className="cdwc-right-ul">
-              <li className="cdwcr-ul-li"></li>
+              <li className="cdwcr-ul-li">
+                <img
+                  src={require("../../image/banner.png")}
+                  alt="图片"
+                  className="cdwcru-li-img"
+                  onClick={goPlay}
+                />
+              </li>
+              <li className="cdwcr-ul-li">
+                <img
+                  src={require("../../image/banner.png")}
+                  alt="图片"
+                  className="cdwcru-li-img"
+                  onClick={goPlay}
+                />
+              </li>
+              <li className="cdwcr-ul-li">
+                <img
+                  src={require("../../image/banner.png")}
+                  alt="图片"
+                  className="cdwcru-li-img"
+                  onClick={goPlay}
+                />
+              </li>
+              <li className="cdwcr-ul-li">
+                <img
+                  src={require("../../image/banner.png")}
+                  alt="图片"
+                  className="cdwcru-li-img"
+                  onClick={goPlay}
+                />
+              </li>
             </ul>
           </div>
         </div>
