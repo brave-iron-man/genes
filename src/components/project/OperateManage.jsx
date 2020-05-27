@@ -414,22 +414,15 @@ export default class OperateMange extends Component {
 
   // 搜索按钮
   inputSearch = () => {
-    console.log(this.state.content);
-    console.log(
-      this.state.content
-        ? this.state.range.length && this.state.range[0].length
-          ? this.state.range
-          : ["2020-05-01", "2020-06-01"]
-        : this.state.range
-    );
     this.operatorList({
       order_regulation: this.state.order_regulation,
       order_fileds: this.state.order_fileds,
-      range: this.state.content
-        ? this.state.range.length && this.state.range[0].length
-          ? this.state.range
-          : ["2020-05-01", "2020-06-01"]
-        : this.state.range,
+      range: this.state.range,
+      // range: this.state.content
+      //   ? this.state.range.length && this.state.range[0].length
+      //     ? this.state.range
+      //     : ["2020-05-01", "2020-06-01"]
+      //   : this.state.range,
       content: this.state.content,
       type: "search",
       page: this.state.page,
@@ -472,9 +465,18 @@ export default class OperateMange extends Component {
   // 时间选择
   rangeChange = (dates, dateStrings) => {
     console.log(dateStrings);
+    let searchBtn = false;
+    if (!dateStrings[0]) {
+      this.operatorList({
+        page: this.state.page,
+        page_size: this.state.page_size,
+        content: this.state.content
+      });
+      searchBtn = true;
+    }
     this.setState({
       range: dateStrings,
-      searchBtn: false
+      searchBtn
     });
   };
   // 获取项目
@@ -534,21 +536,16 @@ export default class OperateMange extends Component {
   operateChange = (pagination, filters, sorter) => {
     // console.log(sorter);
     // console.log(pagination);
-    let obj = this.state.searchBtn
-      ? {
-          page: pagination.current,
-          page_size: pagination.pageSize,
-          order_regulation: sorter.order
-            ? sorter.order === "ascend"
-              ? "asc"
-              : "desc"
-            : "",
-          order_fileds: sorter.field ? sorter.field : ""
-        }
-      : {
-          page: pagination.current,
-          page_size: pagination.pageSize
-        };
+    let obj = {
+      page: pagination.current,
+      page_size: pagination.pageSize,
+      order_regulation: sorter.order
+        ? sorter.order === "ascend"
+          ? "asc"
+          : "desc"
+        : "",
+      order_fileds: sorter.field ? sorter.field : ""
+    };
     this.setState({
       ...obj,
       columns: [...JSON.parse(JSON.stringify(columns))]
@@ -556,11 +553,12 @@ export default class OperateMange extends Component {
     let params = this.state.searchBtn
       ? {
           content: this.state.content,
-          range: this.state.content
-            ? this.state.range.length && this.state.range[0].length
-              ? this.state.range
-              : ["2020-05-01", "2020-06-01"]
-            : this.state.range
+          range: this.state.range
+          // range: this.state.content
+          //   ? this.state.range.length && this.state.range[0].length
+          //     ? this.state.range
+          //     : ["2020-05-01", "2020-06-01"]
+          //   : this.state.range
         }
       : {};
     this.operatorList({
@@ -591,11 +589,12 @@ export default class OperateMange extends Component {
         if (res.data.code === 2000) {
           let params = this.state.searchBtn
             ? {
-                range: this.state.content
-                  ? this.state.range.length && this.state.range[0].length
-                    ? this.state.range
-                    : ["2020-05-01", "2020-06-01"]
-                  : this.state.range,
+                range: this.state.range,
+                // range: this.state.content
+                //   ? this.state.range.length && this.state.range[0].length
+                //     ? this.state.range
+                //     : ["2020-05-01", "2020-06-01"]
+                //   : this.state.range,
                 content: this.state.content,
                 order_fileds: this.state.order_fileds,
                 order_regulation: this.state.order_regulation
@@ -652,11 +651,12 @@ export default class OperateMange extends Component {
           // });
           let obj = this.state.searchBtn
             ? {
-                range: this.state.content
-                  ? this.state.range.length && this.state.range[0].length
-                    ? this.state.range
-                    : ["2020-05-01", "2020-06-01"]
-                  : this.state.range,
+                range: this.state.range,
+                // range: this.state.content
+                //   ? this.state.range.length && this.state.range[0].length
+                //     ? this.state.range
+                //     : ["2020-05-01", "2020-06-01"]
+                //   : this.state.range,
                 content: this.state.content,
                 order_fileds: this.state.order_fileds,
                 order_regulation: this.state.order_regulation

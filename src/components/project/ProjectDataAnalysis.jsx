@@ -561,7 +561,7 @@ class EditableTable extends React.Component {
           this.setState({
             addPer: true,
             perEditKey: [],
-            perPath: res.data.parent_path + "/work/output/analysisapp"
+            perPath: res.data.parent_path + "/work/output/analysisapp/"
           });
         } else {
           message.error("获取数据失败");

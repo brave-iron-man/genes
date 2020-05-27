@@ -1081,7 +1081,7 @@ export default class Heatmap extends Component {
                   </div>
                   {/* 归一化 */}
                   <div className="normalize">
-                    <div className="normalize-item1">归一化</div>
+                    <div className="normalize-item1">标准化</div>
                     <Select
                       value={this.state.hp_scale}
                       onChange={this.hpScaleFn}

@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-05-26 18:02:52
+ * @Last Modified time: 2020-05-27 13:09:43
  */
 
 import React, { Component } from "react";
@@ -318,12 +318,12 @@ export default class ProjectDetail extends Component {
               detail: res.data.project_info.iproject_id
             },
             {
-              key: "2",
+              key: "4",
               name: "数据库",
               detail: res.data.para_info.database
             },
             {
-              key: "3",
+              key: "5",
               name: "主要方法",
               detail: (
                 <div>
@@ -368,7 +368,7 @@ export default class ProjectDetail extends Component {
               )
             },
             {
-              key: "4",
+              key: "6",
               name: "流程版本",
               detail: res.data.para_info.app_version
                 ? res.data.para_info.app_version
@@ -543,8 +543,8 @@ export default class ProjectDetail extends Component {
       data: dataArr,
       loading: false,
       uploadBool: true,
-      selectedRowKeys: [],
-      uploadPath: data.length ? uploadPathFn(data[0].path) : ""
+      selectedRowKeys: []
+      // uploadPath: data.length ? uploadPathFn(data[0].path) : ""
     });
   };
 
@@ -578,6 +578,9 @@ export default class ProjectDetail extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           this.dataFn(res.data.result_list);
+          this.setState({
+            uploadPath: res.data.data_path
+          });
         } else {
           this.setState({
             data: [],
@@ -743,7 +746,8 @@ export default class ProjectDetail extends Component {
       {
         path: val.path,
         breadcrumb: data,
-        fileType: val.type
+        fileType: val.type,
+        uploadPath: val.path
       },
       () => {
         this.getFileinfo();
@@ -1171,8 +1175,8 @@ export default class ProjectDetail extends Component {
             }`}
           >
             {this.state.argArr.length != 0 ? (
-              this.state.argArr.map(item => (
-                <div className="set-subtitle" key={item.en_name}>
+              this.state.argArr.map((item, index) => (
+                <div className="set-subtitle" key={item.en_name + index}>
                   <div className="set-subtitle-item1">{item.ch_name}:</div>
                   <div className="set-subtitle-item2">{item.value}</div>
                 </div>
