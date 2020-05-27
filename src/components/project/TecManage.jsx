@@ -507,11 +507,12 @@ export default class TecMange extends Component {
     this.supportList({
       order_regulation: this.state.order_regulation,
       order_fileds: this.state.order_fileds,
-      range: this.state.content
-        ? this.state.range.length && this.state.range[0].length
-          ? this.state.range
-          : ["2020-05-01", "2020-06-01"]
-        : this.state.range,
+      range: this.state.range,
+      // range: this.state.content
+      //   ? this.state.range.length && this.state.range[0].length
+      //     ? this.state.range
+      //     : ["2020-05-01", "2020-06-01"]
+      //   : this.state.range,
       content: this.state.content,
       page: this.state.page,
       page_size: this.state.page_size
@@ -552,10 +553,19 @@ export default class TecMange extends Component {
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    // console.log(dateStrings);
+    console.log(dateStrings);
+    let searchBtn = false;
+    if (!dateStrings[0]) {
+      this.supportList({
+        page: this.state.page,
+        page_size: this.state.page_size,
+        content: this.state.content
+      });
+      searchBtn = true;
+    }
     this.setState({
       range: dateStrings,
-      searchBtn: false
+      searchBtn
     });
   };
 
@@ -615,21 +625,16 @@ export default class TecMange extends Component {
   tecChange = (pagination, filters, sorter) => {
     // console.log(sorter);
     // console.log(pagination);
-    let obj = this.state.searchBtn
-      ? {
-          page: pagination.current,
-          page_size: pagination.pageSize,
-          order_regulation: sorter.order
-            ? sorter.order === "ascend"
-              ? "asc"
-              : "desc"
-            : "",
-          order_fileds: sorter.field ? sorter.field : ""
-        }
-      : {
-          page: pagination.current,
-          page_size: pagination.pageSize
-        };
+    let obj = {
+      page: pagination.current,
+      page_size: pagination.pageSize,
+      order_regulation: sorter.order
+        ? sorter.order === "ascend"
+          ? "asc"
+          : "desc"
+        : "",
+      order_fileds: sorter.field ? sorter.field : ""
+    };
     this.setState({
       ...obj,
       columns: [...JSON.parse(JSON.stringify(columns))]
@@ -637,11 +642,12 @@ export default class TecMange extends Component {
     let params = this.state.searchBtn
       ? {
           content: this.state.content,
-          range: this.state.content
-            ? this.state.range.length && this.state.range[0].length
-              ? this.state.range
-              : ["2020-05-01", "2020-06-01"]
-            : this.state.range
+          range: this.state.range
+          // range: this.state.content
+          //   ? this.state.range.length && this.state.range[0].length
+          //     ? this.state.range
+          //     : ["2020-05-01", "2020-06-01"]
+          //   : this.state.range
         }
       : {};
     this.supportList({
@@ -685,11 +691,12 @@ export default class TecMange extends Component {
         if (res.data.code === 2000) {
           let params = this.state.searchBtn
             ? {
-                range: this.state.content
-                  ? this.state.range.length && this.state.range[0].length
-                    ? this.state.range
-                    : ["2020-05-01", "2020-06-01"]
-                  : this.state.range,
+                range: this.state.range,
+                // range: this.state.content
+                //   ? this.state.range.length && this.state.range[0].length
+                //     ? this.state.range
+                //     : ["2020-05-01", "2020-06-01"]
+                //   : this.state.range,
                 content: this.state.content,
                 order_fileds: this.state.order_fileds,
                 order_regulation: this.state.order_regulation
@@ -730,11 +737,12 @@ export default class TecMange extends Component {
         if (res.data.code === 2000) {
           let params = this.state.searchBtn
             ? {
-                range: this.state.content
-                  ? this.state.range.length && this.state.range[0].length
-                    ? this.state.range
-                    : ["2020-05-01", "2020-06-01"]
-                  : this.state.range,
+                range: this.state.range,
+                // range: this.state.content
+                //   ? this.state.range.length && this.state.range[0].length
+                //     ? this.state.range
+                //     : ["2020-05-01", "2020-06-01"]
+                //   : this.state.range,
                 content: this.state.content,
                 order_fileds: this.state.order_fileds,
                 order_regulation: this.state.order_regulation

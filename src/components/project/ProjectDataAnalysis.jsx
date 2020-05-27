@@ -557,6 +557,7 @@ class EditableTable extends React.Component {
     })
       .then(res => {
         if (res.data.data === 2000) {
+          console.log(11);
           this.dataFn(res.data.result_list, "personData");
           this.setState({
             addPer: true,
