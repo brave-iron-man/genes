@@ -834,7 +834,7 @@ export default class AnalyseProject extends Component {
               }`}
               onClick={() => this.tab(0)}
             >
-              普通项目
+              其它项目
             </li>
           </ul>
           <div
