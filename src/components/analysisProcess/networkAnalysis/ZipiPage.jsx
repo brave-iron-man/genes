@@ -791,7 +791,8 @@ class ZipiPage extends Component {
               max_size: max_size,
               chartData: chartData,
               line: line,
-              words: words
+              words: words,
+              level: res.data.level
             },
             () => {
               this.resizeChange();
