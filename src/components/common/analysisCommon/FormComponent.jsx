@@ -1906,7 +1906,7 @@ class RadioAnalysisComponent extends Component {
           >
             {radioList.map((item, index) => {
               return (
-                <Radio value={item.value} key={index}>
+                <Radio value={item.value} key={index} disabled={item.disable}>
                   {item.name}
                 </Radio>
               );
@@ -1916,7 +1916,7 @@ class RadioAnalysisComponent extends Component {
           <Radio.Group defaultValue={radioValue} onChange={this.radioChange}>
             {radioList.map((item, index) => {
               return (
-                <Radio value={item.value} key={index}>
+                <Radio value={item.value} key={index} disabled={item.disable}>
                   {item.name}
                 </Radio>
               );

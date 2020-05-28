@@ -1294,9 +1294,17 @@ class ClassificationAnalysis extends Component {
       prefix: "分类学组成分析",
       type: type,
       size: [this.state.width, this.state.height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
   };
 
   createPlan = () => {

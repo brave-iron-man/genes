@@ -1040,9 +1040,17 @@ class SparseCurve extends Component {
       prefix: "稀疏曲线",
       type: type,
       size: [this.state.width, this.state.height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
   };
 
   createPlan = () => {

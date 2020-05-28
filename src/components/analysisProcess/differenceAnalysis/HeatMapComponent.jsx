@@ -636,8 +636,9 @@ class HeatMapComponent extends Component {
       .attr("id", "heatmap_chart")
       .attr("width", width + toRight)
       .attr("height", height + toBottom);
-    
-    const offsetX = $("#heatmap_chart").offset().left - $(".charts").offset().left
+
+    const offsetX =
+      $("#heatmap_chart").offset().left - $(".charts").offset().left;
     svg
       .append("g")
       .attr("class", "yLabels-container")
@@ -1728,9 +1729,17 @@ class HeatMapComponent extends Component {
         this.state.width + this.state.toRight,
         this.state.height + this.state.toBottom
       ]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
   };
 
   createPlan = () => {
