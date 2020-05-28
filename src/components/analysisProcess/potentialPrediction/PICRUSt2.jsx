@@ -96,7 +96,8 @@ class PICRUSt2 extends Component {
           }
         });
         this.setState({
-          databaseArr: originArr
+          databaseArr: originArr,
+          database: res.data.db[0]
         });
       }
     });
