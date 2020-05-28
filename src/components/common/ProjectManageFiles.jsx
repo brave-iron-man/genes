@@ -249,7 +249,14 @@ export default class AddNotes extends Component {
             <span style={{ color: "#1d6af2" }}>{this.props.iproject_id}</span>
           </span>
         </span> */}
-        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            position: "relative",
+            top: -10
+          }}
+        >
           <Select
             showSearch
             allowClear={true}
