@@ -85,16 +85,19 @@ class PICRUSt2 extends Component {
       project_id: this.state.project_id
     }).then(res => {
       if (res.data.code === 2000) {
-        let databaseArr = [];
-        res.data.db.forEach(item => {
-          let obj = {};
-          obj["name"] = item;
-          obj["value"] = item;
-          databaseArr.push(obj);
+        let originArr = [
+          { name: "MetaCyc", value: "MetaCyc", disable: false },
+          { name: "KEGG", value: "KEGG", disable: false },
+          { name: "COG", value: "COG", disable: false }
+        ];
+        originArr.forEach(item => {
+          if (res.data.db.indexOf(item.value) != -1) {
+            item.disable = false;
+          }
         });
         this.setState({
-          databaseArr: databaseArr,
-          database: databaseArr[0]["value"]
+          databaseArr: originArr,
+          database: res.data.db[0]
         });
       }
     });
@@ -170,9 +173,9 @@ class PICRUSt2 extends Component {
         file_data.forEach((item, index) => {
           if (item != "") {
             const obj = {};
-            if (this.state.database === "MetaCyc") {
+            if (res.data.database === "MetaCyc") {
               obj["intro"] = metaCyc_name[index];
-            } else if (this.state.database === "KEGG") {
+            } else if (res.data.database === "KEGG") {
               obj["intro"] = kegg_name[index];
             } else {
               obj["intro"] = cog_name[index];
