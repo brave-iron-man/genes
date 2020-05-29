@@ -86,10 +86,10 @@ class AbundanceGradeCurve extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 80,
+        top: 40,
         right: 80,
         bottom: 80,
-        left: 80
+        left: 70
       },
       colorGroupArr: [],
       samplesArr: [],
@@ -133,8 +133,8 @@ class AbundanceGradeCurve extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.75
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.78
           },
           () => {
             if (!this.state.message_tip) {
@@ -1003,9 +1003,7 @@ class AbundanceGradeCurve extends Component {
                   />
                 </div>
                 <div className="project-overview-other chart-container">
-                  <div className="charts">
-                    <div className="bar-container"></div>
-                  </div>
+                  <div className="charts"></div>
                 </div>
               </TabPane>
             </Tabs>

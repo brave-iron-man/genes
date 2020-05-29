@@ -125,10 +125,10 @@ class ClassificationAnalysis extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         right: 220,
         bottom: 70,
-        left: 70
+        left: 50
       },
       dataSource_chart: [],
       columns_chart: [],
@@ -163,8 +163,8 @@ class ClassificationAnalysis extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.92,
-            height: clientHeight * 0.7
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.78
           },
           () => {
             this.drawChart();
@@ -571,15 +571,15 @@ class ClassificationAnalysis extends Component {
       }
     });
     const eventsArrReverse = [...eventsArr];
-    d3.select(".bar-container").select("svg").remove();
+    d3.select(".charts").select("svg").remove();
     const svg = d3
-      .select(".bar-container")
+      .select(".charts")
       .append("svg")
       .attr("id", "svg")
       .attr("height", height)
       .attr("width", width);
 
-    const offsetX = $("#svg").offset().left - $(".bar-container").offset().left;
+    const offsetX = $("#svg").offset().left - $(".charts").offset().left;
 
     const x = d3
       .scaleBand()
@@ -1397,7 +1397,6 @@ class ClassificationAnalysis extends Component {
                 </div>
                 <div className="project-overview-other chart-container">
                   <div className="charts">
-                    <div className="bar-container"></div>
                     <div className="tool-tips">
                       <div>
                         <div className="tips-title"></div>

@@ -153,7 +153,7 @@ class RandomForest extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         left: 150,
         bottom: 50,
         right: 80

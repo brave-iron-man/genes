@@ -95,7 +95,7 @@ class MetabolicPathwayAnalysis extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         bottom: 100,
         left: 50,
         right: 120

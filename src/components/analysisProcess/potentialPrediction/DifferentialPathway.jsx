@@ -120,10 +120,10 @@ class DifferentialPathway extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         right: 200,
         bottom: 100,
-        left: 80
+        left: 120
       },
       chartData: [],
       reSet: false,
