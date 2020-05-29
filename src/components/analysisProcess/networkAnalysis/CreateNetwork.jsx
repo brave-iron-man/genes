@@ -739,6 +739,7 @@ class CreateNetwork extends Component {
           message.error(res.data.table.messages || res.data.table.message);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const chartData = [...res.data.table.chartData];
           const xScale_max = d3.max(chartData, d => {
             return d[0];
@@ -761,7 +762,6 @@ class CreateNetwork extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
       } else {
         message.error(res.data.message);

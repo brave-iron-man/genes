@@ -911,6 +911,7 @@ class MetabolicPathway extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const chartData = [...res.data.table.plot_data] || [];
           const xAxisSet = this.state.xAxisSet;
           const newChartData = [],
@@ -984,7 +985,6 @@ class MetabolicPathway extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
         const table_data = res.data.table.table_data || [];
         const originalResponse = dataReorganization(table_data);

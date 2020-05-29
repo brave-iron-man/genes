@@ -861,6 +861,7 @@ class RandomForest extends Component {
           message.error(dataJson.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           let dataMap = dataStochasticMethod(dataJson);
           let arr = [];
           dataMap.yLabel.forEach(item => {
@@ -893,7 +894,6 @@ class RandomForest extends Component {
               }, 500);
             }
           );
-          this.state.message_tip = false;
         }
 
         this.setState(

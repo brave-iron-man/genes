@@ -1151,6 +1151,7 @@ class ClassificationAnalysis extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           let plot_data = [...res.data.table.plot_data.dataSource];
           let plot_data1 = [],
             plot_data2 = [];
@@ -1216,7 +1217,6 @@ class ClassificationAnalysis extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
 
         let originalResponse = dataReorganization(

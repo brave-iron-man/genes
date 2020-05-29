@@ -910,6 +910,7 @@ class SparseCurve extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const chartData = res.data.table;
           const margin = this.state.margin;
           const depthArr = [],
@@ -984,7 +985,6 @@ class SparseCurve extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
       } else {
         message.error(res.data.message);

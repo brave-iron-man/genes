@@ -1604,6 +1604,7 @@ class HeatMapComponent extends Component {
           message.error(dataJson.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           let data;
           if (dataJson.grouporder) {
             data = dataJsonMethod(dataJson, dataJson.grouporder);
@@ -1640,7 +1641,6 @@ class HeatMapComponent extends Component {
               }, 500);
             }
           );
-          this.state.message_tip = false;
         }
 
         this.setState(

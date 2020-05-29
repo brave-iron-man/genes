@@ -751,6 +751,7 @@ class ZipiPage extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const chartData = [...res.data.table.plot_data],
             line = res.data.table.line || [0.6, 2.5],
             words = res.data.table.words || [
@@ -798,7 +799,6 @@ class ZipiPage extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
 
         const table_data = res.data.table.table_data

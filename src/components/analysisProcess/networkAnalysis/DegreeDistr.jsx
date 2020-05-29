@@ -822,6 +822,7 @@ class DegreeDistr extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const { chartSet } = this.state;
           const shapeArr = [];
           const legendColor = [];
@@ -876,7 +877,6 @@ class DegreeDistr extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
 
         const table_data = res.data.table.table_data

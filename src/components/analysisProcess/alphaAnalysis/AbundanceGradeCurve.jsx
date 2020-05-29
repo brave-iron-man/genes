@@ -797,6 +797,7 @@ class AbundanceGradeCurve extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const chartData = res.data.table.plot_data,
             newChartData = [],
             groupArr = [],
@@ -867,7 +868,6 @@ class AbundanceGradeCurve extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
       } else {
         message.error(res.data.message);

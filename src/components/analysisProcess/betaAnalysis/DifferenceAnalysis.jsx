@@ -830,6 +830,7 @@ class DifferenceAnalysis extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const plot_data = [...res.data.table.plot_data];
           const groupSelect = [];
 
@@ -904,7 +905,6 @@ class DifferenceAnalysis extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
         const table_data = res.data.table.table_data || [];
         const originalResponse = dataReorganization(table_data);
