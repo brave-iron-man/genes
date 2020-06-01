@@ -114,7 +114,7 @@ class DifferentialPathway extends Component {
       resultArr: [],
       topn: 20,
       level: "genus",
-      pathway: "1CMET2-PWY",
+      pathway: "",
       renameArr: [],
       renameVisible: false,
       width: 0,
@@ -142,6 +142,7 @@ class DifferentialPathway extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     this.sequence({ project_id: this.state.project_id });
+    this.getPathwayList();
   }
 
   resizeChange = () => {
@@ -1208,7 +1209,6 @@ class DifferentialPathway extends Component {
             },
             () => {
               this.resizeChange();
-              this.getPathwayList();
             }
           );
         }
