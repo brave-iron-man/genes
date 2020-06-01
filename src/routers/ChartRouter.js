@@ -47,6 +47,10 @@ const AsyncInteStripBarplot = asyncComponent(() =>
   import("../components/plot/InteStripBarplot")
 );
 
+const AsyncHeatMapPlot = asyncComponent(() =>
+  import("../components/plot/HeatMapPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -78,6 +82,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncInteStripBarplot}
         />
+        <Route path="/chart/HeatMapPlot" exact component={AsyncHeatMapPlot} />
       </Switch>
     );
   }

@@ -215,7 +215,8 @@ class DifferentialPathway extends Component {
     }).then(res => {
       if (res.data && res.data.code === 2000) {
         this.setState({
-          path_list: res.data.path_list
+          path_list: res.data.path_list,
+          pathway: res.data.path_list[0]
         });
       } else {
         message.error(res.data.message);
@@ -1245,7 +1246,7 @@ class DifferentialPathway extends Component {
       : {
           topn: 20,
           level: "genus",
-          pathway: "1CMET2-PWY"
+          pathway: this.state.path_list[0]
         };
     this.setState({
       ...obj,
