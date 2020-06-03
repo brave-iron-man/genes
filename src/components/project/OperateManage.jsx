@@ -197,7 +197,7 @@ const transformExcel = params => {
         "tech_support",
         "project_createtime",
         "release_time",
-        "release_dir",
+        // "release_dir",
         "operator",
         "check_state",
         "release_state",

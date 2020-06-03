@@ -1,54 +1,97 @@
 import React, { PureComponent, Component } from "react";
-import { Icon } from "antd";
+import { Icon, message } from "antd";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import { history } from "../../App";
+import api from "../../fetch/cloudClass";
+import { handleFetchGet, handleFetchDelete } from "../../request/request";
 import "../../style/videoMange";
 export default class VideoMange extends Component {
   state = {
-    arr: [{ a: 1 }, { a: 1 }, { a: 1 }, { a: 1 }, { a: 1 }]
+    arr: [],
+    isEmpty: false
   };
+
+  componentDidMount() {
+    this.editList();
+  }
   // 去播放
   goVideo = params => {
     history.push({
-      pathname: "/cloudClassroom/video"
-    });
-  };
-  // go编辑
-  goEdit = index => {
-    history.push({
-      pathname: "/video/edit",
+      pathname: "/cloudClassroom/video",
       state: {
-        type: "videoMange"
+        ...params
       }
     });
   };
-  // 删除
-  del = index => {
-    let { arr } = this.state;
-    arr.splice(index, 1);
-    this.setState({
-      arr
+  // go编辑
+  goEdit = obj => {
+    history.push({
+      pathname: "/video/edit",
+      state: {
+        type: "edit",
+        ...obj
+      }
     });
   };
 
   // 新建视频
   goAdd = () => {
     history.push({
-      pathname: "/video/upload"
+      pathname: "/video/upload",
+      state: {
+        type: "new"
+      }
     });
   };
+
+  // 视频列表
+  editList = () => {
+    handleFetchGet(api.edit_list)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            isEmpty: res.data.video_list.length ? false : true,
+            arr: res.data.video_list
+          });
+        } else {
+          message.err(res.data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 删除视频
+  // 删除
+  del = id => {
+    // let { arr } = this.state;
+    // arr.splice(index, 1);
+    // this.setState({
+    //   arr
+    // });
+    handleFetchDelete(`${api.del_videos}?video_id=${id}`)
+      .then(res => {
+        if (res.data.code === 2000) {
+          message.success(res.data.message);
+          this.editList();
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
   render() {
-    const { arr } = this.state;
+    const { arr, isEmpty } = this.state;
     return (
       <div
         className={`video-manage-component${
-          arr.length ? "" : " video-manage-component--height"
+          isEmpty ? " video-manage-component--height" : ""
         }`}
       >
         <div className="vm-component-gray"></div>
         <div className="vm-component-content">
           <div className="vmc-content-title">视频管理</div>
-          <div className={`vmc-content-nodata${arr.length ? " hide" : ""}`}>
+          <div className={`vmc-content-nodata${isEmpty ? "" : " hide"}`}>
             <div className="vmcc-nodata-wrap">
               <img
                 src={require("../../image/watch_history.png")}
@@ -60,47 +103,47 @@ export default class VideoMange extends Component {
               </div>
             </div>
           </div>
-          <ul className={`vmc-content-ul${arr.length ? "" : " hide"}`}>
+          <ul className={`vmc-content-ul${isEmpty ? " hide" : ""}`}>
             {arr.map((item, index) => (
-              <li className="vmcc-ul-li" key={index}>
+              <li className="vmcc-ul-li" key={item.video_id}>
                 <div className="vmccu-li-left">
                   <div
                     className="vmccul-left-area"
-                    onClick={() => this.goVideo()}
+                    onClick={() => this.goVideo(item)}
                   >
                     <img
-                      src={require("../../image/banner_3.png")}
+                      src={item.surface}
                       alt="videomange"
                       className="vmccull-area-img"
                     />
-                    <div className="vmccull-area-time">13:23:34</div>
+                    <div className="vmccull-area-time">{item.video_time}</div>
                   </div>
                   <div className="vmccul-left-introduce">
                     <div
                       className="vmccull-introduce-item1"
-                      onClick={() => this.goVideo()}
+                      onClick={() => this.goVideo(item)}
                     >
-                      1. 序列分析序列分析序列分析序列{" "}
+                      {item.video_name}
                     </div>
                     <div className="vmccull-introduce-item2">
-                      视频的描述视频的描述视频的描述视频的描述…
+                      {item.video_intro}
                     </div>
                     <div className="vmccull-introduce-item3">
-                      2020/05/21 10:33:33
+                      {item.launch_time}
                     </div>
                   </div>
                 </div>
                 <div className="vmccu-li-right">
                   <div
                     className="vmccul-right-edit"
-                    onClick={() => this.goEdit(index)}
+                    onClick={() => this.goEdit(item)}
                   >
                     <IconFont icon="icon-edit" className="vmcculr-edit-icon" />
                     <span className="vmcculr-edit-txt">编辑</span>
                   </div>
                   <div
                     className="vmccul-right-del"
-                    onClick={() => this.del(index)}
+                    onClick={() => this.del(item.video_id)}
                   >
                     <IconFont icon="icon-delete" className="vmcculr-del-icon" />
                     <span className="vmcculr-del-txt">删除</span>

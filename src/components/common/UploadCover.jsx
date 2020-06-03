@@ -1,34 +1,146 @@
 import React, { Component } from "react";
-import { Modal } from "antd";
-
+import { Modal, message } from "antd";
+import Cropper from "react-cropper";
+import api from "../../fetch/cloudClass";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import "cropperjs/dist/cropper.css";
 import "../../style/uploadCover";
 
-export default class UploadCover extends Component {
+class UploadCover extends Component {
+  state = {
+    width: 0,
+    height: 0
+  };
+
+  saveImg = () => {
+    if (this.state.width < 380) return;
+    let value = this.cropper
+      .getCroppedCanvas({ width: "auto", imageSmoothingQuality: "high" })
+      .toDataURL("image/jpeg");
+    console.log(value);
+    // handleFetchPostJson(api.surface, {
+    //   surface: value,
+    //   face_type: this.props.type
+    // })
+    //   .then(res => {
+    //     if (res.data.code === 2000) {
+    //       console.log(res);
+    //       // this.props.replaceCover();
+    //     } else {
+    //       message.error("上传失败，请重新上传！");
+    //     }
+    //   })
+    //   .catch(err => {});
+    // console.log(this.cropper);
+    // console.log(
+    //   this.cropper
+    //     .getCroppedCanvas({ width: "auto", imageSmoothingQuality: "high" })
+    //     .toDataURL("image/jpeg")
+    // );
+    // this.cropper
+    //   .getCroppedCanvas({
+    //     minCropBoxWidth: 380,
+    //     minCropBoxHeight: 200
+    //   })
+    //   .toBlob(async blob => {
+    //     console.log(blob);
+    //   });
+  };
+
   render() {
+    let { visible, cancel, localImg } = this.props;
+    let { width, height } = this.state;
     return (
       <div className="upload-cover-component">
         <Modal
-          visible={true}
+          visible={visible}
           cancelText="取消"
           okText="确定"
           title="上传封面"
-          className="uc-component-modal"
+          onOk={this.saveImg}
+          onCancel={cancel}
+          className={`uc-component-modal${
+            width < 380 ? " uc-component-modal-probid" : ""
+          }`}
         >
           <div className="ucc-modal-content">
             <div className="uccm-content-left">
-              <div className="uccmc-left-show"></div>
-              <div className="uccmc-left-btn">上传封面</div>
-              <div className="uccmc-left-tooltip">
-                当前图片尺寸 197*123，不允许上传，最低尺寸为 380*200。
+              <div className="uccmc-left-show">
+                <Cropper
+                  ref={cropper => {
+                    this.cropper = cropper;
+                  }}
+                  src={localImg}
+                  style={{ height: "100%", width: "auto" }}
+                  viewMode={1}
+                  dragMode="crop"
+                  zoomable={true}
+                  dragCrop={true}
+                  responsive={true}
+                  center={true}
+                  aspectRatio={19 / 10} // 这个是设置比例的参数 我这里设置的1:1
+                  guides={false}
+                  preview=".uccmc-right-preview"
+                  background={false}
+                  minCanvasWidth={380}
+                  minCanvasHeight={200}
+                  crop={e => {
+                    // console.log(e);
+                    this.setState({
+                      width: e.detail.width,
+                      height: e.detail.height
+                    });
+                  }}
+                />
+              </div>
+              <div className="uccmc-left-btn">
+                上传封面
+                <form ref={form => (this.form = form)}>
+                  <input
+                    type="file"
+                    className="uccmcl-btn-input"
+                    onChange={e => {
+                      let reader = new FileReader();
+                      reader.readAsDataURL(e.target.files[0]);
+                      reader.onload = event => {
+                        let image = new Image();
+                        image.src = event.target.result;
+                        image.onload = () => {
+                          console.log(
+                            "图片的宽度为" +
+                              image.width +
+                              ",长度为" +
+                              image.height
+                          );
+                          this.form.reset();
+                          if (image.width < 380 || image.heightv < 200) {
+                            message.error(
+                              `图片解析失败，请上传 380*200 尺寸以上图片，当前图片 ${image.width}*${image.height}`
+                            );
+                            return;
+                          }
+                          this.cropper.replace(event.target.result);
+                        };
+                      };
+                    }}
+                  />
+                </form>
+              </div>
+              <div
+                className={`uccmc-left-tooltip${
+                  width < 380 ? " fail-color" : ""
+                }`}
+              >
+                {width >= 380
+                  ? `当前图片尺寸${parseInt(width)}*${parseInt(height)}`
+                  : `当前图片尺寸 ${parseInt(width)}*${parseInt(
+                      height
+                    )}，不允许上传，最低尺寸为 380*200。`}
               </div>
             </div>
             <div className="uccm-content-right">
               <div className="uccmc-right-title">封面预览</div>
-              <img
-                src={require("../../image/chart.png")}
-                alt="preview"
-                className="uccmc-right-preview"
-              />
+              <div className="uccmc-right-preview"></div>
             </div>
           </div>
         </Modal>
@@ -36,3 +148,4 @@ export default class UploadCover extends Component {
     );
   }
 }
+export default UploadCover;

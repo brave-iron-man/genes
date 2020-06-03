@@ -1,9 +1,25 @@
 import React, { PureComponent, Component, Fragment } from "react";
-import { Input, Upload, Radio, Icon, Dropdown, Menu } from "antd";
+import {
+  Input,
+  Upload,
+  Radio,
+  Icon,
+  Dropdown,
+  Menu,
+  message,
+  Select,
+  Tooltip,
+  Popover
+} from "antd";
 import $ from "jquery";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import UploadCover from "./../common/UploadCover";
+import CloudFileVideo from "../common/CloudFileVideo";
 import "../../style/videoComponent";
+import { coloArr } from "../common/analysisCommon/FormComponent";
 const { TextArea } = Input;
+const { Option } = Select;
+const numberRe = /^[0-9]+$/;
 class VideoInput extends Component {
   render() {
     const {
@@ -13,6 +29,8 @@ class VideoInput extends Component {
       videoStyle,
       labelStyle,
       inputStyle,
+      content,
+      popover,
       ...other
     } = this.props;
     const valueObj = defaultBool ? { defaultValue: value } : { value: value };
@@ -28,11 +46,53 @@ class VideoInput extends Component {
           {...other}
           style={{ ...inputStyle }}
         />
+        <Popover
+          content={
+            <div>
+              {content &&
+                content.map((item, index) => (
+                  <div key={item + index}>
+                    <span
+                      style={{
+                        fontSize: 20,
+                        marginRight: 5,
+                        position: "relative",
+                        top: -3
+                      }}
+                    >
+                      .
+                    </span>
+                    {item}
+                  </div>
+                ))}
+            </div>
+          }
+        >
+          <Icon
+            type="question-circle"
+            className={`vi-component-icon${popover ? "" : " hide"}`}
+          />
+        </Popover>
       </div>
     );
   }
 }
 class VideoInputUpload extends Component {
+  state = {
+    visible: false
+  };
+  fileTab = (index, path) => {
+    let { visible } = this.state;
+    this.setState({
+      visible: visible ? false : true
+    });
+    if (path) {
+      this.props.selectFile({
+        type: "cloud",
+        path
+      });
+    }
+  };
   render() {
     const {
       labelName,
@@ -42,8 +102,14 @@ class VideoInputUpload extends Component {
       labelStyle,
       inputStyle,
       inputUploadStyle,
-      ...other
+      format,
+      size,
+      uploadBool,
+      type,
+      disabled,
+      reSetFile
     } = this.props;
+    let { visible } = this.state;
     const valueObj = defaultBool ? { defaultValue: value } : { value: value };
     return (
       <div className="video-input-upload" style={{ ...videoStyle }}>
@@ -51,24 +117,32 @@ class VideoInputUpload extends Component {
           {labelName}
         </span>
         <div className="vi-upload-area" style={{ ...inputUploadStyle }}>
-          <Input
-            className="viu-area-input"
-            {...valueObj}
-            {...other}
-            style={{ ...inputStyle }}
-          />
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <Input
+              className={`viu-area-input${uploadBool ? " fail-border" : ""}`}
+              {...valueObj}
+              disabled={disabled}
+              style={{ ...inputStyle }}
+            />
+            <Tooltip title="还原">
+              <div
+                className={`viu-area-icon${type === "new" ? " hide" : ""}`}
+                onClick={reSetFile}
+              >
+                <Icon type="reload" />
+              </div>
+            </Tooltip>
+          </div>
           <div className="viu-area-file">
             <div className="viua-file-top">
-              <Upload>
-                <div className="viuaf-top-left">
-                  <IconFontSymbol
-                    icon="icon-local_upload1"
-                    style={{ fontSize: 46 }}
-                  />
-                  <div className="viuaft-left-txt">本地上传</div>
-                </div>
-              </Upload>
-              <div className="viuaf-top-right">
+              <div className="viuaf-top-left">
+                <IconFontSymbol
+                  icon="icon-local_upload1"
+                  style={{ fontSize: 46 }}
+                />
+                <div className="viuaft-left-txt">本地上传</div>
+              </div>
+              <div className="viuaf-top-right" onClick={this.fileTab}>
                 <IconFontSymbol
                   icon="icon-cloud_upload"
                   style={{ fontSize: 46 }}
@@ -78,14 +152,15 @@ class VideoInputUpload extends Component {
             </div>
             <div className="viua-file-bottom">
               <span>
-                文件类型：仅支持<b>mp4</b>;
+                文件类型：仅支持<b>{format ? format : "mp4"}</b>;
               </span>
               <span>
-                视频大小：不超<b>10G</b>
+                视频大小：不超<b>{size ? size : "2G"}</b>
               </span>
             </div>
           </div>
         </div>
+        {visible ? <CloudFileVideo cloudFile={this.fileTab} /> : ""}
       </div>
     );
   }
@@ -100,6 +175,7 @@ class VideoTextArea extends Component {
       textAreaBoxStyle,
       textAreaStyle,
       labelStyle,
+      failBool,
       numberStyle,
       ...other
     } = this.props;
@@ -111,7 +187,7 @@ class VideoTextArea extends Component {
         </span>
         <div className="vt-wrap-content">
           <TextArea
-            className="vt-wrap-area"
+            className={`vt-wrap-area${failBool ? " fail-border" : ""}`}
             {...valueObj}
             {...other}
             autosize={{
@@ -121,8 +197,8 @@ class VideoTextArea extends Component {
             style={{ ...textAreaStyle }}
           />
           <div className="vt-wrap-number" style={{ ...numberStyle }}>
-            <span className="vtw-number-item1">{value.length}</span>/
-            <span className="vtw-number-item2">100</span>
+            <span className="vtw-number-item1">{value ? value.length : 0}</span>
+            /<span className="vtw-number-item2">100</span>
           </div>
         </div>
       </div>
@@ -148,6 +224,8 @@ class VideoCharge extends Component {
       radioStyle,
       inputStyle,
       inputOnChange,
+      placeholder,
+      failBool,
       ...other
     } = this.props;
     const radioValueObj = radioDefaultBool
@@ -181,10 +259,13 @@ class VideoCharge extends Component {
           </div>
           <Input
             style={{ ...inputStyle }}
-            className={`vcc-area-input${radioValue ? " hide" : ""}`}
+            className={`vcc-area-input${radioValue ? " hide" : ""} ${
+              failBool ? " vcc-area-input-fail" : ""
+            }`}
             addonBefore={addonBefore}
             prefix={prefix ? prefix : "￥"}
             {...inputValueObj}
+            placeholder={placeholder}
             onChange={inputOnChange}
           />
         </div>
@@ -235,6 +316,17 @@ class VideoRadioGroup extends Component {
 }
 
 class VideoCover extends Component {
+  state = {
+    localImg: "",
+    visible: false
+  };
+  // 取消
+  cancelFn = () => {
+    this.setState({
+      visible: false
+    });
+  };
+
   render() {
     const {
       coverArr,
@@ -248,8 +340,11 @@ class VideoCover extends Component {
       coverMaskStyle,
       coverRightStyle,
       coverRadioStyle,
+      replaceCover,
+      type,
       ...other
     } = this.props;
+    let { localImg, visible } = this.state;
     const valueObj = defaultBool ? { defaultValue: value } : { value: value };
     return (
       <div className="video-cover-component" style={{ ...coverBoxStyle }}>
@@ -258,15 +353,11 @@ class VideoCover extends Component {
         </span>
         <div className="vc-component-content" style={{ ...coverWrapStyle }}>
           <div className="vcc-content-tooltip">
-            （格式jpeg、png，文件大小≤3MB，建议尺寸≥570*300，最低尺寸≥228*200）
+            （格式jpeg、png，文件大小≤3MB，建议尺寸≥570*300，最低尺寸≥380*200）
           </div>
           <div className="vcc-content-wrap">
             <div className="vcc-content-own" style={{ ...coverLeftStyle }}>
-              {/* <img
-              src={require("../../image/Interactive_box.png")}
-              alt="uploadcover"
-              className="vccc-own-img"
-            /> */}
+              <img src={value} alt="uploadcover" className="vccc-own-img" />
               <div
                 className="vccc-own-mask vccc-own-mask--active"
                 style={{ ...coverMaskStyle }}
@@ -280,6 +371,41 @@ class VideoCover extends Component {
                   <div className="vcccom-wrap-item2">上传封面</div>
                 </div>
               </div>
+              <form ref={form => (this.form = form)}>
+                <input
+                  type="file"
+                  name="file"
+                  className="vccc-own-input"
+                  onChange={e => {
+                    console.log(e.target.files[0]);
+                    let reader = new FileReader();
+                    reader.readAsDataURL(e.target.files[0]);
+                    reader.onload = event => {
+                      let image = new Image();
+                      image.src = event.target.result;
+                      image.onload = () => {
+                        console.log(
+                          "图片的宽度为" +
+                            image.width +
+                            ",长度为" +
+                            image.height
+                        );
+                        this.form.reset();
+                        if (image.width < 380 || image.heightv < 200) {
+                          message.error(
+                            `图片解析失败，请上传 380*200 尺寸以上图片，当前图片 ${image.width}*${image.height}`
+                          );
+                          return;
+                        }
+                        this.setState({
+                          visible: true,
+                          localImg: event.target.result
+                        });
+                      };
+                    };
+                  }}
+                />
+              </form>
             </div>
             <div className="vcc-content-default" style={{ ...coverRightStyle }}>
               <div className="vccc-default-row"></div>
@@ -290,45 +416,37 @@ class VideoCover extends Component {
                 {...other}
               >
                 {coverArr.map((item, index) => (
-                  <Radio key={index} value={item.value}>
+                  <Radio
+                    key={
+                      typeof item === "object" ? item.url + index : item + index
+                    }
+                    value={typeof item === "object" ? item.url : item}
+                  >
                     <img
-                      src={item.url}
+                      src={typeof item === "object" ? item.url : item}
                       alt="cover"
                       className="vcccd-radio-img"
                     />
                   </Radio>
                 ))}
-                {/* <Radio>
-                  <img
-                    src={require("../../image/chart.png")}
-                    alt="cover"
-                    className="vcccd-radio-img"
-                  />
-                </Radio>
-                <Radio>
-                  <img
-                    src={require("../../image/chart.png")}
-                    alt="cover"
-                    className="vcccd-radio-img"
-                  />
-                </Radio>
-                <Radio>
-                  <img
-                    src={require("../../image/chart.png")}
-                    alt="cover"
-                    className="vcccd-radio-img"
-                  />
-                </Radio> */}
               </Radio.Group>
             </div>
           </div>
         </div>
+        <UploadCover
+          localImg={localImg}
+          visible={visible}
+          type={type}
+          replaceCover={replaceCover}
+          cancel={this.cancelFn}
+        />
       </div>
     );
   }
 }
 
 class AddTags extends Component {
+  componentDidMount() {}
   render() {
     const {
       tagsArr,
@@ -363,10 +481,10 @@ class AddTags extends Component {
                 }`}
                 onClick={() => selectTags(index)}
               >
-                <span className="atcc-tag-txt">12312</span>
+                <span className="atcc-tag-txt">{item.value}</span>
                 <Icon
                   type="close"
-                  className="atcc-tag-icon"
+                  className={`atcc-tag-icon${item.disabled ? " hide" : ""}`}
                   onClick={e => delTags(e, index)}
                 />
               </div>
@@ -386,7 +504,11 @@ class AddTags extends Component {
             <div className="atcc-input-item2 fail-color">{inputErr}</div>
           </div>
           <div
-            className={`atc-content-btn${newTag ? " hide" : ""}`}
+            className={`${
+              tagsArr.length >= 20
+                ? "atc-content-btn-disabled"
+                : "atc-content-btn"
+            }${newTag ? " hide" : ""}`}
             onClick={() => addClick(this.inputRef)}
           >
             <Icon type="plus" className="atcc-btn-icon" />
@@ -399,14 +521,72 @@ class AddTags extends Component {
 
 class AddCatalog extends Component {
   state = {
-    catalogArr: [
+    originCatalogArr: [
       {
         value: "1212",
-        children: ["afadf", "dfasdfas"]
+        fold: true,
+        add: false,
+        modify: false,
+        children: [
+          {
+            subValue: "afadf",
+            subModify: false
+          },
+          {
+            subValue: "dfasdfas",
+            subModify: false
+          }
+        ]
       },
       {
         value: "3222",
-        children: ["afadf", "dfasdfas"]
+        fold: true,
+        add: false,
+        modify: false,
+        children: [
+          {
+            subValue: "afadf",
+            subModify: false
+          },
+          {
+            subValue: "dfasdfas",
+            subModify: false
+          }
+        ]
+      }
+    ],
+    catalogArr: [
+      {
+        value: "1212",
+        fold: true,
+        add: false,
+        modify: false,
+        children: [
+          {
+            subValue: "afadf",
+            subModify: false
+          },
+          {
+            subValue: "dfasdfas",
+            subModify: false
+          }
+        ]
+      },
+      {
+        value: "3222",
+        fold: true,
+        add: false,
+        modify: false,
+        children: [
+          {
+            subValue: "afadf",
+            subModify: false
+          },
+          {
+            subValue: "dfasdfas",
+            subModify: false
+          }
+        ]
       }
     ],
     catalogValue: ""
@@ -429,16 +609,55 @@ class AddCatalog extends Component {
       });
   }
 
-  catalogChange = e => {
+  catalogChange = (e, type, firstIndex, secondIndex) => {
+    let obj = {};
+    const { catalogArr, originCatalogArr } = this.state;
+    if (!type) {
+      obj = {
+        catalogValue: e.target.value
+      };
+      // catalogArr.forEach((item, index) => {
+      //   if (item.modify) {
+      //     let fIndex = originCatalogArr.findIndex(
+      //       (val, i) => val.value === catalogArr[index].value
+      //     );
+      //     if (
+      //       !(
+      //         catalogArr[index].value.length <= 16 &&
+      //         catalogArr[index].value.length.length >= 1 &&
+      //         !numberRe.test(catalogArr[index].value) &&
+      //         fIndex === -1
+      //       )
+      //     ) {
+      //         catalogArr[index].value = originCatalogArr[index].value;
+      //     }
+      //   }
+      //   catalogArr[index].modify = false;
+      //   item.children((val, i) => {
+      //     if (val.subModify) {
+
+      //     }
+
+      //   })
+        // catalogArr[index].add = false;
+      });
+    }
     this.setState({
-      catalogValue: e.target.value
+      ...obj,
+      catalogArr,
+      originCatalogArr: [...JSON.parse(JSON.stringify(catalogArr))]
     });
   };
+
+  // 添加一级目录
   addFirstCatalog = () => {
     let { catalogArr, catalogValue } = this.state;
     if (!catalogValue) return;
     catalogArr.unshift({
       value: catalogValue,
+      fold: true,
+      add: false,
+      modify: false,
       children: []
     });
     this.setState({
@@ -446,27 +665,64 @@ class AddCatalog extends Component {
       catalogValue: ""
     });
   };
+
+  // 添加二级目录
+  addSecondCatalog = index => {
+    let { catalogArr } = this.state;
+    catalogArr[index].fold = false;
+    catalogArr[index].add = true;
+    this.setState({
+      catalogArr
+    });
+  };
+
+  // 折叠展开
   collapseFn = index => {
-    if ($(`.acccu-li-second-collapse${index}`).hasClass("hide")) {
-      $(`.acccu-li-second-collapse${index}`).removeClass("hide");
-      $(`.accculf-left-icon${index}`).addClass("accculf-left-icon-rotate");
-    } else {
-      $(`.acccu-li-second-collapse${index}`).addClass("hide");
-      $(`.accculf-left-icon${index}`).removeClass("accculf-left-icon-rotate");
-    }
+    let { catalogArr } = this.state;
+    catalogArr[index].fold = catalogArr[index].fold ? false : true;
+    this.setState({
+      catalogArr
+    });
   };
-  renameCatalog = firstIndex => {
-    console.log(firstIndex);
-  };
-  delCatalog = (firstIndex, secondIndex) => {
+
+  // 重命名
+  renameCatalog = (firstIndex, secondIndex) => {
+    let { catalogArr } = this.state;
     console.log(firstIndex);
     console.log(secondIndex);
+    if (secondIndex || secondIndex === 0) {
+      console.log();
+      catalogArr[firstIndex].children[secondIndex].subModify = true;
+    } else {
+      catalogArr[firstIndex].modify = true;
+    }
+    console.log(catalogArr);
+    this.setState({
+      catalogArr
+    });
+  };
+
+  // 删除
+  delCatalog = (firstIndex, secondIndex) => {
+    let { catalogArr } = this.state;
+    console.log(firstIndex);
+    console.log(secondIndex);
+    if (secondIndex || secondIndex === 0) {
+      catalogArr[firstIndex].children.splice(secondIndex, 1);
+    } else {
+      catalogArr.splice(firstIndex, 1);
+    }
+    this.setState({ catalogArr });
+  };
+
+  pressEnter = () => {
+    console.log(11);
   };
 
   menu = (firstIndex, secondIndex) => {
     return (
       <Menu>
-        <Menu.Item onClick={() => this.renameCatalog(firstIndex)}>
+        <Menu.Item onClick={() => this.renameCatalog(firstIndex, secondIndex)}>
           重命名
         </Menu.Item>
         <Menu.Item onClick={() => this.delCatalog(firstIndex, secondIndex)}>
@@ -484,7 +740,7 @@ class AddCatalog extends Component {
           <Input
             value={catalogValue}
             className="acc-content-input"
-            onChange={this.catalogChange}
+            onChange={e => this.catalogChange(e)}
             addonAfter={<Icon type="plus" onClick={this.addFirstCatalog} />}
           />
           <ul className="acc-content-ul">
@@ -494,62 +750,96 @@ class AddCatalog extends Component {
                   <div className="acccul-first-left">
                     <Icon
                       type="caret-right"
-                      className={`accculf-left-icon accculf-left-icon${index} ${
+                      className={`accculf-left-icon ${
                         item.children.length ? "" : " hide"
-                      }`}
+                      }${item.fold ? "" : " accculf-left-icon-rotate"}`}
                       onClick={() => this.collapseFn(index)}
                     />
                     <div className="accculf-left-title">
-                      <Input className="accculfl-title-input hide" />
-                      <div className="accculfl-title-txt">12</div>
+                      <Input
+                        className={`accculfl-title-input${
+                          item.modify ? "" : " hide"
+                        }`}
+                        onPressEnter={this.pressEnter}
+                        onChange={e =>
+                          this.catalogChange(e, "firstModify", index)
+                        }
+                      />
+                      <div
+                        className={`accculfl-title-txt${
+                          item.modify ? " hide" : ""
+                        }`}
+                      >
+                        12
+                      </div>
                     </div>
                   </div>
                   <div className="acccul-first-right">
                     <div
                       className="accculf-right-add"
-                      onClick={() => {
-                        console.log(22);
-                      }}
+                      onClick={() => this.addSecondCatalog(index)}
                     >
                       <Icon type="plus" />
                     </div>
                     <Dropdown
-                      overlay={this.menu(1)}
+                      overlay={this.menu(index)}
                       placement="topCenter"
                       getPopupContainer={() =>
                         document.getElementsByClassName(
-                          "accculf-right-operate"
+                          `accculf-right-operate${index}`
                         )[0]
                       }
                       overlayClassName="accculf-right-dropdown"
                     >
-                      <div className="accculf-right-operate">
+                      <div
+                        className={`accculf-right-operate accculf-right-operate${index}`}
+                      >
                         <Icon type="ellipsis" />
                       </div>
                     </Dropdown>
                   </div>
                 </div>
                 <div
-                  className={`acccu-li-second-wrap hide acccu-li-second-collapse${index}`}
+                  className={`acccu-li-second-wrap${item.fold ? " hide" : ""}`}
                 >
-                  <Input className="accculs-left-add hide" />
+                  <Input
+                    onPressEnter={this.pressEnter}
+                    onChange={e => this.catalogChange(e, "secondAdd", index)}
+                    className={`accculs-left-add${item.add ? "" : " hide"}`}
+                  />
                   {item.children.map((val, i) => (
                     <div className="acccu-li-second" key={i}>
                       <div className="acccul-second-left">
-                        <div className="accculs-left-txt">1212</div>
-                        <Input className="accculs-left-input hide" />
+                        <div
+                          className={`accculs-left-txt${
+                            val.subModify ? " hide" : ""
+                          }`}
+                        >
+                          1212
+                        </div>
+                        <Input
+                          onPressEnter={this.pressEnter}
+                          onChange={e =>
+                            this.catalogChange(e, "secondModify", index, i)
+                          }
+                          className={`accculs-left-input${
+                            val.subModify ? "" : " hide"
+                          }`}
+                        />
                       </div>
                       <Dropdown
-                        overlay={this.menu(1, 2)}
+                        overlay={this.menu(index, i)}
                         placement="topCenter"
                         getPopupContainer={() =>
                           document.getElementsByClassName(
-                            "acccul-second-right"
+                            `acccul-second-right${index}${i}`
                           )[0]
                         }
                         overlayClassName="accul-second-right-dropdown"
                       >
-                        <div className="acccul-second-right">
+                        <div
+                          className={`acccul-second-right acccul-second-right${index}${i}`}
+                        >
                           <Icon type="ellipsis" />
                         </div>
                       </Dropdown>
@@ -565,6 +855,111 @@ class AddCatalog extends Component {
   }
 }
 
+class SelectAdd extends Component {
+  state = {
+    visible: false,
+    product: "",
+    productErr: ""
+  };
+  popoverFn = (type, bool) => {
+    // 移除jquery添加的class
+    let oAlert = document.getElementsByClassName("sa-component-popover")[0];
+    if (oAlert) {
+      oAlert.classList.remove("hide");
+    }
+    let { product, productErr } = this.state;
+    if (type === "sure") {
+      if (productErr || !product.length) return;
+      this.props.addProduct(product);
+    }
+    this.setState({
+      visible: bool
+    });
+  };
+  productChange = e => {
+    let value = e.target.value;
+    let { productErr } = this.state;
+    if (value.replace(/\s/, "").length === 0) {
+      productErr = "";
+    } else if (!(value.length <= 16 && value.length >= 1)) {
+      productErr = "请输入1~16字符长度名称";
+    } else if (/^[0-9]+$/.test(value)) {
+      productErr = "不能为纯数字";
+    } else {
+      productErr = "";
+    }
+    this.setState({
+      productErr,
+      product: value.replace(/\s/, "")
+    });
+  };
+  render() {
+    const {
+      labelName,
+      selectAddBoxStyle,
+      addBtn,
+      arr,
+      value,
+      productChange
+    } = this.props;
+    const { visible, productErr, product } = this.state;
+    return (
+      <div className="select-add-component" style={{ ...selectAddBoxStyle }}>
+        <span className="sa-component-label">{labelName}</span>
+        <Select
+          value={value}
+          onChange={productChange}
+          className="sa-component-select"
+        >
+          {arr.map((item, index) => (
+            <Option value={item} key={item}>
+              {item}
+            </Option>
+          ))}
+        </Select>
+        <Popover
+          visible={visible}
+          overlayClassName="sa-component-popover"
+          placement="right"
+          content={
+            <div className="sac-popover-wrap">
+              <Input
+                value={product}
+                className="sacp-wrap-input"
+                placeholder="请输入1~16个字符长度名称"
+                onChange={this.productChange}
+              />
+              <div className="sacp-wrap-error fail-color">{productErr}</div>
+              <div className="sacp-wrap-btn">
+                <div
+                  className="sacpw-btn-cancel"
+                  onClick={() => this.popoverFn("cancel", false)}
+                >
+                  取消
+                </div>
+                <div
+                  className="sacpw-btn-sure"
+                  onClick={() => this.popoverFn("sure", false)}
+                >
+                  确认
+                </div>
+              </div>
+            </div>
+          }
+          trigger="click"
+        >
+          <div
+            className={`sa-component-icon${addBtn ? "" : " hide"}`}
+            onClick={() => this.popoverFn("show", true)}
+          >
+            <Icon type="plus" />
+          </div>
+        </Popover>
+      </div>
+    );
+  }
+}
+
 export {
   VideoInput,
   VideoInputUpload,
@@ -573,5 +968,6 @@ export {
   VideoRadioGroup,
   VideoCover,
   AddTags,
-  AddCatalog
+  AddCatalog,
+  SelectAdd
 };

@@ -1,0 +1,16 @@
+export default {
+  video_list: "college/video_list/", // 视频列表
+  surface: "college/surface/", // 上传专题封面或者视频封面
+  default_surface: "college/default_surface/", // 新建专题或者上传视频的默认封面图
+  yun_path: "college/yun_path/", // 云端视频文件
+  add_tag: "college/add_tag/", // 用户添加视频标签
+  subiect_content: "college/subiect_content/", // 专题目录获取
+  product_list: "college/product_list/", // 所属产品列表
+  tag_list: "college/tag_list/", // 用户视频标签列表
+  single_video: "college/single_video/", // 上传视频
+  edit_list: "college/edit_list/", // 编辑视频列表
+  video_update: "college/update/", // 编辑视频
+  del_videos: "college/videos/", // 删除视频
+  subject_unique: "college/subject_unique/", // 专题名称唯一性校验
+  times: "college/times/" // 单个视频播放次数累加
+};

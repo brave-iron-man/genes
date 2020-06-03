@@ -1,23 +1,24 @@
 import React, { PureComponent, Component } from "react";
 import { message, Icon, Collapse } from "antd";
 import Player from "aliplayer-react";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import { IconFont } from "../common/IconFontComponent";
 import HomeNav from "../../components/home/HomeNav";
+import api from "../../fetch/cloudClass";
 import "../../style/videoPlay";
 
 const { Panel } = Collapse;
-
 const config = {
   // source:
   //   '{"HD":"http://common.qupai.me/player/qupai.mp4","SD":"http://common.qupai.me/player/qupai.mp4"}',
   // source: "//player.alicdn.com/video/aliyunmedia.mp4",
   // source:
   //   "https://outin-d76c5b3b9e3111ea8a4100163e1c35d5.oss-cn-shanghai.aliyuncs.com/sv/4f163475-1724a8fc903/4f163475-1724a8fc903.mp4?Expires=1590647283&OSSAccessKeyId=LTAIwkKSLcUfI2u4&Signature=EX2aXNAxmEGIIEKgE%2F2apHB7KvM%3D",
-  source:
-    "https://vdept.bdstatic.com/36656d616441747259614d506968466a/367a4c72596a6734/46e223aa1be1163874a08e778921ccdb4835b4f160dbb09ab02f95b512aff865888a30937e5764f86e4e8fa85ffd623134b40a244d3538752666cc7dede84cd1.mp4?auth_key=1590661334-0-0-091c9731e0ba240cd09b9ce34c8ab016",
+  // source:
+  //   "https://vdept.bdstatic.com/36656d616441747259614d506968466a/367a4c72596a6734/46e223aa1be1163874a08e778921ccdb4835b4f160dbb09ab02f95b512aff865888a30937e5764f86e4e8fa85ffd623134b40a244d3538752666cc7dede84cd1.mp4?auth_key=1590661334-0-0-091c9731e0ba240cd09b9ce34c8ab016",
   width: "100%",
   height: "100%",
-  autoplay: true,
+  autoplay: false,
   isLive: false,
   rePlay: false,
   playsinline: true,
@@ -35,36 +36,63 @@ const config = {
 export default class videoPlay extends Component {
   state = {
     show: true,
-    instance: null
+    instance: null,
+    title: "",
+    introduce: ""
   };
-  componentDidMount() {}
+  componentDidMount() {
+    this.timesFn();
+    const { state } = this.props.location;
+    this.setState({
+      title: state && state.video_name,
+      introduce: state && state.video_intro
+    });
+  }
+  componentWillUnmount() {}
   collapseFn = () => {
     let { show } = this.state;
     // this.state.instance.loadByUrl(
     //   "https://outin-d76c5b3b9e3111ea8a4100163e1c35d5.oss-cn-shanghai.aliyuncs.com/sv/4f163475-1724a8fc903/4f163475-1724a8fc903.mp4?Expires=1590647283&OSSAccessKeyId=LTAIwkKSLcUfI2u4&Signature=EX2aXNAxmEGIIEKgE%2F2apHB7KvM%3D"
     // );
 
-    if (show) {
-      this.state.instance.pause();
-    } else {
-      this.state.instance.play();
-    }
+    // if (show) {
+    //   this.state.instance.pause();
+    // } else {
+    //   this.state.instance.play();
+    // }
     this.setState({
       show: show ? false : true
     });
   };
+
+  // 记录播放次数
+  timesFn = () => {
+    const { state } = this.props.location;
+    if (!state || !state.video_id) return;
+    handleFetchPostJson(api.times, {
+      video_id: state.video_id
+    })
+      .then(res => {})
+      .catch(err => {});
+  };
+
   render() {
-    const { show } = this.state;
+    const { show, title, introduce } = this.state;
+    const { state } = this.props.location;
     return (
       <div className="video-play">
         <HomeNav class="class-home" isClassroom={true} />
         <div className="video-play-empty"></div>
         <div className="video-play-area">
           <div className={`vp-area-left${show ? "" : " vp-area-left-center"}`}>
-            <div className="vpa-left-top"> 关于图表绘制的一些小技巧</div>
+            <div className="vpa-left-top">{title}</div>
             <div className="vpa-left-center" id="vpa-left-center">
               <Player
-                config={config}
+                config={{
+                  ...config,
+                  // cover: state.surface,
+                  source: state.play_url
+                }}
                 onGetInstance={instance => {
                   console.log(instance);
                   this.setState({ instance });
@@ -96,9 +124,17 @@ export default class videoPlay extends Component {
               />
             </span>
             <div className={`vpa-right-title${show ? "" : " hide"}`}>
-              dafdas
+              {state
+                ? state.is_special
+                  ? state.special_class
+                  : " 相关推荐"
+                : ""}
             </div>
-            <div className="vpa-right-collapse hide">
+            <div
+              className={`vpa-right-collapse${
+                state && state.is_special ? "" : " hide"
+              }`}
+            >
               {/* <div
               className={`vpa-right-collapse${
                 show ? "" : " vpa-right-collapse-opacity"
@@ -887,7 +923,11 @@ export default class videoPlay extends Component {
                 </Panel>
               </Collapse>
             </div>
-            <div className="vpa-right-ul-wrap">
+            <div
+              className={`vpa-right-ul-wrap${
+                state && state.is_special ? " hide" : ""
+              }`}
+            >
               <ul className={`vpa-right-ul${show ? "" : " vpa-right-ul-left"}`}>
                 <li className="vpar-ul-li">
                   <img
@@ -981,9 +1021,7 @@ export default class videoPlay extends Component {
             </div>
           </div>
         </div>
-        <p className="video-play-introduce">
-          内容简介：派森诺-基于QIIME2平台的全新分析流程，派森诺-基于QIIME2平台的全新分析流程，派森诺-基于QIIME2平台的全新分析流程，派森诺-基于QIIME2平台的全新分析流程，派森诺-基于QIIME2平台的全新分析流程，派森诺-基于QIIME2平台的全新分析流程，派森诺-基于QIIME2平台的全新分析流程，派森诺-基于QIIME2平台的全新分析流程，
-        </p>
+        <p className="video-play-introduce">内容简介：{introduce}</p>
       </div>
     );
   }
