@@ -2,6 +2,7 @@ import React, { Component, Fragment } from "react";
 import { Tabs, Icon } from "antd";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
+import apiCloud from "../../fetch/cloudClass";
 import HomeNav from "../../components/home/HomeNav";
 import {
   IconFontSymbol,
@@ -10,6 +11,15 @@ import {
 import { handleFetchPost, handleFetchGet } from "../../request/request";
 import "../../style/cloudClassroom";
 const { TabPane } = Tabs;
+const playTimes = times => {
+  if (!times) return;
+  let time = times;
+  if (time >= 10000) {
+    time = (time / 10000).toFixed(1) + "万";
+    (time / 10000).toFixed;
+  }
+  return time;
+};
 const tabArr = [
   {
     title: "云文档",
@@ -90,15 +100,11 @@ const CourseList = props => {
         {props.arr.map((item, index) => (
           <li
             className="clbt-course-li"
-            key={item.title + index}
-            onClick={props.fn}
+            key={item.video_name + index}
+            onClick={() => props.fn(item)}
           >
             <div className="clbtc-li-type">
-              <img
-                src={require("./../../image/banner.png")}
-                alt="图片"
-                className="clbtcl-type-img"
-              />
+              <img src={item.surface} alt="图片" className="clbtcl-type-img" />
               {/* <div className="clbtcl-type-star">
                 <IconFont icon="icon-celebrity" iconClass="clbtclt-star-icon" />
                 <span className="clbtclt-star-txt">明星视频</span>
@@ -114,25 +120,25 @@ const CourseList = props => {
                     textAlign: "center"
                   }}
                 >
-                  {/* <img
-                    src={require("./../../image/chart_pie.png")}
-                    alt="图片"
-                    className="clbtclt-gradient-icon"
-                  /> */}
                   <IconFont
                     icon="icon-video"
                     iconClass="clbtclt-gradient-icon"
                   />
-                  <div className="clbtclt-gradient-txt">{item.time}</div>
+                  <div className="clbtclt-gradient-txt">{item.video_time}</div>
                 </div>
               </div>
             </div>
-            <div className="clbtc-li-title">{item.title}</div>
+            <div className="clbtc-li-title">{item.video_name}</div>
             <div className="clbtc-li-condition">
               <div className="clbtcl-condition-item1">
-                已有{item.persons}人学习过
+                <IconFont icon="icon-watch_video" style={{ fontSize: 14 }} />
+                <span style={{ marginLeft: 5 }}>
+                  {playTimes(item.play_times)}人观看过
+                </span>
               </div>
-              <div className="clbtcl-condition-item2">{item.free}</div>
+              <div className="clbtcl-condition-item2">
+                {item.is_free ? "免费观看" : `¥${item.price}`}
+              </div>
             </div>
           </li>
         ))}
@@ -162,76 +168,36 @@ class CloudClassroom extends Component {
           arr: []
         }
       ],
-      courseArr: [
-        {
-          title: "云图汇",
-          arr: [
-            {
-              name: "云图汇",
-              time: "30:23:45",
-              title: "箱线图图表使用教程",
-              persons: 141,
-              free: "免费观看"
-            },
-            {
-              name: "云图汇",
-              time: "30:23:45",
-              title: "箱线图图表使用教程",
-              persons: 141,
-              free: "免费观看"
-            },
-            {
-              name: "云图汇",
-              time: "30:23:45",
-              title: "箱线图图表使用教程",
-              persons: 141,
-              free: "免费观看"
-            },
-            {
-              name: "云图汇",
-              time: "30:23:45",
-              title: "箱线图图表使用教程",
-              persons: 141,
-              free: "免费观看"
-            }
-          ]
-        },
-        {
-          title: "云分析",
-          arr: [
-            {
-              name: "云分析",
-              time: "30:23:45",
-              title: "箱线图图表使用教程",
-              persons: 141,
-              free: "免费观看"
-            },
-            {
-              name: "云分析",
-              time: "30:23:45",
-              title: "箱线图图表使用教程",
-              persons: 141,
-              free: "免费观看"
-            },
-            {
-              name: "云分析",
-              time: "30:23:45",
-              title: "箱线图图表使用教程",
-              persons: 141,
-              free: "免费观看"
-            },
-            {
-              name: "云分析",
-              time: "30:23:45",
-              title: "箱线图图表使用教程",
-              persons: 141,
-              free: "免费观看"
-            }
-          ]
-        }
-      ]
+      // courseArr: [
+      //   {
+      //     title: "云图汇",
+      //     arr: [
+      //       {
+      //         name: "云图汇",
+      //         time: "30:23:45",
+      //         title: "箱线图图表使用教程",
+      //         persons: 141,
+      //         free: "免费观看"
+      //       },
+      //     ]
+      //   },
+      //   {
+      //     title: "云分析",
+      //     arr: [
+      //       {
+      //         name: "云分析",
+      //         time: "30:23:45",
+      //         title: "箱线图图表使用教程",
+      //         persons: 141,
+      //         free: "免费观看"
+      //       },
+      //     ]
+      //   }
+      // ]
+      courseArr: []
     };
   }
+
   plotArr = [
     {
       title: "云图汇",
@@ -279,7 +245,44 @@ class CloudClassroom extends Component {
   ];
   componentDidMount() {
     this.showList();
+    this.videoListFn();
   }
+
+  goDetail = (type, url, title) => {
+    let arr = [];
+    if (type === "云图绘") {
+      arr = this.plotArr;
+    } else if (type === "云分析") {
+      arr = this.analysisArr;
+    } else if (type === "云课堂") {
+      arr = this.schoolArr;
+    }
+    history.push({
+      pathname: "/cloudClassroom/clouddoc",
+      state: {
+        arr,
+        type: type,
+        url: url,
+        title: title,
+        selectedKeys: [title],
+        expandedKeys: [type, "使用帮助", title]
+      }
+    });
+  };
+  // 云课程
+  goCourse = obj => {
+    history.push({
+      // pathname: obj.is_special
+      //   ? "/cloudClassroom/courseDetails"
+      //   : "/cloudClassroom/video",
+      pathname: "/cloudClassroom/video",
+      state: {
+        ...obj
+      }
+    });
+  };
+
+  // 云文档
   showList = () => {
     handleFetchGet(api.show_doc)
       .then(res => {
@@ -317,34 +320,22 @@ class CloudClassroom extends Component {
       })
       .catch(err => {});
   };
-  goDetail = (type, url, title) => {
-    let arr = [];
-    if (type === "云图绘") {
-      arr = this.plotArr;
-    } else if (type === "云分析") {
-      arr = this.analysisArr;
-    } else if (type === "云课堂") {
-      arr = this.schoolArr;
-    }
-    history.push({
-      pathname: "/cloudClassroom/clouddoc",
-      state: {
-        arr,
-        type: type,
-        url: url,
-        title: title,
-        selectedKeys: [title],
-        expandedKeys: [type, "使用帮助", title]
-      }
-    });
+
+  // 视频列表
+  videoListFn = () => {
+    handleFetchGet(apiCloud.video_list)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            courseArr: res.data.video_list
+          });
+        }
+      })
+      .catch(err => {});
   };
-  // 云课程
-  goCourse = () => {
-    history.push({
-      pathname: "/cloudClassroom/courseDetails"
-    });
-  };
+
   render() {
+    let { courseArr } = this.state;
     return (
       <div className="cloud-classroom-container">
         <HomeNav class=" class-home" isClassroom={true} />
@@ -440,14 +431,19 @@ class CloudClassroom extends Component {
                 </div> */}
               </TabPane>
               <TabPane key="1">
-                {this.state.courseArr.map((item, index) => (
+                {/* {this.state.courseArr.map((item, index) => (
                   <CourseList
                     key={index}
                     arr={item.arr}
                     title={item.title}
                     fn={this.goCourse}
                   />
-                ))}
+                ))} */}
+                <CourseList
+                  arr={courseArr}
+                  title="热门视频"
+                  fn={this.goCourse}
+                />
                 {/* <div className="clb-tab-nodata"> */}
                 {/* <div style={{ textAlign: "center" }}>
                     <img

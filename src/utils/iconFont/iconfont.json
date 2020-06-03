@@ -6,11 +6,25 @@
   "description": "",
   "glyphs": [
     {
-      "icon_id": "7312367",
-      "name": "video",
-      "font_class": "video2",
-      "unicode": "e638",
-      "unicode_decimal": 58936
+      "icon_id": "15088004",
+      "name": "watch_video",
+      "font_class": "watch_video",
+      "unicode": "e711",
+      "unicode_decimal": 59153
+    },
+    {
+      "icon_id": "15036532",
+      "name": "reset",
+      "font_class": "reset",
+      "unicode": "e710",
+      "unicode_decimal": 59152
+    },
+    {
+      "icon_id": "14889237",
+      "name": "batch",
+      "font_class": "batch",
+      "unicode": "e70d",
+      "unicode_decimal": 59149
     },
     {
       "icon_id": "14864414",

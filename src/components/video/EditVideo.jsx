@@ -5,7 +5,6 @@ export default class UploadVideo extends Component {
   state = {};
 
   render() {
-    const { type } = this.props.location.state;
-    return <UploadVideoComponent type={type} />;
+    return <UploadVideoComponent {...this.props} />;
   }
 }

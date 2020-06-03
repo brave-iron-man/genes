@@ -1,5 +1,6 @@
 import React, { PureComponent, Component } from "react";
-import { Input, Tag, Icon, Tooltip, Select } from "antd";
+import { Input, Tag, Icon, Tooltip, Select, message } from "antd";
+import $ from "jquery";
 import {
   VideoInput,
   VideoInputUpload,
@@ -7,12 +8,17 @@ import {
   VideoCharge,
   VideoRadioGroup,
   VideoCover,
-  AddTags
+  AddTags,
+  SelectAdd
 } from "./VideoComponent";
-import UploadCover from "../common/UploadCover";
+import api from "../../fetch/cloudClass";
 import { history } from "../../App";
 import "../../style/uploadVideo";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 const { Option } = Select;
+const re = /^[0-9]+$/;
+const chargeRe = /^([0]|([0]\.)|([0]\.[0-9]{1,2})|([1-9][0-9]{0,3}))$/;
+const tagRe = /^[0-9a-zA-Z\u4e00-\u9fa5]+$/;
 const radioArr = [
   {
     name: "是",
@@ -34,54 +40,124 @@ const videoType = [
   }
 ];
 
+const reSetName = (name, url) => {
+  let arr = url.split("?");
+  arr = arr[0].split(".");
+  return name + "." + arr[arr.length - 1];
+};
+
 export default class UploadVideo extends Component {
   state = {
     nameValue: "", // 视频名称
     nameErr: "",
     introduce: "", // 视频介绍
     isFree: false, // 是否免费
-    charge: "0", // 视频费用
-    type: false, // 视频类型
+    charge: "", // 视频费用
+    type: true, // 视频类型
     subject: "", // 专题类别
-    title: "", // 一级标题
-    subTitle: "", // 二级标题
+    subjectArr: [],
+    title: "请选择", // 一级标题
+    titleArr: [],
+    subTitle: "请选择", // 二级标题
+    subTitleArr: [],
+    productArr: [],
+    productValue: "",
     tagsArr: [
       {
         checked: false,
-        value: "1213",
-        disabled: false
+        value: "平台操作",
+        disabled: true
       },
       {
         checked: false,
-        value: "1213",
-        disabled: false
+        value: "报告解读",
+        disabled: true
+      },
+      {
+        checked: false,
+        value: "案例解析",
+        disabled: true
+      },
+      {
+        checked: false,
+        value: "研究指南",
+        disabled: true
       }
     ],
+    introduceBool: false,
+    chargeBool: false,
+    uploadValue: "",
+    uploadBool: false,
     tagValue: "",
     inputErr: "",
     newTag: false,
-    coverValue: "1",
-    coverArr: [
-      {
-        value: "1",
-        url: require("../../image/chart.png")
-      },
-      {
-        value: "2",
-        url: require("../../image/chart.png")
-      },
-      {
-        value: "3",
-        url: require("../../image/chart.png")
-      }
-    ],
-    uploadImg: null,
-    defaultImg: ""
+    coverValue: "",
+    coverArr: [],
+    uploadType: "",
+    start: true,
+    reSet: false
   };
+  componentDidMount() {
+    const { state, tagsArr } = this.props.location;
+    if (state) {
+      state.video_tag.forEach((val, i) => {
+        let fIndex = tagsArr.findIndex((item, index) => item.value === val);
+        if (fIndex === -1) {
+          tagsArr.push({
+            checked: true,
+            value: val,
+            disabled: false
+          });
+        }
+      });
+      this.setState({
+        tagsArr,
+        nameValue: state.video_name,
+        introduce: state.video_intro,
+        isFree: state.is_free,
+        charge: state.price,
+        type: state.is_special,
+        subTitle: state.second_class ? state.second_class : "请选择",
+        uploadValue: reSetName(state.video_name, state.play_url)
+      });
+    }
+    this.subiectContent({ parent: null }, "subject");
+    this.productList();
+    // this.tagList();
+    this.defaultSurface();
+    $(document).bind("click", e => {
+      // let product = $(".sa-component-popover");
+      // let productAdd = $(".sa-component-icon");
+      let input = $(".atc-content-input");
+      let add = $(".atc-content-btn");
+      if (
+        !input.is(e.target) &&
+        input.has(e.target).length === 0 &&
+        !add.is(e.target) &&
+        add.has(e.target).length === 0
+      ) {
+        this.setState({
+          tagValue: "",
+          newTag: false
+        });
+      }
+      // if (
+      //   !product.is(e.target) &&
+      //   product.has(e.target).length === 0 &&
+      //   !productAdd.is(e.target) &&
+      //   productAdd.has(e.target).length === 0
+      // ) {
+      //   $(".sa-component-popover").addClass("hide");
+      // }
+      e.stopPropagation();
+    });
+  }
 
+  componentWillUnmount() {
+    $(document).unbind("click");
+  }
   // 单选框类
   radioFn = (name, value) => {
-    console.log(value);
     this.setState({
       [name]: value
     });
@@ -89,7 +165,16 @@ export default class UploadVideo extends Component {
 
   // 选择框类
   selectFn = (name, value) => {
+    let obj = {};
+    if (name === "subject") {
+      obj.title = "请选择";
+      this.subiectContent({ parent: value }, "title");
+    } else if (name === "title") {
+      obj.subTitle = "请选择";
+      this.subiectContent({ parent: value }, "subTitle");
+    }
     this.setState({
+      ...obj,
       [name]: value
     });
   };
@@ -97,35 +182,81 @@ export default class UploadVideo extends Component {
   // 新建专题
   newSubject = () => {
     history.push({
-      pathname: "/video/project"
+      pathname: "/video/project",
+      state: {
+        to_project: this.state.productValue
+      }
     });
   };
 
   // 输入框类
   inputFn = (name, value) => {
-    console.log(name);
-    console.log(value);
-    let { nameErr } = this.state;
+    let obj = {};
     if (name === "nameValue") {
-      if (value.length <= 12 && value.length >= 5) {
-        nameErr = "";
+      if (
+        value.replace(/\s/, "").length === 0 ||
+        (value.length <= 16 && value.length >= 1 && !re.test(value))
+      ) {
+        obj.nameErr = "";
       } else {
-        nameErr = "请输入正确的视频名称";
+        obj.nameErr = "请输入正确的视频名称";
       }
     } else if (name === "introduce") {
-      if (value.length > 100) return;
+      obj.introduceBool = false;
+      if (value.length > 100) {
+        return;
+      }
     } else if (name === "charge") {
+      if (!value.length) {
+        obj.chargeBool = false;
+      } else if (chargeRe.test(value)) {
+        obj.chargeBool = false;
+      } else {
+        return;
+      }
     }
     this.setState({
-      nameErr,
-      [name]: value
+      ...obj,
+      [name]: value.replace(/\s/g, "")
     });
+  };
+
+  // 选择产品
+  productChange = value => {
+    this.setState({
+      productValue: value
+    });
+  };
+
+  // 添加产品
+  addProduct = value => {
+    let { productArr } = this.state;
+    productArr.unshift(value);
+    this.setState({
+      productArr
+    });
+  };
+
+  // 文件上传
+  selectFile = params => {
+    if (params.type === "cloud") {
+      this.setState({
+        uploadBool: false,
+        uploadType: "yun",
+        reSet: true,
+        uploadValue: params.path
+      });
+    }
   };
 
   // 选中标签
   selectTags = index => {
-    let { tagsArr } = this.state;
+    let tagsArr = [...JSON.parse(JSON.stringify(this.state.tagsArr))];
     tagsArr[index].checked = tagsArr[index].checked ? false : true;
+    let arr = tagsArr.filter((item, index) => item.checked === true);
+    if (arr.length > 3) {
+      return;
+    }
     this.setState({
       tagsArr
     });
@@ -143,6 +274,7 @@ export default class UploadVideo extends Component {
 
   // 添加标签
   addClick = params => {
+    if (this.state.tagsArr.length >= 20) return;
     this.setState(
       {
         newTag: true
@@ -155,8 +287,22 @@ export default class UploadVideo extends Component {
 
   // 标签名
   tagChange = e => {
+    let { inputErr, tagsArr } = this.state;
+    let index = tagsArr.findIndex(
+      (item, index) => item.value === e.target.value
+    );
+    if (index !== -1) {
+      inputErr = "标签名不能相同";
+    } else if (e.target.value.length < 2) {
+      inputErr = "标签名为2~6个字符";
+    } else if (tagRe.test(e.target.value) && e.target.value.length <= 6) {
+      inputErr = "";
+    } else {
+      return;
+    }
     this.setState({
-      tagValue: e.target.value
+      inputErr,
+      tagValue: e.target.value.replace(/\s/, "")
     });
   };
 
@@ -166,27 +312,328 @@ export default class UploadVideo extends Component {
     if (inputErr) return;
     tagsArr.push({
       value: tagValue,
-      checked: false,
-      disabled: false
+      disabled: false,
+      checked: false
     });
     this.setState({
-      tagsArr,
       tagValue: "",
-      newTag: false
+      newTag: false,
+      tagsArr
+    });
+
+    // this.addTagFn(tagValue);
+  };
+
+  // 替换封面
+  replaceCover = img => {
+    this.setState({
+      coverValue: img
     });
   };
 
   // 封面选择
   coverChange = (name, value) => {
-    let { defaultImg, coverArr } = this.state;
     this.setState({
-      [name]: value,
-      defaultImg
+      [name]: value
     });
   };
 
+  // 还原文件
+  reSetFile = () => {
+    let { video_name, play_url } = this.props.location.state;
+    this.setState({
+      reSet: false,
+      uploadValue: reSetName(video_name, play_url)
+    });
+  };
+
+  // 产品列表
+  productList = () => {
+    const { state } = this.props.location;
+    handleFetchGet(api.product_list)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            productValue: state ? state.to_project : res.data.product_list[0],
+            productArr: res.data.product_list
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 专题目录
+  subiectContent = (params, type) => {
+    const { state } = this.props.location;
+    handleFetchPostJson(api.subiect_content, {
+      ...params
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          if (type === "subject") {
+            this.setState({
+              subject: state
+                ? state.special_class
+                  ? state.special_class
+                  : res.data.content_list[0]
+                : res.data.content_list[0],
+              subjectArr: res.data.content_list
+            });
+            if (res.data.content_list.length) {
+              this.subiectContent(
+                { parent: res.data.content_list[0] },
+                "title"
+              );
+            }
+          } else if (type === "title") {
+            let titleObj = {};
+            if (state && state.first_class) {
+              titleObj = {
+                title: state.first_class
+              };
+            }
+            this.setState({
+              ...titleObj,
+              titleArr: res.data.content_list
+            });
+          } else if (type === "subTitle") {
+            this.setState({
+              subTitleArr: res.data.content_list
+            });
+          }
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 标签列表
+  tagList = () => {
+    let { tagsArr } = this.state;
+    const { state } = this.props.location;
+    handleFetchGet(api.tag_list)
+      .then(res => {
+        if (res.data.code === 2000) {
+          res.data.tag_list.forEach((item, index) => {
+            let findeIn = tagsArr.findIndex((val, i) => val.value === item);
+            if (findeIn === -1) {
+              tagsArr.push({
+                value: item,
+                disabled: true,
+                checked: false
+              });
+            }
+          });
+          if (state) {
+            tagsArr.forEach((item, index) => {
+              state.video_tag.forEach((val, i) => {
+                if (item.value === val) {
+                  tagsArr[index].checked = true;
+                }
+              });
+            });
+          }
+          this.setState({
+            tagsArr
+          });
+        }
+      })
+      .catch(err => {});
+  };
+  // 添加标签接口
+  addTagFn = value => {
+    handleFetchPostJson(api.add_tag, {
+      tag_name: value
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.tagList();
+        } else {
+          message.error("添加失败！");
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 默认封面
+  defaultSurface = () => {
+    const { state } = this.props.location;
+    handleFetchGet(`${api.default_surface}?type=video`)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            coverArr: [res.data.default1, res.data.default2, res.data.default3],
+            coverValue: state ? state.surface : res.data.default1
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 立即上传
+  singleVideo = () => {
+    let {
+      nameValue,
+      nameErr,
+      introduce,
+      isFree,
+      charge,
+      type,
+      subject,
+      title,
+      subTitle,
+      productValue,
+      introduceBool,
+      chargeBool,
+      uploadValue,
+      coverValue,
+      tagsArr,
+      uploadType,
+      start,
+      reSet
+    } = this.state;
+    const { state } = this.props.location;
+    let arr = tagsArr.filter((item, index) => item.checked === true);
+    if (!start) {
+      return;
+    } else if (!nameValue || nameErr) {
+      message.error("请输入正确的视频名称！");
+      this.setState({
+        nameErr: "请输入正确的视频名称"
+      });
+      return;
+    } else if (!productValue) {
+      message.error("请选择所属产品！");
+      return;
+    } else if (!introduce) {
+      this.setState({
+        introduceBool: true
+      });
+      message.error("请填写视频介绍！");
+      return;
+    } else if (!isFree && !Number(charge)) {
+      message.error("请填写视频费用！");
+      this.setState({
+        chargeBool: true
+      });
+      return;
+    } else if (type && !subject) {
+      message.error("请选择专题类别！");
+      return;
+    } else if (type && title === "请选择") {
+      message.error("请选择一级分类！");
+      return;
+    } else if (!uploadValue) {
+      message.error("请选择文件上传！");
+      this.setState({
+        uploadBool: true
+      });
+      return;
+    } else if (!arr.length) {
+      message.error("请选择视频标签！");
+      return;
+    } else if (!coverValue) {
+      message.error("请选择视频封面！");
+      return;
+    }
+    this.setState({
+      start: false
+    });
+    let classObj = {};
+    if (type) {
+      classObj = {
+        special_class: subject,
+        first_class: title
+      };
+      if (subTitle !== "请选择") {
+        classObj.second_class = subTitle;
+      } else {
+        classObj.second_class = null;
+      }
+    } else {
+      classObj = {
+        special_class: null,
+        first_class: null,
+        second_class: null
+      };
+    }
+    let tag_list = [];
+    arr.forEach((item, index) => {
+      tag_list.push(item.value);
+    });
+    if (state) {
+      let obj = {};
+      if (reSet) {
+        obj = {
+          upload_type: uploadType,
+          video_file: uploadValue
+        };
+      }
+      handleFetchPostJson(api.video_update, {
+        raw_video_id: state.video_id,
+        video_name: nameValue,
+        product_class: productValue,
+        video_intro: introduce,
+        is_free: isFree,
+        is_special: type,
+        tag_list,
+        price: isFree ? 0 : Number(charge),
+        surface: coverValue,
+        ...classObj,
+        ...obj
+      })
+        .then(res => {
+          if (res.data.code === 2000) {
+            message.success("保存成功！", 1, () => {
+              history.push("/video/manage");
+            });
+          } else {
+            message.error("保存失败，请重新提交！");
+          }
+          this.setState({
+            start: true
+          });
+        })
+        .catch(err => {
+          this.setState({
+            start: true
+          });
+        });
+    } else {
+      handleFetchPostJson(api.single_video, {
+        video_name: nameValue,
+        product_class: productValue,
+        video_instro: introduce,
+        is_free: isFree,
+        is_special: type,
+        video_file: uploadValue,
+        tag_list,
+        price: isFree ? 0 : Number(charge),
+        surface: coverValue,
+        upload_type: uploadType,
+        ...classObj
+      })
+        .then(res => {
+          if (res.data.code === 2000) {
+            message.success("上传成功！", 1, () => {
+              history.push("/video/manage");
+            });
+          } else {
+            message.error("上传失败，请重新上传！");
+          }
+          this.setState({
+            start: true
+          });
+        })
+        .catch(err => {
+          this.setState({
+            start: true
+          });
+        });
+    }
+  };
+
   render() {
-    const { type } = this.props;
+    const { state } = this.props.location;
     const {
       isFree,
       charge,
@@ -201,37 +648,68 @@ export default class UploadVideo extends Component {
       newTag,
       inputErr,
       coverArr,
-      coverValue
+      coverValue,
+      productArr,
+      productValue,
+      introduceBool,
+      chargeBool,
+      uploadValue,
+      subjectArr,
+      titleArr,
+      subTitleArr,
+      uploadBool,
+      start
     } = this.state;
     return (
       <div className="upload-video-wrap">
         <div className="uv-wrap-top"></div>
-        <div className="uv-wrap-title">{type ? "编辑视频" : "上传视频"}</div>
+        <div className="uv-wrap-title">
+          {!state || state.type === "new" ? "上传视频" : "编辑视频"}
+        </div>
         <div className="uv-wrap-content">
-          <div style={{ display: "flex", alignItems: "center" }}>
-            <VideoInput
-              labelName="视频名称"
-              placeholder="请输入5~12个字符长度的视频名称"
-              videoStyle={{ marginTop: 20, marginBottom: 20 }}
-              value={nameValue}
-              onChange={e => this.inputFn("nameValue", e.target.value)}
-            />
-            <div style={{ marginLeft: 10 }} className="fail-color">
-              {nameErr}
-            </div>
+          <VideoInput
+            labelName="视频名称"
+            placeholder="请输入视频名称"
+            videoStyle={{ marginTop: 20 }}
+            value={nameValue}
+            content={[
+              "不能包含空格特殊字符，不能为纯数字",
+              "长度范围：1-16个字符"
+            ]}
+            popover={true}
+            onChange={e => this.inputFn("nameValue", e.target.value)}
+          />
+
+          <div
+            style={{ marginLeft: 76, height: 20, lineHeight: "20px" }}
+            className="fail-color"
+          >
+            {nameErr}
           </div>
+          <SelectAdd
+            // addBtn={!state || state.type === "new" ? true : false}
+            labelName="所属产品"
+            arr={productArr}
+            value={productValue}
+            addProduct={this.addProduct}
+            productChange={this.productChange}
+            selectAddBoxStyle={{ marginBottom: 20 }}
+          />
           <VideoTextArea
             value={introduce}
             labelName="视频介绍"
-            placeholder="请输入专题描述内容"
+            failBool={introduceBool}
+            placeholder="请输入视频介绍内容"
             onChange={e => this.inputFn("introduce", e.target.value)}
           />
           <VideoCharge
             labelName="是否免费"
             addonBefore="视频费用"
             radioArr={radioArr}
+            failBool={chargeBool}
             radioValue={isFree}
             inputValue={charge}
+            placeholder="0~10000"
             onChange={e => this.radioFn("isFree", e.target.value)}
             inputOnChange={e => this.inputFn("charge", e.target.value)}
           />
@@ -248,11 +726,20 @@ export default class UploadVideo extends Component {
                 value={subject}
                 onChange={value => this.selectFn("subject", value)}
                 className="uvwct-select-left"
-                placeholder="暂无专题类别"
+                placeholder="请选择"
               >
-                <Option value="jack">Jack</Option>
+                {subjectArr.map((item, index) => (
+                  <Option value={item} key={item}>
+                    {item}
+                  </Option>
+                ))}
               </Select>
-              <div className="uvwct-select-right" onClick={this.newSubject}>
+              <div
+                className={`uvwct-select-right${
+                  !state || state.type === "new" ? "" : " hide"
+                }`}
+                onClick={this.newSubject}
+              >
                 <Icon type="plus" className="uvwcts-right-icon" />
                 <span className="uvwcts-right-txt">新建专题</span>
               </div>
@@ -264,9 +751,13 @@ export default class UploadVideo extends Component {
                   value={title}
                   onChange={value => this.selectFn("title", value)}
                   className="uvwctc-first-select"
-                  placeholder="暂无类别"
+                  placeholder="请选择"
                 >
-                  <Option value="jack">Jack</Option>
+                  {titleArr.map((item, index) => (
+                    <Option value={item} key={item}>
+                      {item}
+                    </Option>
+                  ))}
                 </Select>
               </div>
               <div className="uvwct-classify-second">
@@ -275,16 +766,30 @@ export default class UploadVideo extends Component {
                   value={subTitle}
                   onChange={value => this.selectFn("subTitle", value)}
                   className="uvwctc-second-select"
-                  placeholder="暂无类别"
+                  placeholder="请选择"
                 >
-                  <Option value="jack">Jack</Option>
+                  {subTitleArr.map((item, index) => (
+                    <Option value={item} key={item}>
+                      {item}
+                    </Option>
+                  ))}
                 </Select>
               </div>
             </div>
           </div>
 
           <div className="uvw-content-file">
-            <VideoInputUpload labelName="文件上传" disabled={true} />
+            <VideoInputUpload
+              labelName={
+                !state || state.type === "new" ? "文件上传" : "替换视频"
+              }
+              disabled={true}
+              type={state ? state.type : "new"}
+              value={uploadValue}
+              reSetFile={this.reSetFile}
+              uploadBool={uploadBool}
+              selectFile={this.selectFile}
+            />
           </div>
 
           <AddTags
@@ -303,10 +808,19 @@ export default class UploadVideo extends Component {
             coverArr={coverArr}
             value={coverValue}
             labelName="视频封面"
+            type="video"
+            replaceCover={this.replaceCover}
             onChange={e => this.coverChange("coverValue", e.target.value)}
           />
-          {/* <UploadCover /> */}
-          <div className="uvw-content-btn">立即上传</div>
+          <div className="uvw-content-btn" onClick={this.singleVideo}>
+            {!state || state === "new"
+              ? start
+                ? "立即上传"
+                : "上传中"
+              : start
+              ? "保存"
+              : "保存中"}
+          </div>
         </div>
       </div>
     );

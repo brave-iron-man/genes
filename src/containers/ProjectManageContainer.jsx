@@ -32,7 +32,7 @@ export default class ProjectManageContainer extends Component {
             }
             navType="project"
             defaultOpenKeysBool={true}
-            openKeysArr={["projectList", "projectData"]}
+            openKeysArr={["projectList", "projectData", "projectManage"]}
           />
         </div>
         <div className="backend-center">

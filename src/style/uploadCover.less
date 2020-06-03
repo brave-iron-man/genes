@@ -1,5 +1,5 @@
 .uc-component-modal {
-  width: 786px !important;
+  width: 794px !important;
   .ant-modal-title {
     text-align: center;
   }
@@ -11,13 +11,15 @@
     display: flex;
   }
   .uccmc-left-show {
-    width: 448px;
+    width: 456px;
     height: 240px;
+    overflow: hidden;
     margin-right: 20px;
     border-radius: 2px;
     background: rgba(216, 216, 216, 1);
   }
   .uccmc-left-btn {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -36,6 +38,14 @@
       background: rgba(83, 169, 255, 1);
     }
   }
+  .uccmcl-btn-input {
+    position: absolute;
+    width: 100px;
+    height: 32px;
+    left: 0;
+    top: 0;
+    opacity: 0;
+  }
   .uccmc-left-tooltip {
     font-size: 14px;
     font-family: "PingFang";
@@ -43,7 +53,6 @@
     color: rgba(0, 0, 0, 0.6);
     line-height: 20px;
   }
-
   .uccm-content-right {
     height: 240px;
     padding-left: 20px;
@@ -61,6 +70,19 @@
     width: 228px;
     height: 120px;
     border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid #e1e1e1;
     background: rgba(216, 216, 216, 1);
+  }
+  // .cropper-container {
+  //   width: 456px !important;
+  //   height: 240px !important;
+  // }
+}
+.uc-component-modal-probid {
+  .ant-btn-primary {
+    background: #ccc;
+    border-color: #ccc;
+    cursor: not-allowed;
   }
 }
