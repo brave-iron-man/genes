@@ -89,7 +89,7 @@ class AbundanceGradeCurve extends Component {
         top: 40,
         right: 80,
         bottom: 80,
-        left: 70
+        left: 120
       },
       colorGroupArr: [],
       samplesArr: [],
@@ -521,7 +521,7 @@ class AbundanceGradeCurve extends Component {
       .attr(
         "transform",
         `translate(${margin.left / 2},${
-          (height - margin.top) / 2 + margin.bottom / 2
+          (height - margin.top - margin.bottom) / 2 + margin.top
         }) rotate(-90)`
       )
       .append("text")

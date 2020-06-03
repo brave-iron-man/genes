@@ -1,6 +1,15 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Input, Select, Checkbox, Menu, Dropdown, Icon, message } from "antd";
+import {
+  Input,
+  Select,
+  Checkbox,
+  Menu,
+  Dropdown,
+  Icon,
+  message,
+  Radio
+} from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
@@ -9,7 +18,11 @@ import {
   storageDel,
   colorPrefix
 } from "../../utils/utils";
-import { colorRgb, dataConversion } from "../../utils/tableMethods";
+import {
+  colorRgb,
+  dataJsonMethod,
+  stripscript
+} from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -21,6 +34,13 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import {
+  heatMapcoloArr,
+  coloArr,
+  valueArr,
+  heatMapColor
+} from "../common/analysisCommon/FormComponent";
+import { IconFontSymbol } from "../common/IconFontComponent";
+import {
   handleFetchPostJson,
   GETSERIALIZE,
   handleFetchGet
@@ -30,7 +50,7 @@ import api from "../../fetch/fetch";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
-const color = d3.scaleOrdinal(d3.schemeCategory10);
+const heatData = require("./heatData.json");
 
 const { Option } = Select;
 const maintitleFont = [
@@ -44,7 +64,24 @@ const maintitleFont = [
   { name: "楷体", value: "KaiTi" },
   { name: "黑体", value: "SimHei" }
 ];
-const maintitleFontsize = ["10", "12", "13", "14", "15", "16"];
+const maintitleFontsize = [
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20"
+];
 let timer = null; //定时器
 
 class HeatMapPlot extends Component {
@@ -72,10 +109,11 @@ class HeatMapPlot extends Component {
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
       chartParam: {
-        color: "Accent",
-        style: "1",
-        legend_pos: "right",
-        type: "1"
+        color_name: "first_color",
+        column_color_name: "first_color",
+        type: "1",
+        group: "1",
+        clustering: "cols_rows" //cols_rows,cols,rows,none
       },
       themeParam: {
         main_title: "",
@@ -90,8 +128,7 @@ class HeatMapPlot extends Component {
         x_title_color: "#000000",
         x_text_font: "Arial",
         x_text_size: "10",
-        x_text_color: "#000000",
-        x_text_rotate: "0"
+        x_text_color: "#000000"
       },
       yaxisParam: {
         y_title: "",
@@ -102,42 +139,111 @@ class HeatMapPlot extends Component {
         y_text_size: "12",
         y_text_color: "#000000"
       },
+      legendSet: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: "12",
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: "12",
+        legend_text_color: "#000000",
+        legend_title2: "Group",
+        legend_title_font2: "Arial",
+        legend_title_size2: "12",
+        legend_title_color2: "#000000",
+        legend_text_font2: "Arial",
+        legend_text_size2: "12",
+        legend_text_color2: "#000000"
+      },
+
       width: 0,
       height: 0,
       margin: {
         top: 50,
-        right: 90,
+        left: 10,
         bottom: 50,
-        left: 70
+        right: 0
       },
-      columns_chart: [],
-      samples: [],
-      dataSource_chart: [],
-      eventsArr: []
+      gridSize: 0,
+      backup_xLines: [],
+      backup_yLines: [],
+      groupHeight: 20,
+      treeDepth_num: 10, //树状图的每层深度
+      heatMapData: [],
+      colJSON: [],
+      rowJSON: [],
+      groupArr: [],
+      uniqueArr: [],
+      xLines: [],
+      yLines: [],
+      xSelectedArr: [],
+      ySelectedArr: [],
+      max_length: 0,
+      renameArr: []
     };
-    this.chartOpen = false;
-    this.ready = true;
+    this.chartOpen = true; //原来是false
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
 
-    const resize_node = document.getElementById("plot-content-img-box");
-    const { clientWidth, clientHeight } = resize_node;
-    this.setState({
-      width: clientWidth * 0.9,
-      height: clientHeight * 0.85
+    //此处为假数据
+    let dataJson = heatData.table;
+    let data;
+    if (dataJson.grouporder) {
+      data = dataJsonMethod(dataJson, dataJson.grouporder);
+    } else {
+      data = dataJsonMethod(dataJson);
+    }
+
+    let yLabel_length = [];
+    data.yLabel.forEach(item => {
+      yLabel_length.push(item.length);
     });
+    let max_length = d3.max(yLabel_length, d => {
+      return d;
+    });
+    this.state.margin.right = max_length * 8 + 100;
+    this.setState(
+      {
+        yLines: data.yLabel,
+        xLines: data.xLabel,
+        heatMapData: data.heatMapData,
+        colJSON: data.colJSON,
+        rowJSON: data.rowJSON,
+        groupArr: data.groupArr,
+        uniqueArr: data.uniqueArr,
+        max_length: max_length,
+        renameArr: data.xLabel
+      },
+      () => {
+        this.resizeChange();
+        // this.timer = setTimeout(() => {
+        //   if (this.state.isFold) {
+        //     this.resizeChange(0.02);
+        //   } else {
+        //     this.resizeChange(0.02);
+        //   }
+        // }, 500);
+      }
+    );
+
+    /******
+     *
+     *
+     *
+     *
+     *
+     */
 
     this.colorSelectWrap();
-
     this.setState({
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
 
-    if (storageFn("InteStripBarplot")) {
-      var plot = JSON.parse(storageFn("InteStripBarplot"));
+    if (storageFn("HeatMapPlot")) {
+      var plot = JSON.parse(storageFn("HeatMapPlot"));
       this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
@@ -145,7 +251,7 @@ class HeatMapPlot extends Component {
           ...plot.other
         },
         () => {
-          this.drawChart();
+          // this.drawChart();
         }
       );
     } else {
@@ -155,37 +261,26 @@ class HeatMapPlot extends Component {
         this.sampleFn();
       }
     }
-
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0
-      ) {
-        this.setState({
-          select: false
-        });
-      }
-    });
   }
 
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
+      const { margin, yLines, xLines } = this.state;
       const { clientWidth, clientHeight } = resize_node;
-      const isTransition = true;
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.85,
-            eventsArr: [...this.state.samples]
+            width: Number.parseInt(
+              clientWidth * 0.03 * xLines.length + margin.left + margin.right
+            ),
+            height: Number.parseInt(
+              clientWidth * 0.03 * yLines.length + margin.top + margin.bottom
+            ),
+            gridSize: Number.parseInt(clientWidth * 0.03)
           },
           () => {
-            this.drawChart(isTransition);
+            this.drawChart();
           }
         );
       }
@@ -207,7 +302,7 @@ class HeatMapPlot extends Component {
 
   componentWillUnmount() {
     storageDel("tab");
-    storageDel("InteStripBarplot");
+    storageDel("HeatMapPlot");
     clearTimeout(timer);
     clearTimeout(this.timeOut);
   }
@@ -216,19 +311,19 @@ class HeatMapPlot extends Component {
     GETSERIALIZE("plot/strip_sample/").then(res => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
-        let dataSource = [...res.data.plot_data.dataSource];
-        dataSource = dataConversion(dataSource);
+        // let dataSource = [...res.data.plot_data.dataSource];
+        // dataSource = dataConversion(dataSource);
         this.setState({
           dataSource: data.data,
           columns: data.columns,
           plot_file_path: res.data.sample_filepath,
           submitState: 0,
           error: "",
-          downloadUrl: res.data.sample_filepath,
-          dataSource_chart: dataSource,
-          columns_chart: res.data.plot_data.samples,
-          samples: [...res.data.plot_data.columns],
-          eventsArr: [...res.data.plot_data.columns]
+          downloadUrl: res.data.sample_filepath
+          // dataSource_chart: dataSource,
+          // columns_chart: res.data.plot_data.samples,
+          // samples: [...res.data.plot_data.columns],
+          // eventsArr: [...res.data.plot_data.columns]
         });
         if (index === 3) {
           this.setState({
@@ -238,7 +333,7 @@ class HeatMapPlot extends Component {
           this.setState({
             isFontweight: false
           });
-          this.drawChart();
+          // this.drawChart();
         }
       } else {
         this.setState({
@@ -255,72 +350,6 @@ class HeatMapPlot extends Component {
       select: select ? false : true,
       error: ""
     });
-  };
-
-  fileChange = file => {
-    if (file.file.status === "done") {
-      const formData = new FormData();
-      formData.append("localfile", file.file.originFileObj);
-      handleFetchPostJson("plot/strip_local/", formData).then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            let originData = [...res.data.show_data];
-            let dataSource = [...res.data.plot_data.dataSource];
-            dataSource = dataConversion(originData, dataSource);
-            this.setState(
-              {
-                submitState: 0,
-                dataSource: data.data,
-                uploadState: true,
-                columns: data.columns,
-                plot_file_path: res.data.local_filepath,
-                isFontweight: true,
-                error: "文件上传成功",
-                dataSource_chart: dataSource,
-                columns_chart: res.data.plot_data.samples,
-                samples: [...res.data.plot_data.columns],
-                eventsArr: [...res.data.plot_data.columns]
-              },
-              () => {
-                timer = setTimeout(() => {
-                  this.setState({
-                    error: "",
-                    uploadState: false
-                  });
-                }, 3000);
-              }
-            );
-          }
-        } else {
-          this.setState({
-            error:
-              (res && res.data && res.data.message) ||
-              "文件格式有问题，请重新上传！"
-          });
-        }
-      });
-    } else if (file.file.status === "error") {
-      this.setState({
-        error: "文件上传失败"
-      });
-    }
-  };
-
-  beforeUpload = file => {
-    var arr = [".txt", ".tsv", ".csv"];
-    var name = file.name.substr(file.name.length - 4);
-    if (arr.indexOf(name) === -1) {
-      this.setState({
-        error: "文件格式不正确！"
-      });
-      return false;
-    } else if (file.size / 1024 / 1024 > 2) {
-      this.setState({
-        error: "文件最大不超过2M！"
-      });
-      return false;
-    }
   };
 
   fileTab = index => {
@@ -375,35 +404,32 @@ class HeatMapPlot extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const chartParam = this.state.chartParam,
-      themeParam = this.state.themeParam,
-      xaxisParam = this.state.xaxisParam,
-      yaxisParam = this.state.yaxisParam;
+    const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
     } else if (param === "themeParam") {
       themeParam[name] = value;
-      this.updateMethod(param);
+      // this.updateMethod(param);
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
-      this.updateMethod(param);
+      // this.updateMethod(param);
       if (name === "x_title") {
         if (value !== "") {
-          this.state.eventsArr = [...this.state.samples];
-          this.drawChart(true);
+          // this.state.eventsArr = [...this.state.samples];
+          // this.drawChart(true);
         } else if (value === "") {
-          this.state.eventsArr = [...this.state.samples];
-          this.drawChart(true);
+          // this.state.eventsArr = [...this.state.samples];
+          // this.drawChart(true);
         }
       }
       if (types === "tag") {
-        this.updateMethodTag(param);
+        // this.updateMethodTag(param);
       }
     } else {
       yaxisParam[name] = value;
-      this.updateMethod(param);
+      // this.updateMethod(param);
       if (types === "tag") {
-        this.updateMethodTag(param);
+        // this.updateMethodTag(param);
       }
     }
     this.setState({
@@ -415,62 +441,52 @@ class HeatMapPlot extends Component {
     this.updateFn(false);
   };
 
-  updateMethodTag = type => {
-    const xaxisParam = this.state.xaxisParam,
-      yaxisParam = this.state.yaxisParam;
-    if (type === "xaxisParam") {
-      d3.selectAll(".xaxis-container")
-        .selectAll("text")
-        .attr("fill", xaxisParam.x_text_color)
-        .attr("font-size", xaxisParam.x_text_size)
-        .attr("font-family", xaxisParam.x_text_font);
-    } else {
-      d3.selectAll(".yaxis-container")
-        .selectAll("text")
-        .attr("fill", yaxisParam.y_text_color)
-        .attr("font-size", yaxisParam.y_text_size)
-        .attr("font-family", yaxisParam.y_text_font);
-    }
-  };
+  // updateMethodTag = type => {
+  //   const xaxisParam = this.state.xaxisParam,
+  //     yaxisParam = this.state.yaxisParam;
+  //   if (type === "xaxisParam") {
+  //     d3.selectAll(".xaxis-container")
+  //       .selectAll("text")
+  //       .attr("fill", xaxisParam.x_text_color)
+  //       .attr("font-size", xaxisParam.x_text_size)
+  //       .attr("font-family", xaxisParam.x_text_font);
+  //   } else {
+  //     d3.selectAll(".yaxis-container")
+  //       .selectAll("text")
+  //       .attr("fill", yaxisParam.y_text_color)
+  //       .attr("font-size", yaxisParam.y_text_size)
+  //       .attr("font-family", yaxisParam.y_text_font);
+  //   }
+  // };
 
-  updateMethod = type => {
-    const themeParam = this.state.themeParam,
-      xaxisParam = this.state.xaxisParam,
-      yaxisParam = this.state.yaxisParam;
+  // updateMethod = type => {
+  //   const themeParam = this.state.themeParam,
+  //     xaxisParam = this.state.xaxisParam,
+  //     yaxisParam = this.state.yaxisParam;
 
-    if (type === "themeParam") {
-      d3.selectAll(".main-title-container")
-        .selectAll("text")
-        .text(themeParam.main_title)
-        .attr("fill", themeParam.main_title_color)
-        .attr("font-size", themeParam.main_title_size)
-        .attr("font-family", themeParam.main_title_font);
-    } else if (type === "xaxisParam") {
-      d3.selectAll(".x-title-container")
-        .selectAll("text")
-        .text(xaxisParam.x_title)
-        .attr("fill", xaxisParam.x_title_color)
-        .attr("font-size", xaxisParam.x_title_size)
-        .attr("font-family", xaxisParam.x_title_font);
-    } else {
-      d3.selectAll(".y-title-container")
-        .selectAll("text")
-        .text(yaxisParam.y_title)
-        .attr("fill", yaxisParam.y_title_color)
-        .attr("font-size", yaxisParam.y_title_size)
-        .attr("font-family", yaxisParam.y_title_font);
-    }
-  };
-
-  xaxisRotateFn = value => {
-    const xaxisParam = this.state.xaxisParam;
-    xaxisParam["x_text_rotate"] = value;
-    this.setState({
-      xaxisParam: xaxisParam
-    });
-    this.rotateMethods(this.state.params_other, value);
-    this.updateFn(false);
-  };
+  //   if (type === "themeParam") {
+  //     d3.selectAll(".main-title-container")
+  //       .selectAll("text")
+  //       .text(themeParam.main_title)
+  //       .attr("fill", themeParam.main_title_color)
+  //       .attr("font-size", themeParam.main_title_size)
+  //       .attr("font-family", themeParam.main_title_font);
+  //   } else if (type === "xaxisParam") {
+  //     d3.selectAll(".x-title-container")
+  //       .selectAll("text")
+  //       .text(xaxisParam.x_title)
+  //       .attr("fill", xaxisParam.x_title_color)
+  //       .attr("font-size", xaxisParam.x_title_size)
+  //       .attr("font-family", xaxisParam.x_title_font);
+  //   } else {
+  //     d3.selectAll(".y-title-container")
+  //       .selectAll("text")
+  //       .text(yaxisParam.y_title)
+  //       .attr("fill", yaxisParam.y_title_color)
+  //       .attr("font-size", yaxisParam.y_title_size)
+  //       .attr("font-family", yaxisParam.y_title_font);
+  //   }
+  // };
 
   plotStyleFn = e => {
     const chartParam = this.state.chartParam;
@@ -478,12 +494,20 @@ class HeatMapPlot extends Component {
     this.setState({
       chartParam: chartParam
     });
-    if (e.target.checked) {
-      this.addTrendline(this.state.params_obj, true);
-    } else {
-      this.addTrendline({}, false);
-    }
-    this.updateFn(false);
+    // if (e.target.checked) {
+    //   this.addTrendline(this.state.params_obj, true);
+    // } else {
+    //   this.addTrendline({}, false);
+    // }
+    // this.updateFn(false);
+  };
+
+  radioChange = e => {
+    const chartParam = this.state.chartParam;
+    chartParam["group"] = e.target.value;
+    this.setState({
+      chartParam: chartParam
+    });
   };
 
   colorSelectWrap = () => {
@@ -542,14 +566,14 @@ class HeatMapPlot extends Component {
           this.setState({
             xaxisParam: xaxisParam
           });
-          this.updateMethodTag("xaxisParam");
+          // this.updateMethodTag("xaxisParam");
         } else {
           const yaxisParam = this.state.yaxisParam;
           yaxisParam.y_text_color = "#" + hex;
           this.setState({
             yaxisParam: yaxisParam
           });
-          this.updateMethodTag("yaxisParam");
+          // this.updateMethodTag("yaxisParam");
         }
         this.updateFn(false);
         $(el).colpickHide();
@@ -597,15 +621,15 @@ class HeatMapPlot extends Component {
         this.chartOpen = true;
         this.setState(
           {
-            plotTitle: "交互带状条形图",
+            plotTitle: "交互热图",
             submitState: 1,
-            tab: 1,
-            eventsArr: [...this.state.samples]
+            tab: 1
+            // eventsArr: [...this.state.samples]
           },
           () => {
             this.saveArg();
             if (isRender) {
-              this.drawChart();
+              // this.drawChart();
             }
           }
         );
@@ -646,10 +670,10 @@ class HeatMapPlot extends Component {
       other: {
         dataSource: this.state.dataSource,
         columns: this.state.columns,
-        dataSource_chart: this.state.dataSource_chart,
+        // dataSource_chart: this.state.dataSource_chart,
         columns_chart: this.state.columns_chart,
-        samples: [...this.state.samples],
-        eventsArr: [...this.state.samples],
+        // samples: [...this.state.samples],
+        // eventsArr: [...this.state.samples],
         plotTitle: this.state.plotTitle,
         fileState: this.state.fileState,
         graphState: this.state.graphState,
@@ -663,67 +687,65 @@ class HeatMapPlot extends Component {
         chartOpen: this.chartOpen
       }
     };
-    storageFn("InteStripBarplot", JSON.stringify(plotparams));
+    storageFn("HeatMapPlot", JSON.stringify(plotparams));
   };
 
   barPlotYun = (path, type) => {
     handleFetchPostJson("plot/strip_yun/", { yun_data_path: path }).then(
       res => {
         if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            let dataSource = [...res.data.plot_data.dataSource];
-            dataSource = dataConversion(dataSource);
+          var data = columnsData(res.data);
+          // let dataSource = [...res.data.plot_data.dataSource];
+          // dataSource = dataConversion(dataSource);
 
-            let params = type
-              ? {
-                  tab: 1,
-                  project_id: "",
-                  submitState: 1,
-                  plotTitle: "交互带状条形图",
-                  dataSource_chart: dataSource,
-                  columns_chart: res.data.plot_data.samples,
-                  samples: [...res.data.plot_data.columns],
-                  eventsArr: [...res.data.plot_data.columns]
-                }
-              : {
-                  submitState: 0
-                };
-            type &&
-              this.props.location.state &&
-              this.props.location.state.params.forEach(item => {
-                params[item.en_name] = item.value;
-              });
-            this.setState(
-              {
-                ...params,
-                dataSource: data.data,
-                uploadState: true,
-                columns: data.columns,
-                plot_file_path: res.data.yun_data_path,
-                isFontweight: true,
-                dataSource_chart: dataSource,
-                columns_chart: res.data.plot_data.samples,
-                samples: [...res.data.plot_data.columns],
-                eventsArr: [...res.data.plot_data.samples],
-                error: "文件上传成功"
-              },
-              () => {
-                timer = setTimeout(() => {
-                  this.setState({
-                    error: "",
-                    uploadState: false
-                  });
-                }, 3000);
-                if (type) {
-                  this.chartOpen = true;
-                  this.colorSelectWrap();
-                  this.drawChart();
-                  this.updateFn(true);
-                }
+          let params = type
+            ? {
+                tab: 1,
+                project_id: "",
+                submitState: 1,
+                plotTitle: "交互热图"
+                // dataSource_chart: dataSource,
+                // columns_chart: res.data.plot_data.samples,
+                // samples: [...res.data.plot_data.columns],
+                // eventsArr: [...res.data.plot_data.columns]
               }
-            );
-          }
+            : {
+                submitState: 0
+              };
+          type &&
+            this.props.location.state &&
+            this.props.location.state.params.forEach(item => {
+              params[item.en_name] = item.value;
+            });
+          this.setState(
+            {
+              ...params,
+              dataSource: data.data,
+              uploadState: true,
+              columns: data.columns,
+              plot_file_path: res.data.yun_data_path,
+              isFontweight: true,
+              // dataSource_chart: dataSource,
+              // columns_chart: res.data.plot_data.samples,
+              // samples: [...res.data.plot_data.columns],
+              // eventsArr: [...res.data.plot_data.samples],
+              error: "文件上传成功"
+            },
+            () => {
+              timer = setTimeout(() => {
+                this.setState({
+                  error: "",
+                  uploadState: false
+                });
+              }, 3000);
+              if (type) {
+                this.chartOpen = true;
+                this.colorSelectWrap();
+                // this.drawChart();
+                // this.updateFn(true);
+              }
+            }
+          );
         }
       }
     );
@@ -738,452 +760,973 @@ class HeatMapPlot extends Component {
     return newArray;
   };
 
-  drawChart = isTransition => {
-    const {
-      height,
-      width,
-      margin,
-      columns_chart,
-      dataSource_chart,
-      samples,
-      eventsArr
-    } = this.state;
-    const eventsArrReverse = eventsArr.reverse();
+  downloadButton = value => {
+    const svg = document.querySelector("#heatmap_chart");
+    const xml = new XMLSerializer().serializeToString(svg);
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "热图",
+      type: value,
+      size: [this.state.width, this.state.height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
+  };
 
-    d3.select(".bar-container").select("svg").remove();
+  drawChart = () => {
+    var that = this;
+    const {
+      yLines,
+      xLines,
+      width,
+      height,
+      margin,
+      gridSize,
+      chartParam,
+      themeParam,
+      heatMapData,
+      colJSON,
+      rowJSON,
+      groupArr,
+      uniqueArr,
+      treeDepth_num,
+      legendSet
+    } = this.state;
+
+    this.state.backup_xLines = [];
+    this.state.backup_yLines = [];
+    /*
+      横向树状图所需要的变量
+    */
+    const yLines_treeRoot = d3.hierarchy(rowJSON !== null ? rowJSON : []);
+    d3.tree(yLines_treeRoot);
+    //nodes
+    const yLines_nodes = yLines_treeRoot.descendants();
+    //links
+    const yLines_links = yLines_treeRoot.links();
+    const yLines_depthArr = [];
+    let yLines_depthNum,
+      i1 = 0,
+      yLines_new_depthArr,
+      toRight = 0;
+    yLines_nodes.forEach(item => {
+      yLines_depthArr.push(item.depth);
+    });
+    yLines_depthNum = yLines_treeRoot.height;
+    /*
+      纵向树状图所需要的变量 
+     */
+    const xLines_treeRoot = d3.hierarchy(colJSON !== null ? colJSON : []);
+    d3.tree(xLines_treeRoot);
+    //nodes
+    const xLines_nodes = xLines_treeRoot.descendants();
+    //links
+    const xLines_links = xLines_treeRoot.links();
+    const xLines_depthArr = [];
+    let xLines_depthNum,
+      i2 = 0,
+      xLines_new_depthArr,
+      toBottom = 0;
+    xLines_nodes.forEach(item => {
+      xLines_depthArr.push(item.depth);
+    });
+    xLines_depthNum = xLines_treeRoot.height;
+
+    if (chartParam.clustering === "cols") {
+      toRight = yLines_depthNum * treeDepth_num;
+      toBottom = 0 + this.state.groupHeight + 2;
+    } else if (chartParam.clustering === "rows") {
+      toRight = 0;
+      toBottom = xLines_depthNum * treeDepth_num + this.state.groupHeight + 2;
+    } else if (chartParam.clustering === "none") {
+      toRight = 0;
+      toBottom = 0 + this.state.groupHeight + 2;
+    } else {
+      toRight = yLines_depthNum * treeDepth_num;
+      toBottom = xLines_depthNum * treeDepth_num + this.state.groupHeight + 2;
+    }
+
+    this.setState({
+      toRight: toRight,
+      toBottom: toBottom
+    });
+
+    /*
+     正式绘图 
+    */
+    const colors = heatMapColor[chartParam.color_name];
+
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
-      .select(".bar-container")
+      .select(".charts")
       .append("svg")
-      .attr("id", "svg")
-      .attr("height", this.state.height)
-      .attr("width", this.state.width);
+      .attr("id", "heatmap_chart")
+      .attr("width", width + toRight)
+      .attr("height", height + toBottom);
 
-    const x = d3
-      .scaleBand()
-      .domain(columns_chart)
-      .rangeRound([margin.left, width - margin.right])
-      .padding(0.5);
+    const offsetX =
+      $("#heatmap_chart").offset().left - $(".charts").offset().left;
+    svg
+      .append("g")
+      .attr("class", "yLabels-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .selectAll(".yLabels")
+      .data(yLines)
+      .enter()
+      .append("text")
+      .attr("class", d => {
+        return `y-${stripscript(d)}`;
+      })
+      .text(d => {
+        return d;
+      })
+      .attr("transform", (d, i) => {
+        return `translate(${xLines.length * gridSize + 5 + toRight},${
+          i * gridSize + gridSize / 2 + toBottom + 5
+        })`;
+      })
+      .attr("text-anchor", "start")
+      .attr("fill", "#000000")
+      // .attr("font-style", chartSet.latin_italics ? "italic" : "normal")
+      .attr("font-style", "italic")
+      .attr("font-family", "Arial")
+      .attr("font-size", "12px");
 
-    const y = d3
-      .scaleLinear()
-      .domain([0, 100])
-      .rangeRound([height - margin.bottom, margin.top]);
+    let newXlinesArr = [];
+    this.state.renameArr.forEach((item, index) => {
+      let obj = {};
+      obj["old"] = xLines[index];
+      obj["new"] = item;
+      newXlinesArr.push(obj);
+    });
+    svg
+      .append("g")
+      .attr("class", "xLabels-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .selectAll(".xLabels")
+      .data(newXlinesArr)
+      .enter()
+      .append("text")
+      .attr("class", d => {
+        return `x-${stripscript(d.old)}`;
+      })
+      .text(d => {
+        return d.new;
+      })
+      .attr("transform", (d, i) => {
+        return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
+          yLines.length * gridSize + 6 + toBottom
+        })rotate(-90)`;
+      })
+      .attr("text-anchor", "end")
+      .attr("fill", "#000000")
+      .attr("font-family", "Arial")
+      .attr("font-size", "12px");
+
+    //数据的三个重要的值
+    const data_tip = [
+      d3.min(heatMapData, d => {
+        return d.value;
+      }),
+      this.state.scale == "row" || this.state.scale == "column"
+        ? 0
+        : d3.median(heatMapData, d => {
+            return d.value;
+          }),
+      d3.max(heatMapData, d => {
+        return d.value;
+      })
+    ];
+
+    const data_tip_backup = [];
+    data_tip.map(item => {
+      data_tip_backup.push(item.toFixed(2));
+    });
+
+    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
+
+    heatMapData.sort((a, b) => {
+      return a.value - b.value;
+    });
+
+    svg
+      .append("g")
+      .attr("class", "rect-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .selectAll(".rect")
+      .data(heatMapData)
+      .enter()
+      .append("rect")
+      .attr("class", d => {
+        return `xLines${Number.parseInt(
+          xLines.indexOf(d.hour) * gridSize + toRight
+        )} yLines${Number.parseInt(
+          yLines.indexOf(d.day) * gridSize + toBottom
+        )}`;
+      })
+      .attr("x", d => {
+        return Number.parseInt(xLines.indexOf(d.hour) * gridSize + toRight);
+      })
+      .attr("y", d => {
+        return Number.parseInt(yLines.indexOf(d.day) * gridSize + toBottom);
+      })
+      .attr("id", d => {
+        return d.value;
+      })
+      .attr("width", gridSize)
+      .attr("height", gridSize)
+      .style("cursor", "pointer")
+      .on("mouseover", function (e) {
+        d3.selectAll(
+          `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
+        ).style("opacity", "0.4");
+        d3.selectAll(
+          `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
+        ).style("opacity", "0.4");
+        d3.select(".tips-content")
+          .style("display", "block")
+          .style(
+            "left",
+            (xLines.indexOf(e.hour) + 1) * gridSize +
+              toRight +
+              margin.left +
+              offsetX +
+              "px"
+          )
+          .style(
+            "top",
+            (yLines.indexOf(e.day) + 1) * gridSize +
+              toBottom +
+              margin.top +
+              "px"
+          );
+        d3.select(".data-tips").text(e.day);
+        d3.select(".hour-tips").text(
+          that.state.renameArr[xLines.indexOf(e.hour)]
+        );
+        d3.select(".value-tips").text(e.value);
+        d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
+        d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
+      })
+      .on("mouseout", function (e) {
+        d3.select(".tips-content").style("display", "none");
+        d3.selectAll(
+          `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
+        ).style("opacity", "1");
+        d3.selectAll(
+          `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
+        ).style("opacity", "1");
+
+        !that.state.xSelectedArr.includes(e.hour) &&
+          d3.selectAll(`.x-${stripscript(e.hour)}`).attr("fill", "black");
+
+        !that.state.ySelectedArr.includes(e.day) &&
+          d3.selectAll(`.y-${stripscript(e.day)}`).attr("fill", "black");
+      })
+      .style("fill", d => {
+        return colorScale(d.value);
+      })
+      .style("stroke", "#fefefe")
+      .style("stroke-width", chartParam.type === "1" ? "0.7px" : "0px")
+      .style("opacity", 0.2)
+      .transition()
+      .duration(1500)
+      .style("opacity", 1);
+
+    const legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr(
+        "transform",
+        `translate(${
+          margin.left +
+          gridSize * xLines.length +
+          toRight +
+          this.state.max_length * 8
+        },${margin.top + toBottom})`
+      );
+
+    legend_container
+      .append("g")
+      .attr("class", "legend-title-container")
+      .append("text")
+      .attr("x", -5)
+      .attr("y", 5)
+      .attr("class", "legend-title")
+      .text(legendSet.legend_title)
+      .attr("fill", legendSet.legend_title_color)
+      .attr("font-family", legendSet.legend_title_font)
+      .attr("font-size", legendSet.legend_title_size);
+
+    const defs = legend_container.append("defs");
+
+    const linearGradient = defs
+      .append("linearGradient")
+      .attr("id", "linearColor")
+      .attr("x1", "0%")
+      .attr("y1", "0%")
+      .attr("x2", "0%")
+      .attr("y2", "100%");
+
+    linearGradient
+      .append("stop")
+      .attr("offset", "0%")
+      .style("stop-color", colors[2]);
+
+    linearGradient
+      .append("stop")
+      .attr("offset", "50%")
+      .style("stop-color", colors[1]);
+
+    linearGradient
+      .append("stop")
+      .attr("offset", "100%")
+      .style("stop-color", colors[0]);
+
+    legend_container
+      .append("rect")
+      .attr("x", 0)
+      .attr("y", 10)
+      .attr("width", 10)
+      .attr("height", 100)
+      .style("fill", "url(#" + linearGradient.attr("id") + ")");
+
+    legend_container
+      .append("g")
+      .selectAll(".ledend_text")
+      .data(data_tip_backup)
+      .enter()
+      .append("text")
+      .attr("class", "legend-text")
+      .text(d => {
+        return d;
+      })
+      .attr("x", 15)
+      .attr("y", (d, i) => {
+        if (i === 0) {
+          return 110;
+        } else if (i === 1) {
+          return 65;
+        } else {
+          return 20;
+        }
+      })
+      .attr("text-anchor", "start")
+      .attr("fill", legendSet.legend_text_color)
+      .attr("font-size", legendSet.legend_text_size)
+      .attr("font-family", legendSet.legend_text_font);
+
+    const newGroup = [];
+    let nums = 0;
+    groupArr.forEach(item => {
+      let obj = {
+        x: 0,
+        w: 0,
+        group: 0
+      };
+      obj.x = nums;
+      nums += item.data.length;
+      obj.w = item.data.length;
+      obj.group = item.groupIndex;
+      newGroup.push(obj);
+    });
+
+    const group_container = svg
+      .append("g")
+      .attr("class", "group-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .style("display", this.state.chartParam.group === "1" ? "block" : "none");
+
+    group_container
+      .selectAll(".group-rect")
+      .data(newGroup)
+      .enter()
+      .append("rect")
+      .attr("x", d => {
+        return d.x * gridSize + toRight;
+      })
+      .attr("y", toBottom - this.state.groupHeight)
+      .attr("width", d => {
+        return d.w * gridSize;
+      })
+      .attr("height", this.state.groupHeight - 3)
+      .style("fill", d => {
+        return valueArr[chartParam.column_color_name][d.group];
+      });
+
+    const group_legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr(
+        "transform",
+        `translate(${
+          margin.left +
+          gridSize * xLines.length +
+          toRight +
+          50 +
+          this.state.max_length * 8
+        },${margin.top + toBottom})`
+      )
+      .style("display", this.state.chartParam.group === "1" ? "block" : "none");
+
+    group_legend_container
+      .selectAll(".rect-group")
+      .data(uniqueArr)
+      .enter()
+      .append("rect")
+      .attr("x", 0)
+      .attr("y", (d, i) => {
+        return i * 20 + 10;
+      })
+      .attr("height", 20)
+      .attr("width", 20)
+      .style("fill", (d, i) => {
+        return valueArr[chartParam.column_color_name][i];
+      });
+
+    group_legend_container
+      .append("text")
+      .attr("class", "legend-group-detail")
+      .text(legendSet.legend_title2)
+      .attr("x", 12)
+      .attr("y", 4)
+      .attr("text-anchor", "middle")
+      .attr("fill", legendSet.legend_title_color2)
+      .attr("font-size", legendSet.legend_title_size2)
+      .attr("font-family", legendSet.legend_title_font2);
+
+    const group_text_container = group_legend_container
+      .append("g")
+      .attr("class", "group-text");
+    group_text_container
+      .selectAll(".text-group")
+      .data(uniqueArr)
+      .enter()
+      .append("text")
+      .attr("class", "group-text-detail")
+      .text(d => {
+        return d;
+      })
+      .attr("y", (d, i) => {
+        return i * 20 + 20 / 2 + 15;
+      })
+      .attr("x", 20 + 5)
+      .attr("text-anchor", "start")
+      .attr("fill", legendSet.legend_text_color2)
+      .attr("font-size", legendSet.legend_text_size2)
+      .attr("font-family", legendSet.legend_title_font2);
 
     svg
       .append("g")
       .attr("class", "main-title-container")
       .append("text")
+      .attr("class", "main-title-text")
       .attr("transform", `translate(${width / 2} 25)`)
       .attr("text-anchor", "middle")
-      .text(this.state.themeParam.main_title)
-      .attr("font-size", this.state.themeParam.main_title_size)
-      .attr("font-family", this.state.themeParam.main_title_font)
-      .attr("fill", this.state.themeParam.main_title_color);
+      .text(themeParam.main_title)
+      .attr("font-size", themeParam.main_title_size + "px")
+      .attr("font-family", themeParam.main_title_font)
+      .attr("fill", themeParam.main_title_color);
 
-    svg
-      .append("g")
-      .attr("class", "y-title-container")
-      .append("text")
-      .attr(
-        "transform",
-        `translate(${margin.left / 2 - 10}, ${height / 2}) rotate(-90)`
-      )
-      .attr("text-anchor", "middle")
-      .text(this.state.yaxisParam.y_title)
-      .attr("font-size", this.state.yaxisParam.y_title_size)
-      .attr("font-family", this.state.yaxisParam.y_title_font)
-      .attr("fill", this.state.yaxisParam.y_title_color);
+    /*
+    
+  
+  横向树状图
 
-    svg
-      .append("g")
-      .attr("class", "x-title-container")
-      .append("text")
-      .attr(
-        "transform",
-        `translate(${width / 2} ${height - margin.bottom / 2 + 20})`
-      )
-      .attr("text-anchor", "middle")
-      .text(this.state.xaxisParam.x_title)
-      .attr("font-size", this.state.xaxisParam.x_title_size)
-      .attr("font-family", this.state.xaxisParam.x_title_font)
-      .attr("fill", this.state.xaxisParam.x_title_color);
+  
+  */
 
-    const xLines_path = svg
-      .append("g")
-      .attr("class", "xaxis-container")
-      .attr("transform", `translate(0, ${y(0)}  )`)
-      .call(d3.axisBottom(x).tickSize(3));
+    let yLines_num = [];
+    for (let i = 0; i < yLines.length; i++) {
+      yLines_num.push({
+        name: yLines[i],
+        num: gridSize / 2 + i * gridSize
+      });
+    }
 
-    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
-
-    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
-
-    const params_other = {
-      xLines_path: xLines_path
-    };
-
-    this.setState({
-      params_other: params_other
+    yLines_new_depthArr = Array.from(new Set(yLines_depthArr)).sort((a, b) => {
+      return b - a;
     });
 
-    this.rotateMethods(params_other, this.state.xaxisParam.x_text_rotate);
-
-    const yLines_path = svg
+    const transverse_tree = svg
       .append("g")
-      .attr("class", "yaxis-container")
-      .attr("transform", "translate(" + margin.left + ",0)")
-      .call(
-        d3
-          .axisLeft(y)
-          .tickFormat(d => d)
-          .tickSize(3)
-      );
-    yLines_path
-      .selectAll("text")
-      .attr("fill", this.state.yaxisParam.y_text_color)
-      .attr("font-size", this.state.yaxisParam.y_text_size)
-      .attr("font-family", this.state.yaxisParam.y_text_font);
-    yLines_path.select("path").attr("stroke", "#999999");
-    yLines_path.select("line").attr("stroke", "#999999");
+      .attr("class", "transverse")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
 
-    const YSpotArr = [];
-    const colorArr = [];
-    const react_g = svg.append("g");
+    transverse_tree.selectAll(".transverse").data(yLines_nodes, d => {
+      return d.id || (d.id = ++i1);
+    });
 
-    for (let i = 0; i < columns_chart.length; i++) {
-      let sum_backup = 0;
-      let sum = 0;
-      let sum2 = 0;
-      let index = i;
-      let sample = columns_chart[i];
-      let react_g_other = react_g
-        .selectAll(".rect")
-        .data(dataSource_chart[i])
-        .enter()
-        .append("rect")
-        .attr("x", () => {
-          return x(sample);
-        })
-        .attr("width", x.bandwidth())
-        .attr("y", () => {
-          return y(0);
-        })
-        .attr("fill", (d, i) => {
-          colorArr.push(color(i));
-          return color(i);
-        })
-        .attr("class", (d, i) => {
-          return `rect_${samples[i].replace(/[\s*|.]/g, "")}`;
-        })
-        .on("mouseover", (d, i) => {
-          d3.select(".tool-tips")
-            .style("visibility", "visible")
-            .style("border-color", color(i))
-            .select(".tips-title")
-            .text(columns_chart[index]);
-          d3.select(".color-circle").style("background", color(i));
-          d3.select(".tips-name").text(samples[i] + ":");
-          d3.select(".tips-value").text(d.toFixed(2) + "%");
-        })
-        .on("mousemove", function () {
-          const id = d3.select(this).attr("id");
-          let left_num = id.split("@@")[0],
-            top_num = id.split("@@")[1];
-          d3.select(".tool-tips")
-            .style("top", top_num + "px")
-            .style("left", `${parseFloat(left_num) + x.bandwidth()}px`);
-        })
-        .on("mouseout", () => {
-          d3.select(".tool-tips").style("visibility", "hidden");
-        });
+    //数据中添加标识 判断是否需要计算
+    this.signMethod(yLines_nodes);
 
-      if (isTransition) {
-        react_g_other
-          .attr("y", d => {
-            sum = sum + d;
-            YSpotArr.push(y(sum));
-            return y(sum);
-          })
-          .attr("height", (d, i) => {
-            sum2 = sum2 + d;
-            if (i === 0) {
-              return y(0) - y(d);
-            } else {
-              return y(sum2 - d) - y(sum2);
-            }
-          })
-          .attr("id", d => {
-            sum_backup = sum_backup + d;
-            return `${x(sample)}@@${y(sum_backup)}`;
-          });
+    //树的深度每层乘以一定的系数
+    for (let i = 0; i < yLines_nodes.length; i++) {
+      let item = yLines_nodes[i];
+      this.state.backup_yLines.push({
+        id: "yLines_" + item.id,
+        name: item.data.name,
+        isClick: false
+      });
+      if (item.children) {
+        if (item.depth === 1) {
+          item.y = 2;
+        } else if (item.depth === 0) {
+          item.y = 0;
+        } else {
+          item.y = item.depth * treeDepth_num;
+        }
       } else {
-        react_g_other
-          .transition()
-          .duration(800)
-          .attr("y", d => {
-            sum = sum + d;
-            YSpotArr.push(y(sum));
-            return y(sum);
-          })
-          .attr("height", (d, i) => {
-            sum2 = sum2 + d;
-            if (i === 0) {
-              return y(0) - y(d);
-            } else {
-              return y(sum2 - d) - y(sum2);
-            }
-          })
-          .attr("id", d => {
-            sum_backup = sum_backup + d;
-            return `${x(sample)}@@${y(sum_backup)}`;
-          });
+        item.y = yLines_depthNum * treeDepth_num;
       }
     }
 
-    let params_obj = {
-      YSpotArr: YSpotArr,
-      samples: samples,
-      colorArr: colorArr,
-      columns_chart: columns_chart,
-      x: x,
-      y: y,
-      svg: svg,
-      eventsArrReverse: eventsArrReverse
-    };
+    const outsideArr1 = [];
+    function getOutsideArr1(obj) {
+      if (obj !== undefined) {
+        for (let i = 0; i < obj.length; i++) {
+          let item = obj[i];
+          if (item.children) {
+            getOutsideArr1(item.children);
+          } else {
+            outsideArr1.push(item.name);
+          }
+        }
+      }
+    }
+    if (rowJSON !== null) {
+      getOutsideArr1(rowJSON.children);
+    }
 
-    this.setState({
-      params_obj: params_obj
+    const outsideX1 = [];
+    for (let i = 0; i < outsideArr1.length; i++) {
+      let item = outsideArr1[i];
+      for (let j = 0; j < yLines_num.length; j++) {
+        let data = yLines_num[j];
+        if (item === data.name) {
+          outsideX1.push({
+            name: item,
+            x: data.num + toBottom
+          });
+        }
+      }
+    }
+
+    for (let i = 0; i < yLines_nodes.length; i++) {
+      let item = yLines_nodes[i];
+      for (let j = 0; j < outsideX1.length; j++) {
+        let data = outsideX1[j];
+        if (item.data.name === data.name) {
+          item["x"] = data.x;
+        }
+      }
+    }
+
+    for (let i = 0; i < yLines_new_depthArr.length; i++) {
+      let data = yLines_new_depthArr[i];
+      for (let j = 0; j < yLines_nodes.length; j++) {
+        let item = yLines_nodes[j];
+        if (item.children) {
+          if (data === item.depth) {
+            let childrenArr = item.children;
+            item["x"] =
+              (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
+                2 +
+              childrenArr[0]["x"];
+          }
+        }
+      }
+    }
+
+    const _transverseFunLine = transverse_tree
+      .selectAll("path.links")
+      .data(yLines_links, d => {
+        return d.target.id;
+      })
+      .enter()
+      .insert("path", "g")
+      .attr("id", d => {
+        return `yLines_${d.target.id}`;
+      })
+      .attr("class", "links")
+      .style("cursor", "pointer")
+      .style("fill", "none")
+      .style("stroke", "#333333")
+      .style("stroke-width", "2px")
+      .on("click", function () {
+        const self = this;
+        that.mouseOperation(yLines_nodes, self, "yLines");
+      });
+
+    /**
+     *
+     *
+     *
+     * 纵向树状图
+     */
+
+    let xLines_num = [];
+    for (let i = 0; i < xLines.length; i++) {
+      xLines_num.push({
+        name: xLines[i],
+        num: gridSize / 2 + i * gridSize
+      });
+    }
+
+    xLines_new_depthArr = Array.from(new Set(xLines_depthArr)).sort((a, b) => {
+      return b - a;
     });
 
-    //添加趋势线
-    if (this.state.chartParam.type === "1") {
-      this.addTrendline(params_obj, true, isTransition);
-    } else {
-      this.addTrendline(params_obj, false, isTransition);
-    }
+    const portrait_tree = svg
+      .append("g")
+      .attr("class", "portrait")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
 
-    //以下是图例的生成
-    svg.append("g").attr("class", "legend-container");
-    this.legendMethods();
-  };
+    portrait_tree.selectAll(".portrait").data(xLines_nodes, d => {
+      return d.id || (d.id = ++i2);
+    });
 
-  legendMethods = () => {
-    const { width, margin, samples, eventsArr } = this.state;
+    //数据中添加标识 判断是否需要计算
+    this.signMethod(xLines_nodes);
 
-    let legend = d3.select(".legend-container");
-    d3.select(".legend-container").selectAll("g").remove();
-
-    d3.select(".legend-container").attr(
-      "transform",
-      `translate(${width - margin.right / 2 - 40},${margin.top + 20})`
-    );
-    for (let i = 0; i < eventsArr.length; i++) {
-      let legend_items = legend
-        .append("g")
-        .attr("class", "legend-items")
-        .attr("id", eventsArr[i])
-        .style("cursor", "pointer");
-      this.timeOut = setTimeout(() => {
-        legend_items
-          .on("mouseover", function () {
-            const arr = [...samples];
-            const arr_backup = [...samples];
-            const id = d3.select(this).attr("id");
-            arr.splice(arr.indexOf(id), 1);
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 0);
-            }
-            for (let item of arr_backup) {
-              d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0);
-            }
-          })
-          .on("mouseout", function () {
-            const arr = [...samples];
-            for (let item of arr) {
-              d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
-                .transition()
-                .duration(1000)
-                .style("opacity", 1);
-              d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
-                .transition()
-                .duration(1000)
-                .attr("fill-opacity", 0.2);
-            }
-          });
-      }, 1000);
-
-      legend_items
-        .append("rect")
-        .attr("x", 0)
-        .attr("y", 20 * i)
-        .attr("width", 12)
-        .attr("height", 12)
-        .attr("fill", color(eventsArr.length - 1 - i));
-      legend_items
-        .append("text")
-        .text("test")
-        .attr("x", 20)
-        .attr("y", 20 * i + 9)
-        .text(eventsArr[i])
-        .attr("fill", "#000000");
-    }
-  };
-
-  addTrendline = (params, isAdd, isTransition) => {
-    if (isAdd) {
-      const leftXArr = [];
-      const rightXArr = [];
-      const newYSpotArr = this.group(params.YSpotArr, params.samples.length);
-      const newYSpotArrBackUp = this.group(
-        params.YSpotArr,
-        params.samples.length
-      );
-      const newColorArr = [...new Set(params.colorArr)].reverse();
-      const trendLine_g = params.svg
-        .append("g")
-        .attr("class", "trend-line-container");
-
-      for (let item of params.columns_chart) {
-        leftXArr.push(params.x(item) + params.x.bandwidth());
-        rightXArr.push(params.x(item));
+    //树的深度每层乘以一定的系数
+    for (let i = 0; i < xLines_nodes.length; i++) {
+      let item = xLines_nodes[i];
+      this.state.backup_xLines.push({
+        id: "xLines_" + item.id,
+        name: item.data.name,
+        isClick: false
+      });
+      if (item.children) {
+        if (item.depth === 1) {
+          item.y = 2;
+        } else if (item.depth === 0) {
+          item.y = 0;
+        } else {
+          item.y = item.depth * treeDepth_num;
+        }
+      } else {
+        item.y = xLines_depthNum * treeDepth_num;
       }
+    }
 
-      leftXArr.pop();
-      rightXArr.shift();
-      newYSpotArrBackUp.pop();
-      newYSpotArrBackUp.shift();
-
-      newYSpotArrBackUp.forEach(item => {
-        item.forEach(items => {
-          item.push(items);
-        });
-      });
-
-      const backupArr_beforeflat = newYSpotArrBackUp.flat("Infinity");
-      const newYSpotOtherArr = this.group(
-        backupArr_beforeflat,
-        params.samples.length
-      );
-      const group_obj = {};
-
-      newYSpotOtherArr.unshift(newYSpotArr[0]);
-      newYSpotOtherArr.push(newYSpotArr[newYSpotArr.length - 1]);
-      leftXArr.forEach((item, index) => {
-        let group_detail = `group${index + 1}`;
-        let backup1 = [...newYSpotOtherArr[index * 2]].reverse();
-        let backup2 = [...newYSpotOtherArr[index * 2 + 1]].reverse();
-        let y3_detail = [...backup2];
-        let y4_detail = [...backup1];
-
-        group_obj[group_detail] = {};
-        group_obj[group_detail]["x1"] = item;
-        group_obj[group_detail]["y1"] = backup1;
-        group_obj[group_detail]["x2"] = rightXArr[index];
-        group_obj[group_detail]["y2"] = backup2;
-        group_obj[group_detail]["x3"] = rightXArr[index];
-        group_obj[group_detail]["y3"] = y3_detail;
-        group_obj[group_detail]["x4"] = item;
-        group_obj[group_detail]["y4"] = y4_detail;
-      });
-
-      leftXArr.forEach((item, index) => {
-        let group_detail = group_obj[`group${index + 1}`];
-        group_detail["y3"].shift();
-        group_detail["y4"].shift();
-        group_detail["y3"].push(params.y(0));
-        group_detail["y4"].push(params.y(0));
-      });
-
-      leftXArr.forEach((item, index) => {
-        let group_detail = group_obj[`group${index + 1}`];
-        let y1_arr = group_detail["y1"],
-          y2_arr = group_detail["y2"],
-          y3_arr = group_detail["y3"],
-          y4_arr = group_detail["y4"],
-          x1 = group_detail["x1"],
-          x2 = group_detail["x2"],
-          x3 = group_detail["x3"],
-          x4 = group_detail["x4"];
-        y1_arr.forEach((items, i) => {
-          let y1 = items,
-            y2 = y2_arr[i],
-            y3 = y3_arr[i],
-            y4 = y4_arr[i];
-          let trendLine_g_other = trendLine_g.append("path");
-          if (isTransition) {
-            trendLine_g_other
-              .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
-              .attr("fill", newColorArr[i])
-              .attr(
-                "class",
-                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
-              )
-              .attr("fill-opacity", 0.2);
+    const outsideArr2 = [];
+    function getOutsideArr2(obj) {
+      if (obj !== undefined) {
+        for (let i = 0; i < obj.length; i++) {
+          let item = obj[i];
+          if (item.children) {
+            getOutsideArr2(item.children);
           } else {
-            trendLine_g_other
-              .transition()
-              .duration(1000)
-              .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
-              .attr("fill", newColorArr[i])
-              .attr(
-                "class",
-                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
-              )
-              .attr("fill-opacity", 0.2);
+            outsideArr2.push(item.name);
+          }
+        }
+      }
+    }
+
+    if (colJSON !== null) {
+      getOutsideArr2(colJSON.children);
+    }
+
+    const outsideX2 = [];
+    for (let i = 0; i < outsideArr2.length; i++) {
+      let item = outsideArr2[i];
+      for (let j = 0; j < xLines_num.length; j++) {
+        let data = xLines_num[j];
+        if (item === data.name) {
+          outsideX2.push({
+            name: item,
+            x: data.num + toRight
+          });
+        }
+      }
+    }
+
+    for (let i = 0; i < xLines_nodes.length; i++) {
+      let item = xLines_nodes[i];
+      for (let j = 0; j < outsideX2.length; j++) {
+        let data = outsideX2[j];
+        if (item.data.name === data.name) {
+          item["x"] = data.x;
+        }
+      }
+    }
+
+    for (let i = 0; i < xLines_new_depthArr.length; i++) {
+      let data = xLines_new_depthArr[i];
+      for (let j = 0; j < xLines_nodes.length; j++) {
+        let item = xLines_nodes[j];
+        if (item.children) {
+          if (data === item.depth) {
+            let childrenArr = item.children;
+            item["x"] =
+              (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
+                2 +
+              childrenArr[0]["x"];
+          }
+        }
+      }
+    }
+
+    const _portraitFunLine = portrait_tree
+      .selectAll("path.links")
+      .data(xLines_links, d => {
+        return d.target.id;
+      })
+      .enter()
+      .insert("path", "g")
+      .attr("id", d => {
+        return `xLines_${d.target.id}`;
+      })
+      .attr("class", "links")
+      .style("cursor", "pointer")
+      .style("fill", "none")
+      .style("stroke", "#333333")
+      .style("stroke-width", "2px")
+      .on("click", function () {
+        const self = this;
+        that.mouseOperation(xLines_nodes, self, "xLines");
+      });
+
+    if (this.state.clustering_method_cols !== "none") {
+      _portraitFunLine.attr("d", this.portraitFunLine);
+    }
+
+    if (this.state.clustering_method_rows !== "none") {
+      _transverseFunLine.attr("d", this.transverseFunLine);
+    }
+  };
+
+  mouseOperation = (nodes_arr, self, lines_tip) => {
+    const now_id_item = nodes_arr.filter(items => {
+      return `${lines_tip}_${items.id}` === d3.select(self).attr("id");
+    })[0];
+    const id_arr = [],
+      all_arr = [],
+      selectedX = [],
+      selectedY = [];
+    this.getAllChildrenMethod(now_id_item.parent, id_arr, lines_tip);
+    this.state.backup_xLines.forEach(item => {
+      if (item.isClick) {
+        selectedX.push(item);
+      }
+    });
+
+    this.state.backup_yLines.forEach(item => {
+      if (item.isClick) {
+        selectedY.push(item);
+      }
+    });
+
+    if (lines_tip === "xLines") {
+      let isSame = this.arrMethod(selectedX, id_arr);
+      id_arr.forEach(item => {
+        this.state.backup_xLines.forEach(data => {
+          if (id_arr.length === selectedX.length && isSame) {
+            if (item.id === data.id) {
+              item.isClick = data.isClick;
+            }
+          } else {
+            item.isClick = false;
+            data.isClick = false;
           }
         });
       });
     } else {
-      d3.select(".trend-line-container").remove();
+      let isSamey = this.arrMethod(selectedY, id_arr);
+      id_arr.forEach(item => {
+        this.state.backup_yLines.forEach(data => {
+          if (id_arr.length === selectedY.length && isSamey) {
+            if (item.id === data.id) {
+              item.isClick = data.isClick;
+            }
+          } else {
+            item.isClick = false;
+            data.isClick = false;
+          }
+        });
+      });
     }
-  };
 
-  rotateMethods = (params, rotate) => {
-    let { xLines_path } = params;
-    let translate_v = 0;
-    let translate_h = 10;
-    xLines_path
-      .selectAll("text")
-      .attr("fill", this.state.xaxisParam.x_text_color)
-      .attr("font-size", this.state.xaxisParam.x_text_size)
-      .attr("font-family", this.state.xaxisParam.x_text_font);
-    if (rotate === "45") {
-      xLines_path
-        .selectAll("text")
-        .attr("text-anchor", "start")
-        .attr("transform", `rotate(${rotate} ${0} ${0})`);
-    } else if (rotate === "0") {
-      xLines_path
-        .selectAll("text")
-        .attr("text-anchor", "middle")
-        .attr("transform", `rotate(${rotate} ${0} ${0})`);
-    } else {
-      xLines_path
-        .selectAll("text")
-        .attr("text-anchor", "start")
-        .attr("transform", `rotate(${rotate} ${translate_v} ${translate_h})`);
-    }
-  };
-
-  downloadButton = value => {
-    const svg = document.querySelector("#svg");
-    const xml = new XMLSerializer().serializeToString(svg);
-
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "interStripBarplot",
-      type: value,
-      size: [this.state.width, this.state.height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
+    nodes_arr.forEach(item => {
+      all_arr.push({
+        id: (lines_tip === "xLines" ? "xLines_" : "yLines_") + item.id,
+        name: item.data.name
+      });
     });
+
+    const set = id_arr.map(item => {
+      return item.id;
+    });
+    const resArr = all_arr.filter(item => !set.includes(item.id));
+    resArr.forEach(item => {
+      item["isClick"] = false;
+    });
+
+    let { xSelectedArr, ySelectedArr } = this.state;
+    if (lines_tip === "xLines") {
+      xSelectedArr.length = 0;
+    } else {
+      ySelectedArr.length = 0;
+    }
+
+    id_arr.forEach(item => {
+      if (lines_tip === "xLines") {
+        if (item.isClick) {
+          xSelectedArr.length = 0;
+          d3.select(`#${item.id}`).style("stroke", "#333333");
+          this.state.backup_xLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = false;
+            }
+          });
+        } else {
+          xSelectedArr.push(item.name);
+          d3.select(`#${item.id}`).style("stroke", "red");
+          this.state.backup_xLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = true;
+            }
+          });
+        }
+      } else {
+        if (item.isClick) {
+          ySelectedArr.length = 0;
+          d3.select(`#${item.id}`).style("stroke", "#333333");
+          this.state.backup_yLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = false;
+            }
+          });
+        } else {
+          ySelectedArr.push(item.name);
+          d3.select(`#${item.id}`).style("stroke", "red");
+          this.state.backup_yLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = true;
+            }
+          });
+        }
+      }
+    });
+
+    this.setState({
+      xSelectedArr: [...new Set(xSelectedArr)],
+      ySelectedArr: [...new Set(ySelectedArr)]
+    });
+
+    this.state.xLines.forEach(item => {
+      xSelectedArr.includes(item)
+        ? d3.selectAll(`.x-${stripscript(item)}`).attr("fill", "red")
+        : d3.selectAll(`.x-${stripscript(item)}`).attr("fill", "black");
+    });
+
+    this.state.yLines.forEach(item => {
+      ySelectedArr.includes(item)
+        ? d3.selectAll(`.y-${stripscript(item)}`).attr("fill", "red")
+        : d3.selectAll(`.y-${stripscript(item)}`).attr("fill", "black");
+    });
+
+    resArr.forEach(item => {
+      d3.select(`#${item.id}`).style("stroke", "#333333");
+    });
+  };
+
+  //判断数组是否相同
+  arrMethod = (arr1, arr2) => {
+    const new_arr1 = [],
+      new_arr2 = [];
+    arr1.forEach(item => {
+      new_arr1.push(item.id);
+    });
+    arr2.forEach(item => {
+      new_arr2.push(item.id);
+    });
+    if (new_arr1.sort().toString() === new_arr2.sort().toString()) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
+  getAllChildrenMethod = (obj, id_arr, lines_tip) => {
+    if (Object.prototype.toString.call(obj) === "[object Array]") {
+      obj.forEach(item => {
+        id_arr.push({
+          id: (lines_tip === "xLines" ? "xLines_" : "yLines_") + item.id,
+          name: item.data.name,
+          isClick: false
+        });
+        if (item.children) {
+          this.getAllChildrenMethod(item.children, id_arr, lines_tip);
+        }
+      });
+    } else {
+      if (obj.children) {
+        this.getAllChildrenMethod(obj.children, id_arr, lines_tip);
+      }
+    }
+  };
+
+  signMethod = arr => {
+    arr.forEach(item => {
+      if (item.children) {
+        this.signMethod(item.children);
+        item.children.forEach(d => {
+          if (d.depth > 1 && d.children) {
+            d.parent.children.forEach(data => {
+              data["isChildren"] = true;
+            });
+          }
+        });
+      }
+    });
+  };
+
+  transverseFunLine = obj => {
+    //路径 根据节点坐标绘制path的路径
+    const s = obj.source,
+      t = obj.target,
+      treeDepth_num = this.state.treeDepth_num;
+    if (t.isChildren) {
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${
+        s.y + treeDepth_num
+      },${t.x}L${t.y},${t.x}`;
+    } else {
+      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${
+        s.y + (t.y - s.y) / 2
+      },${t.x}L${t.y},${t.x}`;
+    }
+  };
+
+  portraitFunLine = obj => {
+    //路径 根据节点坐标绘制path的路径
+    const s = obj.source,
+      t = obj.target,
+      treeDepth_num = this.state.treeDepth_num;
+
+    if (t.isChildren) {
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${
+        s.y + treeDepth_num
+      }L${t.x},${t.y}`;
+    } else {
+      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${
+        s.y + (t.y - s.y) / 2
+      }L${t.x},${t.y}`;
+    }
   };
 
   render() {
@@ -1261,35 +1804,33 @@ class HeatMapPlot extends Component {
                 handleFetchPostJson("plot/strip_local/", formData)
                   .then(res => {
                     if (res.data.code === 2000) {
-                      if (this.ready) {
-                        var data = columnsData(res.data);
-                        let dataSource = [...res.data.plot_data.dataSource];
-                        dataSource = dataConversion(dataSource);
+                      var data = columnsData(res.data);
+                      // let dataSource = [...res.data.plot_data.dataSource];
+                      // dataSource = dataConversion(dataSource);
 
-                        this.setState(
-                          {
-                            submitState: 0,
-                            dataSource: data.data,
-                            uploadState: true,
-                            columns: data.columns,
-                            plot_file_path: res.data.local_filepath,
-                            isFontweight: true,
-                            error: "文件上传成功",
-                            dataSource_chart: dataSource,
-                            columns_chart: res.data.plot_data.samples,
-                            samples: [...res.data.plot_data.columns],
-                            eventsArr: [...res.data.plot_data.columns]
-                          },
-                          () => {
-                            timer = setTimeout(() => {
-                              this.setState({
-                                error: "",
-                                uploadState: false
-                              });
-                            }, 3000);
-                          }
-                        );
-                      }
+                      this.setState(
+                        {
+                          submitState: 0,
+                          dataSource: data.data,
+                          uploadState: true,
+                          columns: data.columns,
+                          plot_file_path: res.data.local_filepath,
+                          isFontweight: true,
+                          error: "文件上传成功"
+                          // dataSource_chart: dataSource,
+                          // columns_chart: res.data.plot_data.samples,
+                          // samples: [...res.data.plot_data.columns],
+                          // eventsArr: [...res.data.plot_data.columns]
+                        },
+                        () => {
+                          timer = setTimeout(() => {
+                            this.setState({
+                              error: "",
+                              uploadState: false
+                            });
+                          }, 3000);
+                        }
+                      );
                     } else {
                       this.setState({
                         error:
@@ -1316,7 +1857,7 @@ class HeatMapPlot extends Component {
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
-              style={{ position: "relative" }}
+              style={{ position: "relative", textAlign: "center" }}
             >
               <div className="menu-down-container">
                 <Dropdown overlay={downMenu} placement="bottomCenter">
@@ -1330,17 +1871,19 @@ class HeatMapPlot extends Component {
                 </Dropdown>
               </div>
               <div className="plot-content-img-download">
-                <div className="chart-container">
-                  <div className="bar-container"></div>
-                  <div className="tool-tips">
-                    <div>
-                      <div className="tips-title"></div>
-                      <div className="tips-detail">
-                        <span className="color-circle"></span>
-                        <span className="tips-name"></span>
-                        <span className="tips-value"></span>
-                      </div>
-                    </div>
+                <div className="charts"></div>
+                <div className="tips-content">
+                  <div>
+                    <span>样品</span>
+                    <span className="hour-tips"></span>
+                  </div>
+                  <div>
+                    <span>物种</span>
+                    <span className="data-tips"></span>
+                  </div>
+                  <div>
+                    <span>数值</span>
+                    <span className="value-tips"></span>
                   </div>
                 </div>
               </div>
@@ -1381,11 +1924,86 @@ class HeatMapPlot extends Component {
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
-                      defaultValue={"暂无颜色"}
+                      value={chartParam.color_name}
                       className="chart-color-select"
+                      style={{ width: "225px" }}
+                      onChange={value =>
+                        this.formValueChange(value, "color_name", "chartParam")
+                      }
                     >
-                      <Option key="0" value="0">
-                        暂无颜色
+                      {heatMapcoloArr.map((item, index) => {
+                        return (
+                          <Option key={index} value={item.value}>
+                            <span
+                              style={{ position: "absolute", top: "-35px" }}
+                            >
+                              <IconFontSymbol
+                                icon={item.icon}
+                                style={{ fontSize: "100px" }}
+                              />
+                            </span>
+                            <span style={{ marginRight: "110px" }}></span>
+                            {item.name}
+                          </Option>
+                        );
+                      })}
+                    </Select>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1">分组颜色</div>
+                    <Select
+                      value={chartParam.column_color_name}
+                      className="chart-color-select"
+                      style={{ width: "225px" }}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "column_color_name",
+                          "chartParam"
+                        )
+                      }
+                    >
+                      {coloArr.map((item, index) => {
+                        return (
+                          <Option key={index} value={item.value}>
+                            <span
+                              style={{ position: "absolute", top: "-35px" }}
+                            >
+                              <IconFontSymbol
+                                icon={item.icon}
+                                style={{ fontSize: "100px" }}
+                              />
+                            </span>
+                            <span style={{ marginRight: "110px" }}></span>
+                            {item.name}
+                          </Option>
+                        );
+                      })}
+                    </Select>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1">聚类方式</div>
+                    <Select
+                      value={chartParam.clustering}
+                      className="chart-color-select"
+                      style={{ width: "225px" }}
+                      onChange={value =>
+                        this.formValueChange(value, "clustering", "chartParam")
+                      }
+                    >
+                      <Option key="cols_rows" value="cols_rows">
+                        行列聚类
+                      </Option>
+                      <Option key="cols" value="cols">
+                        列聚类
+                      </Option>
+                      <Option key="rows" value="rows">
+                        行聚类
+                      </Option>
+                      <Option key="none" value="none">
+                        无
                       </Option>
                     </Select>
                   </div>
@@ -1397,8 +2015,21 @@ class HeatMapPlot extends Component {
                         checked={chartParam.type === "1" ? true : false}
                         onChange={this.plotStyleFn}
                       >
-                        <span className="check-val">添加趋势线</span>
+                        <span className="check-val">添加网格线</span>
                       </Checkbox>
+                    </div>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1">显示分组</div>
+                    <div className="chart-style-item2">
+                      <Radio.Group
+                        onChange={this.radioChange}
+                        value={chartParam.group}
+                      >
+                        <Radio value="1">是</Radio>
+                        <Radio value="0">否</Radio>
+                      </Radio.Group>
                     </div>
                   </div>
                 </ItemListContainer>
@@ -1614,25 +2245,6 @@ class HeatMapPlot extends Component {
                           {val}
                         </Option>
                       ))}
-                    </Select>
-                  </div>
-
-                  <div className="angle">
-                    <div className="angle-item1">文字旋转角度</div>
-                    <Select
-                      value={xaxisParam.x_text_rotate}
-                      onChange={this.xaxisRotateFn}
-                      className="size-item2"
-                    >
-                      <Option value="0" key="0">
-                        0
-                      </Option>
-                      <Option value="45" key="45">
-                        45
-                      </Option>
-                      <Option value="90" key="90">
-                        90
-                      </Option>
                     </Select>
                   </div>
 

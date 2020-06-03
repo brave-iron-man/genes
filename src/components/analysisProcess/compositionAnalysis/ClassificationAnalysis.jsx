@@ -1103,10 +1103,17 @@ class ClassificationAnalysis extends Component {
         }
       });
     });
+
+    if (top > 50) {
+      message.warn("丰度取值应该在[1,50]之间的整数");
+      return;
+    }
+
     if (!smap.length) {
       message.warn("对应分组不能为空！");
       return;
     }
+
     this.setState({
       updateing: true
     });
