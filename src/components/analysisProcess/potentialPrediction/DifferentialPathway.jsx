@@ -114,16 +114,16 @@ class DifferentialPathway extends Component {
       resultArr: [],
       topn: 20,
       level: "genus",
-      pathway: "1CMET2-PWY",
+      pathway: "",
       renameArr: [],
       renameVisible: false,
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         right: 200,
         bottom: 100,
-        left: 80
+        left: 120
       },
       chartData: [],
       reSet: false,
@@ -142,6 +142,7 @@ class DifferentialPathway extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     this.sequence({ project_id: this.state.project_id });
+    this.getPathwayList();
   }
 
   resizeChange = () => {
@@ -215,7 +216,8 @@ class DifferentialPathway extends Component {
     }).then(res => {
       if (res.data && res.data.code === 2000) {
         this.setState({
-          path_list: res.data.path_list
+          path_list: res.data.path_list,
+          pathway: res.data.path_list[0]
         });
       } else {
         message.error(res.data.message);
@@ -1154,6 +1156,7 @@ class DifferentialPathway extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const chartData = [...res.data.table.plot_data];
           const chart_columns = [...chartData[0].matrix[0]],
             samples = [],
@@ -1206,10 +1209,8 @@ class DifferentialPathway extends Component {
             },
             () => {
               this.resizeChange();
-              this.getPathwayList();
             }
           );
-          this.state.message_tip = false;
         }
 
         const table_data = res.data.table.table_data || [];
@@ -1245,7 +1246,7 @@ class DifferentialPathway extends Component {
       : {
           topn: 20,
           level: "genus",
-          pathway: "1CMET2-PWY"
+          pathway: this.state.path_list[0]
         };
     this.setState({
       ...obj,

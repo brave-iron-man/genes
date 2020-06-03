@@ -78,7 +78,7 @@ class MetabolicPathwayAnalysis extends Component {
         y_title: "",
         y_title_font: "Arial",
         y_title_size: "13",
-        y_text_size: "13",
+        y_text_size: "10",
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -95,7 +95,7 @@ class MetabolicPathwayAnalysis extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         bottom: 100,
         left: 50,
         right: 120
@@ -928,6 +928,7 @@ class MetabolicPathwayAnalysis extends Component {
           );
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const metabolicPathwayAnalysisData =
             [...res.data.table.plot_data] || [];
 
@@ -984,7 +985,6 @@ class MetabolicPathwayAnalysis extends Component {
               );
             }
           );
-          this.state.message_tip = false;
         }
         const table_data = res.data.table.table_data || [];
         const originalResponse = dataReorganization(table_data);

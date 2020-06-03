@@ -94,7 +94,7 @@ class SparseCurve extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         right: 90,
         bottom: 50,
         left: 100
@@ -136,8 +136,8 @@ class SparseCurve extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.75
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.78
           },
           () => {
             if (!this.state.message_tip) {
@@ -910,6 +910,7 @@ class SparseCurve extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const chartData = res.data.table;
           const margin = this.state.margin;
           const depthArr = [],
@@ -984,7 +985,6 @@ class SparseCurve extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
       } else {
         message.error(res.data.message);

@@ -93,10 +93,10 @@ class DifferenceAnalysis extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         right: 50,
         bottom: 50,
-        left: 100
+        left: 80
       },
       linesWidth: 20, //箱线图的上边线与下边线定义的宽度值
       rectWidth: 20, //中间矩形的宽度值
@@ -174,8 +174,8 @@ class DifferenceAnalysis extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.75
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.78
           },
           () => {
             if (!this.state.message_tip) {
@@ -830,6 +830,7 @@ class DifferenceAnalysis extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const plot_data = [...res.data.table.plot_data];
           const groupSelect = [];
 
@@ -904,7 +905,6 @@ class DifferenceAnalysis extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
         const table_data = res.data.table.table_data || [];
         const originalResponse = dataReorganization(table_data);

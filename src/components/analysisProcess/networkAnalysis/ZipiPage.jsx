@@ -90,10 +90,10 @@ class ZipiPage extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         right: 230,
         bottom: 50,
-        left: 100
+        left: 60
       },
       yScale_max: 0,
       xScale_max: 0,
@@ -159,8 +159,8 @@ class ZipiPage extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.75
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.78
           },
           () => {
             if (!this.state.message_tip) {
@@ -751,6 +751,7 @@ class ZipiPage extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const chartData = [...res.data.table.plot_data],
             line = res.data.table.line || [0.6, 2.5],
             words = res.data.table.words || [
@@ -798,7 +799,6 @@ class ZipiPage extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
 
         const table_data = res.data.table.table_data

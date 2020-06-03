@@ -80,10 +80,10 @@ class CreateNetwork extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         right: 140,
         bottom: 50,
-        left: 100
+        left: 80
       },
       yScale_max: 0,
       xScale_max: 0,
@@ -120,8 +120,8 @@ class CreateNetwork extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.75
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.78
           },
           () => {
             if (!this.state.message_tip) {
@@ -739,6 +739,7 @@ class CreateNetwork extends Component {
           message.error(res.data.table.messages || res.data.table.message);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const chartData = [...res.data.table.chartData];
           const xScale_max = d3.max(chartData, d => {
             return d[0];
@@ -761,7 +762,6 @@ class CreateNetwork extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
       } else {
         message.error(res.data.message);

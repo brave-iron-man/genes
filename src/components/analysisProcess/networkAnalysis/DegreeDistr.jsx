@@ -156,7 +156,7 @@ class DegreeDistr extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 50,
+        top: 40,
         right: 160,
         bottom: 50,
         left: 60
@@ -220,8 +220,8 @@ class DegreeDistr extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.75
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.78
           },
           () => {
             if (!this.state.message_tip) {
@@ -822,6 +822,7 @@ class DegreeDistr extends Component {
           message.error(res.data.table.messages);
           this.state.message_tip = true;
         } else {
+          this.state.message_tip = false;
           const { chartSet } = this.state;
           const shapeArr = [];
           const legendColor = [];
@@ -876,7 +877,6 @@ class DegreeDistr extends Component {
               this.resizeChange();
             }
           );
-          this.state.message_tip = false;
         }
 
         const table_data = res.data.table.table_data
