@@ -639,8 +639,8 @@ class AddCatalog extends Component {
       //     }
 
       //   })
-        // catalogArr[index].add = false;
-      });
+      // catalogArr[index].add = false;
+      // });
     }
     this.setState({
       ...obj,
