@@ -131,6 +131,10 @@ class MetabolicPathway extends Component {
       this.resizeChange();
     });
 
+    this.sequence({
+      project_id: this.state.project_id
+    });
+
     handleFetchPostJson("imdiv/pic2_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -140,17 +144,10 @@ class MetabolicPathway extends Component {
         record.forEach(item => {
           recordArr.push(item.record);
         });
-        this.setState(
-          {
-            recordArr: recordArr,
-            originRecord: record
-          },
-          () => {
-            this.sequence({
-              project_id: this.state.project_id
-            });
-          }
-        );
+        this.setState({
+          recordArr: recordArr,
+          originRecord: record
+        });
       } else {
         message.error(res.data.message);
       }
