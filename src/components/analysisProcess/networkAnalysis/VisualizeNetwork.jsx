@@ -104,7 +104,8 @@ class VisualizeNetwork extends Component {
       recordValue: "origin",
       topn: "",
       treat_detail: [],
-      isFold: false
+      isFold: false,
+      submitDisable: false
     };
   }
 
@@ -145,7 +146,10 @@ class VisualizeNetwork extends Component {
         //   }
         // );
       } else {
-        message.error(res.data.message);
+        this.setState({
+          submitDisable: true
+        });
+        // message.error(res.data.message);
       }
     });
   }
@@ -410,7 +414,8 @@ class VisualizeNetwork extends Component {
       recordValue,
       topn,
       nodeCount,
-      img_data
+      img_data,
+      submitDisable
     } = this.state;
 
     return (
@@ -537,12 +542,16 @@ class VisualizeNetwork extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {submitDisable ? (
+                    <div className="form-content-button-disabled">运行</div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

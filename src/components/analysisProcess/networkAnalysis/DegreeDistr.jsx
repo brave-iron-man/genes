@@ -180,7 +180,8 @@ class DegreeDistr extends Component {
       loading: false,
       reSet: false,
       updateing: false,
-      treat_detail: []
+      treat_detail: [],
+      submitDisable: false
     };
   }
 
@@ -203,7 +204,10 @@ class DegreeDistr extends Component {
           originRecord: record
         });
       } else {
-        message.error(res.data.message);
+        this.setState({
+          submitDisable: true
+        });
+        // message.error(res.data.message);
       }
     });
   }
@@ -801,6 +805,9 @@ class DegreeDistr extends Component {
           record: res.data.rnumber
         });
       } else {
+        this.setState({
+          updateing: false
+        });
         message.error(res.data.message);
       }
     });
@@ -959,7 +966,8 @@ class DegreeDistr extends Component {
       columns,
       loading,
       plainOptions,
-      updateing
+      updateing,
+      submitDisable
     } = this.state;
 
     return (
@@ -1086,7 +1094,9 @@ class DegreeDistr extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
+                  {submitDisable ? (
+                    <div className="form-content-button-disabled">运行</div>
+                  ) : updateing ? (
                     <div className="form-content-button">
                       <Icon type="loading" /> 运行中
                     </div>

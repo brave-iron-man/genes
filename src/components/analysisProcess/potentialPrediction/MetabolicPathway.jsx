@@ -122,7 +122,8 @@ class MetabolicPathway extends Component {
       reSet: false,
       updateing: false,
       treat_detail: [],
-      isFold: false
+      isFold: false,
+      submitDisable: false
     };
   }
 
@@ -149,7 +150,10 @@ class MetabolicPathway extends Component {
           originRecord: record
         });
       } else {
-        message.error(res.data.message);
+        this.setState({
+          submitDisable: true
+        });
+        // message.error(res.data.message);
       }
     });
   }
@@ -1065,7 +1069,8 @@ class MetabolicPathway extends Component {
       columns,
       loading,
       plainOptions,
-      updateing
+      updateing,
+      submitDisable
     } = this.state;
 
     return (
@@ -1201,7 +1206,9 @@ class MetabolicPathway extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
+                  {submitDisable ? (
+                    <div className="form-content-button-disabled">运行</div>
+                  ) : updateing ? (
                     <div className="form-content-button">
                       <Icon type="loading" /> 运行中
                     </div>

@@ -131,7 +131,8 @@ class MetabolicPathwayAnalysis extends Component {
       chartData: [],
       updateing: false,
       treat_detail: [],
-      isFold: false
+      isFold: false,
+      submitDisable: false
     };
   }
 
@@ -155,7 +156,10 @@ class MetabolicPathwayAnalysis extends Component {
           originRecord: record
         });
       } else {
-        message.error(res.data.message);
+        this.setState({
+          submitDisable: true
+        });
+        // message.error(res.data.message);
       }
     });
   }
@@ -1069,7 +1073,8 @@ class MetabolicPathwayAnalysis extends Component {
       grp_down_arr,
       grp_up,
       grp_down,
-      updateing
+      updateing,
+      submitDisable
     } = this.state;
 
     return (
@@ -1225,7 +1230,9 @@ class MetabolicPathwayAnalysis extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
+                  {submitDisable ? (
+                    <div className="form-content-button-disabled">运行</div>
+                  ) : updateing ? (
                     <div className="form-content-button">
                       <Icon type="loading" /> 运行中
                     </div>
