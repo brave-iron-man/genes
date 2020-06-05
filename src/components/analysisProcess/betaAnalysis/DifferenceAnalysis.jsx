@@ -95,8 +95,8 @@ class DifferenceAnalysis extends Component {
       margin: {
         top: 40,
         right: 50,
-        bottom: 50,
-        left: 80
+        bottom: 80,
+        left: 100
       },
       linesWidth: 20, //箱线图的上边线与下边线定义的宽度值
       rectWidth: 20, //中间矩形的宽度值
@@ -501,7 +501,31 @@ class DifferenceAnalysis extends Component {
           .attr("class", "xAxis-text")
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
-          .attr("font-family", xAxisSet.x_title_font);
+          .attr("font-family", xAxisSet.x_title_font)
+          .attr("opacity", "0");
+        const tick_arr = g.selectAll(".tick");
+        allGroup.forEach((item, index) => {
+          const g_container = tick_arr.filter((d, i) => {
+            return i == index;
+          });
+          g_container
+            .append("text")
+            .attr("transform", "translate(0,20)")
+            .text(item.split(" ")[0])
+            .attr("class", "xAxis-text")
+            .attr("fill", xAxisSet.x_text_color)
+            .attr("font-size", xAxisSet.x_text_size)
+            .attr("font-family", xAxisSet.x_title_font);
+
+          g_container
+            .append("text")
+            .attr("transform", "translate(0,38)")
+            .text(item.split(" ")[1])
+            .attr("class", "xAxis-text")
+            .attr("fill", xAxisSet.x_text_color)
+            .attr("font-size", xAxisSet.x_text_size)
+            .attr("font-family", xAxisSet.x_title_font);
+        });
       });
 
     svg
@@ -544,7 +568,7 @@ class DifferenceAnalysis extends Component {
       .attr(
         "transform",
         `translate(${margin.left / 2},${
-          (height - margin.top) / 2 + margin.bottom / 2
+          (height - margin.top - margin.bottom) / 2 + margin.top
         }) rotate(-90)`
       )
       .append("text")

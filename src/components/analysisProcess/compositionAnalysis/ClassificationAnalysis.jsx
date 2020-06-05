@@ -142,7 +142,8 @@ class ClassificationAnalysis extends Component {
       backupEventsArr: [],
       backupDataSource_chart: [],
       plot_data_backup: [],
-      isFold: false
+      isFold: false,
+      max_length: 0
     };
     this.timeOut = null;
   }
@@ -240,7 +241,8 @@ class ClassificationAnalysis extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
       if (name === "x_text_rotate") {
-        this.rotateMethods(this.state.params_other, value);
+        this.drawChart(true);
+        // this.rotateMethods(this.state.params_other, value);
       }
     }
   };
@@ -561,8 +563,11 @@ class ClassificationAnalysis extends Component {
       themeSet,
       yAxisSet,
       xAxisSet,
-      groupDetail
+      groupDetail,
+      max_length
     } = this.state;
+    this.state.margin.bottom =
+      70 + (xAxisSet.x_text_rotate === "90" ? max_length * 3 : 0);
     let color = valueArr[chartSet.color_name];
     let backup_color = [...valueArr[chartSet.color_name]];
     groupDetail.arr.forEach((item, index) => {
@@ -615,7 +620,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "y-title-text")
       .attr(
         "transform",
-        `translate(${margin.left / 2 - 10}, ${height / 2}) rotate(-90)`
+        `translate(${margin.left / 2 - 10}, ${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
@@ -631,7 +638,7 @@ class ClassificationAnalysis extends Component {
       .attr(
         "transform",
         `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
-          height - margin.bottom + margin.bottom * (2 / 3)
+          height - 30
         })`
       )
       .attr("text-anchor", "middle")
@@ -1206,6 +1213,11 @@ class ClassificationAnalysis extends Component {
               }
             }
           });
+
+          let samples_arr = res.data.table.plot_data.samples;
+          let max_length = d3.max(samples_arr, d => {
+            return d.length;
+          });
           this.setState(
             {
               columns_chart: [...res.data.table.plot_data.samples],
@@ -1218,7 +1230,8 @@ class ClassificationAnalysis extends Component {
               backupDataSource_chart: [...dataSource_chart],
               plot_data_backup: [...plot_data2],
               qzv_url: qzv_url,
-              groupDetail: groupDetail
+              groupDetail: groupDetail,
+              max_length: max_length
             },
             () => {
               this.resizeChange();
