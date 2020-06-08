@@ -131,14 +131,17 @@ class MetabolicPathwayAnalysis extends Component {
       chartData: [],
       updateing: false,
       treat_detail: [],
-      isFold: false
+      isFold: false,
+      submitDisable: false
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     this.getTreatData(this.state.base_record, "origin");
-
+    this.sequence({
+      project_id: this.state.project_id
+    });
     handleFetchPostJson("imdiv/pic2_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -148,19 +151,15 @@ class MetabolicPathwayAnalysis extends Component {
         record.forEach(item => {
           recordArr.push(item.record);
         });
-        this.setState(
-          {
-            recordArr: recordArr,
-            originRecord: record
-          },
-          () => {
-            this.sequence({
-              project_id: this.state.project_id
-            });
-          }
-        );
+        this.setState({
+          recordArr: recordArr,
+          originRecord: record
+        });
       } else {
-        message.error(res.data.message);
+        this.setState({
+          submitDisable: true
+        });
+        // message.error(res.data.message);
       }
     });
   }
@@ -1074,7 +1073,8 @@ class MetabolicPathwayAnalysis extends Component {
       grp_down_arr,
       grp_up,
       grp_down,
-      updateing
+      updateing,
+      submitDisable
     } = this.state;
 
     return (
@@ -1230,7 +1230,9 @@ class MetabolicPathwayAnalysis extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
+                  {submitDisable ? (
+                    <div className="form-content-button-disabled">运行</div>
+                  ) : updateing ? (
                     <div className="form-content-button">
                       <Icon type="loading" /> 运行中
                     </div>

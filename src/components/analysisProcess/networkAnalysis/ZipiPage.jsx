@@ -93,7 +93,7 @@ class ZipiPage extends Component {
         top: 40,
         right: 230,
         bottom: 50,
-        left: 60
+        left: 80
       },
       yScale_max: 0,
       xScale_max: 0,
@@ -125,7 +125,9 @@ class ZipiPage extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-
+    this.sequence({
+      project_id: this.state.project_id
+    });
     handleFetchPostJson("imdiv/con_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -135,17 +137,10 @@ class ZipiPage extends Component {
         record.forEach(item => {
           recordArr.push(item.record);
         });
-        this.setState(
-          {
-            recordArr: recordArr,
-            originRecord: record
-          },
-          () => {
-            this.sequence({
-              project_id: this.state.project_id
-            });
-          }
-        );
+        this.setState({
+          recordArr: recordArr,
+          originRecord: record
+        });
       } else {
         message.error(res.data.message);
       }
@@ -523,7 +518,7 @@ class ZipiPage extends Component {
       .attr(
         "transform",
         `translate(${margin.left / 2},${
-          (height - margin.top) / 2 + margin.bottom / 2
+          (height - margin.top - margin.bottom) / 2 + margin.top
         }) rotate(-90)`
       )
       .append("text")

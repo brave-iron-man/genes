@@ -97,7 +97,7 @@ class SparseCurve extends Component {
         top: 40,
         right: 90,
         bottom: 50,
-        left: 100
+        left: 120
       },
       chartData: [],
       x_max_value: 0,
@@ -384,7 +384,7 @@ class SparseCurve extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-200, x_max_value + 1000]);
+      .domain([-200, x_max_value + x_max_value * 0.1]);
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
@@ -471,7 +471,9 @@ class SparseCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${height / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)

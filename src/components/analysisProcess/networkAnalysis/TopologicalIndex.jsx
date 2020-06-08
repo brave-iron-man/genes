@@ -64,11 +64,15 @@ class TopologicalIndex extends Component {
       tag: true,
       treat_detail: [],
       table_name: "网络水平的拓扑指数表",
-      table_data: []
+      table_data: [],
+      submitDisable: false
     };
   }
 
   componentDidMount() {
+    this.sequence({
+      project_id: this.state.project_id
+    });
     handleFetchPostJson("imdiv/con_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -78,19 +82,15 @@ class TopologicalIndex extends Component {
         record.forEach(item => {
           recordArr.push(item.record);
         });
-        this.setState(
-          {
-            recordArr: recordArr,
-            originRecord: record
-          },
-          () => {
-            this.sequence({
-              project_id: this.state.project_id
-            });
-          }
-        );
+        this.setState({
+          recordArr: recordArr,
+          originRecord: record
+        });
       } else {
-        message.error(res.data.message);
+        // message.error(res.data.message);
+        this.setState({
+          submitDisable: true
+        });
       }
     });
   }
@@ -263,7 +263,8 @@ class TopologicalIndex extends Component {
       plainOptions,
       updateing,
       tab,
-      table_name
+      table_name,
+      submitDisable
     } = this.state;
     const menu = (
       <Menu>
@@ -408,7 +409,9 @@ class TopologicalIndex extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
+                  {submitDisable ? (
+                    <div className="form-content-button-disabled">运行</div>
+                  ) : updateing ? (
                     <div className="form-content-button">
                       <Icon type="loading" /> 运行中
                     </div>
