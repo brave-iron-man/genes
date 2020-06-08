@@ -12,5 +12,13 @@ export default {
   video_update: "college/update/", // 编辑视频
   del_videos: "college/videos/", // 删除视频
   subject_unique: "college/subject_unique/", // 专题名称唯一性校验
-  times: "college/times/" // 单个视频播放次数累加
+  times: "college/times/", // 单个视频播放次数累加
+  create_subiect: "college/subiect/", // 创建专题
+  his_list: "college/his_list/", // 用户播放历史列表
+  history: "college/history/", // 更新用户播放历史
+  del_his: "college/del_his/", // 删除用户观看历史
+  collections: "college/collections/", // 收藏视频
+  col_list: "college/col_list/", //  用户收藏视频列表
+  del_col: "college/del_col/", // 取消收藏or删除收藏视频
+  col_status: "college/col_status/" // 获取用户视频是否收藏视频的状态
 };

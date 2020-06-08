@@ -1,6 +1,8 @@
 import React, { PureComponent, Component } from "react";
 import { message, Icon, Collapse } from "antd";
 import Player from "aliplayer-react";
+import $ from "jquery";
+import { history } from "../../App";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import { IconFont } from "../common/IconFontComponent";
 import HomeNav from "../../components/home/HomeNav";
@@ -35,26 +37,72 @@ const config = {
 
 export default class videoPlay extends Component {
   state = {
-    show: true,
-    instance: null,
-    title: "",
-    introduce: ""
+    show: true, // 推荐右侧显示隐藏
+    instance: null, // 视频插件实例
+    title: "", // 标题
+    introduce: "", // 介绍
+    recommend: [], // 推荐列表
+    video_id: "",
+    collect_tag: true
   };
   componentDidMount() {
-    this.timesFn();
+    console.log(this.props.location);
+    this.videoList();
+
     const { state } = this.props.location;
-    this.setState({
-      title: state && state.video_name,
-      introduce: state && state.video_intro
+
+    if (sessionStorage.getItem("videoData")) {
+      let videoData = JSON.parse(sessionStorage.getItem("videoData"));
+      this.setState({
+        video_id: videoData && videoData.video_id,
+        title: videoData && videoData.video_name,
+        introduce: videoData && videoData.video_intro,
+        collect_tag: JSON.parse(sessionStorage.getItem("collect_tag"))
+      });
+    } else {
+      if (state) {
+        sessionStorage.setItem("videoData", JSON.stringify(state));
+        sessionStorage.setItem("status", false);
+        this.setState({
+          video_id: state.video_id,
+          title: state.video_name,
+          introduce: state.video_intro
+        });
+      }
+      if (state) {
+        // if (state && !state.is_special) {
+        this.timesFn(state.video_id);
+        this.colStatus(state.video_id);
+      }
+    }
+
+    $(document).bind("click", e => {
+      console.log($(e.target).hasClass("outter"));
+      console.log($(e.target).hasClass("prism-play-btn"));
+      console.log(JSON.parse(sessionStorage.getItem("status")));
+      if (
+        !JSON.parse(sessionStorage.getItem("status")) &&
+        ($(e.target).hasClass("outter") ||
+          $(e.target).hasClass("prism-play-btn"))
+      ) {
+        sessionStorage.setItem("status", true);
+        this.historyFn();
+      }
     });
   }
-  componentWillUnmount() {}
+
+  componentWillUnmount() {
+    $(document).unbind("click");
+    sessionStorage.removeItem("status");
+    sessionStorage.removeItem("videoData");
+    sessionStorage.removeItem("collect_tag");
+  }
+
   collapseFn = () => {
     let { show } = this.state;
     // this.state.instance.loadByUrl(
     //   "https://outin-d76c5b3b9e3111ea8a4100163e1c35d5.oss-cn-shanghai.aliyuncs.com/sv/4f163475-1724a8fc903/4f163475-1724a8fc903.mp4?Expires=1590647283&OSSAccessKeyId=LTAIwkKSLcUfI2u4&Signature=EX2aXNAxmEGIIEKgE%2F2apHB7KvM%3D"
     // );
-
     // if (show) {
     //   this.state.instance.pause();
     // } else {
@@ -65,19 +113,95 @@ export default class videoPlay extends Component {
     });
   };
 
+  // 切换视频
+  switchVideo = params => {
+    // history.replace({
+    //   pathname: "/cloudClassroom/video",
+    //   state: {
+    //     ...params
+    //   }
+    // });
+    location.reload();
+    this.setState({
+      video_id: params.video_id,
+      title: params.video_name,
+      introduce: params.video_intro
+    });
+    sessionStorage.setItem("videoData", JSON.stringify(params));
+    sessionStorage.setItem("status", false);
+    this.state.instance.loadByUrl(params.play_url);
+    this.timesFn(params.video_id);
+    this.colStatus(params.video_id);
+  };
+
+  // 视频列表当推荐用
+  videoList = () => {
+    handleFetchGet(api.video_list)
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            recommend: res.data.video_list.splice(0, 10)
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
   // 记录播放次数
-  timesFn = () => {
-    const { state } = this.props.location;
-    if (!state || !state.video_id) return;
+  timesFn = id => {
     handleFetchPostJson(api.times, {
-      video_id: state.video_id
+      video_id: id
     })
       .then(res => {})
       .catch(err => {});
   };
 
+  // 更新播放历史
+  historyFn = () => {
+    let { video_id } = this.state;
+    handleFetchPostJson(api.history, {
+      video_id
+    })
+      .then(res => {})
+      .catch(err => {});
+  };
+
+  // 收藏状态
+  colStatus = id => {
+    handleFetchPostJson(api.col_status, {
+      video_id: id
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            collect_tag: res.data.collect_tag
+          });
+          sessionStorage.setItem("collect_tag", res.data.collect_tag);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 收藏、取消
+  collectionsFn = () => {
+    let { collect_tag, video_id } = this.state;
+    handleFetchPostJson(api.collections, {
+      video_id,
+      tag: collect_tag ? false : true
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            collect_tag: collect_tag ? false : true
+          });
+          sessionStorage.setItem("collect_tag", collect_tag ? false : true);
+        }
+      })
+      .catch(err => {});
+  };
+
   render() {
-    const { show, title, introduce } = this.state;
+    const { show, title, introduce, recommend, collect_tag } = this.state;
     const { state } = this.props.location;
     return (
       <div className="video-play">
@@ -91,7 +215,10 @@ export default class videoPlay extends Component {
                 config={{
                   ...config,
                   // cover: state.surface,
-                  source: state.play_url
+                  source: JSON.parse(sessionStorage.getItem("videoData"))
+                    ? JSON.parse(sessionStorage.getItem("videoData")).play_url
+                    : state.play_url
+                  // source: state.play_url
                 }}
                 onGetInstance={instance => {
                   console.log(instance);
@@ -100,12 +227,19 @@ export default class videoPlay extends Component {
               />
             </div>
             <div className="vpa-left-bottom">
-              <span className="vpal-bottom-collection">
+              <span
+                className="vpal-bottom-collection"
+                onClick={this.collectionsFn}
+              >
                 <IconFont
-                  icon="icon-lovetaoxin"
-                  iconClass="vpalb-collection-item1"
+                  icon={`${collect_tag ? "icon-lovetaoxin" : "icon-love"}`}
+                  iconClass={`vpalb-collection-item1${
+                    collect_tag ? "" : " vpalb-collection-item1-active"
+                  }`}
                 />
-                <span className="vpalb-collection-item2">收藏</span>
+                <span className="vpalb-collection-item2">
+                  {collect_tag ? "收藏" : "已收藏"}
+                </span>
               </span>
             </div>
           </div>
@@ -124,17 +258,19 @@ export default class videoPlay extends Component {
               />
             </span>
             <div className={`vpa-right-title${show ? "" : " hide"}`}>
-              {state
+              {/* {state
                 ? state.is_special
                   ? state.special_class
                   : " 相关推荐"
-                : ""}
+                : ""} */}
+              相关推荐
             </div>
-            <div
+            <div className="vpa-right-collapse hide">
+              {/* <div
               className={`vpa-right-collapse${
                 state && state.is_special ? "" : " hide"
               }`}
-            >
+            > */}
               {/* <div
               className={`vpa-right-collapse${
                 show ? "" : " vpa-right-collapse-opacity"
@@ -923,13 +1059,35 @@ export default class videoPlay extends Component {
                 </Panel>
               </Collapse>
             </div>
-            <div
+            <div className="vpa-right-ul-wrap">
+              {/* <div
               className={`vpa-right-ul-wrap${
                 state && state.is_special ? " hide" : ""
               }`}
-            >
+            > */}
               <ul className={`vpa-right-ul${show ? "" : " vpa-right-ul-left"}`}>
-                <li className="vpar-ul-li">
+                {recommend.map((item, index) => (
+                  <li
+                    className="vpar-ul-li"
+                    onClick={() => this.switchVideo(item)}
+                    key={item.video_id}
+                  >
+                    <img
+                      src={item.surface}
+                      alt="图片"
+                      className="vparu-li-img"
+                    />
+                    <div className="vparu-li-title">
+                      <div className="vparul-title-item1">
+                        {item.video_name}
+                      </div>
+                      <div className="vparul-title-item2">
+                        {item.video_intro}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+                {/* <li className="vpar-ul-li">
                   <img
                     src={require("../../image/analysis.png")}
                     alt="图片"
@@ -939,84 +1097,7 @@ export default class videoPlay extends Component {
                     <div className="vparul-title-item1">这是一个标题</div>
                     <div className="vparul-title-item2">这是副标题</div>
                   </div>
-                </li>
-                <li className="vpar-ul-li">
-                  <img
-                    src={require("../../image/analysis.png")}
-                    alt="图片"
-                    className="vparu-li-img"
-                  />
-                  <div className="vparu-li-title">
-                    <div className="vparul-title-item1">这是一个标题</div>
-                    <div className="vparul-title-item2">这是副标题</div>
-                  </div>
-                </li>
-                <li className="vpar-ul-li">
-                  <img
-                    src={require("../../image/analysis.png")}
-                    alt="图片"
-                    className="vparu-li-img"
-                  />
-                  <div className="vparu-li-title">
-                    <div className="vparul-title-item1">这是一个标题</div>
-                    <div className="vparul-title-item2">这是副标题</div>
-                  </div>
-                </li>
-                <li className="vpar-ul-li">
-                  <img
-                    src={require("../../image/analysis.png")}
-                    alt="图片"
-                    className="vparu-li-img"
-                  />
-                  <div className="vparu-li-title">
-                    <div className="vparul-title-item1">这是一个标题</div>
-                    <div className="vparul-title-item2">这是副标题</div>
-                  </div>
-                </li>
-                <li className="vpar-ul-li">
-                  <img
-                    src={require("../../image/analysis.png")}
-                    alt="图片"
-                    className="vparu-li-img"
-                  />
-                  <div className="vparu-li-title">
-                    <div className="vparul-title-item1">这是一个标题</div>
-                    <div className="vparul-title-item2">这是副标题</div>
-                  </div>
-                </li>
-                <li className="vpar-ul-li">
-                  <img
-                    src={require("../../image/analysis.png")}
-                    alt="图片"
-                    className="vparu-li-img"
-                  />
-                  <div className="vparu-li-title">
-                    <div className="vparul-title-item1">这是一个标题</div>
-                    <div className="vparul-title-item2">这是副标题</div>
-                  </div>
-                </li>
-                <li className="vpar-ul-li">
-                  <img
-                    src={require("../../image/analysis.png")}
-                    alt="图片"
-                    className="vparu-li-img"
-                  />
-                  <div className="vparu-li-title">
-                    <div className="vparul-title-item1">这是一个标题</div>
-                    <div className="vparul-title-item2">这是副标题</div>
-                  </div>
-                </li>
-                <li className="vpar-ul-li">
-                  <img
-                    src={require("../../image/analysis.png")}
-                    alt="图片"
-                    className="vparu-li-img"
-                  />
-                  <div className="vparu-li-title">
-                    <div className="vparul-title-item1">这是一个标题</div>
-                    <div className="vparul-title-item2">这是副标题</div>
-                  </div>
-                </li>
+                </li> */}
               </ul>
             </div>
           </div>

@@ -87,7 +87,7 @@ class ConstructionTrees extends Component {
   };
   download = url => {
     if (!url) {
-      message.error("改文件不存在！");
+      message.error("该文件不存在！");
       return;
     } else {
       location.href = url;

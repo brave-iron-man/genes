@@ -275,7 +275,7 @@ class CloudClassroom extends Component {
       // pathname: obj.is_special
       //   ? "/cloudClassroom/courseDetails"
       //   : "/cloudClassroom/video",
-      pathname: "/cloudClassroom/video",
+      pathname: "/cloudClassroom/video/1",
       state: {
         ...obj
       }

@@ -1,5 +1,5 @@
 import React, { PureComponent, Component } from "react";
-import { Input, Tag, Icon, Tooltip, Select } from "antd";
+import { Input, Tag, Icon, Tooltip, Select, message } from "antd";
 import $ from "jquery";
 import {
   VideoInput,
@@ -16,6 +16,8 @@ import api from "../../fetch/cloudClass";
 import { history } from "../../App";
 import "../../style/uploadVideo";
 const re = /^[0-9]+$/;
+const chargeRe = /^([0]|([0]\.)|([0]\.[0-9]{1,2})|([1-9][0-9]{0,3}))$/;
+const tagRe = /^[0-9a-zA-Z\u4e00-\u9fa5]+$/;
 const radioArr = [
   {
     name: "是",
@@ -24,16 +26,6 @@ const radioArr = [
   {
     name: "否",
     value: false
-  }
-];
-const videoType = [
-  {
-    name: "专题视频",
-    value: "1"
-  },
-  {
-    name: "单个视频",
-    value: "2"
   }
 ];
 
@@ -49,24 +41,14 @@ export default class UploadVideo extends Component {
     isFree: false, // 是否免费
     charge: "", // 视频费用
     chargeBool: false,
-    coverValue: "1",
-    coverArr: [
-      {
-        value: "1",
-        url: require("../../image/chart.png")
-      },
-      {
-        value: "2",
-        url: require("../../image/chart.png")
-      },
-      {
-        value: "3",
-        url: require("../../image/chart.png")
-      }
-    ]
+    coverValue: "",
+    coverArr: [],
+    catalog: [],
+    start: false
   };
 
   componentDidMount() {
+    console.log(this.props);
     this.productList();
     this.defaultSurface();
     // let product = $(".sa-component-popover");
@@ -88,22 +70,40 @@ export default class UploadVideo extends Component {
     clearTimeout(timer);
   }
 
+  catalogFn = () => {
+    let arr = [];
+    let { catalog } = this.state;
+    catalog.forEach((item, index) => {
+      arr.push(item.value);
+      item.children.forEach((val, i) => {
+        arr.push(val.subValue);
+      });
+    });
+    return arr;
+  };
   // 新建专题、专题介绍
   inputFn = (name, value) => {
     let obj = {};
     if (name === "subject") {
       if (
         value.replace(/\s/, "").length === 0 ||
-        (value.length <= 16 && value.length >= 1 && !re.test(value))
+        (value.length <= 16 &&
+          value.length >= 1 &&
+          !re.test(value) &&
+          tagRe.test(value))
       ) {
-        obj.subjectErr = "";
-        clearTimeout(timer);
-        timer = setTimeout(() => {
+        if (this.catalogFn().indexOf(value) !== -1) {
+          obj.subjectErr = "专题名称已存在！";
+        } else {
+          obj.subjectErr = "";
           clearTimeout(timer);
-          if (value.length >= 2) {
-            this.subjectUnique(value);
-          }
-        }, 1000);
+          timer = setTimeout(() => {
+            clearTimeout(timer);
+            if (value.length >= 2) {
+              this.subjectUnique(value);
+            }
+          }, 1000);
+        }
       } else {
         obj.subjectErr = "请输入正确的视频名称";
       }
@@ -154,6 +154,13 @@ export default class UploadVideo extends Component {
   coverChange = (name, value) => {
     this.setState({
       [name]: value
+    });
+  };
+
+  // 获取catalog
+  getCatalog = arr => {
+    this.setState({
+      catalog: arr
     });
   };
 
@@ -209,6 +216,94 @@ export default class UploadVideo extends Component {
       .catch(err => {});
   };
 
+  // 保存
+  save = () => {
+    let {
+      subject,
+      subjectErr,
+      introduce,
+      introduceBool,
+      productValue,
+      isFree,
+      charge,
+      chargeBool,
+      catalog,
+      coverValue,
+      start
+    } = this.state;
+
+    if (start) return;
+    if (!subject.length || subjectErr) {
+      message.error("请输入正确的专题名称！");
+      this.setState({
+        subjectErr: "请输入正确的专题名称！"
+      });
+      return;
+    } else if (!productValue) {
+      message.error("请选择所属产品！");
+      return;
+    } else if (!introduce) {
+      message.error("请输入专题介绍！");
+      this.setState({
+        introduceBool: true
+      });
+      return;
+    } else if (!isFree && !charge) {
+      message.error("请输入正确的视频费用！");
+      this.setState({
+        chargeBool: true
+      });
+      return;
+    } else if (!catalog.length) {
+      message.error("专题目录不能为空！");
+      return;
+    } else if (!coverValue) {
+      message.error("请选择专题封面！");
+      return;
+    }
+    this.setState({
+      start: true
+    });
+    let content = [];
+    catalog.forEach((item, index) => {
+      content.push({
+        second_class: item.value
+      });
+      if (item.children.length) {
+        content[index].third_class = [];
+        item.children.forEach((val, i) => {
+          content[index].third_class.push(val.subValue);
+        });
+      }
+    });
+    handleFetchPostJson(api.create_subiect, {
+      sname: subject,
+      intro: introduce,
+      is_free: isFree,
+      price: isFree ? 0 : Number(charge),
+      surface: coverValue,
+      content,
+      product_class: productValue
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          message.success("新建成功！", 0.5, () => {
+            history.push("/video/upload");
+          });
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          start: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          start: false
+        });
+      });
+  };
+
   render() {
     const {
       subject,
@@ -221,7 +316,8 @@ export default class UploadVideo extends Component {
       charge,
       chargeBool,
       coverArr,
-      coverValue
+      coverValue,
+      start
     } = this.state;
     return (
       <div className="upload-video-wrap">
@@ -274,16 +370,22 @@ export default class UploadVideo extends Component {
             onChange={e => this.radioFn("isFree", e.target.value)}
             inputOnChange={e => this.inputFn("charge", e.target.value)}
           />
-          <AddCatalog />
+          <AddCatalog
+            subject={subject}
+            callback={this.getCatalog}
+            subjectArr={this.props.location.state.subjectArr}
+          />
           <VideoCover
             type="subject"
             coverArr={coverArr}
             value={coverValue}
-            labelName="视频封面"
+            labelName="专题封面"
             onChange={e => this.coverChange("coverValue", e.target.value)}
             replaceCover={this.replaceCover}
           />
-          <div className="uvw-content-btn">保存</div>
+          <div className="uvw-content-btn" onClick={this.save}>
+            {start ? "保存中" : "保存"}
+          </div>
         </div>
       </div>
     );

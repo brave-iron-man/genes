@@ -20,6 +20,7 @@ import { coloArr } from "../common/analysisCommon/FormComponent";
 const { TextArea } = Input;
 const { Option } = Select;
 const numberRe = /^[0-9]+$/;
+const tagRe = /^[0-9a-zA-Z\u4e00-\u9fa5]+$/;
 class VideoInput extends Component {
   render() {
     const {
@@ -372,39 +373,42 @@ class VideoCover extends Component {
                 </div>
               </div>
               <form ref={form => (this.form = form)}>
-                <input
-                  type="file"
-                  name="file"
-                  className="vccc-own-input"
-                  onChange={e => {
-                    console.log(e.target.files[0]);
-                    let reader = new FileReader();
-                    reader.readAsDataURL(e.target.files[0]);
-                    reader.onload = event => {
-                      let image = new Image();
-                      image.src = event.target.result;
-                      image.onload = () => {
-                        console.log(
-                          "图片的宽度为" +
-                            image.width +
-                            ",长度为" +
-                            image.height
-                        );
-                        this.form.reset();
-                        if (image.width < 380 || image.heightv < 200) {
-                          message.error(
-                            `图片解析失败，请上传 380*200 尺寸以上图片，当前图片 ${image.width}*${image.height}`
+                <label className="vccc-own-input">
+                  <input
+                    type="file"
+                    name="file"
+                    className="vccc-own-input"
+                    style={{ display: "none" }}
+                    onChange={e => {
+                      console.log(e.target.files[0]);
+                      let reader = new FileReader();
+                      reader.readAsDataURL(e.target.files[0]);
+                      reader.onload = event => {
+                        let image = new Image();
+                        image.src = event.target.result;
+                        image.onload = () => {
+                          console.log(
+                            "图片的宽度为" +
+                              image.width +
+                              ",长度为" +
+                              image.height
                           );
-                          return;
-                        }
-                        this.setState({
-                          visible: true,
-                          localImg: event.target.result
-                        });
+                          this.form.reset();
+                          if (image.width < 380 || image.heightv < 200) {
+                            message.error(
+                              `图片解析失败，请上传 380*200 尺寸以上图片，当前图片 ${image.width}*${image.height}`
+                            );
+                            return;
+                          }
+                          this.setState({
+                            visible: true,
+                            localImg: event.target.result
+                          });
+                        };
                       };
-                    };
-                  }}
-                />
+                    }}
+                  />
+                </label>
               </form>
             </div>
             <div className="vcc-content-default" style={{ ...coverRightStyle }}>
@@ -522,72 +526,76 @@ class AddTags extends Component {
 class AddCatalog extends Component {
   state = {
     originCatalogArr: [
-      {
-        value: "1212",
-        fold: true,
-        add: false,
-        modify: false,
-        children: [
-          {
-            subValue: "afadf",
-            subModify: false
-          },
-          {
-            subValue: "dfasdfas",
-            subModify: false
-          }
-        ]
-      },
-      {
-        value: "3222",
-        fold: true,
-        add: false,
-        modify: false,
-        children: [
-          {
-            subValue: "afadf",
-            subModify: false
-          },
-          {
-            subValue: "dfasdfas",
-            subModify: false
-          }
-        ]
-      }
+      // {
+      //   value: "aaa",
+      //   fold: true,
+      //   add: false,
+      //   modify: false,
+      //   addValue: "",
+      //   children: [
+      //     {
+      //       subValue: "aaa111",
+      //       subModify: false
+      //     },
+      //     {
+      //       subValue: "aaa222",
+      //       subModify: false
+      //     }
+      //   ]
+      // },
+      // {
+      //   value: "bbb",
+      //   fold: true,
+      //   add: false,
+      //   modify: false,
+      //   addValue: "",
+      //   children: [
+      //     {
+      //       subValue: "bbb111",
+      //       subModify: false
+      //     },
+      //     {
+      //       subValue: "bbb222",
+      //       subModify: false
+      //     }
+      //   ]
+      // }
     ],
     catalogArr: [
-      {
-        value: "1212",
-        fold: true,
-        add: false,
-        modify: false,
-        children: [
-          {
-            subValue: "afadf",
-            subModify: false
-          },
-          {
-            subValue: "dfasdfas",
-            subModify: false
-          }
-        ]
-      },
-      {
-        value: "3222",
-        fold: true,
-        add: false,
-        modify: false,
-        children: [
-          {
-            subValue: "afadf",
-            subModify: false
-          },
-          {
-            subValue: "dfasdfas",
-            subModify: false
-          }
-        ]
-      }
+      // {
+      //   value: "aaa",
+      //   fold: true,
+      //   add: false,
+      //   modify: false,
+      //   addValue: "",
+      //   children: [
+      //     {
+      //       subValue: "aaa111",
+      //       subModify: false
+      //     },
+      //     {
+      //       subValue: "aaa222",
+      //       subModify: false
+      //     }
+      //   ]
+      // },
+      // {
+      //   value: "bbb",
+      //   fold: true,
+      //   add: false,
+      //   modify: false,
+      //   addValue: "",
+      //   children: [
+      //     {
+      //       subValue: "bbb111",
+      //       subModify: false
+      //     },
+      //     {
+      //       subValue: "bbb222",
+      //       subModify: false
+      //     }
+      //   ]
+      // }
     ],
     catalogValue: ""
   };
@@ -607,73 +615,205 @@ class AddCatalog extends Component {
           .parents(".acccu-li-first")
           .removeClass("acccu-li-first--active");
       });
+
+    $(document).bind("click", e => {
+      if (
+        !$(e.target).hasClass("video-input-common") &&
+        !$(e.target)
+          .parents(".video-dropdown-component")
+          .hasClass("ant-dropdown") &&
+        !(
+          $(e.target)
+            .parents()
+            .hasClass("video-operate-component") ||
+          $(e.target).hasClass("video-operate-component")
+        ) &&
+        !(
+          $(e.target)
+            .parents()
+            .hasClass("video-add-component") ||
+          $(e.target).hasClass("video-add-component")
+        ) &&
+        !(
+          $(e.target).hasClass("ant-input-group-addon") ||
+          $(e.target)
+            .parents()
+            .hasClass("ant-input-group-addon")
+        )
+      ) {
+        console.log(123);
+        this.disappearFn(true);
+      }
+    });
   }
 
+  componentWillUnmount() {
+    $(document).unbind("click");
+  }
+
+  // 所有内容集合
+  arrFn = (firstIndex, secondIndex) => {
+    let arr = [];
+    let { subject, subjectArr } = this.props;
+    let { catalogArr, originCatalogArr } = this.state;
+    originCatalogArr.forEach((item, index) => {
+      if (firstIndex !== index) {
+        arr.push(item.value);
+      }
+
+      item.children.forEach((val, i) => {
+        if (secondIndex !== i) {
+          arr.push(val.subValue);
+        }
+      });
+    });
+    arr.push(subject, ...subjectArr);
+    return arr;
+  };
+
+  // 判断条件
+  conditionFn = (arr, value) => {
+    if (!value) {
+      return true;
+    } else if (arr.indexOf(value) !== -1) {
+      message.error("不能有重复的名字！", 1);
+      return true;
+    } else if (!(value.length >= 1 && value.length <= 16)) {
+      message.error("字符长度为2~16个！", 1);
+      return true;
+    } else if (numberRe.test(value)) {
+      message.error("不能为纯数字！", 1);
+      return true;
+    } else if (!tagRe.test(value)) {
+      message.error("仅支持中文、英文和数字！", 1);
+      return true;
+    }
+    return false;
+  };
+
+  // 当点击其他地方自动一级修改、二级添加及修改作判断
+  disappearFn = callback => {
+    let arrAll = this.arrFn();
+    let { catalogArr, originCatalogArr } = this.state;
+    catalogArr.forEach((item, index) => {
+      if (item.modify) {
+        let fIndex = arrAll.findIndex((val, i) => val === item.value);
+        if (
+          !(
+            catalogArr[index].value.length <= 16 &&
+            catalogArr[index].value.length >= 1 &&
+            !numberRe.test(catalogArr[index].value) &&
+            tagRe.test(catalogArr[index].value) &&
+            fIndex === -1
+          )
+        ) {
+          catalogArr[index].value = originCatalogArr[index].value;
+        }
+        catalogArr[index].modify = false;
+      } else if (catalogArr[index].add) {
+        if (arrAll.indexOf(item.addValue) === -1) {
+          catalogArr[index].children.unshift({
+            subModify: false,
+            subValue: item.addValue
+          });
+        }
+        catalogArr[index].addValue = "";
+        catalogArr[index].add = false;
+      } else {
+        item.children.forEach((val, i) => {
+          if (val.subModify) {
+            let fIndex = arrAll.findIndex((val, i) => val === val.subValue);
+            if (
+              !(
+                catalogArr[index].children[i].subValue.length <= 16 &&
+                catalogArr[index].children[i].subValue.length >= 1 &&
+                !numberRe.test(catalogArr[index].children[i].subValue) &&
+                tagRe.test(catalogArr[index].children[i].subValue) &&
+                fIndex === -1
+              )
+            ) {
+              catalogArr[index].children[i].subValue =
+                originCatalogArr[index].children[i].subValue;
+            }
+          }
+          catalogArr[index].children[i].subModify = false;
+        });
+      }
+    });
+    originCatalogArr = [...JSON.parse(JSON.stringify(catalogArr))];
+    this.setState({
+      catalogArr,
+      originCatalogArr
+    });
+    if (callback) {
+      this.props.callback(catalogArr);
+    }
+  };
+
+  // 输入框
   catalogChange = (e, type, firstIndex, secondIndex) => {
     let obj = {};
-    const { catalogArr, originCatalogArr } = this.state;
+    let { catalogArr } = this.state;
     if (!type) {
       obj = {
         catalogValue: e.target.value
       };
-      // catalogArr.forEach((item, index) => {
-      //   if (item.modify) {
-      //     let fIndex = originCatalogArr.findIndex(
-      //       (val, i) => val.value === catalogArr[index].value
-      //     );
-      //     if (
-      //       !(
-      //         catalogArr[index].value.length <= 16 &&
-      //         catalogArr[index].value.length.length >= 1 &&
-      //         !numberRe.test(catalogArr[index].value) &&
-      //         fIndex === -1
-      //       )
-      //     ) {
-      //         catalogArr[index].value = originCatalogArr[index].value;
-      //     }
-      //   }
-      //   catalogArr[index].modify = false;
-      //   item.children((val, i) => {
-      //     if (val.subModify) {
-
-      //     }
-
-      //   })
-      // catalogArr[index].add = false;
-      // });
+    } else if (type === "firstModify") {
+      catalogArr[firstIndex].value = e.target.value;
+    } else if (type === "secondAdd") {
+      catalogArr[firstIndex].addValue = e.target.value;
+    } else if (type === "secondModify") {
+      catalogArr[firstIndex].children[secondIndex].subValue = e.target.value;
     }
     this.setState({
       ...obj,
-      catalogArr,
-      originCatalogArr: [...JSON.parse(JSON.stringify(catalogArr))]
+      catalogArr
     });
   };
 
   // 添加一级目录
-  addFirstCatalog = () => {
-    let { catalogArr, catalogValue } = this.state;
-    if (!catalogValue) return;
+  addFirstCatalog = e => {
+    e.stopPropagation();
+    let { catalogArr, catalogValue, originCatalogArr } = this.state;
+    let arrAll = this.arrFn();
+    let state = this.conditionFn(arrAll, catalogValue);
+    this.disappearFn();
+    if (state) return;
     catalogArr.unshift({
       value: catalogValue,
       fold: true,
       add: false,
       modify: false,
+      addValue: "",
       children: []
     });
+    originCatalogArr = [...JSON.parse(JSON.stringify(catalogArr))];
+    console.log(catalogArr);
+    console.log(originCatalogArr);
     this.setState({
       catalogArr,
+      originCatalogArr,
       catalogValue: ""
     });
+    this.props.callback(catalogArr);
   };
 
   // 添加二级目录
-  addSecondCatalog = index => {
+  addSecondCatalog = (e, index) => {
+    e.stopPropagation();
     let { catalogArr } = this.state;
+    this.disappearFn();
     catalogArr[index].fold = false;
     catalogArr[index].add = true;
-    this.setState({
-      catalogArr
-    });
+    console.log(catalogArr);
+    this.setState(
+      {
+        catalogArr
+      },
+      () => {
+        this[`secondAdd${index}`].focus();
+      }
+    );
   };
 
   // 折叠展开
@@ -688,23 +828,33 @@ class AddCatalog extends Component {
   // 重命名
   renameCatalog = (firstIndex, secondIndex) => {
     let { catalogArr } = this.state;
+    this.disappearFn();
     console.log(firstIndex);
     console.log(secondIndex);
     if (secondIndex || secondIndex === 0) {
-      console.log();
       catalogArr[firstIndex].children[secondIndex].subModify = true;
     } else {
       catalogArr[firstIndex].modify = true;
     }
     console.log(catalogArr);
-    this.setState({
-      catalogArr
-    });
+    this.setState(
+      {
+        catalogArr
+      },
+      () => {
+        if (secondIndex || secondIndex === 0) {
+          this[`secondModify${firstIndex}${secondIndex}`].focus();
+        } else {
+          this[`firstModify${firstIndex}`].focus();
+        }
+      }
+    );
   };
 
   // 删除
   delCatalog = (firstIndex, secondIndex) => {
-    let { catalogArr } = this.state;
+    let { catalogArr, originCatalogArr } = this.state;
+    this.disappearFn();
     console.log(firstIndex);
     console.log(secondIndex);
     if (secondIndex || secondIndex === 0) {
@@ -712,11 +862,44 @@ class AddCatalog extends Component {
     } else {
       catalogArr.splice(firstIndex, 1);
     }
-    this.setState({ catalogArr });
+    originCatalogArr = [...JSON.parse(JSON.stringify(catalogArr))];
+    this.setState({
+      catalogArr,
+      originCatalogArr
+    });
+    this.props.callback(catalogArr);
   };
 
-  pressEnter = () => {
-    console.log(11);
+  // 一级修改、二级添加及修改
+  pressEnter = (type, firstIndex, secondIndex) => {
+    let arrAll = this.arrFn(firstIndex, secondIndex);
+    let { catalogArr } = this.state;
+    if (type === "firstModify") {
+      let state = this.conditionFn(arrAll, catalogArr[firstIndex].value);
+      if (state) return;
+      catalogArr[firstIndex].modify = false;
+    } else if (type === "secondAdd") {
+      let state = this.conditionFn(arrAll, catalogArr[firstIndex].addValue);
+      if (state) return;
+      catalogArr[firstIndex].children.unshift({
+        subValue: catalogArr[firstIndex].addValue,
+        subModify: false
+      });
+      catalogArr[firstIndex].add = false;
+      catalogArr[firstIndex].addValue = "";
+    } else if (type === "secondModify") {
+      let state = this.conditionFn(
+        arrAll,
+        catalogArr[firstIndex].children[secondIndex].subValue
+      );
+      if (state) return;
+      catalogArr[firstIndex].children[secondIndex].subModify = false;
+    }
+    this.setState({
+      catalogArr,
+      originCatalogArr: [...JSON.parse(JSON.stringify(catalogArr))]
+    });
+    this.props.callback(catalogArr);
   };
 
   menu = (firstIndex, secondIndex) => {
@@ -731,21 +914,26 @@ class AddCatalog extends Component {
       </Menu>
     );
   };
+
   render() {
-    const { catalogValue } = this.state;
+    const { catalogValue, originCatalogArr } = this.state;
     return (
       <div className="add-catalog-component">
         <span className="ac-component-label">专题目录</span>
         <div className="ac-component-content">
+          <div className="acc-content-title">
+            (仅支持中文、英文和数字，不支持特殊字符；不能为纯数字；字符长度2-16个)
+          </div>
           <Input
             value={catalogValue}
             className="acc-content-input"
             onChange={e => this.catalogChange(e)}
+            onPressEnter={this.addFirstCatalog}
             addonAfter={<Icon type="plus" onClick={this.addFirstCatalog} />}
           />
           <ul className="acc-content-ul">
             {this.state.catalogArr.map((item, index) => (
-              <li className="accc-ul-li" key={index}>
+              <li className="accc-ul-li" key={originCatalogArr[index].value}>
                 <div className="acccu-li-first">
                   <div className="acccul-first-left">
                     <Icon
@@ -757,27 +945,31 @@ class AddCatalog extends Component {
                     />
                     <div className="accculf-left-title">
                       <Input
-                        className={`accculfl-title-input${
+                        value={item.value}
+                        className={`video-input-common accculfl-title-input${
                           item.modify ? "" : " hide"
                         }`}
-                        onPressEnter={this.pressEnter}
+                        onPressEnter={() =>
+                          this.pressEnter("firstModify", index)
+                        }
                         onChange={e =>
                           this.catalogChange(e, "firstModify", index)
                         }
+                        ref={input => (this[`firstModify${index}`] = input)}
                       />
                       <div
                         className={`accculfl-title-txt${
                           item.modify ? " hide" : ""
                         }`}
                       >
-                        12
+                        {item.value}
                       </div>
                     </div>
                   </div>
                   <div className="acccul-first-right">
                     <div
-                      className="accculf-right-add"
-                      onClick={() => this.addSecondCatalog(index)}
+                      className="accculf-right-add video-add-component"
+                      onClick={e => this.addSecondCatalog(e, index)}
                     >
                       <Icon type="plus" />
                     </div>
@@ -789,10 +981,10 @@ class AddCatalog extends Component {
                           `accculf-right-operate${index}`
                         )[0]
                       }
-                      overlayClassName="accculf-right-dropdown"
+                      overlayClassName="accculf-right-dropdown video-dropdown-component"
                     >
                       <div
-                        className={`accculf-right-operate accculf-right-operate${index}`}
+                        className={`video-operate-component accculf-right-operate accculf-right-operate${index}`}
                       >
                         <Icon type="ellipsis" />
                       </div>
@@ -803,9 +995,13 @@ class AddCatalog extends Component {
                   className={`acccu-li-second-wrap${item.fold ? " hide" : ""}`}
                 >
                   <Input
-                    onPressEnter={this.pressEnter}
+                    value={item.addValue}
+                    onPressEnter={() => this.pressEnter("secondAdd", index)}
                     onChange={e => this.catalogChange(e, "secondAdd", index)}
-                    className={`accculs-left-add${item.add ? "" : " hide"}`}
+                    className={`video-input-common accculs-left-add${
+                      item.add ? "" : " hide"
+                    }`}
+                    ref={input => (this[`secondAdd${index}`] = input)}
                   />
                   {item.children.map((val, i) => (
                     <div className="acccu-li-second" key={i}>
@@ -815,16 +1011,22 @@ class AddCatalog extends Component {
                             val.subModify ? " hide" : ""
                           }`}
                         >
-                          1212
+                          {val.subValue}
                         </div>
                         <Input
-                          onPressEnter={this.pressEnter}
+                          value={val.subValue}
+                          onPressEnter={() =>
+                            this.pressEnter("secondModify", index, i)
+                          }
                           onChange={e =>
                             this.catalogChange(e, "secondModify", index, i)
                           }
-                          className={`accculs-left-input${
+                          className={`video-input-common accculs-left-input${
                             val.subModify ? "" : " hide"
                           }`}
+                          ref={input =>
+                            (this[`secondModify${index}${i}`] = input)
+                          }
                         />
                       </div>
                       <Dropdown
@@ -835,10 +1037,10 @@ class AddCatalog extends Component {
                             `acccul-second-right${index}${i}`
                           )[0]
                         }
-                        overlayClassName="accul-second-right-dropdown"
+                        overlayClassName="accul-second-right-dropdown video-dropdown-component"
                       >
                         <div
-                          className={`acccul-second-right acccul-second-right${index}${i}`}
+                          className={`video-operate-component acccul-second-right acccul-second-right${index}${i}`}
                         >
                           <Icon type="ellipsis" />
                         </div>

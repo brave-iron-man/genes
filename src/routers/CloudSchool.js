@@ -1,5 +1,5 @@
 import React from "react";
-import { Route, Switch } from "react-router-dom";
+import { Route, Switch, Redirect } from "react-router-dom";
 import { asyncAnalysisComponent } from "../components/AsyncComponent";
 
 const AsyncCloudClassroom = asyncAnalysisComponent(() =>
@@ -31,6 +31,11 @@ class AnalysisRouter extends React.Component {
           component={AsyncCourseDetails}
         />
         <Route path="/cloudClassroom/video" exact component={AsyncVideoPlay} />
+        <Route
+          path="/cloudClassroom/video/:id"
+          exact
+          component={AsyncVideoPlay}
+        />
       </Switch>
     );
   }
