@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Checkbox } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
@@ -11,7 +11,8 @@ import {
   CheckboxComponent,
   SelectAnalysisComponent,
   InputAddonAnalysisComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  Transparency
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { zipiPage_data } from "../../../utils/collapseData";
@@ -61,7 +62,8 @@ class ZipiPage extends Component {
       chartSet: {
         color_name: "first_color",
         dashed: true,
-        text: true
+        text: true,
+        size: 1
       },
       themeSet: {
         main_title: "",
@@ -246,6 +248,11 @@ class ZipiPage extends Component {
     chartSet[name] = value;
     this.zipiPage();
   };
+
+  transparencyChange = debounce(value => {
+    this.state.chartSet.size = value;
+    this.zipiPage();
+  });
 
   inputChartChange = (value, obj_name, name) => {
     const { themeSet, xAxisSet, yAxisSet } = this.state;
@@ -546,7 +553,7 @@ class ZipiPage extends Component {
         return yScale(d.zi_value);
       })
       .attr("r", d => {
-        return (d.size * max_r) / max_size;
+        return (d.size * max_r * this.state.chartSet.size) / max_size;
       })
       .attr("fill", d => {
         return valueArr[chartSet.color_name][
@@ -1092,14 +1099,39 @@ class ZipiPage extends Component {
                             }
                           />
 
-                          <CheckboxComponent
-                            labelName=""
-                            checkboxName="添加文字"
-                            checked={chartSet.text}
-                            checkboxChartChange={value =>
-                              this.checkboxChartChange("text", value)
-                            }
-                            disabled={!chartSet.dashed}
+                          <div
+                            className="form-details"
+                            style={{ paddingTop: "0px" }}
+                          >
+                            <span className="form-label"></span>
+                            <div className="form-element">
+                              <Checkbox
+                                onChange={e =>
+                                  this.checkboxChartChange(
+                                    "text",
+                                    e.target.checked
+                                  )
+                                }
+                                checked={chartSet.text}
+                                disabled={!chartSet.dashed}
+                              >
+                                添加文字
+                              </Checkbox>
+                            </div>
+                          </div>
+
+                          <Transparency
+                            {...{
+                              min: 0,
+                              max: 1,
+                              step: 0.01,
+                              defaultValue: chartSet.size,
+                              onChange: this.transparencyChange,
+                              iconStyle: {
+                                marginLeft: 48
+                              },
+                              labelName: "点大小"
+                            }}
                           />
                         </div>
                       </div>
