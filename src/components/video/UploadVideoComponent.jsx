@@ -184,7 +184,8 @@ export default class UploadVideo extends Component {
     history.push({
       pathname: "/video/project",
       state: {
-        to_project: this.state.productValue
+        to_project: this.state.productValue,
+        subjectArr: this.state.subjectArr
       }
     });
   };
@@ -195,7 +196,10 @@ export default class UploadVideo extends Component {
     if (name === "nameValue") {
       if (
         value.replace(/\s/, "").length === 0 ||
-        (value.length <= 16 && value.length >= 1 && !re.test(value))
+        (value.length <= 16 &&
+          value.length >= 1 &&
+          !re.test(value) &&
+          tagRe.test(value))
       ) {
         obj.nameErr = "";
       } else {

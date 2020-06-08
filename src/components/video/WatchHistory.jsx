@@ -6,7 +6,7 @@ export default class MyCollection extends Component {
   render() {
     return (
       <Fragment>
-        <MyCollectionComponent />
+        <MyCollectionComponent type="history" />
       </Fragment>
     );
   }

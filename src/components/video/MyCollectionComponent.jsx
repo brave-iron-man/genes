@@ -1,7 +1,9 @@
 import React, { PureComponent, Component, Fragment } from "react";
-import { Checkbox } from "antd";
+import { Checkbox, message } from "antd";
 import { IconFont } from "../common/IconFontComponent";
 import { history } from "../../App";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import api from "../../fetch/cloudClass";
 import "../../style/myCollection";
 
 class List extends Component {
@@ -13,10 +15,10 @@ class List extends Component {
           <li className="mccc-ul-li" key={index}>
             <div
               className={`mcccu-li-top ${batch ? "" : " mcccu-li-top--active"}`}
-              onClick={() => route(index, time)}
+              onClick={() => route(item, index, time)}
             >
               <img
-                src={require("../../image/chart.png")}
+                src={item.surface}
                 alt="mycollection"
                 className="mcccul-top-img"
               />
@@ -25,7 +27,7 @@ class List extends Component {
                 className="mcccul-top-del"
                 onClick={e => {
                   e.stopPropagation();
-                  singleDel(index, time);
+                  singleDel(item.id, index, time);
                 }}
               >
                 <IconFont icon="icon-delete" iconClass="mcccult-del-icon" />
@@ -35,13 +37,16 @@ class List extends Component {
               </div>
               <IconFont icon="icon-video" iconClass="mcccul-top-play" />
             </div>
-            <div className="mcccu-li-title" onClick={route}>
-              1. 序列分析序列分析序列分析序列
+            <div
+              className="mcccu-li-title"
+              onClick={() => route(item, index, time)}
+            >
+              {item.video_name}
             </div>
             <div
               className={`mcccu-li-time${type === "collection" ? " hide" : ""}`}
             >
-              2020/05/12 16:03:28
+              {item.watch_time}
             </div>
           </li>
         ))}
@@ -54,53 +59,41 @@ export default class MyCollection extends Component {
     batch: false,
     select: false,
     collectionArr: [
-      {
-        checked: false
-      },
-      {
-        checked: false
-      },
-      {
-        checked: false
-      },
-      {
-        checked: false
-      },
-      {
-        checked: false
-      },
-      {
-        checked: false
-      },
-      {
-        checked: false
-      }
+      // {
+      //   checked: false
+      // },
+      // {
+      //   checked: false
+      // },
     ],
     historyArr: [
-      {
-        time: "今天",
-        arr: [
-          {
-            checked: false
-          },
-          {
-            checked: false
-          }
-        ]
-      },
-      {
-        time: "更早",
-        arr: [
-          {
-            checked: false
-          },
-          {
-            checked: false
-          }
-        ]
-      }
-    ]
+      // {
+      //   time: "今天",
+      //   arr: [
+      //     {
+      //       checked: false
+      //     },
+      //   ]
+      // },
+      // {
+      //   time: "更早",
+      //   arr: [
+      //     {
+      //       checked: false
+      //     },
+      //   ]
+      // }
+    ],
+    empty: false
   };
+
+  componentDidMount() {
+    if (this.props.type === "history") {
+      this.hisList();
+    } else {
+      this.colList();
+    }
+  }
 
   // 批量处理、取消
   batchFn = bool => {
@@ -119,6 +112,7 @@ export default class MyCollection extends Component {
       }
     }
     this.setState({
+      select: false,
       batch: bool,
       historyArr,
       collectionArr
@@ -128,6 +122,7 @@ export default class MyCollection extends Component {
   // 全选
   selectAll = () => {
     let { historyArr, collectionArr, select } = this.state;
+    console.log(select);
     select = select ? false : true;
     if (this.props.type === "collection") {
       collectionArr.forEach((item, index) => {
@@ -135,7 +130,7 @@ export default class MyCollection extends Component {
       });
     } else {
       historyArr.forEach((item, index) => {
-        historyArr.forEach((value, i) => {
+        item.arr.forEach((val, i) => {
           historyArr[index].arr[i].checked = select;
         });
       });
@@ -151,27 +146,46 @@ export default class MyCollection extends Component {
   delAll = () => {
     let { collectionArr, historyArr } = this.state;
     if (this.props.type === "collection") {
-      collectionArr = collectionArr.filter(
-        (item, index) => item.checked !== true
-      );
-    } else {
-      let arr = [...JSON.parse(JSON.stringify(historyArr))];
-      arr.forEach((item, index) => {
-        historyArr[index].arr = historyArr[index].arr.filter(
-          (value, i) => value.checked !== true
-        );
+      let arr = [];
+      collectionArr.forEach((item, index) => {
+        if (item.checked) {
+          arr.push(item.id);
+        }
       });
-      historyArr = historyArr.filter((item, index) => item.arr.length !== 0);
+      if (!arr.length) return;
+      this.delCol(arr);
+      // collectionArr = collectionArr.filter(
+      //   (item, index) => item.checked !== true
+      // );
+    } else {
+      // let arr = [...JSON.parse(JSON.stringify(historyArr))];
+      // arr.forEach((item, index) => {
+      //   historyArr[index].arr = historyArr[index].arr.filter(
+      //     (value, i) => value.checked !== true
+      //   );
+      // });
+      // historyArr = historyArr.filter((item, index) => item.arr.length !== 0);
+      let arr = [];
+      historyArr.forEach((item, index) => {
+        item.arr.forEach((val, i) => {
+          if (val.checked) {
+            arr.push(val.id);
+          }
+        });
+      });
+      if (!arr.length) return;
+      this.delHis(arr);
     }
 
-    this.setState({
-      historyArr,
-      collectionArr
-    });
+    // this.setState({
+    //   historyArr,
+    //   collectionArr
+    // });
   };
 
   // 跳转、单选
-  goRoute = (index, time) => {
+  goRoute = (params, index, time) => {
+    console.log(11);
     let { collectionArr, historyArr, select } = this.state;
     if (this.state.batch) {
       if (time) {
@@ -205,36 +219,149 @@ export default class MyCollection extends Component {
       return;
     }
     history.push({
-      pathname: "/cloudClassroom/video"
+      pathname: "/cloudClassroom/video",
+      state: {
+        ...params
+      }
     });
   };
   // 单个删除
-  singleDel = (index, time) => {
-    let { collectionArr, historyArr } = this.state;
+  singleDel = (id, index, time) => {
+    // let { collectionArr, historyArr } = this.state;
     if (time) {
-      let curIndex = historyArr.findIndex((item, i) => item.time === time);
-      historyArr[curIndex].arr.splice(index, 1);
-      historyArr = historyArr.filter((item, i) => item.arr.length !== 0);
+      this.delHis([id]);
+      // let curIndex = historyArr.findIndex((item, i) => item.time === time);
+      // historyArr[curIndex].arr.splice(index, 1);
+      // historyArr = historyArr.filter((item, i) => item.arr.length !== 0);
     } else {
-      collectionArr.splice(index, 1);
+      this.delCol([id]);
+      // collectionArr.splice(index, 1);
     }
-    this.setState({
-      historyArr,
-      collectionArr
-    });
+    // this.setState({
+    //   historyArr,
+    //   collectionArr
+    // });
+  };
+
+  // 播放历史列表
+  hisList = () => {
+    handleFetchGet(api.his_list)
+      .then(res => {
+        if (res.data.code === 2000) {
+          let historyArr = [
+            {
+              time: "今天",
+              arr: []
+            },
+            {
+              time: "更早",
+              arr: []
+            }
+          ];
+          let current = new Date().toLocaleDateString();
+          res.data.watch_list.forEach((item, index) => {
+            if (current === new Date(item.watch_time).toLocaleDateString()) {
+              historyArr[0].arr.push({
+                ...item,
+                checked: false
+              });
+            } else {
+              historyArr[1].arr.push({
+                ...item,
+                checked: false
+              });
+            }
+          });
+          historyArr = historyArr.filter((item, index) => item.arr.length > 0);
+          this.setState({
+            historyArr,
+            empty: res.data.watch_list.length ? false : true
+          });
+        } else {
+          message.error(res.data.message);
+          this.setState({
+            empty: true
+          });
+        }
+      })
+      .catch(err => {
+        this.setState({
+          empty: true
+        });
+      });
+  };
+
+  // 播放历史删除
+  delHis = arr => {
+    handleFetchPostJson(api.del_his, {
+      id_list: arr
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.hisList();
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 收藏列表
+  colList = () => {
+    handleFetchGet(api.col_list)
+      .then(res => {
+        if (res.data.code === 2000) {
+          let collectionArr = [];
+          res.data.collect_list.forEach((item, index) => {
+            collectionArr.push({
+              ...item,
+              checked: false
+            });
+          });
+          this.setState({
+            collectionArr,
+            empty: res.data.collect_list.length ? false : true
+          });
+        } else {
+          message.error(res.data.message);
+          this.setState({
+            empty: true
+          });
+        }
+      })
+      .catch(err => {
+        this.setState({
+          empty: true
+        });
+      });
+  };
+
+  // 删除收藏
+  delCol = arr => {
+    handleFetchPostJson(api.del_col, {
+      id_list: arr
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.colList();
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {});
   };
 
   render() {
-    const { collectionArr, historyArr, batch, select } = this.state;
+    const { collectionArr, historyArr, batch, select, empty } = this.state;
     const { type } = this.props;
     return (
       <div
         className={`my-collection-component${
           type === "collection"
-            ? collectionArr.length
+            ? !empty
               ? ""
               : " my-collection-component-height"
-            : historyArr.length
+            : !empty
             ? ""
             : " my-collection-component-height"
         }`}
@@ -253,10 +380,10 @@ export default class MyCollection extends Component {
           <div
             className={`mcc-content-nodata${
               type === "collection"
-                ? collectionArr.length
+                ? !empty
                   ? " hide"
                   : ""
-                : historyArr.length
+                : !empty
                 ? " hide"
                 : ""
             }`}
@@ -275,10 +402,10 @@ export default class MyCollection extends Component {
           <div
             className={`${
               type === "collection"
-                ? collectionArr.length
+                ? !empty
                   ? ""
                   : "hide"
-                : historyArr.length
+                : !empty
                 ? ""
                 : "hide"
             }`}
