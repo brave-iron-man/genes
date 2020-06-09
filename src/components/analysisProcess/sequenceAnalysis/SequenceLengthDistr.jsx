@@ -17,7 +17,7 @@ import {
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-import { customPanelStyle, plotColor, downloadImg } from "../../../utils/utils";
+import { customPanelStyle, plotColor } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
 import {
@@ -851,19 +851,29 @@ class SequentialDenoising extends Component {
       message.error("暂无数据！");
       return;
     }
-    const box = document.querySelector("#highcharts-sequence");
     if (type === "print") {
       this.chartInstance.print();
     } else {
-      downloadImg(
-        box,
-        downloadType[type].filename,
-        downloadType[type].type,
-        box.clientWidth,
-        box.clientHeight,
-        handleFetchPostJson,
-        message
-      );
+      const box = document.querySelector("#highcharts-sequence");
+      const xml = new XMLSerializer().serializeToString(box);
+      console.log(type);
+      console.log(downloadType[type]);
+      handleFetchPostJson("transformer/svg", {
+        source: xml,
+        prefix: downloadType[type].filename,
+        type: downloadType[type].type,
+        size: [box.clientWidth, box.clientHeight]
+      })
+        .then(res => {
+          if (res.data.errMsg === "ok") {
+            window.location.href = res.data.file_url;
+          } else {
+            message.error("下载失败！");
+          }
+        })
+        .catch(err => {
+          message.error("下载失败！");
+        });
       // this.chartInstance.exportChart(downloadType[type]);
     }
     // const xml = new XMLSerializer().serializeToString(box);
