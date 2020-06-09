@@ -296,7 +296,9 @@ class FlowerComponent extends Component {
       clearTimeout(this.timer);
       if (this.state.update) {
         if (this.state.chartSet.plot_mode === "flower") {
-          this.flowerUpdate();
+          if (!d3.select("#svg").empty()) {
+            this.flowerUpdate();
+          }
         } else {
           this.vennFn();
         }
@@ -642,6 +644,7 @@ class FlowerComponent extends Component {
       labelColors,
       venn_data
     } = this.state;
+    if (!venn_data.length) return;
     $("#venn-container").jvenn({
       displayMode: chartSet.plot_mode,
       displayStat: false,
@@ -684,6 +687,7 @@ class FlowerComponent extends Component {
       labelSelect,
       flower_data
     } = this.state;
+    if (!flower_data.length) return;
     let svg = d3
       .select("#flower-container")
       .append("svg")
@@ -1076,6 +1080,13 @@ class FlowerComponent extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.messages);
+            this.setState({
+              runBool: false
+            });
+            return;
+          }
           this.setState({
             recordValue: res.data.rnumber
           });
@@ -1107,6 +1118,10 @@ class FlowerComponent extends Component {
     handleFetchPostJson(processApi.venn_plot, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           let selectArr = [];
           let downloadOptions = [];
           let json_data = res.data.table.json_data;

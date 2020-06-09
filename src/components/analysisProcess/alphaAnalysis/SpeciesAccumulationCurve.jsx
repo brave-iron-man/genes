@@ -457,11 +457,12 @@ class SpeciesAccumulationCurve extends Component {
   };
 
   checkboxChartChange = value => {
-    const { chartSet } = this.state;
+    const { chartSet, boxplot_data } = this.state;
     chartSet["add_grid"] = value;
     this.setState({
       chartSet
     });
+    if (!boxplot_data.length) return;
     this.chartInstance.update({
       xAxis: {
         gridLineWidth: value ? 1 : 0
@@ -476,7 +477,7 @@ class SpeciesAccumulationCurve extends Component {
     // console.log(obj_name);
     // console.log(name);
     let params = {};
-    const { chartSet, xAxisSet } = this.state;
+    const { chartSet, xAxisSet, boxplot_data } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "type") {
@@ -521,12 +522,13 @@ class SpeciesAccumulationCurve extends Component {
       chartSet,
       xAxisSet
     });
+    if (!boxplot_data.length) return;
     this.chartInstance.update(params);
   };
 
   inputChartChange = (value, obj_name, name) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, boxplot_data } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       params = {
@@ -558,12 +560,13 @@ class SpeciesAccumulationCurve extends Component {
       xAxisSet,
       yAxisSet
     });
+    if (!boxplot_data.length) return;
     this.chartInstance.update(params);
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, boxplot_data } = this.state;
 
     if (obj_name === "themeSet") {
       type === "font"
@@ -644,12 +647,13 @@ class SpeciesAccumulationCurve extends Component {
       xAxisSet,
       yAxisSet
     });
+    if (!boxplot_data.length) return;
     this.chartInstance.update(params);
   };
 
   radioChartChange = value => {
     let params = {};
-    let { chartSet } = this.state;
+    let { chartSet, boxplot_data } = this.state;
     chartSet[chartType[chartSet.type].visible] = value;
     this.setState({
       visible: value,
@@ -674,12 +678,13 @@ class SpeciesAccumulationCurve extends Component {
         }
       ]
     };
+    if (!boxplot_data.length) return;
     this.chartInstance.update(params);
   };
 
   transparencyChange = value => {
     let params = {};
-    let { chartSet } = this.state;
+    let { chartSet, boxplot_data } = this.state;
     let color = chartSet[chartType[chartSet.type].rgba];
     let index = color.lastIndexOf(",");
     color = color.substr(0, index) + ", " + value + ")";
@@ -708,6 +713,7 @@ class SpeciesAccumulationCurve extends Component {
         }
       ]
     };
+    if (!boxplot_data.length) return;
     this.chartInstance.update(params);
   };
 
@@ -716,7 +722,7 @@ class SpeciesAccumulationCurve extends Component {
     let colors = {};
     let params = {};
     const obj = this.state;
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, boxplot_data } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -809,6 +815,7 @@ class SpeciesAccumulationCurve extends Component {
           yAxisSet
         });
         $(el).colpickHide();
+        if (!boxplot_data.length) return;
         _this.chartInstance.update(params);
       }
     });

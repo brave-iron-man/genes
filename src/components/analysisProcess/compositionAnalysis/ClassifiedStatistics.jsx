@@ -429,7 +429,7 @@ class ClassifiedStatistics extends Component {
   };
 
   selectClick = index => {
-    let { selected, selectedValue, chartSet } = this.state;
+    let { selected, selectedValue, chartSet, plotData } = this.state;
     for (let i = 0; i < selected.length; i++) {
       selected[i] = false;
     }
@@ -439,6 +439,7 @@ class ClassifiedStatistics extends Component {
       selected,
       chartSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update({
       chart: {
         inverted: index ? true : false
@@ -448,7 +449,7 @@ class ClassifiedStatistics extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     let params = {};
-    const { chartSet, xAxisSet } = this.state;
+    const { chartSet, xAxisSet, plotData } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     } else if (obj_name === "xAxisSet") {
@@ -479,6 +480,7 @@ class ClassifiedStatistics extends Component {
       chartSet,
       xAxisSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update(params);
   };
 
@@ -488,6 +490,7 @@ class ClassifiedStatistics extends Component {
     this.setState({
       chartSet
     });
+    if (!this.state.plotData.length) return;
     this.chartInstance.update({
       xAxis: {
         gridLineWidth: value ? 1 : 0
@@ -500,7 +503,7 @@ class ClassifiedStatistics extends Component {
 
   inputChartChange = (value, obj_name, name) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       params = {
@@ -542,12 +545,13 @@ class ClassifiedStatistics extends Component {
       yAxisSet,
       legendSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update(params);
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
 
     if (obj_name === "themeSet") {
       type === "font"
@@ -658,15 +662,17 @@ class ClassifiedStatistics extends Component {
       yAxisSet,
       legendSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update(params);
   };
 
   radioChartChange = value => {
-    const { legendSet } = this.state;
+    const { legendSet, plotData } = this.state;
     legendSet["legend_pos"] = value;
     this.setState({
       legendSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update({
       legend: {
         ...legendPos[value]
@@ -678,7 +684,7 @@ class ClassifiedStatistics extends Component {
     let _this = this;
     let params = {};
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -765,6 +771,7 @@ class ClassifiedStatistics extends Component {
           legendSet
         });
         $(el).colpickHide();
+        if (!plotData.length) return;
         _this.chartInstance.update(params);
       }
     });
@@ -1394,7 +1401,9 @@ class ClassifiedStatistics extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
+                          isValue={true}
                           modalTitle="标题样式"
+                          inputValue={xAxisSet.x_title}
                           bg_color={xAxisSet.x_title_color}
                           color_button={"color-button-xAxis-title"}
                           inputChartChange={value =>

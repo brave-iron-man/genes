@@ -427,15 +427,52 @@ class PcoaAnalysis extends Component {
       clearTimeout(this.timer);
       if (this.state.update) {
         if (this.state.chartSet.selectValue === "PCA") {
-          this.chartUpdate();
+          if (!d3.select(".svg-pca").empty()) {
+            this.chartUpdate();
+          }
         } else {
-          this.scatterUpdate();
+          if (!d3.select(".svg-scatter").empty()) {
+            this.scatterUpdate();
+          }
         }
       }
       this.setState({
         update: false
       });
     }, 1000);
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
   };
 
   // 图形类别
@@ -492,38 +529,6 @@ class PcoaAnalysis extends Component {
       value === "scatter" ? "block" : "none"
     );
     d3.select(".svg-pca").style("display", value === "PCA" ? "block" : "none");
-  };
-  searchChangeDebounce = debounce(value => {
-    this.searchChange(value);
-  });
-
-  searchChange = value => {
-    const arr = [];
-    searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.setState({
-      searchValue: value,
-      dataSource: arr
-    });
-  };
-
-  selectChange = (name, value) => {
-    this.setState({
-      [name]: value
-    });
-  };
-
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
-      },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
   };
 
   // 更新绘图
@@ -658,7 +663,6 @@ class PcoaAnalysis extends Component {
       startIndex,
       endIndex
     } = this.state;
-
     if (obj_name === "chartSet") {
       if (name === "color_name") {
         initialData.forEach((item, index) => {
@@ -1149,6 +1153,7 @@ class PcoaAnalysis extends Component {
 
   selectRightChange = value => {
     const { chartSet, selectLeftValue, symbolObj, selectLeftArr } = this.state;
+
     d3.selectAll(chartSet.groupClass).attr(
       "d",
       d3.symbol().type(symbolIcon[value])
@@ -2594,6 +2599,10 @@ class PcoaAnalysis extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           this.setState({
             recordValue: res.data.rnumber
           });
@@ -2632,6 +2641,10 @@ class PcoaAnalysis extends Component {
     handleFetchPostJson(processApi.oplsda_plot, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {
+          if (res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           let matrixData = res.data.table.table_data || [];
           // let sampleData = res.data.show_data || [];
           let originalMatrix = dataReorganization(matrixData);

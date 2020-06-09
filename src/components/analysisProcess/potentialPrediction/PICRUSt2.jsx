@@ -184,6 +184,9 @@ class PICRUSt2 extends Component {
             newData.push(obj);
           }
         });
+        if (res.data.err_info && res.data.err_info.messages) {
+          message.error(res.data.err_info.messages);
+        }
         this.setState({
           dataSource: newData,
           loading: false,

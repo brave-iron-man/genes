@@ -156,6 +156,7 @@ export default class UploadVideo extends Component {
   componentWillUnmount() {
     $(document).unbind("click");
   }
+
   // 单选框类
   radioFn = (name, value) => {
     this.setState({
@@ -246,7 +247,7 @@ export default class UploadVideo extends Component {
     if (params.type === "cloud") {
       this.setState({
         uploadBool: false,
-        uploadType: "yun",
+        uploadType: params.type === "cloud" ? "yun" : "local",
         reSet: true,
         uploadValue: params.path
       });
@@ -790,6 +791,8 @@ export default class UploadVideo extends Component {
               disabled={true}
               type={state ? state.type : "new"}
               value={uploadValue}
+              nameValue={nameValue}
+              introduce={introduce}
               reSetFile={this.reSetFile}
               uploadBool={uploadBool}
               selectFile={this.selectFile}

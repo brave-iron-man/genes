@@ -87,7 +87,7 @@ export default class uploadFile extends Component {
       cancelToken: this[file.uid].token
     })
       .then(res => {
-        if (res.data.code === 2000) {
+        if (res.data.code === 2000 && !res.data.result.fail_upload) {
           if (this.props.upload.homeDir) {
             if (this.props.upload.tab) {
               this.props.upload.public();

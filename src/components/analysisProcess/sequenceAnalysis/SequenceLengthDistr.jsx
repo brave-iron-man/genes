@@ -326,7 +326,7 @@ class SequentialDenoising extends Component {
   };
 
   selectClick = index => {
-    let { selected, selectedValue, chartSet } = this.state;
+    let { selected, selectedValue, chartSet, plotData } = this.state;
     for (let i = 0; i < selected.length; i++) {
       selected[i] = false;
     }
@@ -336,6 +336,7 @@ class SequentialDenoising extends Component {
       selected,
       chartSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update({
       chart: {
         inverted: index ? true : false
@@ -345,7 +346,8 @@ class SequentialDenoising extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     let params = {};
-    const { chartSet, xAxisSet } = this.state;
+    const { chartSet, xAxisSet, plotData } = this.state;
+
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     } else if (obj_name === "xAxisSet") {
@@ -373,6 +375,7 @@ class SequentialDenoising extends Component {
       chartSet,
       xAxisSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update(params);
   };
 
@@ -382,6 +385,7 @@ class SequentialDenoising extends Component {
     this.setState({
       chartSet
     });
+    if (!this.state.plotData.length) return;
     this.chartInstance.update({
       xAxis: {
         gridLineWidth: value ? 1 : 0
@@ -394,7 +398,7 @@ class SequentialDenoising extends Component {
 
   inputChartChange = (value, obj_name, name) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, plotData } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       params = {
@@ -426,13 +430,13 @@ class SequentialDenoising extends Component {
       xAxisSet,
       yAxisSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update(params);
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
-
+    const { themeSet, xAxisSet, yAxisSet, plotData } = this.state;
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet["main_title_font"] = value)
@@ -512,6 +516,7 @@ class SequentialDenoising extends Component {
       xAxisSet,
       yAxisSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update(params);
   };
 
@@ -519,7 +524,7 @@ class SequentialDenoising extends Component {
     let _this = this;
     let params = {};
     const obj = this.state;
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, plotData } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -594,6 +599,7 @@ class SequentialDenoising extends Component {
           yAxisSet
         });
         $(el).colpickHide();
+        if (!plotData.length) return;
         _this.chartInstance.update(params);
       }
     });
@@ -690,6 +696,10 @@ class SequentialDenoising extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           this.setState({
             recordValue: res.data.rnumber
           });

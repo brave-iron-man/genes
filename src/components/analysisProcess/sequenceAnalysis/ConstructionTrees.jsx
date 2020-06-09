@@ -87,7 +87,9 @@ class ConstructionTrees extends Component {
   };
   download = url => {
     if (!url) {
-      message.error("该文件不存在！");
+      message.error(
+        "ITS项目和功能基因项目，一般情况下不进行建树，因而此分析不可用！"
+      );
       return;
     } else {
       location.href = url;

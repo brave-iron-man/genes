@@ -85,10 +85,7 @@ instance.interceptors.response.use(
         // history.push({
         //   pathname: "/login"
         // });
-      } else if (
-        error.response.status === 404 ||
-        error.response.status === 403
-      ) {
+      } else if (error.response.status === 404) {
         history.push({
           pathname: "/sportContainer"
         });
@@ -96,10 +93,10 @@ instance.interceptors.response.use(
       // 返回 response 里的错误信息
       return error.response;
     } else {
-      storageDel("token");
-      history.push({
-        pathname: "/sportContainer"
-      });
+      // storageDel("token");
+      // history.push({
+      //   pathname: "/sportContainer"
+      // });
     }
   }
 );

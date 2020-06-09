@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-05-27 13:09:43
+ * @Last Modified time: 2020-06-09 16:23:44
  */
 
 import React, { Component } from "react";
@@ -22,7 +22,7 @@ import {
   IconFont,
   IconFontSymbol
 } from "../../components/common/IconFontComponent";
-import { fileType, interacteRouter } from "../../utils/utils";
+import { fileType, interacteRouter, forbidFile } from "../../utils/utils";
 import "../../style/projectDetail";
 
 // 面包屑内容
@@ -1080,6 +1080,9 @@ export default class ProjectDetail extends Component {
                     if (file.size / 1024 / 1024 > 100) {
                       message.error("上传文件不能超过100M！");
                       return false;
+                    } else if (forbidFile.test(file.name)) {
+                      message.error("暂不支持该格式文件上传！");
+                      return false;
                     }
                   },
                   customRequest: ({
@@ -1099,11 +1102,15 @@ export default class ProjectDetail extends Component {
                     handleFetchPostJson(api.upload_userfile, formData)
                       .then(res => {
                         if (res.data.code === 2000) {
-                          message.success("上传成功！");
-                          if (this.state.path) {
-                            this.getFileinfo();
+                          if (res.data.result.fail_upload) {
+                            message.error("上传失败，请重新上传！");
                           } else {
-                            this.projectAnalysisFile();
+                            message.success("上传成功！");
+                            if (this.state.path) {
+                              this.getFileinfo();
+                            } else {
+                              this.projectAnalysisFile();
+                            }
                           }
                         } else {
                           message.error(res.data.message);

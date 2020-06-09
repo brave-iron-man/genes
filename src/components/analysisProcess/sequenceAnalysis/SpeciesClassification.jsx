@@ -405,7 +405,7 @@ class SpeciesClassification extends Component {
   };
 
   selectClick = index => {
-    let { selected, selectedValue, chartSet } = this.state;
+    let { selected, selectedValue, chartSet, plotData } = this.state;
     for (let i = 0; i < selected.length; i++) {
       selected[i] = false;
     }
@@ -415,6 +415,7 @@ class SpeciesClassification extends Component {
       selected,
       chartSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update({
       chart: {
         inverted: index ? true : false
@@ -424,7 +425,7 @@ class SpeciesClassification extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     let params = {};
-    const { chartSet, xAxisSet } = this.state;
+    const { chartSet, xAxisSet, plotData } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     } else if (obj_name === "xAxisSet") {
@@ -455,6 +456,7 @@ class SpeciesClassification extends Component {
       chartSet,
       xAxisSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update(params);
   };
 
@@ -464,6 +466,7 @@ class SpeciesClassification extends Component {
     this.setState({
       chartSet
     });
+    if (!this.state.plotData.length) return;
     this.chartInstance.update({
       xAxis: {
         gridLineWidth: value ? 1 : 0
@@ -476,7 +479,7 @@ class SpeciesClassification extends Component {
 
   inputChartChange = (value, obj_name, name) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       params = {
@@ -518,12 +521,13 @@ class SpeciesClassification extends Component {
       yAxisSet,
       legendSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update(params);
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
 
     if (obj_name === "themeSet") {
       type === "font"
@@ -634,15 +638,17 @@ class SpeciesClassification extends Component {
       yAxisSet,
       legendSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update(params);
   };
 
   radioChartChange = value => {
-    const { legendSet } = this.state;
+    const { legendSet, plotData } = this.state;
     legendSet["legend_pos"] = value;
     this.setState({
       legendSet
     });
+    if (!plotData.length) return;
     this.chartInstance.update({
       legend: {
         ...legendPos[value]
@@ -654,7 +660,7 @@ class SpeciesClassification extends Component {
     let _this = this;
     let params = {};
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -741,6 +747,7 @@ class SpeciesClassification extends Component {
           legendSet
         });
         $(el).colpickHide();
+        if (!plotData.length) return;
         _this.chartInstance.update(params);
       }
     });

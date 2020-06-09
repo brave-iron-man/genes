@@ -375,7 +375,8 @@ class PcoaAnalysis extends Component {
       stress: true,
       stressValue: "",
       centerTab: "firstTab",
-      isFold: false
+      isFold: false,
+      isTree: true
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -390,6 +391,7 @@ class PcoaAnalysis extends Component {
       },
       "origin"
     );
+    this.methodsFn();
     $(window).bind("resize", this.resizeFn);
   }
 
@@ -1898,6 +1900,7 @@ class PcoaAnalysis extends Component {
       chartSet,
       checkedArr
     } = this.state;
+    if (!initialData.length) return;
     let container = d3.select("#pcoa-container");
     let svg = container
       .append("svg")
@@ -2041,6 +2044,13 @@ class PcoaAnalysis extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            this.setState({
+              runBool: false
+            });
+            return;
+          }
           this.setState({
             recordValue: res.data.rnumber
           });
@@ -2079,6 +2089,10 @@ class PcoaAnalysis extends Component {
     handleFetchPostJson(processApi.nmds_plot, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           let matrixData = res.data.show_data || [];
           let sampleData = res.data.table.table_data || [];
           let originalMatrix = dataReorganization(matrixData);
@@ -2174,6 +2188,39 @@ class PcoaAnalysis extends Component {
       });
   };
 
+  // 距离算法内容判断
+  methodsFn = () => {
+    handleFetchPostJson(processApi.tree, {
+      project_id: this.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        let isTreeArr = [];
+        res.data.table.forEach(item => {
+          if (item.name === "unrooted_tree.tre" && item.url !== null) {
+            isTreeArr.push(item.name);
+          }
+          if (item.name === "rooted_tree.tre" && item.url !== null) {
+            isTreeArr.push(item.name);
+          }
+        });
+
+        if (
+          isTreeArr.indexOf("unrooted_tree.tre") !== -1 &&
+          isTreeArr.indexOf("rooted_tree.tre") !== -1
+        ) {
+          this.setState({
+            isTree: true
+          });
+        } else {
+          this.setState({
+            isTree: false
+          });
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
   // 保留分析设置参数
   saveAnalysisSet = params => {
     if (!params) return;
@@ -2284,7 +2331,8 @@ class PcoaAnalysis extends Component {
       dimension,
       stress,
       centerTab,
-      runBool
+      runBool,
+      isTree
     } = this.state;
     const menu = (
       <Menu>
@@ -2481,12 +2529,16 @@ class PcoaAnalysis extends Component {
                     <div style={{ marginTop: 15 }}>
                       <SelectAnalysisComponent
                         value={method}
-                        selectOptionsArr={[
-                          "weighted_unifrac",
-                          "jaccard",
-                          "unweighted_unifrac",
-                          "bray_curtis"
-                        ]}
+                        selectOptionsArr={
+                          isTree
+                            ? [
+                                "weighted_unifrac",
+                                "jaccard",
+                                "unweighted_unifrac",
+                                "bray_curtis"
+                              ]
+                            : ["jaccard", "bray_curtis"]
+                        }
                         labelName="距离算法"
                         selectChange={value =>
                           this.selectChange("method", value)

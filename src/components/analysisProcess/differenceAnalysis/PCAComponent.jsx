@@ -425,9 +425,13 @@ class PcoaAnalysis extends Component {
       clearTimeout(this.timer);
       if (this.state.update) {
         if (this.state.chartSet.selectValue === "PCA") {
-          this.chartUpdate();
+          if (!d3.select(".svg-pca").empty()) {
+            this.chartUpdate();
+          }
         } else {
-          this.scatterUpdate();
+          if (!d3.select(".svg-scatter").empty()) {
+            this.scatterUpdate();
+          }
         }
       }
       this.setState({
@@ -664,7 +668,6 @@ class PcoaAnalysis extends Component {
       startIndex,
       endIndex
     } = this.state;
-
     if (obj_name === "chartSet") {
       if (name === "color_name") {
         initialData.forEach((item, index) => {
@@ -2091,6 +2094,7 @@ class PcoaAnalysis extends Component {
       chartSet,
       checkedArr
     } = this.state;
+    if (!initialData.length) return;
     let container = d3.select("#pcoa-container");
     let svg = container
       .append("svg")
@@ -2194,7 +2198,8 @@ class PcoaAnalysis extends Component {
 
   // 画散点图
   drawScatter = () => {
-    const { width, height } = this.state;
+    const { width, height, taxaScore } = this.state;
+    if (!taxaScore.length) return;
     let svg = d3
       .select("#pcoa-container")
       .append("svg")
@@ -2597,6 +2602,13 @@ class PcoaAnalysis extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            this.setState({
+              runBool: false
+            });
+            return;
+          }
           this.setState({
             recordValue: res.data.rnumber
           });
@@ -2635,6 +2647,10 @@ class PcoaAnalysis extends Component {
     handleFetchPostJson(processApi.pca_plot, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           let matrixData = res.data.table.table_data || [];
           // let sampleData = res.data.show_data || [];
           let taxaData = res.data.table.taxa_score || [];

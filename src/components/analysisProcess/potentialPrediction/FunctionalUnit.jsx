@@ -413,7 +413,7 @@ class FunctionalUnit extends Component {
             recordArr: recordArr,
             originRecord: record
           });
-        } else {
+        } else if (res.data.code !== 4004) {
           message.error(res.data.message);
         }
       })
@@ -431,7 +431,7 @@ class FunctionalUnit extends Component {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
-      if (this.state.update) {
+      if (this.state.update && !d3.select(".svg-pca").empty()) {
         this.chartUpdate();
       }
       this.setState({
@@ -2103,6 +2103,10 @@ class FunctionalUnit extends Component {
     handleFetchPostJson(processApi.fun_plot, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           let matrixData = res.data.show_data || [];
           let sampleData = res.data.table.table_data || [];
           let originalMatrix = dataReorganization(matrixData);

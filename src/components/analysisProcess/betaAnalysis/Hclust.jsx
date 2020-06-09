@@ -178,7 +178,8 @@ class Hclust extends Component {
       resultArr: [],
       dm: "bray_curtis",
       method: "average",
-      taxa: "genus"
+      taxa: "genus",
+      isTree: true
     };
 
     this.project_id =
@@ -190,6 +191,7 @@ class Hclust extends Component {
     this.hclustRecord({
       project_id: this.project_id
     });
+    this.methodsFn();
   }
   componentWillUnmount() {
     removeColPickMethod();
@@ -596,8 +598,43 @@ class Hclust extends Component {
       });
   };
 
+  // 更新
   updateChart = () => {
     this.hclusPlot();
+  };
+
+  // 距离算法内容判断
+  methodsFn = () => {
+    handleFetchPostJson(processApi.tree, {
+      project_id: this.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        let isTreeArr = [];
+        res.data.table.forEach(item => {
+          if (item.name === "unrooted_tree.tre" && item.url !== null) {
+            isTreeArr.push(item.name);
+          }
+          if (item.name === "rooted_tree.tre" && item.url !== null) {
+            isTreeArr.push(item.name);
+          }
+        });
+
+        if (
+          isTreeArr.indexOf("unrooted_tree.tre") !== -1 &&
+          isTreeArr.indexOf("rooted_tree.tre") !== -1
+        ) {
+          this.setState({
+            isTree: true
+          });
+        } else {
+          this.setState({
+            isTree: false
+          });
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
   // 保留分析设置参数
@@ -678,7 +715,8 @@ class Hclust extends Component {
       legendSet,
       img_data,
       runBool,
-      updateBool
+      updateBool,
+      isTree
     } = this.state;
 
     return (
@@ -833,12 +871,16 @@ class Hclust extends Component {
                     <div style={{ marginTop: 15 }}>
                       <SelectAnalysisComponent
                         value={dm}
-                        selectOptionsArr={[
-                          "jaccard",
-                          "bray_curtis",
-                          "unweighted_unifrac",
-                          "weighted_unifrac"
-                        ]}
+                        selectOptionsArr={
+                          isTree
+                            ? [
+                                "weighted_unifrac",
+                                "jaccard",
+                                "unweighted_unifrac",
+                                "bray_curtis"
+                              ]
+                            : ["jaccard", "bray_curtis"]
+                        }
                         labelName="距离算法"
                         selectChange={value => this.selectChange("dm", value)}
                         isValue={true}

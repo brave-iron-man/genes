@@ -11,12 +11,14 @@ import {
   Tooltip,
   Popover
 } from "antd";
+import axios from "axios";
 import $ from "jquery";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import UploadCover from "./../common/UploadCover";
 import CloudFileVideo from "../common/CloudFileVideo";
+import api from "../../fetch/cloudClass";
+import { handleFetchPostJson } from "../../request/request";
 import "../../style/videoComponent";
-import { coloArr } from "../common/analysisCommon/FormComponent";
 const { TextArea } = Input;
 const { Option } = Select;
 const numberRe = /^[0-9]+$/;
@@ -82,6 +84,15 @@ class VideoInputUpload extends Component {
   state = {
     visible: false
   };
+  uploader = null;
+
+  componentDidMount() {
+    if (!$(".script").length) {
+      $("body").append(
+        `<script class="script" src="https://genescloud.cn/web/src/video_js/es6-promise.min.js"></script><script class="script" src="https://genescloud.cn/web/src/video_js/aliyun-upload-sdk-1.5.0.min.js"></script><script class="script" src="https://genescloud.cn/web/src/video_js/aliyun-oss-sdk-5.3.1.min.js"></script>`
+      );
+    }
+  }
   fileTab = (index, path) => {
     let { visible } = this.state;
     this.setState({
@@ -94,6 +105,195 @@ class VideoInputUpload extends Component {
       });
     }
   };
+
+  // 上传文件
+  fileChange = e => {
+    let file = e.target.files[0];
+    let arr = file && file.split(".");
+    if (!file) {
+      message.error("请先选择需要上传的文件！");
+      return;
+    } else if (!(arr.length && arr[arr.length - 1] === "mp4")) {
+      message.error("仅支持mp4视频！");
+      return;
+    } else if (file.size / 1024 / 1024 / 1024 > 2) {
+      message.error("单个视频最大不超过2G！");
+      return;
+    }
+    var userData = '{"Vod":{}}';
+    if (this.uploader) {
+      this.uploader.stopUpload();
+    }
+    this.uploader = this.createUploader();
+    this.uploader.addFile(file, null, null, null, userData);
+    this.uploader.startUpload();
+    // this.form.reset();
+  };
+
+  // 创建上传方法
+  createUploader = types => {
+    let uploader = new AliyunUpload.Vod({
+      timeout: 60000,
+      partSize: 1048576,
+      parallel: 5,
+      retryCount: 3,
+      retryDuration: 2,
+      region: "cn-shanghai",
+      userId: "1260213245391480",
+      // 添加文件成功
+      addFileSuccess: uploadInfo => {
+        console.log("addFileSuccess: " + uploadInfo.file.name);
+      },
+      // 开始上传
+      onUploadstarted: uploadInfo => {
+        // 如果是 UploadAuth 上传方式, 需要调用 uploader.setUploadAuthAndAddress 方法
+        // 如果是 UploadAuth 上传方式, 需要根据 uploadInfo.videoId是否有值，调用点播的不同接口获取uploadauth和uploadAddress
+        // 如果 uploadInfo.videoId 有值，调用刷新视频上传凭证接口，否则调用创建视频上传凭证接口
+        // 注意: 这里是测试 demo 所以直接调用了获取 UploadAuth 的测试接口, 用户在使用时需要判断 uploadInfo.videoId 存在与否从而调用 openApi
+        // 如果 uploadInfo.videoId 存在, 调用 刷新视频上传凭证接口(https://help.aliyun.com/document_detail/55408.html)
+        // 如果 uploadInfo.videoId 不存在,调用 获取视频上传地址和凭证接口(https://help.aliyun.com/document_detail/55407.html)
+        // if (!uploadInfo.videoId) {
+        //   console.log(uploadInfo);
+        // let createUrl =
+        //   "https://demo-vod.cn-shanghai.aliyuncs.com/voddemo/CreateUploadVideo?Title=testvod1&FileName=aa.mp4&BusinessType=vodai&TerminalType=pc&DeviceModel=iPhone9,2&UUID=59ECA-4193-4695-94DD-7E1247288&AppVersion=1.0.0&VideoId=5bfcc7864fc14b96972842172207c9e6";
+        // axios.get(createUrl).then(({ data }) => {
+        //   let uploadAuth = data.UploadAuth;
+        //   let uploadAddress = data.UploadAddress;
+        //   let videoId = data.VideoId;
+        // uploader.setUploadAuthAndAddress(
+        //   uploadInfo,
+        //   uploadAuth,
+        //   uploadAddress,
+        //   videoId
+        // );
+        // });
+        handleFetchPostJson(api.js_auth, {
+          video_name: "11",
+          file_name: uploadInfo.file.name,
+          video_intro: "22"
+        })
+          .then(({ data }) => {
+            if (data.code === 2000 && data.upload_auth.UploadAuth) {
+              uploader.setUploadAuthAndAddress(
+                uploadInfo,
+                data.upload_auth.UploadAuth,
+                data.upload_auth.UploadAddress,
+                data.upload_auth.VideoId
+              );
+            } else {
+              if (data.code === 2000) {
+                message.error("获取上传地址和凭证失败！");
+              } else {
+                message.error(res.data.message);
+              }
+            }
+          })
+          .catch(err => {});
+        console.log(
+          "onUploadStarted:" +
+            uploadInfo.file.name +
+            ", endpoint:" +
+            uploadInfo.endpoint +
+            ", bucket:" +
+            uploadInfo.bucket +
+            ", object:" +
+            uploadInfo.object
+        );
+        // } else {
+        // 如果videoId有值，根据videoId刷新上传凭证
+        // https://help.aliyun.com/document_detail/55408.html?spm=a2c4g.11186623.6.630.BoYYcY
+        // let refreshUrl =
+        //   "https://demo-vod.cn-shanghai.aliyuncs.com/voddemo/RefreshUploadVideo?BusinessType=vodai&TerminalType=pc&DeviceModel=iPhone9,2&UUID=59ECA-4193-4695-94DD-7E1247288&AppVersion=1.0.0&Title=haha1&FileName=xxx.mp4&VideoId=" +
+        //   uploadInfo.videoId;
+        // axios.get(refreshUrl).then(({ data }) => {
+        //   let uploadAuth = data.UploadAuth;
+        //   let uploadAddress = data.UploadAddress;
+        //   let videoId = data.VideoId;
+        //   uploader.setUploadAuthAndAddress(
+        //     uploadInfo,
+        //     uploadAuth,
+        //     uploadAddress,
+        //     videoId
+        //   );
+        // });
+        // }
+      },
+      // 文件上传成功
+      onUploadSucceed: uploadInfo => {
+        console.log(
+          "onUploadSucceed: " +
+            uploadInfo.file.name +
+            ", endpoint:" +
+            uploadInfo.endpoint +
+            ", bucket:" +
+            uploadInfo.bucket +
+            ", object:" +
+            uploadInfo.object
+        );
+      },
+      // 文件上传失败
+      onUploadFailed: (uploadInfo, code, message) => {
+        message.error("文件上传失败！");
+        console.log(
+          "onUploadFailed: file:" +
+            uploadInfo.file.name +
+            ",code:" +
+            code +
+            ", message:" +
+            message
+        );
+      },
+      // 取消文件上传
+      onUploadCanceled: (uploadInfo, code, message) => {
+        message.error("取消文件上传！");
+        console.log(
+          "Canceled file: " +
+            uploadInfo.file.name +
+            ", code: " +
+            code +
+            ", message:" +
+            message
+        );
+      },
+      // 文件上传进度，单位：字节, 可以在这个函数中拿到上传进度并显示在页面上
+      onUploadProgress: (uploadInfo, totalSize, progress) => {
+        console.log(
+          "onUploadProgress:file:" +
+            uploadInfo.file.name +
+            ", fileSize:" +
+            totalSize +
+            ", percent:" +
+            Math.ceil(progress * 100) +
+            "%"
+        );
+        // let progressPercent = Math.ceil(progress * 100);
+        // self.authProgress = progressPercent
+      },
+      // 上传凭证超时
+      onUploadTokenExpired: uploadInfo => {
+        message.error("上传凭证超时！");
+        // 上传大文件超时, 如果是上传方式一即根据 UploadAuth 上传时
+        // 需要根据 uploadInfo.videoId 调用刷新视频上传凭证接口(https://help.aliyun.com/document_detail/55408.html)重新获取 UploadAuth
+        // 然后调用 resumeUploadWithAuth 方法, 这里是测试接口, 所以我直接获取了 UploadAuth
+        // let refreshUrl =
+        //   "https://demo-vod.cn-shanghai.aliyuncs.com/voddemo/RefreshUploadVideo?BusinessType=vodai&TerminalType=pc&DeviceModel=iPhone9,2&UUID=59ECA-4193-4695-94DD-7E1247288&AppVersion=1.0.0&Title=haha1&FileName=xxx.mp4&VideoId=" +
+        //   uploadInfo.videoId;
+        // axios.get(refreshUrl).then(({ data }) => {
+        //   let uploadAuth = data.UploadAuth;
+        //   uploader.resumeUploadWithAuth(uploadAuth);
+        //   console.log(
+        //     "upload expired and resume upload with uploadauth " + uploadAuth
+        //   );
+        // });
+      },
+      // 全部文件上传结束
+      onUploadEnd: uploadInfo => {
+        console.log("onUploadEnd: uploaded all the files");
+      }
+    });
+    return uploader;
+  };
+
   render() {
     const {
       labelName,
@@ -108,7 +308,9 @@ class VideoInputUpload extends Component {
       uploadBool,
       type,
       disabled,
-      reSetFile
+      reSetFile,
+      nameValue,
+      introduce
     } = this.props;
     let { visible } = this.state;
     const valueObj = defaultBool ? { defaultValue: value } : { value: value };
@@ -142,6 +344,28 @@ class VideoInputUpload extends Component {
                   style={{ fontSize: 46 }}
                 />
                 <div className="viuaft-left-txt">本地上传</div>
+                <form ref={form => (this.form = form)}>
+                  <label
+                    className="viuaft-left-input"
+                    onClick={() => {
+                      if (!nameValue) {
+                        message.warn("请填写视频名称！");
+                      } else if (!introduce) {
+                        message.warn("请填写视频介绍！");
+                      }
+                    }}
+                  >
+                    <input
+                      type="file"
+                      name="file"
+                      accept="video/mp4"
+                      style={{ display: "none" }}
+                      onChange={e => this.fileChange(e)}
+                      className="viuaft-left-input"
+                      disabled={!nameValue || !introduce ? true : false}
+                    />
+                  </label>
+                </form>
               </div>
               <div className="viuaf-top-right" onClick={this.fileTab}>
                 <IconFontSymbol
@@ -377,12 +601,17 @@ class VideoCover extends Component {
                   <input
                     type="file"
                     name="file"
+                    accept="image/png, image/jpeg"
                     className="vccc-own-input"
                     style={{ display: "none" }}
                     onChange={e => {
-                      console.log(e.target.files[0]);
+                      let file = e.target.files[0];
+                      if (!file) {
+                        message.error("请先选择需要上传的图片！");
+                        return;
+                      }
                       let reader = new FileReader();
-                      reader.readAsDataURL(e.target.files[0]);
+                      reader.readAsDataURL(file);
                       reader.onload = event => {
                         let image = new Image();
                         image.src = event.target.result;
