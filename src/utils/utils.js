@@ -467,7 +467,15 @@ export const groupTranform = params => {
   return arr;
 };
 
-export const downloadImg = (box, prefix, type, width, height, method) => {
+export const downloadImg = (
+  box,
+  prefix,
+  type,
+  width,
+  height,
+  method,
+  message
+) => {
   const xml = new XMLSerializer().serializeToString(box);
   method("transformer/svg", {
     source: xml,

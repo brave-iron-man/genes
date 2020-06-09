@@ -861,7 +861,8 @@ class SequentialDenoising extends Component {
         downloadType[type].type,
         box.clientWidth,
         box.clientHeight,
-        handleFetchPostJson
+        handleFetchPostJson,
+        message
       );
       // this.chartInstance.exportChart(downloadType[type]);
     }
