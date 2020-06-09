@@ -17,7 +17,7 @@ import {
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-import { customPanelStyle, plotColor } from "../../../utils/utils";
+import { customPanelStyle, plotColor, downloadImg } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
 import {
@@ -851,11 +851,37 @@ class SequentialDenoising extends Component {
       message.error("暂无数据！");
       return;
     }
+    const box = document.querySelector("#highcharts-sequence");
     if (type === "print") {
       this.chartInstance.print();
     } else {
-      this.chartInstance.exportChart(downloadType[type]);
+      downloadImg(
+        box,
+        downloadType[type].filename,
+        downloadType[type].type,
+        box.clientWidth,
+        box.clientHeight,
+        handleFetchPostJson
+      );
+      // this.chartInstance.exportChart(downloadType[type]);
     }
+    // const xml = new XMLSerializer().serializeToString(box);
+    // handleFetchPostJson("transformer/svg", {
+    //   source: xml,
+    //   prefix: "距离矩阵与PCoA分析",
+    //   type: type,
+    //   size: [width, height]
+    // })
+    //   .then(res => {
+    //     if (res.data.errMsg === "ok") {
+    //       window.location.href = res.data.file_url;
+    //     } else {
+    //       message.error("下载失败！");
+    //     }
+    //   })
+    //   .catch(err => {
+    //     message.error("下载失败！");
+    //   });
   };
   // 新建分组方案回调
   createPlan = () => {

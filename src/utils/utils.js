@@ -135,7 +135,7 @@ export const colorPrefix = str => {
 };
 
 //localStorage保存和获取
-export const storageFn = function (key, value) {
+export const storageFn = function(key, value) {
   if (key && value) {
     if (typeof key != "string") {
       key = key.toString();
@@ -153,7 +153,7 @@ export const storageFn = function (key, value) {
 };
 
 //localStorage移除
-export const storageDel = function (key) {
+export const storageDel = function(key) {
   if (!key) return;
   if (typeof key != "string") {
     key = key.toString();
@@ -465,4 +465,24 @@ export const groupTranform = params => {
   });
   // console.log(arr);
   return arr;
+};
+
+export const downloadImg = (box, prefix, type, width, height, method) => {
+  const xml = new XMLSerializer().serializeToString(box);
+  method("transformer/svg", {
+    source: xml,
+    prefix: prefix,
+    type: type,
+    size: [width, height]
+  })
+    .then(res => {
+      if (res.data.errMsg === "ok") {
+        window.location.href = res.data.file_url;
+      } else {
+        message.error("下载失败！");
+      }
+    })
+    .catch(err => {
+      message.error("下载失败！");
+    });
 };
