@@ -168,7 +168,9 @@ class ClassificationAnalysis extends Component {
             height: clientHeight * 0.78
           },
           () => {
-            this.drawChart();
+            if (!this.state.message_tip) {
+              this.drawChart();
+            }
           }
         );
       }
@@ -181,7 +183,9 @@ class ClassificationAnalysis extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        if (!this.state.message_tip) {
+          this.resizeChange();
+        }
       }
     );
   };
@@ -1111,7 +1115,8 @@ class ClassificationAnalysis extends Component {
       });
     });
 
-    if (top > 50) {
+    var preg = /^[0-9]+$/;
+    if (!preg.exec(top) || top > 50 || top <= 0) {
       message.warn("丰度取值应该在[1,50]之间的整数");
       return;
     }
@@ -1508,6 +1513,7 @@ class ClassificationAnalysis extends Component {
                       inputAnalysisChange={this.inputAnalysisChange}
                       labelName="丰度取值"
                       tipContents="展示相对丰度最高的n个物种，其余物种的相对丰度合并，并归为Others。"
+                      placeholder="[1,50] 正整数"
                     />
                     {/* <RadioAnalysisComponent
                       labelName="柱形排序"
