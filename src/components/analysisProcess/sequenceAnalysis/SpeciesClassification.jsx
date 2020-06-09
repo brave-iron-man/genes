@@ -848,6 +848,13 @@ class SpeciesClassification extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            this.setState({
+              runBool: false
+            });
+            return;
+          }
           this.setState({
             recordValue: res.data.rnumber
           });
@@ -902,6 +909,10 @@ class SpeciesClassification extends Component {
     handleFetchPostJson(processApi.annotate_plot, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           let table_data = res.data.table.table_data || [];
           let originalResponse = dataReorganization(table_data);
           this.setState(

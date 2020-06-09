@@ -2087,6 +2087,7 @@ class PcoaAnalysis extends Component {
       chartSet,
       checkedArr
     } = this.state;
+    if (!initialData.length) return;
     let container = d3.select("#pcoa-container");
     let svg = container
       .append("svg")
@@ -2196,7 +2197,8 @@ class PcoaAnalysis extends Component {
 
   // 画散点图
   drawScatter = () => {
-    const { width, height } = this.state;
+    const { width, height, taxaScore } = this.state;
+    if (!taxaScore.length) return;
     let svg = d3
       .select("#pcoa-container")
       .append("svg")

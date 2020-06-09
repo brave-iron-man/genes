@@ -494,8 +494,10 @@ class FunctionalUnit extends Component {
       checkedArr,
       themeSet,
       width,
-      height
+      height,
+      initialData
     } = this.state;
+    if (!initialData.length)return;
     this.processData();
     // 画X轴
     d3.select(".xAxis-pca")
@@ -1903,7 +1905,8 @@ class FunctionalUnit extends Component {
   };
   // 画图
   drawPCA = () => {
-    let { height } = this.state;
+    let { height, initialData } = this.state;
+    if (!initialData.length)return;
     let container = d3.select("#pcoa-container");
     let svg = container
       .append("svg")

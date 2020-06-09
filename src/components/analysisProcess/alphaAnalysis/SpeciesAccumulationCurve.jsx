@@ -390,6 +390,10 @@ class SpeciesAccumulationCurve extends Component {
         if (res && res.data.code === 2000) {
           let table = res.data.table.replace(/NaN/g, null);
           let tableObj = JSON.parse(table);
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           // let table_data = res.data.xls.show_data || [];
           // let originalResponse = dataReorganization(table_data);
           this.setState(
@@ -903,6 +907,13 @@ class SpeciesAccumulationCurve extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            this.setState({
+              runBool: false
+            });
+            message.error(res.data.table.messages);
+            return;
+          }
           this.setState({
             recordValue: res.data.rnumber
           });

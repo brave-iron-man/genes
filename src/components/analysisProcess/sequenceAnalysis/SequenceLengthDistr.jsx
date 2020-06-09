@@ -698,6 +698,9 @@ class SequentialDenoising extends Component {
         if (res && res.data.code === 2000) {
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
+            this.setState({
+              runBool: false
+            });
             return;
           }
           this.setState({
@@ -759,6 +762,10 @@ class SequentialDenoising extends Component {
     handleFetchPostJson(processApi.sequence, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           let table_data = res.data.table.table_data || [];
           let originalResponse = dataReorganization(table_data);
           if (type && this.propertion) {

@@ -873,6 +873,13 @@ class ClassifiedStatistics extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            this.setState({
+              runBool: false
+            });
+            message.error(res.data.table.messages);
+            return;
+          }
           this.setState({
             recordValue: res.data.rnumber
           });
@@ -927,6 +934,10 @@ class ClassifiedStatistics extends Component {
     handleFetchPostJson(processApi.taxa_stats_plot, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {
+          if (res.data.table && res.data.table.messages) {
+            message.error(res.data.table.messages);
+            return;
+          }
           let table_data = res.data.table.table_data || [];
           let originalResponse = dataReorganization(table_data);
           this.setState(
