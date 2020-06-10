@@ -1178,6 +1178,7 @@ class FlowerComponent extends Component {
           this.setState(
             state => ({
               reSet: true,
+              freq: res.data.freq,
               chartSet: {
                 ...chartSet,
                 plot_mode: json_data.venn_data.length
