@@ -847,22 +847,24 @@ class SequentialDenoising extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    if (!this.state.dataSource.length) {
+    if (!this.state.plotData.length) {
       message.error("暂无数据！");
       return;
     }
     if (type === "print") {
       this.chartInstance.print();
     } else {
-      const box = document.querySelector("#highcharts-sequence");
-      const xml = new XMLSerializer().serializeToString(box);
-      console.log(type);
-      console.log(downloadType[type]);
+      const svg = document.querySelector(".highcharts-root");
+      const width = svg.clientWidth;
+      const height = svg.clientHeight;
+      const prefix = downloadType[type].filename;
+      const imgType = downloadType[type].type;
+      const xml = new XMLSerializer().serializeToString(svg);
       handleFetchPostJson("transformer/svg", {
         source: xml,
-        prefix: downloadType[type].filename,
-        type: downloadType[type].type,
-        size: [box.clientWidth, box.clientHeight]
+        prefix: prefix,
+        type: imgType,
+        size: [width, height]
       })
         .then(res => {
           if (res.data.errMsg === "ok") {
@@ -876,23 +878,6 @@ class SequentialDenoising extends Component {
         });
       // this.chartInstance.exportChart(downloadType[type]);
     }
-    // const xml = new XMLSerializer().serializeToString(box);
-    // handleFetchPostJson("transformer/svg", {
-    //   source: xml,
-    //   prefix: "距离矩阵与PCoA分析",
-    //   type: type,
-    //   size: [width, height]
-    // })
-    //   .then(res => {
-    //     if (res.data.errMsg === "ok") {
-    //       window.location.href = res.data.file_url;
-    //     } else {
-    //       message.error("下载失败！");
-    //     }
-    //   })
-    //   .catch(err => {
-    //     message.error("下载失败！");
-    //   });
   };
   // 新建分组方案回调
   createPlan = () => {
