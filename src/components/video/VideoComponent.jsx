@@ -168,9 +168,9 @@ class VideoInputUpload extends Component {
         // );
         // });
         handleFetchPostJson(api.js_auth, {
-          video_name: "11",
+          video_name: this.props.nameValue,
           file_name: uploadInfo.file.name,
-          video_intro: "22"
+          video_intro: this.props.introduce
         })
           .then(({ data }) => {
             if (data.code === 2000 && data.upload_auth.UploadAuth) {

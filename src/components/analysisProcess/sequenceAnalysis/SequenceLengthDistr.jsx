@@ -858,33 +858,32 @@ class SequentialDenoising extends Component {
       if (!svg) return;
       const width = svg.clientWidth;
       const height = svg.clientHeight;
-      downloadImg(
-        svg,
-        "序列长度分布",
-        type,
-        width,
-        height,
-        handleFetchPostJson
-      );
-      // (el, prefix, type, width, height, method)
+      // downloadImg(
+      //   svg,
+      //   "序列长度分布",
+      //   type,
+      //   width,
+      //   height,
+      //   handleFetchPostJson
+      // );
       // const prefix = downloadType[type].filename;
-      // const xml = new XMLSerializer().serializeToString(svg);
-      // handleFetchPostJson("transformer/svg", {
-      //   source: xml,
-      //   prefix: prefix,
-      //   type: type,
-      //   size: [width, height]
-      // })
-      //   .then(res => {
-      //     if (res.data.errMsg === "ok") {
-      //       window.location.href = res.data.file_url;
-      //     } else {
-      //       message.error("下载失败！");
-      //     }
-      //   })
-      //   .catch(err => {
-      //     message.error("下载失败！");
-      //   });
+      const xml = new XMLSerializer().serializeToString(svg);
+      handleFetchPostJson("transformer/svg", {
+        source: xml,
+        prefix: "序列长度分布",
+        type: type,
+        size: [width, height]
+      })
+        .then(res => {
+          if (res.data.errMsg === "ok") {
+            // window.location.href = res.data.file_url;
+          } else {
+            message.error("下载失败！");
+          }
+        })
+        .catch(err => {
+          message.error("下载失败！");
+        });
       // this.chartInstance.exportChart(downloadType[type]);
     }
   };
