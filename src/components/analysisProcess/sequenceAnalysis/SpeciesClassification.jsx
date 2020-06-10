@@ -997,6 +997,7 @@ class SpeciesClassification extends Component {
       const svg = document.querySelector(".highcharts-root");
       if (!svg) return;
       svg.removeAttribute("style");
+      svg.removeAttribute("viewBox");
       const width = svg.clientWidth;
       const height = svg.clientHeight;
       downloadImg(
