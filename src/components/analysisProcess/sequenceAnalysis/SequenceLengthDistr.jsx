@@ -869,7 +869,8 @@ class SequentialDenoising extends Component {
       //   message
       // );
       // const prefix = downloadType[type].filename;
-      const xml = new XMLSerializer().serializeToString(svg);
+      let xml = new XMLSerializer().serializeToString(svg);
+      xml = xml.replace(/↵/g, "");
       handleFetchPostJson("transformer/svg", {
         source: xml,
         prefix: "序列长度分布",

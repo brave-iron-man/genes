@@ -220,7 +220,11 @@ class VideoInputUpload extends Component {
       },
       // 文件上传成功
       onUploadSucceed: uploadInfo => {
-        this.props.
+        console.log(uploadInfo);
+        // this.props.selectFile({
+        //   type: "local",
+        //   path: uploadInfo.file.name
+        // });
         console.log(
           "onUploadSucceed: " +
             uploadInfo.file.name +
