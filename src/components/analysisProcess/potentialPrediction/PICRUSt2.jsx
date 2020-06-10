@@ -93,6 +93,8 @@ class PICRUSt2 extends Component {
         originArr.forEach(item => {
           if (res.data.db.indexOf(item.value) != -1) {
             item.disable = false;
+          } else {
+            item.disable = true;
           }
         });
         this.setState({

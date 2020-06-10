@@ -135,7 +135,8 @@ class MetagenomeSeq extends Component {
       originalData: [],
       loading: false,
       reSet: false,
-      isFold: false
+      isFold: false,
+      isgrp: true
     };
   }
 
@@ -185,6 +186,14 @@ class MetagenomeSeq extends Component {
     } else {
       xAxisSet[name] = value;
     }
+  };
+
+  swapClick = () => {
+    this.state.grp_up = [
+      this.state.grp_down,
+      (this.state.grp_down = this.state.grp_up)
+    ][0];
+    this.forceUpdate();
   };
 
   selectChange = (name, value) => {
@@ -490,9 +499,9 @@ class MetagenomeSeq extends Component {
             dataSource: originalResponse.data,
             abund_aft: res.data.abund_aft,
             calculation: res.data.calculation,
+            thres: res.data.thres,
             grp_up: res.data.grp_up,
-            grp_down: res.data.grp_down,
-            thres: res.data.thres
+            grp_down: res.data.grp_down
           },
           () => {
             this.setState({
@@ -516,11 +525,22 @@ class MetagenomeSeq extends Component {
         groupArr.push(item.group);
       }
     });
-    this.setState({
-      ...other,
-      resultArr: arr,
-      groupArr: groupArr
-    });
+    if (this.state.isgrp) {
+      this.setState({
+        ...other,
+        resultArr: arr,
+        groupArr: groupArr,
+        isgrp: false
+      });
+    } else {
+      this.setState({
+        ...other,
+        resultArr: arr,
+        groupArr: groupArr,
+        grp_up: groupArr[0],
+        grp_down: groupArr[1]
+      });
+    }
   };
 
   // 分析记录
@@ -531,11 +551,16 @@ class MetagenomeSeq extends Component {
     if (value !== "origin") {
       params.record = value;
     }
-    this.setState({
-      activeKey: "2",
-      recordValue: value
-    });
-    this.sequence(params);
+    this.setState(
+      {
+        activeKey: "2",
+        recordValue: value,
+        isgrp: true
+      },
+      () => {
+        this.sequence(params);
+      }
+    );
   };
 
   // 绘图导出或打印文件
@@ -730,6 +755,19 @@ class MetagenomeSeq extends Component {
                       selectChange={value => this.selectChange("grp_up", value)}
                       isValue={true}
                     />
+                    <div
+                      style={{
+                        display: "inline-block",
+                        position: "relative",
+                        top: "-10px",
+                        left: "180px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.swapClick}
+                    >
+                      <Icon type="swap" rotate={90} />
+                    </div>
                     <SelectAnalysisComponent
                       value={grp_down}
                       selectOptionsArr={groupArr}
