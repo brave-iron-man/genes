@@ -220,6 +220,7 @@ class VideoInputUpload extends Component {
       },
       // 文件上传成功
       onUploadSucceed: uploadInfo => {
+        this.props.
         console.log(
           "onUploadSucceed: " +
             uploadInfo.file.name +
