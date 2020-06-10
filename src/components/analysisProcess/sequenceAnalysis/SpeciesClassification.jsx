@@ -10,7 +10,7 @@ import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
-import { customPanelStyle, plotColor } from "../../../utils/utils";
+import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   searchMethod,
@@ -994,7 +994,18 @@ class SpeciesClassification extends Component {
     if (type === "print") {
       this.chartInstance.print();
     } else {
-      this.chartInstance.exportChart(downloadType[type]);
+      const svg = document.querySelector("#highcharts-species");
+      const width = svg.clientWidth;
+      const height = svg.clientHeight;
+      downloadImg(
+        svg,
+        "物种分类学注释",
+        type,
+        width,
+        height,
+        handleFetchPostJson
+      );
+      // this.chartInstance.exportChart(downloadType[type]);
     }
   };
   // 新建分组方案回调

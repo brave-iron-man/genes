@@ -17,7 +17,7 @@ import {
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-import { customPanelStyle, plotColor } from "../../../utils/utils";
+import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
 import {
@@ -854,28 +854,36 @@ class SequentialDenoising extends Component {
     if (type === "print") {
       this.chartInstance.print();
     } else {
-      const svg = document.querySelector(".highcharts-root");
+      const svg = document.querySelector("#highcharts-sequence");
       const width = svg.clientWidth;
       const height = svg.clientHeight;
-      const prefix = downloadType[type].filename;
-      const imgType = downloadType[type].type;
-      const xml = new XMLSerializer().serializeToString(svg);
-      handleFetchPostJson("transformer/svg", {
-        source: xml,
-        prefix: prefix,
-        type: imgType,
-        size: [width, height]
-      })
-        .then(res => {
-          if (res.data.errMsg === "ok") {
-            // window.location.href = res.data.file_url;
-          } else {
-            message.error("下载失败！");
-          }
-        })
-        .catch(err => {
-          message.error("下载失败！");
-        });
+      downloadImg(
+        svg,
+        "序列长度分布",
+        type,
+        width,
+        height,
+        handleFetchPostJson
+      );
+      // (el, prefix, type, width, height, method)
+      // const prefix = downloadType[type].filename;
+      // const xml = new XMLSerializer().serializeToString(svg);
+      // handleFetchPostJson("transformer/svg", {
+      //   source: xml,
+      //   prefix: prefix,
+      //   type: type,
+      //   size: [width, height]
+      // })
+      //   .then(res => {
+      //     if (res.data.errMsg === "ok") {
+      //       window.location.href = res.data.file_url;
+      //     } else {
+      //       message.error("下载失败！");
+      //     }
+      //   })
+      //   .catch(err => {
+      //     message.error("下载失败！");
+      //   });
       // this.chartInstance.exportChart(downloadType[type]);
     }
   };

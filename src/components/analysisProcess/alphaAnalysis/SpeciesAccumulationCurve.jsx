@@ -12,7 +12,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import { speciesAccumulationCurve_data } from "../../../utils/collapseData";
 import {
@@ -976,7 +976,18 @@ class SpeciesAccumulationCurve extends Component {
     if (type === "print") {
       this.chartInstance.print();
     } else {
-      this.chartInstance.exportChart(downloadType[type]);
+      const svg = document.querySelector("#highcharts-accumlation");
+      const width = svg.clientWidth;
+      const height = svg.clientHeight;
+      downloadImg(
+        svg,
+        "物种累积曲线",
+        type,
+        width,
+        height,
+        handleFetchPostJson
+      );
+      // this.chartInstance.exportChart(downloadType[type]);
     }
   };
   // 新建分组方案回调

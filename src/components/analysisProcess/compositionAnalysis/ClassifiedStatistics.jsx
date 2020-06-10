@@ -9,7 +9,7 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import store from "../../../redux/config/Store";
-import { customPanelStyle, plotColor } from "../../../utils/utils";
+import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
 import {
   checkBoxChangeMethod,
@@ -1017,7 +1017,18 @@ class ClassifiedStatistics extends Component {
     if (type === "print") {
       this.chartInstance.print();
     } else {
-      this.chartInstance.exportChart(downloadType[type]);
+      const svg = document.querySelector("#highcharts-statistics");
+      const width = svg.clientWidth;
+      const height = svg.clientHeight;
+      downloadImg(
+        svg,
+        "分类单元数统计",
+        type,
+        width,
+        height,
+        handleFetchPostJson
+      );
+      // this.chartInstance.exportChart(downloadType[type]);
     }
   };
   // 新建分组方案回调

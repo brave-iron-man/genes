@@ -466,3 +466,24 @@ export const groupTranform = params => {
   // console.log(arr);
   return arr;
 };
+
+export const downloadImg = (el, prefix, type, width, height, method) => {
+  const svg = document.querySelector(".highcharts-root");
+  const xml = new XMLSerializer().serializeToString(el);
+  method("transformer/svg", {
+    source: xml,
+    prefix: prefix,
+    type: type,
+    size: [width, height]
+  })
+    .then(res => {
+      if (res.data.errMsg === "ok") {
+        window.location.href = res.data.file_url;
+      } else {
+        message.error("下载失败！");
+      }
+    })
+    .catch(err => {
+      message.error("下载失败！");
+    });
+};
