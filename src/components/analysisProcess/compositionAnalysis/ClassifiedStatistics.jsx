@@ -1018,7 +1018,7 @@ class ClassifiedStatistics extends Component {
       this.chartInstance.print();
     } else {
       const svg = document.querySelector(".highcharts-root");
-      if (!svg)return;
+      if (!svg) return;
       const width = svg.clientWidth;
       const height = svg.clientHeight;
       downloadImg(
@@ -1027,7 +1027,8 @@ class ClassifiedStatistics extends Component {
         type,
         width,
         height,
-        handleFetchPostJson
+        handleFetchPostJson,
+        message
       );
       // this.chartInstance.exportChart(downloadType[type]);
     }

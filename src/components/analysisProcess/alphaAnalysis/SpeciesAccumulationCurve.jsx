@@ -986,7 +986,8 @@ class SpeciesAccumulationCurve extends Component {
         type,
         width,
         height,
-        handleFetchPostJson
+        handleFetchPostJson,
+        message
       );
       // this.chartInstance.exportChart(downloadType[type]);
     }

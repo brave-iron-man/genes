@@ -996,6 +996,7 @@ class SpeciesClassification extends Component {
     } else {
       const svg = document.querySelector(".highcharts-root");
       if (!svg) return;
+      svg.style = "";
       const width = svg.clientWidth;
       const height = svg.clientHeight;
       downloadImg(
@@ -1004,7 +1005,8 @@ class SpeciesClassification extends Component {
         type,
         width,
         height,
-        handleFetchPostJson
+        handleFetchPostJson,
+        message
       );
       // this.chartInstance.exportChart(downloadType[type]);
     }

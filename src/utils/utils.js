@@ -467,7 +467,15 @@ export const groupTranform = params => {
   return arr;
 };
 
-export const downloadImg = (el, prefix, type, width, height, method) => {
+export const downloadImg = (
+  el,
+  prefix,
+  type,
+  width,
+  height,
+  method,
+  message
+) => {
   const svg = document.querySelector(".highcharts-root");
   const xml = new XMLSerializer().serializeToString(el);
   method("transformer/svg", {
