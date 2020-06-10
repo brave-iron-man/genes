@@ -857,6 +857,7 @@ class SequentialDenoising extends Component {
       const svg = document.querySelector(".highcharts-root");
       if (!svg) return;
       svg.removeAttribute("style");
+      svg.removeAttribute("viewBox");
       const width = svg.clientWidth;
       const height = svg.clientHeight;
       // downloadImg(
@@ -868,7 +869,6 @@ class SequentialDenoising extends Component {
       //   handleFetchPostJson,
       //   message
       // );
-      // const prefix = downloadType[type].filename;
       let xml = new XMLSerializer().serializeToString(svg);
       xml = xml.replace(/↵/g, "");
       handleFetchPostJson("transformer/svg", {
@@ -877,16 +877,17 @@ class SequentialDenoising extends Component {
         type: type,
         size: [width, height]
       })
-        .then(res => {
-          if (res.data.errMsg === "ok") {
-            window.location.href = res.data.file_url;
-          } else {
-            message.error("下载失败！");
-          }
-        })
-        .catch(err => {
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
           message.error("下载失败！");
-        });
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
+      // const prefix = downloadType[type].filename;
       // this.chartInstance.exportChart(downloadType[type]);
     }
   };
