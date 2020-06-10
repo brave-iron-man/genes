@@ -25,7 +25,8 @@ import {
   Transparency,
   LabelSwitchComponent,
   RadioWordwrap,
-  IconFoldComponent
+  IconFoldComponent,
+  InputAddonComponent
 } from "../../common/analysisCommon/FormComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
@@ -45,6 +46,7 @@ import "../../../style/venn";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const numberRe = /^([1]|(0(\.[0-9]{0,3})?))$/;
 const fontFamilyArr = [
   { name: "Arial", value: "Arial" },
   { name: "Times New Roman", value: "Times New Roman" },
@@ -172,6 +174,7 @@ class FlowerComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      freq: "0",
       tableTitle: "样本(组)ASV/OTU统计表",
       searchValue: "",
       plainOptions: [],
@@ -1047,13 +1050,17 @@ class FlowerComponent extends Component {
   };
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr, runBool } = this.state;
+    let { treat, resultArr, runBool, freq } = this.state;
     if (!resultArr.length || runBool) return;
-
+    if (!freq || freq === "0.") {
+      message.error("请输入正确的分组样本出现频率！");
+      return;
+    }
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
-      arr: resultArr
+      arr: resultArr,
+      freq
     };
     arr = arr.filter((item, index) => item.status === true);
     arr.forEach((item, index) => {
@@ -1074,6 +1081,7 @@ class FlowerComponent extends Component {
       project_id: this.project_id,
       treat: treat,
       chapter: chapter,
+      freq,
       smap: smap,
       jmap: jmap,
       method: arr.length <= 6 ? "venn" : "flower"
@@ -1170,6 +1178,7 @@ class FlowerComponent extends Component {
           this.setState(
             state => ({
               reSet: true,
+              freq: res.data.freq,
               chartSet: {
                 ...chartSet,
                 plot_mode: json_data.venn_data.length
@@ -1330,6 +1339,15 @@ class FlowerComponent extends Component {
       }
     );
   };
+
+  inputFn = (name, value) => {
+    if (!value || numberRe.test(value)) {
+      this.setState({
+        [name]: value
+      });
+    }
+  };
+
   render() {
     const {
       tableTitle,
@@ -1353,7 +1371,8 @@ class FlowerComponent extends Component {
       exportArr,
       selectArr,
       downloadOptions,
-      runBool
+      runBool,
+      freq
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1491,6 +1510,22 @@ class FlowerComponent extends Component {
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
+                    />
+                    <InputAddonComponent
+                      labelName={
+                        <span>
+                          分组样本
+                          <br />
+                          出现频率
+                        </span>
+                      }
+                      labelNameStyle={{
+                        color: "rgba(0, 0, 0, 0.4)",
+                        marginRight: 33
+                      }}
+                      inputValue={freq}
+                      placeholder="取值范围[0, 1]"
+                      onChange={e => this.inputFn("freq", e.target.value)}
                     />
                   </div>
                 </div>

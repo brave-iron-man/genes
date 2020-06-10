@@ -168,9 +168,9 @@ class VideoInputUpload extends Component {
         // );
         // });
         handleFetchPostJson(api.js_auth, {
-          video_name: "11",
+          video_name: this.props.nameValue,
           file_name: uploadInfo.file.name,
-          video_intro: "22"
+          video_intro: this.props.introduce
         })
           .then(({ data }) => {
             if (data.code === 2000 && data.upload_auth.UploadAuth) {
@@ -220,6 +220,11 @@ class VideoInputUpload extends Component {
       },
       // 文件上传成功
       onUploadSucceed: uploadInfo => {
+        console.log(uploadInfo);
+        // this.props.selectFile({
+        //   type: "local",
+        //   path: uploadInfo.file.name
+        // });
         console.log(
           "onUploadSucceed: " +
             uploadInfo.file.name +

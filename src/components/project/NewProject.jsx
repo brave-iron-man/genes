@@ -177,6 +177,12 @@ const NewProject = props => {
   const [opeArr, setOpeArr] = useState([
     {
       name: "付玉莹"
+    },
+    {
+      name: "徐西玉"
+    },
+    {
+      name: "马培培"
     }
   ]);
 
