@@ -237,7 +237,7 @@ class ClassifiedStatistics extends Component {
           zIndex: 20
         })
         .css({
-          fontSize: 20
+          fontSize: "20px"
         })
         .add()
         .align({
@@ -258,7 +258,7 @@ class ClassifiedStatistics extends Component {
         text: themeSet.main_title,
         style: {
           color: themeSet.main_title_color,
-          fontSize: themeSet.main_title_size,
+          fontSize: themeSet.main_title_size + "px",
           fontFamily: themeSet.main_title_font
         }
       },
@@ -271,7 +271,7 @@ class ClassifiedStatistics extends Component {
           text: xAxisSet.x_title,
           style: {
             color: xAxisSet.x_title_color,
-            fontSize: xAxisSet.x_title_size,
+            fontSize: xAxisSet.x_title_size + "px",
             fontFamily: xAxisSet.x_title_font
           }
         },
@@ -281,7 +281,7 @@ class ClassifiedStatistics extends Component {
           rotation: Number(xAxisSet.x_text_rotate),
           style: {
             color: xAxisSet.x_text_color,
-            fontSize: xAxisSet.x_text_size,
+            fontSize: xAxisSet.x_text_size + "px",
             fontFamily: xAxisSet.x_title_font
           }
         },
@@ -299,7 +299,7 @@ class ClassifiedStatistics extends Component {
           text: yAxisSet.y_title,
           style: {
             color: yAxisSet.y_title_color,
-            fontSize: yAxisSet.y_title_size,
+            fontSize: yAxisSet.y_title_size + "px",
             fontFamily: yAxisSet.y_text_font
           }
         },
@@ -307,7 +307,7 @@ class ClassifiedStatistics extends Component {
           // rotation: -45,
           style: {
             color: yAxisSet.y_text_color,
-            fontSize: yAxisSet.y_text_size,
+            fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
           formatter: function() {
@@ -347,13 +347,13 @@ class ClassifiedStatistics extends Component {
           text: legendSet.l_title,
           style: {
             color: legendSet.l_title_color,
-            fontSize: legendSet.l_title_size,
+            fontSize: legendSet.l_title_size + "px",
             fontFamily: legendSet.l_title_font
           }
         },
         itemStyle: {
           color: legendSet.l_text_color,
-          fontSize: legendSet.l_text_size,
+          fontSize: legendSet.l_text_size + "px",
           fontFamily: legendSet.l_text_font
         },
         navigation: {
@@ -560,7 +560,8 @@ class ClassifiedStatistics extends Component {
       params = {
         title: {
           style: {
-            [type === "font" ? "fontFamily" : "fontSize"]: value
+            [type === "font" ? "fontFamily" : "fontSize"]:
+              value + (type === "font" ? "" : "px")
           }
         }
       };
@@ -580,7 +581,8 @@ class ClassifiedStatistics extends Component {
               xAxis: {
                 title: {
                   style: {
-                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                    [type === "font" ? "fontFamily" : "fontSize"]:
+                      value + (type === "font" ? "" : "px")
                   }
                 }
               }
@@ -589,7 +591,8 @@ class ClassifiedStatistics extends Component {
               xAxis: {
                 labels: {
                   style: {
-                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                    [type === "font" ? "fontFamily" : "fontSize"]:
+                      value + (type === "font" ? "" : "px")
                   }
                 }
               }
@@ -611,7 +614,8 @@ class ClassifiedStatistics extends Component {
               yAxis: {
                 title: {
                   style: {
-                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                    [type === "font" ? "fontFamily" : "fontSize"]:
+                      value + (type === "font" ? "" : "px")
                   }
                 }
               }
@@ -620,7 +624,8 @@ class ClassifiedStatistics extends Component {
               yAxis: {
                 labels: {
                   style: {
-                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                    [type === "font" ? "fontFamily" : "fontSize"]:
+                      value + (type === "font" ? "" : "px")
                   }
                 }
               }
@@ -642,7 +647,8 @@ class ClassifiedStatistics extends Component {
               legend: {
                 title: {
                   style: {
-                    [type === "font" ? "fontFamily" : "fontSize"]: value
+                    [type === "font" ? "fontFamily" : "fontSize"]:
+                      value + (type === "font" ? "" : "px")
                   }
                 }
               }
@@ -650,7 +656,8 @@ class ClassifiedStatistics extends Component {
           : {
               legend: {
                 itemStyle: {
-                  [type === "font" ? "fontFamily" : "fontSize"]: value
+                  [type === "font" ? "fontFamily" : "fontSize"]:
+                    value + (type === "font" ? "" : "px")
                 }
               }
             };
@@ -1019,6 +1026,8 @@ class ClassifiedStatistics extends Component {
     } else {
       const svg = document.querySelector(".highcharts-root");
       if (!svg) return;
+      svg.removeAttribute("style");
+      svg.removeAttribute("viewBox");
       const width = svg.clientWidth;
       const height = svg.clientHeight;
       downloadImg(
