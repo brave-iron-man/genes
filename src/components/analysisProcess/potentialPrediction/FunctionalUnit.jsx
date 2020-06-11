@@ -275,6 +275,7 @@ class FunctionalUnit extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      submitDisable: false,
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -497,7 +498,7 @@ class FunctionalUnit extends Component {
       height,
       initialData
     } = this.state;
-    if (!initialData.length)return;
+    if (!initialData.length) return;
     this.processData();
     // 画X轴
     d3.select(".xAxis-pca")
@@ -1069,16 +1070,16 @@ class FunctionalUnit extends Component {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
     });
-    let minX = d3.min(arr, function(d) {
+    let minX = d3.min(arr, function (d) {
       return d[0];
     });
-    let minY = d3.min(arr, function(d) {
+    let minY = d3.min(arr, function (d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function(d) {
+    let maxX = d3.max(arr, function (d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function(d) {
+    let maxY = d3.max(arr, function (d) {
       return d[1];
     });
 
@@ -1845,7 +1846,7 @@ class FunctionalUnit extends Component {
     const { startIndex, endIndex, chartSet } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(hoverR[chartSet.dotSize]));
         d3.select(".svgtooltip")
           .html(
@@ -1860,44 +1861,40 @@ class FunctionalUnit extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(realR[chartSet.dotSize]));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function(d, i) {
-        d3.select(this)
-          .attr("fill", "#000")
-          .style("font-weight", "bold");
+      .on("mouseover", function (d, i) {
+        d3.select(this).attr("fill", "#000").style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function(d, i) {
-        d3.select(this)
-          .attr("fill", "#666")
-          .style("font-weight", "normal");
+      .on("mouseout", function (d, i) {
+        d3.select(this).attr("fill", "#666").style("font-weight", "normal");
         _this.opacityFn();
       });
 
-    d3.selectAll(".legend-pca text").on("click", function(d, i) {
+    d3.selectAll(".legend-pca text").on("click", function (d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
     });
-    d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
+    d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
@@ -1906,7 +1903,7 @@ class FunctionalUnit extends Component {
   // 画图
   drawPCA = () => {
     let { height, initialData } = this.state;
-    if (!initialData.length)return;
+    if (!initialData.length) return;
     let container = d3.select("#pcoa-container");
     let svg = container
       .append("svg")
@@ -2108,6 +2105,14 @@ class FunctionalUnit extends Component {
         if (res.data && res.data.code === 2000) {
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
+            if (
+              res.data.table.messages ===
+              "该项目不属于16S细菌/古菌、18S真菌或ITS真菌项目；暂不支持进行功能预测分析"
+            ) {
+              this.setState({
+                submitDisable: true
+              });
+            }
             return;
           }
           let matrixData = res.data.show_data || [];
@@ -2528,19 +2533,23 @@ class FunctionalUnit extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <Button
-                    className="button-container-custom"
-                    onClick={this.submitClick}
-                  >
-                    {runBool ? (
-                      <span>
-                        <Icon type="loading" style={{ marginRight: 5 }} />
-                        运行中
-                      </span>
-                    ) : (
-                      "运行"
-                    )}
-                  </Button>
+                  {this.state.submitDisable ? (
+                    <div className="form-content-button-disabled">运行</div>
+                  ) : (
+                    <Button
+                      className="button-container-custom"
+                      onClick={this.submitClick}
+                    >
+                      {runBool ? (
+                        <span>
+                          <Icon type="loading" style={{ marginRight: 5 }} />
+                          运行中
+                        </span>
+                      ) : (
+                        "运行"
+                      )}
+                    </Button>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

@@ -135,7 +135,8 @@ class DifferentialPathway extends Component {
       originalData: [],
       loading: false,
       updateing: false,
-      isFold: false
+      isFold: false,
+      submitDisable: false
     };
   }
 
@@ -219,6 +220,11 @@ class DifferentialPathway extends Component {
           path_list: res.data.path_list,
           pathway: res.data.path_list[0]
         });
+        if (res.data.path_list.length == 0) {
+          this.setState({
+            submitDisable: true
+          });
+        }
       } else {
         message.error(res.data.message);
       }
@@ -1323,7 +1329,8 @@ class DifferentialPathway extends Component {
       columns,
       loading,
       plainOptions,
-      updateing
+      updateing,
+      submitDisable
     } = this.state;
 
     return (
@@ -1491,7 +1498,9 @@ class DifferentialPathway extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
+                  {submitDisable ? (
+                    <div className="form-content-button-disabled">运行</div>
+                  ) : updateing ? (
                     <div className="form-content-button">
                       <Icon type="loading" /> 运行中
                     </div>

@@ -1,213 +1,235 @@
 /*
  * @Author: wangyao 
  * @Date: 2019-09-05 16:38:49 
- * @Last Modified by: wangyao
- * @Last Modified time: 2019-09-10 14:43:48
+ * @Last Modified by: zhanglinjun
+ * @Last Modified time: 2020-06-11 10:24:13
  */
 .three-dimensionpac {
-    .chart-color,
-    .chart-style {
-        border-bottom: 0 !important;
-    }
-    .third-title {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    // 选择输入框
-    .data-file, .group-file, .network-file {
-        position: relative;
-    }
-    .data-top {
-        top: 64px;
-    }
-    .group-top {
-        top: 148px;
-    }
-    .network-top {
-        top: 232px;
-    }
+  .chart-color,
+  .chart-style {
+    border-bottom: 0 !important;
+  }
+  .third-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  // 选择输入框
+  .data-file,
+  .group-file,
+  .network-file {
+    position: relative;
+  }
+  .data-top {
+    top: 64px;
+  }
+  .group-top {
+    top: 148px;
+  }
+  .network-top {
+    top: 232px;
+  }
 
-    .upload-title {
-        margin-bottom: 10px;
-        font-size: 14px;
-        font-weight: bold;
-        line-height: 20px;
-        color: rgba(102, 102, 102, 1);
+  .upload-title {
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 20px;
+    color: rgba(102, 102, 102, 1);
+  }
+  .upload-input {
+    width: 380px;
+    height: 34px;
+    // margin-bottom: 20px;
+  }
+  .file-err {
+    height: 20px !important;
+    line-height: 20px !important;
+  }
+  // 数据表格切换
+  .table-ul {
+    display: flex;
+    li {
+      width: 65px;
+      height: 32px;
+      margin-right: 20px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      color: rgba(102, 102, 102, 1);
     }
-    .upload-input {
-        width: 380px;
-        height: 34px;
-        // margin-bottom: 20px;
+    .table-active {
+      font-size: 16px;
+      font-weight: bold;
+      color: rgba(29, 106, 242, 1);
+      border-bottom: 2px solid rgba(29, 106, 242, 1);
     }
-    .file-err {
-        height: 20px !important;
-        line-height: 20px !important;
+  }
+  // 节点形状
+  .node-shape {
+    display: flex;
+    li {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      margin-right: 20px;
     }
-    // 数据表格切换
-    .table-ul {
-        display: flex;
-        li {
-            width: 65px;
-            height: 32px;
-            margin-right: 20px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            color: rgba(102, 102, 102, 1);
-        }
-        .table-active {
-            font-size: 16px;
-            font-weight: bold;
-            color: rgba(29, 106, 242, 1);
-            border-bottom: 2px solid rgba(29, 106, 242, 1);
-        }
+    li:hover {
+      .node-title {
+        display: block !important;
+      }
     }
-    // 节点形状
-    .node-shape {
-        display: flex;
-        li {
-            position: relative;
-            width: 40px;
-            height: 40px;
-            margin-right: 20px;
-        }
-        li:hover {
-            .node-title {
-                display: block !important;
-            }
-        }
-        .node-shape-border {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 40px;
-            height: 40px;
-            cursor: pointer;
-            border-radius: 2px;
-            border: 1px solid #fff;
-        }
-        .shape-active {
-            border: 1px solid rgba(83, 169, 255, 1);
-            box-shadow: 1px 2px 4px rgba(3, 126, 228, 0.2);
-        }
-        .width() {
-            width: 27px;
-            height: 27px;
-        }
-        .ball {
-            .width;
-            background: url(../image/node_ball.png) no-repeat center;
-        }
-        .ball-active {
-            background: url(../image/node_ball_active.png) no-repeat center;
-        }
-        .pie {
-            .width;
-            background: url(../image/node_pie.png) no-repeat center;
-        }
-        .pie-active {
-            background: url(../image/node_pie_active.png) no-repeat center;
-        }
-        .rectangle {
-            width: 24px;
-            height: 24px;
-            background: url(../image/node_rectangle.png) no-repeat center;
-        }
-        .rectangle-active {
-            background: url(../image/node_rectangle_active.png) no-repeat center;
-        }
-        .circle {
-            width: 26px;
-            height: 26px;
-            background: url(../image/node_circle.png) no-repeat center;
-        }
-        .circle-active {
-            background: url(../image/node_circle_active.png) no-repeat center;
-        }
-        .node-title {
-            display: none;
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 39px;
-            text-align: center;
-        }
-        .node-icon {
-            color: #53a9ff;
-        }
-        .node-txt {
-            margin-top: -6px;
-            color: #fff;
-            padding: 2px;
-            color: #fff;
-            background: #53a9ff;
-        }
-        .position-width() {
-            width: 24px;
-            height: 24px;
-        }
-        // 图注位置
-        .node-top {
-            .position-width;
-            background: url(../image/left_top.png) no-repeat center;
-        }
-        .node-top-active {
-            background: url(../image/left_top_active.png) no-repeat center;
-        }
-        .node-left {
-            .position-width;
-            background: url(../image/left_bottom.png) no-repeat center;
-        }
-        .node-left-active {
-            background: url(../image/left_bottom_active.png) no-repeat center;
-        }
-        .node-right {
-            .position-width;
-            background: url(../image/right_top.png) no-repeat center;
-        }
-        .node-right-active {
-            background: url(../image/right_top_active.png) no-repeat center;
-        }
-        .node-bottom {
-            .position-width;
-            background: url(../image/right_down.png) no-repeat center;
-        }
-        .node-bottom-active {
-            background: url(../image/right_down_active.png) no-repeat center;
-        }
-        // 图表类型
-        .pienetwork-tree {
-            width: 28px;
-            height: 24px;
-            background: url(../image/pienetwork_tree.png) no-repeat center;
-        }
-        .pienetwork-tree-active {
-            background: url(../image/pienetwork_tree_active.png) no-repeat center;
-        }
-        .pienetwork-ring {
-            width: 29px;
-            height: 29px;
-            background: url(../image/pienetwork_ring.png) no-repeat center;
-        }
-        .pienetwork-ring-active {
-            background: url(../image/pienetwork_ring_active.png) no-repeat center;
-        }
-        .pienetwork-random {
-            width: 28px;
-            height: 27px;
-            background: url(../image/pienetwork_random.png) no-repeat center;
-        }
-        .pienetwork-random-active {
-            background: url(../image/pienetwork_random_active.png) no-repeat center;
-        }
-        .type-width {
-            width: 60px;
-            margin-left: -9px;
-        }
-        .default-border {
-            border: 1px solid rgba(153, 153, 153, 1);
-        }
-    }   
+    .node-shape-border {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      border-radius: 2px;
+      border: 1px solid #fff;
+    }
+    .shape-active {
+      border: 1px solid rgba(83, 169, 255, 1);
+      box-shadow: 1px 2px 4px rgba(3, 126, 228, 0.2);
+    }
+    .width() {
+      width: 27px;
+      height: 27px;
+    }
+    .ball {
+      .width;
+      background: url(../image/node_ball.png) no-repeat center;
+    }
+    .ball-active {
+      background: url(../image/node_ball_active.png) no-repeat center;
+    }
+    .pie {
+      .width;
+      background: url(../image/node_pie.png) no-repeat center;
+    }
+    .pie-active {
+      background: url(../image/node_pie_active.png) no-repeat center;
+    }
+    .rectangle {
+      width: 24px;
+      height: 24px;
+      background: url(../image/node_rectangle.png) no-repeat center;
+    }
+    .rectangle-active {
+      background: url(../image/node_rectangle_active.png) no-repeat center;
+    }
+    .circle {
+      width: 26px;
+      height: 26px;
+      background: url(../image/node_circle.png) no-repeat center;
+    }
+    .circle-active {
+      background: url(../image/node_circle_active.png) no-repeat center;
+    }
+    .node-title {
+      display: none;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 39px;
+      text-align: center;
+    }
+    .node-icon {
+      color: #53a9ff;
+    }
+    .node-txt {
+      margin-top: -6px;
+      color: #fff;
+      padding: 2px;
+      color: #fff;
+      background: #53a9ff;
+    }
+    .position-width() {
+      width: 24px;
+      height: 24px;
+    }
+    // 图注位置
+    .node-top {
+      .position-width;
+      background: url(../image/left_top.png) no-repeat center;
+    }
+    .node-top-active {
+      background: url(../image/left_top_active.png) no-repeat center;
+    }
+    .node-left {
+      .position-width;
+      background: url(../image/left_bottom.png) no-repeat center;
+    }
+    .node-left-active {
+      background: url(../image/left_bottom_active.png) no-repeat center;
+    }
+    .node-right {
+      .position-width;
+      background: url(../image/right_top.png) no-repeat center;
+    }
+    .node-right-active {
+      background: url(../image/right_top_active.png) no-repeat center;
+    }
+    .node-bottom {
+      .position-width;
+      background: url(../image/right_down.png) no-repeat center;
+    }
+    .node-bottom-active {
+      background: url(../image/right_down_active.png) no-repeat center;
+    }
+    // 图表类型
+    .pienetwork-tree {
+      width: 28px;
+      height: 24px;
+      background: url(../image/pienetwork_tree.png) no-repeat center;
+    }
+    .pienetwork-tree-active {
+      background: url(../image/pienetwork_tree_active.png) no-repeat center;
+    }
+    .pienetwork-ring {
+      width: 29px;
+      height: 29px;
+      background: url(../image/pienetwork_ring.png) no-repeat center;
+    }
+    .pienetwork-ring-active {
+      background: url(../image/pienetwork_ring_active.png) no-repeat center;
+    }
+    .pienetwork-random {
+      width: 28px;
+      height: 27px;
+      background: url(../image/pienetwork_random.png) no-repeat center;
+    }
+    .pienetwork-random-active {
+      background: url(../image/pienetwork_random_active.png) no-repeat center;
+    }
+    .type-width {
+      width: 60px;
+      margin-left: -9px;
+    }
+    .default-border {
+      border: 1px solid rgba(153, 153, 153, 1);
+    }
+  }
+}
+
+.table-ul {
+  display: flex;
+  li {
+    width: 65px;
+    height: 32px;
+    margin-right: 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    color: rgba(102, 102, 102, 1);
+  }
+  .table-active {
+    font-size: 16px;
+    font-weight: bold;
+    color: rgba(29, 106, 242, 1);
+    border-bottom: 2px solid rgba(29, 106, 242, 1);
+  }
 }
