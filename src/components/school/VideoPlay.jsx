@@ -8,7 +8,6 @@ import { IconFont } from "../common/IconFontComponent";
 import HomeNav from "../../components/home/HomeNav";
 import api from "../../fetch/cloudClass";
 import "../../style/videoPlay";
-
 const { Panel } = Collapse;
 const config = {
   // source:
@@ -42,44 +41,44 @@ export default class videoPlay extends Component {
     title: "", // 标题
     introduce: "", // 介绍
     recommend: [], // 推荐列表
-    video_id: "",
-    collect_tag: true
+    video_id: "", // 视频id
+    collect_tag: true, // 是否收藏
+    play_url: "" // 播放链接
   };
   componentDidMount() {
-    console.log(this.props.location);
     this.videoList();
-
-    const { state } = this.props.location;
+    // const { state } = this.props.location;
 
     if (sessionStorage.getItem("videoData")) {
       let videoData = JSON.parse(sessionStorage.getItem("videoData"));
       this.setState({
+        play_url: videoData && videoData.play_url,
         video_id: videoData && videoData.video_id,
         title: videoData && videoData.video_name,
         introduce: videoData && videoData.video_intro,
         collect_tag: JSON.parse(sessionStorage.getItem("collect_tag"))
       });
-    } else {
-      if (state) {
-        sessionStorage.setItem("videoData", JSON.stringify(state));
-        sessionStorage.setItem("status", false);
-        this.setState({
-          video_id: state.video_id,
-          title: state.video_name,
-          introduce: state.video_intro
-        });
-      }
-      if (state) {
-        // if (state && !state.is_special) {
-        this.timesFn(state.video_id);
-        this.colStatus(state.video_id);
-      }
     }
+    // else {
+    // if (state) {
+    //   sessionStorage.setItem("videoData", JSON.stringify(state));
+    //   sessionStorage.setItem("status", false);
+    //   this.setState({
+    //     video_id: state.video_id,
+    //     title: state.video_name,
+    //     introduce: state.video_intro
+    //   });
+    // }
+    // if (state) {
+    //   this.timesFn(state.video_id);
+    //   this.colStatus(state.video_id);
+    // }
+    // }
 
     $(document).bind("click", e => {
       console.log($(e.target).hasClass("outter"));
       console.log($(e.target).hasClass("prism-play-btn"));
-      console.log(JSON.parse(sessionStorage.getItem("status")));
+      console.log(JSON.parse(localStorage.getItem("status")));
       if (
         !JSON.parse(sessionStorage.getItem("status")) &&
         ($(e.target).hasClass("outter") ||
@@ -114,21 +113,18 @@ export default class videoPlay extends Component {
   };
 
   // 切换视频
-  switchVideo = params => {
-    // history.replace({
-    //   pathname: "/cloudClassroom/video",
-    //   state: {
-    //     ...params
-    //   }
-    // });
-    location.reload();
+  switchVideo = (params, index) => {
+    history.replace({
+      pathname: `/cloudClassroom/video/single/${params.video_id}/${index}`
+    });
     this.setState({
+      play_url: params.play_url,
       video_id: params.video_id,
       title: params.video_name,
       introduce: params.video_intro
     });
-    sessionStorage.setItem("videoData", JSON.stringify(params));
     sessionStorage.setItem("status", false);
+    sessionStorage.setItem("videoData", JSON.stringify(params));
     this.state.instance.loadByUrl(params.play_url);
     this.timesFn(params.video_id);
     this.colStatus(params.video_id);
@@ -136,15 +132,58 @@ export default class videoPlay extends Component {
 
   // 视频列表当推荐用
   videoList = () => {
+    const { params } = this.props.match;
     handleFetchGet(api.video_list)
-      .then(res => {
-        if (res.data.code === 2000) {
+      .then(({ data }) => {
+        if (data.code === 2000) {
           this.setState({
-            recommend: res.data.video_list.splice(0, 10)
+            recommend: data.video_list.slice(0, 10)
           });
+          if (!sessionStorage.getItem("videoData")) {
+            if (data.video_list[params.index].video_id === params.id) {
+              this.setState({
+                play_url: data.video_list[params.index].play_url,
+                video_id: data.video_list[params.index].video_id,
+                title: data.video_list[params.index].video_name,
+                introduce: data.video_list[params.index].video_intro
+              });
+              this.timesFn(params.video_id);
+              this.colStatus(params.video_id);
+              sessionStorage.setItem("status", false);
+              sessionStorage.setItem(
+                "videoData",
+                JSON.stringify(data.video_list[params.index])
+              );
+            } else {
+              data.video_list.forEach((item, index) => {
+                if (item.video_id === params.id) {
+                  this.setState({
+                    play_url: data.video_list[params.index].play_url,
+                    video_id: data.video_list[params.index].video_id,
+                    title: data.video_list[params.index].video_name,
+                    introduce: data.video_list[params.index].video_intro
+                  });
+                  this.timesFn(item.video_id);
+                  this.colStatus(item.video_id);
+                  sessionStorage.setItem("status", false);
+                  sessionStorage.setItem("videoData", JSON.stringify(item));
+                }
+              });
+              if (!sessionStorage.getItem("videoData")) {
+                console.log(11);
+                history.push("/sportContainer");
+              }
+            }
+          }
+        } else {
+          console.log(22);
+          history.push("/sportContainer");
         }
       })
-      .catch(err => {});
+      .catch(err => {
+        console.log(33);
+        history.push("/sportContainer");
+      });
   };
 
   // 记录播放次数
@@ -171,12 +210,12 @@ export default class videoPlay extends Component {
     handleFetchPostJson(api.col_status, {
       video_id: id
     })
-      .then(res => {
-        if (res.data.code === 2000) {
+      .then(({ data }) => {
+        if (data.code === 2000) {
           this.setState({
-            collect_tag: res.data.collect_tag
+            collect_tag: data.collect_tag
           });
-          sessionStorage.setItem("collect_tag", res.data.collect_tag);
+          sessionStorage.setItem("collect_tag", data.collect_tag);
         }
       })
       .catch(err => {});
@@ -201,8 +240,15 @@ export default class videoPlay extends Component {
   };
 
   render() {
-    const { show, title, introduce, recommend, collect_tag } = this.state;
-    const { state } = this.props.location;
+    const {
+      show,
+      title,
+      introduce,
+      recommend,
+      collect_tag,
+      play_url
+    } = this.state;
+    // const { state } = this.props.location;
     return (
       <div className="video-play">
         <HomeNav class="class-home" isClassroom={true} />
@@ -211,20 +257,24 @@ export default class videoPlay extends Component {
           <div className={`vp-area-left${show ? "" : " vp-area-left-center"}`}>
             <div className="vpa-left-top">{title}</div>
             <div className="vpa-left-center" id="vpa-left-center">
-              <Player
-                config={{
-                  ...config,
-                  // cover: state.surface,
-                  source: JSON.parse(sessionStorage.getItem("videoData"))
-                    ? JSON.parse(sessionStorage.getItem("videoData")).play_url
-                    : state.play_url
-                  // source: state.play_url
-                }}
-                onGetInstance={instance => {
-                  console.log(instance);
-                  this.setState({ instance });
-                }}
-              />
+              {play_url ? (
+                <Player
+                  config={{
+                    ...config,
+                    source: play_url
+                    // cover: state.surface,
+                    // source: JSON.parse(sessionStorage.getItem("videoData"))
+                    //   ? JSON.parse(sessionStorage.getItem("videoData")).play_url
+                    //   : state.play_url
+                  }}
+                  onGetInstance={instance => {
+                    console.log(instance);
+                    this.setState({ instance });
+                  }}
+                />
+              ) : (
+                ""
+              )}
             </div>
             <div className="vpa-left-bottom">
               <span
@@ -1069,7 +1119,7 @@ export default class videoPlay extends Component {
                 {recommend.map((item, index) => (
                   <li
                     className="vpar-ul-li"
-                    onClick={() => this.switchVideo(item)}
+                    onClick={() => this.switchVideo(item, index)}
                     key={item.video_id}
                   >
                     <img

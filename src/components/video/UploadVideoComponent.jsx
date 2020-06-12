@@ -17,6 +17,7 @@ import "../../style/uploadVideo";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 const { Option } = Select;
 const re = /^[0-9]+$/;
+const numberRe = /^[0-9]*$/;
 const chargeRe = /^([0]|([0]\.)|([0]\.[0-9]{1,2})|([1-9][0-9]{0,3}))$/;
 const tagRe = /^[0-9a-zA-Z\u4e00-\u9fa5]+$/;
 const radioArr = [
@@ -95,12 +96,19 @@ export default class UploadVideo extends Component {
     coverArr: [],
     uploadType: "",
     start: true,
-    reSet: false
+    reSet: false,
+    videoId: ""
   };
   componentDidMount() {
-    const { state, tagsArr } = this.props.location;
+    const { state } = this.props.location;
+    const { tagsArr } = this.state;
     if (state) {
       state.video_tag.forEach((val, i) => {
+        tagsArr.forEach((item, index) => {
+          if (val === item.value) {
+            tagsArr[index].checked = true;
+          }
+        });
         let fIndex = tagsArr.findIndex((item, index) => item.value === val);
         if (fIndex === -1) {
           tagsArr.push({
@@ -244,14 +252,14 @@ export default class UploadVideo extends Component {
 
   // 文件上传
   selectFile = params => {
-    if (params.type === "cloud") {
-      this.setState({
-        uploadBool: false,
-        uploadType: params.type === "cloud" ? "yun" : "local",
-        reSet: true,
-        uploadValue: params.path
-      });
-    }
+    console.log(params);
+    this.setState({
+      videoId: params.videoId,
+      uploadBool: false,
+      uploadType: params.type === "cloud" ? "yun" : "local",
+      reSet: true,
+      uploadValue: params.path
+    });
   };
 
   // 选中标签
@@ -298,9 +306,20 @@ export default class UploadVideo extends Component {
     );
     if (index !== -1) {
       inputErr = "标签名不能相同";
-    } else if (e.target.value.length < 2) {
+    } else if (tagRe.test(e.target.value) && e.target.value.length < 2) {
       inputErr = "标签名为2~6个字符";
-    } else if (tagRe.test(e.target.value) && e.target.value.length <= 6) {
+    } else if (
+      numberRe.test(e.target.value) &&
+      e.target.value.length >= 2 &&
+      e.target.value.length <= 6
+    ) {
+      inputErr = "不能为纯数字！";
+    } else if (
+      !e.target.value ||
+      (tagRe.test(e.target.value) &&
+        e.target.value.length >= 2 &&
+        e.target.value.length <= 6)
+    ) {
       inputErr = "";
     } else {
       return;
@@ -494,7 +513,8 @@ export default class UploadVideo extends Component {
       tagsArr,
       uploadType,
       start,
-      reSet
+      reSet,
+      videoId
     } = this.state;
     const { state } = this.props.location;
     let arr = tagsArr.filter((item, index) => item.checked === true);
@@ -570,9 +590,10 @@ export default class UploadVideo extends Component {
       if (reSet) {
         obj = {
           upload_type: uploadType,
-          video_file: uploadValue
+          video_file: uploadType === "yun" ? uploadValue : videoId
         };
       }
+      // 编辑
       handleFetchPostJson(api.video_update, {
         raw_video_id: state.video_id,
         video_name: nameValue,
@@ -604,13 +625,15 @@ export default class UploadVideo extends Component {
           });
         });
     } else {
+      // 上传
+      if (uploadType === "local" && !videoId) return;
       handleFetchPostJson(api.single_video, {
         video_name: nameValue,
         product_class: productValue,
         video_instro: introduce,
         is_free: isFree,
         is_special: type,
-        video_file: uploadValue,
+        video_file: uploadType === "yun" ? uploadValue : videoId,
         tag_list,
         price: isFree ? 0 : Number(charge),
         surface: coverValue,

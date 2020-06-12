@@ -17,33 +17,26 @@ class UploadCover extends Component {
     let value = this.cropper
       .getCroppedCanvas({ width: "auto", imageSmoothingQuality: "high" })
       .toDataURL("image/jpeg");
-    console.log(value);
+
+    value = value.toString();
+    let arr = value.split(",");
+    if (!arr.length || !arr[1]) {
+      message.error("截取失败，请重新尝试！");
+      return;
+    }
     handleFetchPostJson(api.surface, {
-      surface: value,
+      surface: arr[1],
       face_type: this.props.type
     })
       .then(res => {
         if (res.data.code === 2000) {
           this.props.replaceCover(res.data.surface);
+          this.props.cancel();
         } else {
           message.error("上传失败，请重新上传！");
         }
       })
       .catch(err => {});
-    // console.log(this.cropper);
-    // console.log(
-    //   this.cropper
-    //     .getCroppedCanvas({ width: "auto", imageSmoothingQuality: "high" })
-    //     .toDataURL("image/jpeg")
-    // );
-    // this.cropper
-    //   .getCroppedCanvas({
-    //     minCropBoxWidth: 380,
-    //     minCropBoxHeight: 200
-    //   })
-    //   .toBlob(async blob => {
-    //     console.log(blob);
-    //   });
   };
 
   render() {

@@ -635,28 +635,28 @@ const videoRoutes = [
     path: "/history",
     name: "观看历史",
     key: "history",
-    icon: "",
+    icon: "icon-g_watch_history",
     selected: false
   },
   {
     path: "/collection",
     name: "我的收藏",
     key: "collection",
-    icon: "",
+    icon: "icon-g_collect",
     selected: false
   },
   {
     path: "/upload",
     name: "上传视频",
     key: "upload",
-    icon: "",
+    icon: "icon-g_upload",
     selected: false
   },
   {
     path: "/manage",
     name: "视频管理",
     key: "manage",
-    icon: "",
+    icon: "icon-g_management",
     selected: false
   }
 ];

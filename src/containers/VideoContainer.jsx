@@ -7,7 +7,6 @@ import "../style/backendContainer";
 
 class VideoContainer extends Component {
   state = {};
-
   render() {
     return (
       <div className="video-container">

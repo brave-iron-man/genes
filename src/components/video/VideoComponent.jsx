@@ -85,13 +85,34 @@ class VideoInputUpload extends Component {
     visible: false
   };
   uploader = null;
-
+  timer = null;
   componentDidMount() {
     if (!$(".script").length) {
       $("body").append(
         `<script class="script" src="https://genescloud.cn/web/src/video_js/es6-promise.min.js"></script><script class="script" src="https://genescloud.cn/web/src/video_js/aliyun-upload-sdk-1.5.0.min.js"></script><script class="script" src="https://genescloud.cn/web/src/video_js/aliyun-oss-sdk-5.3.1.min.js"></script>`
       );
     }
+    if (!FileReader.prototype.readAsBinaryString) {
+      FileReader.prototype.readAsBinaryString = function(fileData) {
+        var binary = "";
+        var pt = this;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var bytes = new Uint8Array(reader.result);
+          var length = bytes.byteLength;
+          for (var i = 0; i < length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+          }
+          //pt.result  - readonly so assign binary
+          pt.content = binary;
+          pt.onload();
+        };
+        reader.readAsArrayBuffer(fileData);
+      };
+    }
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
   }
   fileTab = (index, path) => {
     let { visible } = this.state;
@@ -109,7 +130,7 @@ class VideoInputUpload extends Component {
   // 上传文件
   fileChange = e => {
     let file = e.target.files[0];
-    let arr = file && file.split(".");
+    let arr = file && file.name.split(".");
     if (!file) {
       message.error("请先选择需要上传的文件！");
       return;
@@ -121,13 +142,18 @@ class VideoInputUpload extends Component {
       return;
     }
     var userData = '{"Vod":{}}';
+
     if (this.uploader) {
       this.uploader.stopUpload();
     }
     this.uploader = this.createUploader();
     this.uploader.addFile(file, null, null, null, userData);
-    this.uploader.startUpload();
-    // this.form.reset();
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.uploader.startUpload();
+      clearTimeout(this.timer);
+    }, 1000);
+    this.form.reset();
   };
 
   // 创建上传方法
@@ -142,10 +168,16 @@ class VideoInputUpload extends Component {
       userId: "1260213245391480",
       // 添加文件成功
       addFileSuccess: uploadInfo => {
+        this.props.selectFile({
+          type: "local",
+          path: "视频上传中"
+        });
         console.log("addFileSuccess: " + uploadInfo.file.name);
       },
       // 开始上传
       onUploadstarted: uploadInfo => {
+        console.log(uploadInfo);
+        console.log(uploadInfo.videoId);
         // 如果是 UploadAuth 上传方式, 需要调用 uploader.setUploadAuthAndAddress 方法
         // 如果是 UploadAuth 上传方式, 需要根据 uploadInfo.videoId是否有值，调用点播的不同接口获取uploadauth和uploadAddress
         // 如果 uploadInfo.videoId 有值，调用刷新视频上传凭证接口，否则调用创建视频上传凭证接口
@@ -221,10 +253,12 @@ class VideoInputUpload extends Component {
       // 文件上传成功
       onUploadSucceed: uploadInfo => {
         console.log(uploadInfo);
-        // this.props.selectFile({
-        //   type: "local",
-        //   path: uploadInfo.file.name
-        // });
+        this.props.selectFile({
+          type: "local",
+          path: uploadInfo.file.name,
+          videoId: uploadInfo.videoId
+        });
+        message.success("上传成功！");
         console.log(
           "onUploadSucceed: " +
             uploadInfo.file.name +
@@ -239,6 +273,9 @@ class VideoInputUpload extends Component {
       // 文件上传失败
       onUploadFailed: (uploadInfo, code, message) => {
         message.error("文件上传失败！");
+        this.props.selectFile({
+          type: "local"
+        });
         console.log(
           "onUploadFailed: file:" +
             uploadInfo.file.name +
@@ -251,6 +288,9 @@ class VideoInputUpload extends Component {
       // 取消文件上传
       onUploadCanceled: (uploadInfo, code, message) => {
         message.error("取消文件上传！");
+        this.props.selectFile({
+          type: "local"
+        });
         console.log(
           "Canceled file: " +
             uploadInfo.file.name +
@@ -277,6 +317,10 @@ class VideoInputUpload extends Component {
       // 上传凭证超时
       onUploadTokenExpired: uploadInfo => {
         message.error("上传凭证超时！");
+        this.props.selectFile({
+          type: "local"
+        });
+        console.log(uploadInfo);
         // 上传大文件超时, 如果是上传方式一即根据 UploadAuth 上传时
         // 需要根据 uploadInfo.videoId 调用刷新视频上传凭证接口(https://help.aliyun.com/document_detail/55408.html)重新获取 UploadAuth
         // 然后调用 resumeUploadWithAuth 方法, 这里是测试接口, 所以我直接获取了 UploadAuth
@@ -294,6 +338,7 @@ class VideoInputUpload extends Component {
       // 全部文件上传结束
       onUploadEnd: uploadInfo => {
         console.log("onUploadEnd: uploaded all the files");
+        console.log(uploadInfo);
       }
     });
     return uploader;

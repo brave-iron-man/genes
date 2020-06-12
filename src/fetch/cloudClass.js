@@ -21,5 +21,7 @@ export default {
   col_list: "college/col_list/", //  用户收藏视频列表
   del_col: "college/del_col/", // 取消收藏or删除收藏视频
   col_status: "college/col_status/", // 获取用户视频是否收藏视频的状态
-  js_auth: "college/js_auth/" // 获取上传凭证
+  js_auth: "college/js_auth/", // 获取上传凭证
+  subjects: "college/subjects/", // 专题列表
+  sub_detail: "college/sub_detail/" // 专题课程详情
 };
