@@ -1,0 +1,446 @@
+import React, { Component } from "react";
+import { Input, Table, Upload, message } from "antd";
+import api from "../../../fetch/fetch";
+import { handleFetchPostJson } from "../../../request/request";
+import { storageFn } from "../../../utils/utils";
+import "../../../style/pca3d";
+
+class Uploadfile extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tableIndex: 0
+    };
+  }
+
+  //切换数据表格
+  tabBable = index => {
+    this.setState(() => ({
+      tableIndex: index
+    }));
+  };
+
+  /**
+   *
+   *
+   *
+   *
+   *
+   *
+   * ***/
+
+  showUpload = () => {
+    this.props.showUpload();
+  };
+
+  fileTab = value => {
+    this.props.fileTab(value);
+  };
+
+  beforeUpload = value => {
+    this.props.beforeUpload(value);
+  };
+
+  fileChange = value => {
+    this.props.fileChange(value);
+  };
+
+  download = () => {
+    if (!this.props.downloadUrl) {
+      message.error("示例文件不存在！");
+    } else {
+      handleFetchPostJson(api.down_sample, {
+        sample_file: this.props.downloadUrl
+      })
+        .then(res => {
+          if (res.data.code === 2000) {
+            location.href = res.data.sample_url;
+          } else {
+            message.error("示例文件不存在！");
+          }
+        })
+        .catch(err => {});
+    }
+  };
+
+  /***
+   *
+   *
+   *
+   *
+   *  分割线
+   *
+   *
+   *
+   *
+   * **/
+
+  showUpload2 = () => {
+    this.props.showUpload2();
+  };
+
+  fileTab2 = value => {
+    this.props.fileTab2(value);
+  };
+
+  beforeUpload2 = value => {
+    this.props.beforeUpload2(value);
+  };
+
+  fileChange2 = value => {
+    this.props.fileChange2(value);
+  };
+
+  download2 = () => {
+    if (!this.props.downloadUrl2) {
+      message.error("示例文件不存在！");
+    } else {
+      handleFetchPostJson(api.down_sample, {
+        sample_file: this.props.downloadUrl2
+      })
+        .then(res => {
+          if (res.data.code === 2000) {
+            location.href = res.data.sample_url;
+          } else {
+            message.error("示例文件不存在！");
+          }
+        })
+        .catch(err => {});
+    }
+  };
+
+  /******
+   *
+   *
+   *
+   *
+   *
+   * ***/
+
+  submitImg = () => {
+    this.props.submitImg();
+  };
+
+  render() {
+    return (
+      <div
+        className={`chart-data chart-tab-left ${
+          !this.props.tab ? " show" : " hide"
+        }`}
+      >
+        <div>
+          <div className="subtitle">数据文件</div>
+          <div className="upload">
+            <div className="upload-item1">
+              <Input
+                value={
+                  this.props.plot_file_path &&
+                  this.props.plot_file_path.split("/")[
+                    this.props.plot_file_path.split("/").length - 1
+                  ]
+                }
+                disabled={true}
+                placeholder="文件上传目录"
+                className="upload-in"
+                style={this.props.isFontweight ? { color: "black" } : null}
+              />
+              <div onClick={this.showUpload} className="upload-btn">
+                <img src={require("../../../image/upload-icon.png")} alt="" />
+                <span>文件上传</span>
+              </div>
+            </div>
+            {/* 上传方式 */}
+            <div
+              className={`upload-item2${this.props.select ? " show" : " hide"}`}
+            >
+              <div className="top">
+                {/* 本地上传 */}
+                <div
+                  onClick={() => this.fileTab(1)}
+                  className={`local-box${
+                    storageFn("token") ? " local-hover" : " not-allowed"
+                  }`}
+                >
+                  <Upload
+                    disabled={storageFn("token") ? false : true}
+                    {...this.props.uploadProps}
+                  >
+                    <div
+                      className={`local${
+                        this.props.fileState === 1 ? " s-local" : ""
+                      }`}
+                    ></div>
+                    <div
+                      className={`local-txt${
+                        this.props.fileState === 1 ? " file-active" : ""
+                      }`}
+                    >
+                      本地文件
+                    </div>
+                  </Upload>
+                </div>
+                {/* 云端文件 */}
+                <div
+                  onClick={() => this.fileTab(2)}
+                  className={`cloud-box${
+                    storageFn("token") ? " cloud-hover" : " not-allowed"
+                  }`}
+                >
+                  <div
+                    className={`cloud${
+                      this.props.fileState === 2 ? " s-cloud" : ""
+                    }`}
+                  ></div>
+                  <div
+                    className={`cloud-txt${
+                      this.props.fileState === 2 ? " file-active" : ""
+                    }`}
+                  >
+                    云端文件
+                  </div>
+                </div>
+                {/* 示例文件 */}
+                <div onClick={() => this.fileTab(3)} className="example-box">
+                  <div
+                    className={`example${
+                      this.props.fileState === 3 ? " s-example" : ""
+                    }`}
+                  ></div>
+                  <div
+                    className={`example-txt${
+                      this.props.fileState === 3 ? " file-active" : ""
+                    }`}
+                  >
+                    示例文件
+                  </div>
+                </div>
+              </div>
+              <div className="bottom">
+                <div className="bottom-item1">支持文件类型：</div>
+                <div className="bottom-item2">txt、tsv、csv</div>
+                <a
+                  style={{ marginLeft: 5 }}
+                  onClick={this.download}
+                  className={this.props.downloadUrl ? "" : "hide"}
+                >
+                  (下载示例)
+                </a>
+              </div>
+            </div>
+          </div>
+          <div
+            className={`file-err${
+              this.props.uploadState ? " success-color" : ""
+            }`}
+          >
+            {this.props.error}
+          </div>
+        </div>
+
+        {/* 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        */}
+
+        <div>
+          <div className="subtitle">分组文件</div>
+          <div className="upload">
+            <div className="upload-item1">
+              <Input
+                value={
+                  this.props.plot_file_path2 &&
+                  this.props.plot_file_path2.split("/")[
+                    this.props.plot_file_path2.split("/").length - 1
+                  ]
+                }
+                disabled={true}
+                placeholder="文件上传目录"
+                className="upload-in"
+                style={this.props.isFontweight2 ? { color: "black" } : null}
+              />
+              <div onClick={this.showUpload2} className="upload-btn">
+                <img src={require("../../../image/upload-icon.png")} alt="" />
+                <span>文件上传</span>
+              </div>
+            </div>
+            {/* 上传方式 */}
+            <div
+              className={`upload-item2${
+                this.props.select2 ? " show" : " hide"
+              }`}
+            >
+              <div className="top">
+                {/* 本地上传 */}
+                <div
+                  onClick={() => this.fileTab2(1)}
+                  className={`local-box${
+                    storageFn("token") ? " local-hover" : " not-allowed"
+                  }`}
+                >
+                  <Upload
+                    disabled={storageFn("token") ? false : true}
+                    {...this.props.uploadProps2}
+                  >
+                    <div
+                      className={`local${
+                        this.props.fileState2 === 1 ? " s-local" : ""
+                      }`}
+                    ></div>
+                    <div
+                      className={`local-txt${
+                        this.props.fileState2 === 1 ? " file-active" : ""
+                      }`}
+                    >
+                      本地文件
+                    </div>
+                  </Upload>
+                </div>
+                {/* 云端文件 */}
+                <div
+                  onClick={() => this.fileTab2(2)}
+                  className={`cloud-box${
+                    storageFn("token") ? " cloud-hover" : " not-allowed"
+                  }`}
+                >
+                  <div
+                    className={`cloud${
+                      this.props.fileState2 === 2 ? " s-cloud" : ""
+                    }`}
+                  ></div>
+                  <div
+                    className={`cloud-txt${
+                      this.props.fileState2 === 2 ? " file-active" : ""
+                    }`}
+                  >
+                    云端文件
+                  </div>
+                </div>
+                {/* 示例文件 */}
+                <div onClick={() => this.fileTab2(3)} className="example-box">
+                  <div
+                    className={`example${
+                      this.props.fileState2 === 3 ? " s-example" : ""
+                    }`}
+                  ></div>
+                  <div
+                    className={`example-txt${
+                      this.props.fileState2 === 3 ? " file-active" : ""
+                    }`}
+                  >
+                    示例文件
+                  </div>
+                </div>
+              </div>
+              <div className="bottom">
+                <div className="bottom-item1">支持文件类型：</div>
+                <div className="bottom-item2">txt、tsv、csv</div>
+                <a
+                  style={{ marginLeft: 5 }}
+                  onClick={this.download2}
+                  className={this.props.downloadUrl2 ? "" : "hide"}
+                >
+                  (下载示例)
+                </a>
+              </div>
+            </div>
+          </div>
+          <div
+            className={`file-err${
+              this.props.uploadState2 ? " success-color" : ""
+            }`}
+          >
+            {this.props.error2}
+          </div>
+        </div>
+
+        {/* 查看数据 */}
+        <div className="subtitle">查看数据</div>
+
+        <ul className="table-ul">
+          <li
+            onClick={() => this.tabBable(0)}
+            className={`${!this.state.tableIndex ? "table-active" : ""}`}
+          >
+            数据文件
+          </li>
+          <li
+            onClick={() => this.tabBable(1)}
+            className={`${this.state.tableIndex === 1 ? "table-active" : ""}`}
+          >
+            分组文件
+          </li>
+        </ul>
+        <div className={`table${!this.state.tableIndex ? " show" : " hide"}`}>
+          <Table
+            className={`${
+              this.props.columns.length === 1
+                ? "table-one"
+                : this.props.columns.length === 2
+                ? "table-two"
+                : this.props.columns.length === 3
+                ? "table-three"
+                : ""
+            }`}
+            pagination={false}
+            scroll={{ x: 384, y: 197 }}
+            bordered={true}
+            columns={this.props.columns}
+            dataSource={this.props.data}
+            align="center"
+          />
+        </div>
+
+        <div
+          className={`table${this.state.tableIndex === 1 ? " show" : " hide"}`}
+        >
+          <Table
+            className={`${
+              this.props.columns2.length === 1
+                ? "table-one"
+                : this.props.columns2.length === 2
+                ? "table-two"
+                : this.props.columns2.length === 3
+                ? "table-three"
+                : ""
+            }`}
+            pagination={false}
+            scroll={{ x: 384, y: 197 }}
+            bordered={true}
+            columns={this.props.columns2}
+            dataSource={this.props.data2}
+            align="center"
+          />
+        </div>
+        {/* 
+
+
+fengexian
+
+
+        */}
+        {/* 提交绘图 */}
+        <div className="submit-box">
+          <div
+            onClick={this.submitImg}
+            className={`submit${
+              this.props.submitState
+                ? " submit-disable"
+                : " linear-gradient-btn-hover"
+            }`}
+          >
+            {this.props.submitTxt}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default Uploadfile;

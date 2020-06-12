@@ -628,6 +628,10 @@ class InteStripBarplot extends Component {
               }
             }
           );
+        } else {
+          this.setState({
+            error: res.data.message
+          });
         }
       }
     );

@@ -11,7 +11,7 @@ import {
   Radio
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import Uploadfile from "../common/plotCommon/Uploadfile";
 import {
   columnsData,
   storageFn,
@@ -89,31 +89,45 @@ class HeatMapPlot extends Component {
     super(props);
     this.state = {
       downloadUrl: "",
+      downloadUrl2: "",
       previewBool: false,
       project_id: "",
       plotTitle: "交互热图示例",
       tab: -1,
       plot_file_path: "",
+      plot_file_path2: "", // 分组文件显示的string
       select: false,
+      select2: false,
       error: "",
+      error2: "",
       cloudFile: false,
+      cloudFile2: false,
       fileState: 0,
+      fileState2: 0,
       submitState: 0,
       uploadState: false,
+      uploadState2: false,
       columns: [],
+      columns2: [],
       dataSource: [],
+      dataSource2: [],
       submitTxt: "提交绘图",
       isFontweight: false,
+      isFontweight2: false,
       graphState: false, //图表设置
       themeState: false, //主标题设置
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
       chartParam: {
         color_name: "first_color",
-        column_color_name: "first_color",
+        group_color: "first_color",
         type: "1",
-        group: "1",
-        clustering: "cols_rows" //cols_rows,cols,rows,none
+        rows_name: "1",
+        cols_name: "1",
+        show_group: "1",
+        show_name: "cols_rows",
+        clustering: "cols_rows", //cols_rows,cols,rows,none
+        latin_italics: true
       },
       themeParam: {
         main_title: "",
@@ -257,6 +271,7 @@ class HeatMapPlot extends Component {
     } else {
       if (this.props.location.state) {
         this.barPlotYun(this.props.location.state.path, true);
+        this.barPlotYun2(this.props.location.state.path, true);
       } else {
         this.sampleFn();
       }
@@ -298,6 +313,17 @@ class HeatMapPlot extends Component {
         }
       );
     }
+
+    if (this.state.cloudFile2 && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile2: false
+        },
+        () => {
+          this.barPlotYun2(this.props.args.path);
+        }
+      );
+    }
   }
 
   componentWillUnmount() {
@@ -307,7 +333,7 @@ class HeatMapPlot extends Component {
     clearTimeout(this.timeOut);
   }
 
-  sampleFn = index => {
+  sampleFn = (index, isOther) => {
     GETSERIALIZE("plot/strip_sample/").then(res => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
@@ -316,29 +342,49 @@ class HeatMapPlot extends Component {
         this.setState({
           dataSource: data.data,
           columns: data.columns,
+          dataSource2: data.data,
+          columns2: data.columns,
           plot_file_path: res.data.sample_filepath,
+          plot_file_path2: res.data.sample_filepath, //分组文件显示的string
           submitState: 0,
           error: "",
-          downloadUrl: res.data.sample_filepath
+          error2: "",
+          downloadUrl: res.data.sample_filepath,
+          downloadUrl2: res.data.sample_filepath //分组文件下载示例
           // dataSource_chart: dataSource,
           // columns_chart: res.data.plot_data.samples,
           // samples: [...res.data.plot_data.columns],
           // eventsArr: [...res.data.plot_data.columns]
         });
         if (index === 3) {
-          this.setState({
-            isFontweight: true
-          });
+          if (isOther) {
+            this.setState({
+              isFontweight2: true
+            });
+          } else {
+            this.setState({
+              isFontweight: true
+            });
+          }
         } else {
-          this.setState({
-            isFontweight: false
-          });
+          if (isOther) {
+            this.setState({
+              isFontweight2: false
+            });
+          } else {
+            this.setState({
+              isFontweight: false
+            });
+          }
+
           // this.drawChart();
         }
       } else {
         this.setState({
           downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
+          downloadUrl2: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦",
+          error2: (res && res.data && res.data.message) || "示例文件出错啦"
         });
       }
     });
@@ -349,6 +395,14 @@ class HeatMapPlot extends Component {
     this.setState({
       select: select ? false : true,
       error: ""
+    });
+  };
+
+  showUpload2 = () => {
+    const select2 = this.state.select2;
+    this.setState({
+      select2: select2 ? false : true,
+      error2: ""
     });
   };
 
@@ -368,6 +422,269 @@ class HeatMapPlot extends Component {
       fileState: index,
       select: false
     });
+  };
+
+  fileTab2 = index => {
+    if (!storageFn("token") && index !== 3) {
+      return false;
+    } else if (index === 3) {
+      this.sampleFn(index, true);
+    }
+    if (index === 2) {
+      this.props.args.cloudFile(1);
+      this.setState({
+        cloudFile2: true
+      });
+    }
+    this.setState({
+      fileState2: index,
+      select2: false
+    });
+  };
+
+  paramsFn = () => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      plot_file_path,
+      plot_file_path2
+    } = this.state;
+    const params = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam
+    );
+    params["plot_filepath"] = plot_file_path;
+    // params["plot_filepath"] = plot_file_path2; // group获取绘图数据加的参数
+
+    params["project_state"] = "successed";
+    return params;
+  };
+
+  updateFn = isRender => {
+    let params;
+    if (this.state.project_id) {
+      params = Object.assign(this.paramsFn(), {
+        project_id: this.state.project_id
+      });
+    } else if (
+      !this.state.previewBool &&
+      this.props.location.state &&
+      this.props.location.state.project_id
+    ) {
+      params = Object.assign(this.paramsFn(), {
+        project_id: this.props.location.state.project_id
+      });
+    } else {
+      params = this.paramsFn();
+    }
+    handleFetchPostJson("plot/strip/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.state.project_id = res.data.project_id;
+        this.chartOpen = true;
+        this.setState(
+          {
+            plotTitle: "交互热图",
+            submitState: 1,
+            tab: 1
+            // eventsArr: [...this.state.samples]
+          },
+          () => {
+            this.saveArg();
+            if (isRender) {
+              // this.drawChart();
+            }
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  saveArg = () => {
+    var plotparams = {
+      submit: {
+        chartParam: this.state.chartParam,
+        themeParam: this.state.themeParam,
+        xaxisParam: this.state.xaxisParam,
+        yaxisParam: this.state.yaxisParam
+      },
+      other: {
+        dataSource: this.state.dataSource,
+        columns: this.state.columns,
+        dataSource2: this.state.dataSource2,
+        columns2: this.state.columns2,
+        // dataSource_chart: this.state.dataSource_chart,
+        columns_chart: this.state.columns_chart,
+        // samples: [...this.state.samples],
+        // eventsArr: [...this.state.samples],
+        plotTitle: this.state.plotTitle,
+        fileState: this.state.fileState,
+        fileState2: this.state.fileState2,
+        graphState: this.state.graphState,
+        themeState: this.state.themeState,
+        xaxisState: this.state.xaxisState,
+        yaxisState: this.state.yaxisState,
+        submitState: this.state.submitState,
+        project_id: this.state.project_id
+      },
+      noState: {
+        chartOpen: this.chartOpen
+      }
+    };
+    storageFn("HeatMapPlot", JSON.stringify(plotparams));
+  };
+
+  barPlotYun = (path, type) => {
+    handleFetchPostJson("plot/strip_yun/", { yun_data_path: path }).then(
+      res => {
+        if (res.data.code === 2000) {
+          var data = columnsData(res.data);
+          // let dataSource = [...res.data.plot_data.dataSource];
+          // dataSource = dataConversion(dataSource);
+
+          let params = type
+            ? {
+                tab: 1,
+                project_id: "",
+                submitState: 1,
+                plotTitle: "交互热图"
+                // dataSource_chart: dataSource,
+                // columns_chart: res.data.plot_data.samples,
+                // samples: [...res.data.plot_data.columns],
+                // eventsArr: [...res.data.plot_data.columns]
+              }
+            : {
+                submitState: 0
+              };
+          type &&
+            this.props.location.state &&
+            this.props.location.state.params.forEach(item => {
+              params[item.en_name] = item.value;
+            });
+          this.setState(
+            {
+              ...params,
+              dataSource: data.data,
+              uploadState: true,
+              columns: data.columns,
+              plot_file_path: res.data.yun_data_path,
+              isFontweight: true,
+              // dataSource_chart: dataSource,
+              // columns_chart: res.data.plot_data.samples,
+              // samples: [...res.data.plot_data.columns],
+              // eventsArr: [...res.data.plot_data.samples],
+              error: "文件上传成功"
+            },
+            () => {
+              timer = setTimeout(() => {
+                this.setState({
+                  error: "",
+                  uploadState: false
+                });
+              }, 3000);
+              if (type) {
+                this.chartOpen = true;
+                this.colorSelectWrap();
+                // this.drawChart();
+                // this.updateFn(true);
+              }
+            }
+          );
+        } else {
+          this.setState({
+            error: res.data.message
+          });
+        }
+      }
+    );
+  };
+
+  barPlotYun2 = (path, type) => {
+    handleFetchPostJson("plot/strip_yun/", { yun_data_path: path }).then(
+      res => {
+        if (res.data.code === 2000) {
+          var data = columnsData(res.data);
+          // let dataSource = [...res.data.plot_data.dataSource];
+          // dataSource = dataConversion(dataSource);
+
+          let params = type
+            ? {
+                tab: 1,
+                project_id: "",
+                submitState: 1,
+                plotTitle: "交互热图"
+                // dataSource_chart: dataSource,
+                // columns_chart: res.data.plot_data.samples,
+                // samples: [...res.data.plot_data.columns],
+                // eventsArr: [...res.data.plot_data.columns]
+              }
+            : {
+                submitState: 0
+              };
+          type &&
+            this.props.location.state &&
+            this.props.location.state.params.forEach(item => {
+              params[item.en_name] = item.value;
+            });
+          this.setState(
+            {
+              ...params,
+              dataSource2: data.data,
+              uploadState2: true,
+              columns2: data.columns,
+              plot_file_path2: res.data.yun_data_path,
+              isFontweight2: true,
+              // dataSource_chart: dataSource,
+              // columns_chart: res.data.plot_data.samples,
+              // samples: [...res.data.plot_data.columns],
+              // eventsArr: [...res.data.plot_data.samples],
+              error2: "文件上传成功"
+            },
+            () => {
+              timer = setTimeout(() => {
+                this.setState({
+                  error2: "",
+                  uploadState2: false
+                });
+              }, 3000);
+              if (type) {
+                this.chartOpen = true;
+                this.colorSelectWrap();
+                // this.drawChart();
+                // this.updateFn(true);
+              }
+            }
+          );
+        } else {
+          this.setState({
+            error2: res.data.message
+          });
+        }
+      }
+    );
+  };
+
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    } else if (this.state.submitState) {
+      return false;
+    }
+    this.setState(
+      {
+        previewBool: true
+      },
+      () => {
+        this.updateFn(true);
+      }
+    );
   };
 
   tabFn = index => {
@@ -488,9 +805,9 @@ class HeatMapPlot extends Component {
   //   }
   // };
 
-  plotStyleFn = e => {
+  plotStyleFn = (e, name) => {
     const chartParam = this.state.chartParam;
-    chartParam["type"] = e.target.checked ? "1" : "0";
+    chartParam[name] = e.target.checked ? "1" : "0";
     this.setState({
       chartParam: chartParam
     });
@@ -502,9 +819,9 @@ class HeatMapPlot extends Component {
     // this.updateFn(false);
   };
 
-  radioChange = e => {
+  radioChange = (e, name) => {
     const chartParam = this.state.chartParam;
-    chartParam["group"] = e.target.value;
+    chartParam[name] = e.target.value;
     this.setState({
       chartParam: chartParam
     });
@@ -579,176 +896,6 @@ class HeatMapPlot extends Component {
         $(el).colpickHide();
       }
     });
-  };
-
-  submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return false;
-    } else if (this.state.submitState) {
-      return false;
-    }
-    this.setState(
-      {
-        previewBool: true
-      },
-      () => {
-        this.updateFn(true);
-      }
-    );
-  };
-
-  updateFn = isRender => {
-    let params;
-    if (this.state.project_id) {
-      params = Object.assign(this.paramsFn(), {
-        project_id: this.state.project_id
-      });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id: this.props.location.state.project_id
-      });
-    } else {
-      params = this.paramsFn();
-    }
-    handleFetchPostJson("plot/strip/", params).then(res => {
-      if (res.data.code === 2000) {
-        this.state.project_id = res.data.project_id;
-        this.chartOpen = true;
-        this.setState(
-          {
-            plotTitle: "交互热图",
-            submitState: 1,
-            tab: 1
-            // eventsArr: [...this.state.samples]
-          },
-          () => {
-            this.saveArg();
-            if (isRender) {
-              // this.drawChart();
-            }
-          }
-        );
-      } else {
-        message.error(res.data.message);
-      }
-    });
-  };
-
-  paramsFn = () => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      plot_file_path
-    } = this.state;
-    const params = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam
-    );
-    params["plot_filepath"] = plot_file_path;
-    params["project_state"] = "successed";
-    return params;
-  };
-
-  saveArg = () => {
-    var plotparams = {
-      submit: {
-        chartParam: this.state.chartParam,
-        themeParam: this.state.themeParam,
-        xaxisParam: this.state.xaxisParam,
-        yaxisParam: this.state.yaxisParam
-      },
-      other: {
-        dataSource: this.state.dataSource,
-        columns: this.state.columns,
-        // dataSource_chart: this.state.dataSource_chart,
-        columns_chart: this.state.columns_chart,
-        // samples: [...this.state.samples],
-        // eventsArr: [...this.state.samples],
-        plotTitle: this.state.plotTitle,
-        fileState: this.state.fileState,
-        graphState: this.state.graphState,
-        themeState: this.state.themeState,
-        xaxisState: this.state.xaxisState,
-        yaxisState: this.state.yaxisState,
-        submitState: this.state.submitState,
-        project_id: this.state.project_id
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
-    };
-    storageFn("HeatMapPlot", JSON.stringify(plotparams));
-  };
-
-  barPlotYun = (path, type) => {
-    handleFetchPostJson("plot/strip_yun/", { yun_data_path: path }).then(
-      res => {
-        if (res.data.code === 2000) {
-          var data = columnsData(res.data);
-          // let dataSource = [...res.data.plot_data.dataSource];
-          // dataSource = dataConversion(dataSource);
-
-          let params = type
-            ? {
-                tab: 1,
-                project_id: "",
-                submitState: 1,
-                plotTitle: "交互热图"
-                // dataSource_chart: dataSource,
-                // columns_chart: res.data.plot_data.samples,
-                // samples: [...res.data.plot_data.columns],
-                // eventsArr: [...res.data.plot_data.columns]
-              }
-            : {
-                submitState: 0
-              };
-          type &&
-            this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              params[item.en_name] = item.value;
-            });
-          this.setState(
-            {
-              ...params,
-              dataSource: data.data,
-              uploadState: true,
-              columns: data.columns,
-              plot_file_path: res.data.yun_data_path,
-              isFontweight: true,
-              // dataSource_chart: dataSource,
-              // columns_chart: res.data.plot_data.samples,
-              // samples: [...res.data.plot_data.columns],
-              // eventsArr: [...res.data.plot_data.samples],
-              error: "文件上传成功"
-            },
-            () => {
-              timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-              if (type) {
-                this.chartOpen = true;
-                this.colorSelectWrap();
-                // this.drawChart();
-                // this.updateFn(true);
-              }
-            }
-          );
-        }
-      }
-    );
   };
 
   group = (array, subGroupLength) => {
@@ -844,10 +991,10 @@ class HeatMapPlot extends Component {
     });
     xLines_depthNum = xLines_treeRoot.height;
 
-    if (chartParam.clustering === "cols") {
+    if (chartParam.clustering === "rows") {
       toRight = yLines_depthNum * treeDepth_num;
       toBottom = 0 + this.state.groupHeight + 2;
-    } else if (chartParam.clustering === "rows") {
+    } else if (chartParam.clustering === "cols") {
       toRight = 0;
       toBottom = xLines_depthNum * treeDepth_num + this.state.groupHeight + 2;
     } else if (chartParam.clustering === "none") {
@@ -900,8 +1047,7 @@ class HeatMapPlot extends Component {
       })
       .attr("text-anchor", "start")
       .attr("fill", "#000000")
-      // .attr("font-style", chartSet.latin_italics ? "italic" : "normal")
-      .attr("font-style", "italic")
+      .attr("font-style", chartParam.latin_italics ? "italic" : "normal")
       .attr("font-family", "Arial")
       .attr("font-size", "12px");
 
@@ -1148,7 +1294,10 @@ class HeatMapPlot extends Component {
       .append("g")
       .attr("class", "group-container")
       .attr("transform", `translate(${margin.left},${margin.top})`)
-      .style("display", this.state.chartParam.group === "1" ? "block" : "none");
+      .style(
+        "display",
+        this.state.chartParam.show_group === "1" ? "block" : "none"
+      );
 
     group_container
       .selectAll(".group-rect")
@@ -1164,7 +1313,7 @@ class HeatMapPlot extends Component {
       })
       .attr("height", this.state.groupHeight - 3)
       .style("fill", d => {
-        return valueArr[chartParam.column_color_name][d.group];
+        return valueArr[chartParam.group_color][d.group];
       });
 
     const group_legend_container = svg
@@ -1180,7 +1329,10 @@ class HeatMapPlot extends Component {
           this.state.max_length * 8
         },${margin.top + toBottom})`
       )
-      .style("display", this.state.chartParam.group === "1" ? "block" : "none");
+      .style(
+        "display",
+        this.state.chartParam.show_group === "1" ? "block" : "none"
+      );
 
     group_legend_container
       .selectAll(".rect-group")
@@ -1194,7 +1346,7 @@ class HeatMapPlot extends Component {
       .attr("height", 20)
       .attr("width", 20)
       .style("fill", (d, i) => {
-        return valueArr[chartParam.column_color_name][i];
+        return valueArr[chartParam.group_color][i];
       });
 
     group_legend_container
@@ -1501,11 +1653,17 @@ class HeatMapPlot extends Component {
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
 
-    if (this.state.clustering_method_cols !== "none") {
+    if (
+      chartParam.clustering === "cols" ||
+      chartParam.clustering === "cols_rows"
+    ) {
       _portraitFunLine.attr("d", this.portraitFunLine);
     }
 
-    if (this.state.clustering_method_rows !== "none") {
+    if (
+      chartParam.clustering === "rows" ||
+      chartParam.clustering === "cols_rows"
+    ) {
       _transverseFunLine.attr("d", this.transverseFunLine);
     }
   };
@@ -1733,15 +1891,23 @@ class HeatMapPlot extends Component {
     const {
       tab,
       plot_file_path,
+      plot_file_path2,
       select,
+      select2,
       error,
+      error2,
       fileState,
+      fileState2,
       uploadState,
+      uploadState2,
       columns,
+      columns2,
       dataSource,
+      dataSource2,
       submitState,
       submitTxt,
       isFontweight,
+      isFontweight2,
       graphState,
       plotTitle,
       chartParam,
@@ -1790,62 +1956,141 @@ class HeatMapPlot extends Component {
         });
       },
       customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson("plot/strip_local/", formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      var data = columnsData(res.data);
-                      // let dataSource = [...res.data.plot_data.dataSource];
-                      // dataSource = dataConversion(dataSource);
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson("plot/strip_local/", formData)
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    var data = columnsData(res.data);
+                    // let dataSource = [...res.data.plot_data.dataSource];
+                    // dataSource = dataConversion(dataSource);
 
-                      this.setState(
-                        {
-                          submitState: 0,
-                          dataSource: data.data,
-                          uploadState: true,
-                          columns: data.columns,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true,
-                          error: "文件上传成功"
-                          // dataSource_chart: dataSource,
-                          // columns_chart: res.data.plot_data.samples,
-                          // samples: [...res.data.plot_data.columns],
-                          // eventsArr: [...res.data.plot_data.columns]
-                        },
-                        () => {
-                          timer = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    } else {
-                      this.setState({
-                        error:
-                          (res && res.data && res.data.message) ||
-                          "文件格式有问题，请重新上传！"
-                      });
-                    }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
+                    this.setState(
+                      {
+                        submitState: 0,
+                        dataSource: data.data,
+                        uploadState: true,
+                        columns: data.columns,
+                        plot_file_path: res.data.local_filepath,
+                        isFontweight: true,
+                        error: "文件上传成功"
+                        // dataSource_chart: dataSource,
+                        // columns_chart: res.data.plot_data.samples,
+                        // samples: [...res.data.plot_data.columns],
+                        // eventsArr: [...res.data.plot_data.columns]
+                      },
+                      () => {
+                        timer = setTimeout(() => {
+                          this.setState({
+                            error: "",
+                            uploadState: false
+                          });
+                        }, 3000);
+                      }
+                    );
+                  } else {
+                    this.setState({
+                      error:
+                        (res && res.data && res.data.message) ||
+                        "文件格式有问题，请重新上传！"
+                    });
+                  }
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
+      }
+    };
+
+    const uploadProps2 = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          this.setState({
+            error: "文件格式不正确！"
+          });
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.setState({
+            error: "文件最大不超过2M！"
+          });
+          return false;
+        }
+      },
+      onError(err) {
+        this.setState({
+          error: "文件上传失败"
+        });
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson("plot/strip_local/", formData)
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    var data = columnsData(res.data);
+                    // let dataSource = [...res.data.plot_data.dataSource];
+                    // dataSource = dataConversion(dataSource);
+
+                    this.setState(
+                      {
+                        submitState: 0,
+                        dataSource2: data.data,
+                        uploadState2: true,
+                        columns2: data.columns,
+                        plot_file_path2: res.data.local_filepath,
+                        isFontweight2: true,
+                        error2: "文件上传成功"
+                        // dataSource_chart: dataSource,
+                        // columns_chart: res.data.plot_data.samples,
+                        // samples: [...res.data.plot_data.columns],
+                        // eventsArr: [...res.data.plot_data.columns]
+                      },
+                      () => {
+                        timer = setTimeout(() => {
+                          this.setState({
+                            error2: "",
+                            uploadState2: false
+                          });
+                        }, 3000);
+                      }
+                    );
+                  } else {
+                    this.setState({
+                      error2:
+                        (res && res.data && res.data.message) ||
+                        "文件格式有问题，请重新上传！"
+                    });
+                  }
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
+            }
+          }
+        });
       }
     };
 
@@ -1893,7 +2138,7 @@ class HeatMapPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponent
+            <Uploadfile
               tab={tab}
               downloadUrl={this.state.downloadUrl}
               plot_file_path={plot_file_path}
@@ -1911,6 +2156,27 @@ class HeatMapPlot extends Component {
               submitImg={this.submitImg}
               isElse={true}
               isFontweight={isFontweight}
+              /*********** 
+               
+               
+               
+               这是分割线
+               
+               
+               
+               *************/
+              downloadUrl2={this.state.downloadUrl2}
+              plot_file_path2={plot_file_path2}
+              showUpload2={this.showUpload2}
+              select2={select2}
+              fileTab2={this.fileTab2}
+              uploadProps2={uploadProps2}
+              fileState2={fileState2}
+              uploadState2={uploadState2}
+              error2={error2}
+              columns2={columns2}
+              data2={dataSource2}
+              isFontweight2={isFontweight2}
             />
 
             <AdjustmentContainer tab={tab}>
@@ -1950,19 +2216,29 @@ class HeatMapPlot extends Component {
                     </Select>
                   </div>
 
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1">显示分组</div>
+                    <div className="chart-style-item2">
+                      <Radio.Group
+                        onChange={e => this.radioChange(e, "show_group")}
+                        value={chartParam.show_group}
+                      >
+                        <Radio value="1">是</Radio>
+                        <Radio value="0">否</Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1">分组颜色</div>
                     <Select
-                      value={chartParam.column_color_name}
+                      value={chartParam.group_color}
                       className="chart-color-select"
                       style={{ width: "225px" }}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "column_color_name",
-                          "chartParam"
-                        )
+                        this.formValueChange(value, "group_color", "chartParam")
                       }
+                      disabled={chartParam.show_group == "1" ? false : true}
                     >
                       {coloArr.map((item, index) => {
                         return (
@@ -1993,18 +2269,27 @@ class HeatMapPlot extends Component {
                         this.formValueChange(value, "clustering", "chartParam")
                       }
                     >
-                      <Option key="cols_rows" value="cols_rows">
-                        行列聚类
-                      </Option>
-                      <Option key="cols" value="cols">
-                        列聚类
-                      </Option>
-                      <Option key="rows" value="rows">
-                        行聚类
-                      </Option>
-                      <Option key="none" value="none">
-                        无
-                      </Option>
+                      <Option value="cols_rows">行列聚类</Option>
+                      <Option value="cols">列聚类</Option>
+                      <Option value="rows">行聚类</Option>
+                      <Option value="none">无</Option>
+                    </Select>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1">显示名称</div>
+                    <Select
+                      value={chartParam.show_name}
+                      className="chart-color-select"
+                      style={{ width: "225px" }}
+                      onChange={value =>
+                        this.formValueChange(value, "show_name", "chartParam")
+                      }
+                    >
+                      <Option value="cols_rows">显示行列</Option>
+                      <Option value="rows">显示行</Option>
+                      <Option value="cols">显示列</Option>
+                      <Option value="none">无</Option>
                     </Select>
                   </div>
 
@@ -2013,7 +2298,7 @@ class HeatMapPlot extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.type === "1" ? true : false}
-                        onChange={this.plotStyleFn}
+                        onChange={e => this.plotStyleFn(e, "type")}
                       >
                         <span className="check-val">添加网格线</span>
                       </Checkbox>
@@ -2021,14 +2306,14 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">显示分组</div>
+                    <div className="chart-style-item1">物种斜体</div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={this.radioChange}
-                        value={chartParam.group}
+                        onChange={e => this.radioChange(e, "latin_italics")}
+                        value={chartParam.latin_italics}
                       >
-                        <Radio value="1">是</Radio>
-                        <Radio value="0">否</Radio>
+                        <Radio value={true}>是</Radio>
+                        <Radio value={false}>否</Radio>
                       </Radio.Group>
                     </div>
                   </div>

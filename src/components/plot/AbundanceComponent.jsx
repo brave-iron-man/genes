@@ -697,6 +697,10 @@ class AbundanceComponent extends Component {
               }
             );
           }
+        } else {
+          this.setState({
+            error: res.data.message
+          });
         }
       }
     );

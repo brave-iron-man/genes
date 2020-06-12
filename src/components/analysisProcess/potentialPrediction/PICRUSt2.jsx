@@ -60,6 +60,7 @@ class PICRUSt2 extends Component {
       dataSource: [],
       loading: false,
       updateing: false,
+      submitDisable: false,
       columns: [
         {
           title: "表格名称",
@@ -188,6 +189,14 @@ class PICRUSt2 extends Component {
         });
         if (res.data.err_info && res.data.err_info.messages) {
           message.error(res.data.err_info.messages);
+          if (
+            res.data.err_info.messages ===
+            "该项目不属于16S细菌/古菌、18S真菌或ITS真菌项目；暂不支持进行功能预测分析"
+          ) {
+            this.setState({
+              submitDisable: true
+            });
+          }
         }
         this.setState({
           dataSource: newData,
@@ -265,7 +274,8 @@ class PICRUSt2 extends Component {
       dataSource,
       databaseArr,
       loading,
-      updateing
+      updateing,
+      submitDisable
     } = this.state;
     return (
       <div className="analysis-container">
@@ -357,7 +367,9 @@ class PICRUSt2 extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
+                  {submitDisable ? (
+                    <div className="form-content-button-disabled">运行</div>
+                  ) : updateing ? (
                     <div className="form-content-button">
                       <Icon type="loading" /> 运行中
                     </div>
