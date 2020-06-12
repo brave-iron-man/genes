@@ -1,11 +1,22 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "antd";
-import { history } from "../../App";
 import { IconFont } from "../common/IconFontComponent";
-import { fontTransform } from "../../utils/utils";
 import "../../style/leftNav";
-
+const fontArr = [
+  {
+    fontSize: 16
+  },
+  {
+    fontSize: 16
+  },
+  {
+    fontSize: 16
+  },
+  {
+    fontSize: 13
+  }
+];
 class LeftNavVideo extends Component {
   render() {
     return (
@@ -23,7 +34,6 @@ class LeftNavVideo extends Component {
         {/* 图表工具总览 */}
         <Menu
           mode="inline"
-          // theme="dark"
           className="ln-video-menu"
           selectedKeys={[this.props.props.location.pathname]}
         >
@@ -37,10 +47,17 @@ class LeftNavVideo extends Component {
                   paddingLeft: "20px"
                 }}
               >
-                {/* <IconFont
-                  icon={fontTransform[val.plot_en_name]}
-                  style={{ fontSize: 26, marginRight: 10 }}
-                /> */}
+                <IconFont
+                  icon={val.icon}
+                  style={{
+                    ...fontArr[index],
+                    marginRight: 10,
+                    color:
+                      this.props.props.location.pathname === `/video/${val.key}`
+                        ? "#1D6AF2"
+                        : "#979797"
+                  }}
+                />
                 <span className="ln-video-txt">{val.name}</span>
               </Link>
             </Menu.Item>

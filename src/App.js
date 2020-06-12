@@ -17,7 +17,6 @@ import ProjectManageContainer from "./containers/ProjectManageContainer";
 import VideoContainer from "./containers/VideoContainer";
 import "./style/base";
 import "./style/appendixPage";
-
 import { Provider } from "react-redux";
 import store from "./redux/config/Store";
 
@@ -25,6 +24,7 @@ export const history = createBrowserHistory();
 message.config({
   top: 100
 });
+
 // 页面刷新操作，防止store 数据丢失
 window.onbeforeunload = function() {
   if (window.event === undefined) {
@@ -45,7 +45,6 @@ window.onbeforeunload = function() {
     }
   }
 };
-
 class App extends Component {
   render() {
     return (
