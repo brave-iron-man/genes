@@ -130,13 +130,13 @@ class HeatMapPlot extends Component {
         latin_italics: true
       },
       themeParam: {
-        main_title: "",
+        main_title: "这是主标题",
         main_title_font: "Arial",
         main_title_size: "14",
         main_title_color: "#000000"
       },
       xaxisParam: {
-        x_title: "",
+        x_title: "这是X轴",
         x_title_font: "Arial",
         x_title_size: "12",
         x_title_color: "#000000",
@@ -145,7 +145,7 @@ class HeatMapPlot extends Component {
         x_text_color: "#000000"
       },
       yaxisParam: {
-        y_title: "",
+        y_title: "这是Y轴",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
@@ -174,8 +174,8 @@ class HeatMapPlot extends Component {
       height: 0,
       margin: {
         top: 50,
-        left: 10,
-        bottom: 50,
+        left: 50,
+        bottom: 100,
         right: 0
       },
       gridSize: 0,
@@ -943,6 +943,8 @@ class HeatMapPlot extends Component {
       gridSize,
       chartParam,
       themeParam,
+      xaxisParam,
+      yaxisParam,
       heatMapData,
       colJSON,
       rowJSON,
@@ -1046,10 +1048,10 @@ class HeatMapPlot extends Component {
         })`;
       })
       .attr("text-anchor", "start")
-      .attr("fill", "#000000")
+      .attr("fill", yaxisParam.y_text_color)
       .attr("font-style", chartParam.latin_italics ? "italic" : "normal")
-      .attr("font-family", "Arial")
-      .attr("font-size", "12px");
+      .attr("font-family", yaxisParam.y_text_font)
+      .attr("font-size", yaxisParam.y_text_size + "px");
 
     let newXlinesArr = [];
     this.state.renameArr.forEach((item, index) => {
@@ -1058,6 +1060,7 @@ class HeatMapPlot extends Component {
       obj["new"] = item;
       newXlinesArr.push(obj);
     });
+
     svg
       .append("g")
       .attr("class", "xLabels-container")
@@ -1078,9 +1081,9 @@ class HeatMapPlot extends Component {
         })rotate(-90)`;
       })
       .attr("text-anchor", "end")
-      .attr("fill", "#000000")
-      .attr("font-family", "Arial")
-      .attr("font-size", "12px");
+      .attr("fill", xaxisParam.x_text_color)
+      .attr("font-family", xaxisParam.x_text_font)
+      .attr("font-size", xaxisParam.x_text_size + "px");
 
     //数据的三个重要的值
     const data_tip = [
@@ -1386,13 +1389,51 @@ class HeatMapPlot extends Component {
       .attr("class", "main-title-container")
       .append("text")
       .attr("class", "main-title-text")
-      .attr("transform", `translate(${width / 2} 25)`)
+      .attr(
+        "transform",
+        `translate(${
+          (width - margin.left - margin.right) / 2 + toRight + margin.left
+        } 25)`
+      )
       .attr("text-anchor", "middle")
       .text(themeParam.main_title)
       .attr("font-size", themeParam.main_title_size + "px")
       .attr("font-family", themeParam.main_title_font)
       .attr("fill", themeParam.main_title_color);
 
+    svg
+      .append("g")
+      .attr("class", "xaxis-title-container")
+      .append("text")
+      .attr("class", "xaxis-title")
+      .attr(
+        "transform",
+        `translate(${
+          (width - margin.left - margin.right) / 2 + margin.left + toRight
+        } ${height + toBottom - 40})`
+      )
+      .attr("text-anchor", "middle")
+      .text(xaxisParam.x_title)
+      .attr("font-size", xaxisParam.x_title_size + "px")
+      .attr("font-family", xaxisParam.x_title_font)
+      .attr("fill", xaxisParam.x_title_color);
+
+    svg
+      .append("g")
+      .attr("class", "yaxis-title-container")
+      .append("text")
+      .attr("class", "yaxis-title")
+      .attr(
+        "transform",
+        `translate(${10} ${
+          (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
+        }) rotate(-90)`
+      )
+      .attr("text-anchor", "middle")
+      .text(yaxisParam.y_title)
+      .attr("font-size", yaxisParam.y_title_size + "px")
+      .attr("font-family", yaxisParam.y_title_font)
+      .attr("fill", yaxisParam.y_title_color);
     /*
     
   
@@ -2102,7 +2143,10 @@ class HeatMapPlot extends Component {
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
-              style={{ position: "relative", textAlign: "center" }}
+              style={{
+                position: "relative",
+                textAlign: "center"
+              }}
             >
               <div className="menu-down-container">
                 <Dropdown overlay={downMenu} placement="bottomCenter">
