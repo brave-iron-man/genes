@@ -33,15 +33,15 @@ class AnalysisRouter extends React.Component {
         />
         {/* <Route path="/cloudClassroom/video" exact component={AsyncVideoPlay} /> */}
         <Route
-          path="/cloudClassroom/video/:type/:id/:index"
+          path="/cloudClassroom/video/:type/:id"
           exact
           component={AsyncVideoPlay}
         />
-        <Route
+        {/* <Route
           path="/cloudClassroom/video/:type/:id/:index/:tier"
           exact
           component={AsyncVideoPlay}
-        />
+        /> */}
         <Redirect to="/cloudClassroom" />
       </Switch>
     );

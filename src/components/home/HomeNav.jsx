@@ -61,11 +61,12 @@ class HomeNav extends React.Component {
   };
 
   //设置头像
-  setAvatar = img => {
+  setAvatar = (img, name) => {
     var d = new Date();
     this.setState({
       img: img + "?random=" + d.toUTCString()
     });
+    this.props.getImg && this.props.getImg(img, name);
   };
 
   goBack = value => {
@@ -85,14 +86,15 @@ class HomeNav extends React.Component {
   };
 
   render() {
+    const { isColor } = this.props;
     return (
-      <div className="home-nav">
+      <div className={`home-nav${isColor ? " home-nav-color" : ""}`}>
         <div className={`h-nav ${this.props.class ? this.props.class : ""}`}>
           {/* logo */}
           <Link to="/" style={{ marginLeft: "0" }}>
             <IconFont
               icon="icon-logo_white"
-              style={{ color: "#fff", fontSize: 31 }}
+              style={{ color: isColor ? "#1D6AF2" : "#fff", fontSize: 31 }}
             />
             {/* <img
               src={require("../../logo_2.svg")}
@@ -105,13 +107,22 @@ class HomeNav extends React.Component {
           </Link>
           {this.props.isClassroom ? (
             <div className="classroom-button-list">
-              <Link to="/chart" className="h-nav-link">
+              <Link
+                to="/chart"
+                className={`h-nav-link${isColor ? " h-nav-link-color" : ""}`}
+              >
                 云图绘
               </Link>
-              <Link to="/analysis/diversityAnalysis" className="h-nav-link">
+              <Link
+                to="/analysis/diversityAnalysis"
+                className={`h-nav-link${isColor ? " h-nav-link-color" : ""}`}
+              >
                 云分析
               </Link>
-              <Link to="/cloudClassroom" className="h-nav-link">
+              <Link
+                to="/cloudClassroom"
+                className={`h-nav-link${isColor ? " h-nav-link-color" : ""}`}
+              >
                 云学院
               </Link>
               {/* <div onClick={() => this.goBack("chart")}>云图绘</div>
@@ -152,12 +163,20 @@ class HomeNav extends React.Component {
                 }}
                 onClick={() => history.push("/project/overview")}
               >
-                <IconFont icon="icon-project1" style={{ color: "#fff" }} />
+                <IconFont
+                  icon="icon-project1"
+                  iconClass={`hl-popover-icon${
+                    isColor ? " hl-popover-icon-active" : ""
+                  }`}
+                />
               </span>
             </Popover>
             <div className={`h-login-header${this.state.img ? "" : " hide"}`}>
               <img src={this.state.img} alt="" className="h-login-portrait" />
-              <Icon type="caret-down" className="h-icon transition" />
+              <Icon
+                type="caret-down"
+                className={`h-icon transition${isColor ? " h-icon-color" : ""}`}
+              />
             </div>
             {/* 个人信息下拉 */}
             <div className="h-login-info-wrap">
@@ -166,7 +185,7 @@ class HomeNav extends React.Component {
           </div>
         </div>
         {/* border-bottom */}
-        <div className="h-border"></div>
+        <div className={`h-border${isColor ? " hide" : ""}`}></div>
       </div>
     );
   }

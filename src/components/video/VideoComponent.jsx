@@ -258,7 +258,7 @@ class VideoInputUpload extends Component {
           path: uploadInfo.file.name,
           videoId: uploadInfo.videoId
         });
-        message.success("上传成功！");
+        message.success("本地视频上传完成！");
         console.log(
           "onUploadSucceed: " +
             uploadInfo.file.name +

@@ -49,7 +49,7 @@ class LoginInfo extends Component {
         if (this.props.userInfo) {
           this.props.setUser(Object.assign({ sign: val }, res.data));
         } else {
-          this.props.setAvatar(res.data.user_avatar);
+          this.props.setAvatar(res.data.user_avatar, res.data.username);
         }
       }
     });
@@ -205,12 +205,25 @@ class LoginInfo extends Component {
                 <span className="h-info-item2">消息中心</span>
               </Link>
             </div>
+            <div className="h-info h-common">
+              <Link to="/video/manage" style={style}>
+                <IconFont
+                  icon="icon-g_management h-common-icon"
+                  style={{
+                    fontSize: 12,
+                    marginRight: 15,
+                    marginBottom: -3
+                  }}
+                />
+                <span className="h-info-item2">视频中心</span>
+              </Link>
+            </div>
             <div onClick={this.goOut} className="h-out h-common">
               <IconFont
                 icon="icon-quit h-common-icon"
                 style={{
                   fontSize: 14,
-                  marginRight: 15,
+                  marginRight: 13,
                   marginBottom: -3
                 }}
               />

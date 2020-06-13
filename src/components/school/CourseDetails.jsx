@@ -52,7 +52,7 @@ class CourseDetails extends Component {
   render() {
     return (
       <div className="course-details">
-        <HomeNav class="class-home" isClassroom={true} />
+        <HomeNav class="class-home" isClassroom={true} isColor={true} />
         <div className="course-details-wrap">
           <div className="cd-wrap-header">
             <img

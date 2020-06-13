@@ -1,23 +1,43 @@
 import React, { Component } from "react";
-import BackendNav from "../components/common/BackendNav";
+import HomeNav from "../components/home/HomeNav";
 import LeftNavVideo from "../components/common/LeftNavVideo";
 import VideoRouter from "../routers/VideoRouter";
 import { videoRoutes } from "../utils/routes-config.js";
 import "../style/backendContainer";
 
 class VideoContainer extends Component {
-  state = {};
+  state = {
+    img: "",
+    name: ""
+  };
+  getImg = (img, name) => {
+    this.setState({
+      name,
+      img: img + "?random=" + new Date().getTime()
+    });
+  };
   render() {
+    const { img, name } = this.state;
     return (
       <div className="video-container">
         {/* 头部导航栏 */}
         <div className="video-nav-wrap">
-          <BackendNav isShow={true} />
+          <HomeNav
+            class="class-home"
+            isClassroom={true}
+            isColor={true}
+            getImg={this.getImg}
+          />
         </div>
         {/* 中间内容 */}
         <div className="video-center">
           <div className="video-center-left">
-            <LeftNavVideo props={this.props} backendRoutes={videoRoutes} />
+            <LeftNavVideo
+              props={this.props}
+              backendRoutes={videoRoutes}
+              img={img}
+              name={name}
+            />
           </div>
           <div className="video-center-content">
             <VideoRouter />

@@ -43,12 +43,11 @@ export default class videoPlay extends Component {
     recommend: [], // 推荐列表
     video_id: "", // 视频id
     collect_tag: true, // 是否收藏
-    play_url: "" // 播放链接
+    play_url: "", // 播放链接
+    selectIndex: null
   };
   componentDidMount() {
-    this.videoList();
-    // const { state } = this.props.location;
-
+    const { params } = this.props.match;
     if (sessionStorage.getItem("videoData")) {
       let videoData = JSON.parse(sessionStorage.getItem("videoData"));
       this.setState({
@@ -56,25 +55,15 @@ export default class videoPlay extends Component {
         video_id: videoData && videoData.video_id,
         title: videoData && videoData.video_name,
         introduce: videoData && videoData.video_intro,
+        selectIndex: sessionStorage.getItem("selectIndex"),
         collect_tag: JSON.parse(sessionStorage.getItem("collect_tag"))
       });
+    } else if (params.type === "single") {
+      this.videoInfo(params.id);
+      this.timesFn(params.id);
+      this.colStatus(params.id);
     }
-    // else {
-    // if (state) {
-    //   sessionStorage.setItem("videoData", JSON.stringify(state));
-    //   sessionStorage.setItem("status", false);
-    //   this.setState({
-    //     video_id: state.video_id,
-    //     title: state.video_name,
-    //     introduce: state.video_intro
-    //   });
-    // }
-    // if (state) {
-    //   this.timesFn(state.video_id);
-    //   this.colStatus(state.video_id);
-    // }
-    // }
-
+    this.videoList();
     $(document).bind("click", e => {
       console.log($(e.target).hasClass("outter"));
       console.log($(e.target).hasClass("prism-play-btn"));
@@ -93,6 +82,7 @@ export default class videoPlay extends Component {
   componentWillUnmount() {
     $(document).unbind("click");
     sessionStorage.removeItem("status");
+    sessionStorage.removeItem("selectIndex");
     sessionStorage.removeItem("videoData");
     sessionStorage.removeItem("collect_tag");
   }
@@ -115,14 +105,16 @@ export default class videoPlay extends Component {
   // 切换视频
   switchVideo = (params, index) => {
     history.replace({
-      pathname: `/cloudClassroom/video/single/${params.video_id}/${index}`
+      pathname: `/cloudClassroom/video/single/${params.video_id}`
     });
     this.setState({
       play_url: params.play_url,
       video_id: params.video_id,
       title: params.video_name,
-      introduce: params.video_intro
+      introduce: params.video_intro,
+      selectIndex: index
     });
+    sessionStorage.setItem("selectIndex", index);
     sessionStorage.setItem("status", false);
     sessionStorage.setItem("videoData", JSON.stringify(params));
     this.state.instance.loadByUrl(params.play_url);
@@ -130,60 +122,42 @@ export default class videoPlay extends Component {
     this.colStatus(params.video_id);
   };
 
+  // 获取视频信息
+  videoInfo = id => {
+    handleFetchPostJson(api.video_info, {
+      video_id: id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            play_url: data.video_info.play_url,
+            video_id: data.video_info.video_id,
+            title: data.video_info.video_name,
+            introduce: data.video_info.video_intro
+          });
+          sessionStorage.setItem("status", false);
+          sessionStorage.setItem("videoData", JSON.stringify(data.video_info));
+        } else {
+          history.push("/sportContainer");
+        }
+      })
+      .catch(err => {
+        history.push("/sportContainer");
+      });
+  };
+
   // 视频列表当推荐用
   videoList = () => {
-    const { params } = this.props.match;
+    // const { params } = this.props.match;
     handleFetchGet(api.video_list)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
             recommend: data.video_list.slice(0, 10)
           });
-          if (!sessionStorage.getItem("videoData")) {
-            if (data.video_list[params.index].video_id === params.id) {
-              this.setState({
-                play_url: data.video_list[params.index].play_url,
-                video_id: data.video_list[params.index].video_id,
-                title: data.video_list[params.index].video_name,
-                introduce: data.video_list[params.index].video_intro
-              });
-              this.timesFn(params.video_id);
-              this.colStatus(params.video_id);
-              sessionStorage.setItem("status", false);
-              sessionStorage.setItem(
-                "videoData",
-                JSON.stringify(data.video_list[params.index])
-              );
-            } else {
-              data.video_list.forEach((item, index) => {
-                if (item.video_id === params.id) {
-                  this.setState({
-                    play_url: data.video_list[params.index].play_url,
-                    video_id: data.video_list[params.index].video_id,
-                    title: data.video_list[params.index].video_name,
-                    introduce: data.video_list[params.index].video_intro
-                  });
-                  this.timesFn(item.video_id);
-                  this.colStatus(item.video_id);
-                  sessionStorage.setItem("status", false);
-                  sessionStorage.setItem("videoData", JSON.stringify(item));
-                }
-              });
-              if (!sessionStorage.getItem("videoData")) {
-                console.log(11);
-                history.push("/sportContainer");
-              }
-            }
-          }
-        } else {
-          console.log(22);
-          history.push("/sportContainer");
         }
       })
-      .catch(err => {
-        console.log(33);
-        history.push("/sportContainer");
-      });
+      .catch(err => {});
   };
 
   // 记录播放次数
@@ -234,6 +208,8 @@ export default class videoPlay extends Component {
             collect_tag: collect_tag ? false : true
           });
           sessionStorage.setItem("collect_tag", collect_tag ? false : true);
+        } else {
+          message.error(`${collect_tag ? "取消收藏失败！" : "收藏失败！"}`);
         }
       })
       .catch(err => {});
@@ -246,12 +222,12 @@ export default class videoPlay extends Component {
       introduce,
       recommend,
       collect_tag,
-      play_url
+      play_url,
+      selectIndex
     } = this.state;
-    // const { state } = this.props.location;
     return (
       <div className="video-play">
-        <HomeNav class="class-home" isClassroom={true} />
+        <HomeNav class="class-home" isClassroom={true} isColor={true} />
         <div className="video-play-empty"></div>
         <div className="video-play-area">
           <div className={`vp-area-left${show ? "" : " vp-area-left-center"}`}>
@@ -1118,7 +1094,9 @@ export default class videoPlay extends Component {
               <ul className={`vpa-right-ul${show ? "" : " vpa-right-ul-left"}`}>
                 {recommend.map((item, index) => (
                   <li
-                    className="vpar-ul-li"
+                    className={`vpar-ul-li${
+                      selectIndex == index ? " vpar-ul-li-active" : ""
+                    }`}
                     onClick={() => this.switchVideo(item, index)}
                     key={item.video_id}
                   >

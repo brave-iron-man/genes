@@ -19,16 +19,13 @@ const fontArr = [
 ];
 class LeftNavVideo extends Component {
   render() {
+    const { img, name } = this.props;
     return (
       <div className="left-nav-video">
         <div className="ln-video-portrait">
-          <div className="lnv-portrait-wrap">
-            <img
-              src={require("../../image/account.png")}
-              alt="图片"
-              className="lnv-portrait-img"
-            />
-            <div className="lnv-portrait-txt">psnbiao</div>
+          <div className={`lnv-portrait-wrap${img ? "" : " hide"}`}>
+            <img src={img} alt="图片" className="lnv-portrait-img" />
+            <div className="lnv-portrait-txt">{name}</div>
           </div>
         </div>
         {/* 图表工具总览 */}
