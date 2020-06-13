@@ -9,14 +9,14 @@ class Uploadfile extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      tableIndex: 0
+      tableIndex: 0,
     };
   }
 
   //切换数据表格
-  tabBable = index => {
+  tabBable = (index) => {
     this.setState(() => ({
-      tableIndex: index
+      tableIndex: index,
     }));
   };
 
@@ -33,15 +33,15 @@ class Uploadfile extends Component {
     this.props.showUpload();
   };
 
-  fileTab = value => {
+  fileTab = (value) => {
     this.props.fileTab(value);
   };
 
-  beforeUpload = value => {
+  beforeUpload = (value) => {
     this.props.beforeUpload(value);
   };
 
-  fileChange = value => {
+  fileChange = (value) => {
     this.props.fileChange(value);
   };
 
@@ -50,16 +50,16 @@ class Uploadfile extends Component {
       message.error("示例文件不存在！");
     } else {
       handleFetchPostJson(api.down_sample, {
-        sample_file: this.props.downloadUrl
+        sample_file: this.props.downloadUrl,
       })
-        .then(res => {
+        .then((res) => {
           if (res.data.code === 2000) {
             location.href = res.data.sample_url;
           } else {
             message.error("示例文件不存在！");
           }
         })
-        .catch(err => {});
+        .catch((err) => {});
     }
   };
 
@@ -79,15 +79,15 @@ class Uploadfile extends Component {
     this.props.showUpload2();
   };
 
-  fileTab2 = value => {
+  fileTab2 = (value) => {
     this.props.fileTab2(value);
   };
 
-  beforeUpload2 = value => {
+  beforeUpload2 = (value) => {
     this.props.beforeUpload2(value);
   };
 
-  fileChange2 = value => {
+  fileChange2 = (value) => {
     this.props.fileChange2(value);
   };
 
@@ -96,16 +96,16 @@ class Uploadfile extends Component {
       message.error("示例文件不存在！");
     } else {
       handleFetchPostJson(api.down_sample, {
-        sample_file: this.props.downloadUrl2
+        sample_file: this.props.downloadUrl2,
       })
-        .then(res => {
+        .then((res) => {
           if (res.data.code === 2000) {
             location.href = res.data.sample_url;
           } else {
             message.error("示例文件不存在！");
           }
         })
-        .catch(err => {});
+        .catch((err) => {});
     }
   };
 
@@ -125,7 +125,7 @@ class Uploadfile extends Component {
     return (
       <div
         className={`chart-data chart-tab-left ${
-          !this.props.tab ? " show" : " hide"
+          this.props.tab === 0 ? " show" : " hide"
         }`}
       >
         <div>
