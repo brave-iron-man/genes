@@ -23,5 +23,6 @@ export default {
   col_status: "college/col_status/", // 获取用户视频是否收藏视频的状态
   js_auth: "college/js_auth/", // 获取上传凭证
   subjects: "college/subjects/", // 专题列表
-  sub_detail: "college/sub_detail/" // 专题课程详情
+  sub_detail: "college/sub_detail/", // 专题课程详情
+  video_info: "college/video_info/" // 根据视频ID获取视频信息
 };

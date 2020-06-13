@@ -29,6 +29,12 @@
     margin-left: 0px !important;
     color: #fff;
   }
+  .h-nav-link-color {
+    color: rgba(0, 0, 0, 0.6);
+    &:hover {
+      color: #53a9ff;
+    }
+  }
 
   //导航条在1280下显示样式
   @media screen and (max-width: 1280px) {
@@ -85,6 +91,15 @@
     align-items: center;
     position: relative;
   }
+  .hl-popover-icon {
+    color: #fff;
+  }
+  .hl-popover-icon-active {
+    color: #999;
+    &:hover {
+      color: #53a9ff;
+    }
+  }
 
   .h-login-header {
     position: relative;
@@ -102,6 +117,9 @@
   .h-icon {
     color: #fff;
   }
+  .h-icon-color {
+    color: #999;
+  }
   .h-login-info-wrap {
     position: absolute;
     padding-top: 43px;
@@ -116,4 +134,7 @@
     opacity: 0;
     transition: all 0.2s;
   }
+}
+.home-nav-color {
+  background: #fff;
 }

@@ -5,10 +5,11 @@
   overflow: auto;
   background: #3a3a3a;
   video {
+    // width: 100% !important;
     width: auto !important;
   }
   .video-play-empty {
-    height: 70px;
+    height: 40px;
     margin-top: 60px;
     background: #f2f2f2;
   }
@@ -182,9 +183,17 @@
       color: #53a9ff;
     }
   }
+  .vpar-ul-li-active {
+    div {
+      color: #53a9ff;
+    }
+  }
   .vparu-li-img {
     width: 133px;
     height: 70px;
+    &:hover {
+      filter: contrast(1.2) saturate(1.1);
+    }
   }
   .vparu-li-title {
     margin-left: 10px;
@@ -284,6 +293,7 @@
     font-weight: 400;
     color: rgba(255, 255, 255, 1);
     line-height: 20px;
+    margin-bottom: 10px;
   }
   .video-webkit-scrollbar() {
     &::-webkit-scrollbar {

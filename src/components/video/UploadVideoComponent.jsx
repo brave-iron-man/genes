@@ -559,6 +559,9 @@ export default class UploadVideo extends Component {
     } else if (!coverValue) {
       message.error("请选择视频封面！");
       return;
+    } else if (uploadType === "local" && !videoId) {
+      message.error("请上传视频！");
+      return;
     }
     this.setState({
       start: false
@@ -626,7 +629,7 @@ export default class UploadVideo extends Component {
         });
     } else {
       // 上传
-      if (uploadType === "local" && !videoId) return;
+      // if (uploadType === "local" && !videoId) return;
       handleFetchPostJson(api.single_video, {
         video_name: nameValue,
         product_class: productValue,

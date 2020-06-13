@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from "react";
-import { Tabs, Icon } from "antd";
+import { Tabs, Icon, message } from "antd";
 import { Link } from "react-router-dom";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
@@ -113,9 +113,15 @@ const CourseList = props => {
           >
             <Link
               to={{
-                pathname: `/cloudClassroom/video/${props.type}/${item.video_id}/${index}`
+                pathname: `/cloudClassroom/video/${props.type}/${item.video_id}`
               }}
               target="_blank"
+              onClick={e => {
+                if (!localStorage.getItem("token")) {
+                  message.error("你还没有登录，请先登录！");
+                  e.preventDefault();
+                }
+              }}
             >
               <div
                 className="clbtc-li-type"
@@ -156,12 +162,19 @@ const CourseList = props => {
                 </div>
               </div>
             </Link>
-            <div
-              className="clbtc-li-title"
-              onClick={() => props.fn(props.type, item)}
+            <Link
+              to={{
+                pathname: `/cloudClassroom/video/${props.type}/${item.video_id}/${index}`
+              }}
+              target="_blank"
             >
-              {props.type === "single" ? item.video_name : item.special_name}
-            </div>
+              <div
+                className="clbtc-li-title"
+                // onClick={() => props.fn(props.type, item)}
+              >
+                {props.type === "single" ? item.video_name : item.special_name}
+              </div>
+            </Link>
             <div className="clbtc-li-condition">
               <div
                 className={`clbtcl-condition-item1${
@@ -262,6 +275,10 @@ class CloudClassroom extends Component {
   }
 
   goDetail = (type, url, title) => {
+    if (!localStorage.getItem("token")) {
+      message.error("你还没有登录，请先登录！");
+      return;
+    }
     let arr = [];
     if (type === "云图绘") {
       arr = this.plotArr;
