@@ -249,22 +249,6 @@ class AbundanceComponent extends Component {
     }
   };
 
-  beforeUpload = file => {
-    var arr = [".txt", ".tsv", ".csv"];
-    var name = file.name.substr(file.name.length - 4);
-    if (arr.indexOf(name) === -1) {
-      this.setState({
-        error: "文件格式不正确！"
-      });
-      return false;
-    } else if (file.size / 1024 / 1024 > 2) {
-      this.setState({
-        error: "文件最大不超过2M！"
-      });
-      return false;
-    }
-  };
-
   fileTab = index => {
     if (!storageFn("token") && index !== 3) {
       return false;
@@ -665,13 +649,34 @@ class AbundanceComponent extends Component {
               : {
                   submitState: 0
                 };
+            let param = {
+              chartParam: this.state.chartParam,
+              themeParam: this.state.themeParam,
+              xaxisParam: this.state.xaxisParam,
+              yaxisParam: this.state.yaxisParam
+            };
             type &&
               this.props.location.state &&
               this.props.location.state.params.forEach(item => {
-                params[item.en_name] = item.value;
+                if (item.en_name == "color" || item.en_name == "style") {
+                  param["chartParam"][item.en_name] = item.value;
+                }
+                if (
+                  item.en_name == "maintitle" ||
+                  item.en_name.split("_")[0] == "maintitle"
+                ) {
+                  param["themeParam"][item.en_name] = item.value;
+                }
+                if (item.en_name.split("_")[0] == "x") {
+                  param["xaxisParam"][item.en_name] = item.value;
+                }
+                if (item.en_name.split("_")[0] == "y") {
+                  param["yaxisParam"][item.en_name] = item.value;
+                }
               });
             this.setState(
               {
+                ...param,
                 ...params,
                 dataSource: data.data,
                 uploadState: true,
@@ -838,8 +843,6 @@ class AbundanceComponent extends Component {
               showUpload={this.showUpload}
               select={select}
               fileTab={this.fileTab}
-              // beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
               uploadProps={uploadProps}
               fileState={fileState}
               uploadState={uploadState}

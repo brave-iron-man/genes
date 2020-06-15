@@ -362,7 +362,7 @@ export const PCAComponent_data = [
 export const MetagenomeSeq_data = [
   {
     title: "分析要求",
-    content: "无"
+    content: "分组数≥2，每组样本数≥3"
   },
   {
     title: "图表注解",

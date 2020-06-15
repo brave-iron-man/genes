@@ -139,7 +139,7 @@ class ReferencePage extends Component {
         {
           key: "27",
           detail:
-            "[27] Gavin M.D., Vincent J.M., Jesse Z., Svetlana N.Y., James R.B., Christopher M.T., Curtis H., Morgan G.I.L. (2019). bioRxiv 672295 doi: https://doi.org/10.1101/672295"
+            "[27] Douglas, G.M., Maffei, V.J., Zaneveld, J.R., Yurgel, S.N., Brown, J.R., Taylor, C.M., Huttenhower, C. & Langille, M.G.I. (2020). PICRUSt2 for prediction of metagenome functions. Nature Biotechnology 38, 685–688."
         },
         {
           key: "28",
