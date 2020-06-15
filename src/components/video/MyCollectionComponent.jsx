@@ -1,5 +1,6 @@
 import React, { PureComponent, Component, Fragment } from "react";
 import { Checkbox, message } from "antd";
+import { Link } from "react-router-dom";
 import { IconFont } from "../common/IconFontComponent";
 import { history } from "../../App";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
@@ -15,14 +16,27 @@ class List extends Component {
           <li className="mccc-ul-li" key={index}>
             <div
               className={`mcccu-li-top ${batch ? "" : " mcccu-li-top--active"}`}
-              onClick={() => route(item, index, time)}
+              // onClick={() => route(item, index, time)}
             >
-              <img
-                src={item.surface}
-                alt="mycollection"
-                className="mcccul-top-img"
-              />
-              <div className="mcccul-top-mask"></div>
+              <Link
+                to={{
+                  pathname: `/cloudClassroom/video/single/${item.video_id}`
+                }}
+                target="_blank"
+                onClick={e => {
+                  if (batch) {
+                    e.preventDefault();
+                  }
+                }}
+              >
+                <img
+                  src={item.surface}
+                  alt="mycollection"
+                  className="mcccul-top-img"
+                />
+                <div className={`mcccul-top-mask${batch ? " show" : ""}`}></div>
+                <IconFont icon="icon-video" iconClass="mcccul-top-play" />
+              </Link>
               <div
                 className="mcccul-top-del"
                 onClick={e => {
@@ -32,17 +46,26 @@ class List extends Component {
               >
                 <IconFont icon="icon-delete" iconClass="mcccult-del-icon" />
               </div>
-              <div className={`mcccul-top-check${batch ? "" : " hide"}`}>
+              <div
+                className={`mcccul-top-check${batch ? "" : " hide"}`}
+                onClick={() => route(item, index, time)}
+              >
                 <Checkbox checked={item.checked} />
               </div>
-              <IconFont icon="icon-video" iconClass="mcccul-top-play" />
             </div>
-            <div
-              className="mcccu-li-title"
-              onClick={() => route(item, index, time)}
+            <Link
+              to={{
+                pathname: `/cloudClassroom/video/single/${item.video_id}`
+              }}
+              target="_blank"
             >
-              {item.video_name}
-            </div>
+              <div
+                className="mcccu-li-title"
+                // onClick={() => route(item, index, time)}
+              >
+                {item.video_name}
+              </div>
+            </Link>
             <div
               className={`mcccu-li-time${type === "collection" ? " hide" : ""}`}
             >
@@ -185,7 +208,6 @@ export default class MyCollection extends Component {
 
   // 跳转、单选
   goRoute = (params, index, time) => {
-    console.log(11);
     let { collectionArr, historyArr, select } = this.state;
     if (this.state.batch) {
       if (time) {

@@ -102,7 +102,7 @@ export default class UploadVideo extends Component {
   componentDidMount() {
     const { state } = this.props.location;
     const { tagsArr } = this.state;
-    if (state) {
+    if (state && state.type !== "new") {
       state.video_tag.forEach((val, i) => {
         tagsArr.forEach((item, index) => {
           if (val === item.value) {
@@ -378,7 +378,10 @@ export default class UploadVideo extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
-            productValue: state ? state.to_project : res.data.product_list[0],
+            productValue:
+              state && state.type !== "new"
+                ? state.to_project
+                : res.data.product_list[0],
             productArr: res.data.product_list
           });
         }
@@ -447,7 +450,7 @@ export default class UploadVideo extends Component {
               });
             }
           });
-          if (state) {
+          if (state && state.type !== "new") {
             tagsArr.forEach((item, index) => {
               state.video_tag.forEach((val, i) => {
                 if (item.value === val) {
@@ -486,7 +489,8 @@ export default class UploadVideo extends Component {
         if (res.data.code === 2000) {
           this.setState({
             coverArr: [res.data.default1, res.data.default2, res.data.default3],
-            coverValue: state ? state.surface : res.data.default1
+            coverValue:
+              state && state.type !== "new" ? state.surface : res.data.default1
           });
         }
       })
@@ -588,7 +592,7 @@ export default class UploadVideo extends Component {
     arr.forEach((item, index) => {
       tag_list.push(item.value);
     });
-    if (state) {
+    if (state && state.type !== "new") {
       let obj = {};
       if (reSet) {
         obj = {
@@ -846,7 +850,7 @@ export default class UploadVideo extends Component {
             onChange={e => this.coverChange("coverValue", e.target.value)}
           />
           <div className="uvw-content-btn" onClick={this.singleVideo}>
-            {!state || state === "new"
+            {!state || state.type === "new"
               ? start
                 ? "立即上传"
                 : "上传中"

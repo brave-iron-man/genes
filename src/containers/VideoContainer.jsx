@@ -34,7 +34,12 @@ class VideoContainer extends Component {
           <div className="video-center-left">
             <LeftNavVideo
               props={this.props}
-              backendRoutes={videoRoutes}
+              backendRoutes={
+                sessionStorage.getItem("role") === "support" ||
+                sessionStorage.getItem("admin") === "true"
+                  ? videoRoutes
+                  : videoRoutes.slice(0, 2)
+              }
               img={img}
               name={name}
             />
