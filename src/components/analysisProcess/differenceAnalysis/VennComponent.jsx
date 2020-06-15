@@ -1060,7 +1060,7 @@ class FlowerComponent extends Component {
     let jmap = {
       treat: treat,
       arr: resultArr,
-      freq
+      freq: freq
     };
     arr = arr.filter((item, index) => item.status === true);
     arr.forEach((item, index) => {
@@ -1081,7 +1081,7 @@ class FlowerComponent extends Component {
       project_id: this.project_id,
       treat: treat,
       chapter: chapter,
-      freq,
+      freq: freq,
       smap: smap,
       jmap: jmap,
       method: arr.length <= 6 ? "venn" : "flower"

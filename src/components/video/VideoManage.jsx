@@ -1,5 +1,6 @@
 import React, { PureComponent, Component } from "react";
 import { Icon, message } from "antd";
+import { Link } from "react-router-dom";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import { history } from "../../App";
 import api from "../../fetch/cloudClass";
@@ -107,24 +108,38 @@ export default class VideoMange extends Component {
             {arr.map((item, index) => (
               <li className="vmcc-ul-li" key={item.video_id}>
                 <div className="vmccu-li-left">
-                  <div
-                    className="vmccul-left-area"
-                    onClick={() => this.goVideo(item)}
+                  <Link
+                    to={{
+                      pathname: `/cloudClassroom/video/single/${item.video_id}`
+                    }}
+                    target="_blank"
                   >
-                    <img
-                      src={item.surface}
-                      alt="videomange"
-                      className="vmccull-area-img"
-                    />
-                    <div className="vmccull-area-time">{item.video_time}</div>
-                  </div>
-                  <div className="vmccul-left-introduce">
                     <div
-                      className="vmccull-introduce-item1"
-                      onClick={() => this.goVideo(item)}
+                      className="vmccul-left-area"
+                      // onClick={() => this.goVideo(item)}
                     >
-                      {item.video_name}
+                      <img
+                        src={item.surface}
+                        alt="videomange"
+                        className="vmccull-area-img"
+                      />
+                      <div className="vmccull-area-time">{item.video_time}</div>
                     </div>
+                  </Link>
+                  <div className="vmccul-left-introduce">
+                    <Link
+                      to={{
+                        pathname: `/cloudClassroom/video/single/${item.video_id}`
+                      }}
+                      target="_blank"
+                    >
+                      <div
+                        className="vmccull-introduce-item1"
+                        // onClick={() => this.goVideo(item)}
+                      >
+                        {item.video_name}
+                      </div>
+                    </Link>
                     <div className="vmccull-introduce-item2">
                       {item.video_intro}
                     </div>

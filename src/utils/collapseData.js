@@ -396,7 +396,7 @@ export const LEfSe_data = [
 export const OPLSDA_data = [
   {
     title: "分析要求",
-    content: "分组≥2，且每组样本数≥3"
+    content: "分组数≥2，总样本数≥3"
   },
   {
     title: "图表注解",

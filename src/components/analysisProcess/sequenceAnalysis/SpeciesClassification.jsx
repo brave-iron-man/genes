@@ -203,7 +203,8 @@ class SpeciesClassification extends Component {
         "species"
       ],
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+      downloadUrl: ""
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -214,6 +215,7 @@ class SpeciesClassification extends Component {
     this.annotatePlot({
       project_id: this.project_id
     });
+    this.levelTable();
   }
 
   // 绘图方法
@@ -957,6 +959,21 @@ class SpeciesClassification extends Component {
       });
   };
 
+  // 分类水平总表下载链接
+  levelTable = () => {
+    handleFetchPostJson(processApi.level_table, {
+      project_id: this.project_id
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.setState({
+            downloadUrl: res.data.file_path
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
   // 保留分析设置参数
   saveAnalysisSet = params => {
     // console.log(params);
@@ -1101,7 +1118,8 @@ class SpeciesClassification extends Component {
       levelArr,
       renameVisible,
       renameArr,
-      runBool
+      runBool,
+      downloadUrl
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1186,6 +1204,20 @@ class SpeciesClassification extends Component {
                     fileName="物种分类学注释结果统计表"
                   />
                   <TableComponent dataSource={dataSource} columns={columns} />
+                  <div style={{ position: "relative", top: -150 }}>
+                    <a
+                      onClick={() => {
+                        if (downloadUrl) {
+                          location.href = downloadUrl;
+                        } else {
+                          message.error("暂无各分类学水平下的分类单元丰度表！");
+                        }
+                      }}
+                    >
+                      点击下载
+                    </a>
+                    各分类学水平下的分类单元丰度表
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
