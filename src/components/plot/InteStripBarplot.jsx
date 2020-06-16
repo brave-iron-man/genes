@@ -77,10 +77,10 @@ class InteStripBarplot extends Component {
         type: "1"
       },
       themeParam: {
-        main_title: "",
-        main_title_font: "Arial",
-        main_title_size: "14",
-        main_title_color: "#000000"
+        maintitle: "",
+        maintitle_font: "Arial",
+        maintitle_size: "14",
+        maintitle_color: "#000000"
       },
       xaxisParam: {
         x_title: "",
@@ -348,10 +348,10 @@ class InteStripBarplot extends Component {
     if (type === "themeParam") {
       d3.selectAll(".main-title-container")
         .selectAll("text")
-        .text(themeParam.main_title)
-        .attr("fill", themeParam.main_title_color)
-        .attr("font-size", themeParam.main_title_size)
-        .attr("font-family", themeParam.main_title_font);
+        .text(themeParam.maintitle)
+        .attr("fill", themeParam.maintitle_color)
+        .attr("font-size", themeParam.maintitle_size)
+        .attr("font-family", themeParam.maintitle_font);
     } else if (type === "xaxisParam") {
       d3.selectAll(".x-title-container")
         .selectAll("text")
@@ -404,7 +404,7 @@ class InteStripBarplot extends Component {
   fixColor = val => {
     const { themeParam, xaxisParam, yaxisParam } = this.state;
     if (val === ".theme-color") {
-      return colorPrefix(themeParam.main_title_color);
+      return colorPrefix(themeParam.maintitle_color);
     } else if (val === ".xaxis-color") {
       return colorPrefix(xaxisParam.x_title_color);
     } else if (val === ".yaxis-color") {
@@ -425,7 +425,7 @@ class InteStripBarplot extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         const { themeParam, xaxisParam, yaxisParam } = this.state;
         if (val === ".theme-color") {
-          themeParam.main_title_color = "#" + hex;
+          themeParam.maintitle_color = "#" + hex;
           this.setState({
             themeParam: themeParam
           });
@@ -594,14 +594,35 @@ class InteStripBarplot extends Component {
             : {
                 submitState: 0
               };
+          let param = {
+            chartParam: this.state.chartParam,
+            themeParam: this.state.themeParam,
+            xaxisParam: this.state.xaxisParam,
+            yaxisParam: this.state.yaxisParam
+          };
           type &&
             this.props.location.state &&
             this.props.location.state.params.forEach(item => {
-              params[item.en_name] = item.value;
+              if (item.en_name == "color" || item.en_name == "type") {
+                param["chartParam"][item.en_name] = item.value;
+              }
+              if (
+                item.en_name == "maintitle" ||
+                item.en_name.split("_")[0] == "maintitle"
+              ) {
+                param["themeParam"][item.en_name] = item.value;
+              }
+              if (item.en_name.split("_")[0] == "x") {
+                param["xaxisParam"][item.en_name] = item.value;
+              }
+              if (item.en_name.split("_")[0] == "y") {
+                param["yaxisParam"][item.en_name] = item.value;
+              }
             });
           this.setState(
             {
               ...params,
+              ...param,
               dataSource: data.data,
               uploadState: true,
               columns: data.columns,
@@ -684,10 +705,10 @@ class InteStripBarplot extends Component {
       .append("text")
       .attr("transform", `translate(${width / 2} 25)`)
       .attr("text-anchor", "middle")
-      .text(this.state.themeParam.main_title)
-      .attr("font-size", this.state.themeParam.main_title_size)
-      .attr("font-family", this.state.themeParam.main_title_font)
-      .attr("fill", this.state.themeParam.main_title_color);
+      .text(this.state.themeParam.maintitle)
+      .attr("font-size", this.state.themeParam.maintitle_size)
+      .attr("font-family", this.state.themeParam.maintitle_font)
+      .attr("fill", this.state.themeParam.maintitle_color);
 
     svg
       .append("g")
@@ -1321,11 +1342,11 @@ class InteStripBarplot extends Component {
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={themeParam.main_title}
+                      value={themeParam.maintitle}
                       onChange={e =>
                         this.formValueChange(
                           e.target.value,
-                          "main_title",
+                          "maintitle",
                           "themeParam"
                         )
                       }
@@ -1336,11 +1357,11 @@ class InteStripBarplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={themeParam.main_title_font}
+                      value={themeParam.maintitle_font}
                       onChange={value =>
                         this.formValueChange(
                           value,
-                          "main_title_font",
+                          "maintitle_font",
                           "themeParam"
                         )
                       }
@@ -1356,11 +1377,11 @@ class InteStripBarplot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={themeParam.main_title_size}
+                      value={themeParam.maintitle_size}
                       onChange={value =>
                         this.formValueChange(
                           value,
-                          "main_title_size",
+                          "maintitle_size",
                           "themeParam"
                         )
                       }
@@ -1378,11 +1399,11 @@ class InteStripBarplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: themeParam.main_title_color }}
+                          style={{ background: themeParam.maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
+                          {colorRgb(themeParam.maintitle_color)}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img

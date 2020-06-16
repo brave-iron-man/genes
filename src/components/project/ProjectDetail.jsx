@@ -1,8 +1,8 @@
 /*
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
- * @Last Modified by: wangyao
- * @Last Modified time: 2020-06-09 16:23:44
+ * @Last Modified by: zhanglinjun
+ * @Last Modified time: 2020-06-15 18:13:25
  */
 
 import React, { Component } from "react";
@@ -676,6 +676,20 @@ export default class ProjectDetail extends Component {
       project_id: this.props.location.state.project_id,
       plot_type: this.props.location.state.en_name
     };
+    // if (this.props.location.state.en_name === "InteHeatMap") {
+    //   handleFetchPostJson("plot/preview_iheatmap/", {
+    //     project_id: this.props.location.state.project_id
+    //   })
+    //     .then(res => {
+    //       if (res.data.code === 2000) {
+    //         // console.log(res.data);
+    //         // this.setState({
+    //         //   argArr: res.data.dict_list
+    //         // });
+    //       }
+    //     })
+    //     .catch(err => {});
+    // } else {
     handleFetchPostJson(api.showplotpara, params)
       .then(res => {
         if (res.data.code === 2000) {
@@ -685,6 +699,7 @@ export default class ProjectDetail extends Component {
         }
       })
       .catch(err => {});
+    // }
   };
 
   //tab切换
@@ -869,11 +884,33 @@ export default class ProjectDetail extends Component {
 
   //文件预览js
   previewjsFn = () => {
-    handleFetchPostJson(api.preview_js, {
-      plot_type: this.props.location.state.en_name,
-      project_id: this.props.location.state.project_id
-    })
-      .then(res => {
+    if (this.props.location.state.en_name == "InteHeatMap") {
+      handleFetchPostJson("plot/preview_iheatmap/", {
+        project_id: this.props.location.state.project_id
+      }).then(res => {
+        if (res.data.code === 2000) {
+          let path = {
+            data_file: res.data.data_file,
+            group_file: res.data.group_file
+          };
+          history.push({
+            pathname: "/chart/" + this.props.location.state.en_name,
+            state: {
+              project_id: this.props.location.state.project_id,
+              path: path,
+              param_data: res.data.param_data,
+              plot_data: res.data.plot_data
+            }
+          });
+        } else {
+          message.warning(res.data.message);
+        }
+      });
+    } else {
+      handleFetchPostJson(api.preview_js, {
+        plot_type: this.props.location.state.en_name,
+        project_id: this.props.location.state.project_id
+      }).then(res => {
         if (res.data.code === 2000) {
           history.push({
             pathname: "/chart/" + this.props.location.state.en_name,
@@ -881,17 +918,13 @@ export default class ProjectDetail extends Component {
               project_id: this.props.location.state.project_id,
               path: res.data.result_list[0].return_data_path,
               params: res.data.result_list[1].para_list
-              // params: {
-              //   project_id: this.props.location.state.project_id,
-              //   ...res.data.result_list[1].para_list
-              // }
             }
           });
         } else {
           message.warning(res.data.message);
         }
-      })
-      .catch(err => {});
+      });
+    }
   };
 
   render() {

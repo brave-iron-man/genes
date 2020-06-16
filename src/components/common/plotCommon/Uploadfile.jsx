@@ -9,14 +9,14 @@ class Uploadfile extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      tableIndex: 0,
+      tableIndex: 0
     };
   }
 
   //切换数据表格
-  tabBable = (index) => {
+  tabBable = index => {
     this.setState(() => ({
-      tableIndex: index,
+      tableIndex: index
     }));
   };
 
@@ -33,15 +33,15 @@ class Uploadfile extends Component {
     this.props.showUpload();
   };
 
-  fileTab = (value) => {
+  fileTab = value => {
     this.props.fileTab(value);
   };
 
-  beforeUpload = (value) => {
+  beforeUpload = value => {
     this.props.beforeUpload(value);
   };
 
-  fileChange = (value) => {
+  fileChange = value => {
     this.props.fileChange(value);
   };
 
@@ -50,16 +50,16 @@ class Uploadfile extends Component {
       message.error("示例文件不存在！");
     } else {
       handleFetchPostJson(api.down_sample, {
-        sample_file: this.props.downloadUrl,
+        sample_file: this.props.downloadUrl
       })
-        .then((res) => {
+        .then(res => {
           if (res.data.code === 2000) {
             location.href = res.data.sample_url;
           } else {
             message.error("示例文件不存在！");
           }
         })
-        .catch((err) => {});
+        .catch(err => {});
     }
   };
 
@@ -79,15 +79,15 @@ class Uploadfile extends Component {
     this.props.showUpload2();
   };
 
-  fileTab2 = (value) => {
+  fileTab2 = value => {
     this.props.fileTab2(value);
   };
 
-  beforeUpload2 = (value) => {
+  beforeUpload2 = value => {
     this.props.beforeUpload2(value);
   };
 
-  fileChange2 = (value) => {
+  fileChange2 = value => {
     this.props.fileChange2(value);
   };
 
@@ -96,16 +96,16 @@ class Uploadfile extends Component {
       message.error("示例文件不存在！");
     } else {
       handleFetchPostJson(api.down_sample, {
-        sample_file: this.props.downloadUrl2,
+        sample_file: this.props.downloadUrl2
       })
-        .then((res) => {
+        .then(res => {
           if (res.data.code === 2000) {
             location.href = res.data.sample_url;
           } else {
             message.error("示例文件不存在！");
           }
         })
-        .catch((err) => {});
+        .catch(err => {});
     }
   };
 
@@ -129,9 +129,18 @@ class Uploadfile extends Component {
         }`}
       >
         <div>
-          <div className="subtitle">数据文件</div>
-          <div className="upload">
+          <div className="upload" style={{ marginTop: "-10px" }}>
             <div className="upload-item1">
+              <div
+                className="subtitle"
+                style={{
+                  marginRight: "20px",
+                  position: "relative",
+                  top: "8px"
+                }}
+              >
+                数据文件
+              </div>
               <Input
                 value={
                   this.props.plot_file_path &&
@@ -142,7 +151,11 @@ class Uploadfile extends Component {
                 disabled={true}
                 placeholder="文件上传目录"
                 className="upload-in"
-                style={this.props.isFontweight ? { color: "black" } : null}
+                style={
+                  this.props.isFontweight
+                    ? { color: "black", width: "180px" }
+                    : { width: "180px" }
+                }
               />
               <div onClick={this.showUpload} className="upload-btn">
                 <img src={require("../../../image/upload-icon.png")} alt="" />
@@ -250,9 +263,18 @@ class Uploadfile extends Component {
         */}
 
         <div>
-          <div className="subtitle">分组文件</div>
-          <div className="upload">
+          <div className="upload" style={{ marginTop: "-15px" }}>
             <div className="upload-item1">
+              <div
+                className="subtitle"
+                style={{
+                  marginRight: "20px",
+                  position: "relative",
+                  top: "8px"
+                }}
+              >
+                分组文件
+              </div>
               <Input
                 value={
                   this.props.plot_file_path2 &&
@@ -263,7 +285,11 @@ class Uploadfile extends Component {
                 disabled={true}
                 placeholder="文件上传目录"
                 className="upload-in"
-                style={this.props.isFontweight2 ? { color: "black" } : null}
+                style={
+                  this.props.isFontweight2
+                    ? { color: "black", width: "180px" }
+                    : { width: "180px" }
+                }
               />
               <div onClick={this.showUpload2} className="upload-btn">
                 <img src={require("../../../image/upload-icon.png")} alt="" />
@@ -361,9 +387,11 @@ class Uploadfile extends Component {
         </div>
 
         {/* 查看数据 */}
-        <div className="subtitle">查看数据</div>
+        <div className="subtitle" style={{ marginTop: "-10px" }}>
+          查看数据
+        </div>
 
-        <ul className="table-ul">
+        <ul className="table-ul" style={{ marginTop: "-10px" }}>
           <li
             onClick={() => this.tabBable(0)}
             className={`${!this.state.tableIndex ? "table-active" : ""}`}
@@ -426,7 +454,7 @@ fengexian
 
         */}
         {/* 提交绘图 */}
-        <div className="submit-box">
+        <div className="submit-box" style={{ paddingBottom: "15px" }}>
           <div
             onClick={this.submitImg}
             className={`submit${

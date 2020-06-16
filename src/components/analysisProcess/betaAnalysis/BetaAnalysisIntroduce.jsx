@@ -46,6 +46,7 @@ const BetaAnalysisIntroduce = () => {
               analysis，PCoA)便是一种最经典的非约束排序(Classical
               Multidimensional Scaling，cMDScale)分析方法(Ramette,
               2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal
+              components
               analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。
             </div>
             <div>分析软件：QIIME2 (2019.4)； R语言，ape包等</div>
@@ -105,7 +106,7 @@ const BetaAnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
-              PCoA、NMDS等排序分析只是一种探索分析手段，并不是统计检验；对于排序图中呈现的分布规律，又或是聚类分析中所呈现的分组规律，我们需要使用检验手段进行验证。常用的有PERMANOVA，anosim和permdisp等，这里作简要介绍如下：
+              PCoA、NMDS等排序分析只是一种探索分析手段，并不是统计检验；对于排序图中呈现的分布规律，又或是聚类分析中所呈现的分组规律，我们需要使用检验手段进行验证。常用的有PERMANOVA，anosim和permdisp等，这里做简要介绍如下：
             </div>
             <div>
               PERMANOVA (Permutational multivariate analysis of

@@ -1245,7 +1245,7 @@ class SparseCurve extends Component {
                               { value: false, name: "否" }
                             ]}
                             value={chartSet.isDisplay}
-                            labelName="图形显示"
+                            labelName="显示箱线图"
                             radioChartChange={value => {
                               this.radioChartChange(value, "isDisplay");
                             }}
