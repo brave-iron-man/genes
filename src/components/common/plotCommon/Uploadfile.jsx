@@ -245,6 +245,7 @@ class Uploadfile extends Component {
             className={`file-err${
               this.props.uploadState ? " success-color" : ""
             }`}
+            style={{ position: "relative", top: "-10px", left: "70px" }}
           >
             {this.props.error}
           </div>
@@ -381,6 +382,7 @@ class Uploadfile extends Component {
             className={`file-err${
               this.props.uploadState2 ? " success-color" : ""
             }`}
+            style={{ position: "relative", top: "-10px", left: "70px" }}
           >
             {this.props.error2}
           </div>
