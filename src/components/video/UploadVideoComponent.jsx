@@ -161,16 +161,16 @@ export default class UploadVideo extends Component {
       e.stopPropagation();
     });
 
-    // $(".atc-content-input input").on("compositionstart", function(e) {
-    //   console.log("start");
-    // });
-    // $(".atc-content-input input").on("compositionupdate", function(e) {
-    //   console.log("update");
-    // });
-    // $(".atc-content-input input").on("compositionend", function(e) {
-    //   console.log(e.target.value);
-    //   console.log("end");
-    // });
+    $(".atc-content-input input").on("compositionstart", function(e) {
+      console.log("start");
+    });
+    $(".atc-content-input input").on("compositionupdate", function(e) {
+      console.log("update");
+    });
+    $(".atc-content-input input").on("compositionend", function(e) {
+      console.log(e.target.value);
+      console.log("end");
+    });
   }
 
   componentWillUnmount() {
