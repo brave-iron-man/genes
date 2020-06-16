@@ -100,6 +100,7 @@ export default class UploadVideo extends Component {
     reSet: false,
     videoId: ""
   };
+  china = false;
   componentDidMount() {
     const { state } = this.props.location;
     const { tagsArr } = this.state;
@@ -160,17 +161,18 @@ export default class UploadVideo extends Component {
       // }
       e.stopPropagation();
     });
-
-    $(".atc-content-input input").on("compositionstart", function(e) {
+    $(".atc-content-input input").on("compositionstart", e => {
       console.log("start");
+      this.china = true;
     });
-    $(".atc-content-input input").on("compositionupdate", function(e) {
+    $(".atc-content-input input").on("compositionupdate", e => {
       console.log("update");
-    });
-    $(".atc-content-input input").on("compositionend", function(e) {
+      this.china = true;
       console.log(e.target.value);
-      console.log("end");
     });
+    // $(".atc-content-input input").on("compositionend", e => {
+    //   console.log("end");
+    // });
   }
 
   componentWillUnmount() {
@@ -312,62 +314,41 @@ export default class UploadVideo extends Component {
 
   // 标签名
   tagChange = e => {
-    let { inputErr, tagsArr, tagValue } = this.state;
-    // let index = tagsArr.findIndex(
-    //   (item, index) => item.value === e.target.value
-    // );
-    // if (index !== -1) {
-    //   inputErr = "标签名不能相同";
-    // } else if (tagRe.test(e.target.value) && e.target.value.length < 2) {
-    //   inputErr = "标签名为2~6个字符";
-    // } else if (
-    //   numberRe.test(e.target.value) &&
-    //   e.target.value.length >= 2 &&
-    //   e.target.value.length <= 6
-    // ) {
-    //   inputErr = "不能为纯数字！";
-    // } else if (
-    //   !e.target.value ||
-    //   (tagRe.test(e.target.value) &&
-    //     e.target.value.length >= 2 &&
-    //     e.target.value.length <= 6)
-    // ) {
-    //   inputErr = "";
-    // } else if (
-    //   e.target.value.length > 6 &&
-    //   tagRe.test(e.target.value) &&
-    //   !numberRe.test(e.target.value)
-    // ) {
-    //   console.log(1111);
-    //   this.setState({
-    //     inputErr: "",
-    //     tagValue: e.target.value.substr(0, 6)
-    //   });
-    //   return;
-    // } else {
-    //   console.log(22);
-    //   return;
-    // }
-    // console.log(33);
-    // console.log(e.target.value);
-    // if (e.target.value > 6) return;
-    // this.setState({
-    //   inputErr,
-    // tagValue: e.target.value.replace(/\s/, "").substr(0, 6)
-    // });
-    // if (/^[\u4e00-\u9fa5]+$/.test(e.target.value)) {
-    //   console.log(e.target.value);
-    //   this.setState({
-    //     tagValue: e.target.value.replace(/\s/, "").substr(0, 6)
-    //   });
-    // } else {
-    //   console.log(e.target.value);
-    //   this.setState({
-    //     tagValue: e.target.value.replace(/\s/, "").substr(0, 6)
-    //   });
-    // }
+    if (this.china) {
+      $(".atc-content-input input").on("compositionend", e => {
+        if (this.china) {
+          this.processValue(e.target.value);
+        }
+        console.log("end");
+        this.china = false;
+      });
+      this.setState({
+        tagValue: e.target.value
+      });
+    } else {
+      this.processValue(e.target.value);
+    }
+  };
+
+  // 处理输入标签值
+  processValue = value => {
+    let { inputErr, tagsArr } = this.state;
+    let index = tagsArr.findIndex((item, index) => item.value === value);
+    if (index !== -1) {
+      inputErr = "标签名不能相同";
+    } else if (tagRe.test(value) && value.length < 2) {
+      inputErr = "标签名为2~6个字符";
+    } else if (numberRe.test(value) && value.length >= 2 && value.length <= 6) {
+      inputErr = "不能为纯数字！";
+    } else if (
+      !value ||
+      (tagRe.test(value) && value.length >= 2 && value.length <= 6)
+    ) {
+      inputErr = "";
+    }
     this.setState({
-      tagValue: e.target.value
+      inputErr,
+      tagValue: value.replace(/^\s+$/, "").substr(0, 6)
     });
   };
 
