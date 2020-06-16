@@ -129,9 +129,18 @@ class Uploadfile extends Component {
         }`}
       >
         <div>
-          <div className="subtitle">数据文件</div>
-          <div className="upload">
+          <div className="upload" style={{ marginTop: "-10px" }}>
             <div className="upload-item1">
+              <div
+                className="subtitle"
+                style={{
+                  marginRight: "20px",
+                  position: "relative",
+                  top: "8px"
+                }}
+              >
+                数据文件
+              </div>
               <Input
                 value={
                   this.props.plot_file_path &&
@@ -142,7 +151,11 @@ class Uploadfile extends Component {
                 disabled={true}
                 placeholder="文件上传目录"
                 className="upload-in"
-                style={this.props.isFontweight ? { color: "black" } : null}
+                style={
+                  this.props.isFontweight
+                    ? { color: "black", width: "180px" }
+                    : { width: "180px" }
+                }
               />
               <div onClick={this.showUpload} className="upload-btn">
                 <img src={require("../../../image/upload-icon.png")} alt="" />
@@ -250,9 +263,18 @@ class Uploadfile extends Component {
         */}
 
         <div>
-          <div className="subtitle">分组文件</div>
-          <div className="upload">
+          <div className="upload" style={{ marginTop: "-15px" }}>
             <div className="upload-item1">
+              <div
+                className="subtitle"
+                style={{
+                  marginRight: "20px",
+                  position: "relative",
+                  top: "8px"
+                }}
+              >
+                分组文件
+              </div>
               <Input
                 value={
                   this.props.plot_file_path2 &&
@@ -263,7 +285,11 @@ class Uploadfile extends Component {
                 disabled={true}
                 placeholder="文件上传目录"
                 className="upload-in"
-                style={this.props.isFontweight2 ? { color: "black" } : null}
+                style={
+                  this.props.isFontweight2
+                    ? { color: "black", width: "180px" }
+                    : { width: "180px" }
+                }
               />
               <div onClick={this.showUpload2} className="upload-btn">
                 <img src={require("../../../image/upload-icon.png")} alt="" />
@@ -361,9 +387,11 @@ class Uploadfile extends Component {
         </div>
 
         {/* 查看数据 */}
-        <div className="subtitle">查看数据</div>
+        <div className="subtitle" style={{ marginTop: "-10px" }}>
+          查看数据
+        </div>
 
-        <ul className="table-ul">
+        <ul className="table-ul" style={{ marginTop: "-10px" }}>
           <li
             onClick={() => this.tabBable(0)}
             className={`${!this.state.tableIndex ? "table-active" : ""}`}

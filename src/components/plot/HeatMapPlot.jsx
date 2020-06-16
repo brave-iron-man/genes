@@ -569,7 +569,7 @@ class HeatMapPlot extends Component {
     handleFetchPostJson("plot/iheatmap/", params).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
-        let dataJson = res.data.plot_data;
+        let dataJson = res.data.plot_data || {};
         let data;
         if (dataJson.grouporder) {
           data = dataJsonMethod(dataJson, dataJson.grouporder);
@@ -2359,8 +2359,8 @@ class HeatMapPlot extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">聚类方式</div>
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1">显示聚类</div>
                     <Select
                       value={chartParam.clustering}
                       className="chart-color-select"
@@ -2369,9 +2369,9 @@ class HeatMapPlot extends Component {
                         this.formValueChange(value, "clustering", "chartParam")
                       }
                     >
-                      <Option value="cols_rows">行列聚类</Option>
-                      <Option value="cols">列聚类</Option>
-                      <Option value="rows">行聚类</Option>
+                      <Option value="cols_rows">行列</Option>
+                      <Option value="cols">列</Option>
+                      <Option value="rows">行</Option>
                       <Option value="none">无</Option>
                     </Select>
                   </div>
@@ -2386,9 +2386,9 @@ class HeatMapPlot extends Component {
                         this.formValueChange(value, "show_name", "chartParam")
                       }
                     >
-                      <Option value="cols_rows">显示行列</Option>
-                      <Option value="rows">显示行</Option>
-                      <Option value="cols">显示列</Option>
+                      <Option value="cols_rows">行列</Option>
+                      <Option value="rows">行</Option>
+                      <Option value="cols">列</Option>
                       <Option value="none">无</Option>
                     </Select>
                   </div>
@@ -2405,8 +2405,8 @@ class HeatMapPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">物种斜体</div>
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1">是否斜体</div>
                     <div className="chart-style-item2">
                       <Radio.Group
                         onChange={e => this.radioChange(e, "latin_italics")}
