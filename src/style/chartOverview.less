@@ -10,12 +10,38 @@
   overflow: auto;
   background: #f2f2f2;
   .title {
+    display: flex;
+    justify-content: space-between;
     margin-bottom: 20px;
     font-size: 20px;
     font-family: PingFang SC;
     font-weight: 800;
     line-height: 28px;
     color: rgba(41, 36, 35, 1);
+    margin-right: 30px;
+  }
+  .title-right {
+    position: relative;
+  }
+  .title-right-input {
+    width: 260px;
+    height: 36px;
+    .ant-input {
+      padding-left: 28px;
+    }
+  }
+  .title-right-icon {
+    position: absolute;
+    left: 0;
+    color: rgba(0, 0, 0, 0.45);
+    font-size: 14px;
+    top: 12px;
+    left: 9px;
+  }
+  @media screen and (max-width: 1700px) {
+    .title-margin {
+      margin-right: 86px;
+    }
   }
   .list {
     li {
@@ -38,6 +64,9 @@
       border-color: #1d6af2;
     }
     @media screen and (max-width: 1700px) {
+      .title-margin {
+        margin-right: 70px;
+      }
       li {
         width: 30%;
         min-width: 300px;
@@ -147,6 +176,36 @@
       line-height: 17px;
       color: rgba(131, 132, 134, 0.8);
     }
+  }
+  .chart-overview-nodata {
+    height: calc(100% - 56px);
+    min-height: 266px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .cod-inner-img {
+    display: block;
+    width: 200px;
+  }
+  .cod-innner-txt {
+    display: inline-block;
+    width: 128px;
+    height: 40px;
+    line-height: 40px;
+    margin-top: 35px;
+    font-size: 16px;
+    font-family: "PingFang";
+    color: rgba(208, 233, 250, 1);
+    cursor: pointer;
+    background: linear-gradient(
+      90deg,
+      rgba(0, 166, 251, 1) 0%,
+      rgba(68, 129, 235, 1) 100%
+    );
+    box-shadow: 0px 3px 6px rgba(3, 126, 228, 0.5);
+    border-radius: 2px;
   }
 }
 

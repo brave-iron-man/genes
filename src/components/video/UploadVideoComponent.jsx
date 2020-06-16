@@ -15,6 +15,7 @@ import api from "../../fetch/cloudClass";
 import { history } from "../../App";
 import "../../style/uploadVideo";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import { clear } from "echarts/lib/util/throttle";
 const { Option } = Select;
 const re = /^[0-9]+$/;
 const numberRe = /^[0-9]*$/;
@@ -159,6 +160,17 @@ export default class UploadVideo extends Component {
       // }
       e.stopPropagation();
     });
+
+    $(".atc-content-input input").on("compositionstart", function(e) {
+      console.log("start");
+    });
+    $(".atc-content-input input").on("compositionupdate", function(e) {
+      console.log("update");
+    });
+    $(".atc-content-input input").on("compositionend", function(e) {
+      console.log(e.target.value);
+      console.log("end");
+    });
   }
 
   componentWillUnmount() {
@@ -300,33 +312,62 @@ export default class UploadVideo extends Component {
 
   // 标签名
   tagChange = e => {
-    let { inputErr, tagsArr } = this.state;
-    let index = tagsArr.findIndex(
-      (item, index) => item.value === e.target.value
-    );
-    if (index !== -1) {
-      inputErr = "标签名不能相同";
-    } else if (tagRe.test(e.target.value) && e.target.value.length < 2) {
-      inputErr = "标签名为2~6个字符";
-    } else if (
-      numberRe.test(e.target.value) &&
-      e.target.value.length >= 2 &&
-      e.target.value.length <= 6
-    ) {
-      inputErr = "不能为纯数字！";
-    } else if (
-      !e.target.value ||
-      (tagRe.test(e.target.value) &&
-        e.target.value.length >= 2 &&
-        e.target.value.length <= 6)
-    ) {
-      inputErr = "";
-    } else {
-      return;
-    }
+    let { inputErr, tagsArr, tagValue } = this.state;
+    // let index = tagsArr.findIndex(
+    //   (item, index) => item.value === e.target.value
+    // );
+    // if (index !== -1) {
+    //   inputErr = "标签名不能相同";
+    // } else if (tagRe.test(e.target.value) && e.target.value.length < 2) {
+    //   inputErr = "标签名为2~6个字符";
+    // } else if (
+    //   numberRe.test(e.target.value) &&
+    //   e.target.value.length >= 2 &&
+    //   e.target.value.length <= 6
+    // ) {
+    //   inputErr = "不能为纯数字！";
+    // } else if (
+    //   !e.target.value ||
+    //   (tagRe.test(e.target.value) &&
+    //     e.target.value.length >= 2 &&
+    //     e.target.value.length <= 6)
+    // ) {
+    //   inputErr = "";
+    // } else if (
+    //   e.target.value.length > 6 &&
+    //   tagRe.test(e.target.value) &&
+    //   !numberRe.test(e.target.value)
+    // ) {
+    //   console.log(1111);
+    //   this.setState({
+    //     inputErr: "",
+    //     tagValue: e.target.value.substr(0, 6)
+    //   });
+    //   return;
+    // } else {
+    //   console.log(22);
+    //   return;
+    // }
+    // console.log(33);
+    // console.log(e.target.value);
+    // if (e.target.value > 6) return;
+    // this.setState({
+    //   inputErr,
+    // tagValue: e.target.value.replace(/\s/, "").substr(0, 6)
+    // });
+    // if (/^[\u4e00-\u9fa5]+$/.test(e.target.value)) {
+    //   console.log(e.target.value);
+    //   this.setState({
+    //     tagValue: e.target.value.replace(/\s/, "").substr(0, 6)
+    //   });
+    // } else {
+    //   console.log(e.target.value);
+    //   this.setState({
+    //     tagValue: e.target.value.replace(/\s/, "").substr(0, 6)
+    //   });
+    // }
     this.setState({
-      inputErr,
-      tagValue: e.target.value.replace(/\s/, "")
+      tagValue: e.target.value
     });
   };
 
@@ -838,6 +879,7 @@ export default class UploadVideo extends Component {
             delTags={this.delTags}
             addClick={this.addClick}
             tagChange={this.tagChange}
+            tagkeyUp={this.tagkeyUp}
             pressEnter={this.pressEnter}
             inputErr={inputErr}
           />

@@ -205,8 +205,16 @@ class LoginInfo extends Component {
                 <span className="h-info-item2">消息中心</span>
               </Link>
             </div>
-            <div className="h-info h-common">
-              <Link to="/video/manage" style={style}>
+            {/* <div className="h-info h-common">
+              <Link
+                to={`${
+                  sessionStorage.getItem("role") === "support" ||
+                  sessionStorage.getItem("admin") === "true"
+                    ? "/video/manage"
+                    : "/video/history"
+                }`}
+                style={style}
+              >
                 <IconFont
                   icon="icon-g_management h-common-icon"
                   style={{
@@ -217,7 +225,7 @@ class LoginInfo extends Component {
                 />
                 <span className="h-info-item2">视频中心</span>
               </Link>
-            </div>
+            </div> */}
             <div onClick={this.goOut} className="h-out h-common">
               <IconFont
                 icon="icon-quit h-common-icon"

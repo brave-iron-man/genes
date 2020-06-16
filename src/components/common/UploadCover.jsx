@@ -77,7 +77,6 @@ class UploadCover extends Component {
                   minCanvasWidth={380}
                   minCanvasHeight={200}
                   crop={e => {
-                    // console.log(e);
                     this.setState({
                       width: e.detail.width,
                       height: e.detail.height
@@ -124,8 +123,8 @@ class UploadCover extends Component {
                 }`}
               >
                 {width >= 380
-                  ? `当前图片尺寸${parseInt(width)}*${parseInt(height)}`
-                  : `当前图片尺寸 ${parseInt(width)}*${parseInt(
+                  ? `当前截取图片尺寸${parseInt(width)}*${parseInt(height)}`
+                  : `当前截取图片尺寸 ${parseInt(width)}*${parseInt(
                       height
                     )}，不允许上传，最低尺寸为 380*200。`}
               </div>

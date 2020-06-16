@@ -1,4 +1,4 @@
-import React, { PureComponent, Component, Fragment } from "react";
+import React, { Component, Fragment } from "react";
 import { Checkbox, message } from "antd";
 import { Link } from "react-router-dom";
 import { IconFont } from "../common/IconFontComponent";
@@ -82,9 +82,6 @@ export default class MyCollection extends Component {
     batch: false,
     select: false,
     collectionArr: [
-      // {
-      //   checked: false
-      // },
       // {
       //   checked: false
       // },

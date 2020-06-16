@@ -723,7 +723,7 @@ export default class Barplot extends Component {
                   this.chartOpen = true;
                   this.colorSelectWrap();
                   this.highchartsFn();
-                  this.updateFn();
+                  // this.updateFn();
                 }
               }
             );
