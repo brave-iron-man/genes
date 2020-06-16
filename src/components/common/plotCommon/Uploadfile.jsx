@@ -245,6 +245,12 @@ class Uploadfile extends Component {
             className={`file-err${
               this.props.uploadState ? " success-color" : ""
             }`}
+            style={{
+              position: "relative",
+              top: "-10px",
+              left: "70px",
+              display: "inline-block"
+            }}
           >
             {this.props.error}
           </div>
@@ -381,13 +387,19 @@ class Uploadfile extends Component {
             className={`file-err${
               this.props.uploadState2 ? " success-color" : ""
             }`}
+            style={{
+              position: "relative",
+              top: "-10px",
+              left: "70px",
+              display: "inline-block"
+            }}
           >
             {this.props.error2}
           </div>
         </div>
 
         {/* 查看数据 */}
-        <div className="subtitle" style={{ marginTop: "-10px" }}>
+        <div className="subtitle" style={{ marginTop: "-15px" }}>
           查看数据
         </div>
 

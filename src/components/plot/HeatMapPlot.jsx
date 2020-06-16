@@ -1148,11 +1148,12 @@ class HeatMapPlot extends Component {
       d3.min(heatMapData, d => {
         return d.value;
       }),
-      this.state.scale == "row" || this.state.scale == "column"
-        ? 0
-        : d3.median(heatMapData, d => {
-            return d.value;
-          }),
+      // this.state.scale == "row" || this.state.scale == "column"
+      //   ?
+      0,
+      // : d3.median(heatMapData, d => {
+      //     return d.value;
+      // })
       d3.max(heatMapData, d => {
         return d.value;
       })
