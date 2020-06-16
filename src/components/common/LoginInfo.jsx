@@ -206,7 +206,15 @@ class LoginInfo extends Component {
               </Link>
             </div>
             <div className="h-info h-common">
-              <Link to="/video/manage" style={style}>
+              <Link
+                to={`${
+                  sessionStorage.getItem("role") === "support" ||
+                  sessionStorage.getItem("admin") === "true"
+                    ? "/video/manage"
+                    : "/video/history"
+                }`}
+                style={style}
+              >
                 <IconFont
                   icon="icon-g_management h-common-icon"
                   style={{

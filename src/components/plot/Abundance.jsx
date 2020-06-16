@@ -109,26 +109,28 @@ export default class Abundance extends Component {
       this.colorSelectWrap();
     } else {
       if (this.props.location.state) {
+        const { state } = this.props.location;
         storageFn("tabAbu", 1);
         let d = new Date();
-        this.props.args.zoomInFn(
-          1,
-          this.props.location.state.img + "?random=" + d.toUTCString()
-        );
+        this.props.args.zoomInFn(1, state.img + "?random=" + d.toUTCString());
         let params = {};
-        this.props.location.state.params.forEach(item => {
-          params[item.en_name] = item.value;
+        state.params.forEach(item => {
+          params[item.en_name] =
+            item.en_name === "style"
+              ? item.value === "1"
+                ? true
+                : false
+              : item.value;
         });
         this.setState(
           {
             ...params,
-            project_path:
-              this.props.location.state.img + "?random=" + d.toUTCString(),
+            project_path: state.img + "?random=" + d.toUTCString(),
             tabAbu: 1,
             submitState: 2,
             updateState: 2,
             zoomInState: true,
-            plot_file_path: this.props.location.state.path,
+            plot_file_path: state.path,
             isFontweight: true
           },
           () => {
