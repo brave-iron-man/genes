@@ -55,21 +55,19 @@ class PrintPreview extends Component {
           dataIndex: "detail"
         }
       ],
-      contentArr: [],
-      titleArr: [],
       titleData: [
         {
-          title: "2.1 生物学信息分析",
+          title: "2.1 序列处理分析",
           key: "first_node",
           children: [
             {
-              title: "原始双端测序数据",
-              key: "first_node_one_one",
+              title: "序列去噪或聚类",
+              key: "first_node_one",
               color: "rgba(0, 0, 0, 0.6)"
             },
             {
-              title: "序列去噪或聚类",
-              key: "first_node_one",
+              title: "序列长度分布",
+              key: "first_node_one_one",
               color: "rgba(0, 0, 0, 0.6)"
             },
             {
@@ -166,13 +164,8 @@ class PrintPreview extends Component {
               color: "rgba(0, 0, 0, 0.6)"
             },
             {
-              title: "组间差异显著性分析",
+              title: "组间差异分析",
               key: "fourth_node_four",
-              color: "rgba(0, 0, 0, 0.6)"
-            },
-            {
-              title: "Adonis差异分析",
-              key: "fourth_node_five",
               color: "rgba(0, 0, 0, 0.6)"
             }
           ]
@@ -186,11 +179,6 @@ class PrintPreview extends Component {
               key: "fifth_node_one",
               color: "rgba(0, 0, 0, 0.6)"
             },
-            // {
-            //   title: "ASV/OTU花瓣图",
-            //   key: "fifth_node_zero",
-            //   color: "rgba(0, 0, 0, 0.6)"
-            // },
             {
               title: "物种组成热图",
               key: "fifth_node_two",
@@ -233,13 +221,23 @@ class PrintPreview extends Component {
               color: "rgba(0, 0, 0, 0.6)"
             },
             {
-              title: "拓扑指数与hubs物种",
+              title: "关联网络的绘制",
+              key: "sixth_node_one_one",
+              color: "rgba(0, 0, 0, 0.6)"
+            },
+            {
+              title: "拓扑指数",
               key: "sixth_node_two",
               color: "rgba(0, 0, 0, 0.6)"
             },
             {
-              title: "优势物种子网络展示",
+              title: "度分布",
               key: "sixth_node_three",
+              color: "rgba(0, 0, 0, 0.6)"
+            },
+            {
+              title: "ZIPI图",
+              key: "sixth_node_four",
               color: "rgba(0, 0, 0, 0.6)"
             }
           ]
@@ -269,7 +267,7 @@ class PrintPreview extends Component {
               color: "rgba(0, 0, 0, 0.6)"
             },
             {
-              title: "差异通路的物种组成",
+              title: "代谢通路的物种组成",
               key: "seventh_node_five",
               color: "rgba(0, 0, 0, 0.6)"
             }
@@ -281,45 +279,17 @@ class PrintPreview extends Component {
 
   componentDidMount() {
     const that = this;
-    const { contentArr, titleArr } = this.state;
-    window.onscroll = function() {
+    window.onscroll = function () {
       that.scrollHandle();
     };
-    // for (let i = 0; i < 30; i++) {
-    //   let items = {};
-    //   let items_title = {};
-    //   items["key"] = "key" + i;
-    //   items["name"] = "name" + i;
-    //   items_title["key"] = "key" + i;
-    //   items_title["name"] = "name" + i;
-    //   items_title["color"] = "#000000";
-    //   contentArr.push(items);
-    //   titleArr.push(items_title);
-    // }
-    this.setState(
-      {
-        contentArr: contentArr,
-        titleArr: titleArr
-      },
-      () => {
-        const nodeList = document.querySelectorAll(
-          ".details-contents-body-title"
-        );
-        const nodeListId = [];
-        nodeList.forEach(item => {
-          nodeListId.push(item.getAttribute("id"));
-        });
-        this.state.nodeListId = nodeListId;
-      }
-    );
+    const nodeList = document.querySelectorAll(".details-contents-body-title");
+    const nodeListId = [];
+    nodeList.forEach(item => {
+      nodeListId.push(item.getAttribute("id"));
+    });
+    this.state.nodeListId = nodeListId;
 
     /******
-     *
-     *
-     *
-     *
-     *
-     *
      *
      *
      *
@@ -339,20 +309,47 @@ class PrintPreview extends Component {
       let nodeListId = this.state.nodeListId;
       let titleData = this.state.titleData;
       this.state.scrollY = scrollY;
-
       for (let i = 0; i < nodeListId.length; i++) {
         let nodes = document.querySelector(`#${nodeListId[i]}`);
-
         if (
-          Number.parseInt(nodes.offsetTop) - scrollY < 600 &&
+          Number.parseInt(nodes.offsetTop) - scrollY < 200 &&
           Number.parseInt(nodes.offsetTop) - scrollY >= 0
         ) {
-          for (let j = 0; j < titleData.length; j++) {
-            for (let n = 0; n < titleData[j].children.length; n++) {
-              if (nodes.id === titleData[j].children[n].key) {
-                titleData[j].children[n]["color"] = "rgba(29,106,242,1)";
-              } else {
+          if (
+            nodes.id === "project_detail" ||
+            nodes.id === "analysis_process"
+          ) {
+            const project_detail = document.querySelector(".project_detail");
+            const analysis_process = document.querySelector(
+              ".analysis_process"
+            );
+            if (nodes.id === "project_detail") {
+              project_detail.style.cssText = "color:rgba(29,106,242,1)";
+              analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else {
+              project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+              analysis_process.style.cssText = "color:rgba(29,106,242,1)";
+            }
+            for (let j = 0; j < titleData.length; j++) {
+              for (let n = 0; n < titleData[j].children.length; n++) {
                 titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
+              }
+            }
+          } else {
+            const project_detail = document.querySelector(".project_detail");
+            const analysis_process = document.querySelector(
+              ".analysis_process"
+            );
+            project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+            analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+
+            for (let j = 0; j < titleData.length; j++) {
+              for (let n = 0; n < titleData[j].children.length; n++) {
+                if (nodes.id === titleData[j].children[n].key) {
+                  titleData[j].children[n]["color"] = "rgba(29,106,242,1)";
+                } else {
+                  titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
+                }
               }
             }
           }
@@ -369,7 +366,7 @@ class PrintPreview extends Component {
     const nodeItem = document.querySelector(`#${value}`);
     window.scrollTo({
       top: nodeItem.offsetTop - 94,
-      behavior: "smooth"
+      behavior: "instant"
     });
   };
 
@@ -389,13 +386,6 @@ class PrintPreview extends Component {
         <div className="body-content">
           <div className="content-container">
             <div className="left-contents">
-              {/* {this.state.contentArr.map(item => {
-                return (
-                  <p key={item.key} id={item.key}>
-                    {item.name}
-                  </p>
-                );
-              })} */}
               <div className="left-detail-container">
                 <div className="title-tips">1.项目整体流程概况</div>
                 <div className="details-contents">
@@ -478,40 +468,7 @@ class PrintPreview extends Component {
               <div className="left-detail-container">
                 <div className="title-tips">2.项目分析结果</div>
                 <div className="details-contents">
-                  <div className="details-contents-title">生物学信息分析</div>
-                  <div className="details-contents-body">
-                    <div
-                      className="details-contents-body-title"
-                      id="first_node_one_one"
-                    >
-                      原始双端测序数据
-                    </div>
-                    <div className="details-contents-body-contents">
-                      <p>
-                        本项目采用Illumina
-                        MiSeq/NovaSeq平台对群落DNA片段进行双端
-                        (Paired-end)测序。
-                        测序原始数据以FASTQ格式保存(即R1.fastq和R2.fastq，Read
-                        1和Read 2序列一一配对)。
-                        FASTQ是一种存储序列信息的特定文本格式，推荐用Notepad++等文本编辑器打开.在FASTQ文件中(图1)，
-                        每四行对应一条测序Read：第一行以符号“@”起始，对应于序列ID和相应的描述信息；
-                        第二行为实际测得的碱基序列；第三行常常只有符号“+”；而第四行的字符串则记录了第二行序列中，
-                        每个碱基所对应的测序质量(详见
-                        <a
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          href="https://en.wikipedia.org/wiki/Fastq"
-                        >
-                          https://en.wikipedia.org/wiki/Fastq
-                        </a>
-                        )
-                      </p>
-                      <img
-                        src={require("../../image/fastq.png")}
-                        style={{ width: "100%" }}
-                      />
-                    </div>
-                  </div>
+                  <div className="details-contents-title">序列处理分析</div>
 
                   <div className="details-contents-body">
                     <div
@@ -530,7 +487,7 @@ class PrintPreview extends Component {
                         features produced by clustering methods are known as
                         operational taxonomic units (OTUs), which is Esperanto
                         for suboptimal, imprecise
-                        rubbish.”，它认为以OTUs聚类为基础建立的分析方法是不理想、不准确的({" "}
+                        rubbish.”，认为以OTUs聚类为基础建立的分析方法是不理想、不准确的
                         <a
                           target="_blank"
                           rel="noopener noreferrer"
@@ -546,17 +503,6 @@ class PrintPreview extends Component {
                         2016)方法作为备选。Vsearch方法主要包括去引物，拼接，质量过滤，去重，去嵌合体，聚类等步骤。Vsearch软件是专门针对独立学者Edgar开发的
                         USEARCH (Edgar et al.,
                         2011)软件所研发的一款开源的64位免费分析软件。在Vsearch文章中，作者提出该软件的聚类和去嵌合体准确率均优于USEARCH的uparse算法。功能基因项目默认选择Vsearch方法进行分析。
-                      </p>
-                      <p>
-                        分析软件：QIIME2 (2019.4) 分析步骤：首先调用qiime
-                        cutadapt
-                        trim-paired切除序列的引物片段，弃去未匹配引物的序列；然后通过qiime
-                        dada2
-                        denoise-paired调用DADA2进行质控、去噪、拼接、去嵌合体。以上步骤针对每个文库分别进行分析。完成对所有文库的去噪后，合并ASVs特征序列和ASV表格，并去除singletons
-                        ASVs (即，在全体样本中，序列总数仅为1的ASV，默认操作)。
-                      </p>
-                      <p>
-                        通过上述去噪步骤后，对每个样本的测序量进行统计，结果如下表所示。
                       </p>
 
                       <div className="table-details">
@@ -615,15 +561,46 @@ class PrintPreview extends Component {
                   <div className="details-contents-body">
                     <div
                       className="details-contents-body-title"
+                      id="first_node_one_one"
+                    >
+                      序列长度分布
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <p>
+                        获得了ASV特征序列或OTU代表序列之后，我们可以对其长度分布进行统计，以便检查这些序列的长度是否和测序目的片段的长度范围相当，是否存在异常长度的序列等。
+                      </p>
+                      <p>分析软件：自编perl脚本。</p>
+                      <p>
+                        分析步骤：对样本中所包含的高质量序列的长度分布进行统计。注意，这里的统计包含了singleton序列。
+                      </p>
+
+                      <div className="table-details"></div>
+
+                      <div className="image-details"></div>
+                    </div>
+                  </div>
+
+                  <div className="details-contents-body">
+                    <div
+                      className="details-contents-body-title"
                       id="first_node_four"
                     >
                       物种分类学注释
                     </div>
                     <div className="details-contents-body-contents">
-                      <p>分析软件：QIIME2 (2019.4)</p>
                       <p>
-                        数据库：1) 对于细菌或古菌的16S
-                        rRNA基因，默认选用Greengenes数据库 (Release 13.8，
+                        物种的注释过程，其本质是与参考序列数据库进行比对，以及对比对结果进行打分判定的过程。因此，数据库的选择及其重要，一个好的物种注释数据库应该尽可能涵盖所有待测的序列的物种，同时，尽可能减少其他非待测的物种；这样的好处在于一方面提高真阳性，一方面降低假阳性，这相当于提高了物种注释分辨率。
+                      </p>
+                      <p>
+                        值得注意的是，由于微生物种类繁多，而目前的数据库中的微生物序列还无法完全覆盖测序序列(以unassigned标记)，又或是参考序列缺少准确的物种信息(unidentified,
+                        uncultivated, uncultured, incertae
+                        sedis)；加之测序读长的限制，一些具体的种、属之间无法鉴别分开(unclassified)。因此，在实际分析过程中，并非所有特征序列都能获得种、属水平的注释信息。
+                      </p>
+                      <p>分析软件： QIIME2 (2019.4)</p>
+                      <p>数据库：</p>
+                      <p>
+                        1）对于细菌或古菌的16S
+                        rRNA基因，默认选用Greengenes数据库（Rlease 13.8,{" "}
                         <a
                           target="_blank"
                           rel="noopener noreferrer"
@@ -631,8 +608,7 @@ class PrintPreview extends Component {
                         >
                           http://greengenes.secondgenome.com/
                         </a>
-                        )(DeSantis et al.,
-                        2006)，也可选用Silva数据库(Release132，
+                        )(DeSantis et al,2006),也可选用Silva数据库(Release132,
                         <a
                           target="_blank"
                           rel="noopener noreferrer"
@@ -640,9 +616,14 @@ class PrintPreview extends Component {
                         >
                           http://www.arb-silva.de
                         </a>
-                        )(Quast et al., 2013)； 2) 对于真核微生物18S
-                        rRNA基因，默认选用Silva数据库(Release132)；3)
-                        对于真菌ITS序列的， 默认选用UNITE数据库(Release 8.0，
+                        (Quast et al., 2013)；
+                      </p>
+                      <p>
+                        2) 对于真核微生物18S
+                        rRNA基因，默认选用Silva数据库(Release132)；
+                      </p>
+                      <p>
+                        3) 对于真菌ITS序列的， 默认选用UNITE数据库(Release 8.0，
                         <a
                           target="_blank"
                           rel="noopener noreferrer"
@@ -650,8 +631,11 @@ class PrintPreview extends Component {
                         >
                           https://unite.ut.ee/
                         </a>
-                        )(Koljalg et al., 2013)；4)对于功能基因或其他需求，
-                        我们使用本地化的nt (2019.8下载，
+                        )(Koljalg et al., 2013)；
+                      </p>
+                      <p>
+                        4)对于功能基因或其他需求，
+                        我们使用本地化的nt或nr(2019.8下载，
                         <a
                           target="_blank"
                           rel="noopener noreferrer"
@@ -661,8 +645,9 @@ class PrintPreview extends Component {
                         </a>
                         )数据库进行注释。
                       </p>
+                      <p>分析步骤：</p>
                       <p>
-                        分析步骤：1.
+                        1.
                         对于前三类数据库，采用QIIME2的classify-sklearn算法(Bokulich
                         et al., 2018) (
                         <a
@@ -673,8 +658,11 @@ class PrintPreview extends Component {
                           https://github.com/QIIME2/q2-feature-classifier
                         </a>
                         )：对于每个ASVs的特征序列或每个OTU的代表序列，在QIIME2软件中使用默认参数，使用预先训练好的Naive
-                        Bayes分类器进物种注释。 2.
-                        对于nt数据库，采用BROCC算法(Nilsson et al., 2006) (
+                        Bayes分类器进物种注释。
+                      </p>
+                      <p>
+                        2. 对于nt或nr数据库，采用BROCC算法(Nilsson et al., 2006)
+                        (
                         <a
                           target="_blank"
                           rel="noopener noreferrer"
@@ -682,15 +670,7 @@ class PrintPreview extends Component {
                         >
                           https://github.com/kylebittinger/q2-brocc#the-brocc-algorithm
                         </a>
-                        )：首先使用blastn，将其与nt数据库(或从其中筛选的特定序列)比对；再调用brocc.py脚本，依据推荐的参数获取注释信息。
-                      </p>
-                      <p>
-                        值得注意的是，由于微生物种类繁多，而目前的数据库中的微生物序列还无法完全覆盖测序序列(以unassigned标记)，又或是参考序列缺少准确的物种信息(unidentified,
-                        uncultivated, uncultured, incertae
-                        sedis)；加之测序读长的限制，一些具体的种、属之间无法鉴别分开(unclassified)。因此，在实际分析过程中，并非所有特征序列都能获得种、属水平的注释信息。
-                      </p>
-                      <p>
-                        为展示物种注释情况，对鉴定结果进行统计，结果见下表；同时，也使用R软件将上述表中各样本在各分类水平的鉴定结果绘制成柱状图，以直观地比较不同样本的OTU数和分类地位鉴定结果的差异，如下图所示。
+                        )：首先使用blastn或balstx，将序列与nt或nr数据库中的核酸或蛋白序列进行比对；再调用brocc.py脚本，依据推荐的参数获取注释信息。需要注意的是，根据上文提及的数据库选择的原则，这里的nt或nr数据库一般都不是指整个数据库，而是根据测序目的物种和/或基因名称的Accession号或Gi号进行了限定的数据库子集。
                       </p>
 
                       <div className="table-details">
@@ -727,6 +707,18 @@ class PrintPreview extends Component {
                       构建系统发育树
                     </div>
                     <div className="details-contents-body-contents">
+                      <p>
+                        微生物多样性组成谱分析中的许多分析都会用到系统发育树，因此，我们在获得了ASV特征序列或OTU代表序列之后，需要构建这些序列的系统发育树，以获得序列间的遗传距离或亲缘关系。构建系统发育树的方法很多，但基本可以归结为以下几类：UPGMA法，邻接法（neighbor
+                        joining），最大简约法（most
+                        parsimonious），最大似然法（Maximum
+                        Likelihood）以及贝叶斯法（Bayesian
+                        inference）。其中又以后两者较常见。这里默认采用最大似然法中的FastTree进行构建，此外，qiime2也支IQtree和RaxML的方法。
+                      </p>
+                      <p>
+                        需要注意的是，对于ITS序列，由于它在多序列对齐(multiple
+                        sequence
+                        aligments)时的质量极差，若直接de-novo构建系统发育，其效果也不佳；对于部分功能基因序列，由于其核酸水平的序列差异性较大，不适合核酸水平的de-novo建树，因此，我们默认不对ITS序列、功能基因序列进行建树。
+                      </p>
                       <p>分析软件：QIIME2 (2019.4)</p>
                       <p>
                         分析步骤：使用“qiime phylogeny
@@ -734,15 +726,7 @@ class PrintPreview extends Component {
                         (Katoh,
                         2002)进行多序列对齐，并mask无系统发育信息的部分，再调用FastTree
                         (Price et al.,
-                        2009)构建了系统发育树，生成树文件。对于ITS序列，由于它在多序列对齐(multiple
-                        sequence
-                        aligments)时的质量极差，因此若直接de-novo构建系统发育，其效果也不佳；对于部分功能基因序列，由于其核酸水平的序列差异性较大，不适合核酸水平的de-novo建树，因此，我们默认不对ITS序列、功能基因序列建树。
-                      </p>
-                      <p style={{ textAlign: "center" }}>
-                        (SEQ1:0.02120,SEQ2:0.09111,(SEQ3:0.04491,SEQ4:0.00097)SEQ5:0.00194)SEQ6;
-                      </p>
-                      <p style={{ textAlign: "center" }}>
-                        Newick序列树文件格式示例
+                        2009)构建了系统发育树，生成无根树文件；再以中心点基础构建有根树文件。
                       </p>
                     </div>
                   </div>
@@ -756,7 +740,7 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        前面的分析步骤中，已经产生了ASV/OTU的丰度表，而后续的部分分析步骤需要各样本在同一测序深度水平下进行，因此需要对该表格进行一定的转化处理。可采用稀疏(Rarefaction)的方法，它通过从每个样本中分别随机抽取一定数量的序列以到达统一的深度，从而预测各样本在该测序深度下，所能观测到的ASVs或OTUs及其相对丰度(Heck
+                        前面的分析步骤中，已经产生了ASV/OTU的丰度表，而后续的部分分析步骤需要各样本在同一测序深度水平下进行，因此需要对该表格进行一定的转化处理。可用稀疏(Rarefaction)的方法，它通过从每个样本中分别随机抽取一定数量的序列以到达统一的深度，从而预测各样本在该测序深度下，所能观测到的ASVs或OTUs及其相对丰度(Heck
                         et al., 1975; Kemp and Aller,
                         2004)，因此，这一过程也称为抽平。
                       </p>
@@ -765,7 +749,6 @@ class PrintPreview extends Component {
                         分析步骤：使用qiime feature-table
                         rarefy功能，抽平深度设为最低样本序列量的95%。
                       </p>
-                      <p>结果目录: 2.1.5_table 其中包括2.1章节所有序列文件</p>
                     </div>
                   </div>
                 </div>
@@ -781,8 +764,11 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        通过对抽平后的ASV/OTU表格进行统计，可以获得每个样本中的微生物群落在各分类水平的具体组成表。通过该表，首先可以计算不同样本在各分类水平所含有的
-                        分类单元的数目，如下表所示：
+                        通过对抽平后的ASV/OTU表格进行统计，可以获得每个样本中的微生物群落在各分类水平的具体组成表。通过该表，首先可以计算不同样本在各分类水平所含有的分类单元的数目。
+                      </p>
+                      <p>分析软件：自编perl脚本。</p>
+                      <p>
+                        分析步骤：依据序列物种分类学注释的结果以及选择的样品，统计这些样本的物种注释结果中域、门、纲、目、科、属、种七个分类水平各自含有的分类单元的数量。注意，统计的数目中已去除了包含unclassifed，uncultured，uncultivated，unknown，metagenome等字段的分类单元。
                       </p>
                       <div className="table-details">
                         <div className="table-titles">每样本测序量统计表</div>
@@ -822,11 +808,11 @@ class PrintPreview extends Component {
                       分类学组成分析
                     </div>
                     <div className="details-contents-body-contents">
-                      <p>分析软件：QIIME2 (2019.4)；R语言ggplot2包等</p>
                       <p>
-                        通过对抽平后的ASV/OTU表格进行统计，可以获得每个样本中的微生物群落在各分类水平的具体组成表。通过该表，首先可以计算不同样本在各分类水平所含有的
-                        分类单元的数目；同时，也可编写R脚本，在特定分类水平下绘制柱状图，如下图所示：
+                        物种组成的堆叠柱状图或简称柱状图是最常用的表征多样本物种组成情况的手段。通过对去除singleton后的特征表进行统计，实现各样本在门、纲、目、科、属、种六个分类水平上的组成分布的可视化，并以柱状图呈现分析结果。
                       </p>
+                      <p>分析软件：QIIME2 (2019.4)；自编perl脚本等。</p>
+                      <p>分析步骤：调用“qiime taxa barplot”命令，进行绘图。</p>
                       <div className="table-details">
                         <div className="table-titles">每样本测序量统计表</div>
                         <div className="table-bodys">
@@ -862,8 +848,19 @@ class PrintPreview extends Component {
                         以上方法都是在分别选取一个分类水平展示相应分类单元的组成情况，那么如何才能同时展示所有分类单元的组成情况呢？
                       </p>
                       <p>
-                        一种方法是使用R语言的ggtree包，绘制微生物分类等级树并将每个taxa节点的分组的丰度数据以饼图的形式添加到图中。由于一些样本中的分类单元极多，我们默
-                        认设置相对丰度0.1%，0.05%，0.01%为阈值，只展示同分类水平下相对丰度大于这些阈值的taxa节点，分析结果如下：
+                        最早，我们采用层级树图配合饼图的形式展示每个水平下的组成情况（详见线下旧版报告），这种形式对于物种组成较为复杂的项目，往往无法通过有限的画幅展示样本的分类学全貌。
+                      </p>
+                      <p>
+                        近来，我们关注到了Science杂志上一篇题为“Pathogen-induced
+                        activation of disease-suppressive functions in the
+                        endophytic root microbiome”的文章(Carrión etal.,
+                        2019)，它的第一幅主图使用了圈堆积图(circle packing
+                        chart)的形式来展示微生物群落的分类学构成，非常直观且生动，试想再辅以饼图，就可以同时展示不同分类学单元在不同分组中的组成比例了。
+                      </p>
+                      <p>分析软件：R语言，ggraph，ggplot2包等。</p>
+                      <p>
+                        分析步骤：以树图(Treemap;
+                        圈堆积图是其中一种具体形式)的形式，绘制微生物分类等级树并将每个ASV或OTU的分组的丰度数据以饼图的形式添加到图中。此外，也可选定具体的水平学水平，通过对ASV或OTU圆点的不同着色来强调该水平下微生物的分类学组成情况。
                       </p>
 
                       <div className="image-details">
@@ -893,11 +890,24 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        同时，还可以使用PhyloTree工具(Asnicar et al.,
-                        2015)，展示样本总体中的各ASV/OTU在进化树中的位置，同时以不同颜色区分各分类单元，并通过热图和柱状图
-                        等反映它们的分布与丰度信息。默认只画出所有样本中相对丰度在0.01%以上的ASV/OTU。分析结果如下：{" "}
+                        除了通过树图的形式来展示分类学组成形成，还可以使用ggtree作进化树来展示各ASV/OTU在进化树中的位置,以及相互间的进化距离，并通过热图和柱状图等反映它们的组成与丰度、分类学等信息。
                       </p>
-
+                      <p>分析软件：R语言，ggtree，phyloseq等R包。</p>
+                      <p>
+                        分析步骤：
+                        我们推荐在进行绘图之前，先对ASV特征序列或OTU代表序列进行合并、过滤以简化图形，主要分三种方式：1)
+                        按照分类单元进行合并（采用R语言phyloseq包tax_glom功能），即具有相同分类单元注释的tips合并为一个tip（选择其中一个tip作为代表）；2)
+                        按照进化距离进行合并(采用R语言phyloseq包tip_glom功能)，即进化距离小于一定阈值的tips合并为一个tip（选择其中一个tip作为代表）；3)
+                        按照丰度对物种进行排序，在进化树图中保留排名前n的物种。当然，也可以不合并分支直接作图。相关绘图方法可参考ggtree的绘图说明文档（
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://yulab-smu.github.io/treedata-book"
+                        >
+                          https://yulab-smu.github.io/treedata-book
+                        </a>
+                        ）。
+                      </p>
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
@@ -924,9 +934,8 @@ class PrintPreview extends Component {
                       Krona交互示展示
                     </div>
                     <div className="details-contents-body-contents">
-                      <p>分析软件：KronaTools (v2.7)</p>
                       <p>
-                        分析步骤：使用Krona软件 (
+                        此外，还可以使用Krona软件(
                         <a
                           target="_blank"
                           rel="noopener noreferrer"
@@ -934,9 +943,9 @@ class PrintPreview extends Component {
                         >
                           https://github.com/marbl/Krona/wiki
                         </a>
-                        )进行群落分类学组成的交互展示(Ondov et al.,
-                        2011)。相比于上述两种方法，Krona不仅可以对样本分类学组成进行可视化分析，更侧重于数据的交互展示。
+                        )进行群落分类学组成的交互展示(Ondov et al., 2011)。
                       </p>
+
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
@@ -964,15 +973,35 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        生态学家使用alpha多样性和beta多样性指数，分别表征物种在生境内和生境间的多样性，以综合评价其总体多样性(Whittaker，1972；Whittaker，1960)。这里我们先分析alpha多样性。alpha多样性是指局部均匀生境下的物种在丰富度(richness)、多样性(diversity)和均匀度(evenness)等方面的指标，也被称为生境内多样性(within-habitat
+                        Alpha多样性指数生态学家使用alpha多样性和beta多样性指数，分别表征物种在生境内和生境间的多样性，以综合评价其总体多样性(Whittaker，1972；Whittaker，1960)。这里我们先分析alpha多样性。alpha多样性是指局部均匀生境下的物种在丰富度(richness)、多样性(diversity)和均匀度(evenness)等方面的指标，也被称为生境内多样性(within-habitat
                         diversity)。
                       </p>
-                      <p>分析软件： QIIME2 (2019.4)</p>
+                      <p>
+                        为了能较为全面的评估微生物群落的alpha多样，本流程以Chao1
+                        (Chao, 1984)和Observed species指数表征丰富度，以Shannon
+                        (Shannon, 1948a, b)和Simpson (Simpson,
+                        1949)指数表征多样性，以Faith’s PD (Faith,
+                        1992)指数表征基于进化的多样性，以Pielou’s evenness
+                        (Pielou, 1966)指数表征均匀度，以Good’s coverage (Good,
+                        1953)指数表征覆盖度。对这些alpha多样性指数的计算方法可参见附表，或详见
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://scikit-bio.org/docs/latest/generated/skbio.diversity.alpha.html#module-skbio.diversity.alpha"
+                        >
+                          http://scikit-bio.org/docs/latest/generated/skbio.diversity.alpha.html#module-skbio.diversity.alpha
+                        </a>
+                        。
+                      </p>
+                      <p>分析软件：QIIME2 (2019.4)，R语言，ggplot2包</p>
                       <p>
                         分析步骤：使用未抽平的ASV/OTU表，调用“qiime diversity
                         alpha-rarefaction”命令，设置参数“--p-steps 10
                         --p-min-depth 10 --p-iterations
-                        10”，即最小抽平深度为10，参数“--p-max-depth”设为全体样本中最低测序深度样本序列量的95%，再在这一深度与最小深度之间均匀选取10个深度值，每个深度值抽平10次，计算以上指数。默认选取最大抽平深度时的得分平均值作为alpha多样性指数。分析结果如下：
+                        10”，即最小抽平深度为10，参数“--p-max-depth”设为全体样本中最低测序深度样本序列量的95%，再在这一深度与最小深度之间均匀选取10个深度值，每个深度值抽平10次，计算所选的alpha多样性指数。选取最大抽平深度时的得分平均值作为alpha多样性指数。
+                      </p>
+                      <p>
+                        对于有分组的样本(每组样本数≥3)，可使用R脚本将上表中数据绘制成箱线图，以直观地展示不同样本组之间的alpha多样性差异，并可通过Kruskal-Wallis秩和检验和dunn’test作为事后检验，验证差异的显著性(两组样本时Kruskal-Wallis检验与wilcoxon检验等价)。
                       </p>
                       <div className="table-details">
                         <div className="table-titles">每样本测序量统计表</div>
@@ -1022,6 +1051,18 @@ class PrintPreview extends Component {
                         2004)。因此，通过绘制稀疏曲线，还可以在相同的测序深度下，比较不同样本中ASV/OTU数的多少，从而在一定程度上衡量每个样本的多样性高低。
                       </p>
                       <p>分析软件：QIIME2 (2019.4)</p>
+                      <p>
+                        在2.3.1分析过程中由“qiime diversity
+                        alpha-rarefaction”命令产生alpha-rarefaction.qzv文件(关于QZV文件的介绍与使用请见附录)。通过将该文件拖入
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://view.qiime2.org/"
+                        >
+                          https://view.qiime2.org/
+                        </a>
+                        ，可实现可视化。
+                      </p>
                     </div>
                   </div>
 
@@ -1037,11 +1078,10 @@ class PrintPreview extends Component {
                         物种累积曲线(Species accumulation
                         curves)与稀疏曲线类似，用于衡量和预测群落中物种丰富度随样本量扩大而增加的幅度，被广泛用于判断样本量是否足够并估计群落丰富度(Chao
                         and Shen,
-                        2004)。一般而言，在样本量较少时，随着新样本的加入，将有较大可能性发现大量的新物种，此时曲线将呈现急剧上升的形态；当样本量已经较大时，此时群落中的ASV/OTU总数将不再随着新样本的加入而显著增加，曲线也将趋于平缓。因此，可以利用物种累积曲线判断样本量是否足够大：若曲线始终保持上升趋势，则表明样本量不足，需要扩大采样规模；反之，则表明样本量已足以反映群落的物种组成(建议在样本量不低于10个时分析)。
+                        2004)。一般而言，在样本量较少时，随着新样本的加入，将有较大可能性发现大量的新物种，此时曲线将呈现急剧上升的形态；当样本量已经较大时，此时群落中的ASV/OTU总数将不再随着新样本的加入而显著增加，曲线也将趋于平缓。因此，可以利用物种累积曲线判断样本量是否足够大：若曲线始终保持上升趋势，则表明样本量不足，需要扩大采样规模；反之，则表明样本量已足以反映群落的物种组成。
                       </p>
-                      <p>分析软件：R脚本，vegan包</p>
                       <p>
-                        方法步骤：使用R脚本，对ASV/OTU丰度矩阵中每个样本所对应的ASV/OTU总数绘制Specaccum物种累积曲线。如下图所示：
+                        使用R脚本，对ASV/OTU丰度矩阵中每个样本所对应的ASV/OTU总数绘制Specaccum物种累积曲线。
                       </p>
 
                       <div className="image-details">
@@ -1069,11 +1109,19 @@ class PrintPreview extends Component {
                     <div className="details-contents-body-contents">
                       <p>
                         与稀疏曲线不同，丰度等级曲线(Rank abundance
-                        curve)将每个样本中的ASV/OTU按其丰度大小沿横坐标依次排列，并以各自的丰度值为纵坐标，用折线或曲线将各ASV/OTU互相连接，从而反映各样本中ASV/OTU丰度的分布规律(详见https://en.wikipedia.org/wiki/Rank_abundance_curve)。对于微生物群落样本，该曲线可以直观地反映群落中高丰度和稀有ASV/OTU的数量。
+                        curve)将每个样本/分组中的ASV/OTU按其丰度大小沿横坐标依次排列，并以各自的丰度值为纵坐标，用折线或曲线将各ASV/OTU互相连接，从而反映各样本中ASV/OTU丰度的分布规律(详见
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://en.wikipedia.org/wiki/Rank_abundance_curve"
+                        >
+                          https://en.wikipedia.org/wiki/Rank_abundance_curve
+                        </a>
+                        )。对于微生物群落样本，该曲线可以直观地反映群落中高丰度和稀有ASV/OTU的数量。
                       </p>
-                      <p>分析软件：R脚本，ggplot2包</p>
                       <p>
-                        分析步骤:将每个样本的ASV/OTU按其丰度从大到小沿横坐标依次排列后，将丰度值经Log2对数转换作为纵坐标，在R软件中编写脚本绘制各样本及各样本组的丰度等级曲线。分析结果如下：
+                        将各样本/各分组的ASV/OTU按其丰度从大到小沿横坐标依次排列后，将丰度值经Log2对数转换（Log10转化,
+                        百分比转化或不转化）后的值作为纵坐标，在R软件中编写脚本绘制各样本或各分组的丰度等级曲线。
                       </p>
 
                       <div className="image-details">
@@ -1102,10 +1150,10 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        Beta多样性指数聚焦于不同生境间多样性的比较，也就是样本间的差异。事实上，每一个物种(ASV/OTU)在两个样本之间差异，即是反映这两个样本间群落差异的一个维度。而由于群落中物种的数量往往非常巨大，样本间群落的差异往往是多维度的，难以进行直接比较。此时，就需要相关算法对这个多维数据进行降维。不同的Beta多样性距离，其实就是采用了不同的算法(利用样本中物种(ASV/OTU)的丰度信息，特征/代表序列间的进化关系等)，来将多维度的物种数据降成一维数据——样本差异距离，从而在不同的角度表征这两个样本间的群落差异。常用的beta多样性距离如Jaccard距离(Jaccard，1908)，Bray-Curtis距离(Bray
+                        Beta多样性指数聚焦于不同生境间多样性的比较，也就是样本间的差异。事实上，每一个物种(ASV/OTU)在两个样本之间差异，即是反映这两个样本间群落差异的一个维度。而由于群落中物种的数量往往非常巨大，样本间群落的差异往往就会是多维度的，进而难以进行直接比较。此时，就需要相关算法对这个多维数据进行降维。不同的Beta多样性距离，其实就是采用了不同的算法(利用样本中物种(ASV/OTU)的丰度信息，特征/代表序列间的进化关系等)，来将多维度的物种数据降成一维数据——样本差异距离，从而在不同的角度表征这两个样本间的群落差异。常用的beta多样性距离如Jaccard距离(Jaccard，1908)，Bray-Curtis距离(Bray
                         and Curtis, 1957)，unweighted UniFrac距离(Lozupone and
                         Knight, 2005)和weighted UniFrac距离(Lozupone and Knight,
-                        2005)等。对这些距离的介绍可参见附表12。
+                        2005)等。对这些距离的介绍可参见附表。
                       </p>
                       <p>
                         每一对样本都可以计算这样的差异距离，便形成了样本差异距离矩阵(distance
@@ -1116,13 +1164,25 @@ class PrintPreview extends Component {
                         analysis，PCoA)便是一种最经典的非约束排序(Classical
                         Multidimensional Scaling，cMDScale)分析方法(Ramette,
                         2007)。它通过将样本距离矩阵经过投影后，在低维度空间进行展开，并最大限度地保留原始样本的距离关系。PCoA以样本距离为整体考虑，相比于主成分分析(Principal
+                        components
                         analysis，PCA)，更符合生态学数据特征，因此作为排序分析手段，更为推荐使用。
                       </p>
-                      <p>分析软件：QIIME2 (2019.4)</p>
+                      <p>分析软件：QIIME2 (2019.4)； R语言，ape包等</p>
                       <p>
-                        分析步骤：使用抽平后的ASV/OTU表，调用“qiime diversity
-                        core-metrics-phylogenetic”命令，计算四种差异距离矩阵，并对这些距离矩阵做
-                        PCoA分析，输出QZA文件。将QZA文件拖入https://view.qiime2.org/相应区域可实现可视化，也可使用R脚本将在R中进行PCoA分析，并将结果绘制成二维散点图。分析结果如下：
+                        分析步骤：使用抽平后的ASV/OTU表，依据树文件的有无调用“qiime
+                        diversity core-metrics-phylogenetic”或“qiime diversity
+                        core-metrics”命令，计算Jaccard，Bray-Curtis，unweighted
+                        UniFrac和weighted
+                        UniFrac等四种距离矩阵或Jaccard和Bray-Curtis等两种距离矩阵，并对这些距离矩阵做
+                        PCoA分析，输出QZV文件。将QZV文件拖入
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://view.qiime2.org/"
+                        >
+                          https://view.qiime2.org/
+                        </a>
+                        相应区域可实现可视化。同时，可使用R脚本在R中进行PCoA分析输出样本点的PCoA坐标，并将其绘制成二维散点图。
                       </p>
                       <div className="table-details">
                         <div className="table-titles">距离矩阵表</div>
@@ -1168,9 +1228,10 @@ class PrintPreview extends Component {
                         非量度多维尺度分析(NMDS)与上述PCoA分析类似，也是通过对样本距离矩阵作降维分解，简化数据结构，从而在特定距离尺度下描述样本的分布特征。与PCoA分析不同，NMDS分析不依赖于特征根和特征向量的计算，而是通过对样本距离进行等级排序，使样本在低维空间中的排序尽可能符合彼此之间的相似距离的远近关系(而非确切的距离数值)。因此，NMDS分析不受样本距离的数值影响，仅考虑彼此之间的大小关系，对于结构复杂的数据，排序结果可能更稳定。NMDS结果的应力值(Stress)越小越好，一般认为当该值小于0.2时，NMDS分析的结果较可靠(Legendre,
                         1998)。
                       </p>
-                      <p>分析软件：R脚本，vegan包，ggplot2包</p>
+                      <p>分析软件：R语言，vegan包等。</p>
                       <p>
-                        分析步骤:使用R脚本对各个距离矩阵分别进行NMDS分析，并通过二维排序图描述群落样本的结构分布。如下图所示：
+                        分析步骤:
+                        使用R脚本对4.1节分析所获得的bray-curtis距离矩阵（默认）进行NMDS分析，并通过二维排序图展示微生物群落的组成差异。
                       </p>
                       <div className="image-details">
                         <div className="image-tips"></div>
@@ -1198,16 +1259,16 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        如果说排序(ordination)的目的就在于寻找数据的连续性(通过连续的排序轴展示数据的主要趋势)，那么聚类分析的目的在于寻找数据的间断性。Beta多样性聚类分析中多采用层次聚类(Hierarchical
+                        如果说排序(ordination)的目的在于寻找数据的连续性(通过连续的排序轴展示数据的主要趋势)，那么聚类分析的目的则是在于寻找数据的间断性。Beta多样性聚类分析中多采用层次聚类(Hierarchical
                         clustering)的分析方法，以等级树的形式展示样本间的相似度，通过聚类树的分枝长度衡量聚类效果的好坏。与排序分析相同，聚类分析可以采用任何距离评价样本之间的相似度。常用的聚类分析方法包括非加权组平均法(Unweighted
                         pair-group method with arithmetic
                         means，UPGMA)、单一连接法(Single-linkage
                         clustering)和完全连接法(Complete-linkage
                         clustering)等等。
                       </p>
-                      <p>分析软件：R脚本，stat包，ape包</p>
+                      <p>分析软件：R语言，vegan，ape，ggtree包等</p>
                       <p>
-                        分析步骤：使用R语言stat包的uclust函数，对四种距离矩阵采用UPGMA算法进行聚类分析，并使用R脚本进行可视化。如下图所示：
+                        分析步骤：使用R语言stat包的uclust函数，默认对bray-curtis距离矩阵采用UPGMA算法（即聚类方法为average）进行聚类分析，并使用R脚本ggtree包进行可视化。
                       </p>
                       <div className="image-details">
                         <div className="image-tips"></div>
@@ -1229,9 +1290,12 @@ class PrintPreview extends Component {
                       className="details-contents-body-title"
                       id="fourth_node_four"
                     >
-                      组间差异显著性分析
+                      组间差异分析
                     </div>
                     <div className="details-contents-body-contents">
+                      <p>
+                        PCoA、NMDS等排序分析只是一种探索分析手段，并不是统计检验；对于排序图中呈现的分布规律，又或是聚类分析中所呈现的分组规律，我们需要使用检验手段进行验证。常用的有PERMANOVA，anosim和permdisp等，这里做简要介绍如下：
+                      </p>
                       <p>
                         PERMANOVA (Permutational multivariate analysis of
                         variance)分析(McArdle and Anderson,
@@ -1254,11 +1318,11 @@ class PrintPreview extends Component {
                         dispersions)分析(Anderson et al.,
                         2006)来检验分组离散性的多变量均质性。这个分析手段不关注样本组间的差异，而是检验不同样本组的组内方差之间是否存在显著差异，也就是组内样本的离散程度在不同组间是否有差异，因而可以作为以上两种方法的补充。
                       </p>
-                      <p>分析软件：QIIME2 (2019.4)</p>
                       <p>
-                        分析步骤：用2.4.1分析所获得的四个距离矩阵的QZA文件，通过“qiime
-                        diversity
-                        beta-group-significance”命令，参数--p-permutations设为默认值999，并分别设置--p-method参数为“permanova”，“anosim”，“permdisp”，调用PERMANOVA，Anosim和Permdisp算法检验各分组之间的差异显著性。分析产生的QZV文件可拖入https://view.qiime2.org/相应区域可实现可视化，结果如下：
+                        分析软件：python语言，scikit-bio包；R语言，vegan包等。
+                      </p>
+                      <p>
+                        分析步骤：使用4.1节分析所获得的bray-curits距离矩阵（默认）文件，通过python的scikit-bio包进行“permanova”（默认检验方法）组间差异分析，设置置换检验次数设为999。当检验方法选为“adonis”时，则通过R的vegan包计算该分组方案对距离矩阵方差的解释度(R2)及显著性(P)，并设置置换检验次数设为999。
                       </p>
                       <div className="table-details">
                         <div className="table-titles">差异检验统计表</div>
@@ -1292,52 +1356,6 @@ class PrintPreview extends Component {
                       </div>
                     </div>
                   </div>
-
-                  <div className="details-contents-body">
-                    <div
-                      className="details-contents-body-title"
-                      id="fourth_node_five"
-                    >
-                      Adonis差异分析
-                    </div>
-                    <div className="details-contents-body-contents">
-                      <p>
-                        在QIIME2中，adnois有专门的模块(qiime diversity
-                        adnois)，它可以同时接受多个变量同时进行检验；adonis分析除了可接受分类变量，还可连续变量进行检验，当使用连续变量进行分析时，其同时效果等同于使用非欧式距离的db-rda或capscale分析。此外，该分析模块还提供了方差解释度(R2)，因此本报告加入了该模块作为2.4.4差异分析部分的补充。
-                      </p>
-                      <p>
-                        Anosim (Analysis of similarities)分析(Clarke, 1993;
-                        Warton et al.,
-                        2012)。是一种判别两组或多组样本之间是否存在显著差异的非参数检验方法。该方法认为如果两组样本在物种组成上确实不同，那么这些组之间的组成差异应该大于组内的不同。检验统计量R取值在-1和1之间，小于0时表示组内差异大于组间差异，大于0时表示组间差异大于组内差异。该方法使用差异矩阵中不同差异值的排名顺序来检验组间的差异是否显著大于组内差异，因而在方法上与
-                        NMDS 相对应，适合与NMDS搭配使用。
-                      </p>
-                      <p>分析软件：QIIME2 (2019.4)</p>
-                      <p>
-                        分析步骤：使用2.4.1分析所获得的距离矩阵的QZA文件，调用“qiime
-                        diversity
-                        adonis”命令，参数--p-permutations设为默认值999，默认只计算本Treat的分组方式对距离矩阵方差的解释度(R2)及显著性(P)。如下所示：
-                      </p>
-
-                      <div className="table-details">
-                        <div className="table-titles">
-                          基于样本距离矩阵的Adonis分析结果
-                        </div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.columns1}
-                            dataSource={this.state.dataSource1}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
-                        </div>
-                        <div className="table-tips-other">
-                          表中“Df”表示自由度，“SumsOfSqs”和“Mean
-                          Sqs”分别表示离差平方和以及均方差，“F.Model”为F统计量检验值，“R2”表明分组解释的方差以及残差分别占总体方差的比例。“Pr(>F)”为通过置换检验获得的P值。
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
                 <div className="details-contents">
@@ -1354,11 +1372,20 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        为研究不同的样本(组)间有哪些物种是共有的，哪些是独有的，使用韦恩图(Venn;
-                        https://en.wikipedia.org/wiki/Venn_diagram)来进行群落分析。
-                        使用ASV/OTU丰度表制作韦恩图，根据其在各样本(组)间的有无情况分别统计各个集合的成员数，也就是各个样本(组)独有的，以及样本间共有的ASV/OTU的个数(注意不是丰度值)。当样本(组)数小于等于5时，绘制韦恩图；当样本(组)数大于5时，绘制花瓣图。
+                        为研究不同的样本(组)间有哪些物种是共有的，哪些是独有的，使用花瓣图或韦恩图(Venn;
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://en.wikipedia.org/wiki/Venn_diagram"
+                        >
+                          https://en.wikipedia.org/wiki/Venn_diagram
+                        </a>
+                        )来进行群落分析。使用ASV/OTU丰度表制作韦恩图，根据其在各样本(组)间的有无情况分别统计各个集合的成员数，也就是各个分组独有的，以及组间共有的ASV/OTU的个数(注意不是丰度值)
                       </p>
-                      <p>分析软件：R脚本，VennDiagram包或plotrix包</p>
+                      <p>分析软件：R脚本，VennDiagram包。</p>
+                      <p>
+                        分析步骤：默认采用ASV/OTU在所有样本中的丰度数据，每个分组作为一个集合，按样品的分组情况统计每个集合中的成员（ASV/OTU），并计算各个集合之间的关系。
+                      </p>
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title">
@@ -1383,10 +1410,12 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        为了进一步比较样本间的物种组成差异，实现对各样本的物种丰度分布趋势的展示，可以使用热图进行物种组成分析。研究中，一般常使用属水平的分类单元组成作为分析对象，因此我们默认使用平均丰度前50位的属的丰度数据绘制热图。热图的横、纵坐标可以按照特定的顺序进行的排列，如按照分类群的平均丰度、样本的采集时间等进行排序；也可根据类群间或者样本间的相关性绘制聚类树排序，即绘制聚类热图。
+                        为了进一步比较样本间的物种组成差异，实现对各样本的物种丰度分布趋势的展示，可以使用热图进行物种组成分析。我们默认使用平均丰度前50位的属的丰度数据绘制热图。热图的横、纵坐标可以按照特定的顺序进行的排列，如样本的采集时间等进行排序；也可根据样本间或者样本间的相关性绘制聚类树排序，即绘制聚类热图。
                       </p>
-                      <p>分析软件：R脚本，pheatmap包；分析结果如下：</p>
-
+                      <p>分析软件：R语言，pheatmap包等</p>
+                      <p>
+                        分析步骤：使用R脚本计算各样本以及各分类单元的聚类结果，以交互图的形式呈现
+                      </p>
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title">
@@ -1421,10 +1450,10 @@ class PrintPreview extends Component {
                       <p>
                         PCA分析设法将样本间的众多物种差异特征重新做线性组合，导出少数几个相互无关的的综合指标，使其尽可能多地保留原本的信息；这些指标便称为主成分。将主成分对原始数据中样本差异的解释比例排序，便得到了第一、二、三……主成分。依据各样本在这些主成分指标上的得分对其进行排序，便可以量化展示样本间物种组成的差异程度。
                       </p>
+                      <p>分析软件：R语言</p>
                       <p>
-                        分析软件：R脚本，vegan包，ggplot2包等，分析结果如下：
+                        分析步骤：使用R脚本计算各样本以及各分类单元的主成分坐标得分或载荷值，并以交互图的形式呈现。
                       </p>
-
                       <div className="table-details">
                         <div className="table-titles">PCA Sample Score</div>
                         <div className="table-bodys">
@@ -1477,13 +1506,16 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        样本(组)间的物种组成的差异并不是意味着所有物种组分的差异，而是往往一部分组分的差异分布。而这些差异的组分，又具体表现为不同的分类水平上。一般而言，对于本身环境类型迥异或是时空分布距离极大的样本(组)，那么它们可能在门、纲等水平就已经体现出了显著的差异；而对于本身环境类型相同、时空分布相近的样本(组)，它们之间的组成差异可能就仅限于ASV/OTU水平或是种、属水平，而在门、纲等分类水平上不具有或少有显著的差异性。所以，我们可以首先尝试寻找样本组间在统计上具有显著差异的ASV/OTU，再尝试找出这些差异ASV/OTU在不同分类水平上是否具有富集的趋势。这里使用了metagenomeSeq方法对样本组进行两两比较(默认)。该方法避免了数据稀疏(Rarefaction)过程对结果准确性的影响，同时特别适用于具有稀疏性的微生物组成数据。
+                        样本(组)间的物种组成的差异并不是意味着所有物种组分的差异，而往往是一部分组分的差异分布。而这些差异的组分，又具体表现在不同的分类水平上。一般而言，对于本身环境类型迥异或是时空分布距离极大的样本(组)，那么它们可能在门、纲等水平就已经体现出了显著的差异；而对于本身环境类型相同、时空分布相近的样本(组)，它们之间的组成差异可能就仅限于ASV/OTU水平或是种、属水平，而在门、纲等分类水平上不具有或少有显著的差异性。所以，我们可以首先尝试寻找样本组间在统计上具有显著差异的ASV/OTU，再尝试找出这些差异ASV/OTU在不同分类水平上是否具有富集的趋势。这里使用了metagenomeSeq方法对样本组进行两两比较(默认)。该方法避免了数据稀疏(Rarefaction)过程对结果准确性的影响，特别适用于具有稀疏性的微生物组成数据。我们进一步通过曼哈顿图(Manhattan
+                        plot)展示metagenomeSeq的分析结果。使用曼哈顿图展示差异ASV/OTU并结合分类学注释，相比于其他方式，不仅可以展示数据全貌，又能快速找到目标ASV/OTU，同时又可以获知目标的具体分类位置和显著程度，并尝试发掘差异物种的分类学特征或规律。因此，近些年曼哈顿图在扩增子测序、宏基因组等领域，开始受到广泛关注(Zgadzaj,
+                        R., et.al.,
+                        2016)。这种展示更适合于物种组成复杂的样本，如土壤、底泥等。
                       </p>
-                      <p>分析软件：R脚本，metagenomeSeq包</p>
+                      <p>分析软件：R脚本，metagenomeSeq包等。</p>
                       <p>
-                        分析步骤：使用未抽平的ASV/OTU表，依据分组情况，每两组配对，按照metagenomeSeq的教程示例，调用fitFeatureModel函数使用zero-inflated
+                        分析步骤：使用未抽平的ASV/OTU表，选取上调组和对照组，按照metagenomeSeq的教程示例，调用fitFeatureModel函数使用zero-inflated
                         log-normal
-                        model对每个ASV/OTU的分布进行拟合，并使用该模型的拟合结果判别差异的显著性。分析结果如下：
+                        model对每个ASV/OTU的分布进行拟合，并使用该模型的拟合结果判别差异的显著性。
                       </p>
 
                       <div className="table-details">
@@ -1534,20 +1566,46 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        LEfSe (LDA Effect
+                        EfSe (LDA Effect
                         Size)分析是一种将非参数的Kruskal-Wallis以及Wilcoxon秩和检验，与线性判别分析(Linear
                         discriminant analysis，LDA)效应量(Effect
                         size)相结合的分析手段(Segata et al.,
                         2011)。与metagenomeSeq分析类似，LEfSe分析也是一种差异分析方法；但LEfSe分析可以直接对所有分类水平同时进行差异分析；同时，LEfSe更强调寻找分组之间稳健的差异物种,即标志物种(biomarker)。它的一大特点是，不仅局限于对不同样本分组中的群落组成差异进行分析，更可以深入到不同的子分组(Subgroup)中，挑取在不同子分组中表现一致的标志微生物类群，目前在微生物扩增子分析、宏基因组分析等领域已获得了广泛的应用，且特别适用于医学研究中寻找生物标记物。
                       </p>
                       <p>
-                        LEfSe的分析结果包括三部分，分别是显著差异物种LDA值分布柱状图，用以展示每个组内显著富集的物种(注意不显示显著下调的)及其重要性程度；物种分类学分枝图(Cladogram)，用以展示在各组样品中标志物种的分类学层次分布；组间丰度柱状图，用以展示标志物种在不同分组样品中的具体分布情况。这些展示更适合于物种组成相对简单、差异物种适量的样本，如动物和人体的肠道样本等。
+                        LEfSe的分析结果包括两部分，分别是显著差异物种LDA值分布柱状图，用以展示每个组内显著富集的物种(注意不显示显著下调的)及其重要性程度；物种分类学分枝图(Cladogram)，用以展示在各组样品中标志物种的分类学层次分布。
+                      </p>
+                      <p>分析软件：Python LEfSe包，R语言，ggtree包等。</p>
+                      <p>分析参数：</p>
+                      <p>
+                        1. 比较策略：one-against-all(less
+                        strict)，对于通过Kruskal-Wallis检验呈显著多组差异的物种，找出其丰度最高的组（组的丰度为组内样本丰度的中位值），若该组的丰度比其他任意一组的丰度都高，则成为待验差异物种；all-against-all(more
+                        strict)，对于通过Kruskal-Wallis检验呈显著差异的物种，若所有分组的丰度都不同（同为0也认为相同），则成为待验差异物种。
                       </p>
                       <p>
-                        分析软件：Python
-                        LEfse包，或Galaxy在线分析平台(http://huttenhower.sph.harvard.edu/galaxy/)，分析结果如下：
+                        2.
+                        Wilcoxon检验：在找出待验差异物种后，可选择使用Wilcoxon检验组间差异的显著性，检验的策略与比较策略保持一致，显著的物种即为差异物种；也可选择不使用检验，直接将该物种未作为差异物种。如果组内样本较少（如只有3-5个），可考虑跳过Wilcoxon检验的步骤。注：已对LEfSe参数进行调整，最小Wilcoxon样本要求设置为3（亦为最低分析要求），即只要选择了该Wilcoxon检验，该检验步骤都会发生。
                       </p>
-
+                      <p>
+                        3.
+                        LDA阈值：对找出的差异物种进行LDA分析来估算每个差异组分（差异物种）丰度对组间差异的效应量大小，可设置一定阈值，只有通过该阈值的差异物种才认为是标志物种（biomarker）
+                      </p>
+                      <p>
+                        4.
+                        二级分组：对于一些研究，除了分组对样本组分存在影响外，还存在着时间、空间、批次效应等不可避免的因素或影响。为了去除这些效应的影响，或是验证在这些效应下标志物种依旧稳健，可以尝试添加二级如：一级分组是性别，二级分组是年龄；一级分组是土壤类型，二级分组是所处的地理区域。
+                      </p>
+                      <p>
+                        5.
+                        二级分组的比较和检验方式：当添加了二级分组后，前面的比较步骤和检验步骤，默认只在一级分组中具有相同二级分组名的子样本组中进行，即为一次子比较（比较策略依旧有两种）和子检验（检验方式依旧与比较方式保持一致）；但只有所有的子比较和子检验的结果一致且显著，才能认为该物种为差异物种；更严格的方式则是不考虑二级分组名是否相同，将一级分组中的每个二级分组都与其他以及分组中的二级分组进行比较（比较策略依旧有两种）和检验（检验方式依旧与比较方式保持一致）。一般情况下，推荐使用前一种策略，如：比较肠道微生物差异，一级分组为性别（男、女），二级分组为年龄（老、中、青）；宽松的比较和检验方式是，分别比较老年、中年、青年中男性样本和女性样本的物种差异，结果一致的再分别进行检验，显著的即为差异物种。当然，如果是要找到男女肠道的最稳健标志物种，即不论男女间的年龄是否存在大跨度，都是保持差异的物种，那么这时可以采用严格的比较和检验策略。
+                      </p>
+                      <p>
+                        6.
+                        丰度过滤阈值：在进行LEfSe分析之前，先会进行数据的归一化，这里是将样本的组成数据都转化为每个样本总丰度为1000000；之后，可以通过设置比例阈值，去掉部分低丰度物种，0.001即代表去掉丰度比例低于0.001的物种。
+                      </p>
+                      <p>
+                        7.
+                        数据处理：可将物种在各样本中的丰度平均值作为该物种的丰度值，用于进行过滤或可视化（分支图中圆点大小）；也可将物种在各组中的丰度（组的丰度为组内样本丰度的平均值）的平均值作为该物种的丰度值。
+                      </p>
                       <div className="table-details">
                         <div className="table-titles">LEfSe统计结果列表</div>
                         <div className="table-bodys">
@@ -1592,7 +1650,7 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        寻找标志物的过程，其实就是模式识别的过程。之前介绍的PCA、层次聚类等分析方法，其实就属于无监督的模式识别方法。这里我们再介绍有监督的模式识别方法，即通过某种已知的样本关系(比如样本的来源，实验的分组)，尽可能地按照它们的变化规律提取原始数据中与之相关的变化模式，而不关注其它无关的数据信息。比如在LEfSe分析中使用的LDA分析就是一种基于监督的模式识别方法。
+                        寻找标志物的过程，其实就是模式识别的过程。之前介绍的PCA、层次聚类等分析方法，其实就属于无监督的模式识别方法。这里我们再介绍有监督的模式识别方法，即通过某种已知的样本关系(比如样本的来源，实验的分组)，尽可能地按照它们的变化规律提取原始数据中与之相关的变化模式，而不关注其它无关的数据信息。比如在LEfSe分析中使用的LDA分析就是一种基于监督的模式识别方法。(比如样本的来源，实验的分组)，尽可能地按照它们的变化规律提取原始数据中与之相关的变化模式，而不关注其它无关的数据信息。比如在LEfSe分析中使用的LDA分析就是一种基于监督的模式识别方法。
                       </p>
                       <p>
                         PLS-DA (Partial Least Squares Discriminant
@@ -1604,9 +1662,12 @@ class PrintPreview extends Component {
                         (Mahadevan et al., 2008)
                       </p>
                       <p>
-                        需要注意的是，PLS-DA或OPLS-DA更常见于代谢组学数据的分析中，对于一些微生物数据常出现的组间差异小、组内变异大(噪声大)的情况，二者的表现可能并不理想。此时，或许需要更为稳健和准确的手段，如下一小节提到的随机森林分析。因此，该方法并不是首选，但提供了一种分析的可能性。
+                        需要注意的是，PLS-DA或OPLS-DA更常见于代谢组学数据的分析中，对于一些微生物数据常出现的组间差异小、组内变异大(噪声大)的情况，二者的表现可能并不理想。此时，或许需要更为稳健和准确的手段，如下一小节提到的随机森林分析。因此，该方法并不是首选，但提供了一种分析的可能性。{" "}
                       </p>
-                      <p>分析软件：R脚本，muma包</p>
+                      <p>分析软件：R语言，muma包等。</p>
+                      <p>
+                        分析步骤：使用R脚本计算各样本以及各分类单元的主成分坐标得分或载荷值，并以交互图的形式呈现
+                      </p>
 
                       <div className="table-details">
                         <div className="table-titles">OPLS-DA 负荷矩阵表</div>
@@ -1675,24 +1736,11 @@ class PrintPreview extends Component {
                         tree)的经典高效的机器学习算法，属于非线性分类器(Non-linear
                         classifier)，能够深入挖掘变量之间复杂的非线性相互依赖关系，对于经常呈现离散、不连续分布的微生物群落数据而言尤其适用，近几年已有研究证明这一算法能够对微生物群落样本进行有效、稳健且准确的分类(Yatsunenko
                         et al., 2012)。
-                        (比如样本的来源，实验的分组)，尽可能地按照它们的变化规律提取原始数据中与之相关的变化模式，而不关注其它无关的数据信息。比如在LEfSe分析中使用的LDA分析就是一种基于监督的模式识别方法。
                       </p>
-                      <p>分析软件：QIIME2 (2019.4)</p>
+                      <p>分析软件：qiime2（2019.4）。</p>
                       <p>
-                        分析步骤：分别使用未抽平的ASV/OTU表，以及分类水平在门、纲、目、科、属的分类单元丰度表，调用“qiime
-                        sample-classifier
-                        classify-samples-ncv”命令进行巢式分层交叉检验分析。当最大分组样本数不少于12时，进行10倍交叉检验(10-fold
-                        cross-validations)；当最大分组样本数小于12且大于等于7时，进行5倍交叉检验；最大分组样本数小于7时，设置交叉检验倍数为该值减2。{" "}
-                      </p>
-                      <p>
-                        QIIME2建议样本数不少于50个时，方可用于构建具有现实意义的分类器模型(如用于医学诊断)，因此不作为标准分析内容。当总样本数少于50个时，我们建议仅作为标志物种的查找手段，而分类器准确性容易过拟合而不具有现实参考价值，因此，我们默认不参照QIIME2教程(https://docs.qiime2.org/2019.7/tutorials/sample-classifier/)
-                        进行训练数据集和测试数据集的划分，而是进行巢式分层交叉检验分析，以便依据所有样本输出物种(ASV/OTU或taxa)的重要性得分。
-                      </p>
-                      <p>
-                        该分析的结果文件包括：accuracy_results.qzv
-                        (模型准确率)，feature_importance.qza/feature_importance.qzv
-                        (物种重要性打分)以及predictions.qza/predictions.qzv
-                        (样本预测情况)。其中样本预测情况(predictions.qzv)展示了模型在交叉检验过程对测试集样本的分组预测情况，可自行将qzv拖入https://view.qiime2.org/相应区域查看(以下不作赘述)。具体结果如下：
+                        分析步骤：默认使用未抽平的ASV/OTU表，或使用据此产生的分类水平在门、纲、目、科、属的分类单元绝对丰度表，调用q2-sample-classifier中的“classify_samples_ncv”函数进行随机森林分析以及巢式分层交叉检验。当最大分组样本数不少于12时，进行10倍交叉检验(10-fold
+                        cross-validations)；当最大分组样本数小于12且大于等于7时，进行5倍交叉检验；最大分组样本数小于7时，设置交叉检验倍数为该值减2。
                       </p>
 
                       <div className="table-details">
@@ -1741,14 +1789,14 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        分析软件：R脚本，SparCC，igraph包，ggraph包，RMThreshold包，gephi，Cytoscape等
+                        识别微生物成员之间相互关系，通常是通过相关性分析来实现的。但是，标准方法计算相关值可能会因为相对丰度的换算而产生偏差，从而导致错误的关联。SparCC方法避免了上述问题，能够根据微生物群落的组成数据估计成员之间的相关值。
                       </p>
                       <p>
-                        分析步骤：默认采用ASV/OTU在本项目所有样本中的丰度数据，过滤掉序列总数少于10，出现样本数少于5个的ASV/OTU,采用SparCC算法，构建相关性矩阵，使用随机矩阵理论确定相关性数值的过滤阈值，再采用igraph的构建关联网络。然后对本Treat采用igraph的induced_subgraph功能，依据本Treat中ASV/OTU的有无情况，构建子关联网络(如下图所示)。同时去掉负相关数据以构建共现网络(即去掉负相关连线)，再采用igraph的“multi-level
-                        modularity optimization
-                        algorithm”算法对该共现网络进行模块化切割，并计算模块化指数，使用ggraph包进行可视化如下(如下图所示)；同时生成.gml文件可导入gephi软件(Bastian,
-                        2009)和Cytoscape软件(Shannon et al.,
-                        2003)供其他个性化的操作。
+                        构建相关性矩阵之后需要确定一个阈值，以从随机噪声干扰中分离出具有生物学意义的相关值。随机矩阵理论（RMT）是一种将复杂系统中的非随机属性与随机噪声区分开的有效方法，因而，在此使用随机矩阵理论来确定相关性阈值。
+                      </p>
+                      <p>分析软件：R脚本，SparCC，igraph包，RMThreshold包等</p>
+                      <p>
+                        分析步骤：默认采用ASV/OTU在本项目所有样本中的丰度数据，过滤掉序列总数少于10，出现样本数少于5或者[总样本数*0.2]的ASV/OTU,采用SparCC算法，构建相关性矩阵，使用随机矩阵理论确定相关性数值的过滤阈值，再采用igraph构建关联网络数据。
                       </p>
                       <div className="image-details">
                         <div className="image-tips"></div>
@@ -1766,32 +1814,48 @@ class PrintPreview extends Component {
                   <div className="details-contents-body">
                     <div
                       className="details-contents-body-title"
-                      id="sixth_node_two"
+                      id="sixth_node_one_one"
                     >
-                      拓扑指数与hubs物种
+                      关联网络的绘制
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        微生物生态学研究中，常常会使用到关联网络的拓扑指数，这里我们计算了常见的网络水平和节点水平拓扑指数以供此类研究需求
+                        在微生物生态学的关联网络图中，每个点可称为一个node(或vertex)，它可以代表群落中的一个ASV/OTU,又或是一个分类单元；两个点之间的连接线可称为edge，代表所连接的两个点之间的正相关或负相关的分布趋势。通过关联分析的方法，寻找特定微生物群落在时空变化，环境过程驱动下所呈现的共现(Co-occurrence)或互斥(Co-exclusion)的固有模式。
                       </p>
-                      <p>分析软件：R脚本，igraph包</p>
+                      <p>分析软件：R语言，igraph，ggraph包。</p>
+                      <p>
+                        分析步骤：采用igraph的induced_subgraph功能，依据节点(ASV/OTU)的丰度，提取平均丰度前100(默认值)的节点构建优势物种子网络，再使用ggraph包进行可视化。默认展示去掉当前关联网络的负相关数据以构建共现网络(即去掉负相关连线)，再采用igraph的“multi-level
+                        modularity optimization
+                        algorithm”算法对该共现网络进行模块化切割。；同时生成.gml文件可导入gephi软件(Bastian,
+                        2009)和Cytoscape软件(Shannon et al.,
+                        2003)供其他个性化的操作。
+                      </p>
+                      <div className="image-details">
+                        <div className="image-tips"></div>
+                        <div className="image-title"></div>
+                        <div className="image-contents">
+                          {/* <img src={require("./images/network_module.png")} /> */}
+                        </div>
+                        <div className="image-tips image-tip1"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="details-contents-body">
+                    <div
+                      className="details-contents-body-title"
+                      id="sixth_node_two"
+                    >
+                      拓扑指数
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <p>
+                        微生物生态学研究中，常常会使用到关联网络的拓扑指数，这里我们计算了常见的网络水平和节点水平拓扑指数以供此类研究需求。
+                      </p>
+                      <p>分析软件：R语言，igraph包等。</p>
                       <p>
                         分析步骤：使用R包igraph，计算构建的共现网络的拓扑特征(Csardi,
-                        2006)。这些拓扑学指数的具体含义与计算方法见附录表1。为表征各水稻土样本间微生物相关网络的拓扑学特征差异，依据每个样本中检出的OTU，使用R包igraph中的subgraph函数过滤P-network以获得对应于各样本的子网络。使用R包igraph，计算各样本子网络的图形水平拓扑学指数。
-                      </p>
-                      <p>
-                        在自然界或人类社会中，绝大多数的网络都可以基于他们的拓扑结构分为随机网络、非随机网络、无尺度网络(或无标度网络)、小世界网络等。网络中某个节点与其他节点的连接数，称为这个节点的度(degree)。在随机网络中，节点的度服从泊松(poisson)分布。小世界网络的度分布与随机网络相似，但它具有更高的高集聚系数(Clustering
-                        Coefficient)。而在无尺度网络中，节点的度服从幂律分布(power-law)：多数节点可通过较短路径联系。现实世界里，一部分的微生物网络的度常呈现幂律分布规律，属于无尺度网络，而另一部则符合小世界网络的特征。不同的网络类型具有不同的群落结果特点：如小世界网络非常稳定，而无尺度网络则同时显现出对于随机故障的鲁棒性和对于针对性攻击的脆弱性。
-                      </p>
-                      <p>
-                        因此，首先可以通过节点度的分布初步判断网络的类型。同时，我们也提供了基于样本的子网络的拓扑指数列表。此外，我们还提供了节点水平的拓扑指数列表，具体结果请查看2.6.2_topology/node_topo_list.xls。对这些指数的其中一个应用便是寻找关键物种(hubs
-                        or Keystone
-                        species)，常用的用来指示关键物种的拓扑指数如betweenness
-                        centrality score、PageRank
-                        score等。这里我们使用一种通过Zi、Pi
-                        score值进行查找关键物种的方法。Zi值指的是within-module
-                        connectivity，而Pi指的是among-module
-                        connectivity。我们使用前文模块化分析的结果，计算各节点的Zi，Pi值，并做散点图
+                        2006)。这些拓扑学指数的具体含义与计算方法详见下表。为表征各分组/样本间微生物相关网络的拓扑学特征差异，依据每个分组/样本中检出的ASV/OTU，使用R包igraph中的subgraph函数过滤共现网络以获得对应于各样本的子网络；再使用R包igraph，计算各样本子网络的图形水平拓扑学指数。
                       </p>
 
                       <div className="table-details">
@@ -1839,11 +1903,61 @@ class PrintPreview extends Component {
                       className="details-contents-body-title"
                       id="sixth_node_three"
                     >
-                      优势物种子网络展示
+                      度分布
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        一部分研究可能只关注网络中的优势物种，因此可以依据节点(ASV/OTU)的丰度，提取平均丰度前50(默认值)的节点构建优势物种子网络，并依据不同的研究目的，对节点使用不同的填充或着色方式。
+                        在自然界或人类社会中，绝大多数的网络都可以基于他们的拓扑结构分为随机网络、非随机网络、无尺度网络(或无标度网络)、小世界网络等。网络中某个节点与其他节点的连接数，称为这个节点的度(degree)。在随机网络中，节点的度服从泊松(poisson)分布。小世界网络的度分布与随机网络相似，但它具有更高的高集聚系数(Clustering
+                        Coefficient)。而在无尺度网络中，节点的度服从幂律分布(power-law)：多数节点可通过较短路径联系。现实世界里，一部分的微生物网络的度常呈现幂律分布规律，属于无尺度网络，而另一部则符合小世界网络的特征。不同的网络类型具有不同的群落结果特点：如小世界网络非常稳定，而无尺度网络则同时显现出对于随机故障的鲁棒性和对于针对性攻击的脆弱性。
+                        因此，可以通过节点度的分布初步判断网络的类型。
+                      </p>
+                      <p>分析软件：R脚本，igraph包等。</p>
+                      <p>
+                        分析步骤：使用R包igraph，根据Erdos
+                        Renyl模型以及当前网络的节点数目和边数目，构建随机网络。再分别计算当前网络、随机网络中每个节点的相连节点数(度)。最后，分别计算当前网络、随机网络中不同度对应的节点数量。
+                      </p>
+                      <div className="image-details">
+                        <div className="image-tips"></div>
+                        <div className="image-title"></div>
+                        <div className="image-contents">
+                          {/* <img
+                            src={require("./images/subnetwork_module_top50.png")}
+                          /> */}
+                        </div>
+                        <div className="image-tips image-tip1">
+                          图注：网络的度分布：节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，图中只显示了样本平均丰度前50的ASV/OTU，以不同的颜色标识前10个(或以内)节点最多的模块(module)；节点间连线(edge)表明被连接的两个节点之间存在相关性，红线表明正相关，绿线表明负相关。
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="details-contents-body">
+                    <div
+                      className="details-contents-body-title"
+                      id="sixth_node_four"
+                    >
+                      ZIPI图
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <p>
+                        常用的指示关键物种(hubs or Keystone
+                        species)的拓扑指数有：betweenness centrality
+                        score、PageRank score等等。而利用Zi、Pi
+                        值可将network中的节点(ASV/OTU)分成了4部分，分别为peripherals,
+                        connectors, module hubs和 network
+                        hubs。在生态学研究中，peripherals代表了微生物网络中的一些specialists，module
+                        hubs和connectors主要代表一些接近generalists的物种，network
+                        hubs则代表微生物网络中的super-generalists。详细说明请见参考文献(Deng
+                        et al., 2012)。
+                      </p>
+                      <p>分析软件：R脚本，igraph包</p>
+                      <p>
+                        分析步骤：使用R，根据当前共现网络的模块化切割结果，计算当前网络中每个节点的Zi、Pi
+                        score值。Zi值指的是within-module
+                        connectivity，而Pi指的是among-module
+                        connectivity。再根据Zi、Pi
+                        score值确定每个节点在关联网络中的角色(Deng et al.,
+                        2012)。
                       </p>
 
                       <div className="image-details">
@@ -1885,60 +1999,100 @@ class PrintPreview extends Component {
                         2013)，PICRUSt2包括了以下改进和特征：
                       </p>
                       <p>
-                        1)使用软件自带的参考基因组数据，除16S
+                        1) 使用软件自带的参考基因组数据，除16S
                         rRNA序列，还可以使用18S
                         rRNA序列和ITS序列进行功能预测；也可以使用用户自定义参考基因组数据，从而在理论上支持各类扩增子序列的功能预测。
                       </p>
                       <p>
-                        2)适配OTU序列和丰度数据的同时，也适配于ASV序列和丰度数据。
+                        2)
+                        适配OTU序列和丰度数据的同时，也适配于ASV序列和丰度数据。
                       </p>
-                      <p>3)参考基因组数据库比原来扩大了10倍以上。</p>
+                      <p>3) 参考基因组数据库比原来扩大了10倍以上。</p>
                       <p>
-                        4)使用Castor (Louca S. & Michael D.,
+                        4) 使用Castor (Louca S. & Michael D.,
                         2018)中的隐藏状态预测算法。
                       </p>
                       <p>
-                        5)增加了MetaCyc (Caspi, R., et al.,
+                        5) 增加了MetaCyc (Caspi, R., et al.,
                         2008)代谢通路预测，可与宏基因组数据的结果直接比较。
                       </p>
                       <p>
-                        6)使用MinPath (Ye Y. & Doak T.G.,
+                        6) 使用MinPath (Ye Y. & Doak T.G.,
                         2009)推断代谢通路，使得预测更严谨。
                       </p>
+                      <p>分析软件：PICRUSt2等。</p>
                       <p>
-                        分析软件：PICRUSt2，HUMAnN2 (Eric A.F., et al.,
-                        2018)，R脚本，ggplot2包等
+                        分析步骤：PICRUSt2的一般分析流程如下图所示，这里我们只做简要描述,详细请参见PICRUSt2官网(
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://github.com/picrust/picrust2/wiki"
+                        >
+                          https://github.com/picrust/picrust2/wiki
+                        </a>
+                        )。
                       </p>
                       <p>
-                        分析步骤：PICRUSt2的一般分析流程如图38所示，这里我们只做简要描述：
-                      </p>
-                      <p>
-                        1)首先将已知微生物基因组的16S rRNA(或18S
+                        1）首先将已知微生物基因组的16S rRNA(或18S
                         rRNA、ITS,下同)基因序列进行对齐(align)，构建进化树，并推断它们的共同祖先的基因功能谱。此步骤该软件已经完成的。
                       </p>
                       <p>
-                        2)将16S rRNA特征序列与参考序列对齐，从而构建新的进化树。
+                        2）将16S
+                        rRNA特征序列与参考序列对齐，从而构建新的进化树。
                       </p>
                       <p>
-                        3)使用Castor隐藏状态预测算法，依据进化树中参考序列所对应的基因家族拷贝数，推测特征序列的最近序列物种，进而获得其基因家族拷贝数。注意，在计算每条序列的最近序列物种索引(NTSI)时，默认如果序列的NTSI>2，将在后续分析中被排除。
+                        3）使用Castor隐藏状态预测算法，依据进化树中参考序列所对应的基因家族拷贝数，推测特征序列的最近序列物种，进而获得其基因家族拷贝数。注意，在计算每条序列的最近序列物种索引(NTSI)时，默认如果序列的NTSI>2，将在后续分析中被排除。
                       </p>
                       <p>
-                        4)结合各样本特征序列的丰度，计算各样本的基因家族拷贝数。注意，这里我们使用分层处理，即对每个特征序列的基因家族，添加序列的物种信息并分层输出结果(即不同特征序列的功能单元不合并处理)，以便实现功能与物种的对应分析。
+                        4）结合各样本特征序列的丰度，计算各样本的基因家族拷贝数。注意，这里我们使用分层处理，即对每个特征序列的基因家族，添加序列的物种信息并分层输出结果(即不同特征序列的功能单元不合并处理)，以便实现功能与物种的对应分析。
                       </p>
                       <p>
-                        5)最后，将基因家族“映射”到各类数据库中，默认使用MinPath推断代谢通路的存在，进而获得各样本中代谢通路的丰度数据。
+                        5）最后，将基因家族“映射”到各类数据库中，默认使用MinPath推断代谢通路的存在，进而获得各样本中代谢通路的丰度数据。
                       </p>
                       <p>
                         PICRUSt2能将16S
-                        rRNA基因序列在多个功能数据库中进行预测，包括MetaCyc
-                        (https://metacyc.org/)，KEGG (https://www.kegg.jp/)、COG
-                        (https://www.ncbi.nlm.nih.gov/COG/)、Pfam
-                        (http://pfam.xfam.org/)和TIGRFAM
-                        (http://tigrfams.jcvi.org/cgi-bin/index.cgi)等，我们默认只提供最常用的MetaCyc和KEGG数据库注释结果；同时，它还能使用18S
+                        rRNA基因序列在多个功能数据库中进行预测，包括MetaCyc (
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://metacyc.org/"
+                        >
+                          https://metacyc.org/
+                        </a>
+                        )，KEGG (
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://www.kegg.jp/"
+                        >
+                          https://www.kegg.jp/
+                        </a>
+                        )、COG (
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://www.ncbi.nlm.nih.gov/COG/"
+                        >
+                          https://www.ncbi.nlm.nih.gov/COG/
+                        </a>
+                        )、Pfam (
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://pfam.xfam.org/"
+                        >
+                          http://pfam.xfam.org/
+                        </a>
+                        )和TIGRFAM (
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://tigrfams.jcvi.org/cgi-bin/index.cgi"
+                        >
+                          http://tigrfams.jcvi.org/cgi-bin/index.cgi
+                        </a>
+                        )等，我们默认只提供最常用的MetaCyc、KEGG和COG数据库注释结果；同时，它还能使用18S
                         rRNA基因和ITS基因序列在MetaCyc数据库(目前不支持其他数据库)进行代谢通路预测。
-                      </p>
-                      <p>
-                        PICRUSt2的原始分析结果文件目录为：2.7_picrust2_output/
                       </p>
                       <p>
                         为了便于后续比较分析，我们默认分别使用每个样本的KO和EC的丰度总和的百万分之一，对代谢通路丰度文件(即path_abun_unstrat.tsv和path_abun_strat.tsv)以及功能单元文件(即pred_metagenome_unstrat.tsv和pred_metagenome_strat.tsv)进行归一化，使丰度值的单位为“每百万功能单元”。当然作为个性化的选项，我们也可以使用物种丰度总和(剔除NTSI>2的物种)进行归一化。需要注意的是，不同样本的代谢通路丰度之和可能不相等，但一般无需再进行归一化处理。
@@ -1955,12 +2109,11 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        由于功能单元(EC/KO)的数量往往也非常巨大，难以直接比较，我们同样也可以使用样本差异距离矩阵(默认采用Bray-Curtis距离)结合主坐标分析将样本功能差异在低维度展开。
+                        由于功能单元(EC/KO/COG)的数量往往也非常巨大，难以直接比较，我们同样也可以使用样本差异距离矩阵(默认采用Bray-Curtis距离)结合主坐标分析将样本功能差异在低维度展开。{" "}
                       </p>
-                      <p>分析软件：R脚本，vegan包，ggplot2包</p>
+                      <p>分析软件：R语言，vegan、ape包等。</p>
                       <p>
-                        分析步骤：使用归一化后的EC/KO丰度表，计算样本间的Bray-Curtis距离矩阵，并对这些距离矩阵做
-                        PCoA分析。
+                        分析步骤：使用归一化后的功能单元丰度表（每个样本丰度和为1M），使用R脚本在R中计算距离矩阵并进行PCoA分析输出样本点的PCoA坐标，并将其绘制成二维散点图。
                       </p>
                       <div className="image-details">
                         <div className="image-tips"></div>
@@ -1986,18 +2139,37 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
+                        获得的功能单元，可以依据代谢通路数据库和一定的计算方法，获得代谢通路的丰度值。KEGG数据库、MetaCyc数据以及COG数据都是常用的数据库。
+                      </p>
+                      <p>
                         KEGG数据库的核心为生物代谢通路分析数据库(KEGG Pathway
-                        Database，http://www.genome.jp/kegg/pathway.html)，其中将代谢通路归为6大类，包括代谢(Metabolism)、遗传信息处理(Genetic
+                        Database，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.genome.jp/kegg/pathway.html"
+                        >
+                          http://www.genome.jp/kegg/pathway.html
+                        </a>
+                        )，其中将代谢通路归为6大类，包括代谢(Metabolism)、遗传信息处理(Genetic
                         Information Processing)、环境信息处理(Environmental
                         Information Processing)、细胞进程(Cellular
                         Processes)、生物体系统(Organismal
                         Systems)和人类疾病(Human
                         Diseases)，每一类代谢通路又被进一步划分为多个等级。目前，第二等级一共包括45种代谢通路子功能，第三等级即对应代谢通路图，而第四等级则对应代谢通路上各个KO
                         (KEGG orthologous
-                        groups，KEGG直系同源基因簇)的具体注释信息。这里我们统计了KEGG数据库的二级功能通路的丰度。{" "}
+                        groups，KEGG直系同源基因簇)的具体注释信息。
                       </p>
                       <p>
                         MetaCyc是生命科学领域内已通过实验数据阐明的最大的代谢参考数据库。目前，它包含了来自3009种不同生物体的2722个途径。MetaCyc包含了参与初级和次级代谢的各种通路以及相关代谢物，生物化学反应，酶和基因等信息，旨在通过存储具有代表性的实验验证的代谢通路，来对所有生命的代谢过程进行分类。
+                      </p>
+                      <p>
+                        COG数据库是 NCBI
+                        开发的用于同源蛋白注释的数据库。它将细菌、藻类和真核生物的21个完整基因组的编码蛋白，根据系统进化关系分类构建而成。通过将蛋白与数据库的比对，可以很好的预测蛋白质的功能。
+                      </p>
+                      <p>分析软件：R语言。</p>
+                      <p>
+                        分析步骤：使用归一化的pathway/group丰度表，依据选择的样本，计算第二层次通路/分类的平均丰度或全部数量。
                       </p>
                       <div className="table-details">
                         <div className="table-titles">结果统计表</div>
@@ -2034,15 +2206,13 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        KEGG数据库的核心为生物代谢通路分析数据库(KEGG Pathway
                         在获得代谢通路的丰度数据后，我们可以尝试找出组间具有显著差异代谢通路。这里我们使用metagenomeSeq的方法(2.5.4中已有介绍)。
                       </p>
-                      <p>分析软件：R脚本，metagenomeSeq包</p>
+                      <p>分析软件：R语言，metagenomeSeq包等</p>
                       <p>
-                        分析步骤：使用归一化的pathway丰度表(2.7.1_normalized_data/EC_path_abun_unstrat.xls或2.7.1_normalized_data/KO_path_abun_unstrat.xls)，依据分组情况，每两组配对，按照metagenomeSeq的教程示例，调用fitFeatureModel函数使用zero-inated
+                        分析步骤：使用归一化的pathway/group丰度表，依据分组情况，按照metagenomeSeq的教程示例，调用fitFeatureModel函数使用zero-inated
                         log-normal
-                        model对每个ASV/OTU的分布进行拟合，并使用该模型的拟合结果判别差异的显著性。
-                        对于16S rRNA数据，我们还可以对KEGG代谢通路进行差异分析。
+                        model对每个pathway/group的分布进行拟合，并使用该模型的拟合结果判别差异的显著性。
                       </p>
                       <div className="table-details">
                         <div className="table-titles">
@@ -2069,7 +2239,7 @@ class PrintPreview extends Component {
                         </div>
                         <div className="image-tips image-tip1">
                           图注：横轴logFC的正值代表A组相对B组上调(log2(fold
-                          change))，负值为下调；纵坐标为不同的MetaCyc代谢通路标签；以不同颜色展示显著性程度。{" "}
+                          change))，负值为下调；纵坐标为不同的MetaCyc代谢通路标签；以不同颜色展示显著性程度。
                         </div>
                       </div>
                     </div>
@@ -2080,16 +2250,15 @@ class PrintPreview extends Component {
                       className="details-contents-body-title"
                       id="seventh_node_five"
                     >
-                      差异通路的物种组成
+                      代谢通路的物种组成
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        最后，依据显著差异的代谢通路，使用分层的样本代谢通路丰度表(path_abun_strat.tsv)进行差异通路的物种组成分析。
+                        获得了样本/分组的功能组成，特别是一些差异通路之后，我们还需要知道是哪些物种编码了这些具有这些功能潜能的基因。可使用分层的样本代谢通路丰度表进行通路的物种组成分析。需要注意的是，这里我们是将通路与物种进行关联，那么隐含的假设就是：这些代谢通路可由该物种独立实现全部或大部分的功能，如固氮，产甲烷等功能。如果一条通路被认为是由多种微生物协同完成的，那么此时就不建议在通路水平上进行物种组成的分析了，如硝化作用、反硝化作用等功能。
                       </p>
-                      <p>分析软件：HUMAnN2</p>
+                      <p>分析软件：R语言</p>
                       <p>
-                        分析步骤：调用humann2_barplot.py功能，设置纵坐标值为相对丰度，横坐标按照样本分组排列，分组内样本按照相似度排列；以“-f
-                        $pathway”指定分析的具体代谢通路。我们默认只对有差异的MetaCyc代谢通路进行物种组成分析，结果以如下形式展示（由于差异通路可能较多，建议打开结果文件夹，逐一查看各个差异通路的分析结果图）：
+                        分析步骤：依据选择的通路抓取分层的样本代谢通路丰度表中的相应数据，绘制物种组成柱状图。
                       </p>
 
                       <div className="image-details">
@@ -2110,23 +2279,6 @@ class PrintPreview extends Component {
               </div>
             </div>
             <div className="right-contents" id="title-list">
-              {/* {this.state.titleArr.map(item => {
-                return (
-                  <p
-                    key={item.key}
-                    style={{ color: item.color }}
-                    onClick={() => {
-                      this.scrollClick(item.key);
-                    }}
-                  >
-
-
-
-                    {item.name}
-                  </p>
-                );
-              })} */}
-
               <Collapse
                 bordered={false}
                 defaultActiveKey={["first_title", "second_title"]}
