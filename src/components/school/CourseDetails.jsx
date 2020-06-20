@@ -23,6 +23,12 @@ const customPanelStyle = {
 };
 class CourseDetails extends Component {
   state = {
+    subject_name: "",
+    introduce: "",
+    is_free: true,
+    price: 0,
+    click: 0,
+    surface: "",
     specialArr: [],
     recommendArr: []
   };
@@ -48,9 +54,93 @@ class CourseDetails extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          let arr = [];
-          data.video_list.forEach((item, index) => {});
+          //   [
+          //     {
+          //         title: "11",
+          //         arr: [
+          //             {
+          //                 videName: "name",
+          //                 subInfo: {},
+          //             },
+          //             {
+          //                 videName: "name",
+          //                 subInfo: {},
+          //             },
+          //             {
+          //                 videName: "name",
+          //                 subInfo: {
+          //                     subtitle: "subName",
+          //                     subArr: ["11", "22"]
+          //                 },
+          //             },
+          //         ]
+          //     }
+          // ]
+          let detailArr = [];
+          let title = "";
+          let subTitle = "";
+          let curIndex = 0;
+          let subCurIndex = 0;
+          data.video_list.forEach((item, index) => {
+            if (!title) {
+              title = item.first_class;
+              detailArr[curIndex] = {
+                title,
+                arr: []
+              };
+            }
+            if (title === item.first_class) {
+              if (item.second_class === "null") {
+                detailArr[curIndex].arr.push({
+                  videName: item.video_name,
+                  subArr: []
+                });
+                ++subCurIndex;
+              } else {
+                if (!subTitle) {
+                  subTitle = item.second_class;
+                  detailArr[curIndex].arr.push({
+                    videName: subTitle,
+                    subArr: []
+                  });
+                }
+                if (subTitle === item.second_class) {
+                  detailArr[curIndex].arr[subCurIndex].subArr.push(
+                    item.video_name
+                  );
+                } else {
+                  detailArr[curIndex].arr.push({
+                    videName: item.second_class,
+                    subArr: []
+                  });
+                  detailArr[curIndex].arr[subCurIndex].subArr.push(
+                    item.video_name
+                  );
+                }
+              }
+            } else {
+              ++curIndex;
+              subCurIndex = 0;
+              subTitle = "";
+              detailArr[curIndex] = {
+                title: item.first_class,
+                arr: [
+                  {
+                    videName: item.video_name,
+                    subArr: []
+                  }
+                ]
+              };
+            }
+          });
+          console.log(detailArr);
           this.setState({
+            subject_name: data.subject_info.subject_name,
+            introduce: data.subject_info.introduce,
+            is_free: data.subject_info.is_free,
+            price: data.subject_info.price,
+            surface: data.subject_info.surface,
+            click: data.subject_info.click,
             specialArr: data.video_list
           });
         } else {
@@ -75,19 +165,24 @@ class CourseDetails extends Component {
       .catch(err => {});
   };
   render() {
-    const { specialArr, recommendArr } = this.state;
+    const {
+      specialArr,
+      recommendArr,
+      subject_name,
+      introduce,
+      is_free,
+      price,
+      surface,
+      click
+    } = this.state;
     return (
       <div className="course-details">
         <HomeNav class="class-home" isClassroom={true} isColor={true} />
         <div className="course-details-wrap">
           <div className="cd-wrap-header">
-            <img
-              src={require("../../image/banner.png")}
-              alt="图片"
-              className="cdw-header-img"
-            />
+            <img src={surface} alt="图片" className="cdw-header-img" />
             <div className="cdw-header-introduce">
-              <div className="cdwh-introduce-title">图表绘制入门</div>
+              <div className="cdwh-introduce-title">{subject_name}</div>
               <div className="cdwh-introduce-content">
                 <span className="cdwhi-content-item1">主要内容：</span>
                 <span className="cdwhi-content-item2">
@@ -100,7 +195,9 @@ class CourseDetails extends Component {
               </div>
               <div className="cdwh-introduce-price">
                 <span className="cdwhi-price-item1">价格：</span>
-                <span className="cdwhi-price-item2">限时免费</span>
+                <span className="cdwhi-price-item2">
+                  {is_free ? "限时免费" : "¥ " + price}
+                </span>
               </div>
               <div className="cdwh-introduce-btn" onClick={this.goPlay}>
                 免费学习
@@ -117,9 +214,7 @@ class CourseDetails extends Component {
                   <ul className="cdwc-left-ul">
                     <li className="cdwcl-ul-li">
                       <div className="cdwclu-li-title">课程介绍</div>
-                      <p className="cdwclu-li-p">
-                        Hadoop是一个由Apache基金会所开发的分布式系统基础架构，可以让开发者在不了解分布式底层细节的情况下，开发分布式程序，充分利用集群的威力进行高速运算和存储。
-                      </p>
+                      <p className="cdwclu-li-p">{introduce}</p>
                     </li>
                   </ul>
                 </TabPane>

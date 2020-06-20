@@ -424,11 +424,11 @@ const shareColumns = [
   {
     title: "分享时间",
     dataIndex: "share_time"
-  },
-  {
-    title: "操作",
-    dataIndex: "operate"
   }
+  // {
+  //   title: "操作",
+  //   dataIndex: "operate"
+  // }
 ];
 export default class AnalyseProject extends Component {
   constructor(props) {
