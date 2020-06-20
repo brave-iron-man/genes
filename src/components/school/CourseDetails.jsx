@@ -54,86 +54,78 @@ class CourseDetails extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          //   [
-          //     {
-          //         title: "11",
-          //         arr: [
-          //             {
-          //                 videName: "name",
-          //                 subInfo: {},
-          //             },
-          //             {
-          //                 videName: "name",
-          //                 subInfo: {},
-          //             },
-          //             {
-          //                 videName: "name",
-          //                 subInfo: {
-          //                     subtitle: "subName",
-          //                     subArr: ["11", "22"]
-          //                 },
-          //             },
-          //         ]
-          //     }
-          // ]
           let detailArr = [];
           let title = "";
           let subTitle = "";
           let curIndex = 0;
           let subCurIndex = 0;
-          data.video_list.forEach((item, index) => {
-            if (!title) {
-              title = item.first_class;
-              detailArr[curIndex] = {
-                title,
-                arr: []
-              };
-            }
-            if (title === item.first_class) {
-              if (item.second_class === "null") {
-                detailArr[curIndex].arr.push({
-                  videName: item.video_name,
-                  subArr: []
-                });
-                ++subCurIndex;
-              } else {
-                if (!subTitle) {
-                  subTitle = item.second_class;
-                  detailArr[curIndex].arr.push({
-                    videName: subTitle,
-                    subArr: []
-                  });
-                }
-                if (subTitle === item.second_class) {
-                  detailArr[curIndex].arr[subCurIndex].subArr.push(
-                    item.video_name
-                  );
-                } else {
-                  detailArr[curIndex].arr.push({
-                    videName: item.second_class,
-                    subArr: []
-                  });
-                  detailArr[curIndex].arr[subCurIndex].subArr.push(
-                    item.video_name
-                  );
-                }
-              }
-            } else {
-              ++curIndex;
-              subCurIndex = 0;
-              subTitle = "";
-              detailArr[curIndex] = {
-                title: item.first_class,
-                arr: [
-                  {
-                    videName: item.video_name,
-                    subArr: []
-                  }
-                ]
-              };
-            }
-          });
-          console.log(detailArr);
+          // data.video_list.forEach((item, index) => {
+          //   if (!title) {
+          //     title = item.first_class;
+          //     detailArr[curIndex] = {
+          //       title,
+          //       arr: []
+          //     };
+          //   }
+          //   if (title === item.first_class) {
+          //     if (item.second_class === "null") {
+          //       detailArr[curIndex].arr.push({
+          //         videName: item.video_name,
+          //         subArr: []
+          //       });
+          //       ++subCurIndex;
+          //     } else {
+          //       if (!subTitle) {
+          //         subTitle = item.second_class;
+          //         detailArr[curIndex].arr.push({
+          //           videName: subTitle,
+          //           subArr: []
+          //         });
+          //       }
+          //       if (subTitle === item.second_class) {
+          //         detailArr[curIndex].arr[subCurIndex].subArr.push(
+          //           item.video_name
+          //         );
+          //       } else {
+          //         detailArr[curIndex].arr.push({
+          //           videName: item.second_class,
+          //           subArr: []
+          //         });
+          //         detailArr[curIndex].arr[subCurIndex].subArr.push(
+          //           item.video_name
+          //         );
+          //       }
+          //     }
+          //   } else {
+          //     ++curIndex;
+          //     subCurIndex = 0;
+          //     subTitle = "";
+          //     title = item.first_class;
+          //     if (item.second_class === "null") {
+          //       detailArr[curIndex] = {
+          //         title,
+          //         arr: [
+          //           {
+          //             videName: item.video_name,
+          //             subArr: []
+          //           }
+          //         ]
+          //       };
+          //     } else {
+          //       detailArr[curIndex] = {
+          //         title,
+          //         arr: [
+          //           {
+          //             videName: item.second_class,
+          //             subArr: [item.video_name]
+          //           }
+          //         ]
+          //       };
+          //     }
+          //     detailArr.push(obj);
+          //   }
+          // });
+          // console.log(detailArr);
           this.setState({
             subject_name: data.subject_info.subject_name,
             introduce: data.subject_info.introduce,
