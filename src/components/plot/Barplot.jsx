@@ -1220,10 +1220,19 @@ export default class Barplot extends Component {
         .then(res => {
           if (res.data.code === 2000) {
             if (this.ready) {
+              // let singleSeries = [
+              //   {
+              //     data: []
+              //   }
+              // ];
+              // res.data.plot_data.serials.forEach((item, index) => {
+              //   singleSeries[0].data.push([item.name, item.data[0]]);
+              // });
               var data = columnsData(res.data);
               this.setState(
                 {
                   submitState: 0,
+                  // singleSeries,
                   data: data.data,
                   uploadState: true,
                   columns: data.columns,
@@ -1434,9 +1443,18 @@ export default class Barplot extends Component {
                   .then(res => {
                     if (res.data.code === 2000) {
                       if (this.ready) {
+                        let singleSeries = [
+                          {
+                            data: []
+                          }
+                        ];
+                        res.data.plot_data.serials.forEach((item, index) => {
+                          singleSeries[0].data.push([item.name, item.data[0]]);
+                        });
                         var data = columnsData(res.data);
                         this.setState(
                           {
+                            singleSeries,
                             submitState: 0,
                             data: data.data,
                             uploadState: true,

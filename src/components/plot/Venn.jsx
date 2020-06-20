@@ -1025,7 +1025,9 @@ export default class Venn extends Component {
                   <div className="third-title">文本样式</div>
                   <div className="family">
                     {/* 字体 */}
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1" style={{ marginRight: 58 }}>
+                      字体
+                    </div>
                     <Select
                       value={this.state.class_font}
                       onChange={this.themeFontFn}
@@ -1038,7 +1040,9 @@ export default class Venn extends Component {
                   </div>
                   <div className="size">
                     {/* 字号 */}
-                    <div className="size-item1">字号</div>
+                    <div className="size-item1" style={{ marginRight: 58 }}>
+                      字号
+                    </div>
                     <Select
                       value={this.state.class_fontsize}
                       onChange={this.themeFontsizeFn}
@@ -1052,8 +1056,16 @@ export default class Venn extends Component {
                   <div className="color-template-box">
                     <div className="color-template">
                       {/* 颜色 */}
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2 color-template-style">
+                      <div
+                        className="color-template-item1"
+                        style={{ marginRight: 58 }}
+                      >
+                        颜色
+                      </div>
+                      <div
+                        className="color-template-item2 color-template-style"
+                        style={{ justifyContent: "inherit" }}
+                      >
                         <Select
                           value={this.state.labelName}
                           onChange={this.labelfontColor}
@@ -1065,6 +1077,7 @@ export default class Venn extends Component {
                         </Select>
                         <div
                           className="class-fontcolor label-fontcolor"
+                          style={{ marginLeft: 20 }}
                           onClick={this.switchNameFn}
                         >
                           <div
@@ -1079,10 +1092,11 @@ export default class Venn extends Component {
                   <div className="color-template-box">
                     <div className="color-template">
                       {/* 颜色 */}
-                      <div className="color-template-item1 color-template-margin">
-                        填充图形
-                      </div>
-                      <div className="color-template-item2 color-template-style">
+                      <div className="color-template-item1">填充图形</div>
+                      <div
+                        className="color-template-item2 color-template-style"
+                        style={{ justifyContent: "inherit" }}
+                      >
                         <Select
                           value={this.state.labelFill}
                           onChange={this.labelFillFn}
@@ -1092,7 +1106,10 @@ export default class Venn extends Component {
                             <Option key={val}>{val}</Option>
                           ))}
                         </Select>
-                        <div className="class-fontcolor label-fillcolor">
+                        <div
+                          className="class-fontcolor label-fillcolor"
+                          style={{ marginLeft: 20 }}
+                        >
                           <div
                             onClick={this.switchFillFn}
                             className="class-fontcolor-item"
