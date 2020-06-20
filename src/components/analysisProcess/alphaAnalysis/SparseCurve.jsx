@@ -27,6 +27,10 @@ import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import $ from "jquery";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -384,7 +388,7 @@ class SparseCurve extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-200, x_max_value + x_max_value * 0.1]);
+      .domain([-(x_max_value * 0.1), x_max_value + x_max_value * 0.1]);
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
@@ -1061,6 +1065,30 @@ class SparseCurve extends Component {
     }));
   };
 
+  storageButton = () => {
+    const { project_id, recordValue, width, height } = this.state;
+    const svg = document.querySelector("#sparse-curve");
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "稀疏曲线",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -1080,6 +1108,11 @@ class SparseCurve extends Component {
         <HeaderComponent firstTitle="Alpha多样性分析" secondTitle="稀疏曲线" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

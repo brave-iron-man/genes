@@ -38,6 +38,10 @@ import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import Zmage from "react-zmage";
 import $ from "jquery";
 
@@ -721,6 +725,20 @@ class AlphaIndex extends Component {
     removeColPickMethod();
   }
 
+  storageButton = () => {
+    const { project_id, recordValue, img_data } = this.state;
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: img_data,
+      method: "add_img"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       checkGroup,
@@ -793,6 +811,11 @@ class AlphaIndex extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

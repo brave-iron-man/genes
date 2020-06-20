@@ -34,6 +34,10 @@ import { classifiedStatistics_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
 import { handleFetchPostJson } from "../../../request/request";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -229,7 +233,7 @@ class ClassifiedStatistics extends Component {
       renameArr,
       plotData
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -310,7 +314,7 @@ class ClassifiedStatistics extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -1102,6 +1106,32 @@ class ClassifiedStatistics extends Component {
       }
     );
   };
+
+  storageButton = () => {
+    const { recordValue } = this.state;
+    const svg = document.querySelector(".highcharts-root");
+    if (!svg) return;
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "分类单元数统计",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       columns,
@@ -1136,6 +1166,11 @@ class ClassifiedStatistics extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={

@@ -35,6 +35,10 @@ import $ from "jquery";
 import { stochasticAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -1043,6 +1047,30 @@ class RandomForest extends Component {
     );
   };
 
+  storageButton = () => {
+    const { project_id, recordValue, width, height } = this.state;
+    const svg = document.querySelector("#heatmap_chart");
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "随机森林分析",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       classificationLevelOptions,
@@ -1095,6 +1123,11 @@ class RandomForest extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

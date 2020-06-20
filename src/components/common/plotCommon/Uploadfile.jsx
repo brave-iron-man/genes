@@ -140,6 +140,16 @@ class Uploadfile extends Component {
                 }}
               >
                 数据文件
+                <span
+                  style={{
+                    position: "absolute",
+                    right: "-8px",
+                    top: "2px",
+                    color: "red"
+                  }}
+                >
+                  *
+                </span>
               </div>
               <Input
                 value={

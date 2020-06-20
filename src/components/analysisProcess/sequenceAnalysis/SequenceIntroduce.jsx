@@ -89,8 +89,14 @@ const SequenceIntroduce = () => {
               使用R语言脚本，对全部样本中所包含的高质量序列的长度分布进行统计。
             </div>
           </div>
+        </div>
+
+        <div className="modal-content">
+          <div className="introduce-title">
+            <IconFont icon="icon-content" />
+            <span>Vsearch聚类</span>
+          </div>
           <div className="introduce-content">
-            <div>Vsearch聚类</div>
             <div>分析软件：Vsearch (v2.13.4_linux_x86_64)，cutadapt (v2.3)</div>
             <div>
               分析步骤：首先使用cutadapt切除序列的引物片段，设置-O为10，弃去未匹配引物的序列；使用Vsearch的fastq_mergepairs模块拼接序列；使用fastq_filter模块对拼接序列进行质控；使用
@@ -104,6 +110,32 @@ const SequenceIntroduce = () => {
               </a>
               )，过滤质控后序列集中的嵌合体，从而获得高质量序列；使用cluster_size模块，在97%相似度水平对高质量序列聚类，并分别输出代表序列和OTU表。最后，去除OTU表格中的singletons
               OTUs (即，在所有样本中丰度为1的OTU，默认操作)及其代表序列。
+            </div>
+          </div>
+        </div>
+
+        <div className="modal-content">
+          <div className="introduce-title">
+            <IconFont icon="icon-content" />
+            <span>功能基因FrameBot校正</span>
+          </div>
+          <div className="introduce-content">
+            <div>
+              一般来说，基于二代测序的扩增子测序结果中，并不容易出现序列移码错误或者碱基缺失错误，但是也并不能完全避免，特别是在连续重复序列片段处。而对于功能基因项目，若是要获得相应的蛋白序列或是要基于参考的蛋白序列进行注释，此类问题都会产生严重的后果，所以有必要对功能基因进行校正。同时，由于微生物核酸序列的多态性，功能基因引物扩增过程中可能会引入一些非目的片段，特别是在目的基因含量较低时，此类风险较大；所以也需要在进行后续分析之前，将这些非目的片段去除。
+            </div>
+            <div>分析软件：FrameBot(v1.2)</div>
+            <div>
+              分析步骤：使用RDP FrameBot软件(
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://github.com/rdpstaff/Framebot"
+              >
+                https://github.com/rdpstaff/Framebot
+              </a>
+              )，基于RDP网站下载的相应功能基因的seeds蛋白序列，对核酸序列中的插入和缺失错误进行纠正。指定氨基酸长度过滤阈值为50，并开启de
+              novo模式，将通过校验的满足特定要求的蛋白序列加入到参考序列中去，其他参数则使用默认值。FrameBot分析后，可获得校正的核酸序列和蛋白序列,
+              而非目的片段将被去除，后续将使用校正的核酸序列进行分析。
             </div>
           </div>
         </div>

@@ -41,6 +41,10 @@ import {
 import { graPhlAn_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -1113,6 +1117,20 @@ class PhyloTree extends Component {
     );
   };
 
+  storageButton = () => {
+    const { recordValue, img_data } = this.state;
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: img_data,
+      method: "add_img"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       reSet,
@@ -1186,6 +1204,11 @@ class PhyloTree extends Component {
         <HeaderComponent firstTitle="物种组成分析" secondTitle="进化树图" />
         <div className="analysis-process-content">
           <div className="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={

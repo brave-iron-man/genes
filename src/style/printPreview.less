@@ -28,6 +28,18 @@
       left: 11%;
       top: 15px;
     }
+
+    .print-report {
+      position: absolute;
+      right: 11%;
+      top: 20px;
+      font-size: 30px;
+      cursor: pointer;
+    }
+
+    .print-report:hover {
+      color: #1890ff;
+    }
   }
   .top-height {
     height: 94px;
@@ -131,13 +143,32 @@
                     text-align: center;
                     padding-top: 20px;
                     padding-bottom: 20px;
+                    border: 1px solid #ffffff;
+                    position: relative;
                     img {
                       width: 80%;
+                    }
+                    .delete-image {
+                      position: absolute;
+                      font-size: 30px;
+                      right: 5px;
+                      top: 5px;
+                      cursor: pointer;
+                      display: none;
+                    }
+                  }
+
+                  .image-contents:hover {
+                    border: 1px dashed red;
+                    .delete-image {
+                      display: inline-block;
+                      color: red;
                     }
                   }
                 }
                 .table-details {
                   padding-top: 20px;
+                  display: grid;
                   .table-titles {
                     font-size: 14px;
                     text-align: center;
@@ -145,7 +176,6 @@
                     padding-bottom: 20px;
                   }
                   .table-bodys {
-                    width: 100%;
                     overflow-x: auto;
                   }
                   .table-tips-other {

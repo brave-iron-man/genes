@@ -22,6 +22,10 @@ import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -403,6 +407,20 @@ class VisualizeNetwork extends Component {
     }
   };
 
+  storageButton = () => {
+    const { project_id, recordValue, img_data } = this.state;
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: img_data,
+      method: "add_img"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -426,6 +444,11 @@ class VisualizeNetwork extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

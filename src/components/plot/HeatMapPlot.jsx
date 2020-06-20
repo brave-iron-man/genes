@@ -190,7 +190,8 @@ class HeatMapPlot extends Component {
       xSelectedArr: [],
       ySelectedArr: [],
       max_length: 0,
-      renameArr: []
+      renameArr: [],
+      is_group: false
     };
     this.chartOpen = false; //原来是false
     this.uploadTimeout = null;
@@ -296,7 +297,9 @@ class HeatMapPlot extends Component {
             groupArr: data.groupArr,
             uniqueArr: data.uniqueArr,
             max_length: max_length,
-            renameArr: data.xLabel
+            renameArr: data.xLabel,
+            show_group: data.groupArr.length == 0 ? "0" : "1",
+            is_group: data.groupArr.length == 0 ? true : false
           },
           () => {
             this.resizeChange();
@@ -339,7 +342,8 @@ class HeatMapPlot extends Component {
         {
           cloudFile: false,
           submitState: 0,
-          plot_file_path: this.props.args.path
+          plot_file_path: this.props.args.path,
+          plot_file_path2: ""
         },
         () => {
           this.getShowTable(this.props.args.path, "data_file");
@@ -424,6 +428,8 @@ class HeatMapPlot extends Component {
             uniqueArr: data.uniqueArr,
             max_length: max_length,
             renameArr: data.xLabel,
+            show_group: data.groupArr.length == 0 ? "0" : "1",
+            is_group: data.groupArr.length == 0 ? true : false,
 
             dataSource: data1.data,
             columns: data1.columns,
@@ -597,7 +603,8 @@ class HeatMapPlot extends Component {
             uniqueArr: data.uniqueArr,
             max_length: max_length,
             renameArr: data.xLabel,
-
+            show_group: data.groupArr.length == 0 ? "0" : "1",
+            is_group: data.groupArr.length == 0 ? true : false,
             plotTitle: "交互热图",
             submitState: 1,
             tab: 1
@@ -670,7 +677,8 @@ class HeatMapPlot extends Component {
         xaxisState: this.state.xaxisState,
         yaxisState: this.state.yaxisState,
         submitState: this.state.submitState,
-        project_id: this.state.project_id
+        project_id: this.state.project_id,
+        is_group: this.state.is_group
       },
       noState: {
         chartOpen: this.chartOpen
@@ -2086,6 +2094,7 @@ class HeatMapPlot extends Component {
                         uploadState: true,
                         columns: data.columns,
                         plot_file_path: res.data.file_save_path,
+                        plot_file_path2: "",
                         // isFontweight: true,
                         error: "文件上传成功"
                       },
@@ -2323,6 +2332,7 @@ class HeatMapPlot extends Component {
                       <Radio.Group
                         onChange={e => this.radioChange(e, "show_group")}
                         value={chartParam.show_group}
+                        disabled={this.state.is_group}
                       >
                         <Radio value="1">是</Radio>
                         <Radio value="0">否</Radio>
