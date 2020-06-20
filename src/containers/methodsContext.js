@@ -7,3 +7,7 @@ export const methodsContext = React.createContext({
 export const backendContext = React.createContext({
   args: {}
 });
+
+export const projectManageContext = React.createContext({
+  args: {}
+});

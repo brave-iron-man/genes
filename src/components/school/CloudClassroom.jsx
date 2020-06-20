@@ -113,7 +113,11 @@ const CourseList = props => {
           >
             <Link
               to={{
-                pathname: `/cloudClassroom/video/${props.type}/${item.video_id}`
+                pathname: `/cloudClassroom/${
+                  props.type === "single" ? "video" : "courseDetails"
+                }/${props.type}/${
+                  props.type === "single" ? item.video_id : item.special_name
+                }`
               }}
               target="_blank"
               onClick={e => {
@@ -271,7 +275,7 @@ class CloudClassroom extends Component {
   componentDidMount() {
     this.showList();
     this.videoListFn();
-    // this.subjectsFn();
+    this.subjectsFn();
   }
 
   goDetail = (type, url, title) => {
@@ -489,12 +493,12 @@ class CloudClassroom extends Component {
                   title="热门视频"
                   fn={this.goCourse}
                 />
-                {/* <CourseList
+                <CourseList
                   type="subject"
                   arr={subjectArr}
                   title="专题视频"
                   fn={this.goCourse}
-                /> */}
+                />
                 {/* <div className="clb-tab-nodata"> */}
                 {/* <div style={{ textAlign: "center" }}>
                     <img

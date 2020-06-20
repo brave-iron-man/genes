@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { history } from "../App";
 import HomeNav from "../components/home/HomeNav";
 import LeftNavVideo from "../components/common/LeftNavVideo";
 import VideoRouter from "../routers/VideoRouter";
@@ -10,6 +11,16 @@ class VideoContainer extends Component {
     img: "",
     name: ""
   };
+  componentDidMount() {
+    if (
+      (this.props.location.pathname === "/video/upload" ||
+        this.props.location.pathname === "/video/manage") &&
+      sessionStorage.getItem("role") !== "support" &&
+        sessionStorage.getItem("admin") !== "true"
+    ) {
+      history.push("/cloudClassroom");
+    }
+  }
   getImg = (img, name) => {
     this.setState({
       name,

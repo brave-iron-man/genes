@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { Link } from "react-router-dom";
 import { Tabs, Collapse, Icon, message } from "antd";
 import HomeNav from "../../components/home/HomeNav";
 import { IconFont } from "../common/IconFontComponent";
@@ -21,28 +22,52 @@ const customPanelStyle = {
   overflow: "hidden"
 };
 class CourseDetails extends Component {
+  state = {
+    specialArr: [],
+    recommendArr: []
+  };
   componentDidMount() {
-    this.subDetailFn();
+    const { params } = this.props.match;
+    if (params && params.type === "subject") {
+      this.subDetailFn(params.subjectname);
+      this.videoList();
+    } else {
+      history.push("/sportContainer");
+    }
   }
   goPlay = () => {
-    history.push({
-      pathname: "/cloudClassroom/video"
-    });
+    // history.push({
+    //   pathname: "/cloudClassroom/video"
+    // });
   };
 
   // 专题详情
-  subDetailFn = () => {
-    const { state } = this.props.location;
-    if (!state) {
-      message.error("获取数据失败！");
-      return;
-    }
+  subDetailFn = name => {
     handleFetchPostJson(api.sub_detail, {
-      subject_name: state.special_name
+      subject_name: name
     })
       .then(({ data }) => {
-        console.log(data);
         if (data.code === 2000) {
+          let arr = [];
+          data.video_list.forEach((item, index) => {});
+          this.setState({
+            specialArr: data.video_list
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 推荐列表
+  videoList = () => {
+    handleFetchGet(api.video_list)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            recommendArr: data.video_list
+          });
         } else {
           message.error(data.message);
         }
@@ -50,6 +75,7 @@ class CourseDetails extends Component {
       .catch(err => {});
   };
   render() {
+    const { specialArr, recommendArr } = this.state;
     return (
       <div className="course-details">
         <HomeNav class="class-home" isClassroom={true} isColor={true} />
@@ -216,38 +242,20 @@ class CourseDetails extends Component {
             <div className="cdw-content-right">
               <div className="cdwc-right-title">相关推荐</div>
               <ul className="cdwc-right-ul">
-                <li className="cdwcr-ul-li">
-                  <img
-                    src={require("../../image/banner.png")}
-                    alt="图片"
-                    className="cdwcru-li-img"
-                    onClick={this.goPlay}
-                  />
-                </li>
-                <li className="cdwcr-ul-li">
-                  <img
-                    src={require("../../image/banner.png")}
-                    alt="图片"
-                    className="cdwcru-li-img"
-                    onClick={this.goPlay}
-                  />
-                </li>
-                <li className="cdwcr-ul-li">
-                  <img
-                    src={require("../../image/banner.png")}
-                    alt="图片"
-                    className="cdwcru-li-img"
-                    onClick={this.goPlay}
-                  />
-                </li>
-                <li className="cdwcr-ul-li">
-                  <img
-                    src={require("../../image/banner.png")}
-                    alt="图片"
-                    className="cdwcru-li-img"
-                    onClick={this.goPlay}
-                  />
-                </li>
+                {recommendArr.slice(0, 4).map((item, index) => (
+                  <li className="cdwcr-ul-li" key={item.video_id}>
+                    <Link
+                      to={`/cloudClassroom/video/single/${item.video_id}`}
+                      target="_blank"
+                    >
+                      <img
+                        src={item.surface}
+                        alt="图片"
+                        className="cdwcru-li-img"
+                      />
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

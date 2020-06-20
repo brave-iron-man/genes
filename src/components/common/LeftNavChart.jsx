@@ -16,7 +16,6 @@ class LeftNav extends Component {
       ]
     };
   }
-
   componentDidMount() {
     // 合并图表
     this.setState({
@@ -24,7 +23,17 @@ class LeftNav extends Component {
     });
   }
 
-  componentDidUpdate() {}
+  componentDidUpdate() {
+    if (
+      this.props.data &&
+      this.props.data.length &&
+      this.state.chartArr.length <= 1
+    ) {
+      this.setState({
+        chartArr: [...this.state.chartArr, ...this.props.data]
+      });
+    }
+  }
 
   //图表切换
   menuFn = value => {
@@ -32,6 +41,7 @@ class LeftNav extends Component {
   };
 
   render() {
+    console.log(this.props.data);
     return (
       <div className="left-nav">
         {/* 图表工具总览 */}

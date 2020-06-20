@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-06-16 10:10:07
+ * @Last Modified time: 2020-06-19 15:05:34
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -117,7 +117,8 @@ export default {
   inner_analysis_project: "micdiv/inner/", // 获取内部用户分析项目
   com_search: "micdiv/com_search/", // 用户普通项目搜索
   inner_search: "micdiv/inner_search/", // 用户内部项目搜索
-  mdpro_datafile: "micdiv/mdpro_datafile/", // 获取用户分析项目结果文件
+  mdpro_datafile: "micdiv/mdpro_datafile/", // 获取技术用户分析项目结果文件
+  common_datafile: "micdiv/common_datafile/", // 获取普通用户分析项目结果文件
   get_sampleinfo: "micdiv/get_sampleinfo/", // 根据项目ID和datasource来获取sample_info信息
   delanalyproject: "micdiv/delanalyproject/", // 删除用户分析项目
   start_flow: "micdiv/start_flow/", //启动分析项目
@@ -161,5 +162,9 @@ export default {
   show_doc: "doc/show_doc/", // 展示列表获取
   analysis_demo: "imdiv/demo/",
   down_sample: "plot/down_sample/", // 下载示例文件
-  tool_search: "plot/tool_search/" // 云图汇搜索
+  tool_search: "plot/tool_search/", // 云图汇搜索
+  shared_user: "imdiv/shared_user/", // 用户共享项目列表
+  share: "imdiv/share/", // 分享项目
+  share_list: "imdiv/share_list/", // 用户共享项目列表
+  del_share: "imdiv/del_share/" // 用户删除共享项目
 };

@@ -371,6 +371,7 @@ export default class UploadVideo extends Component {
             inputOnChange={e => this.inputFn("charge", e.target.value)}
           />
           <AddCatalog
+            labelName="专题目录"
             subject={subject}
             callback={this.getCatalog}
             subjectArr={this.props.location.state.subjectArr}

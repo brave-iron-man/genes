@@ -13,9 +13,8 @@ import {
 } from "./VideoComponent";
 import api from "../../fetch/cloudClass";
 import { history } from "../../App";
-import "../../style/uploadVideo";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
-import { clear } from "echarts/lib/util/throttle";
+import "../../style/uploadVideo";
 const { Option } = Select;
 const re = /^[0-9]+$/;
 const numberRe = /^[0-9]*$/;
@@ -148,7 +147,8 @@ export default class UploadVideo extends Component {
       ) {
         this.setState({
           tagValue: "",
-          newTag: false
+          newTag: false,
+          inputErr: ""
         });
       }
       // if (
@@ -355,7 +355,7 @@ export default class UploadVideo extends Component {
   // 保存标签
   pressEnter = () => {
     let { tagsArr, tagValue, newTag, inputErr } = this.state;
-    if (inputErr) return;
+    if (inputErr || !tagValue) return;
     tagsArr.push({
       value: tagValue,
       disabled: false,
@@ -601,13 +601,13 @@ export default class UploadVideo extends Component {
       if (subTitle !== "请选择") {
         classObj.second_class = subTitle;
       } else {
-        classObj.second_class = null;
+        classObj.second_class = "null";
       }
     } else {
       classObj = {
         special_class: null,
         first_class: null,
-        second_class: null
+        second_class: "null"
       };
     }
     let tag_list = [];

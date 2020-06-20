@@ -1,32 +1,32 @@
 import React from "react";
 import { Route, Switch } from "react-router-dom";
-import { asyncProjectComponent } from "../components/AsyncComponent";
+import { asyncProjectMangeComponent } from "../components/AsyncComponent";
 
-const AsyncProjectOverview = asyncProjectComponent(() =>
+const AsyncProjectOverview = asyncProjectMangeComponent(() =>
   import("../components/project/ProjectOverview")
 );
-const AsyncDrawProject = asyncProjectComponent(() =>
+const AsyncDrawProject = asyncProjectMangeComponent(() =>
   import("../components/project/DrawProject")
 );
-const AsyncAnalyseProject = asyncProjectComponent(() =>
+const AsyncAnalyseProject = asyncProjectMangeComponent(() =>
   import("../components/project/AnalyseProject")
 );
-const AsyncProjectDetail = asyncProjectComponent(() =>
+const AsyncProjectDetail = asyncProjectMangeComponent(() =>
   import("../components/project/ProjectDetail")
 );
-const AsyncProjectDataCloud = asyncProjectComponent(() =>
+const AsyncProjectDataCloud = asyncProjectMangeComponent(() =>
   import("../components/project/ProjectDataCloud")
 );
-const AsyncProjectDataAnalysis = asyncProjectComponent(() =>
+const AsyncProjectDataAnalysis = asyncProjectMangeComponent(() =>
   import("../components/project/ProjectDataAnalysis")
 );
-const AsyncNewProject = asyncProjectComponent(() =>
+const AsyncNewProject = asyncProjectMangeComponent(() =>
   import("../components/project/NewProject")
 );
-const AsyncOperateManage = asyncProjectComponent(() =>
+const AsyncOperateManage = asyncProjectMangeComponent(() =>
   import("../components/project/OperateManage")
 );
-const AsyncTecManage = asyncProjectComponent(() =>
+const AsyncTecManage = asyncProjectMangeComponent(() =>
   import("../components/project/TecManage")
 );
 

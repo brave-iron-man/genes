@@ -1,8 +1,8 @@
 /*
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
- * @Last Modified by: zhanglinjun
- * @Last Modified time: 2020-06-15 18:13:25
+ * @Last Modified by: wangyao
+ * @Last Modified time: 2020-06-20 13:16:43
  */
 
 import React, { Component } from "react";
@@ -171,13 +171,13 @@ export default class ProjectDetail extends Component {
       this.projectFile();
       this.showplotparaFn();
     } else if (this.props.location.state.type === "analysis") {
-      this.projectAnalysisFile();
+      this.commonDatafile();
       this.getSampleinfo();
     } else if (this.props.location.state.type === "technique") {
       this.projectInfoTec();
       this.projectAnalysisFile();
     } else if (this.props.location.state.type === "inner") {
-      this.projectAnalysisFile();
+      this.commonDatafile();
       this.userInner();
     }
   }
@@ -566,7 +566,7 @@ export default class ProjectDetail extends Component {
       })
       .catch(err => {});
   };
-  // 获取云分析项目文件
+  // 获取技术云分析项目文件
   projectAnalysisFile = () => {
     this.setState({
       loading: true
@@ -578,9 +578,9 @@ export default class ProjectDetail extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           this.dataFn(res.data.result_list);
-          this.setState({
-            uploadPath: res.data.data_path
-          });
+          // this.setState({
+          //   uploadPath: res.data.data_path
+          // });
         } else {
           this.setState({
             data: [],
@@ -592,6 +592,27 @@ export default class ProjectDetail extends Component {
       .catch(err => {});
   };
 
+  // 获取普通云分析项目文件
+  commonDatafile = () => {
+    this.setState({
+      loading: true
+    });
+    let { project_id } = this.props.location.state;
+    handleFetchPostJson(api.common_datafile, {
+      project_id: project_id
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          this.dataFn(res.data.result_list);
+        } else {
+          this.setState({
+            data: [],
+            loading: false
+          });
+        }
+      })
+      .catch(err => {});
+  };
   // 根据路径获取文件信息
   getFileinfo = () => {
     if (!this.state.fileType || this.state.fileType != "directory") return;
@@ -1099,10 +1120,7 @@ export default class ProjectDetail extends Component {
             </div>
             <div
               className={`btn-item3${
-                sessionStorage.getItem("role") === "support" &&
-                location.state.userType === "inner"
-                  ? " btn-upload"
-                  : " hide"
+                location.state.type === "technique" ? " btn-upload" : " hide"
               }`}
             >
               <Upload

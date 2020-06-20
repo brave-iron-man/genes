@@ -991,7 +991,7 @@ class AddCatalog extends Component {
         catalogArr[index].modify = false;
       } else if (catalogArr[index].add) {
         if (arrAll.indexOf(item.addValue) === -1) {
-          catalogArr[index].children.unshift({
+          catalogArr[index].children.push({
             subModify: false,
             subValue: item.addValue
           });
@@ -1058,7 +1058,7 @@ class AddCatalog extends Component {
     let state = this.conditionFn(arrAll, catalogValue);
     this.disappearFn();
     if (state) return;
-    catalogArr.unshift({
+    catalogArr.push({
       value: catalogValue,
       fold: true,
       add: false,
@@ -1160,7 +1160,7 @@ class AddCatalog extends Component {
     } else if (type === "secondAdd") {
       let state = this.conditionFn(arrAll, catalogArr[firstIndex].addValue);
       if (state) return;
-      catalogArr[firstIndex].children.unshift({
+      catalogArr[firstIndex].children.push({
         subValue: catalogArr[firstIndex].addValue,
         subModify: false
       });
@@ -1196,9 +1196,10 @@ class AddCatalog extends Component {
 
   render() {
     const { catalogValue, originCatalogArr } = this.state;
+    const { labelName } = this.props;
     return (
       <div className="add-catalog-component">
-        <span className="ac-component-label">专题目录</span>
+        <span className="ac-component-label">{labelName}</span>
         <div className="ac-component-content">
           <div className="acc-content-title">
             (仅支持中文、英文和数字，不支持特殊字符；不能为纯数字；字符长度2-16个)

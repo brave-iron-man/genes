@@ -65,11 +65,12 @@ class BackendNav extends Component {
   };
 
   //设置头像
-  setAvatar = img => {
+  setAvatar = (img, name) => {
     var d = new Date();
     this.setState({
       img: img + "?random=" + d.toUTCString()
     });
+    this.props.userNameFn && this.props.userNameFn(name);
   };
 
   topNav = value => {
