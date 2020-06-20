@@ -32,6 +32,10 @@ import {
   removeColPickMethod
 } from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
@@ -696,6 +700,20 @@ class Hclust extends Component {
       }
     );
   };
+
+  storageButton = () => {
+    const { recordValue, img_data } = this.state;
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: img_data,
+      method: "add_img"
+    };
+    storageRequest(params);
+  };
   render() {
     const {
       recordValue,
@@ -727,6 +745,11 @@ class Hclust extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="1">
               <TabPane
                 tab={

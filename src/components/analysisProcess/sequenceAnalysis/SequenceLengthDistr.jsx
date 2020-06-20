@@ -31,6 +31,10 @@ import $ from "jquery";
 import { sequenceLength_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson, handleFetchPost } from "../../../request/request";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -172,7 +176,7 @@ class SequentialDenoising extends Component {
   // 绘图方法
   highchartsFn = index => {
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -249,7 +253,7 @@ class SequentialDenoising extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -261,7 +265,7 @@ class SequentialDenoising extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function() {
+        formatter: function () {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -940,6 +944,31 @@ class SequentialDenoising extends Component {
     );
   };
 
+  storageButton = () => {
+    const { recordValue } = this.state;
+    const svg = document.querySelector(".highcharts-root");
+    if (!svg) return;
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const xml = new XMLSerializer().serializeToString(svg);
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "序列长度分布",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       columns,
@@ -971,6 +1000,11 @@ class SequentialDenoising extends Component {
             id="left-process-content"
             style={{ paddingBottom: 0 }}
           >
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs
               defaultActiveKey="firstTab"
               // style={{ height: "100%" }}

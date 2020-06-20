@@ -192,6 +192,7 @@ class Login extends Component {
             pVal: "用户名或密码错误"
           });
         } else {
+          localStorage.setItem("userName", res.data.username);
           // this.spaceFn();
           if (this.state.checked) {
             storageFn("userVal", this.state.userVal);
@@ -260,6 +261,7 @@ class Login extends Component {
           });
         } else {
           // this.spaceFn();
+          localStorage.setItem("userName", res.data.username);
         }
       })
       .catch(err => {});

@@ -28,6 +28,10 @@ import { handleFetchPostJson } from "../../../request/request";
 import $ from "jquery";
 import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -98,7 +102,7 @@ class MetabolicPathwayAnalysis extends Component {
         top: 40,
         bottom: 100,
         left: 50,
-        right: 120
+        right: 420
       },
       leftWidth: 0,
       minScale: 0,
@@ -1054,6 +1058,30 @@ class MetabolicPathwayAnalysis extends Component {
       });
   };
 
+  storageButton = () => {
+    const { project_id, recordValue, width, height } = this.state;
+    const svg = document.querySelector("#metabolicPathwayAnalysis");
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "代谢通路差异分析图",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -1085,6 +1113,11 @@ class MetabolicPathwayAnalysis extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
@@ -1120,13 +1153,15 @@ class MetabolicPathwayAnalysis extends Component {
                       <div>
                         <span
                           className="data-tips1"
-                          style={{
-                            width: "150px",
-                            display: "inline-block",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap"
-                          }}
+                          style={
+                            {
+                              // width: "150px",
+                              // display: "inline-block"
+                              // overflow: "hidden",
+                              // textOverflow: "ellipsis",
+                              // whiteSpace: "nowrap"
+                            }
+                          }
                         ></span>
                       </div>
                       <div>

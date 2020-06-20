@@ -41,6 +41,10 @@ import { functionalUnit_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -2281,6 +2285,30 @@ class FunctionalUnit extends Component {
     );
   };
 
+  storageButton = () => {
+    const { recordValue, width, height } = this.state;
+    const svg = document.querySelector("#svg");
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "功能单元PCoA分析",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -2358,6 +2386,11 @@ class FunctionalUnit extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={

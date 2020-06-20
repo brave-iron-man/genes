@@ -31,6 +31,10 @@ import {
   debounce,
   removeColPickMethod
 } from "../../../utils/tableMethods";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import { classificationTree_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -649,6 +653,20 @@ class TaxonomicTree extends Component {
     );
   };
 
+  storageButton = () => {
+    const { recordValue, img_data } = this.state;
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: img_data,
+      method: "add_img"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       reSet,
@@ -677,6 +695,11 @@ class TaxonomicTree extends Component {
         <HeaderComponent firstTitle="物种组成分析" secondTitle="分类等级树图" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={

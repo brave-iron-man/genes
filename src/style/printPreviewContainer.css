@@ -291,6 +291,7 @@
   .details-contents-body-contents
   .table-details {
   padding-top: 20px;
+  display: grid;
 }
 
 .print-preview-container
@@ -319,7 +320,6 @@
   .details-contents-body-contents
   .table-details
   .table-bodys {
-  width: 100%;
   overflow-x: auto;
 }
 
