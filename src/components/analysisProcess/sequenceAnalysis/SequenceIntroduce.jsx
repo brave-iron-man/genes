@@ -67,15 +67,7 @@ const SequenceIntroduce = () => {
               USEARCH (Edgar et al.,
               2011)软件所研发的一款开源的64位免费分析软件。在Vsearch文章中，作者提出该软件的聚类和去嵌合体准确率均优于USEARCH的uparse算法。功能基因项目默认选择Vsearch方法进行分析。
             </div>
-          </div>
-        </div>
-
-        <div className="modal-content">
-          <div className="introduce-title">
-            <IconFont icon="icon-content" />
-            <span>DADA2序列去噪</span>
-          </div>
-          <div className="introduce-content">
+            <div>DADA2序列去噪:</div>
             <div>分析软件：QIIME2 (2019.4)</div>
             <div>
               分析步骤：首先调用qiime cutadapt
@@ -88,15 +80,7 @@ const SequenceIntroduce = () => {
             <div>
               使用R语言脚本，对全部样本中所包含的高质量序列的长度分布进行统计。
             </div>
-          </div>
-        </div>
-
-        <div className="modal-content">
-          <div className="introduce-title">
-            <IconFont icon="icon-content" />
-            <span>Vsearch聚类</span>
-          </div>
-          <div className="introduce-content">
+            <div>Vsearch聚类:</div>
             <div>分析软件：Vsearch (v2.13.4_linux_x86_64)，cutadapt (v2.3)</div>
             <div>
               分析步骤：首先使用cutadapt切除序列的引物片段，设置-O为10，弃去未匹配引物的序列；使用Vsearch的fastq_mergepairs模块拼接序列；使用fastq_filter模块对拼接序列进行质控；使用
