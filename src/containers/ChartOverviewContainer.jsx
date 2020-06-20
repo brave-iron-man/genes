@@ -141,7 +141,7 @@ class ChartOverviewContainer extends Component {
               showPopup: this.showPopupFn,
               notifyFn: this.notifyFn,
               zoomInFn: this.zoomInFn,
-              path: this.state.fileType
+              path: this.state.fileType,
             }
           }}
         >

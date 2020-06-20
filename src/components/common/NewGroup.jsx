@@ -235,7 +235,7 @@ export default class NewGroup extends PureComponent {
   // 方案、分组
   planGroupName = (e, type) => {
     let params = {};
-    if (e.target.value.length >= 8) {
+    if (e.target.value.length > 8) {
       return;
     }
     if (type === "planAdd") {

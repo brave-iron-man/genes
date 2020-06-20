@@ -8,15 +8,29 @@ import "../../style/chartOverview";
 class ChartOverview extends Component {
   state = {
     data: [],
-    show: false
+    show: false,
+    update: false
   };
   timer = null;
 
   componentDidMount() {
+    console.log(this.props);
+    const { data } = this.props;
     this.setState({
-      data: this.props.data,
-      show: this.props.data && this.props.data.length ? false : true
+      data: data,
+      update: data && data.length ? false : true,
+      show: data && data.length ? false : true
     });
+  }
+  componentDidUpdate() {
+    const { data } = this.props;
+    if (data && data.length && this.state.update && !this.state.data.length) {
+      this.setState({
+        update: false,
+        data: data,
+        show: data && data.length ? false : true
+      });
+    }
   }
   // 去图表
   goChart = val => {
@@ -112,8 +126,9 @@ class ChartOverview extends Component {
               alt="plot_nodata.png"
               className="cod-inner-img"
             />
-            <div className="cod-innner-txt" onClick={this.plotList}>
-              回到工具列表
+            <div className="cod-innner-txt">
+              没有搜索到相关内容
+              <span onClick={this.plotList}>回到工具列表</span>
             </div>
           </div>
         </div>

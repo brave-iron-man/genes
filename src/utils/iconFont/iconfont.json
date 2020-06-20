@@ -6,6 +6,111 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "15434985",
+      "name": "sharing",
+      "font_class": "sharing",
+      "unicode": "e720",
+      "unicode_decimal": 59168
+    },
+    {
+      "icon_id": "15434983",
+      "name": "success",
+      "font_class": "success1",
+      "unicode": "e71e",
+      "unicode_decimal": 59166
+    },
+    {
+      "icon_id": "15434984",
+      "name": "failure",
+      "font_class": "failure",
+      "unicode": "e71f",
+      "unicode_decimal": 59167
+    },
+    {
+      "icon_id": "15414302",
+      "name": "save",
+      "font_class": "save",
+      "unicode": "e71d",
+      "unicode_decimal": 59165
+    },
+    {
+      "icon_id": "15245586",
+      "name": "expression_level",
+      "font_class": "expression_level",
+      "unicode": "e714",
+      "unicode_decimal": 59156
+    },
+    {
+      "icon_id": "15245587",
+      "name": "comparison",
+      "font_class": "comparison",
+      "unicode": "e715",
+      "unicode_decimal": 59157
+    },
+    {
+      "icon_id": "15245588",
+      "name": "project_overview",
+      "font_class": "project_overview",
+      "unicode": "e716",
+      "unicode_decimal": 59158
+    },
+    {
+      "icon_id": "15245589",
+      "name": "difference",
+      "font_class": "difference1",
+      "unicode": "e717",
+      "unicode_decimal": 59159
+    },
+    {
+      "icon_id": "15245590",
+      "name": "transcription",
+      "font_class": "transcription1",
+      "unicode": "e718",
+      "unicode_decimal": 59160
+    },
+    {
+      "icon_id": "15245591",
+      "name": "structural_analysis",
+      "font_class": "structural_analysis",
+      "unicode": "e719",
+      "unicode_decimal": 59161
+    },
+    {
+      "icon_id": "15245592",
+      "name": "testing",
+      "font_class": "testing",
+      "unicode": "e71a",
+      "unicode_decimal": 59162
+    },
+    {
+      "icon_id": "15245593",
+      "name": "result",
+      "font_class": "result1",
+      "unicode": "e71b",
+      "unicode_decimal": 59163
+    },
+    {
+      "icon_id": "15245594",
+      "name": "qc",
+      "font_class": "qc",
+      "unicode": "e71c",
+      "unicode_decimal": 59164
+    },
+    {
+      "icon_id": "15106466",
+      "name": "enrichment",
+      "font_class": "enrichment",
+      "unicode": "e712",
+      "unicode_decimal": 59154
+    },
+    {
+      "icon_id": "15106467",
+      "name": "volcano",
+      "font_class": "volcano",
+      "unicode": "e713",
+      "unicode_decimal": 59155
+    },
+    {
       "icon_id": "15088004",
       "name": "watch_video",
       "font_class": "watch_video",

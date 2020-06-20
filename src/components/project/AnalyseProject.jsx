@@ -12,15 +12,26 @@ import {
 } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
+import ShareProject from "../common/ShareProject";
 import ExportJsonExcel from "js-export-excel";
 import FilterComponent from "../common/FilterComponent";
 import { handleFetchGet, handleFetchPatch } from "../../request/request";
-import { userLenRe, reD } from "../../utils/utils";
+// import { userLenRe, reD } from "../../utils/utils";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import "../../style/itemWrapCommon";
 import "../../style/analyseProject";
+const shareStatus = {
+  success: "分享成功",
+  fail: "分享失败",
+  sharing: "分享中"
+};
 
+const shareColor = {
+  分享成功: "success-color",
+  分享失败: "fail-color",
+  分享中: "ongoing"
+};
 const paramsObj = {
   ordinary: {
     data: "data",
@@ -55,6 +66,11 @@ const paramsObj = {
     selectedRowKeys: "selectedRowKeysIn",
     // api: api.inner_analysis_project,
     apiSearch: api.inner_search
+  },
+  common: {
+    checked: "checkedShare",
+    data: "shareData",
+    selectedRowKeys: "selectedRowKeysShare"
   }
 };
 // 状态
@@ -273,7 +289,53 @@ const transformExcel = (params, filter, header) => {
   let toExcel = new ExportJsonExcel(option); //new
   toExcel.saveExcel(); //保存
 };
-
+const DelAllComponent = props => {
+  let arr = [];
+  if (props.type === "common") {
+    arr = props.data.filter(
+      (item, index) => item.shareState !== shareStatus.sharing
+    );
+  }
+  return (
+    <div className={`delete${props.data.length ? " show-flex" : " hide"}`}>
+      <Checkbox
+        className="delete-item1"
+        indeterminate={
+          arr.length !== props.selectedRowKeys.length &&
+          props.selectedRowKeys.length !== 0
+        }
+        disabled={
+          !props.data.length || (props.data.length && !arr.length)
+            ? true
+            : false
+        }
+        checked={
+          arr.length !== props.selectedRowKeys.length ||
+          !props.selectedRowKeys.length
+            ? false
+            : true
+        }
+        onChange={e => props.checkedFn(e, props.type)}
+      />
+      <Popconfirm
+        title="确定删除吗"
+        okText="确定"
+        cancelText="取消"
+        onConfirm={() => props.delete(props.type)}
+        disabled={props.checked ? false : true}
+      >
+        <div
+          className={`delete-item2${
+            props.checked ? " delete-item2--acitve" : " delete-item2--gray"
+          }`}
+          // onClick={() => props.delete(props.type)}
+        >
+          删除
+        </div>
+      </Popconfirm>
+    </div>
+  );
+};
 // 整体表格封装
 const TableComponent = props => {
   return (
@@ -329,6 +391,45 @@ const TableComponent = props => {
     </Fragment>
   );
 };
+
+const shareColumns = [
+  {
+    title: "项目编号",
+    dataIndex: "analysis_project_id"
+  },
+  {
+    title: "项目名称",
+    dataIndex: "analysis_project_name"
+  },
+  {
+    title: "项目产品名称",
+    dataIndex: "analysis_apply_name"
+  },
+  {
+    title: "分享人",
+    dataIndex: "username"
+  },
+  {
+    title: "合同号",
+    dataIndex: "contract_id"
+  },
+  {
+    title: "开提单号",
+    dataIndex: "iproject_id"
+  },
+  {
+    title: "分享状态",
+    dataIndex: "share_state"
+  },
+  {
+    title: "分享时间",
+    dataIndex: "share_time"
+  },
+  {
+    title: "操作",
+    dataIndex: "operate"
+  }
+];
 export default class AnalyseProject extends Component {
   constructor(props) {
     super(props);
@@ -361,17 +462,22 @@ export default class AnalyseProject extends Component {
       searchStart: false,
       searchStartIn: false,
       modalVisible: false,
-      shareUserErr: ""
+      shareUserErr: "",
+      project_id: "",
+      shareData: [],
+      shareLoading: false,
+      checkedShare: false,
+      selectedRowKeysShare: []
     };
   }
 
   componentDidMount() {
-    this.plotprojectFn({
-      type: "ordinary",
-      page: 1,
-      page_size: 10,
-      searchStart: false
-    });
+    // this.plotprojectFn({
+    //   type: "ordinary",
+    //   page: 1,
+    //   page_size: 10,
+    //   searchStart: false
+    // });
     // if (
     //   sessionStorage.getItem("role") !== "support" &&
     //   sessionStorage.getItem("role") !== "operator"
@@ -383,6 +489,8 @@ export default class AnalyseProject extends Component {
       searchStart: false
     });
     // }
+
+    this.shareList();
   }
 
   // tab切换
@@ -399,7 +507,7 @@ export default class AnalyseProject extends Component {
         key: val.analysis_project_id,
         analysis_project_id: (
           <span
-            onClick={() => this.rowCell(val, index)}
+            onClick={() => this.rowCell(val, index, "inner")}
             className="plot-project-id"
           >
             {val.analysis_project_id}
@@ -449,14 +557,14 @@ export default class AnalyseProject extends Component {
               <span className={`${status(val.analysis_project_state).class}`}>
                 {val.analysis_project_state}
               </span>
-              <Tooltip title="分享功能暂未开放！">
-                <Icon
-                  type="share-alt"
-                  className="share-alt"
-                  style={{ cursor: "not-allowed" }}
-                  // onClick={() => this.modalVisibleFn(val)}
-                />
-              </Tooltip>
+              {/* <Tooltip title="分享功能暂未开放！"> */}
+              <Icon
+                type="share-alt"
+                className="share-alt"
+                // style={{ cursor: "not-allowed" }}
+                onClick={() => this.modalVisibleFn(val)}
+              />
+              {/* </Tooltip> */}
             </span>
           ) : (
             <span className={`${status(val.analysis_project_state).class}`}>
@@ -645,6 +753,7 @@ export default class AnalyseProject extends Component {
 
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows, type) => {
+    console.log(selectedRowKeys);
     this.setState(
       {
         [paramsObj[type].selectedRowKeys]: selectedRowKeys,
@@ -684,11 +793,26 @@ export default class AnalyseProject extends Component {
 
   // 选中checkbox
   checkedFn = (e, type) => {
+    let obj = {};
+    if (type === "common") {
+      let arr = this.state[paramsObj[type].data].filter(
+        item => item.shareState !== shareStatus.sharing
+      );
+      obj = {
+        [paramsObj[type].selectedRowKeys]: e.target.checked
+          ? arr.map(item => item.key)
+          : []
+      };
+    } else {
+      obj = {
+        [paramsObj[type].selectedRowKeys]: e.target.checked
+          ? this.state[paramsObj[type].data].map(item => item.key)
+          : []
+      };
+    }
     this.setState({
-      [paramsObj[type].checked]: e.target.checked,
-      [paramsObj[type].selectedRowKeys]: e.target.checked
-        ? this.state[paramsObj[type].data].map(item => item.key)
-        : []
+      ...obj,
+      [paramsObj[type].checked]: e.target.checked
     });
   };
 
@@ -726,18 +850,27 @@ export default class AnalyseProject extends Component {
   };
 
   // 单元格事件
-  rowCell = (val, index) => {
+  rowCell = (val, index, type) => {
+    if (type === "common" && val.share_state !== "分享成功") {
+      message.error(`${val.share_state}不能进入！`);
+      return;
+    }
     history.push({
       pathname: "/project/projectList/detail",
       state: {
-        type: this.state.tab ? "inner" : "analysis",
-        userType:
-          this.state.tab && sessionStorage.getItem("role") === "support"
-            ? "inner"
-            : "ordinary",
+        type: type === "common" ? "inner" : type,
+        userType: type === "common" ? "inner" : type,
+        // type: this.state.tab ? "inner" : "analysis",
+        // userType:
+        //   this.state.tab && sessionStorage.getItem("role") === "support"
+        //     ? "inner"
+        //     : "ordinary",
         project_id: val.analysis_project_id,
         dataSource: val.analysis_project_datasource,
-        project_state: status(val.analysis_project_state).alias,
+        project_state:
+          type === "common"
+            ? "successed"
+            : status(val.analysis_project_state).alias,
         img: val.analysis_project_class.applysis_apply_pngpath
       }
     });
@@ -746,49 +879,108 @@ export default class AnalyseProject extends Component {
   // 显示分享弹框
   modalVisibleFn = val => {
     this.setState(state => ({
+      project_id: val.analysis_project_id,
       modalVisible: state.modalVisible ? false : true
     }));
   };
 
-  // 输入用户名
-  userChange = e => {
-    let value = e.target.value;
-    clearTimeout(this.timer);
-    if (userLenRe.test(value) && !reD.test(value)) {
-      this.timer = setTimeout(() => {
-        clearTimeout(this.timer);
-        if (userLenRe.test(value) && !reD.test(value)) {
-          this.userName(value);
-        }
-      }, 500);
-    } else {
-      this.setState({
-        shareUserErr: "请输入正确的用户名"
-      });
-    }
+  // 隐藏分享弹框
+  sureCancel = () => {
+    this.setState({
+      modalVisible: false
+    });
   };
 
-  // 用户名接口
-  userName = value => {
-    handleFetchGet(api.userunique + value)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (res.data.user_count) {
-            this.setState({
-              shareUserErr: ""
-            });
-          } else {
-            this.setState({
-              shareUserErr: "数据库中没有该用户！"
-            });
-          }
+  // 删除共享
+  shareDel = (type, arr) => {
+    const { selectedRowKeysShare } = this.state;
+    handleFetchPatch(api.del_share, {
+      del_list: type === "single" ? arr : selectedRowKeysShare
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.shareList();
+          this.setState({
+            checkedShare: false,
+            selectedRowKeysShare: []
+          });
+        } else {
+          message.error(data.message);
         }
       })
       .catch(err => {});
   };
 
+  // 处理分享列表数据
+  processShareData = data => {
+    let shareData = [];
+    data.forEach((item, index) => {
+      shareData.push({
+        key: item.analysis_project_id,
+        analysis_project_id: (
+          <span
+            className="plot-project-id"
+            onClick={() => this.rowCell(item, index, "common")}
+          >
+            {item.analysis_project_id}
+          </span>
+        ),
+        analysis_project_name: item.analysis_project_name,
+        analysis_apply_name: item.analysis_project_class.analysis_apply_name,
+        username: item.analysis_user.username,
+        contract_id: item.contract_id,
+        iproject_id: item.iproject_id,
+        share_state: (
+          <span className={`${shareColor[item.share_state]}`}>
+            {item.share_state}
+          </span>
+        ),
+        shareState: item.share_state,
+        share_time: item.share_time,
+        operate: (
+          <Icon
+            type="delete"
+            style={{ cursor: "pointer", color: "#1890ff" }}
+            onClick={() => {
+              if (item.share_state === "分享中") {
+                message.error(`${item.share_state}不能删除！`);
+                return;
+              }
+              this.shareDel("single", [item.analysis_project_id]);
+            }}
+          />
+        )
+      });
+    });
+    this.setState({
+      shareData,
+      shareLoading: false
+    });
+  };
+  // 用户共享项目列表
+  shareList = () => {
+    this.setState({
+      shareLoading: true
+    });
+    handleFetchGet(api.share_list)
+      .then(({ data }) => {
+        this.processShareData(data.results);
+      })
+      .catch(err => {
+        this.setState({
+          shareLoading: false
+        });
+      });
+  };
+
   render() {
-    const { modalVisible, shareUserErr } = this.state;
+    const {
+      modalVisible,
+      project_id,
+      shareData,
+      shareLoading,
+      selectedRowKeysShare
+    } = this.state;
     // 设置rowSelection
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) =>
@@ -799,6 +991,15 @@ export default class AnalyseProject extends Component {
       onChange: (selectedRowKeys, selectedRows) =>
         this.onSelectChange(selectedRowKeys, selectedRows, "internal"),
       selectedRowKeys: this.state.selectedRowKeysIn
+    };
+    const rowSelectionShare = {
+      onChange: (selectedRowKeys, selectedRows) =>
+        this.onSelectChange(selectedRowKeys, selectedRows, "common"),
+      getCheckboxProps: record => ({
+        disabled: record.shareState === shareStatus.sharing,
+        shareState: record.share_state
+      }),
+      selectedRowKeys: this.state.selectedRowKeysShare
     };
     return (
       <div className="analyse-project item-wrap-common analyse-project-table">
@@ -834,7 +1035,7 @@ export default class AnalyseProject extends Component {
               }`}
               onClick={() => this.tab(0)}
             >
-              其它项目
+              共享项目
             </li>
           </ul>
           <div
@@ -844,22 +1045,6 @@ export default class AnalyseProject extends Component {
               margin: 20
             }}
           >
-            <div className={`${this.state.tab ? "hide" : ""}`}>
-              <FilterComponent
-                {...{
-                  exportAll: this.exportAll,
-                  selectArr: selectArr,
-                  selectChange: this.selectChange,
-                  inputSearch: this.inputSearch,
-                  searchChange: this.searchChange,
-                  rangeChange: this.rangeChange,
-                  search: this.state.content,
-                  range: this.state.range,
-                  select: this.state.fields,
-                  columnsCheckbox: false
-                }}
-              />
-            </div>
             <div className={`${this.state.tab ? "" : "hide"}`}>
               <FilterComponent
                 {...{
@@ -876,23 +1061,23 @@ export default class AnalyseProject extends Component {
                 }}
               />
             </div>
-          </div>
-          <div className={`content-table${this.state.tab ? " hide" : ""}`}>
-            <TableComponent
-              {...{
-                rowSelection: rowSelection,
-                columns: columns,
-                data: this.state.data,
-                loading: this.state.loading,
-                type: "ordinary",
-                handleTableChange: this.handleTableChange,
-                total: this.state.total,
-                selectedRowKeys: this.state.selectedRowKeys,
-                checkedFn: this.checkedFn,
-                checked: this.state.checked,
-                delete: this.delete
-              }}
-            />
+            {/* <div className={`${this.state.tab ? "hide" : ""}`}>
+              <FilterComponent
+                {...{
+                  exportAll: this.exportAll,
+                  selectArr: selectArr,
+                  selectChange: this.selectChange,
+                  inputSearch: this.inputSearch,
+                  searchChange: this.searchChange,
+                  rangeChange: this.rangeChange,
+                  search: this.state.content,
+                  range: this.state.range,
+                  select: this.state.fields,
+                  columnsCheckbox: false
+                }}
+              />
+              
+            </div> */}
           </div>
           <div className={`content-table${this.state.tab ? "" : " hide"}`}>
             <TableComponent
@@ -910,38 +1095,53 @@ export default class AnalyseProject extends Component {
                 delete: this.delete
               }}
             />
-            <Modal
-              visible={true}
-              title="项目分享"
-              wrapClassName="share-user"
-              visible={modalVisible}
-              onCancel={() => {
-                this.setState({
-                  modalVisible: false
-                });
+          </div>
+          <div className={`content-table${this.state.tab ? " hide" : ""}`}>
+            {/* <TableComponent
+              {...{
+                rowSelection: rowSelection,
+                columns: columns,
+                data: this.state.data,
+                loading: this.state.loading,
+                type: "ordinary",
+                handleTableChange: this.handleTableChange,
+                total: this.state.total,
+                selectedRowKeys: this.state.selectedRowKeys,
+                checkedFn: this.checkedFn,
+                checked: this.state.checked,
+                delete: this.delete
               }}
-              onOk={() => {
-                this.setState({
-                  modalVisible: false
-                });
-              }}
-            >
-              <div className="share-user-content">
-                {/* <div className="su-content-title">仅支持原始分析结果分享</div> */}
-                <div className="su-content-label">
-                  <span className="suc-label-txt">共享用户</span>
-                  <Input
-                    placeholder="请输入平台用户名"
-                    className="suc-label-input"
-                    onChange={this.userChange}
-                  />
-                  <Tooltip title="仅支持原始分析结果分享">
-                    <Icon type="question-circle" className="suc-label-icon" />
-                  </Tooltip>
-                </div>
-                <div className="share-user-error">{shareUserErr}</div>
-              </div>
-            </Modal>
+            /> */}
+            <Table
+              scroll={{ x: "100%" }}
+              columns={shareColumns}
+              dataSource={shareData}
+              loading={shareLoading}
+              pagination={false}
+              rowSelection={rowSelectionShare}
+            />
+            <div style={{ marginTop: 70, marginLeft: -9 }}>
+              <DelAllComponent
+                {...{
+                  data: shareData,
+                  selectedRowKeys: selectedRowKeysShare,
+                  type: "common",
+                  checkedFn: this.checkedFn,
+                  checked: this.state.checkedShare,
+                  delete: this.shareDel
+                }}
+              />
+            </div>
+            {modalVisible ? (
+              <ShareProject
+                id={project_id}
+                visible={modalVisible}
+                sureCancel={this.sureCancel}
+                {...this.props}
+              />
+            ) : (
+              ""
+            )}
           </div>
         </div>
       </div>
