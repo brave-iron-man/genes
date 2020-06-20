@@ -276,6 +276,7 @@ class HeatMapPlot extends Component {
           return d;
         });
         this.state.margin.right = max_length * 10 + 100;
+        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             ...param,
@@ -298,8 +299,9 @@ class HeatMapPlot extends Component {
             uniqueArr: data.uniqueArr,
             max_length: max_length,
             renameArr: data.xLabel,
-            show_group: data.groupArr.length == 0 ? "0" : "1",
-            is_group: data.groupArr.length == 0 ? true : false
+            chartParam: chartParam,
+            is_group: dataJson.group.length == 0 ? true : false,
+            groupHeight: dataJson.group.length == 0 ? -2 : 20
           },
           () => {
             this.resizeChange();
@@ -417,6 +419,8 @@ class HeatMapPlot extends Component {
           return d;
         });
         this.state.margin.right = max_length * 10 + 100;
+        let chartParam = this.state.chartParam;
+        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             yLines: data.yLabel,
@@ -428,9 +432,9 @@ class HeatMapPlot extends Component {
             uniqueArr: data.uniqueArr,
             max_length: max_length,
             renameArr: data.xLabel,
-            show_group: data.groupArr.length == 0 ? "0" : "1",
-            is_group: data.groupArr.length == 0 ? true : false,
-
+            chartParam: chartParam,
+            is_group: dataJson.group.length == 0 ? true : false,
+            groupHeight: dataJson.group.length == 0 ? -2 : 20,
             dataSource: data1.data,
             columns: data1.columns,
             dataSource2: data2.data,
@@ -592,6 +596,8 @@ class HeatMapPlot extends Component {
         });
         this.state.margin.right = max_length * 10 + 100;
         this.chartOpen = true;
+        let chartParam = this.state.chartParam;
+        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             yLines: data.yLabel,
@@ -603,8 +609,9 @@ class HeatMapPlot extends Component {
             uniqueArr: data.uniqueArr,
             max_length: max_length,
             renameArr: data.xLabel,
-            show_group: data.groupArr.length == 0 ? "0" : "1",
-            is_group: data.groupArr.length == 0 ? true : false,
+            chartParam: chartParam,
+            is_group: dataJson.group.length == 0 ? true : false,
+            groupHeight: dataJson.group.length == 0 ? -2 : 20,
             plotTitle: "交互热图",
             submitState: 1,
             tab: 1
