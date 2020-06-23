@@ -1442,7 +1442,7 @@ class PrintPreview extends Component {
                     </p>
                     <div className="image-container">
                       <img
-                        src={require("../../image/result.9b78c5ac.png")}
+                        src={require("../../image/result.png")}
                         alt=""
                       />
                     </div>
