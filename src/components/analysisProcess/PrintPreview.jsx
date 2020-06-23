@@ -1,8 +1,17 @@
 import React, { Component } from "react";
 import { Collapse, Icon, Table, message } from "antd";
-import { dataReorganization } from "../../utils/tableMethods";
+import { dataReorganization, formatDate } from "../../utils/tableMethods";
 import "../../style/printPreview";
-import { handleFetchGet } from "../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPostJson,
+  handleFetchPut,
+  handleFetchDelete
+} from "../../request/request";
+import api from "../../fetch/manageApi";
+import processApi from "../../fetch/processApi";
+import { IconFont } from "../common/IconFontComponent";
+import { history } from "../../App";
 
 const { Panel } = Collapse;
 const customPanelStyle = {
@@ -15,6 +24,297 @@ const customPanelStyle = {
   width: "99%"
 };
 
+const icon_style = {
+  fontSize: "15px",
+  color: "#ffffff",
+  marginRight: "5px"
+};
+
+const icon_style_title = {
+  fontSize: "15px",
+  color: "#44535B",
+  marginLeft: "10px",
+  cursor: "pointer"
+};
+
+const columns1 = [
+  {
+    title: "指数名称",
+    dataIndex: "name"
+  },
+  {
+    title: "计算方法",
+    dataIndex: "methods"
+  },
+  {
+    title: "数值含义",
+    dataIndex: "contents",
+    render: (value, row, index) => {
+      const obj = {
+        children: value,
+        props: {}
+      };
+      if (index === 0) {
+        obj.props.rowSpan = 2;
+      }
+      if (index === 1) {
+        obj.props.rowSpan = 0;
+      }
+      if (index === 2) {
+        obj.props.rowSpan = 2;
+      }
+      if (index === 3) {
+        obj.props.rowSpan = 0;
+      }
+
+      return obj;
+    }
+  }
+];
+
+const columns2 = [
+  {
+    title: "指数名称",
+    dataIndex: "name",
+    width: "200px"
+  },
+  {
+    title: "计算方法",
+    dataIndex: "methods"
+  },
+  {
+    title: "适用情况",
+    dataIndex: "contents"
+  }
+];
+
+const columns3 = [
+  {
+    title: "",
+    dataIndex: "tips",
+    render: (value, row, index) => {
+      const obj = {
+        children: value,
+        props: {}
+      };
+      if (index === 0) {
+        obj.props.rowSpan = 4;
+      }
+      if (index !== 0 && index !== 4) {
+        obj.props.rowSpan = 0;
+      }
+      if (index === 4) {
+        obj.props.rowSpan = 10;
+      }
+      return obj;
+    }
+  },
+  {
+    title: "拓扑学指数(Li, 2019)",
+    dataIndex: "name"
+  },
+  {
+    title: "描述",
+    dataIndex: "methods"
+  },
+  {
+    title: "使用的igraph函数",
+    dataIndex: "contents"
+  }
+];
+
+const dataSource1 = [
+  {
+    key: "1",
+    name: "Chao1丰富度估计指数(The Chao1 estimator)",
+    methods:
+      "由Chao首先提出，通过计算群落中只检测到1次和2次的ASV/OTU数(即“Singleton”和“Doubleton”)，估计群落中实际存在的物种数。",
+    contents: "Chao1指数和Observed species指数越大，表明群落的丰富度越高。"
+  },
+  {
+    key: "2",
+    name: "Observed species指数(Observed species richness, Observed OTUs)",
+    methods:
+      "通过计算群落中不同的物种、ASVs或OTUs的个数来指示群落中物种的丰富度",
+    contents: ""
+  },
+  {
+    key: "3",
+    name:
+      "Shannon多样性指数(Shannon diversity index, Shannon-Wiener diversity index H`)",
+    methods: "综合考虑了群落的丰富度和均匀度。",
+    contents:
+      "Shannon指数/Simpson指数值越高，表明群落的多样性越高。Shannon指数对群落的丰富度以及稀有ASV/OTU更敏感，更适用于复杂群落；而Simpson指数对均匀度和群落中的优势ASV/OTU更敏感，更适用于简单群落。"
+  },
+  {
+    key: "4",
+    name: "Simpson 多样性指数(The Simpson index)",
+    methods:
+      "通过计算群落中随机取样的两个个体(序列)属于不同物种(ASV/OTU)的概率，来评价群落多样性的常用指数。Simpson指数值越高，表明群落多样性越高。",
+    contents: ""
+  },
+  {
+    key: "5",
+    name: "Faith’s PD指数(Faith’s Phylogenetic Diversity)",
+    methods:
+      "通过计算样本中的ASV/OTU代表序列在其构建的进化树中所占的进化枝的全长来评价群落的遗传多样性程度。需要注意的是，该指数的计算需要基于进化树文件",
+    contents:
+      "当增加一个新的ASV/OTU到群落中，若这个ASV/OTU与群落中的另一物种亲缘关系相近，则Faith’s PD指数增加不大，但如果这个ASV/OTU与群落中的其他物种的亲缘关系都很远，那么此时Faith’s PD将显著增大。"
+  },
+  {
+    key: "6",
+    name: "Pielou’s evenness指数(Pielou’s Evenness index J`)",
+    methods:
+      "通过将香浓指数H`除以总物种数(总ASV/OTU数)的ln值，以去除香浓指数的丰富度效应，来强调群落的均匀度。",
+    contents: "Pielou’s evenness指数越高表明群落越均匀。"
+  },
+  {
+    key: "7",
+    name: "Good’s coverage指数(Good’s nonparametric Coverage estimator)",
+    methods:
+      "是计算群落中非singleton的物种(ASV/OTU)占所有物种的比例，以此来评估测序对群落中物种的覆盖度。",
+    contents:
+      "Good’s coverage指数越高，则样本中未被检测出的物种所占的比例越少。"
+  }
+];
+const dataSource2 = [
+  {
+    key: "1",
+    name: "Jaccard distance",
+    methods:
+      "通过计算两个样本间非共有物种在所有物种中的比例，强调物种的有无，但不关注物种的丰度。",
+    contents:
+      "对于本身环境差异非常巨大的生境，其中的微生物种类之间往往差异巨大，此时可以考虑采用非加权的距离计算方法；同时，如果不强调微生物之间的进化距离，比如进化距离更大并不意味着功能上差异更大，此时可以考虑采用Jaccard距离。"
+  },
+  {
+    key: "2",
+    name: "Bray-Curtis distance",
+    methods:
+      "采用加权的计算方法，它通过计算两个样本间各物种丰度差值的绝对值之和与其总丰度的比值，不仅考虑物种的有无，还考虑了物种的丰度差异。",
+    contents:
+      "对于环境梯度/实验处理引起的微生物群落差异，往往主要是微生物丰度的消长变化，此时可以考虑采用加权的距离计算方法；同时，如果不强调微生物之间的进化距离，比如进化距离更大并不意味着功能上差异更大，此时可以考虑采用Bray-Curtis距离。"
+  },
+  {
+    key: "3",
+    name: "unweighted UniFrac distance",
+    methods:
+      "在考虑物种的有无的同时考虑群落成员之间是否存在系统发育亲缘关系；它计算两个样本间非共有的进化枝长度占总进化枝长度的比例，以反映样本间的进化距离差异。",
+    contents:
+      "对于本身环境差异非常巨大的生境，其中的微生物种类之间往往差异巨大，此时可以考虑采用非加权的距离计算方法；同时，如果强调微生物之间的进化关系，可以考虑采用unweighted UniFrac距离。"
+  },
+  {
+    key: "4",
+    name: "weighted UniFrac distance",
+    methods:
+      "在unweighted UniFrac的基础上，同时考虑物种丰度的差异；它通过给每个进化枝增加丰度权重，从而以定量的方式更全面地反映群落样本之间的差异程度。",
+    contents:
+      "对于环境梯度/实验处理引起的微生物群落差异，往往主要是微生物丰度的消长变化，此时可以考虑采用加权的距离计算方法；同时，如果强调微生物之间的进化关系，可以考虑采用weighted UniFrac距离。"
+  }
+];
+const dataSource3 = [
+  {
+    key: "1",
+    tips: "节点水平",
+    name: "Betweenness centrality",
+    methods: "通过目标节点的节点间最短路径的数量。",
+    contents: "centr_betw(network)$resUniFrac距离。"
+  },
+  {
+    key: "2",
+    tips: "",
+    name: "Closeness centrality",
+    methods: "目标节点与所有其他节点的平均距离的倒数。",
+    contents: "centr_clo(network)$res"
+  },
+  {
+    key: "3",
+    tips: "",
+    name: "Degree",
+    methods: "目标节点的相连节点数。",
+    contents: "degree(network)"
+  },
+  {
+    key: "4",
+    tips: "",
+    name: "Transitivity",
+    methods: "目标节点的相邻节点之间相连的概率，也称为聚类系数。",
+    contents: "transitivity(network, type = 'weighted')"
+  },
+  {
+    key: "5",
+    tips: "图形水平",
+    name: "Average nearest neighbor degree",
+    methods: "目标网络中所有节点的相邻节点的平均度的均值",
+    contents: "mean(knn(network)$knn)"
+  },
+  {
+    key: "6",
+    tips: "",
+    name: "Average path lenghth",
+    methods:
+      "网络中所有最短路径的长度之和。最短路径是指任意两个节点之间含有最少边的路径，其长度为边的数目，该路径可以不只一条，但只计算一次。",
+    contents: "mean_distance(network, directed = F)"
+  },
+  {
+    key: "7",
+    tips: "",
+    name: "Betweenness centrality",
+    methods:
+      "基于目标网络中所有节点水平值计算的图水平Betweenness centrality值。",
+    contents: "centr_betw(network)$centralization"
+  },
+  {
+    key: "8",
+    tips: "",
+    name: "Closeness centrality",
+    methods: "基于目标网络中所有节点水平值计算的图水平Closeness centrality值。",
+    contents: "centr_clo(network)$centralization"
+  },
+  {
+    key: "9",
+    tips: "",
+    name: "Degree assortativity",
+    methods: "基于节点Degree值计算的目标网络皮尔森相关系数",
+    contents: "assortativity_degree(network, directed = F)"
+  },
+  {
+    key: "10",
+    tips: "",
+    name: "Degree centralization",
+    methods:
+      "基于目标网络中所有节点Degree值计算的图水平Degree centralization值。",
+    contents: "centr_degree(network, normalized = F)$centralization"
+  },
+  {
+    key: "11",
+    tips: "",
+    name: "Density",
+    methods: "目标网络中边数目与潜在最大边数目的比值",
+    contents: "edge_density(network)"
+  },
+  {
+    key: "12",
+    tips: "",
+    name: "Transitivity",
+    methods: "所有节点的Transitivity的平均值",
+    contents: "transitivity(network, type='global')"
+  },
+  {
+    key: "13",
+    tips: "",
+    name: "Number of vertice",
+    methods: "目标网络中的节点数目",
+    contents: "vcount(network)"
+  },
+  {
+    key: "14",
+    tips: "",
+    name: "Number of edge",
+    methods: "目标网络中的边的数目",
+    contents: "ecount(network)"
+  }
+];
+
 class PrintPreview extends Component {
   constructor(props) {
     super(props);
@@ -22,27 +322,35 @@ class PrintPreview extends Component {
       first_data: [
         {
           name: "项目编号",
-          detail: "PJXXXXXX"
+          detail: ""
+        },
+        {
+          name: "合同号",
+          detail: ""
+        },
+        {
+          name: "开题单号",
+          detail: ""
         },
         {
           name: "项目名称",
-          detail: "qwssahsah"
+          detail: ""
         },
         {
           name: "项目类别",
-          detail: "微生物群落多样性组成谱研究"
+          detail: ""
         },
         {
           name: "项目描述",
-          detail: "土壤微生物多样性分析"
+          detail: ""
         },
         {
           name: "项目类型",
-          detail: "标准生物信息分析"
+          detail: ""
         },
         {
           name: "完成日期",
-          detail: "2019-01-05"
+          detail: ""
         }
       ],
       projectColumns: [
@@ -52,7 +360,22 @@ class PrintPreview extends Component {
         },
         {
           title: "detail",
-          dataIndex: "detail"
+          dataIndex: "detail",
+          render: (text, record) => {
+            if (record.other) {
+              if (record.detail.methods) {
+                return (
+                  <div className="render-tip" style={{ width: "100px" }}>
+                    <div>{record.detail.methods}</div>
+                  </div>
+                );
+              } else {
+                return <span></span>;
+              }
+            } else {
+              return <span>{text}</span>;
+            }
+          }
         }
       ],
       titleData: [
@@ -272,6 +595,27 @@ class PrintPreview extends Component {
               color: "rgba(0, 0, 0, 0.6)"
             }
           ]
+        },
+        {
+          title: "2.8 附录",
+          key: "eighth_node",
+          children: [
+            {
+              title: "文档结构",
+              key: "eighth_node_one",
+              color: "rgba(0, 0, 0, 0.6)"
+            },
+            {
+              title: "附表",
+              key: "eighth_node_two",
+              color: "rgba(0, 0, 0, 0.6)"
+            },
+            {
+              title: "参考文献",
+              key: "eighth_node_three",
+              color: "rgba(0, 0, 0, 0.6)"
+            }
+          ]
         }
       ],
       sequential_denoising_table: [],
@@ -318,13 +662,356 @@ class PrintPreview extends Component {
       fun_pcoa_img: [],
       path_stats_img: [],
       path_comparison_img: [],
-      path2taxa_img: []
+      path2taxa_img: [],
+      type: "",
+      project_id: "",
+      download_loading: false,
+      referenceList: [
+        {
+          key: "1",
+          detail:
+            "[1] Anderson, M.J., and Willis, T.J. (2003). Canonical analysis of principal coordinates: a useful method of constrained ordination for ecology. Ecology 84, 511-525."
+        },
+        {
+          key: "2",
+          detail:
+            "[2] Anderson, M.J., Ellingsen, K.E. and McArdle, B.H. (2006) Multivariate dispersion as a measure of beta diversity. Ecology Letters 9, 683-693."
+        },
+        {
+          key: "3",
+          detail:
+            "[3] Anderson, M.J., Walsh, D.C.I. (2013) Permanova, anosim, and the mantel test in the face of heterogeneous dispersions: what null hypothesis are you testing? Ecological Monographs 83(4), 557-574."
+        },
+        {
+          key: "4",
+          detail:
+            "[4] Asnicar, F., Weingart, G., Tickle, T.L., Huttenhower, C., and Segata, N. (2015). Compact graphical representation of phylogenetic data and metadata with GraPhlAn. Peerj 3."
+        },
+        {
+          key: "5",
+          detail:
+            "[5] Bastian M., Heymann S., Jacomy M. (2009). Gephi: an open source software for exploring and manipulating networks. International AAAI Conference on Weblogs and Social Media."
+        },
+        {
+          key: "6",
+          detail:
+            "[6] Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. Journal of the Royal Statistical Society Series B (Methodological), 57(1), 289-300."
+        },
+        {
+          key: "7",
+          detail:
+            "[7] Blaxter, M., Mann, J., Chapman, T., Thomas, F., Whitton, C., Floyd, R., and Abebe, E. (2005). Defining operational taxonomic units using DNA barcode data. Philos Trans R Soc B-Biol Sci 360, 1935-1943."
+        },
+        {
+          key: "8",
+          detail:
+            "[8] Bokulich, N.A., Subramanian, S., Faith, J.J., Gevers, D., Gordon, J.I., Knight, R., Mills, D.A., and Caporaso, J.G. (2013). Quality-filtering vastly improves diversity estimates from Illumina amplicon sequencing. Nat Methods 10, 57-U11."
+        },
+        {
+          key: "9",
+          detail:
+            "[9] Bokulich, N. A. , Kaehler, B. D. , Ram, R. J. , Matthew, D. , Evan, B. , & Rob, K. , et al. (2018). Optimizing taxonomic classification of marker-gene amplicon sequences with qiime 2’s q2-feature-classifier plugin. Microbiome, 6(1), 90-."
+        },
+        {
+          key: "10",
+          detail:
+            "[10] Bray, J. R., & Curtis, J. T. (1957). An ordination of the upland forest communities of southern wisconsin. Ecological Monographs, 27."
+        },
+        {
+          key: "11",
+          detail:
+            "[11] Breiman, L. (2001). Random forests. Mach Learn 45, 5-32."
+        },
+        {
+          key: "12",
+          detail:
+            "[12] Callahan, B. J., Mcmurdie, P. J., Rosen, M. J., Han, A. W., Johnson, A. J., & Holmes, S. P. (2016). Dada2: high-resolution sample inference from illumina amplicon data. Nature Methods, 13(7), 581-583."
+        },
+        {
+          key: "13",
+          detail:
+            "[13] Caporaso, J.G., Kuczynski, J., Stombaugh, J., Bittinger, K., Bushman, F.D., Costello, E.K., Fierer, N., Pena, A.G., Goodrich, J.K., Gordon, J.I., et al. (2010). QIIME allows analysis of high-throughput community sequencing data. Nat Methods 7, 335-336."
+        },
+        {
+          key: "14",
+          detail:
+            "[14] Caspi, R., Altman, T., Billington, R., Dreher, K., Foerster, H., & Fulcher, C. A., et al. (2008). The metacyc database of metabolic pathways and enzymes and the biocyc collection of pathway/genome databases. Nucleic Acids Research 40(Database issue), D742."
+        },
+        {
+          key: "15",
+          detail:
+            "[15] Chao, A. (1984). Nonparametric Estimation of the Number of Classes in a Population. Scandinavian Journal of Statistics 11, 265-270."
+        },
+        {
+          key: "16",
+          detail:
+            "[16] Chao, A., and Shen, T.J. (2004). Nonparametric prediction in species sampling. J Agric Biol Environ Stat 9, 253-269."
+        },
+        {
+          key: "17",
+          detail:
+            "[17] Chao, A., and Yang, M.C.K. (1993). Stopping rules and estimation for recapture debugging with unequal failure rates. Biometrika 80, 193-201."
+        },
+        {
+          key: "18",
+          detail:
+            "[18] Clarke, K.R. (1993). Non-parametric multivariate analyses of changes in community structure. Australian Journal of Ecology 18, 117-143."
+        },
+        {
+          key: "19",
+          detail:
+            "[19] Cole, J.R., Wang, Q., Cardenas, E., Fish, J., Chai, B., Farris, R.J., Kulam-Syed-Mohideen, A.S., McGarrell, D.M., Marsh, T., Garrity, G.M., et al. (2009). The Ribosomal Database Project: improved alignments and new tools for rRNA analysis. Nucleic Acids Res 37, D141-D145."
+        },
+        {
+          key: "20",
+          detail:
+            "[20] Deng, Y., Jiang, Y. H., Yang, Y., He, Z., Luo, F., and Zhou, J. (2012). Molecular ecological network analyses. BMC Bioinformatics 13(1), 113-."
+        },
+        {
+          key: "21",
+          detail:
+            "[21] DeSantis, T.Z., Hugenholtz, P., Larsen, N., Rojas, M., Brodie, E.L., Keller, K., Huber, T., Dalevi, D., Hu, P., and Andersen, G.L. (2006). Greengenes, a chimera-checked 16S rRNA gene database and workbench compatible with ARB. Appl Environ Microbiol 72, 5069-5072."
+        },
+        {
+          key: "22",
+          detail:
+            "[22] Edgar, R.C. (2010). Search and clustering orders of magnitude faster than BLAST. Bioinformatics 26, 2460-2461."
+        },
+        {
+          key: "23",
+          detail:
+            "[23] Edgar, R.C., Haas, B.J., Clemente, J.C., Quince, C., and Knight, R. (2011). UCHIME improves sensitivity and speed of chimera detection. Bioinformatics 27, 2194-2200."
+        },
+        {
+          key: "24",
+          detail:
+            "[24] Franzosa, E.A., McIver, L.J., Rahnavard G., Thompson, L.R. Schirmer, M., Weingart, G., Lipson, K.S., Knight, R., Caporaso,J.G., Segata, N. & Huttenhower C. (2018). Species-level functional profiling of metagenomes and metatranscriptomes. Nature Methods 15, 962–968."
+        },
+        {
+          key: "25",
+          detail:
+            "[25] Faith, D. P. (1992). Conservation evaluation and phylogenetic diversity. Biological Conservation 61, 1-10."
+        },
+        {
+          key: "26",
+          detail:
+            "[26] Faust, K., and Raes, J. (2012). Microbial interactions: from networks to models. Nat Rev Microbiol 10, 538-550."
+        },
+        {
+          key: "27",
+          detail:
+            "[27] Douglas, G.M., Maffei, V.J., Zaneveld, J.R., Yurgel, S.N., Brown, J.R., Taylor, C.M., Huttenhower, C. & Langille, M.G.I. (2020). PICRUSt2 for prediction of metagenome functions. Nature Biotechnology 38, 685–688."
+        },
+        {
+          key: "28",
+          detail:
+            "[28] Good, I. J. (1958). The population frequency of species and theestimation of the population parameters. Biometrics 40, 237-246."
+        },
+        {
+          key: "29",
+          detail:
+            "[29] Hamilton, N. (2016). ggtern: An Extension to 'ggplot2', for the Creation of Ternary Diagrams."
+        },
+        {
+          key: "30",
+          detail:
+            "[30] Heck, K.L., van Belle, G., and Simberloff, D. (1975). Explicit Calculation of the Rarefaction Diversity Measurement and the Determination of Sufficient Sample Size. Ecology 56, 1459-1461."
+        },
+        {
+          key: "31",
+          detail:
+            "[31] Huson, D.H., Mitra, S., Ruscheweyh, H.-J., Weber, N., and Schuster, S.C. (2011). Integrative analysis of environmental sequences using MEGAN4. Genome Res 21, 1552-1560."
+        },
+        {
+          key: "32",
+          detail:
+            "[32] Jaccard, P. (1908). Nouvelles recherches sur la distribution florale. Bulletin de la Societe Vaudoise des Sciences Naturelles 44, 223-270."
+        },
+        {
+          key: "33",
+          detail:
+            "[33] Katoh, & K. (2002). Mafft: a novel method for rapid multiple sequence alignment based on fast fourier transform. Nucleic Acids Research, 30(14), 3059-3066."
+        },
+        {
+          key: "34",
+          detail:
+            "[34] Kemp, P.F., and Aller, J.Y. (2004). Bacterial diversity in aquatic and other environments: what 16S rDNA libraries can tell us. FEMS Microbiol Ecol 47, 161-177."
+        },
+        {
+          key: "35",
+          detail:
+            "[35] Koljalg, U., Nilsson, R.H., Abarenkov, K., Tedersoo, L., Taylor, A.F.S., Bahram, M., Bates, S.T., Bruns, T.D., Bengtsson-Palme, J., Callaghan, T.M., et al. (2013). Towards a unified paradigm for sequence-based identification of fungi. Molecular Ecology 22, 5271-5277."
+        },
+        {
+          key: "36",
+          detail:
+            "[36] Langille, M.G.I., Zaneveld, J., Caporaso, J.G., McDonald, D., Knights, D., Reyes, J.A., Clemente, J.C., Burkepile, D.E., Thurber, R.L.V., Knight, R., et al. (2013). Predictive functional profiling of microbial communities using 16S rRNA marker gene sequences. Nature Biotechnology 31, 814-+."
+        },
+        {
+          key: "37",
+          detail:
+            "[37] Legendre, P. & Legendre, L. (1998). Numerical ecology (second edition)."
+        },
+        {
+          key: "38",
+          detail:
+            "[38] Ley, R.E., Hamady, M., Lozupone, C., Turnbaugh, P.J., Ramey, R.R., Bircher, J.S., Schlegel, M.L., Tucker, T.A., Schrenzel, M.D., Knight, R., et al. (2008a). Evolution of mammals and their gut microbes. Science 320, 1647-1651."
+        },
+        {
+          key: "39",
+          detail:
+            "[39] Ley, R.E., Lozupone, C.A., Hamady, M., Knight, R., and Gordon, J.I. (2008b). Worlds within worlds: evolution of the vertebrate gut microbiota. Nat Rev Microbiol 6, 776-788."
+        },
+        {
+          key: "40",
+          detail:
+            "[40] Li H.Y., (2019). The Biodiversity of Paddy Soil Microbial Community and its Correlations with the Chemodiversity of Dissolved Organic Matter across Typical Regions in China. Ph.D. Dissertation. Zhejiang: Zhejiang University."
+        },
+        {
+          key: "41",
+          detail:
+            "[41] Liaw, A., and Wiener, M. (2002). Classification and regression by randomForest. R News 2, 18-22."
+        },
+        {
+          key: "42",
+          detail:
+            "[42] Stilianos L., and Michael D., (2018). Efficient comparative phylogenetics on large trees. Bioinformatics, 34, Issue 6(34), 1053–1055."
+        },
+        {
+          key: "43",
+          detail:
+            "[43] Lozupone, C., & Knight, R. (2005). UniFrac: a new phylogenetic method for comparing microbial communities. Applied and Environmental Microbiology, 71(12), 8228-8235."
+        },
+        {
+          key: "44",
+          detail:
+            "[44] Lozupone, C.A., Hamady, M., Kelley, S.T., and Knight, R. (2007). Quantitative and qualitative beta diversity measures lead to different insights into factors that structure microbial communities. Appl Environ Microbiol 73, 1576-1585."
+        },
+        {
+          key: "45",
+          detail:
+            "[45] Magoc, T., and Salzberg, S.L. (2011). FLASH: fast length adjustment of short reads to improve genome assemblies. Bioinformatics 27, 2957-2963."
+        },
+        {
+          key: "46",
+          detail:
+            "[46] Mahadevan, S., Shah, S.L., Marrie, T.J., and Slupsky, C.M. (2008). Analysis of metabolomic data using support vector machines. Analytical Chemistry 80(19), 7562-7570."
+        },
+        {
+          key: "47",
+          detail:
+            "[47] McArdle, B.H., and Anderson, M.J. (2001). Fitting multivariate models to community data: a comment on distance-based redundancy analysis. Ecology 82, 290-297."
+        },
+        {
+          key: "48",
+          detail:
+            "[48] Muegge, B.D., Kuczynski, J., Knights, D., Clemente, J.C., Gonzalez, A., Fontana, L., Henrissat, B., Knight, R., and Gordon, J.I. (2011). Diet drives convergence in gut microbiome functions across mammalian phylogeny and within humans. Science 332, 970-974."
+        },
+        {
+          key: "49",
+          detail:
+            "[49] Nilsson, R. H. , Ryberg, M. , Kristiansson, E. , Abarenkov, K. , Larsson, K. H. , & Urmas Kõljalg. (2006). Taxonomic reliability of DNA sequences in public sequence databases: a fungal perspective. PLOS ONE, 1."
+        },
+        {
+          key: "50",
+          detail:
+            "[50] Ondov, B.D., Bergman, N.H., and Phillippy, A.M. (2011). Interactive metagenomic visualization in a Web browser. Bmc Bioinformatics 12."
+        },
+        {
+          key: "51",
+          detail:
+            "[51] Pielou, E. C. (1966). The measurement of diversity in different types of biological collections. Journal of Theoretical Biology 13, 131-144."
+        },
+        {
+          key: "52",
+          detail:
+            "[52] Price, M.N., Dehal, P.S., and Arkin, A.P. (2009). FastTree: computing large minimum evolution trees with profiles instead of a distance matrix. Mol Biol Evol 26, 1641-1650."
+        },
+        {
+          key: "53",
+          detail:
+            "[53] Quast, C., Pruesse, E., Yilmaz, P., Gerken, J., Schweer, T., Yarza, P., Peplies, J., and Gloeckner, F.O. (2013). The SILVA ribosomal RNA gene database project: improved data processing and web-based tools. Nucleic Acids Res 41, D590-D596."
+        },
+        {
+          key: "54",
+          detail:
+            "[54] Ramette, A. (2007). Multivariate analyses in microbial ecology. FEMS Microbiol Ecol 62, 142-160"
+        },
+        {
+          key: "55",
+          detail:
+            "[55] Rognes, T., Flouri, T., Nichols, B., Quince, C., & Mahé, F. (2016). Vsearch: a versatile open source tool for metagenomics. Peerj, 4(10)."
+        },
+        {
+          key: "56",
+          detail:
+            "[56] Schloss, P.D., Westcott, S.L., Ryabin, T., Hall, J.R., Hartmann, M., Hollister, E.B., Lesniewski, R.A., Oakley, B.B., Parks, D.H., Robinson, C.J., et al. (2009). Introducing mothur: Open-Source, Platform-Independent, Community-Supported Software for Describing and Comparing Microbial Communities. Appl Environ Microbiol 75, 7537-7541."
+        },
+        {
+          key: "57",
+          detail:
+            "[57] Segata, N., Izard, J., Waldron, L., Gevers, D., Miropolsky, L., Garrett, W.S., and Huttenhower, C. (2011). Metagenomic biomarker discovery and explanation. Genome Biol 12."
+        },
+        {
+          key: "58",
+          detail:
+            "[58] Shannon, C.E. (1948a). A mathematical theory of communication. The Bell System Technical Journal 27, 379-423."
+        },
+        {
+          key: "59",
+          detail:
+            "[59] Shannon, C.E. (1948b). A mathematical theory of communication. The Bell System Technical Journal 27, 623-656. "
+        },
+        {
+          key: "60",
+          detail:
+            "[60] Shannon, P., Markiel, A., Ozier, O., Baliga, N.S., Wang, J.T., Ramage, D., Amin, N., Schwikowski, B., and Ideker, T. (2003). Cytoscape: A Software Environment for Integrated Models of Biomolecular Interaction Networks. Genome Res 13, 2498-2504. "
+        },
+        {
+          key: "61",
+          detail:
+            "[61] Simpson, E.H. (1949). Measurement of Diversity. Nature 163, 688."
+        },
+        {
+          key: "62",
+          detail:
+            "[62] Warton, D.I., Wright, S.T., and Wang, Y. (2012). Distance-based multivariate analyses confound location and dispersion effects. Methods in Ecology and Evolution 3, 89-101."
+        },
+        {
+          key: "63",
+          detail:
+            "[63] White, J.R., Nagarajan, N., and Pop, M. (2009). Statistical Methods for Detecting Differentially Abundant Features in Clinical Metagenomic Samples. PLoS Comput Biol 5."
+        },
+        {
+          key: "64",
+          detail:
+            "[64] Whittaker, R. H. (1960). Vegetation of the siskiyou mountains, oregon and california. Ecological Monographs, 30(4), 279-338."
+        },
+        {
+          key: "65",
+          detail:
+            "[65] Whittaker, R. H. (1972). Evolution and measurement of species diversity. Taxon, 21(2-3), 213-251."
+        },
+        {
+          key: "66",
+          detail:
+            "[66] Yatsunenko, T., Rey, F.E., Manary, M.J., Trehan, I., Dominguez-Bello, M.G., Contreras, M., Magris, M., Hidalgo, G., Baldassano, R.N., Anokhin, A.P., et al. (2012). Human gut microbiome viewed across age and geography. Nature 486, 222-227."
+        },
+        {
+          key: "67",
+          detail:
+            "[67] Ye, Y., and Doak, T.G. (2009). A parsimony approach to biological pathway reconstruction/inference for genomes and metagenomes. Plos Computational Biology 5(8), e1000465."
+        },
+        {
+          key: "68",
+          detail:
+            "[68] Zgadzaj, R., Garridooter, R., Jensen, D. B., Koprivova, A., Schulzelefert, P., & Radutoiu, S. (2016). Root nodule symbiosis in lotus japonicus drives the establishment of distinctive rhizosphere, root, and nodule bacterial communities. Proc Natl Acad Sci USA, 113(49)."
+        }
+      ]
     };
   }
 
   componentDidMount() {
-    document.title = "报告";
-
     var hiddenProperty =
       "hidden" in document
         ? "hidden"
@@ -353,13 +1040,7 @@ class PrintPreview extends Component {
     /***
      *
      *
-     *
-     *
-     *
-     *
-     *
-     *
-     * **/
+     ***/
     const that = this;
     window.onscroll = function () {
       that.scrollHandle();
@@ -370,13 +1051,53 @@ class PrintPreview extends Component {
       nodeListId.push(item.getAttribute("id"));
     });
     this.state.nodeListId = nodeListId;
+    this.state.type = location.search.split("&")[1].split("=")[1];
+    this.state.project_id = location.search.split("&")[0].split("=")[1];
+
+    handleFetchPostJson(
+      this.state.type === "technique"
+        ? api.project_info
+        : this.state.type === "inner"
+        ? api.user_inner
+        : processApi.projectOverviewApi,
+      { project_id: this.state.project_id, type: this.state.type }
+    ).then(res => {
+      // 新增技术云分析的sample_data和para_info可能无数据
+      if (res.data && res.data.para_info && res.data.code === 2000) {
+        let first_data = this.state.first_data,
+          para_info = res.data.para_info,
+          project_info = res.data.project_info;
+        first_data[0]["detail"] = project_info.project_id;
+        first_data[1]["detail"] = project_info.contract_id;
+        first_data[2]["detail"] = project_info.iproject_id;
+        first_data[3]["detail"] = project_info.project_name;
+        first_data[4]["detail"] = project_info.project_class;
+        first_data[5]["detail"] = project_info.project_description;
+        first_data[6]["detail"] = project_info.project_type;
+        first_data[7]["detail"] = project_info.project_endtime
+          ? formatDate(new Date(project_info.project_endtime))
+          : "--";
+        this.setState({
+          first_data: first_data
+        });
+      } else {
+        message.error(
+          res.data.code === 2000 ? "暂无项目相关信息！" : res.data.message
+        );
+      }
+    });
 
     handleFetchGet(
-      `reports/${location.search}&user_name=${localStorage.getItem("userName")}`
+      `reports/${
+        location.search.split("&")[0]
+      }&user_name=${localStorage.getItem("userName")}`
     ).then(res => {
       if (res.data.code === 2000) {
         let dataSource = res.data.data;
-        let sequential_denoising = dataReorganization([], false);
+        let sequential_denoising = dataReorganization(
+          dataSource["1_seq_process"]["1.1_denoise"].table_data || [],
+          false
+        );
         let seq_length = dataReorganization(
           dataSource["1_seq_process"]["1.2_seq_length"].table_data || [],
           false
@@ -406,53 +1127,55 @@ class PrintPreview extends Component {
           false
         );
         /**
-         *  
-         * 
-         * 
+         *
+         *
+         *
 
       * **/
         let seq_process = dataSource["1_seq_process"];
-        let seq_length_img = seq_process["1.2_seq_length"].image_list;
-        let annotate_img = seq_process["1.3_annotate"].image_list;
+        let seq_length_img = seq_process["1.2_seq_length"].image_list || [];
+        let annotate_img = seq_process["1.3_annotate"].image_list || [];
 
         let composition = dataSource["2_composition"];
-        let taxa_stats_img = composition["2.1_taxa_stats"].image_list,
-          taxa_composition_img = composition["2.2_taxa_composition"].image_list,
-          taxa_tree_img = composition["2.3_taxa_tree"].image_list,
+        let taxa_stats_img = composition["2.1_taxa_stats"].image_list || [],
+          taxa_composition_img =
+            composition["2.2_taxa_composition"].image_list || [],
+          taxa_tree_img = composition["2.3_taxa_tree"].image_list || [],
           phylogenetic_tree_img =
-            composition["2.4_phylogenetic_tree"].image_list;
+            composition["2.4_phylogenetic_tree"].image_list || [];
 
         let alpha_div = dataSource["3_alpha_div"];
-        let index_img = alpha_div["3.1_index"].image_list,
-          rarefaction_img = alpha_div["3.2_rarefaction"].image_list,
-          specaccum_img = alpha_div["3.3_specaccum"].image_list,
-          rank_abund_img = alpha_div["3.4_rank_abund"].image_list;
+        let index_img = alpha_div["3.1_index"].image_list || [],
+          rarefaction_img = alpha_div["3.2_rarefaction"].image_list || [],
+          specaccum_img = alpha_div["3.3_specaccum"].image_list || [],
+          rank_abund_img = alpha_div["3.4_rank_abund"].image_list || [];
 
         let beta_div = dataSource["4_beta_div"];
-        let pcoa_img = beta_div["4.1_pcoa"].image_list,
-          nmds_img = beta_div["4.2_nmds"].image_list,
-          hclust_img = beta_div["4.3_hclust"].image_list;
+        let pcoa_img = beta_div["4.1_pcoa"].image_list || [],
+          nmds_img = beta_div["4.2_nmds"].image_list || [],
+          hclust_img = beta_div["4.3_hclust"].image_list || [];
 
         let comparison = dataSource["5_comparison"];
-        let venn_img = comparison["5.1_venn"].image_list,
-          heatmap_img = comparison["5.2_heatmap"].image_list,
-          pca_img = comparison["5.3_pca"].image_list,
-          metagenomeseq_img = comparison["5.4_metagenomeseq"].image_list,
-          lefse_img = comparison["5.5_lefse"].image_list,
-          oplsda_img = comparison["5.6_oplsda"].image_list,
-          randomforest_img = comparison["5.7_randomforest"].image_list;
+        let venn_img = comparison["5.1_venn"].image_list || [],
+          heatmap_img = comparison["5.2_heatmap"].image_list || [],
+          pca_img = comparison["5.3_pca"].image_list || [],
+          metagenomeseq_img = comparison["5.4_metagenomeseq"].image_list || [],
+          lefse_img = comparison["5.5_lefse"].image_list || [],
+          oplsda_img = comparison["5.6_oplsda"].image_list || [],
+          randomforest_img = comparison["5.7_randomforest"].image_list || [];
 
         let network = dataSource["6_network"];
-        let construction_img = network["6.1_construction"].image_list,
-          network_plot_img = network["6.2_network_plot"].image_list,
-          degree_img = network["6.4_degree"].image_list,
-          zipi_img = network["6.5_zipi"].image_list;
+        let construction_img = network["6.1_construction"].image_list || [],
+          network_plot_img = network["6.2_network_plot"].image_list || [],
+          degree_img = network["6.4_degree"].image_list || [],
+          zipi_img = network["6.5_zipi"].image_list || [];
 
         let function_img = dataSource["7_function"];
-        let fun_pcoa_img = function_img["7.2_fun_pcoa"].image_list,
-          path_stats_img = function_img["7.3_path_stats"].image_list,
-          path_comparison_img = function_img["7.4_path_comparison"].image_list,
-          path2taxa_img = function_img["7.5_path2taxa"].image_list;
+        let fun_pcoa_img = function_img["7.2_fun_pcoa"].image_list || [],
+          path_stats_img = function_img["7.3_path_stats"].image_list || [],
+          path_comparison_img =
+            function_img["7.4_path_comparison"].image_list || [],
+          path2taxa_img = function_img["7.5_path2taxa"].image_list || [];
 
         this.setState({
           sequential_denoising_table: sequential_denoising.data,
@@ -575,27 +1298,78 @@ class PrintPreview extends Component {
     });
   };
 
-  printClick = () => {};
+  printClick = () => {
+    const html = document.querySelector("#left-contents");
+    if (html == null) {
+      message.info("下载失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(html);
+    this.setState({
+      download_loading: true
+    });
+    handleFetchPut("reports/", {
+      dom: xml
+    }).then(res => {
+      this.setState({
+        download_loading: false
+      });
+      if (res.data.code === 2000) {
+        window.location.href = res.data.file_url;
+      } else {
+        message.error("下载失败！");
+      }
+    });
+  };
 
-  deleteClick = value => {};
+  deleteClick = value => {
+    handleFetchDelete(`reports/?oss_key=${value}`).then(res => {
+      if (res.data.code === 2000) {
+        window.location.reload();
+      } else {
+        message.error("删除失败！");
+      }
+    });
+  };
+
+  directTo = () => {
+    history.push({
+      pathname: "/analysisProcess/projectOverview",
+      state: {
+        type: this.state.type,
+        project_id: this.state.project_id
+      }
+    });
+  };
 
   render() {
-    const { titleData, projectColumns, first_data } = this.state;
+    const {
+      titleData,
+      projectColumns,
+      first_data,
+      referenceList,
+      download_loading
+    } = this.state;
+
     return (
       <div className="print-preview-container" id="print-preview-container">
         <div className="top-title">
           <img src={require("../../image/printPreview_logo.png")} alt="" />
           微生物群落多样性组成谱研究报告
-          <Icon
-            type="printer"
-            className="print-report"
-            onClick={this.printClick}
-          />
+          {download_loading ? (
+            <span className="print-report">
+              <Icon type="sync" spin style={{ fontSize: "20px" }} /> 正在下载...
+            </span>
+          ) : (
+            <span onClick={this.printClick} className="print-report">
+              <Icon type="printer" className="print-report-detail" />
+            </span>
+          )}
         </div>
         <div className="top-height"></div>
         <div className="body-content">
           <div className="content-container">
-            <div className="left-contents">
+            <div className="left-contents" id="left-contents">
               <div className="left-detail-container">
                 <div className="title-tips">1.项目整体流程概况</div>
                 <div className="details-contents">
@@ -675,7 +1449,7 @@ class PrintPreview extends Component {
                   </div>
                 </div>
               </div>
-              <div className="left-detail-container">
+              <div className="left-detail-container" id="page-break">
                 <div className="title-tips">2.项目分析结果</div>
                 <div className="details-contents">
                   <div className="details-contents-title">序列处理分析</div>
@@ -686,6 +1460,16 @@ class PrintPreview extends Component {
                       id="first_node_one"
                     >
                       序列去噪或聚类
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>此步骤主要有DADA2和Vsearch两种方法可选。</p>
@@ -714,19 +1498,19 @@ class PrintPreview extends Component {
                         USEARCH (Edgar et al.,
                         2011)软件所研发的一款开源的64位免费分析软件。在Vsearch文章中，作者提出该软件的聚类和去嵌合体准确率均优于USEARCH的uparse算法。功能基因项目默认选择Vsearch方法进行分析。
                       </p>
-
-                      <div className="table-details">
-                        <div className="table-titles">每样本测序量统计表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.sequential_denoising_columns}
-                            dataSource={this.state.sequential_denoising_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
-                        </div>
-                        {/* <div className="table-tips">
+                      {this.state.sequential_denoising_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">每样本测序量统计表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.sequential_denoising_columns}
+                              dataSource={this.state.sequential_denoising_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          {/* <div className="table-tips">
                           <div>
                             <span>SampleID：</span>
                             <span>样品名称</span>
@@ -752,7 +1536,8 @@ class PrintPreview extends Component {
                             <span>为拼接后的序列量</span>
                           </div>
                         </div> */}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -762,6 +1547,16 @@ class PrintPreview extends Component {
                       id="first_node_one_one"
                     >
                       序列长度分布
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -771,19 +1566,20 @@ class PrintPreview extends Component {
                       <p>
                         分析步骤：对样本中所包含的高质量序列的长度分布进行统计。注意，这里的统计包含了singleton序列。
                       </p>
-
-                      <div className="table-details">
-                        <div className="table-titles">序列长度表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.seq_length_columns}
-                            dataSource={this.state.seq_length_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
+                      {this.state.seq_length_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">序列长度表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.seq_length_columns}
+                              dataSource={this.state.seq_length_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       <div className="image-details">
                         <div className="image-tips"></div>
@@ -791,13 +1587,18 @@ class PrintPreview extends Component {
                         {this.state.seq_length_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -814,6 +1615,16 @@ class PrintPreview extends Component {
                       id="first_node_four"
                     >
                       物种分类学注释
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -901,20 +1712,22 @@ class PrintPreview extends Component {
                         )：首先使用blastn或balstx，将序列与nt或nr数据库中的核酸或蛋白序列进行比对；再调用brocc.py脚本，依据推荐的参数获取注释信息。需要注意的是，根据上文提及的数据库选择的原则，这里的nt或nr数据库一般都不是指整个数据库，而是根据测序目的物种和/或基因名称的Accession号或Gi号进行了限定的数据库子集。
                       </p>
 
-                      <div className="table-details">
-                        <div className="table-titles">
-                          物种分类学注释结果统计表
+                      {this.state.annotate_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">
+                            物种分类学注释结果统计表
+                          </div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.annotate_columns}
+                              dataSource={this.state.annotate_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
                         </div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.annotate_columns}
-                            dataSource={this.state.annotate_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
-                        </div>
-                      </div>
+                      )}
 
                       <div className="image-details">
                         <div className="image-tips"></div>
@@ -922,13 +1735,18 @@ class PrintPreview extends Component {
                         {this.state.annotate_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -945,6 +1763,16 @@ class PrintPreview extends Component {
                       id="first_node_five"
                     >
                       构建系统发育树
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -977,6 +1805,16 @@ class PrintPreview extends Component {
                       id="first_node_six"
                     >
                       ASV/OTU表抽平
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -993,7 +1831,7 @@ class PrintPreview extends Component {
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">物种组成分析</div>
                   <div className="details-contents-body">
                     <div
@@ -1001,6 +1839,16 @@ class PrintPreview extends Component {
                       id="second_node_one"
                     >
                       分类单元数统计
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1010,34 +1858,42 @@ class PrintPreview extends Component {
                       <p>
                         分析步骤：依据序列物种分类学注释的结果以及选择的样品，统计这些样本的物种注释结果中域、门、纲、目、科、属、种七个分类水平各自含有的分类单元的数量。注意，统计的数目中已去除了包含unclassifed，uncultured，uncultivated，unknown，metagenome等字段的分类单元。
                       </p>
-                      <div className="table-details">
-                        <div className="table-titles">
-                          各水平微生物分类单元数统计表
+                      {this.state.taxa_stats_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">
+                            各水平微生物分类单元数统计表
+                          </div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.taxa_stats_columns}
+                              dataSource={this.state.taxa_stats_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other"></div>
                         </div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.taxa_stats_columns}
-                            dataSource={this.state.taxa_stats_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
-                        </div>
-                        <div className="table-tips-other"></div>
-                      </div>
+                      )}
+
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.taxa_stats_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1054,6 +1910,16 @@ class PrintPreview extends Component {
                       id="second_node_two"
                     >
                       分类学组成分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1068,13 +1934,18 @@ class PrintPreview extends Component {
                         {this.state.taxa_composition_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1091,6 +1962,16 @@ class PrintPreview extends Component {
                       id="second_node_three"
                     >
                       分类等级树图
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1118,13 +1999,18 @@ class PrintPreview extends Component {
                         {this.state.taxa_tree_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1141,6 +2027,16 @@ class PrintPreview extends Component {
                       id="second_node_four"
                     >
                       PhyloTree可视化展示
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1168,13 +2064,18 @@ class PrintPreview extends Component {
                         {this.state.phylogenetic_tree_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1191,6 +2092,16 @@ class PrintPreview extends Component {
                       id="second_node_five"
                     >
                       Krona交互示展示
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1208,7 +2119,7 @@ class PrintPreview extends Component {
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">Alpha多样性分析</div>
                   <div className="details-contents-body">
                     <div
@@ -1216,6 +2127,16 @@ class PrintPreview extends Component {
                       id="third_node_one"
                     >
                       Alpha多样性指数
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1249,31 +2170,39 @@ class PrintPreview extends Component {
                       <p>
                         对于有分组的样本(每组样本数≥3)，可使用R脚本将上表中数据绘制成箱线图，以直观地展示不同样本组之间的alpha多样性差异，并可通过Kruskal-Wallis秩和检验和dunn’test作为事后检验，验证差异的显著性(两组样本时Kruskal-Wallis检验与wilcoxon检验等价)。
                       </p>
-                      <div className="table-details">
-                        <div className="table-titles">指数表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.index_columns}
-                            dataSource={this.state.index_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
+                      {this.state.index_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">指数表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.index_columns}
+                              dataSource={this.state.index_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
                         </div>
-                      </div>
+                      )}
+
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.index_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1290,6 +2219,16 @@ class PrintPreview extends Component {
                       id="third_node_two"
                     >
                       稀疏曲线
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1317,13 +2256,18 @@ class PrintPreview extends Component {
                         {this.state.rarefaction_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1340,6 +2284,16 @@ class PrintPreview extends Component {
                       id="third_node_three"
                     >
                       物种积累曲线
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1357,13 +2311,18 @@ class PrintPreview extends Component {
                         {this.state.specaccum_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1380,6 +2339,16 @@ class PrintPreview extends Component {
                       id="third_node_four"
                     >
                       丰度等级曲线
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1405,13 +2374,18 @@ class PrintPreview extends Component {
                         {this.state.rank_abund_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1423,7 +2397,7 @@ class PrintPreview extends Component {
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">Beta多样性分析</div>
 
                   <div className="details-contents-body">
@@ -1432,6 +2406,16 @@ class PrintPreview extends Component {
                       id="fourth_node_one"
                     >
                       距离矩阵与PCoA分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1476,13 +2460,18 @@ class PrintPreview extends Component {
                         {this.state.pcoa_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1499,6 +2488,16 @@ class PrintPreview extends Component {
                       id="fourth_node_two"
                     >
                       NMDS分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1516,13 +2515,18 @@ class PrintPreview extends Component {
                         {this.state.nmds_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1539,6 +2543,16 @@ class PrintPreview extends Component {
                       id="fourth_node_three"
                     >
                       层次聚类分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1559,13 +2573,18 @@ class PrintPreview extends Component {
                         {this.state.hclust_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1582,6 +2601,16 @@ class PrintPreview extends Component {
                       id="fourth_node_four"
                     >
                       组间差异分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1615,23 +2644,25 @@ class PrintPreview extends Component {
                       <p>
                         分析步骤：使用4.1节分析所获得的bray-curits距离矩阵（默认）文件，通过python的scikit-bio包进行“permanova”（默认检验方法）组间差异分析，设置置换检验次数设为999。当检验方法选为“adonis”时，则通过R的vegan包计算该分组方案对距离矩阵方差的解释度(R2)及显著性(P)，并设置置换检验次数设为999。
                       </p>
-                      <div className="table-details">
-                        <div className="table-titles">组间差异分析统计表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.group_diff_columns}
-                            dataSource={this.state.group_diff_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
+                      {this.state.group_diff_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">组间差异分析统计表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.group_diff_columns}
+                              dataSource={this.state.group_diff_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">
                     物种差异分析与标志物种
                   </div>
@@ -1642,6 +2673,16 @@ class PrintPreview extends Component {
                       id="fifth_node_one"
                     >
                       ASV/OTU韦恩图
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1665,13 +2706,18 @@ class PrintPreview extends Component {
                         {this.state.venn_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1688,6 +2734,16 @@ class PrintPreview extends Component {
                       id="fifth_node_two"
                     >
                       物种组成热图
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1703,13 +2759,18 @@ class PrintPreview extends Component {
                         {this.state.heatmap_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1726,6 +2787,16 @@ class PrintPreview extends Component {
                       id="fifth_node_three"
                     >
                       PCA分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1745,13 +2816,18 @@ class PrintPreview extends Component {
                         {this.state.pca_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1768,6 +2844,16 @@ class PrintPreview extends Component {
                       id="fifth_node_four"
                     >
                       MetagenomeSeq分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1789,13 +2875,18 @@ class PrintPreview extends Component {
                         {this.state.metagenomeseq_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1812,6 +2903,16 @@ class PrintPreview extends Component {
                       id="fifth_node_five"
                     >
                       LEfSe分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1862,13 +2963,18 @@ class PrintPreview extends Component {
                         {this.state.lefse_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1885,6 +2991,16 @@ class PrintPreview extends Component {
                       id="fifth_node_six"
                     >
                       OPLS-DA分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1913,13 +3029,18 @@ class PrintPreview extends Component {
                         {this.state.oplsda_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1936,6 +3057,16 @@ class PrintPreview extends Component {
                       id="fifth_node_seven"
                     >
                       随机森林分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1952,36 +3083,40 @@ class PrintPreview extends Component {
                         分析步骤：默认使用未抽平的ASV/OTU表，或使用据此产生的分类水平在门、纲、目、科、属的分类单元绝对丰度表，调用q2-sample-classifier中的“classify_samples_ncv”函数进行随机森林分析以及巢式分层交叉检验。当最大分组样本数不少于12时，进行10倍交叉检验(10-fold
                         cross-validations)；当最大分组样本数小于12且大于等于7时，进行5倍交叉检验；最大分组样本数小于7时，设置交叉检验倍数为该值减2。
                       </p>
-
-                      <div className="table-details">
-                        <div className="table-titles">
-                          随机森林分析特征重要性表
+                      {this.state.randomforest_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">
+                            随机森林分析特征重要性表
+                          </div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.randomforest_columns}
+                              dataSource={this.state.randomforest_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
                         </div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.randomforest_columns}
-                            dataSource={this.state.randomforest_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                            scroll={{ x: true }}
-                          />
-                        </div>
-                      </div>
-
+                      )}
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.randomforest_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -1993,7 +3128,7 @@ class PrintPreview extends Component {
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">关联网络分析</div>
 
                   <div className="details-contents-body">
@@ -2002,6 +3137,16 @@ class PrintPreview extends Component {
                       id="sixth_node_one"
                     >
                       关联网络的构建
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2021,13 +3166,18 @@ class PrintPreview extends Component {
                         {this.state.construction_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -2044,6 +3194,16 @@ class PrintPreview extends Component {
                       id="sixth_node_one_one"
                     >
                       关联网络的绘制
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2063,13 +3223,18 @@ class PrintPreview extends Component {
                         {this.state.network_plot_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -2086,6 +3251,16 @@ class PrintPreview extends Component {
                       id="sixth_node_two"
                     >
                       拓扑指数
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2096,22 +3271,25 @@ class PrintPreview extends Component {
                         分析步骤：使用R包igraph，计算构建的共现网络的拓扑特征(Csardi,
                         2006)。这些拓扑学指数的具体含义与计算方法详见下表。为表征各分组/样本间微生物相关网络的拓扑学特征差异，依据每个分组/样本中检出的ASV/OTU，使用R包igraph中的subgraph函数过滤共现网络以获得对应于各样本的子网络；再使用R包igraph，计算各样本子网络的图形水平拓扑学指数。
                       </p>
-
-                      <div className="table-details">
-                        <div className="table-titles">网络水平的拓扑指数表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.topology_columns}
-                            dataSource={this.state.topology_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
+                      {this.state.topology_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">
+                            网络水平的拓扑指数表
+                          </div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.topology_columns}
+                              dataSource={this.state.topology_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          {/* <div className="table-tips-other">
+                           表注：表中第一列为拓扑指数，具体解释可参见附表4.4.3；第二列为微生物网络的拓扑指数值，第三列为通过Erdos-Renyi模型建立随机网络，网络节点数与微生物网络相同。
+                         </div> */}
                         </div>
-                        {/* <div className="table-tips-other">
-                          表注：表中第一列为拓扑指数，具体解释可参见附表4.4.3；第二列为微生物网络的拓扑指数值，第三列为通过Erdos-Renyi模型建立随机网络，网络节点数与微生物网络相同。
-                        </div> */}
-                      </div>
+                      )}
                     </div>
                   </div>
 
@@ -2121,6 +3299,16 @@ class PrintPreview extends Component {
                       id="sixth_node_three"
                     >
                       度分布
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2139,13 +3327,18 @@ class PrintPreview extends Component {
                         {this.state.degree_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -2162,6 +3355,16 @@ class PrintPreview extends Component {
                       id="sixth_node_four"
                     >
                       ZIPI图
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2191,13 +3394,18 @@ class PrintPreview extends Component {
                         {this.state.zipi_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -2209,7 +3417,7 @@ class PrintPreview extends Component {
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">功能潜能预测</div>
 
                   <div className="details-contents-body">
@@ -2218,6 +3426,16 @@ class PrintPreview extends Component {
                       id="seventh_node_one"
                     >
                       PICRUSt2分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2339,6 +3557,16 @@ class PrintPreview extends Component {
                       id="seventh_node_two"
                     >
                       功能单元PCoA分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2354,13 +3582,18 @@ class PrintPreview extends Component {
                         {this.state.fun_pcoa_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -2377,6 +3610,16 @@ class PrintPreview extends Component {
                       id="seventh_node_three"
                     >
                       代谢通路统计
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2418,13 +3661,18 @@ class PrintPreview extends Component {
                         {this.state.path_stats_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -2441,6 +3689,16 @@ class PrintPreview extends Component {
                       id="seventh_node_four"
                     >
                       代谢通路差异分析
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2458,13 +3716,18 @@ class PrintPreview extends Component {
                         {this.state.path_comparison_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
@@ -2481,6 +3744,16 @@ class PrintPreview extends Component {
                       id="seventh_node_five"
                     >
                       代谢通路的物种组成
+                      <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2497,19 +3770,113 @@ class PrintPreview extends Component {
                         {this.state.path2taxa_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
                         {/* <div className="image-tips image-tip1">
                         </div>  */}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="details-contents" id="page-break">
+                  <div className="details-contents-title">附录</div>
+
+                  <div className="details-contents-body">
+                    <div
+                      className="details-contents-body-title"
+                      id="eighth_node_one"
+                    >
+                      文档结构
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <p>暂无文档结构</p>
+                    </div>
+                  </div>
+                  <div className="details-contents-body">
+                    <div
+                      className="details-contents-body-title"
+                      id="eighth_node_two"
+                    >
+                      附表
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <div className="appendix-container2">
+                        <div className="details-content2">
+                          <div className="content-body">
+                            <div className="content-body-details">
+                              <div className="article-container-title">
+                                Alpha多样性指数简介
+                              </div>
+                              <div className="article-container">
+                                <Table
+                                  columns={columns1}
+                                  dataSource={dataSource1}
+                                  pagination={false}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="content-body-details">
+                              <div className="article-container-title">
+                                Beta多样指数简介
+                              </div>
+                              <div className="article-container">
+                                <Table
+                                  columns={columns2}
+                                  dataSource={dataSource2}
+                                  pagination={false}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="content-body-details">
+                              <div className="article-container-title">
+                                拓扑学指数简介
+                              </div>
+                              <div className="article-container">
+                                <Table
+                                  columns={columns3}
+                                  dataSource={dataSource3}
+                                  pagination={false}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="details-contents-body">
+                    <div
+                      className="details-contents-body-title"
+                      id="eighth_node_three"
+                    >
+                      参考文献
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <div className="reference-container2">
+                        <div className="details-content">
+                          <div className="body-contents">
+                            {referenceList.map(item => {
+                              return <p key={item.key}>{item.detail}</p>;
+                            })}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>

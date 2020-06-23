@@ -9,16 +9,19 @@ import store from "../../../redux/config/Store";
 
 class HeaderComponent extends React.Component {
   presentationClick = () => {
-    message.warning("敬请期待，暂未上线！");
+    // message.warning("敬请期待，暂未上线！");
     // this.props.modifyModalAction(true);
     // history.push("/printPreview");
-    // window.open(
-    //   `/printPreview?project_id=${
-    //     store.getState().paramData.param_data &&
-    //     store.getState().paramData.param_data.project_id
-    //   }`,
-    //   "_blank"
-    // );
+    window.open(
+      `/printPreview?project_id=${
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id
+      }&type=${
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.type
+      }`,
+      "_blank"
+    );
   };
 
   render() {
