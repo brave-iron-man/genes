@@ -1441,10 +1441,7 @@ class PrintPreview extends Component {
                       在以上结果的基础上，绘制具备论文发表水准的图表，并进行统计检验分析，分析结果文档可参见附录。
                     </p>
                     <div className="image-container">
-                      <img
-                        src={require("../../image/result.png")}
-                        alt=""
-                      />
+                      <img src={require("../../image/result.png")} alt="" />
                     </div>
                   </div>
                 </div>
@@ -3492,7 +3489,7 @@ class PrintPreview extends Component {
                         rRNA特征序列与参考序列对齐，从而构建新的进化树。
                       </p>
                       <p>
-                        3）使用Castor隐藏状态预测算法，依据进化树中参考序列所对应的基因家族拷贝数，推测特征序列的最近序列物种，进而获得其基因家族拷贝数。注意，在计算每条序列的最近序列物种索引(NTSI)时，默认如果序列的NTSI>2，将在后续分析中被排除。
+                        3）使用Castor隐藏状态预测算法，依据进化树中参考序列所对应的基因家族拷贝数，推测特征序列的最近序列物种，进而获得其基因家族拷贝数。注意，在计算每条序列的最近序列物种索引(NTSI)时，默认如果序列的NTSI&gt;2，将在后续分析中被排除。
                       </p>
                       <p>
                         4）结合各样本特征序列的丰度，计算各样本的基因家族拷贝数。注意，这里我们使用分层处理，即对每个特征序列的基因家族，添加序列的物种信息并分层输出结果(即不同特征序列的功能单元不合并处理)，以便实现功能与物种的对应分析。
@@ -3546,7 +3543,7 @@ class PrintPreview extends Component {
                         rRNA基因和ITS基因序列在MetaCyc数据库(目前不支持其他数据库)进行代谢通路预测。
                       </p>
                       <p>
-                        为了便于后续比较分析，我们默认分别使用每个样本的KO和EC的丰度总和的百万分之一，对代谢通路丰度文件(即path_abun_unstrat.tsv和path_abun_strat.tsv)以及功能单元文件(即pred_metagenome_unstrat.tsv和pred_metagenome_strat.tsv)进行归一化，使丰度值的单位为“每百万功能单元”。当然作为个性化的选项，我们也可以使用物种丰度总和(剔除NTSI>2的物种)进行归一化。需要注意的是，不同样本的代谢通路丰度之和可能不相等，但一般无需再进行归一化处理。
+                        为了便于后续比较分析，我们默认分别使用每个样本的KO和EC的丰度总和的百万分之一，对代谢通路丰度文件(即path_abun_unstrat.tsv和path_abun_strat.tsv)以及功能单元文件(即pred_metagenome_unstrat.tsv和pred_metagenome_strat.tsv)进行归一化，使丰度值的单位为“每百万功能单元”。当然作为个性化的选项，我们也可以使用物种丰度总和(剔除NTSI&gt;2的物种)进行归一化。需要注意的是，不同样本的代谢通路丰度之和可能不相等，但一般无需再进行归一化处理。
                       </p>
                     </div>
                   </div>
@@ -3570,7 +3567,7 @@ class PrintPreview extends Component {
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        由于功能单元(EC/KO/COG)的数量往往也非常巨大，难以直接比较，我们同样也可以使用样本差异距离矩阵(默认采用Bray-Curtis距离)结合主坐标分析将样本功能差异在低维度展开。{" "}
+                        由于功能单元(EC/KO/COG)的数量往往也非常巨大，难以直接比较，我们同样也可以使用样本差异距离矩阵(默认采用Bray-Curtis距离)结合主坐标分析将样本功能差异在低维度展开。
                       </p>
                       <p>分析软件：R语言，vegan、ape包等。</p>
                       <p>
