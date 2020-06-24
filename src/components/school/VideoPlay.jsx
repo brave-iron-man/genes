@@ -10,13 +10,6 @@ import api from "../../fetch/cloudClass";
 import "../../style/videoPlay";
 const { Panel } = Collapse;
 const config = {
-  // source:
-  //   '{"HD":"http://common.qupai.me/player/qupai.mp4","SD":"http://common.qupai.me/player/qupai.mp4"}',
-  // source: "//player.alicdn.com/video/aliyunmedia.mp4",
-  // source:
-  //   "https://outin-d76c5b3b9e3111ea8a4100163e1c35d5.oss-cn-shanghai.aliyuncs.com/sv/4f163475-1724a8fc903/4f163475-1724a8fc903.mp4?Expires=1590647283&OSSAccessKeyId=LTAIwkKSLcUfI2u4&Signature=EX2aXNAxmEGIIEKgE%2F2apHB7KvM%3D",
-  // source:
-  //   "https://vdept.bdstatic.com/36656d616441747259614d506968466a/367a4c72596a6734/46e223aa1be1163874a08e778921ccdb4835b4f160dbb09ab02f95b512aff865888a30937e5764f86e4e8fa85ffd623134b40a244d3538752666cc7dede84cd1.mp4?auth_key=1590661334-0-0-091c9731e0ba240cd09b9ce34c8ab016",
   width: "100%",
   height: "100%",
   autoplay: false,
@@ -44,7 +37,10 @@ export default class videoPlay extends Component {
     video_id: "", // 视频id
     collect_tag: true, // 是否收藏
     play_url: "", // 播放链接
-    selectIndex: null
+    selectIndex: null,
+    special_class: "",
+    specialClass: [],
+    activeKey: []
   };
   componentDidMount() {
     const { params } = this.props.match;
@@ -55,15 +51,24 @@ export default class videoPlay extends Component {
         video_id: videoData && videoData.video_id,
         title: videoData && videoData.video_name,
         introduce: videoData && videoData.video_intro,
-        selectIndex: sessionStorage.getItem("selectIndex"),
+        special_class: videoData && videoData.special_class,
+        // selectIndex: sessionStorage.getItem("selectIndex"),
         collect_tag: JSON.parse(sessionStorage.getItem("collect_tag"))
       });
-    } else if (params.type === "single") {
+      if (params.type === "subject") {
+        this.subDetailFn(videoData.special_class);
+      }
+    } else {
       this.videoInfo(params.id);
       this.timesFn(params.id);
       this.colStatus(params.id);
     }
-    this.videoList();
+    if (params.type === "single") {
+      this.videoList();
+    } else if (params.type !== "subject") {
+      history.push("/sportContainer");
+    }
+
     $(document).bind("click", e => {
       console.log($(e.target).hasClass("outter"));
       console.log($(e.target).hasClass("prism-play-btn"));
@@ -82,39 +87,37 @@ export default class videoPlay extends Component {
   componentWillUnmount() {
     $(document).unbind("click");
     sessionStorage.removeItem("status");
-    sessionStorage.removeItem("selectIndex");
+    // sessionStorage.removeItem("selectIndex");
     sessionStorage.removeItem("videoData");
     sessionStorage.removeItem("collect_tag");
   }
 
   collapseFn = () => {
     let { show } = this.state;
-    // this.state.instance.loadByUrl(
-    //   "https://outin-d76c5b3b9e3111ea8a4100163e1c35d5.oss-cn-shanghai.aliyuncs.com/sv/4f163475-1724a8fc903/4f163475-1724a8fc903.mp4?Expires=1590647283&OSSAccessKeyId=LTAIwkKSLcUfI2u4&Signature=EX2aXNAxmEGIIEKgE%2F2apHB7KvM%3D"
-    // );
-    // if (show) {
-    //   this.state.instance.pause();
-    // } else {
-    //   this.state.instance.play();
-    // }
     this.setState({
       show: show ? false : true
     });
   };
 
   // 切换视频
-  switchVideo = (params, index) => {
-    history.replace({
-      pathname: `/cloudClassroom/video/single/${params.video_id}`
-    });
+  switchVideo = (params, type) => {
+    if (type === "single") {
+      history.replace({
+        pathname: `/cloudClassroom/video/single/${params.video_id}`
+      });
+    } else {
+      history.replace({
+        pathname: `/cloudClassroom/video/subject/${params.video_id}`
+      });
+    }
     this.setState({
       play_url: params.play_url,
       video_id: params.video_id,
       title: params.video_name,
-      introduce: params.video_intro,
-      selectIndex: index
+      introduce: params.video_intro
+      // selectIndex: index
     });
-    sessionStorage.setItem("selectIndex", index);
+    // sessionStorage.setItem("selectIndex", index);
     sessionStorage.setItem("status", false);
     sessionStorage.setItem("videoData", JSON.stringify(params));
     this.state.instance.loadByUrl(params.play_url);
@@ -124,6 +127,7 @@ export default class videoPlay extends Component {
 
   // 获取视频信息
   videoInfo = id => {
+    const { params } = this.props.match;
     handleFetchPostJson(api.video_info, {
       video_id: id
     })
@@ -133,8 +137,12 @@ export default class videoPlay extends Component {
             play_url: data.video_info.play_url,
             video_id: data.video_info.video_id,
             title: data.video_info.video_name,
-            introduce: data.video_info.video_intro
+            introduce: data.video_info.video_intro,
+            special_class: data.video_info.special_class
           });
+          if (params.type === "subject") {
+            this.subDetailFn(data.video_info.special_class);
+          }
           sessionStorage.setItem("status", false);
           sessionStorage.setItem("videoData", JSON.stringify(data.video_info));
         } else {
@@ -154,6 +162,176 @@ export default class videoPlay extends Component {
         if (data.code === 2000) {
           this.setState({
             recommend: data.video_list.slice(0, 10)
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 专题详情
+  subDetailFn = name => {
+    handleFetchPostJson(api.sub_detail, {
+      subject_name: name
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let activeKey = [];
+          let detailArr = [];
+          let title = "";
+          let subTitle = "";
+          let curIndex = 0;
+          let subCurIndex = 0;
+          let repeat = false;
+          data.video_list.forEach((item, index) => {
+            repeat = false;
+            if (!title) {
+              title = item.first_class;
+              detailArr[curIndex] = {
+                title,
+                arr: []
+              };
+              activeKey.push(item.first_class);
+            }
+            if (title === item.first_class) {
+              if (item.second_class === "null") {
+                detailArr[curIndex].arr.push({
+                  id: item.id,
+                  video_id: item.video_id,
+                  video_time: item.video_time,
+                  videName: item.video_name,
+                  video_name: item.video_name,
+                  play_url: item.play_url,
+                  video_intro: item.video_intro,
+                  special_class: item.special_class,
+                  subArr: []
+                });
+                ++subCurIndex;
+              } else {
+                for (let i = 0; i < detailArr.length; i++) {
+                  for (let j = 0; j < detailArr[i].arr.length; j++) {
+                    if (
+                      detailArr[i].arr[j].subArr.length &&
+                      detailArr[i].arr[j].videName === item.second_class
+                    ) {
+                      repeat = true;
+                      detailArr[i].arr[j].subArr.push({
+                        id: item.id,
+                        video_id: item.video_id,
+                        video_time: item.video_time,
+                        subVideoName: item.video_name,
+                        video_name: item.video_name,
+                        play_url: item.play_url,
+                        special_class: item.special_class,
+                        video_intro: item.video_intro
+                      });
+                      break;
+                    }
+                  }
+                }
+                if (repeat) return;
+                if (!subTitle) {
+                  subTitle = item.second_class;
+                  detailArr[curIndex].arr.push({
+                    videName: subTitle,
+                    subArr: []
+                  });
+                }
+                if (subTitle === item.second_class) {
+                  detailArr[curIndex].arr[subCurIndex].subArr.push({
+                    id: item.id,
+                    video_id: item.video_id,
+                    video_time: item.video_time,
+                    subVideoName: item.video_name,
+                    video_name: item.video_name,
+                    play_url: item.play_url,
+                    special_class: item.special_class,
+                    video_intro: item.video_intro
+                  });
+                } else {
+                  subTitle = item.second_class;
+                  detailArr[curIndex].arr.push({
+                    videName: subTitle,
+                    subArr: []
+                  });
+                  ++subCurIndex;
+                  detailArr[curIndex].arr[subCurIndex].subArr.push({
+                    id: item.id,
+                    video_id: item.video_id,
+                    video_time: item.video_time,
+                    subVideoName: item.video_name,
+                    video_name: item.video_name,
+                    play_url: item.play_url,
+                    special_class: item.special_class,
+                    video_intro: item.video_intro
+                  });
+                }
+              }
+            } else {
+              ++curIndex;
+              subCurIndex = 0;
+              title = item.first_class;
+              activeKey.push(item.first_class);
+              if (item.second_class === "null") {
+                subTitle = "";
+                detailArr[curIndex] = {
+                  title,
+                  arr: [
+                    {
+                      id: item.id,
+                      video_id: item.video_id,
+                      video_time: item.video_time,
+                      videName: item.video_name,
+                      video_name: item.video_name,
+                      play_url: item.play_url,
+                      special_class: item.special_class,
+                      video_intro: item.video_intro,
+                      subArr: []
+                    }
+                  ]
+                };
+              } else {
+                subTitle = item.second_class;
+                detailArr[curIndex] = {
+                  title,
+                  arr: [
+                    {
+                      videName: subTitle,
+                      subArr: [
+                        {
+                          id: item.id,
+                          video_id: item.video_id,
+                          video_time: item.video_time,
+                          subVideoName: item.video_name,
+                          video_name: item.video_name,
+                          play_url: item.play_url,
+                          special_class: item.special_class,
+                          video_intro: item.video_intro
+                        }
+                      ]
+                    }
+                  ]
+                };
+              }
+            }
+          });
+          detailArr.forEach((item, index) => {
+            item.arr.forEach((val, i) => {
+              detailArr[index].arr[i].subArr.sort((a, b) => {
+                if (a.subVideoName > b.subVideoName) {
+                  return 1;
+                } else if (a.subVideoName < b.subVideoName) {
+                  return -1;
+                } else {
+                  return 0;
+                }
+              });
+            });
+          });
+          console.log(detailArr);
+          console.log(activeKey);
+          this.setState({
+            activeKey,
+            specialClass: detailArr
           });
         }
       })
@@ -223,8 +401,12 @@ export default class videoPlay extends Component {
       recommend,
       collect_tag,
       play_url,
-      selectIndex
+      // selectIndex,
+      specialClass,
+      video_id,
+      activeKey
     } = this.state;
+    const { params } = this.props.match;
     return (
       <div className="video-play">
         <HomeNav class="class-home" isClassroom={true} isColor={true} />
@@ -284,76 +466,110 @@ export default class videoPlay extends Component {
               />
             </span>
             <div className={`vpa-right-title${show ? "" : " hide"}`}>
-              {/* {state
-                ? state.is_special
-                  ? state.special_class
-                  : " 相关推荐"
-                : ""} */}
-              相关推荐
+              {params.type === "single" ? "相关推荐" : "章节目录"}
             </div>
-            <div className="vpa-right-collapse hide">
-              {/* <div
+            <div
               className={`vpa-right-collapse${
-                state && state.is_special ? "" : " hide"
+                params.type === "subject" ? "" : " hide"
               }`}
-            > */}
-              {/* <div
-              className={`vpa-right-collapse${
-                show ? "" : " vpa-right-collapse-opacity"
-              }`}
-            > */}
-              <Collapse
-                bordered={false}
-                expandIconPosition="right"
-                className={`vpar-collapse-main${
-                  show ? "" : " vpar-collapse-main-left"
-                }`}
-              >
-                <Panel
-                  header={
-                    <span className="vparc-main-title">
-                      <span className="vparcm-title-item1">第一章节</span>
-                      <span className="vparcm-title-item2">图表绘制</span>
-                    </span>
-                  }
-                  key="1"
+            >
+              {specialClass.length ? (
+                <Collapse
+                  bordered={false}
+                  expandIconPosition="right"
+                  className={`vpar-collapse-main${
+                    show ? "" : " vpar-collapse-main-left"
+                  }`}
+                  defaultActiveKey={activeKey}
                 >
-                  <ul className="vpar-collapse-ul">
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
+                  {specialClass.map((item, index) => (
+                    <Panel
+                      header={
+                        <span className="vparc-main-title">
+                          <span className="vparcm-title-item1">
+                            {item.title}
+                          </span>
+                          {/* <span className="vparcm-title-item2">图表绘制</span> */}
                         </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                    <li>
-                      <Collapse
-                        bordered={false}
-                        className="vparcu-li-submain"
-                        expandIcon={({ isActive }) => (
-                          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                        )}
-                      >
-                        <Panel
-                          header={
-                            <span className="vparcul-submain-title">
-                              1.1序列处理分析
-                            </span>
-                          }
-                          key="11"
-                        >
-                          <ul className="vpar-collapse-ul">
-                            <li className="vparc-ul-li">
+                      }
+                      key={item.title}
+                    >
+                      <ul className="vpar-collapse-ul">
+                        {item.arr.map((firstItem, findex) =>
+                          firstItem.subArr.length ? (
+                            <li key={findex}>
+                              <Collapse
+                                bordered={false}
+                                className="vparcu-li-submain"
+                                expandIcon={({ isActive }) => (
+                                  <Icon
+                                    type="caret-right"
+                                    rotate={isActive ? 90 : 0}
+                                  />
+                                )}
+                              >
+                                <Panel
+                                  header={
+                                    <span className="vparcul-submain-title">
+                                      {firstItem.videName}
+                                    </span>
+                                  }
+                                >
+                                  <ul className="vpar-collapse-ul">
+                                    {firstItem.subArr.map(
+                                      (secondItem, sindex) => (
+                                        <li
+                                          className={`vparc-ul-li ${
+                                            secondItem.video_id === video_id
+                                              ? " vparc-ul-li-active"
+                                              : ""
+                                          }`}
+                                          key={sindex}
+                                          onClick={() =>
+                                            this.switchVideo(
+                                              secondItem,
+                                              "subject"
+                                            )
+                                          }
+                                        >
+                                          <div className="vparcu-li-title">
+                                            <IconFont
+                                              icon="icon-video1"
+                                              style={{
+                                                fontSize: 16,
+                                                marginRight: 5
+                                              }}
+                                              className="vparcul-title-item1"
+                                            />
+                                            <span className="vparcul-title-item2">
+                                              {secondItem.subVideoName}
+                                            </span>
+                                            {/* <span className="vparcul-title-item3">
+                                                如何快速绘制图表？
+                                              </span> */}
+                                          </div>
+                                          <div className="vparcu-li-time">
+                                            {secondItem.video_time}
+                                          </div>
+                                        </li>
+                                      )
+                                    )}
+                                  </ul>
+                                </Panel>
+                              </Collapse>
+                            </li>
+                          ) : (
+                            <li
+                              className={`vparc-ul-li vparc-ul-li-margin${
+                                firstItem.video_id === video_id
+                                  ? " vparc-ul-li-active"
+                                  : ""
+                              }`}
+                              key={findex}
+                              onClick={() =>
+                                this.switchVideo(firstItem, "subject")
+                              }
+                            >
                               <div className="vparcu-li-title">
                                 <IconFont
                                   icon="icon-video1"
@@ -364,740 +580,38 @@ export default class videoPlay extends Component {
                                   className="vparcul-title-item1"
                                 />
                                 <span className="vparcul-title-item2">
-                                  课时1:
+                                  {firstItem.videName}
                                 </span>
-                                <span className="vparcul-title-item3">
-                                  如何快速绘制图表？
-                                </span>
+                                {/* <span className="vparcul-title-item3">
+                                    如何快速绘制图表？
+                                  </span> */}
                               </div>
-                              <div className="vparcu-li-time">12:32</div>
+                              <div className="vparcu-li-time">
+                                {firstItem.video_time}
+                              </div>
                             </li>
-                          </ul>
-                        </Panel>
-                      </Collapse>
-                    </li>
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                  </ul>
-                </Panel>
-                <Panel
-                  header={
-                    <span className="vparc-main-title">
-                      <span className="vparcm-title-item1">第一章节</span>
-                      <span className="vparcm-title-item2">图表绘制</span>
-                    </span>
-                  }
-                  key="2"
-                >
-                  <ul className="vpar-collapse-ul">
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                    <li>
-                      <Collapse
-                        bordered={false}
-                        className="vparcu-li-submain"
-                        expandIcon={({ isActive }) => (
-                          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                          )
                         )}
-                      >
-                        <Panel
-                          header={
-                            <span className="vparcul-submain-title">
-                              1.1序列处理分析
-                            </span>
-                          }
-                          key="11"
-                        >
-                          <ul className="vpar-collapse-ul">
-                            <li className="vparc-ul-li">
-                              <div className="vparcu-li-title">
-                                <IconFont
-                                  icon="icon-video1"
-                                  style={{
-                                    fontSize: 16,
-                                    marginRight: 5
-                                  }}
-                                  className="vparcul-title-item1"
-                                />
-                                <span className="vparcul-title-item2">
-                                  课时1:
-                                </span>
-                                <span className="vparcul-title-item3">
-                                  如何快速绘制图表？
-                                </span>
-                              </div>
-                              <div className="vparcu-li-time">12:32</div>
-                            </li>
-                          </ul>
-                        </Panel>
-                      </Collapse>
-                    </li>
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                  </ul>
-                </Panel>
-                <Panel
-                  header={
-                    <span className="vparc-main-title">
-                      <span className="vparcm-title-item1">第一章节</span>
-                      <span className="vparcm-title-item2">图表绘制</span>
-                    </span>
-                  }
-                  key="3"
-                >
-                  <ul className="vpar-collapse-ul">
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                    <li>
-                      <Collapse
-                        bordered={false}
-                        className="vparcu-li-submain"
-                        expandIcon={({ isActive }) => (
-                          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                        )}
-                      >
-                        <Panel
-                          header={
-                            <span className="vparcul-submain-title">
-                              1.1序列处理分析
-                            </span>
-                          }
-                          key="11"
-                        >
-                          <ul className="vpar-collapse-ul">
-                            <li className="vparc-ul-li">
-                              <div className="vparcu-li-title">
-                                <IconFont
-                                  icon="icon-video1"
-                                  style={{
-                                    fontSize: 16,
-                                    marginRight: 5
-                                  }}
-                                  className="vparcul-title-item1"
-                                />
-                                <span className="vparcul-title-item2">
-                                  课时1:
-                                </span>
-                                <span className="vparcul-title-item3">
-                                  如何快速绘制图表？
-                                </span>
-                              </div>
-                              <div className="vparcu-li-time">12:32</div>
-                            </li>
-                          </ul>
-                        </Panel>
-                      </Collapse>
-                    </li>
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                  </ul>
-                </Panel>
-                <Panel
-                  header={
-                    <span className="vparc-main-title">
-                      <span className="vparcm-title-item1">第一章节</span>
-                      <span className="vparcm-title-item2">图表绘制</span>
-                    </span>
-                  }
-                  key="4"
-                >
-                  <ul className="vpar-collapse-ul">
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                    <li>
-                      <Collapse
-                        bordered={false}
-                        className="vparcu-li-submain"
-                        expandIcon={({ isActive }) => (
-                          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                        )}
-                      >
-                        <Panel
-                          header={
-                            <span className="vparcul-submain-title">
-                              1.1序列处理分析
-                            </span>
-                          }
-                          key="11"
-                        >
-                          <ul className="vpar-collapse-ul">
-                            <li className="vparc-ul-li">
-                              <div className="vparcu-li-title">
-                                <IconFont
-                                  icon="icon-video1"
-                                  style={{
-                                    fontSize: 16,
-                                    marginRight: 5
-                                  }}
-                                  className="vparcul-title-item1"
-                                />
-                                <span className="vparcul-title-item2">
-                                  课时1:
-                                </span>
-                                <span className="vparcul-title-item3">
-                                  如何快速绘制图表？
-                                </span>
-                              </div>
-                              <div className="vparcu-li-time">12:32</div>
-                            </li>
-                          </ul>
-                        </Panel>
-                      </Collapse>
-                    </li>
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                  </ul>
-                </Panel>
-                <Panel
-                  header={
-                    <span className="vparc-main-title">
-                      <span className="vparcm-title-item1">第一章节</span>
-                      <span className="vparcm-title-item2">图表绘制</span>
-                    </span>
-                  }
-                  key="5"
-                >
-                  <ul className="vpar-collapse-ul">
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                    <li>
-                      <Collapse
-                        bordered={false}
-                        className="vparcu-li-submain"
-                        expandIcon={({ isActive }) => (
-                          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                        )}
-                      >
-                        <Panel
-                          header={
-                            <span className="vparcul-submain-title">
-                              1.1序列处理分析
-                            </span>
-                          }
-                          key="11"
-                        >
-                          <ul className="vpar-collapse-ul">
-                            <li className="vparc-ul-li">
-                              <div className="vparcu-li-title">
-                                <IconFont
-                                  icon="icon-video1"
-                                  style={{
-                                    fontSize: 16,
-                                    marginRight: 5
-                                  }}
-                                  className="vparcul-title-item1"
-                                />
-                                <span className="vparcul-title-item2">
-                                  课时1:
-                                </span>
-                                <span className="vparcul-title-item3">
-                                  如何快速绘制图表？
-                                </span>
-                              </div>
-                              <div className="vparcu-li-time">12:32</div>
-                            </li>
-                          </ul>
-                        </Panel>
-                      </Collapse>
-                    </li>
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                  </ul>
-                </Panel>
-                <Panel
-                  header={
-                    <span className="vparc-main-title">
-                      <span className="vparcm-title-item1">第一章节</span>
-                      <span className="vparcm-title-item2">图表绘制</span>
-                    </span>
-                  }
-                  key="6"
-                >
-                  <ul className="vpar-collapse-ul">
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                    <li>
-                      <Collapse
-                        bordered={false}
-                        className="vparcu-li-submain"
-                        expandIcon={({ isActive }) => (
-                          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                        )}
-                      >
-                        <Panel
-                          header={
-                            <span className="vparcul-submain-title">
-                              1.1序列处理分析
-                            </span>
-                          }
-                          key="11"
-                        >
-                          <ul className="vpar-collapse-ul">
-                            <li className="vparc-ul-li">
-                              <div className="vparcu-li-title">
-                                <IconFont
-                                  icon="icon-video1"
-                                  style={{
-                                    fontSize: 16,
-                                    marginRight: 5
-                                  }}
-                                  className="vparcul-title-item1"
-                                />
-                                <span className="vparcul-title-item2">
-                                  课时1:
-                                </span>
-                                <span className="vparcul-title-item3">
-                                  如何快速绘制图表？
-                                </span>
-                              </div>
-                              <div className="vparcu-li-time">12:32</div>
-                            </li>
-                          </ul>
-                        </Panel>
-                      </Collapse>
-                    </li>
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                  </ul>
-                </Panel>
-                <Panel
-                  header={
-                    <span className="vparc-main-title">
-                      <span className="vparcm-title-item1">第一章节</span>
-                      <span className="vparcm-title-item2">图表绘制</span>
-                    </span>
-                  }
-                  key="7"
-                >
-                  <ul className="vpar-collapse-ul">
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                    <li>
-                      <Collapse
-                        bordered={false}
-                        className="vparcu-li-submain"
-                        expandIcon={({ isActive }) => (
-                          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                        )}
-                      >
-                        <Panel
-                          header={
-                            <span className="vparcul-submain-title">
-                              1.1序列处理分析
-                            </span>
-                          }
-                          key="11"
-                        >
-                          <ul className="vpar-collapse-ul">
-                            <li className="vparc-ul-li">
-                              <div className="vparcu-li-title">
-                                <IconFont
-                                  icon="icon-video1"
-                                  style={{
-                                    fontSize: 16,
-                                    marginRight: 5
-                                  }}
-                                  className="vparcul-title-item1"
-                                />
-                                <span className="vparcul-title-item2">
-                                  课时1:
-                                </span>
-                                <span className="vparcul-title-item3">
-                                  如何快速绘制图表？
-                                </span>
-                              </div>
-                              <div className="vparcu-li-time">12:32</div>
-                            </li>
-                          </ul>
-                        </Panel>
-                      </Collapse>
-                    </li>
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                  </ul>
-                </Panel>
-                <Panel
-                  header={
-                    <span className="vparc-main-title">
-                      <span className="vparcm-title-item1">第一章节</span>
-                      <span className="vparcm-title-item2">图表绘制</span>
-                    </span>
-                  }
-                  key="8"
-                >
-                  <ul className="vpar-collapse-ul">
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                    <li>
-                      <Collapse
-                        bordered={false}
-                        className="vparcu-li-submain"
-                        expandIcon={({ isActive }) => (
-                          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                        )}
-                      >
-                        <Panel
-                          header={
-                            <span className="vparcul-submain-title">
-                              1.1序列处理分析
-                            </span>
-                          }
-                          key="11"
-                        >
-                          <ul className="vpar-collapse-ul">
-                            <li className="vparc-ul-li">
-                              <div className="vparcu-li-title">
-                                <IconFont
-                                  icon="icon-video1"
-                                  style={{
-                                    fontSize: 16,
-                                    marginRight: 5
-                                  }}
-                                  className="vparcul-title-item1"
-                                />
-                                <span className="vparcul-title-item2">
-                                  课时1:
-                                </span>
-                                <span className="vparcul-title-item3">
-                                  如何快速绘制图表？
-                                </span>
-                              </div>
-                              <div className="vparcu-li-time">12:32</div>
-                            </li>
-                          </ul>
-                        </Panel>
-                      </Collapse>
-                    </li>
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                  </ul>
-                </Panel>
-                <Panel
-                  header={
-                    <span className="vparc-main-title">
-                      <span className="vparcm-title-item1">第一章节</span>
-                      <span className="vparcm-title-item2">图表绘制</span>
-                    </span>
-                  }
-                  key="9"
-                >
-                  <ul className="vpar-collapse-ul">
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                    <li>
-                      <Collapse
-                        bordered={false}
-                        className="vparcu-li-submain"
-                        expandIcon={({ isActive }) => (
-                          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                        )}
-                      >
-                        <Panel
-                          header={
-                            <span className="vparcul-submain-title">
-                              1.1序列处理分析
-                            </span>
-                          }
-                          key="11"
-                        >
-                          <ul className="vpar-collapse-ul">
-                            <li className="vparc-ul-li">
-                              <div className="vparcu-li-title">
-                                <IconFont
-                                  icon="icon-video1"
-                                  style={{
-                                    fontSize: 16,
-                                    marginRight: 5
-                                  }}
-                                  className="vparcul-title-item1"
-                                />
-                                <span className="vparcul-title-item2">
-                                  课时1:
-                                </span>
-                                <span className="vparcul-title-item3">
-                                  如何快速绘制图表？
-                                </span>
-                              </div>
-                              <div className="vparcu-li-time">12:32</div>
-                            </li>
-                          </ul>
-                        </Panel>
-                      </Collapse>
-                    </li>
-                    <li className="vparc-ul-li">
-                      <div className="vparcu-li-title">
-                        <IconFont
-                          icon="icon-video1"
-                          style={{
-                            fontSize: 16,
-                            marginRight: 5
-                          }}
-                          className="vparcul-title-item1"
-                        />
-                        <span className="vparcul-title-item2">课时1:</span>
-                        <span className="vparcul-title-item3">
-                          如何快速绘制图表？
-                        </span>
-                      </div>
-                      <div className="vparcu-li-time">12:32</div>
-                    </li>
-                  </ul>
-                </Panel>
-              </Collapse>
+                      </ul>
+                    </Panel>
+                  ))}
+                </Collapse>
+              ) : (
+                ""
+              )}
             </div>
-            <div className="vpa-right-ul-wrap">
-              {/* <div
+            <div
               className={`vpa-right-ul-wrap${
-                state && state.is_special ? " hide" : ""
+                params.type === "single" ? "" : " hide"
               }`}
-            > */}
+            >
               <ul className={`vpa-right-ul${show ? "" : " vpa-right-ul-left"}`}>
                 {recommend.map((item, index) => (
                   <li
                     className={`vpar-ul-li${
-                      selectIndex == index ? " vpar-ul-li-active" : ""
+                      video_id === item.video_id ? " vpar-ul-li-active" : ""
                     }`}
-                    onClick={() => this.switchVideo(item, index)}
+                    onClick={() => this.switchVideo(item, "single")}
                     key={item.video_id}
                   >
                     <img

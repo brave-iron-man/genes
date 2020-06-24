@@ -153,6 +153,7 @@ class Krona extends Component {
         <HeaderComponent
           firstTitle="物种组成分析"
           secondTitle="Krona物种组成图"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

@@ -118,6 +118,7 @@ class ConstructionTrees extends Component {
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="构建系统发育树"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

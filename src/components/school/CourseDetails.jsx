@@ -14,13 +14,6 @@ import "../../style/courseDetails";
 const { Panel } = Collapse;
 
 const { TabPane } = Tabs;
-const customPanelStyle = {
-  background: "#f7f7f7",
-  borderRadius: 4,
-  marginBottom: 24,
-  border: 0,
-  overflow: "hidden"
-};
 class CourseDetails extends Component {
   state = {
     subject_name: "",
@@ -30,21 +23,20 @@ class CourseDetails extends Component {
     click: 0,
     surface: "",
     specialArr: [],
-    recommendArr: []
+    recommendArr: [],
+    activeKey: []
   };
   componentDidMount() {
     const { params } = this.props.match;
-    if (params && params.type === "subject") {
+    if (params && params.subjectname) {
       this.subDetailFn(params.subjectname);
       this.videoList();
     } else {
       history.push("/sportContainer");
     }
   }
-  goPlay = () => {
-    // history.push({
-    //   pathname: "/cloudClassroom/video"
-    // });
+  goPlay = id => {
+    window.open(`/cloudClassroom/video/subject/${id}`, "_blank");
   };
 
   // 专题详情
@@ -54,78 +46,135 @@ class CourseDetails extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          let activeKey = [];
           let detailArr = [];
           let title = "";
           let subTitle = "";
           let curIndex = 0;
           let subCurIndex = 0;
-          // data.video_list.forEach((item, index) => {
-          //   if (!title) {
-          //     title = item.first_class;
-          //     detailArr[curIndex] = {
-          //       title,
-          //       arr: []
-          //     };
-          //   }
-          //   if (title === item.first_class) {
-          //     if (item.second_class === "null") {
-          //       detailArr[curIndex].arr.push({
-          //         videName: item.video_name,
-          //         subArr: []
-          //       });
-          //       ++subCurIndex;
-          //     } else {
-          //       if (!subTitle) {
-          //         subTitle = item.second_class;
-          //         detailArr[curIndex].arr.push({
-          //           videName: subTitle,
-          //           subArr: []
-          //         });
-          //       }
-          //       if (subTitle === item.second_class) {
-          //         detailArr[curIndex].arr[subCurIndex].subArr.push(
-          //           item.video_name
-          //         );
-          //       } else {
-          //         detailArr[curIndex].arr.push({
-          //           videName: item.second_class,
-          //           subArr: []
-          //         });
-          //         detailArr[curIndex].arr[subCurIndex].subArr.push(
-          //           item.video_name
-          //         );
-          //       }
-          //     }
-          //   } else {
-          //     ++curIndex;
-          //     subCurIndex = 0;
-          //     subTitle = "";
-          //     title = item.first_class;
-          //     if (item.second_class === "null") {
-          //       detailArr[curIndex] = {
-          //         title,
-          //         arr: [
-          //           {
-          //             videName: item.video_name,
-          //             subArr: []
-          //           }
-          //         ]
-          //       };
-          //     } else {
-          //       detailArr[curIndex] = {
-          //         title,
-          //         arr: [
-          //           {
-          //             videName: item.second_class,
-          //             subArr: [item.video_name]
-          //           }
-          //         ]
-          //       };
-          //     }
-          //     detailArr.push(obj);
-          //   }
-          // });
-          // console.log(detailArr);
+          let repeat = false;
+          data.video_list.forEach((item, index) => {
+            repeat = false;
+            if (!title) {
+              title = item.first_class;
+              detailArr[curIndex] = {
+                title,
+                arr: []
+              };
+              activeKey.push(item.first_class);
+            }
+            if (title === item.first_class) {
+              if (item.second_class === "null") {
+                detailArr[curIndex].arr.push({
+                  id: item.id,
+                  video_id: item.video_id,
+                  video_time: item.video_time,
+                  videName: item.video_name,
+                  subArr: []
+                });
+                ++subCurIndex;
+              } else {
+                for (let i = 0; i < detailArr.length; i++) {
+                  for (let j = 0; j < detailArr[i].arr.length; j++) {
+                    if (
+                      detailArr[i].arr[j].subArr.length &&
+                      detailArr[i].arr[j].videName === item.second_class
+                    ) {
+                      repeat = true;
+                      detailArr[i].arr[j].subArr.push({
+                        id: item.id,
+                        video_id: item.video_id,
+                        video_time: item.video_time,
+                        subVideoName: item.video_name
+                      });
+                      break;
+                    }
+                  }
+                }
+                if (repeat) return;
+                if (!subTitle) {
+                  subTitle = item.second_class;
+                  detailArr[curIndex].arr.push({
+                    videName: subTitle,
+                    subArr: []
+                  });
+                }
+                if (subTitle === item.second_class) {
+                  detailArr[curIndex].arr[subCurIndex].subArr.push({
+                    id: item.id,
+                    video_id: item.video_id,
+                    video_time: item.video_time,
+                    subVideoName: item.video_name
+                  });
+                } else {
+                  subTitle = item.second_class;
+                  detailArr[curIndex].arr.push({
+                    videName: subTitle,
+                    subArr: []
+                  });
+                  ++subCurIndex;
+                  detailArr[curIndex].arr[subCurIndex].subArr.push({
+                    id: item.id,
+                    video_id: item.video_id,
+                    video_time: item.video_time,
+                    subVideoName: item.video_name
+                  });
+                }
+              }
+            } else {
+              activeKey.push(item.first_class);
+              ++curIndex;
+              subCurIndex = 0;
+              title = item.first_class;
+              if (item.second_class === "null") {
+                subTitle = "";
+                detailArr[curIndex] = {
+                  title,
+                  arr: [
+                    {
+                      id: item.id,
+                      video_id: item.video_id,
+                      video_time: item.video_time,
+                      videName: item.video_name,
+                      subArr: []
+                    }
+                  ]
+                };
+              } else {
+                subTitle = item.second_class;
+                detailArr[curIndex] = {
+                  title,
+                  arr: [
+                    {
+                      videName: subTitle,
+                      subArr: [
+                        {
+                          id: item.id,
+                          video_id: item.video_id,
+                          video_time: item.video_time,
+                          subVideoName: item.video_name
+                        }
+                      ]
+                    }
+                  ]
+                };
+              }
+            }
+          });
+          detailArr.forEach((item, index) => {
+            item.arr.forEach((val, i) => {
+              detailArr[index].arr[i].subArr.sort((a, b) => {
+                if (a.subVideoName > b.subVideoName) {
+                  return 1;
+                } else if (a.subVideoName < b.subVideoName) {
+                  return -1;
+                } else {
+                  return 0;
+                }
+              });
+            });
+          });
+          console.log(detailArr);
           this.setState({
             subject_name: data.subject_info.subject_name,
             introduce: data.subject_info.introduce,
@@ -133,7 +182,8 @@ class CourseDetails extends Component {
             price: data.subject_info.price,
             surface: data.subject_info.surface,
             click: data.subject_info.click,
-            specialArr: data.video_list
+            specialArr: detailArr,
+            activeKey
           });
         } else {
           message.error(data.message);
@@ -165,14 +215,21 @@ class CourseDetails extends Component {
       is_free,
       price,
       surface,
-      click
+      click,
+      activeKey
     } = this.state;
     return (
       <div className="course-details">
         <HomeNav class="class-home" isClassroom={true} isColor={true} />
         <div className="course-details-wrap">
           <div className="cd-wrap-header">
-            <img src={surface} alt="图片" className="cdw-header-img" />
+            <div className="cdw-header-properity">
+              <img
+                src={surface}
+                alt="图片"
+                className={`cdw-header-img${surface ? "" : " hide"}`}
+              />
+            </div>
             <div className="cdw-header-introduce">
               <div className="cdwh-introduce-title">{subject_name}</div>
               <div className="cdwh-introduce-content">
@@ -191,7 +248,27 @@ class CourseDetails extends Component {
                   {is_free ? "限时免费" : "¥ " + price}
                 </span>
               </div>
-              <div className="cdwh-introduce-btn" onClick={this.goPlay}>
+              <div
+                className={`${
+                  specialArr.length
+                    ? " cdwh-introduce-btn"
+                    : " cdwh-introduce-btn-gray"
+                }`}
+                onClick={() => {
+                  if (!specialArr.length) return;
+                  if (specialArr[0].arr[0].video_id) {
+                    window.open(
+                      `/cloudClassroom/video/subject/${specialArr[0].arr[0].video_id}`,
+                      "_blank"
+                    );
+                  } else {
+                    window.open(
+                      `/cloudClassroom/video/subject/${specialArr[0].arr[0].subArr[0].video_id}`,
+                      "_blank"
+                    );
+                  }
+                }}
+              >
                 免费学习
               </div>
             </div>
@@ -219,108 +296,113 @@ class CourseDetails extends Component {
                       bordered={false}
                       expandIconPosition="right"
                       className="cdwcl-wrap-collapse"
+                      defaultActiveKey={activeKey}
                     >
-                      <Panel
-                        header={
-                          <span className="cdwclw-collapse-title">
-                            <span className="cdwclwc-title-item1">
-                              第一章节
-                            </span>
-                            <span className="cdwclwc-title-item2">
-                              图表绘制
-                            </span>
-                          </span>
-                        }
-                        key="1"
-                      >
-                        <ul className="cdwcl-wrap-ul">
-                          <li className="cdwclw-ul-li" onClick={this.goPlay}>
-                            <div className="cdwclwu-li-title">
-                              <IconFont
-                                icon="icon-video1"
-                                style={{
-                                  fontSize: 16,
-                                  marginRight: 5
-                                }}
-                                className="cdwclwul-title-item1"
-                              />
-                              <span className="cdwclwul-title-item2">
-                                课时1:
+                      {specialArr.map((item, index) => (
+                        <Panel
+                          header={
+                            <span className="cdwclw-collapse-title">
+                              <span className="cdwclwc-title-item1">
+                                {item.title}
                               </span>
-                              <span className="cdwclwul-title-item3">
-                                如何快速绘制图表？
-                              </span>
-                            </div>
-                            <div className="cdwclwu-li-time">12:32</div>
-                          </li>
-                          <li>
-                            <Collapse
-                              bordered={false}
-                              className="cdwclwu-li-collapse"
-                              expandIcon={({ isActive }) => (
-                                <Icon
-                                  type="caret-right"
-                                  rotate={isActive ? 90 : 0}
-                                />
-                              )}
-                            >
-                              <Panel
-                                header={
-                                  <span className="cdwclwul-collapse-title">
-                                    1.1序列处理分析
-                                  </span>
-                                }
-                                key="11"
-                                // style={customPanelStyle}
-                              >
-                                <ul className="cdwcl-wrap-ul">
-                                  <li
-                                    className="cdwclw-ul-li"
-                                    onClick={this.goPlay}
-                                  >
-                                    <div className="cdwclwu-li-title">
-                                      <IconFont
-                                        icon="icon-video1"
-                                        style={{
-                                          fontSize: 16,
-                                          marginRight: 5
-                                        }}
-                                        className="cdwclwul-title-item1"
+                              {/* <span className="cdwclwc-title-item2">
+                                图表绘制
+                              </span> */}
+                            </span>
+                          }
+                          key={item.title}
+                        >
+                          <ul className="cdwcl-wrap-ul">
+                            {item.arr.map((firstItem, findex) =>
+                              firstItem.subArr.length ? (
+                                <li key={findex}>
+                                  <Collapse
+                                    bordered={false}
+                                    className="cdwclwu-li-collapse"
+                                    expandIcon={({ isActive }) => (
+                                      <Icon
+                                        type="caret-right"
+                                        rotate={isActive ? 90 : 0}
                                       />
-                                      <span className="cdwclwul-title-item2">
-                                        课时1:
-                                      </span>
-                                      <span className="cdwclwul-title-item3">
-                                        如何快速绘制图表？
-                                      </span>
-                                    </div>
-                                    <div className="cdwclwu-li-time">12:32</div>
-                                  </li>
-                                </ul>
-                              </Panel>
-                            </Collapse>
-                          </li>
-                          <li className="cdwclw-ul-li" onClick={this.goPlay}>
-                            <div className="cdwclwu-li-title">
-                              <IconFont
-                                icon="icon-video1"
-                                style={{
-                                  fontSize: 16,
-                                  marginRight: 5
-                                }}
-                                className="cdwclwul-title-item1"
-                              />
-                              <span className="cdwclwul-title-item2">
-                                课时1:
-                              </span>
-                              <span className="cdwclwul-title-item3">
-                                如何快速绘制图表？
-                              </span>
-                            </div>
-                            <div className="cdwclwu-li-time">12:32</div>
-                          </li>
-                        </ul>
-                      </Panel>
+                                    )}
+                                  >
+                                    <Panel
+                                      header={
+                                        <span className="cdwclwul-collapse-title">
+                                          {firstItem.videName}
+                                        </span>
+                                      }
+                                      key="11"
+                                    >
+                                      <ul className="cdwcl-wrap-ul">
+                                        {firstItem.subArr.map(
+                                          (secondItem, sindex) => (
+                                            <li
+                                              className="cdwclw-ul-li"
+                                              onClick={() =>
+                                                this.goPlay(secondItem.video_id)
+                                              }
+                                              key={sindex}
+                                            >
+                                              <div className="cdwclwu-li-title">
+                                                <IconFont
+                                                  icon="icon-video1"
+                                                  style={{
+                                                    fontSize: 16,
+                                                    marginRight: 5
+                                                  }}
+                                                  className="cdwclwul-title-item1"
+                                                />
+                                                <span className="cdwclwul-title-item2">
+                                                  {secondItem.subVideoName}
+                                                </span>
+                                                {/* <span className="cdwclwul-title-item3">
+                                                  如何快速绘制图表？
+                                                </span> */}
+                                              </div>
+                                              <div className="cdwclwu-li-time">
+                                                {secondItem.video_time}
+                                              </div>
+                                            </li>
+                                          )
+                                        )}
+                                      </ul>
+                                    </Panel>
+                                  </Collapse>
+                                </li>
+                              ) : (
+                                <li
+                                  className="cdwclw-ul-li cdwclw-ul-li-margin"
+                                  key={findex}
+                                  onClick={() =>
+                                    this.goPlay(firstItem.video_id)
+                                  }
+                                >
+                                  <div className="cdwclwu-li-title">
+                                    <IconFont
+                                      icon="icon-video1"
+                                      style={{
+                                        fontSize: 16,
+                                        marginRight: 5
+                                      }}
+                                      className="cdwclwul-title-item1"
+                                    />
+                                    <span className="cdwclwul-title-item2">
+                                      {firstItem.videName}
+                                    </span>
+                                    {/* <span className="cdwclwul-title-item3">
+                                      如何快速绘制图表？
+                                    </span> */}
+                                  </div>
+                                  <div className="cdwclwu-li-time">
+                                    {firstItem.video_time}
+                                  </div>
+                                </li>
+                              )
+                            )}
+                          </ul>
+                        </Panel>
+                      ))}
                     </Collapse>
                   </div>
                 </TabPane>

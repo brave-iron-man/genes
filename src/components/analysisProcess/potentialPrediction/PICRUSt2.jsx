@@ -279,7 +279,11 @@ class PICRUSt2 extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <HeaderComponent firstTitle="功能潜能预测" secondTitle="PICRUSt2分析" />
+        <HeaderComponent
+          firstTitle="功能潜能预测"
+          secondTitle="PICRUSt2分析"
+          // detail={{ ...this.props.param_data.callbackParams }}
+        />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs onChange={this.callback}>

@@ -233,7 +233,7 @@ class ClassifiedStatistics extends Component {
       renameArr,
       plotData
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -314,7 +314,7 @@ class ClassifiedStatistics extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -1163,6 +1163,7 @@ class ClassifiedStatistics extends Component {
         <HeaderComponent
           firstTitle="物种组成分析"
           secondTitle="分类单元数统计"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

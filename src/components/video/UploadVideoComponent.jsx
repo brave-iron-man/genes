@@ -23,11 +23,13 @@ const tagRe = /^[0-9a-zA-Z\u4e00-\u9fa5]+$/;
 const radioArr = [
   {
     name: "是",
-    value: true
+    value: true,
+    disabled: false
   },
   {
     name: "否",
-    value: false
+    value: false,
+    disabled: true
   }
 ];
 const videoType = [
@@ -52,7 +54,7 @@ export default class UploadVideo extends Component {
     nameValue: "", // 视频名称
     nameErr: "",
     introduce: "", // 视频介绍
-    isFree: false, // 是否免费
+    isFree: true, // 是否免费
     charge: "", // 视频费用
     type: true, // 视频类型
     subject: "", // 专题类别
@@ -126,7 +128,10 @@ export default class UploadVideo extends Component {
         isFree: state.is_free,
         charge: state.price,
         type: state.is_special,
-        subTitle: state.second_class ? state.second_class : "请选择",
+        subTitle:
+          state.second_class && state.second_class !== "null"
+            ? state.second_class
+            : "请选择",
         uploadValue: reSetName(state.video_name, state.play_url)
       });
     }
@@ -191,10 +196,13 @@ export default class UploadVideo extends Component {
     let obj = {};
     if (name === "subject") {
       obj.title = "请选择";
-      this.subiectContent({ parent: value }, "title");
+      this.subiectContent({ parent: value }, "title", "select");
     } else if (name === "title") {
       obj.subTitle = "请选择";
-      this.subiectContent({ parent: value }, "subTitle");
+      this.subiectContent(
+        { parent: value, sname: this.state.subject },
+        "subTitle"
+      );
     }
     this.setState({
       ...obj,
@@ -219,10 +227,9 @@ export default class UploadVideo extends Component {
     if (name === "nameValue") {
       if (
         value.replace(/\s/, "").length === 0 ||
-        (value.length <= 16 &&
-          value.length >= 1 &&
-          !re.test(value) &&
-          tagRe.test(value))
+        (value.length <= 16 && value.length >= 1)
+        // !re.test(value) &&
+        // tagRe.test(value)
       ) {
         obj.nameErr = "";
       } else {
@@ -412,7 +419,7 @@ export default class UploadVideo extends Component {
   };
 
   // 专题目录
-  subiectContent = (params, type) => {
+  subiectContent = (params, type, select) => {
     const { state } = this.props.location;
     handleFetchPostJson(api.subiect_content, {
       ...params
@@ -430,13 +437,24 @@ export default class UploadVideo extends Component {
             });
             if (res.data.content_list.length) {
               this.subiectContent(
-                { parent: res.data.content_list[0] },
+                {
+                  parent: state ? state.special_class : res.data.content_list[0]
+                },
                 "title"
               );
+              if (state) {
+                this.subiectContent(
+                  {
+                    parent: state.first_class,
+                    sname: state.special_class
+                  },
+                  "subTitle"
+                );
+              }
             }
           } else if (type === "title") {
             let titleObj = {};
-            if (state && state.first_class) {
+            if (state && state.first_class && !select) {
               titleObj = {
                 title: state.first_class
               };

@@ -308,7 +308,11 @@ class TopologicalIndex extends Component {
 
     return (
       <div className="analysis-container">
-        <HeaderComponent firstTitle="关联网络分析" secondTitle="拓扑指数" />
+        <HeaderComponent
+          firstTitle="关联网络分析"
+          secondTitle="拓扑指数"
+          // detail={{ ...this.props.param_data.callbackParams }}
+        />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <StorageReport

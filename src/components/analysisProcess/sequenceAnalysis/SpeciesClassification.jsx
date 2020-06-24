@@ -233,7 +233,7 @@ class SpeciesClassification extends Component {
       plotData,
       renameArr
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -311,7 +311,7 @@ class SpeciesClassification extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -1155,6 +1155,7 @@ class SpeciesClassification extends Component {
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="物种分类学注释"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

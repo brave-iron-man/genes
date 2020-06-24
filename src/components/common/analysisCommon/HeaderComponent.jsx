@@ -1,10 +1,12 @@
 import React from "react";
-import { Button, message } from "antd";
+import { Link } from "react-router-dom";
+import { Button, message, Popover } from "antd";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
+import { IconFont } from "../IconFontComponent";
 import { modifyModal } from "../../../redux/actions/modifyModal";
 import "../../../style/headerComponent";
-// import { history } from "../../../App";
+import { history } from "../../../App";
 import store from "../../../redux/config/Store";
 
 class HeaderComponent extends React.Component {
@@ -22,12 +24,41 @@ class HeaderComponent extends React.Component {
   };
 
   render() {
+    console.log(this.props);
     return (
       <div className="process-header">
         <span className="first-title">{this.props.firstTitle}</span>
         {this.props.secondTitle && <span> / {this.props.secondTitle}</span>}
 
-        <div className="presentation-button">
+        <div
+          className="presentation-button"
+          style={{ display: "flex", alignItems: "center", top: 8 }}
+        >
+          <Popover content="结果目录">
+            {/* <Link
+              to={{
+                pathname: "/project/projectList/detail",
+                state: {
+                  ...this.props.detail
+                }
+              }}
+              target="_blank"
+            > */}
+            <div
+              className="presentation-button-result"
+              onClick={() => {
+                // const newWindow = window.open(
+                //   "/project/projectList/detail",
+                //   "_blank"
+                // );
+                // newWindow.onload = () =>
+                //   newWindow.postMessage("哈哈哈", window.origin);
+              }}
+            >
+              <IconFont icon="icon-results_data" iconClass="pb-result-icon" />
+            </div>
+            {/* </Link> */}
+          </Popover>
           <Button type="primary" onClick={this.presentationClick}>
             生成报告
           </Button>

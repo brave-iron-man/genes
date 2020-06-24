@@ -742,6 +742,7 @@ class Hclust extends Component {
         <HeaderComponent
           firstTitle="Beta多样性分析"
           secondTitle="层次聚类分析"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

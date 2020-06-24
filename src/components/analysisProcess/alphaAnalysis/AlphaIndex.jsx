@@ -808,6 +808,7 @@ class AlphaIndex extends Component {
         <HeaderComponent
           firstTitle="Alpha多样性分析"
           secondTitle="Alpha多样性指数"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

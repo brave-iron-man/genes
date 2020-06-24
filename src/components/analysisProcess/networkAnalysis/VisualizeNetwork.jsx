@@ -441,6 +441,7 @@ class VisualizeNetwork extends Component {
         <HeaderComponent
           firstTitle="关联网络分析"
           secondTitle="关联网络的绘制"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

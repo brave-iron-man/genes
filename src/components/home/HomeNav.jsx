@@ -154,14 +154,16 @@ class HomeNav extends React.Component {
           <div className={`h-login${this.state.login ? "" : " hide"}`}>
             {/* 个人信息头像 */}
             <Popover placement="bottom" content={<div>项目中心</div>}>
-              <span
+              <a
                 style={{
                   position: "relative",
                   zIndex: 9999,
                   marginRight: 30,
                   cursor: "pointer"
                 }}
-                onClick={() => history.push("/project/overview")}
+                href="/project/overview"
+                target="_blank"
+                // onClick={() => history.push("/project/overview")}
               >
                 <IconFont
                   icon="icon-project1"
@@ -169,7 +171,7 @@ class HomeNav extends React.Component {
                     isColor ? " hl-popover-icon-active" : ""
                   }`}
                 />
-              </span>
+              </a>
             </Popover>
             <div className={`h-login-header${this.state.img ? "" : " hide"}`}>
               <img src={this.state.img} alt="" className="h-login-portrait" />

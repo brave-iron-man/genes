@@ -692,7 +692,11 @@ class TaxonomicTree extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <HeaderComponent firstTitle="物种组成分析" secondTitle="分类等级树图" />
+        <HeaderComponent
+          firstTitle="物种组成分析"
+          secondTitle="分类等级树图"
+          // detail={{ ...this.props.param_data.callbackParams }}
+        />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
             <StorageReport

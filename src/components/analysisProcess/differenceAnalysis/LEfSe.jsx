@@ -1143,6 +1143,7 @@ class LEfSe extends Component {
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="LEfSe分析"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

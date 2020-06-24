@@ -671,7 +671,7 @@ class FlowerComponent extends Component {
       colors: colors,
       labelColors: labelColors,
       series: venn_data,
-      fnClickCallback: function () {
+      fnClickCallback: function() {
         // var value = "";
         // this.list.forEach(val => {
         //   value += val + "\n";
@@ -824,7 +824,7 @@ class FlowerComponent extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(width / 10))
       .attr("ry", chartSet.flowerWidth)
-      .attr("fill", function (d, i) {
+      .attr("fill", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         // return _this.colors[index];
         // return _this.scaleSequential(index);
@@ -833,7 +833,7 @@ class FlowerComponent extends Component {
         ][index % flowerColors[chartSet.color_name1].length];
       })
       .attr("fill-opacity", 0.5)
-      .attr("stroke", function (d, i) {
+      .attr("stroke", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         // return _this.scaleSequential(index);
         return flowerColors[
@@ -844,20 +844,20 @@ class FlowerComponent extends Component {
 
     update
       .selectAll(".g-textsample-subflower")
-      .text(function (d, i) {
+      .text(function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].value;
       })
       .attr("font-size", labelSet.number_size)
       .attr("font-family", labelSet.number_family)
       .attr("fill", labelSet.number_color)
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -865,7 +865,7 @@ class FlowerComponent extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -877,7 +877,7 @@ class FlowerComponent extends Component {
 
     update
       .selectAll(".g-textgroup-subflower")
-      .text(function (d, i) {
+      .text(function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].sample;
       })
@@ -886,7 +886,7 @@ class FlowerComponent extends Component {
       .attr("fill", labelSet.class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -895,7 +895,7 @@ class FlowerComponent extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -903,7 +903,7 @@ class FlowerComponent extends Component {
           : parseInt(width / 9);
       })
       .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
@@ -1037,18 +1037,18 @@ class FlowerComponent extends Component {
 
   mouseFn = () => {
     d3.selectAll(".g-ellipse-subflower, .g-textsample-subflower")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
         d3.select(this.parentNode).attr("opacity", 1);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
     d3.select(".circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
   };
@@ -1407,6 +1407,7 @@ class FlowerComponent extends Component {
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="ASV/OTU韦恩图"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

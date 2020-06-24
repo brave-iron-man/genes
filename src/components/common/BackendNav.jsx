@@ -141,17 +141,19 @@ class BackendNav extends Component {
             }`}
           >
             <Popover placement="bottom" content={<div>项目中心</div>}>
-              <span
+              <a
                 style={{
                   position: "relative",
                   zIndex: 9999,
                   marginRight: 30,
                   cursor: "pointer"
                 }}
-                onClick={() => history.push("/project/overview")}
+                href="/project/overview"
+                target="_blank"
+                // onClick={() => history.push("/project/overview")}
               >
                 <IconFont icon="icon-project1" style={{ color: "#fff" }} />
-              </span>
+              </a>
             </Popover>
             <div
               className={`bn-login${

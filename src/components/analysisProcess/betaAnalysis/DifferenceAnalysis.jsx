@@ -442,7 +442,9 @@ class DifferenceAnalysis extends Component {
       xAxisSet,
       yAxisSet
     } = this.state;
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -537,9 +539,8 @@ class DifferenceAnalysis extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -554,9 +555,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -571,9 +572,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
+          2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -1136,6 +1137,7 @@ class DifferenceAnalysis extends Component {
         <HeaderComponent
           firstTitle="Beta多样性分析"
           secondTitle="组间差异分析"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

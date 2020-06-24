@@ -353,6 +353,7 @@ class SequentialDenoising extends Component {
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="序列去噪或聚类"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

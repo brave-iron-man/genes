@@ -175,6 +175,7 @@ class AsvOtu extends Component {
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="ASV/OTU表抽平"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

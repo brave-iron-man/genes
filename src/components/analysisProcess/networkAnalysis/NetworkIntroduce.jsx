@@ -5,7 +5,11 @@ import { IconFont } from "../../common/IconFontComponent";
 const NetworkIntroduce = () => {
   return (
     <div className="analysis-container">
-      <HeaderComponent firstTitle="关联网络分析" secondTitle="分析介绍" />
+      <HeaderComponent
+        firstTitle="关联网络分析"
+        secondTitle="分析介绍"
+        // detail={{ ...this.props.param_data.callbackParams }}
+      />
       <div className="analysis-content">
         <div className="modal-content">
           <div className="introduce-title">

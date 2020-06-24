@@ -113,11 +113,10 @@ const CourseList = props => {
           >
             <Link
               to={{
-                pathname: `/cloudClassroom/${
-                  props.type === "single" ? "video" : "courseDetails"
-                }/${props.type}/${
-                  props.type === "single" ? item.video_id : item.special_name
-                }`
+                pathname:
+                  props.type === "single"
+                    ? `/cloudClassroom/video/${props.type}/${item.video_id}`
+                    : `/cloudClassroom/courseDetails/${item.special_name}`
               }}
               target="_blank"
               onClick={e => {
@@ -125,12 +124,12 @@ const CourseList = props => {
                   message.error("你还没有登录，请先登录！");
                   e.preventDefault();
                 }
+                if (props.type === "subject") {
+                  props.fn(item.special_name);
+                }
               }}
             >
-              <div
-                className="clbtc-li-type"
-                // onClick={() => props.fn(props.type, item)}
-              >
+              <div className="clbtc-li-type">
                 <img
                   src={item.surface}
                   alt="图片"
@@ -153,7 +152,9 @@ const CourseList = props => {
                   >
                     <IconFont
                       icon="icon-video"
-                      iconClass="clbtclt-gradient-icon"
+                      iconClass={`clbtclt-gradient-icon${
+                        props.type === "subject" ? " hide" : ""
+                      }`}
                     />
                     <div
                       className={`clbtclt-gradient-txt${
@@ -168,26 +169,39 @@ const CourseList = props => {
             </Link>
             <Link
               to={{
-                pathname: `/cloudClassroom/video/${props.type}/${item.video_id}/${index}`
+                pathname:
+                  props.type === "single"
+                    ? `/cloudClassroom/video/${props.type}/${item.video_id}`
+                    : `/cloudClassroom/courseDetails/${item.special_name}`
               }}
               target="_blank"
             >
               <div
                 className="clbtc-li-title"
-                // onClick={() => props.fn(props.type, item)}
+                onClick={() => {
+                  if (props.type === "subject") {
+                    props.fn(item.special_name);
+                  }
+                }}
               >
                 {props.type === "single" ? item.video_name : item.special_name}
               </div>
             </Link>
             <div className="clbtc-li-condition">
-              <div
-                className={`clbtcl-condition-item1${
-                  props.type === "single" ? "" : " hide"
-                }`}
-              >
-                <IconFont icon="icon-watch_video" style={{ fontSize: 14 }} />
+              <div className="clbtcl-condition-item1">
+                <IconFont
+                  icon={
+                    props.type === "single"
+                      ? "icon-watch_video"
+                      : "icon-click_tv"
+                  }
+                  style={{ fontSize: 14 }}
+                />
                 <span style={{ marginLeft: 5 }}>
-                  {playTimes(item.play_times)}人观看过
+                  {playTimes(
+                    props.type === "single" ? item.play_times : item.click
+                  )}
+                  {props.type === "single" ? "人观看过" : "点击过"}
                 </span>
               </div>
               <div className="clbtcl-condition-item2">
@@ -275,7 +289,7 @@ class CloudClassroom extends Component {
   componentDidMount() {
     this.showList();
     this.videoListFn();
-    // this.subjectsFn();
+    this.subjectsFn();
   }
 
   goDetail = (type, url, title) => {
@@ -300,20 +314,6 @@ class CloudClassroom extends Component {
         title: title,
         selectedKeys: [title],
         expandedKeys: [type, "使用帮助", title]
-      }
-    });
-  };
-  // 云课程
-  goCourse = (type, obj) => {
-    history.push({
-      // pathname:
-      //   type === "subject"
-      //     ? "/cloudClassroom/courseDetails"
-      //     : "/cloudClassroom/video",
-      pathname: "/cloudClassroom/video/single/122/444/11",
-      state: {
-        // type,
-        ...obj
       }
     });
   };
@@ -380,6 +380,15 @@ class CloudClassroom extends Component {
           });
         }
       })
+      .catch(err => {});
+  };
+
+  // 累加专题点击量
+  clicksFn = name => {
+    handleFetchPostJson(apiCloud.clicks, {
+      special_name: name
+    })
+      .then(res => {})
       .catch(err => {});
   };
   render() {
@@ -484,21 +493,15 @@ class CloudClassroom extends Component {
                     key={index}
                     arr={item.arr}
                     title={item.title}
-                    fn={this.goCourse}
                   />
                 ))} */}
+                <CourseList type="single" arr={courseArr} title="热门视频" />
                 <CourseList
-                  type="single"
-                  arr={courseArr}
-                  title="热门视频"
-                  fn={this.goCourse}
-                />
-                {/* <CourseList
                   type="subject"
                   arr={subjectArr}
                   title="专题视频"
-                  fn={this.goCourse}
-                /> */}
+                  fn={this.clicksFn}
+                />
                 {/* <div className="clb-tab-nodata"> */}
                 {/* <div style={{ textAlign: "center" }}>
                     <img

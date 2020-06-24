@@ -1201,7 +1201,11 @@ class PhyloTree extends Component {
     );
     return (
       <div className="analysis-container">
-        <HeaderComponent firstTitle="物种组成分析" secondTitle="进化树图" />
+        <HeaderComponent
+          firstTitle="物种组成分析"
+          secondTitle="进化树图"
+          // detail={{ ...this.props.param_data.callbackParams }}
+        />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <StorageReport

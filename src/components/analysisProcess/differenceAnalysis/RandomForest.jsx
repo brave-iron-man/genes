@@ -396,7 +396,9 @@ class RandomForest extends Component {
 
     const colors = heatMapColor[chartSet.color_name];
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
 
     const svg = d3
       .select(".charts")
@@ -446,9 +448,9 @@ class RandomForest extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize_W + gridSize_W / 2 + 5},${
-          yLines.length * gridSize_H + 5
-        })rotate(-90)`;
+        return `translate(${i * gridSize_W +
+          gridSize_W / 2 +
+          5},${yLines.length * gridSize_H + 5})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
@@ -524,9 +526,8 @@ class RandomForest extends Component {
         return d;
       })
       .attr("transform", d => {
-        return `translate(${linerScale(d) + 10},${
-          yLines.length * gridSize_H + 20
-        })`;
+        return `translate(${linerScale(d) + 10},${yLines.length * gridSize_H +
+          20})`;
       })
       .attr("text-anchor", "middle")
       .attr("fill", "#000000")
@@ -566,7 +567,7 @@ class RandomForest extends Component {
       })
       .style("fill", this.state.chartSet.bar_color)
       .style("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -583,7 +584,7 @@ class RandomForest extends Component {
         d3.select(".data-tips1").text(e.name);
         d3.select(".value-tips1").text(e.value);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         d3.select(".tips-content1").style("display", "none");
       })
       .attr("width", 0)
@@ -613,7 +614,10 @@ class RandomForest extends Component {
       data_tip_backup.push(item.toFixed(2));
     });
 
-    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
+    const colorScale = d3
+      .scaleLinear()
+      .domain(data_tip_backup)
+      .range(colors);
 
     heatMapData.sort((a, b) => {
       return a.value - b.value;
@@ -644,7 +648,7 @@ class RandomForest extends Component {
       .attr("width", gridSize_W)
       .attr("height", gridSize_H)
       .style("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
         ).style("opacity", "0.4");
@@ -670,7 +674,7 @@ class RandomForest extends Component {
         d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
         d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
       })
-      .on("mouseout", function (e) {
+      .on("mouseout", function(e) {
         d3.select(".tips-content").style("display", "none");
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
@@ -1120,6 +1124,7 @@ class RandomForest extends Component {
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="随机森林分析"
+          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

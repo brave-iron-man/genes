@@ -267,10 +267,13 @@ class ProjectOverview extends Component {
       plainOptions,
       return_url
     } = this.state;
-
+    console.log(this.props);
     return (
       <div className="analysis-container">
-        <HeaderComponent firstTitle="项目概况" />
+        <HeaderComponent
+          firstTitle="项目概况"
+          // detail={{ ...this.props.param_data.callbackParams }}
+        />
         <div className="analysis-content tabs-modify">
           <Tabs defaultActiveKey="1" onChange={this.callback}>
             <TabPane tab="项目信息" key="1">

@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-06-20 13:16:43
+ * @Last Modified time: 2020-06-23 09:05:44
  */
 
 import React, { Component } from "react";
@@ -841,7 +841,10 @@ export default class ProjectDetail extends Component {
             state: {
               project_id: project_id,
               sample_info_file: this.state.sample_info_file,
-              data_source: dataSource
+              data_source: dataSource,
+              callbackParams: {
+                ...this.props.location.state
+              }
             }
           });
         } else {
@@ -858,7 +861,10 @@ export default class ProjectDetail extends Component {
       pathname: "/analysisProcess/projectOverview",
       state: {
         type: this.props.location.state.type,
-        project_id: this.props.location.state.project_id
+        project_id: this.props.location.state.project_id,
+        callbackParams: {
+          ...this.props.location.state
+        }
       }
     });
   };
@@ -956,6 +962,7 @@ export default class ProjectDetail extends Component {
       data,
       uploadBool
     } = this.state;
+
     let { location } = this.props;
     // 监听checkbox变化
     const rowSelection = {

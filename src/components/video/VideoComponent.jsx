@@ -524,6 +524,7 @@ class VideoCharge extends Component {
             >
               {radioArr.map((item, index) => (
                 <Radio
+                  disabled={typeof item === "object" ? item.disabled : false}
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
                 >
@@ -920,7 +921,6 @@ class AddCatalog extends Component {
             .hasClass("ant-input-group-addon")
         )
       ) {
-        console.log(123);
         this.disappearFn(true);
       }
     });
@@ -960,13 +960,14 @@ class AddCatalog extends Component {
     } else if (!(value.length >= 1 && value.length <= 16)) {
       message.error("字符长度为2~16个！", 1);
       return true;
-    } else if (numberRe.test(value)) {
-      message.error("不能为纯数字！", 1);
-      return true;
-    } else if (!tagRe.test(value)) {
-      message.error("仅支持中文、英文和数字！", 1);
-      return true;
     }
+    // else if (numberRe.test(value)) {
+    //   message.error("不能为纯数字！", 1);
+    //   return true;
+    // } else if (!tagRe.test(value)) {
+    //   message.error("仅支持中文、英文和数字！", 1);
+    //   return true;
+    // }
     return false;
   };
 
@@ -1204,13 +1205,38 @@ class AddCatalog extends Component {
           <div className="acc-content-title">
             (仅支持中文、英文和数字，不支持特殊字符；不能为纯数字；字符长度2-16个)
           </div>
-          <Input
-            value={catalogValue}
-            className="acc-content-input"
-            onChange={e => this.catalogChange(e)}
-            onPressEnter={this.addFirstCatalog}
-            addonAfter={<Icon type="plus" onClick={this.addFirstCatalog} />}
-          />
+          <div className="acc-content-input-wrap">
+            <Input
+              value={catalogValue}
+              className="acc-content-input"
+              onChange={e => this.catalogChange(e)}
+              onPressEnter={this.addFirstCatalog}
+              addonAfter={<Icon type="plus" onClick={this.addFirstCatalog} />}
+            />
+            <Popover
+              placement="rightTop"
+              content={
+                <div className="popover-newsubject">
+                  <div className="title">
+                    <span className="title-item">*</span>
+                    目录命名规范（首字母为数字+名称）
+                  </div>
+                  <div className="first">1 一级目录的名称</div>
+                  <div className="second">1.1 二级目录的名称</div>
+                  <div className="third">1.1.1 三级目录的名称</div>
+                  <div className="first">2 一级目录的标题</div>
+                  <div className="second">2.1.1 三级目录的名称</div>
+                </div>
+              }
+            >
+              <div className="acc-content-popover">
+                <IconFont
+                  icon="icon-documentation"
+                  iconClass="accc-popover-icon"
+                />
+              </div>
+            </Popover>
+          </div>
           <ul className="acc-content-ul">
             {this.state.catalogArr.map((item, index) => (
               <li className="accc-ul-li" key={originCatalogArr[index].value}>

@@ -24,5 +24,6 @@ export default {
   js_auth: "college/js_auth/", // 获取上传凭证
   subjects: "college/subjects/", // 专题列表
   sub_detail: "college/sub_detail/", // 专题课程详情
-  video_info: "college/video_info/" // 根据视频ID获取视频信息
+  video_info: "college/video_info/", // 根据视频ID获取视频信息
+  clicks: "college/clicks/" // 专题点击量累加
 };

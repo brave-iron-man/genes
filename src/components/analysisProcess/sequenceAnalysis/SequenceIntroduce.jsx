@@ -8,6 +8,7 @@ const SequenceIntroduce = () => {
       <HeaderComponent
         firstTitle="序列处理分析"
         secondTitle="序列处理分析介绍"
+        // detail={{ ...this.props.param_data.callbackParams }}
       />
       <div className="analysis-content">
         <div className="modal-content">

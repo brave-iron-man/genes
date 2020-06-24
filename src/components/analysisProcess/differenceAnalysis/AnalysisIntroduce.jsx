@@ -8,6 +8,7 @@ const AnalysisIntroduce = () => {
       <HeaderComponent
         firstTitle="物种差异与标志物种分析"
         secondTitle="分析介绍"
+        // detail={{ ...this.props.param_data.callbackParams }}
       />
       <div className="analysis-content">
         <div className="modal-content">

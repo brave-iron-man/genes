@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "15526397",
+      "name": "click_tv",
+      "font_class": "click_tv",
+      "unicode": "e723",
+      "unicode_decimal": 59171
+    },
+    {
+      "icon_id": "15470488",
+      "name": "generate_report",
+      "font_class": "generate_report",
+      "unicode": "e721",
+      "unicode_decimal": 59169
+    },
+    {
+      "icon_id": "15470489",
+      "name": "results_data",
+      "font_class": "results_data",
+      "unicode": "e722",
+      "unicode_decimal": 59170
+    },
+    {
       "icon_id": "15434985",
       "name": "sharing",
       "font_class": "sharing",

@@ -27,7 +27,7 @@ class AnalysisRouter extends React.Component {
           component={AsyncCloudDoc}
         />
         <Route
-          path="/cloudClassroom/courseDetails/:type/:subjectname"
+          path="/cloudClassroom/courseDetails/:subjectname"
           exact
           component={AsyncCourseDetails}
         />
@@ -38,7 +38,7 @@ class AnalysisRouter extends React.Component {
           component={AsyncVideoPlay}
         />
         {/* <Route
-          path="/cloudClassroom/video/:type/:id/:index/:tier"
+          path="/cloudClassroom/video/:type/:id/:name"
           exact
           component={AsyncVideoPlay}
         /> */}

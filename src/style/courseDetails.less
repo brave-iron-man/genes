@@ -21,10 +21,15 @@
     margin-bottom: 20px;
     background: #fff;
   }
-  .cdw-header-img {
+  .cdw-header-properity {
     width: 380px;
     height: 200px;
     margin: 0 20px;
+  }
+  .cdw-header-img {
+    width: 380px;
+    height: 200px;
+    // margin: 0 20px;
     border-radius: 4px;
   }
   .cdwh-introduce-title {
@@ -71,7 +76,7 @@
   .cdwhi-price-item2 {
     color: #fd002a;
   }
-  .cdwh-introduce-btn {
+  .cdwh-introduce-common() {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -79,15 +84,24 @@
     height: 36px;
     font-size: 17px;
     font-family: "PingFang";
+    border-radius: 2px;
+  }
+  .cdwh-introduce-btn {
+    .cdwh-introduce-common;
     color: rgba(255, 255, 255, 1);
+    cursor: pointer;
+    box-shadow: 0px 2px 4px 0px rgba(3, 104, 255, 0.3);
     background: linear-gradient(
       270deg,
       rgba(0, 92, 255, 1) 0%,
       rgba(20, 191, 255, 1) 100%
     );
-    box-shadow: 0px 2px 4px 0px rgba(3, 104, 255, 0.3);
-    border-radius: 2px;
-    cursor: pointer;
+  }
+  .cdwh-introduce-btn-gray {
+    .cdwh-introduce-common;
+    cursor: not-allowed;
+    color: #fff;
+    background: #ccc;
   }
   .cd-wrap-content {
     display: flex;
@@ -158,8 +172,8 @@
       margin-bottom: 5px;
     }
     .ant-collapse-content-box {
-      padding-top: 12px !important;
-      padding-bottom: 12px;
+      padding-top: 0;
+      padding-bottom: 0;
       padding-left: 0;
     }
   }
@@ -182,6 +196,9 @@
     }
     .ant-collapse-content-box {
       padding-right: 0;
+    }
+    .ant-collapse-item {
+      margin-bottom: 0;
     }
   }
 
@@ -213,6 +230,9 @@
     &:hover {
       color: #1d6af2;
     }
+  }
+  .cdwclw-ul-li-margin {
+    margin-left: 19px;
   }
   .cdwclwul-title-item2 {
     margin-right: 12px;

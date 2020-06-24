@@ -21,11 +21,13 @@ const tagRe = /^[0-9a-zA-Z\u4e00-\u9fa5]+$/;
 const radioArr = [
   {
     name: "是",
-    value: true
+    value: true,
+    disabled: false
   },
   {
     name: "否",
-    value: false
+    value: false,
+    disabled: true
   }
 ];
 
@@ -38,7 +40,7 @@ export default class UploadVideo extends Component {
     introduceBool: false,
     productValue: "",
     productArr: [],
-    isFree: false, // 是否免费
+    isFree: true, // 是否免费
     charge: "", // 视频费用
     chargeBool: false,
     coverValue: "",
@@ -48,7 +50,6 @@ export default class UploadVideo extends Component {
   };
 
   componentDidMount() {
-    console.log(this.props);
     this.productList();
     this.defaultSurface();
     // let product = $(".sa-component-popover");
@@ -87,10 +88,9 @@ export default class UploadVideo extends Component {
     if (name === "subject") {
       if (
         value.replace(/\s/, "").length === 0 ||
-        (value.length <= 16 &&
-          value.length >= 1 &&
-          !re.test(value) &&
-          tagRe.test(value))
+        (value.length <= 16 && value.length >= 1)
+        // !re.test(value) &&
+        // tagRe.test(value)
       ) {
         if (this.catalogFn().indexOf(value) !== -1) {
           obj.subjectErr = "专题名称已存在！";
@@ -105,7 +105,7 @@ export default class UploadVideo extends Component {
           }, 1000);
         }
       } else {
-        obj.subjectErr = "请输入正确的视频名称";
+        obj.subjectErr = "请输入正确的专题名称";
       }
     } else if (name === "introduce") {
       obj.introduceBool = false;
