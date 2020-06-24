@@ -1,8 +1,18 @@
 import React, { Component } from "react";
 import { Collapse, Icon, Table, message } from "antd";
-import { dataReorganization } from "../../utils/tableMethods";
+import { dataReorganization, formatDate } from "../../utils/tableMethods";
 import "../../style/printPreview";
-import { handleFetchGet } from "../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPostJson,
+  handleFetchPut,
+  handleFetchDelete
+} from "../../request/request";
+import { Link } from "react-router-dom";
+import api from "../../fetch/manageApi";
+import processApi from "../../fetch/processApi";
+import { IconFont } from "../common/IconFontComponent";
+import { history } from "../../App";
 
 const { Panel } = Collapse;
 const customPanelStyle = {
@@ -15,6 +25,297 @@ const customPanelStyle = {
   width: "99%"
 };
 
+const icon_style = {
+  fontSize: "15px",
+  color: "#ffffff",
+  marginRight: "5px"
+};
+
+const icon_style_title = {
+  fontSize: "15px",
+  color: "#44535B",
+  marginLeft: "10px",
+  cursor: "pointer"
+};
+
+const columns1 = [
+  {
+    title: "指数名称",
+    dataIndex: "name"
+  },
+  {
+    title: "计算方法",
+    dataIndex: "methods"
+  },
+  {
+    title: "数值含义",
+    dataIndex: "contents",
+    render: (value, row, index) => {
+      const obj = {
+        children: value,
+        props: {}
+      };
+      if (index === 0) {
+        obj.props.rowSpan = 2;
+      }
+      if (index === 1) {
+        obj.props.rowSpan = 0;
+      }
+      if (index === 2) {
+        obj.props.rowSpan = 2;
+      }
+      if (index === 3) {
+        obj.props.rowSpan = 0;
+      }
+
+      return obj;
+    }
+  }
+];
+
+const columns2 = [
+  {
+    title: "指数名称",
+    dataIndex: "name",
+    width: "200px"
+  },
+  {
+    title: "计算方法",
+    dataIndex: "methods"
+  },
+  {
+    title: "适用情况",
+    dataIndex: "contents"
+  }
+];
+
+const columns3 = [
+  {
+    title: "",
+    dataIndex: "tips",
+    render: (value, row, index) => {
+      const obj = {
+        children: value,
+        props: {}
+      };
+      if (index === 0) {
+        obj.props.rowSpan = 4;
+      }
+      if (index !== 0 && index !== 4) {
+        obj.props.rowSpan = 0;
+      }
+      if (index === 4) {
+        obj.props.rowSpan = 10;
+      }
+      return obj;
+    }
+  },
+  {
+    title: "拓扑学指数(Li, 2019)",
+    dataIndex: "name"
+  },
+  {
+    title: "描述",
+    dataIndex: "methods"
+  },
+  {
+    title: "使用的igraph函数",
+    dataIndex: "contents"
+  }
+];
+
+const dataSource1 = [
+  {
+    key: "1",
+    name: "Chao1丰富度估计指数(The Chao1 estimator)",
+    methods:
+      "由Chao首先提出，通过计算群落中只检测到1次和2次的ASV/OTU数(即“Singleton”和“Doubleton”)，估计群落中实际存在的物种数。",
+    contents: "Chao1指数和Observed species指数越大，表明群落的丰富度越高。"
+  },
+  {
+    key: "2",
+    name: "Observed species指数(Observed species richness, Observed OTUs)",
+    methods:
+      "通过计算群落中不同的物种、ASVs或OTUs的个数来指示群落中物种的丰富度",
+    contents: ""
+  },
+  {
+    key: "3",
+    name:
+      "Shannon多样性指数(Shannon diversity index, Shannon-Wiener diversity index H`)",
+    methods: "综合考虑了群落的丰富度和均匀度。",
+    contents:
+      "Shannon指数/Simpson指数值越高，表明群落的多样性越高。Shannon指数对群落的丰富度以及稀有ASV/OTU更敏感，更适用于复杂群落；而Simpson指数对均匀度和群落中的优势ASV/OTU更敏感，更适用于简单群落。"
+  },
+  {
+    key: "4",
+    name: "Simpson 多样性指数(The Simpson index)",
+    methods:
+      "通过计算群落中随机取样的两个个体(序列)属于不同物种(ASV/OTU)的概率，来评价群落多样性的常用指数。Simpson指数值越高，表明群落多样性越高。",
+    contents: ""
+  },
+  {
+    key: "5",
+    name: "Faith’s PD指数(Faith’s Phylogenetic Diversity)",
+    methods:
+      "通过计算样本中的ASV/OTU代表序列在其构建的进化树中所占的进化枝的全长来评价群落的遗传多样性程度。需要注意的是，该指数的计算需要基于进化树文件",
+    contents:
+      "当增加一个新的ASV/OTU到群落中，若这个ASV/OTU与群落中的另一物种亲缘关系相近，则Faith’s PD指数增加不大，但如果这个ASV/OTU与群落中的其他物种的亲缘关系都很远，那么此时Faith’s PD将显著增大。"
+  },
+  {
+    key: "6",
+    name: "Pielou’s evenness指数(Pielou’s Evenness index J`)",
+    methods:
+      "通过将香浓指数H`除以总物种数(总ASV/OTU数)的ln值，以去除香浓指数的丰富度效应，来强调群落的均匀度。",
+    contents: "Pielou’s evenness指数越高表明群落越均匀。"
+  },
+  {
+    key: "7",
+    name: "Good’s coverage指数(Good’s nonparametric Coverage estimator)",
+    methods:
+      "是计算群落中非singleton的物种(ASV/OTU)占所有物种的比例，以此来评估测序对群落中物种的覆盖度。",
+    contents:
+      "Good’s coverage指数越高，则样本中未被检测出的物种所占的比例越少。"
+  }
+];
+const dataSource2 = [
+  {
+    key: "1",
+    name: "Jaccard distance",
+    methods:
+      "通过计算两个样本间非共有物种在所有物种中的比例，强调物种的有无，但不关注物种的丰度。",
+    contents:
+      "对于本身环境差异非常巨大的生境，其中的微生物种类之间往往差异巨大，此时可以考虑采用非加权的距离计算方法；同时，如果不强调微生物之间的进化距离，比如进化距离更大并不意味着功能上差异更大，此时可以考虑采用Jaccard距离。"
+  },
+  {
+    key: "2",
+    name: "Bray-Curtis distance",
+    methods:
+      "采用加权的计算方法，它通过计算两个样本间各物种丰度差值的绝对值之和与其总丰度的比值，不仅考虑物种的有无，还考虑了物种的丰度差异。",
+    contents:
+      "对于环境梯度/实验处理引起的微生物群落差异，往往主要是微生物丰度的消长变化，此时可以考虑采用加权的距离计算方法；同时，如果不强调微生物之间的进化距离，比如进化距离更大并不意味着功能上差异更大，此时可以考虑采用Bray-Curtis距离。"
+  },
+  {
+    key: "3",
+    name: "unweighted UniFrac distance",
+    methods:
+      "在考虑物种的有无的同时考虑群落成员之间是否存在系统发育亲缘关系；它计算两个样本间非共有的进化枝长度占总进化枝长度的比例，以反映样本间的进化距离差异。",
+    contents:
+      "对于本身环境差异非常巨大的生境，其中的微生物种类之间往往差异巨大，此时可以考虑采用非加权的距离计算方法；同时，如果强调微生物之间的进化关系，可以考虑采用unweighted UniFrac距离。"
+  },
+  {
+    key: "4",
+    name: "weighted UniFrac distance",
+    methods:
+      "在unweighted UniFrac的基础上，同时考虑物种丰度的差异；它通过给每个进化枝增加丰度权重，从而以定量的方式更全面地反映群落样本之间的差异程度。",
+    contents:
+      "对于环境梯度/实验处理引起的微生物群落差异，往往主要是微生物丰度的消长变化，此时可以考虑采用加权的距离计算方法；同时，如果强调微生物之间的进化关系，可以考虑采用weighted UniFrac距离。"
+  }
+];
+const dataSource3 = [
+  {
+    key: "1",
+    tips: "节点水平",
+    name: "Betweenness centrality",
+    methods: "通过目标节点的节点间最短路径的数量。",
+    contents: "centr_betw(network)$resUniFrac距离。"
+  },
+  {
+    key: "2",
+    tips: "",
+    name: "Closeness centrality",
+    methods: "目标节点与所有其他节点的平均距离的倒数。",
+    contents: "centr_clo(network)$res"
+  },
+  {
+    key: "3",
+    tips: "",
+    name: "Degree",
+    methods: "目标节点的相连节点数。",
+    contents: "degree(network)"
+  },
+  {
+    key: "4",
+    tips: "",
+    name: "Transitivity",
+    methods: "目标节点的相邻节点之间相连的概率，也称为聚类系数。",
+    contents: "transitivity(network, type = 'weighted')"
+  },
+  {
+    key: "5",
+    tips: "图形水平",
+    name: "Average nearest neighbor degree",
+    methods: "目标网络中所有节点的相邻节点的平均度的均值",
+    contents: "mean(knn(network)$knn)"
+  },
+  {
+    key: "6",
+    tips: "",
+    name: "Average path lenghth",
+    methods:
+      "网络中所有最短路径的长度之和。最短路径是指任意两个节点之间含有最少边的路径，其长度为边的数目，该路径可以不只一条，但只计算一次。",
+    contents: "mean_distance(network, directed = F)"
+  },
+  {
+    key: "7",
+    tips: "",
+    name: "Betweenness centrality",
+    methods:
+      "基于目标网络中所有节点水平值计算的图水平Betweenness centrality值。",
+    contents: "centr_betw(network)$centralization"
+  },
+  {
+    key: "8",
+    tips: "",
+    name: "Closeness centrality",
+    methods: "基于目标网络中所有节点水平值计算的图水平Closeness centrality值。",
+    contents: "centr_clo(network)$centralization"
+  },
+  {
+    key: "9",
+    tips: "",
+    name: "Degree assortativity",
+    methods: "基于节点Degree值计算的目标网络皮尔森相关系数",
+    contents: "assortativity_degree(network, directed = F)"
+  },
+  {
+    key: "10",
+    tips: "",
+    name: "Degree centralization",
+    methods:
+      "基于目标网络中所有节点Degree值计算的图水平Degree centralization值。",
+    contents: "centr_degree(network, normalized = F)$centralization"
+  },
+  {
+    key: "11",
+    tips: "",
+    name: "Density",
+    methods: "目标网络中边数目与潜在最大边数目的比值",
+    contents: "edge_density(network)"
+  },
+  {
+    key: "12",
+    tips: "",
+    name: "Transitivity",
+    methods: "所有节点的Transitivity的平均值",
+    contents: "transitivity(network, type='global')"
+  },
+  {
+    key: "13",
+    tips: "",
+    name: "Number of vertice",
+    methods: "目标网络中的节点数目",
+    contents: "vcount(network)"
+  },
+  {
+    key: "14",
+    tips: "",
+    name: "Number of edge",
+    methods: "目标网络中的边的数目",
+    contents: "ecount(network)"
+  }
+];
+
 class PrintPreview extends Component {
   constructor(props) {
     super(props);
@@ -22,27 +323,35 @@ class PrintPreview extends Component {
       first_data: [
         {
           name: "项目编号",
-          detail: "PJXXXXXX"
+          detail: ""
+        },
+        {
+          name: "合同号",
+          detail: ""
+        },
+        {
+          name: "开题单号",
+          detail: ""
         },
         {
           name: "项目名称",
-          detail: "qwssahsah"
+          detail: ""
         },
         {
           name: "项目类别",
-          detail: "微生物群落多样性组成谱研究"
+          detail: ""
         },
         {
           name: "项目描述",
-          detail: "土壤微生物多样性分析"
+          detail: ""
         },
         {
           name: "项目类型",
-          detail: "标准生物信息分析"
+          detail: ""
         },
         {
           name: "完成日期",
-          detail: "2019-01-05"
+          detail: ""
         }
       ],
       projectColumns: [
@@ -52,7 +361,22 @@ class PrintPreview extends Component {
         },
         {
           title: "detail",
-          dataIndex: "detail"
+          dataIndex: "detail",
+          render: (text, record) => {
+            if (record.other) {
+              if (record.detail.methods) {
+                return (
+                  <div className="render-tip" style={{ width: "100px" }}>
+                    <div>{record.detail.methods}</div>
+                  </div>
+                );
+              } else {
+                return <span></span>;
+              }
+            } else {
+              return <span>{text}</span>;
+            }
+          }
         }
       ],
       titleData: [
@@ -272,6 +596,27 @@ class PrintPreview extends Component {
               color: "rgba(0, 0, 0, 0.6)"
             }
           ]
+        },
+        {
+          title: "2.8 附录",
+          key: "eighth_node",
+          children: [
+            {
+              title: "文档结构",
+              key: "eighth_node_one",
+              color: "rgba(0, 0, 0, 0.6)"
+            },
+            {
+              title: "附表",
+              key: "eighth_node_two",
+              color: "rgba(0, 0, 0, 0.6)"
+            },
+            {
+              title: "参考文献",
+              key: "eighth_node_three",
+              color: "rgba(0, 0, 0, 0.6)"
+            }
+          ]
         }
       ],
       sequential_denoising_table: [],
@@ -318,13 +663,356 @@ class PrintPreview extends Component {
       fun_pcoa_img: [],
       path_stats_img: [],
       path_comparison_img: [],
-      path2taxa_img: []
+      path2taxa_img: [],
+      type: "",
+      project_id: "",
+      download_loading: false,
+      referenceList: [
+        {
+          key: "1",
+          detail:
+            "[1] Anderson, M.J., and Willis, T.J. (2003). Canonical analysis of principal coordinates: a useful method of constrained ordination for ecology. Ecology 84, 511-525."
+        },
+        {
+          key: "2",
+          detail:
+            "[2] Anderson, M.J., Ellingsen, K.E. and McArdle, B.H. (2006) Multivariate dispersion as a measure of beta diversity. Ecology Letters 9, 683-693."
+        },
+        {
+          key: "3",
+          detail:
+            "[3] Anderson, M.J., Walsh, D.C.I. (2013) Permanova, anosim, and the mantel test in the face of heterogeneous dispersions: what null hypothesis are you testing? Ecological Monographs 83(4), 557-574."
+        },
+        {
+          key: "4",
+          detail:
+            "[4] Asnicar, F., Weingart, G., Tickle, T.L., Huttenhower, C., and Segata, N. (2015). Compact graphical representation of phylogenetic data and metadata with GraPhlAn. Peerj 3."
+        },
+        {
+          key: "5",
+          detail:
+            "[5] Bastian M., Heymann S., Jacomy M. (2009). Gephi: an open source software for exploring and manipulating networks. International AAAI Conference on Weblogs and Social Media."
+        },
+        {
+          key: "6",
+          detail:
+            "[6] Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. Journal of the Royal Statistical Society Series B (Methodological), 57(1), 289-300."
+        },
+        {
+          key: "7",
+          detail:
+            "[7] Blaxter, M., Mann, J., Chapman, T., Thomas, F., Whitton, C., Floyd, R., and Abebe, E. (2005). Defining operational taxonomic units using DNA barcode data. Philos Trans R Soc B-Biol Sci 360, 1935-1943."
+        },
+        {
+          key: "8",
+          detail:
+            "[8] Bokulich, N.A., Subramanian, S., Faith, J.J., Gevers, D., Gordon, J.I., Knight, R., Mills, D.A., and Caporaso, J.G. (2013). Quality-filtering vastly improves diversity estimates from Illumina amplicon sequencing. Nat Methods 10, 57-U11."
+        },
+        {
+          key: "9",
+          detail:
+            "[9] Bokulich, N. A. , Kaehler, B. D. , Ram, R. J. , Matthew, D. , Evan, B. , & Rob, K. , et al. (2018). Optimizing taxonomic classification of marker-gene amplicon sequences with qiime 2’s q2-feature-classifier plugin. Microbiome, 6(1), 90-."
+        },
+        {
+          key: "10",
+          detail:
+            "[10] Bray, J. R., & Curtis, J. T. (1957). An ordination of the upland forest communities of southern wisconsin. Ecological Monographs, 27."
+        },
+        {
+          key: "11",
+          detail:
+            "[11] Breiman, L. (2001). Random forests. Mach Learn 45, 5-32."
+        },
+        {
+          key: "12",
+          detail:
+            "[12] Callahan, B. J., Mcmurdie, P. J., Rosen, M. J., Han, A. W., Johnson, A. J., & Holmes, S. P. (2016). Dada2: high-resolution sample inference from illumina amplicon data. Nature Methods, 13(7), 581-583."
+        },
+        {
+          key: "13",
+          detail:
+            "[13] Caporaso, J.G., Kuczynski, J., Stombaugh, J., Bittinger, K., Bushman, F.D., Costello, E.K., Fierer, N., Pena, A.G., Goodrich, J.K., Gordon, J.I., et al. (2010). QIIME allows analysis of high-throughput community sequencing data. Nat Methods 7, 335-336."
+        },
+        {
+          key: "14",
+          detail:
+            "[14] Caspi, R., Altman, T., Billington, R., Dreher, K., Foerster, H., & Fulcher, C. A., et al. (2008). The metacyc database of metabolic pathways and enzymes and the biocyc collection of pathway/genome databases. Nucleic Acids Research 40(Database issue), D742."
+        },
+        {
+          key: "15",
+          detail:
+            "[15] Chao, A. (1984). Nonparametric Estimation of the Number of Classes in a Population. Scandinavian Journal of Statistics 11, 265-270."
+        },
+        {
+          key: "16",
+          detail:
+            "[16] Chao, A., and Shen, T.J. (2004). Nonparametric prediction in species sampling. J Agric Biol Environ Stat 9, 253-269."
+        },
+        {
+          key: "17",
+          detail:
+            "[17] Chao, A., and Yang, M.C.K. (1993). Stopping rules and estimation for recapture debugging with unequal failure rates. Biometrika 80, 193-201."
+        },
+        {
+          key: "18",
+          detail:
+            "[18] Clarke, K.R. (1993). Non-parametric multivariate analyses of changes in community structure. Australian Journal of Ecology 18, 117-143."
+        },
+        {
+          key: "19",
+          detail:
+            "[19] Cole, J.R., Wang, Q., Cardenas, E., Fish, J., Chai, B., Farris, R.J., Kulam-Syed-Mohideen, A.S., McGarrell, D.M., Marsh, T., Garrity, G.M., et al. (2009). The Ribosomal Database Project: improved alignments and new tools for rRNA analysis. Nucleic Acids Res 37, D141-D145."
+        },
+        {
+          key: "20",
+          detail:
+            "[20] Deng, Y., Jiang, Y. H., Yang, Y., He, Z., Luo, F., and Zhou, J. (2012). Molecular ecological network analyses. BMC Bioinformatics 13(1), 113-."
+        },
+        {
+          key: "21",
+          detail:
+            "[21] DeSantis, T.Z., Hugenholtz, P., Larsen, N., Rojas, M., Brodie, E.L., Keller, K., Huber, T., Dalevi, D., Hu, P., and Andersen, G.L. (2006). Greengenes, a chimera-checked 16S rRNA gene database and workbench compatible with ARB. Appl Environ Microbiol 72, 5069-5072."
+        },
+        {
+          key: "22",
+          detail:
+            "[22] Edgar, R.C. (2010). Search and clustering orders of magnitude faster than BLAST. Bioinformatics 26, 2460-2461."
+        },
+        {
+          key: "23",
+          detail:
+            "[23] Edgar, R.C., Haas, B.J., Clemente, J.C., Quince, C., and Knight, R. (2011). UCHIME improves sensitivity and speed of chimera detection. Bioinformatics 27, 2194-2200."
+        },
+        {
+          key: "24",
+          detail:
+            "[24] Franzosa, E.A., McIver, L.J., Rahnavard G., Thompson, L.R. Schirmer, M., Weingart, G., Lipson, K.S., Knight, R., Caporaso,J.G., Segata, N. & Huttenhower C. (2018). Species-level functional profiling of metagenomes and metatranscriptomes. Nature Methods 15, 962–968."
+        },
+        {
+          key: "25",
+          detail:
+            "[25] Faith, D. P. (1992). Conservation evaluation and phylogenetic diversity. Biological Conservation 61, 1-10."
+        },
+        {
+          key: "26",
+          detail:
+            "[26] Faust, K., and Raes, J. (2012). Microbial interactions: from networks to models. Nat Rev Microbiol 10, 538-550."
+        },
+        {
+          key: "27",
+          detail:
+            "[27] Douglas, G.M., Maffei, V.J., Zaneveld, J.R., Yurgel, S.N., Brown, J.R., Taylor, C.M., Huttenhower, C. & Langille, M.G.I. (2020). PICRUSt2 for prediction of metagenome functions. Nature Biotechnology 38, 685–688."
+        },
+        {
+          key: "28",
+          detail:
+            "[28] Good, I. J. (1958). The population frequency of species and theestimation of the population parameters. Biometrics 40, 237-246."
+        },
+        {
+          key: "29",
+          detail:
+            "[29] Hamilton, N. (2016). ggtern: An Extension to 'ggplot2', for the Creation of Ternary Diagrams."
+        },
+        {
+          key: "30",
+          detail:
+            "[30] Heck, K.L., van Belle, G., and Simberloff, D. (1975). Explicit Calculation of the Rarefaction Diversity Measurement and the Determination of Sufficient Sample Size. Ecology 56, 1459-1461."
+        },
+        {
+          key: "31",
+          detail:
+            "[31] Huson, D.H., Mitra, S., Ruscheweyh, H.-J., Weber, N., and Schuster, S.C. (2011). Integrative analysis of environmental sequences using MEGAN4. Genome Res 21, 1552-1560."
+        },
+        {
+          key: "32",
+          detail:
+            "[32] Jaccard, P. (1908). Nouvelles recherches sur la distribution florale. Bulletin de la Societe Vaudoise des Sciences Naturelles 44, 223-270."
+        },
+        {
+          key: "33",
+          detail:
+            "[33] Katoh, & K. (2002). Mafft: a novel method for rapid multiple sequence alignment based on fast fourier transform. Nucleic Acids Research, 30(14), 3059-3066."
+        },
+        {
+          key: "34",
+          detail:
+            "[34] Kemp, P.F., and Aller, J.Y. (2004). Bacterial diversity in aquatic and other environments: what 16S rDNA libraries can tell us. FEMS Microbiol Ecol 47, 161-177."
+        },
+        {
+          key: "35",
+          detail:
+            "[35] Koljalg, U., Nilsson, R.H., Abarenkov, K., Tedersoo, L., Taylor, A.F.S., Bahram, M., Bates, S.T., Bruns, T.D., Bengtsson-Palme, J., Callaghan, T.M., et al. (2013). Towards a unified paradigm for sequence-based identification of fungi. Molecular Ecology 22, 5271-5277."
+        },
+        {
+          key: "36",
+          detail:
+            "[36] Langille, M.G.I., Zaneveld, J., Caporaso, J.G., McDonald, D., Knights, D., Reyes, J.A., Clemente, J.C., Burkepile, D.E., Thurber, R.L.V., Knight, R., et al. (2013). Predictive functional profiling of microbial communities using 16S rRNA marker gene sequences. Nature Biotechnology 31, 814-+."
+        },
+        {
+          key: "37",
+          detail:
+            "[37] Legendre, P. & Legendre, L. (1998). Numerical ecology (second edition)."
+        },
+        {
+          key: "38",
+          detail:
+            "[38] Ley, R.E., Hamady, M., Lozupone, C., Turnbaugh, P.J., Ramey, R.R., Bircher, J.S., Schlegel, M.L., Tucker, T.A., Schrenzel, M.D., Knight, R., et al. (2008a). Evolution of mammals and their gut microbes. Science 320, 1647-1651."
+        },
+        {
+          key: "39",
+          detail:
+            "[39] Ley, R.E., Lozupone, C.A., Hamady, M., Knight, R., and Gordon, J.I. (2008b). Worlds within worlds: evolution of the vertebrate gut microbiota. Nat Rev Microbiol 6, 776-788."
+        },
+        {
+          key: "40",
+          detail:
+            "[40] Li H.Y., (2019). The Biodiversity of Paddy Soil Microbial Community and its Correlations with the Chemodiversity of Dissolved Organic Matter across Typical Regions in China. Ph.D. Dissertation. Zhejiang: Zhejiang University."
+        },
+        {
+          key: "41",
+          detail:
+            "[41] Liaw, A., and Wiener, M. (2002). Classification and regression by randomForest. R News 2, 18-22."
+        },
+        {
+          key: "42",
+          detail:
+            "[42] Stilianos L., and Michael D., (2018). Efficient comparative phylogenetics on large trees. Bioinformatics, 34, Issue 6(34), 1053–1055."
+        },
+        {
+          key: "43",
+          detail:
+            "[43] Lozupone, C., & Knight, R. (2005). UniFrac: a new phylogenetic method for comparing microbial communities. Applied and Environmental Microbiology, 71(12), 8228-8235."
+        },
+        {
+          key: "44",
+          detail:
+            "[44] Lozupone, C.A., Hamady, M., Kelley, S.T., and Knight, R. (2007). Quantitative and qualitative beta diversity measures lead to different insights into factors that structure microbial communities. Appl Environ Microbiol 73, 1576-1585."
+        },
+        {
+          key: "45",
+          detail:
+            "[45] Magoc, T., and Salzberg, S.L. (2011). FLASH: fast length adjustment of short reads to improve genome assemblies. Bioinformatics 27, 2957-2963."
+        },
+        {
+          key: "46",
+          detail:
+            "[46] Mahadevan, S., Shah, S.L., Marrie, T.J., and Slupsky, C.M. (2008). Analysis of metabolomic data using support vector machines. Analytical Chemistry 80(19), 7562-7570."
+        },
+        {
+          key: "47",
+          detail:
+            "[47] McArdle, B.H., and Anderson, M.J. (2001). Fitting multivariate models to community data: a comment on distance-based redundancy analysis. Ecology 82, 290-297."
+        },
+        {
+          key: "48",
+          detail:
+            "[48] Muegge, B.D., Kuczynski, J., Knights, D., Clemente, J.C., Gonzalez, A., Fontana, L., Henrissat, B., Knight, R., and Gordon, J.I. (2011). Diet drives convergence in gut microbiome functions across mammalian phylogeny and within humans. Science 332, 970-974."
+        },
+        {
+          key: "49",
+          detail:
+            "[49] Nilsson, R. H. , Ryberg, M. , Kristiansson, E. , Abarenkov, K. , Larsson, K. H. , & Urmas Kõljalg. (2006). Taxonomic reliability of DNA sequences in public sequence databases: a fungal perspective. PLOS ONE, 1."
+        },
+        {
+          key: "50",
+          detail:
+            "[50] Ondov, B.D., Bergman, N.H., and Phillippy, A.M. (2011). Interactive metagenomic visualization in a Web browser. Bmc Bioinformatics 12."
+        },
+        {
+          key: "51",
+          detail:
+            "[51] Pielou, E. C. (1966). The measurement of diversity in different types of biological collections. Journal of Theoretical Biology 13, 131-144."
+        },
+        {
+          key: "52",
+          detail:
+            "[52] Price, M.N., Dehal, P.S., and Arkin, A.P. (2009). FastTree: computing large minimum evolution trees with profiles instead of a distance matrix. Mol Biol Evol 26, 1641-1650."
+        },
+        {
+          key: "53",
+          detail:
+            "[53] Quast, C., Pruesse, E., Yilmaz, P., Gerken, J., Schweer, T., Yarza, P., Peplies, J., and Gloeckner, F.O. (2013). The SILVA ribosomal RNA gene database project: improved data processing and web-based tools. Nucleic Acids Res 41, D590-D596."
+        },
+        {
+          key: "54",
+          detail:
+            "[54] Ramette, A. (2007). Multivariate analyses in microbial ecology. FEMS Microbiol Ecol 62, 142-160"
+        },
+        {
+          key: "55",
+          detail:
+            "[55] Rognes, T., Flouri, T., Nichols, B., Quince, C., & Mahé, F. (2016). Vsearch: a versatile open source tool for metagenomics. Peerj, 4(10)."
+        },
+        {
+          key: "56",
+          detail:
+            "[56] Schloss, P.D., Westcott, S.L., Ryabin, T., Hall, J.R., Hartmann, M., Hollister, E.B., Lesniewski, R.A., Oakley, B.B., Parks, D.H., Robinson, C.J., et al. (2009). Introducing mothur: Open-Source, Platform-Independent, Community-Supported Software for Describing and Comparing Microbial Communities. Appl Environ Microbiol 75, 7537-7541."
+        },
+        {
+          key: "57",
+          detail:
+            "[57] Segata, N., Izard, J., Waldron, L., Gevers, D., Miropolsky, L., Garrett, W.S., and Huttenhower, C. (2011). Metagenomic biomarker discovery and explanation. Genome Biol 12."
+        },
+        {
+          key: "58",
+          detail:
+            "[58] Shannon, C.E. (1948a). A mathematical theory of communication. The Bell System Technical Journal 27, 379-423."
+        },
+        {
+          key: "59",
+          detail:
+            "[59] Shannon, C.E. (1948b). A mathematical theory of communication. The Bell System Technical Journal 27, 623-656. "
+        },
+        {
+          key: "60",
+          detail:
+            "[60] Shannon, P., Markiel, A., Ozier, O., Baliga, N.S., Wang, J.T., Ramage, D., Amin, N., Schwikowski, B., and Ideker, T. (2003). Cytoscape: A Software Environment for Integrated Models of Biomolecular Interaction Networks. Genome Res 13, 2498-2504. "
+        },
+        {
+          key: "61",
+          detail:
+            "[61] Simpson, E.H. (1949). Measurement of Diversity. Nature 163, 688."
+        },
+        {
+          key: "62",
+          detail:
+            "[62] Warton, D.I., Wright, S.T., and Wang, Y. (2012). Distance-based multivariate analyses confound location and dispersion effects. Methods in Ecology and Evolution 3, 89-101."
+        },
+        {
+          key: "63",
+          detail:
+            "[63] White, J.R., Nagarajan, N., and Pop, M. (2009). Statistical Methods for Detecting Differentially Abundant Features in Clinical Metagenomic Samples. PLoS Comput Biol 5."
+        },
+        {
+          key: "64",
+          detail:
+            "[64] Whittaker, R. H. (1960). Vegetation of the siskiyou mountains, oregon and california. Ecological Monographs, 30(4), 279-338."
+        },
+        {
+          key: "65",
+          detail:
+            "[65] Whittaker, R. H. (1972). Evolution and measurement of species diversity. Taxon, 21(2-3), 213-251."
+        },
+        {
+          key: "66",
+          detail:
+            "[66] Yatsunenko, T., Rey, F.E., Manary, M.J., Trehan, I., Dominguez-Bello, M.G., Contreras, M., Magris, M., Hidalgo, G., Baldassano, R.N., Anokhin, A.P., et al. (2012). Human gut microbiome viewed across age and geography. Nature 486, 222-227."
+        },
+        {
+          key: "67",
+          detail:
+            "[67] Ye, Y., and Doak, T.G. (2009). A parsimony approach to biological pathway reconstruction/inference for genomes and metagenomes. Plos Computational Biology 5(8), e1000465."
+        },
+        {
+          key: "68",
+          detail:
+            "[68] Zgadzaj, R., Garridooter, R., Jensen, D. B., Koprivova, A., Schulzelefert, P., & Radutoiu, S. (2016). Root nodule symbiosis in lotus japonicus drives the establishment of distinctive rhizosphere, root, and nodule bacterial communities. Proc Natl Acad Sci USA, 113(49)."
+        }
+      ]
     };
   }
 
   componentDidMount() {
-    document.title = "报告";
-
     var hiddenProperty =
       "hidden" in document
         ? "hidden"
@@ -353,13 +1041,7 @@ class PrintPreview extends Component {
     /***
      *
      *
-     *
-     *
-     *
-     *
-     *
-     *
-     * **/
+     ***/
     const that = this;
     window.onscroll = function () {
       that.scrollHandle();
@@ -370,13 +1052,53 @@ class PrintPreview extends Component {
       nodeListId.push(item.getAttribute("id"));
     });
     this.state.nodeListId = nodeListId;
+    this.state.type = location.search.split("&")[1].split("=")[1];
+    this.state.project_id = location.search.split("&")[0].split("=")[1];
+
+    handleFetchPostJson(
+      this.state.type === "technique"
+        ? api.project_info
+        : this.state.type === "inner"
+        ? api.user_inner
+        : processApi.projectOverviewApi,
+      { project_id: this.state.project_id, type: this.state.type }
+    ).then(res => {
+      // 新增技术云分析的sample_data和para_info可能无数据
+      if (res.data && res.data.para_info && res.data.code === 2000) {
+        let first_data = this.state.first_data,
+          para_info = res.data.para_info,
+          project_info = res.data.project_info;
+        first_data[0]["detail"] = project_info.project_id;
+        first_data[1]["detail"] = project_info.contract_id;
+        first_data[2]["detail"] = project_info.iproject_id;
+        first_data[3]["detail"] = project_info.project_name;
+        first_data[4]["detail"] = project_info.project_class;
+        first_data[5]["detail"] = project_info.project_description;
+        first_data[6]["detail"] = project_info.project_type;
+        first_data[7]["detail"] = project_info.project_endtime
+          ? formatDate(new Date(project_info.project_endtime))
+          : "--";
+        this.setState({
+          first_data: first_data
+        });
+      } else {
+        message.error(
+          res.data.code === 2000 ? "暂无项目相关信息！" : res.data.message
+        );
+      }
+    });
 
     handleFetchGet(
-      `reports/${location.search}&user_name=${localStorage.getItem("userName")}`
+      `reports/${
+        location.search.split("&")[0]
+      }&user_name=${localStorage.getItem("userName")}`
     ).then(res => {
       if (res.data.code === 2000) {
         let dataSource = res.data.data;
-        let sequential_denoising = dataReorganization([], false);
+        let sequential_denoising = dataReorganization(
+          dataSource["1_seq_process"]["1.1_denoise"].table_data || [],
+          false
+        );
         let seq_length = dataReorganization(
           dataSource["1_seq_process"]["1.2_seq_length"].table_data || [],
           false
@@ -406,53 +1128,55 @@ class PrintPreview extends Component {
           false
         );
         /**
-         *  
-         * 
-         * 
+         *
+         *
+         *
 
       * **/
         let seq_process = dataSource["1_seq_process"];
-        let seq_length_img = seq_process["1.2_seq_length"].image_list;
-        let annotate_img = seq_process["1.3_annotate"].image_list;
+        let seq_length_img = seq_process["1.2_seq_length"].image_list || [];
+        let annotate_img = seq_process["1.3_annotate"].image_list || [];
 
         let composition = dataSource["2_composition"];
-        let taxa_stats_img = composition["2.1_taxa_stats"].image_list,
-          taxa_composition_img = composition["2.2_taxa_composition"].image_list,
-          taxa_tree_img = composition["2.3_taxa_tree"].image_list,
+        let taxa_stats_img = composition["2.1_taxa_stats"].image_list || [],
+          taxa_composition_img =
+            composition["2.2_taxa_composition"].image_list || [],
+          taxa_tree_img = composition["2.3_taxa_tree"].image_list || [],
           phylogenetic_tree_img =
-            composition["2.4_phylogenetic_tree"].image_list;
+            composition["2.4_phylogenetic_tree"].image_list || [];
 
         let alpha_div = dataSource["3_alpha_div"];
-        let index_img = alpha_div["3.1_index"].image_list,
-          rarefaction_img = alpha_div["3.2_rarefaction"].image_list,
-          specaccum_img = alpha_div["3.3_specaccum"].image_list,
-          rank_abund_img = alpha_div["3.4_rank_abund"].image_list;
+        let index_img = alpha_div["3.1_index"].image_list || [],
+          rarefaction_img = alpha_div["3.2_rarefaction"].image_list || [],
+          specaccum_img = alpha_div["3.3_specaccum"].image_list || [],
+          rank_abund_img = alpha_div["3.4_rank_abund"].image_list || [];
 
         let beta_div = dataSource["4_beta_div"];
-        let pcoa_img = beta_div["4.1_pcoa"].image_list,
-          nmds_img = beta_div["4.2_nmds"].image_list,
-          hclust_img = beta_div["4.3_hclust"].image_list;
+        let pcoa_img = beta_div["4.1_pcoa"].image_list || [],
+          nmds_img = beta_div["4.2_nmds"].image_list || [],
+          hclust_img = beta_div["4.3_hclust"].image_list || [];
 
         let comparison = dataSource["5_comparison"];
-        let venn_img = comparison["5.1_venn"].image_list,
-          heatmap_img = comparison["5.2_heatmap"].image_list,
-          pca_img = comparison["5.3_pca"].image_list,
-          metagenomeseq_img = comparison["5.4_metagenomeseq"].image_list,
-          lefse_img = comparison["5.5_lefse"].image_list,
-          oplsda_img = comparison["5.6_oplsda"].image_list,
-          randomforest_img = comparison["5.7_randomforest"].image_list;
+        let venn_img = comparison["5.1_venn"].image_list || [],
+          heatmap_img = comparison["5.2_heatmap"].image_list || [],
+          pca_img = comparison["5.3_pca"].image_list || [],
+          metagenomeseq_img = comparison["5.4_metagenomeseq"].image_list || [],
+          lefse_img = comparison["5.5_lefse"].image_list || [],
+          oplsda_img = comparison["5.6_oplsda"].image_list || [],
+          randomforest_img = comparison["5.7_randomforest"].image_list || [];
 
         let network = dataSource["6_network"];
-        let construction_img = network["6.1_construction"].image_list,
-          network_plot_img = network["6.2_network_plot"].image_list,
-          degree_img = network["6.4_degree"].image_list,
-          zipi_img = network["6.5_zipi"].image_list;
+        let construction_img = network["6.1_construction"].image_list || [],
+          network_plot_img = network["6.2_network_plot"].image_list || [],
+          degree_img = network["6.4_degree"].image_list || [],
+          zipi_img = network["6.5_zipi"].image_list || [];
 
         let function_img = dataSource["7_function"];
-        let fun_pcoa_img = function_img["7.2_fun_pcoa"].image_list,
-          path_stats_img = function_img["7.3_path_stats"].image_list,
-          path_comparison_img = function_img["7.4_path_comparison"].image_list,
-          path2taxa_img = function_img["7.5_path2taxa"].image_list;
+        let fun_pcoa_img = function_img["7.2_fun_pcoa"].image_list || [],
+          path_stats_img = function_img["7.3_path_stats"].image_list || [],
+          path_comparison_img =
+            function_img["7.4_path_comparison"].image_list || [],
+          path2taxa_img = function_img["7.5_path2taxa"].image_list || [];
 
         this.setState({
           sequential_denoising_table: sequential_denoising.data,
@@ -575,28 +1299,87 @@ class PrintPreview extends Component {
     });
   };
 
-  printClick = () => {};
+  printClick = () => {
+    const html = document.querySelector("#left-contents");
+    if (html == null) {
+      message.info("下载失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(html);
+    this.setState({
+      download_loading: true
+    });
+    handleFetchPut("reports/", {
+      dom: xml
+    }).then(res => {
+      this.setState({
+        download_loading: false
+      });
+      if (res.data.code === 2000) {
+        window.location.href = res.data.file_url;
+      } else {
+        message.error("下载失败！");
+      }
+    });
+  };
 
-  deleteClick = value => {};
+  deleteClick = value => {
+    handleFetchDelete(`reports/?oss_key=${value}`).then(res => {
+      if (res.data.code === 2000) {
+        window.location.reload();
+      } else {
+        message.error("删除失败！");
+      }
+    });
+  };
+
+  // directTo = () => {
+  //   history.push({
+  //     pathname: "/analysisProcess/projectOverview",
+  //     state: {
+  //       type: this.state.type,
+  //       project_id: this.state.project_id
+  //     }
+  //   });
+  // };
 
   render() {
-    const { titleData, projectColumns, first_data } = this.state;
+    const {
+      titleData,
+      projectColumns,
+      first_data,
+      referenceList,
+      download_loading
+    } = this.state;
+
     return (
       <div className="print-preview-container" id="print-preview-container">
         <div className="top-title">
-          <img src={require("../../image/printPreview_logo.png")} alt="" />
+          <Link to="/">
+            <div className="logo-container">
+              <img src={require("../../image/printPreview_logo.png")} alt="" />
+            </div>
+          </Link>
+          {/* <IconFont
+            icon="icon-logo_white"
+            style={{ color: "blue", fontSize: 31 }}
+          /> */}
           微生物群落多样性组成谱研究报告
-          <Icon
-            type="printer"
-            className="print-report"
-            onClick={this.printClick}
-          />
+          {download_loading ? (
+            <span className="print-report">
+              <Icon type="sync" spin style={{ fontSize: "20px" }} /> 正在生成...
+            </span>
+          ) : (
+            <span onClick={this.printClick} className="print-report">
+              <Icon type="printer" className="print-report-detail" />
+            </span>
+          )}
         </div>
         <div className="top-height"></div>
         <div className="body-content">
           <div className="content-container">
-            <div className="left-contents">
-              <div className="left-detail-container">
+            <div className="left-contents" id="left-contents">
+              <div className="left-detail-container" id="page-break">
                 <div className="title-tips">1.项目整体流程概况</div>
                 <div className="details-contents">
                   <div
@@ -667,15 +1450,12 @@ class PrintPreview extends Component {
                       在以上结果的基础上，绘制具备论文发表水准的图表，并进行统计检验分析，分析结果文档可参见附录。
                     </p>
                     <div className="image-container">
-                      <img
-                        src={require("../../image/result.9b78c5ac.png")}
-                        alt=""
-                      />
+                      <img src={require("../../image/result.png")} alt="" />
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="left-detail-container">
+              <div className="left-detail-container" id="page-break">
                 <div className="title-tips">2.项目分析结果</div>
                 <div className="details-contents">
                   <div className="details-contents-title">序列处理分析</div>
@@ -686,6 +1466,16 @@ class PrintPreview extends Component {
                       id="first_node_one"
                     >
                       序列去噪或聚类
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>此步骤主要有DADA2和Vsearch两种方法可选。</p>
@@ -714,45 +1504,27 @@ class PrintPreview extends Component {
                         USEARCH (Edgar et al.,
                         2011)软件所研发的一款开源的64位免费分析软件。在Vsearch文章中，作者提出该软件的聚类和去嵌合体准确率均优于USEARCH的uparse算法。功能基因项目默认选择Vsearch方法进行分析。
                       </p>
-
-                      <div className="table-details">
-                        <div className="table-titles">每样本测序量统计表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.sequential_denoising_columns}
-                            dataSource={this.state.sequential_denoising_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
+                      {this.state.sequential_denoising_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">每样本测序量统计表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.sequential_denoising_columns}
+                              dataSource={this.state.sequential_denoising_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            1. dada2:
+                            表中第一列为样本的ID；第二列为原始数据中能同时匹配到正向和反向引物的序列量；第三列为去除低质量序列后的数据量；第四列为去噪后的序列数据量，即有效序列量；第五列为拼接后的序列量，第六列为去除嵌合体后序列量，即为高质量序列量；第七列为去除singleton后的序列量。
+                            <br />
+                            2. vsearch:
+                            表中第一列为样本的ID；第二列为原始数据中能同时匹配到正向和反向引物的序列量；第三列为拼接后的序列量；第四列为去除低质量序列后的数据量；第五列为聚类后去除嵌合体后序列量，即为高质量序列量；使用了FrameBot的功能基因项目，第六列为FrameBot校正后的序列量；最后一列为去除singleton后的序列量。
+                          </div>
                         </div>
-                        {/* <div className="table-tips">
-                          <div>
-                            <span>SampleID：</span>
-                            <span>样品名称</span>
-                          </div>
-                          <div>
-                            <span>input：</span>
-                            <span>原始数据量</span>
-                          </div>
-                          <div>
-                            <span>filtered：</span>
-                            <span>去除低质量序列后的数据量</span>
-                          </div>
-                          <div>
-                            <span>Denoised：</span>
-                            <span>为去噪后的序列数据量，即有效序列量</span>
-                          </div>
-                          <div>
-                            <span>Non-singleton：</span>
-                            <span>去除singleton后的序列量</span>
-                          </div>
-                          <div>
-                            <span>Merged：</span>
-                            <span>为拼接后的序列量</span>
-                          </div>
-                        </div> */}
-                      </div>
+                      )}
                     </div>
                   </div>
 
@@ -762,6 +1534,16 @@ class PrintPreview extends Component {
                       id="first_node_one_one"
                     >
                       序列长度分布
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -771,19 +1553,23 @@ class PrintPreview extends Component {
                       <p>
                         分析步骤：对样本中所包含的高质量序列的长度分布进行统计。注意，这里的统计包含了singleton序列。
                       </p>
-
-                      <div className="table-details">
-                        <div className="table-titles">序列长度表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.seq_length_columns}
-                            dataSource={this.state.seq_length_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
+                      {this.state.seq_length_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">序列长度表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.seq_length_columns}
+                              dataSource={this.state.seq_length_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            表中，第一列为序列长度；第二列为对应的序列数目/百分比。
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       <div className="image-details">
                         <div className="image-tips"></div>
@@ -791,19 +1577,27 @@ class PrintPreview extends Component {
                         {this.state.seq_length_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.seq_length_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，横坐标为序列的长度，纵坐标为序列的数目/百分比。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -814,6 +1608,16 @@ class PrintPreview extends Component {
                       id="first_node_four"
                     >
                       物种分类学注释
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -901,20 +1705,25 @@ class PrintPreview extends Component {
                         )：首先使用blastn或balstx，将序列与nt或nr数据库中的核酸或蛋白序列进行比对；再调用brocc.py脚本，依据推荐的参数获取注释信息。需要注意的是，根据上文提及的数据库选择的原则，这里的nt或nr数据库一般都不是指整个数据库，而是根据测序目的物种和/或基因名称的Accession号或Gi号进行了限定的数据库子集。
                       </p>
 
-                      <div className="table-details">
-                        <div className="table-titles">
-                          物种分类学注释结果统计表
+                      {this.state.annotate_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">
+                            物种分类学注释结果统计表
+                          </div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.annotate_columns}
+                              dataSource={this.state.annotate_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            第一列代表该分组方案各样本/各分组/整体的名称，第二列至第八列分别代表注释结果中最高分类水平分别为域、门、纲、目、科、属、种的ASV/OTU数（即只能注释到这些水平的ASV/OTU的数目；默认统计到种为止）。
+                          </div>
                         </div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.annotate_columns}
-                            dataSource={this.state.annotate_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
-                        </div>
-                      </div>
+                      )}
 
                       <div className="image-details">
                         <div className="image-tips"></div>
@@ -922,19 +1731,27 @@ class PrintPreview extends Component {
                         {this.state.annotate_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.annotate_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            横坐标代表各样本/各分组/整体，纵坐标代表注释结果中最高注释分类水平分别为域、门、纲、目、科、属、种的ASV/OTU数（即只能注释到这些水平的ASV/OTU的数目；默认统计到种为止）。不同的分类水平由不同颜色标识，柱子高度对应ASV/OTU数量。通过该图可直观的展示各样本/各分组/整体的注释精度，以及不同样本/分组的注释情况。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -945,6 +1762,16 @@ class PrintPreview extends Component {
                       id="first_node_five"
                     >
                       构建系统发育树
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -977,6 +1804,16 @@ class PrintPreview extends Component {
                       id="first_node_six"
                     >
                       ASV/OTU表抽平
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -993,7 +1830,7 @@ class PrintPreview extends Component {
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">物种组成分析</div>
                   <div className="details-contents-body">
                     <div
@@ -1001,6 +1838,16 @@ class PrintPreview extends Component {
                       id="second_node_one"
                     >
                       分类单元数统计
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1010,40 +1857,53 @@ class PrintPreview extends Component {
                       <p>
                         分析步骤：依据序列物种分类学注释的结果以及选择的样品，统计这些样本的物种注释结果中域、门、纲、目、科、属、种七个分类水平各自含有的分类单元的数量。注意，统计的数目中已去除了包含unclassifed，uncultured，uncultivated，unknown，metagenome等字段的分类单元。
                       </p>
-                      <div className="table-details">
-                        <div className="table-titles">
-                          各水平微生物分类单元数统计表
+                      {this.state.taxa_stats_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">
+                            各水平微生物分类单元数统计表
+                          </div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.taxa_stats_columns}
+                              dataSource={this.state.taxa_stats_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            第一列代表该分组方案各样本/各分组/整体的名称，第二列至第八列为域、门、纲、目、科、属、种含有的分类单元数(具体列数视分类水平参数的选择情况而定)。
+                          </div>
                         </div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.taxa_stats_columns}
-                            dataSource={this.state.taxa_stats_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
-                        </div>
-                        <div className="table-tips-other"></div>
-                      </div>
+                      )}
+
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.taxa_stats_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.taxa_stats_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            横坐标代表各样本/各分组/整体，纵坐标代表域至所选的最高分类水平（通过分类水平参数选择）的各分类水平各自含有的分类单元数。不同的分类水平由不同颜色标识，柱子高度对应分类单元数量。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1054,6 +1914,16 @@ class PrintPreview extends Component {
                       id="second_node_two"
                     >
                       分类学组成分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1068,19 +1938,27 @@ class PrintPreview extends Component {
                         {this.state.taxa_composition_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.taxa_composition_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中横坐标为该分组方案各样本/各分组/整体的名称，纵坐标为特定分类水平下各分类单元的相对丰度。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1091,6 +1969,16 @@ class PrintPreview extends Component {
                       id="second_node_three"
                     >
                       分类等级树图
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1118,19 +2006,27 @@ class PrintPreview extends Component {
                         {this.state.taxa_tree_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.taxa_tree_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，最大的圈代表门水平，逐渐缩小的圈按照梯度依次代表纲，目，科，属，种（具体依据“最高分类学水平”参数的选择情况而定），默认使用不同的颜色对不同分类学水平加以区分。最内层的圆点代表了丰度前100（默认值）的ASV或OTU，其大小（面积）与该ASV或OTU的丰度成正比。因此，也可以通过圈内原点的面积来指示该圈所对应的分类单元的丰度。当选择着色方式为group时（默认），每个ASV或OTU圆点又显示为一个饼图，展示了该ASV或OTU在各分组中的组成比例，扇形面积越大，表明该分类单元在对应分组中的丰度越高。当选择着色方式为“phylum”等分类水平时，每个圆点则以该ASV或OTU在该分类水平的具体分类学归属进行颜色填充。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1141,6 +2037,16 @@ class PrintPreview extends Component {
                       id="second_node_four"
                     >
                       PhyloTree可视化展示
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1168,19 +2074,34 @@ class PrintPreview extends Component {
                         {this.state.phylogenetic_tree_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.phylogenetic_tree_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            进化树图默认以平铺形式展示，但也可通过改变图表类型选择环形图展示。不管是平铺图还是环形图，图形的元素主要包括：1)
+                            进化树图，固定绘制，默认按照选定的分类学水平对ASV特征序列或OTU代表序列（图中的tips）及其其相连的branches进行着色，还可按照需求选择特定的物种进行标记；2)
+                            丰度热图，可选绘制，可按组或按样本绘制；3)
+                            差异热图，可选绘制，展示各tip物种丰度最高的组，并检验该分组与余下样本相比的差异显著性，使用wilcoxon秩和检验，取FDR校正的p值&lt;0.05为显著；4)
+                            柱状图，可选绘制，高度展示各tip的总丰度，其颜色可按照选定的分类学水平进行着色，也可按照丰度进行着色。FDR校正即为“BH”多重检验校正(Benjamini,
+                            Y. and Hochberg, Y, 1995)。
+                            <br />
+                            注意，当样本数过多时，会导致丰度热图非常庞大，此时建议按组进行丰度热图的绘制或不绘制。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1191,6 +2112,16 @@ class PrintPreview extends Component {
                       id="second_node_five"
                     >
                       Krona交互示展示
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1208,7 +2139,7 @@ class PrintPreview extends Component {
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">Alpha多样性分析</div>
                   <div className="details-contents-body">
                     <div
@@ -1216,6 +2147,16 @@ class PrintPreview extends Component {
                       id="third_node_one"
                     >
                       Alpha多样性指数
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1249,37 +2190,57 @@ class PrintPreview extends Component {
                       <p>
                         对于有分组的样本(每组样本数≥3)，可使用R脚本将上表中数据绘制成箱线图，以直观地展示不同样本组之间的alpha多样性差异，并可通过Kruskal-Wallis秩和检验和dunn’test作为事后检验，验证差异的显著性(两组样本时Kruskal-Wallis检验与wilcoxon检验等价)。
                       </p>
-                      <div className="table-details">
-                        <div className="table-titles">指数表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.index_columns}
-                            dataSource={this.state.index_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
+                      {this.state.index_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">指数表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.index_columns}
+                              dataSource={this.state.index_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            1.
+                            指数表：表中第一列为样本名，之后各列分别对应每个样本在相应测序深度下的alpha多样性指数的计算结果。
+                            <br />
+                            2.
+                            事后检验表：行列名为分组名，其间单元格中的数值为相应的两个组之间事后检验的显著性。
+                          </div>
                         </div>
-                      </div>
+                      )}
+
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.index_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.index_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            每个panel对应一种alpha多样性指数,在其顶端灰色区域标识。每个panel中，横坐标为分组标签，纵坐标为相应alpha多样性指数的值。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
+                            range，IQR)；中位线，中位数；上下边缘，最大值和最小值值(1.5倍的IQR范围之内的极值)；在上下边缘的外部的点，表示异常值。多样性指数标签下的数字为Kruskal-Wallis检验的P值。当分组数小于等于4组时，默认绘制dunn’s
+                            test事后检验的显著性标记。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1290,6 +2251,16 @@ class PrintPreview extends Component {
                       id="third_node_two"
                     >
                       稀疏曲线
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1317,19 +2288,28 @@ class PrintPreview extends Component {
                         {this.state.rarefaction_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.rarefaction_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：图中，横坐标为抽平深度，纵坐标为10次计算的alpha多样性指数的中位值与箱线图。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
+                            range，IQR)；中位线，中位数；上下边缘，最大值和最小值(1.5倍的IQR范围之内的极值)。曲线的平缓程度反映了测序深度对于观测样本多样性的影响大小，曲线越平缓，表明测序结果已足够反映当前样本所包含的多样性，继续增加测序深度已无法检测到大量的尚未发现的新ASV/OTU；反之，则表明alpha多样性尚未接近饱和。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1340,6 +2320,16 @@ class PrintPreview extends Component {
                       id="third_node_three"
                     >
                       物种积累曲线
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1357,19 +2347,28 @@ class PrintPreview extends Component {
                         {this.state.specaccum_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.specaccum_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：横坐标为样本量，纵坐标为在该样本量时进行100次（默认）取样所观测到的物种(ASV/OTU)数，黑色实线为中位值连线，蓝色阴影反映了该曲线的置信区间（95%），箱线图反映了所观测到的物种数的数值分布。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
+                            range，IQR)；中位线，中位数；上下边缘，最大值和最小值(1.5倍的IQR范围之内的极值)。物种累计曲线的结果反映了在对样本总体抽样的过程中，持续扩大样本量时所观察到的新物种的增加速率。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1380,6 +2379,16 @@ class PrintPreview extends Component {
                       id="third_node_four"
                     >
                       丰度等级曲线
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1405,25 +2414,34 @@ class PrintPreview extends Component {
                         {this.state.rank_abund_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.rank_abund_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：横坐标为按丰度大小排列的ASV/OTU的序号；纵坐标为每个ASV/OTU在该样本/分组中的丰度值/均值经Log2对数转换（Log10转化,
+                            百分比转化或不转化）后的值；每条折线代表一个样本/分组，折线在横轴上的长度反映了该样本/分组具有该丰度的ASV/OTU的数目。折线的平缓程度，反映了群落组成的均匀度，折线越平缓，则群落中各ASV/OTU间的丰度差异越小，群落组成的均匀度越高，折线越陡峭，则均匀度越低。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">Beta多样性分析</div>
 
                   <div className="details-contents-body">
@@ -1432,6 +2450,16 @@ class PrintPreview extends Component {
                       id="fourth_node_one"
                     >
                       距离矩阵与PCoA分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1476,19 +2504,27 @@ class PrintPreview extends Component {
                         {this.state.pcoa_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.pcoa_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：图中每个点代表一个样本，不同颜色的点指示不同的分组。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的群落组成越相似。当各分组的样本数不少于4个时，我们还提供了椭圆形虚线圈，默认为95%的置信椭圆(即该样本组若存在100个样本则会有95个落在该椭圆内)。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1499,6 +2535,16 @@ class PrintPreview extends Component {
                       id="fourth_node_two"
                     >
                       NMDS分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1516,19 +2562,27 @@ class PrintPreview extends Component {
                         {this.state.nmds_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.nmds_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。由于NMDS采用等级排序，因此可近似认为两点之间的距离越近(远)，表明两个样本中微生物群落的差异越小(大)。我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1539,6 +2593,16 @@ class PrintPreview extends Component {
                       id="fourth_node_three"
                     >
                       层次聚类分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1559,19 +2623,27 @@ class PrintPreview extends Component {
                         {this.state.hclust_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.hclust_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：图中，左边的panel为层次聚类树图，其中样本根据彼此之间的相似度聚类，样本间的分支长度越短，两样本越相似；右图的panel（默认绘制）为丰度排名前10的属的堆叠柱状图。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1582,6 +2654,16 @@ class PrintPreview extends Component {
                       id="fourth_node_four"
                     >
                       组间差异分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1615,23 +2697,33 @@ class PrintPreview extends Component {
                       <p>
                         分析步骤：使用4.1节分析所获得的bray-curits距离矩阵（默认）文件，通过python的scikit-bio包进行“permanova”（默认检验方法）组间差异分析，设置置换检验次数设为999。当检验方法选为“adonis”时，则通过R的vegan包计算该分组方案对距离矩阵方差的解释度(R2)及显著性(P)，并设置置换检验次数设为999。
                       </p>
-                      <div className="table-details">
-                        <div className="table-titles">组间差异分析统计表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.group_diff_columns}
-                            dataSource={this.state.group_diff_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
+                      {this.state.group_diff_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">组间差异分析统计表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.group_diff_columns}
+                              dataSource={this.state.group_diff_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            1.
+                            当检验方法为“permanova”，“anosim”，“permdisp”时，表格的第一“Group1”和第二列“Group2”分别指示进行比较的两个分组，第三列“Samplesize”表示进行比较的总样本数之和，第四列“Permutation”表示置换检验的次数，第五列“pseudo-F”表示统计量F的值，第六列“p-value”表示置换检验的p值，第七列“q-value”为多重检验矫正后的q值。
+                            <br />
+                            2.
+                            当检验方法为“adonis”时，表格的第一列“Df”表示自由度，第二列“SumsOfSqs”和第三列“Mean
+                            Sqs”分别表示离差平方和以及均方差，第四列“F.Model”为F统计量检验值，第五列“R2”表明分组解释的方差以及残差分别占总体方差的比例。第六列“Pr(&gt;F)”为通过置换检验获得的P值。
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">
                     物种差异分析与标志物种
                   </div>
@@ -1642,6 +2734,16 @@ class PrintPreview extends Component {
                       id="fifth_node_one"
                     >
                       ASV/OTU韦恩图
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1665,19 +2767,27 @@ class PrintPreview extends Component {
                         {this.state.venn_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.venn_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，每个色块代表一个分组，色块间的重叠区域指示相应组间所共有的ASV/OTU，每个区块的数字指示该区块所包含的ASV/OTU的数目。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1688,6 +2798,16 @@ class PrintPreview extends Component {
                       id="fifth_node_two"
                     >
                       物种组成热图
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1703,19 +2823,29 @@ class PrintPreview extends Component {
                         {this.state.heatmap_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.heatmap_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，样本按照物种组成数据的欧式距离(euclidean
+                            distance)进行UPGMA聚类（默认聚类算法），并默认根据聚类结果排列；否则则按照样本/分组的默认顺序排列。默认对物种进行聚类，即按照其组成数据的Pearson
+                            相关性系数矩阵进行UPGMA聚类（默认聚类算法），并根据聚类结果排列；否则则按照物种在样本/分组中的平均丰度排序。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1726,6 +2856,16 @@ class PrintPreview extends Component {
                       id="fifth_node_three"
                     >
                       PCA分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1745,19 +2885,34 @@ class PrintPreview extends Component {
                         {this.state.pca_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.pca_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            1.
+                            PCA图：每个点代表一个样本，不同颜色的点指示不同分组。此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本间的物种丰度组成在相应维度中越相似。我们提供了三种样本排序图展示方式，其中带椭圆形虚线圈的为95%置信椭圆(即若该分组含有100个样本，则会有95个落在该椭圆内)。
+                            <br />
+                            2.
+                            载荷图：每个点代表一个物种(默认为属)，点的横坐标和纵坐标可分别认为是该物种对样本在这两个维度上对样本差异的贡献大小；两个坐标轴括号中的百分数分别为所有样本在该维度上的物种丰度组成差异占总差异的比值。
+                            <br />
+                            3.
+                            “默认设置两个坐标轴的物理单位长度比值与其解释度比值相同，从而物种对于样本组间组成差异的贡献与其到坐标轴的距离之和呈正比，并以颜色从黄到红指示其数值从小到大。”这句话暂时不能加，因为图不是这样的。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1768,6 +2923,16 @@ class PrintPreview extends Component {
                       id="fifth_node_four"
                     >
                       MetagenomeSeq分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1789,19 +2954,29 @@ class PrintPreview extends Component {
                         {this.state.metagenomeseq_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.metagenomeseq_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            以上两图分别采用ASV/OTU在分组A或B出现频次大于等于0.5(默认值)作为条件，对metagenomeSeq分析结果进行过滤。图中，横坐标为ASV/OTU按照其英文分类学信息名称(从门到种的信息)的排序；纵坐标为-log10(adj-Pvalue)值，差异越显著，Y轴位置越高。坐标系内每个圆点或圈代表1个ASV/OTU，大小代表其相对丰度(以log2(CPM/n)为单位；CPM:
+                            copy per million；n：sample
+                            number)，虚线分隔了显著差异(以上)与不显著的ASV/OTU，显著差异的点用彩色圆点或圆环标志，不显著的用灰色圆环表示，该分组内显著上调的用彩色实心圆点显示。图中，圆点的颜色标识其门水平名称并标注于图底部(显著上调的点数前10的门)；对显著上调的点数排在前15的目(默认值)，添加灰度背景，且该目的名称标注于图顶部。通过上图，我们可以找出各分组显著上调的ASV/OTU,以及上调较多的门和目。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1812,6 +2987,16 @@ class PrintPreview extends Component {
                       id="fifth_node_five"
                     >
                       LEfSe分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1862,19 +3047,31 @@ class PrintPreview extends Component {
                         {this.state.lefse_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.lefse_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            1.
+                            柱状图：纵坐标为组间具有显著差异的分类单元，横坐标则以条形图直观地展示各分类单元的LDA分析对数得分值。分类单元按照得分值大小进行排序，以此描述它们在样本分组中的特异性。长度越长表明该分类单元的差异越显著，条形图的颜色指示了该分类单元所对应的丰度最高的样本分组。
+                            <br />
+                            2.
+                            分支图：分类学分枝图展示了样本群落中从门到属(从内圈到外圈)主要分类单元的分类等级关系。节点大小对应于该分类单元的平均相对丰度；空心节点代表组间差异不显著的分类单元，而其它颜色(如绿色和红色)的节点则表明这些分类单元体现出显著的组间差异，且在该色所代表分组样本中丰度较高。字母则标识了组间存在显著差异的分类单元的名称。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1885,6 +3082,16 @@ class PrintPreview extends Component {
                       id="fifth_node_six"
                     >
                       OPLS-DA分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1913,19 +3120,37 @@ class PrintPreview extends Component {
                         {this.state.oplsda_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.oplsda_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            1.
+                            OPLS-DA图：每个点代表一个样本，不同颜色的点指示不同分组。此时建议做投影分析，即两点在坐标轴上的投影距离越近，表明这两个样本间的物种丰度组成在相应维度中越相似。然而，对OPLS-DA分析的样本排序图，我们建议主要关注样本组间的分离度，分离度越高则表明分类效果越好，即物种载荷图中找到的标志物种越有效。我们提供了三种样本排序图展示方式，其中带椭圆形虚线圈的为95%置信椭圆(即若该分组含有100个样本，则会有95个落在该椭圆内)。
+                            <br />
+                            2.
+                            载荷图：每个点代表一个物种(默认为属)，点的横坐标和纵坐标为该物种的VIP值(Variable
+                            importance in
+                            projection),可分别认为是该物种对样本在这两个维度上组间差异的贡献大小；两个坐标轴括号中的百分数分别为所有样本在该维度上的组间丰度差异占总的组间差异的比值。
+                            <br />
+                            3.
+                            “默认设置两个坐标轴的物理单位长度比值与其解释度比值相同，从而物种对于样本组间组成差异的贡献与其到原点的距离呈正比，并以颜色从黄到红指示其数值从小到大。”
+                            这句话暂时不能加，因为图不是这样的。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1936,6 +3161,16 @@ class PrintPreview extends Component {
                       id="fifth_node_seven"
                     >
                       随机森林分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1952,48 +3187,58 @@ class PrintPreview extends Component {
                         分析步骤：默认使用未抽平的ASV/OTU表，或使用据此产生的分类水平在门、纲、目、科、属的分类单元绝对丰度表，调用q2-sample-classifier中的“classify_samples_ncv”函数进行随机森林分析以及巢式分层交叉检验。当最大分组样本数不少于12时，进行10倍交叉检验(10-fold
                         cross-validations)；当最大分组样本数小于12且大于等于7时，进行5倍交叉检验；最大分组样本数小于7时，设置交叉检验倍数为该值减2。
                       </p>
-
-                      <div className="table-details">
-                        <div className="table-titles">
-                          随机森林分析特征重要性表
+                      {this.state.randomforest_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">
+                            随机森林分析特征重要性表
+                          </div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.randomforest_columns}
+                              dataSource={this.state.randomforest_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            重要性排名前20位（默认值）的物种绝对丰度表，第一列为ASV/OTU的ID或分类单元名称，第二列至最后一列为相应物种在该分组方案各样本中的丰度。
+                          </div>
                         </div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.randomforest_columns}
-                            dataSource={this.state.randomforest_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                            scroll={{ x: true }}
-                          />
-                        </div>
-                      </div>
-
+                      )}
                       <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.randomforest_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.randomforest_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，柱状图横坐标为物种对于分类器模型的重要性打分值，纵坐标为ASV/OTU的ID（默认），或是在门、纲、目、科、属或种水平的分类单元名；热图展示了这些物种在各样本/各分组中的丰度分布。从上到下，物种对模型的重要性依次递减；可认为这些重要性靠前的物种是组间差异的标志物种。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">关联网络分析</div>
 
                   <div className="details-contents-body">
@@ -2002,6 +3247,16 @@ class PrintPreview extends Component {
                       id="sixth_node_one"
                     >
                       关联网络的构建
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2021,19 +3276,30 @@ class PrintPreview extends Component {
                         {this.state.construction_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.construction_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中X和Y轴分别代表相关阈值（r)和卡方检验值（P）。绿线表示卡方检验的临界值
+                            P = 0.001，红线表示卡方检验的临界值 P =
+                            0.01，蓝线表示卡方检验的临界值 P = 0.05。
+                            默认当P(r)大于临界值时，选择此时的r值作为构建关联网络的相关性阈值。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2044,6 +3310,16 @@ class PrintPreview extends Component {
                       id="sixth_node_one_one"
                     >
                       关联网络的绘制
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2063,19 +3339,27 @@ class PrintPreview extends Component {
                         {this.state.network_plot_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.network_plot_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，默认以不同的颜色标识前10个节点最多的模块(module)；也可以选择按物种，按分组的组成比例来注释节点。节点间连线(edge)表示被连接的两个节点之间存在相关性。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2086,6 +3370,16 @@ class PrintPreview extends Component {
                       id="sixth_node_two"
                     >
                       拓扑指数
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2096,22 +3390,32 @@ class PrintPreview extends Component {
                         分析步骤：使用R包igraph，计算构建的共现网络的拓扑特征(Csardi,
                         2006)。这些拓扑学指数的具体含义与计算方法详见下表。为表征各分组/样本间微生物相关网络的拓扑学特征差异，依据每个分组/样本中检出的ASV/OTU，使用R包igraph中的subgraph函数过滤共现网络以获得对应于各样本的子网络；再使用R包igraph，计算各样本子网络的图形水平拓扑学指数。
                       </p>
-
-                      <div className="table-details">
-                        <div className="table-titles">网络水平的拓扑指数表</div>
-                        <div className="table-bodys">
-                          <Table
-                            columns={this.state.topology_columns}
-                            dataSource={this.state.topology_table}
-                            bordered
-                            pagination={false}
-                            rowKey={(record, index) => `tableKey${index}`}
-                          />
+                      {this.state.topology_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="table-titles">
+                            网络水平的拓扑指数表
+                          </div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.topology_columns}
+                              dataSource={this.state.topology_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            1.
+                            网络水平拓扑指数表：表中第一列为拓扑指数，具体解释可参见附表【拓扑学指数简介】；第二列为微生物网络的拓扑指数值，第三列为通过Erdos-Renyi模型建立随机网络，网络节点数与微生物网络相同。
+                            <br />
+                            2.
+                            子网络水平拓扑指数表：表中第一列为样本/分组ID，其后每列为相应拓扑指数的值，具体解释可参见附表【拓扑学指数简介】。如有需要，可以进一步使用这些值进行差异分析、相关性分析等。
+                            <br />
+                            3.
+                            节点水平拓扑指数表：表中第一列为节点ID，其后每列为相应拓扑指数的值，具体解释可参见附表【拓扑学指数简介】。如有需要，可以进一步使用这些值进行差异分析、相关性分析等。{" "}
+                          </div>
                         </div>
-                        {/* <div className="table-tips-other">
-                          表注：表中第一列为拓扑指数，具体解释可参见附表4.4.3；第二列为微生物网络的拓扑指数值，第三列为通过Erdos-Renyi模型建立随机网络，网络节点数与微生物网络相同。
-                        </div> */}
-                      </div>
+                      )}
                     </div>
                   </div>
 
@@ -2121,6 +3425,16 @@ class PrintPreview extends Component {
                       id="sixth_node_three"
                     >
                       度分布
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2139,19 +3453,31 @@ class PrintPreview extends Component {
                         {this.state.degree_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.degree_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，横坐标为节点的度(degree)，纵坐标为具有相应度的节点数。随机网络(Random
+                            network)与当前网络（Empirical
+                            network）具有相同的节点数，通过Erdos-Renyi模型建立。若被检验的网络的度符合幂律分布，即只有少数节点具有大量的连接，而大多数节点则只有少数或没有连接，此时，该网络属于无尺度网络；若被检验的网络与随机网路的度分布相似（呈钟形分布），则需进一步比较二者的全局集聚系数值(Global
+                            clustering
+                            coefficient，也称Transitivity，见网络拓扑指数表)。若二者的集聚系数相当(一个数量级内)，则属于随机网路，若二者差异悬殊，则属于小世界网络。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2162,6 +3488,16 @@ class PrintPreview extends Component {
                       id="sixth_node_four"
                     >
                       ZIPI图
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2191,25 +3527,33 @@ class PrintPreview extends Component {
                         {this.state.zipi_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.zipi_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，X和Y轴分别代表网络中节点的Pi值和Zi值。节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识属于丰度最高的前5个分类单元的节点。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="details-contents">
+                <div className="details-contents" id="page-break">
                   <div className="details-contents-title">功能潜能预测</div>
 
                   <div className="details-contents-body">
@@ -2218,6 +3562,16 @@ class PrintPreview extends Component {
                       id="seventh_node_one"
                     >
                       PICRUSt2分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2274,7 +3628,7 @@ class PrintPreview extends Component {
                         rRNA特征序列与参考序列对齐，从而构建新的进化树。
                       </p>
                       <p>
-                        3）使用Castor隐藏状态预测算法，依据进化树中参考序列所对应的基因家族拷贝数，推测特征序列的最近序列物种，进而获得其基因家族拷贝数。注意，在计算每条序列的最近序列物种索引(NTSI)时，默认如果序列的NTSI>2，将在后续分析中被排除。
+                        3）使用Castor隐藏状态预测算法，依据进化树中参考序列所对应的基因家族拷贝数，推测特征序列的最近序列物种，进而获得其基因家族拷贝数。注意，在计算每条序列的最近序列物种索引(NTSI)时，默认如果序列的NTSI&gt;2，将在后续分析中被排除。
                       </p>
                       <p>
                         4）结合各样本特征序列的丰度，计算各样本的基因家族拷贝数。注意，这里我们使用分层处理，即对每个特征序列的基因家族，添加序列的物种信息并分层输出结果(即不同特征序列的功能单元不合并处理)，以便实现功能与物种的对应分析。
@@ -2328,7 +3682,7 @@ class PrintPreview extends Component {
                         rRNA基因和ITS基因序列在MetaCyc数据库(目前不支持其他数据库)进行代谢通路预测。
                       </p>
                       <p>
-                        为了便于后续比较分析，我们默认分别使用每个样本的KO和EC的丰度总和的百万分之一，对代谢通路丰度文件(即path_abun_unstrat.tsv和path_abun_strat.tsv)以及功能单元文件(即pred_metagenome_unstrat.tsv和pred_metagenome_strat.tsv)进行归一化，使丰度值的单位为“每百万功能单元”。当然作为个性化的选项，我们也可以使用物种丰度总和(剔除NTSI>2的物种)进行归一化。需要注意的是，不同样本的代谢通路丰度之和可能不相等，但一般无需再进行归一化处理。
+                        为了便于后续比较分析，我们默认分别使用每个样本的KO和EC的丰度总和的百万分之一，对代谢通路丰度文件(即path_abun_unstrat.tsv和path_abun_strat.tsv)以及功能单元文件(即pred_metagenome_unstrat.tsv和pred_metagenome_strat.tsv)进行归一化，使丰度值的单位为“每百万功能单元”。当然作为个性化的选项，我们也可以使用物种丰度总和(剔除NTSI&gt;2的物种)进行归一化。需要注意的是，不同样本的代谢通路丰度之和可能不相等，但一般无需再进行归一化处理。
                       </p>
                     </div>
                   </div>
@@ -2339,10 +3693,20 @@ class PrintPreview extends Component {
                       id="seventh_node_two"
                     >
                       功能单元PCoA分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
-                        由于功能单元(EC/KO/COG)的数量往往也非常巨大，难以直接比较，我们同样也可以使用样本差异距离矩阵(默认采用Bray-Curtis距离)结合主坐标分析将样本功能差异在低维度展开。{" "}
+                        由于功能单元(EC/KO/COG)的数量往往也非常巨大，难以直接比较，我们同样也可以使用样本差异距离矩阵(默认采用Bray-Curtis距离)结合主坐标分析将样本功能差异在低维度展开。
                       </p>
                       <p>分析软件：R语言，vegan、ape包等。</p>
                       <p>
@@ -2354,19 +3718,27 @@ class PrintPreview extends Component {
                         {this.state.fun_pcoa_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.fun_pcoa_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的功能组成越相似。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2377,6 +3749,16 @@ class PrintPreview extends Component {
                       id="seventh_node_three"
                     >
                       代谢通路统计
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2418,19 +3800,27 @@ class PrintPreview extends Component {
                         {this.state.path_stats_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.path_stats_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，横坐标为功能通路/分类的丰度(单位为每百万KO/PWY/COG)或计数，纵坐标为KEGG/MetaCyc/COG第二分类层次的功能通路/分类，最右侧为该通路所属的第一层次通路/分类。这里展示的是所有已选样本的平均丰度或所有已选样本的计数。默认不展示MetaCyc的Superpathway。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2441,6 +3831,16 @@ class PrintPreview extends Component {
                       id="seventh_node_four"
                     >
                       代谢通路差异分析
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2458,19 +3858,28 @@ class PrintPreview extends Component {
                         {this.state.path_comparison_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.path_comparison_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中横轴logFC(log2(fold
+                            change))的正值代表上调组组相对对照组组上调，负值为下调；纵坐标为不同的pathway/group标签；以不同颜色展示显著性程度。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2481,6 +3890,16 @@ class PrintPreview extends Component {
                       id="seventh_node_five"
                     >
                       代谢通路的物种组成
+                      {/* <span
+                        onClick={() => {
+                          this.directTo();
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2497,19 +3916,116 @@ class PrintPreview extends Component {
                         {this.state.path2taxa_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
-                              <Icon
-                                type="delete"
+                              <div
                                 className="delete-image"
                                 onClick={() => {
                                   this.deleteClick(item);
                                 }}
-                              />
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
                               <img src={item} />
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.path2taxa_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，横坐标为样本标签，以不同颜色标识其分组归属；纵坐标为相关代谢通路的相对丰度；以不同颜色分层展示同一分类水平(默认采用属水平)下不同分类单元对该代谢通路的贡献值比例。
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="details-contents" id="page-break">
+                  <div className="details-contents-title">附录</div>
+
+                  <div className="details-contents-body">
+                    <div
+                      className="details-contents-body-title"
+                      id="eighth_node_one"
+                    >
+                      文档结构
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <p>暂无文档结构</p>
+                    </div>
+                  </div>
+                  <div className="details-contents-body">
+                    <div
+                      className="details-contents-body-title"
+                      id="eighth_node_two"
+                    >
+                      附表
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <div className="appendix-container2">
+                        <div className="details-content2">
+                          <div className="content-body">
+                            <div className="content-body-details">
+                              <div className="article-container-title">
+                                Alpha多样性指数简介
+                              </div>
+                              <div className="article-container">
+                                <Table
+                                  columns={columns1}
+                                  dataSource={dataSource1}
+                                  pagination={false}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="content-body-details">
+                              <div className="article-container-title">
+                                Beta多样指数简介
+                              </div>
+                              <div className="article-container">
+                                <Table
+                                  columns={columns2}
+                                  dataSource={dataSource2}
+                                  pagination={false}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="content-body-details">
+                              <div className="article-container-title">
+                                拓扑学指数简介
+                              </div>
+                              <div className="article-container">
+                                <Table
+                                  columns={columns3}
+                                  dataSource={dataSource3}
+                                  pagination={false}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="details-contents-body">
+                    <div
+                      className="details-contents-body-title"
+                      id="eighth_node_three"
+                    >
+                      参考文献
+                    </div>
+                    <div className="details-contents-body-contents">
+                      <div className="reference-container2">
+                        <div className="details-content">
+                          <div className="body-contents">
+                            {referenceList.map(item => {
+                              return <p key={item.key}>{item.detail}</p>;
+                            })}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>

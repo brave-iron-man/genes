@@ -27,6 +27,9 @@ const columns1 = [
       if (index === 2) {
         obj.props.rowSpan = 2;
       }
+      if (index === 3) {
+        obj.props.rowSpan = 0;
+      }
       return obj;
     }
   }

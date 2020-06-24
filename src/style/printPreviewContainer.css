@@ -458,3 +458,87 @@
   font-family: PingFang-SC-Medium, PingFang-SC;
   font-weight: 500;
 }
+
+.appendix-container2 {
+  padding-bottom: 25px;
+}
+
+.appendix-container2 .details-content2 {
+  width: 100%;
+  background: #fff;
+  margin: 0 auto;
+  border-radius: 20px;
+}
+
+.appendix-container2 .content-body .content-body-details {
+  padding-top: 20px;
+}
+
+.appendix-container2
+  .content-body
+  .content-body-details
+  .article-container-title {
+  font-size: 18px;
+  color: #000;
+  padding-bottom: 10px;
+}
+.appendix-container2 .content-body .content-body-details .article-container {
+  font-size: 15px;
+  text-indent: 2em;
+  padding-bottom: 15px;
+}
+
+.appendix-container2
+  .content-body
+  .content-body-details
+  .article-container
+  table {
+  text-indent: 0em;
+  white-space: inherit !important;
+}
+
+.appendix-container2
+  .content-body
+  .content-body-details
+  .article-container
+  table
+  thead
+  th {
+  background: #fff;
+  border-top: 2px solid rgb(21, 138, 202);
+  border-bottom: 2px solid rgb(21, 138, 202);
+}
+.appendix-container2
+  .content-body
+  .content-body-details
+  .article-container
+  table
+  tbody
+  td {
+  border-bottom: 2px solid rgb(21, 138, 202);
+}
+
+.reference-container2 {
+  padding-bottom: 25px;
+}
+
+.reference-container2 .details-content {
+  background: #fff;
+  margin: 0 auto;
+  border-radius: 20px;
+}
+
+.reference-container2 .details-content .top-title {
+  font-size: 25px;
+  color: black;
+  font-weight: 500;
+}
+.reference-container2 .details-content .body-contents {
+  padding-top: 20px;
+}
+
+.reference-container2 .details-content .body-contents p {
+  padding-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}

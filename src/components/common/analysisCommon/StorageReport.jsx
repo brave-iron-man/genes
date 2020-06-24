@@ -25,7 +25,7 @@ const StorageReport = props => {
   };
 
   return (
-    <div className="storage-report-container" style={{ visibility: "hidden" }}>
+    <div className="storage-report-container">
       <div onClick={storageClick} className="storage-button">
         存入报告
       </div>
