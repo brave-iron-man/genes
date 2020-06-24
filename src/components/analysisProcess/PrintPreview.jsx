@@ -8,6 +8,7 @@ import {
   handleFetchPut,
   handleFetchDelete
 } from "../../request/request";
+import { Link } from "react-router-dom";
 import api from "../../fetch/manageApi";
 import processApi from "../../fetch/processApi";
 import { IconFont } from "../common/IconFontComponent";
@@ -1332,15 +1333,15 @@ class PrintPreview extends Component {
     });
   };
 
-  directTo = () => {
-    history.push({
-      pathname: "/analysisProcess/projectOverview",
-      state: {
-        type: this.state.type,
-        project_id: this.state.project_id
-      }
-    });
-  };
+  // directTo = () => {
+  //   history.push({
+  //     pathname: "/analysisProcess/projectOverview",
+  //     state: {
+  //       type: this.state.type,
+  //       project_id: this.state.project_id
+  //     }
+  //   });
+  // };
 
   render() {
     const {
@@ -1354,11 +1355,19 @@ class PrintPreview extends Component {
     return (
       <div className="print-preview-container" id="print-preview-container">
         <div className="top-title">
-          <img src={require("../../image/printPreview_logo.png")} alt="" />
+          <Link to="/">
+            <div className="logo-container">
+              <img src={require("../../image/printPreview_logo.png")} alt="" />
+            </div>
+          </Link>
+          {/* <IconFont
+            icon="icon-logo_white"
+            style={{ color: "blue", fontSize: 31 }}
+          /> */}
           微生物群落多样性组成谱研究报告
           {download_loading ? (
             <span className="print-report">
-              <Icon type="sync" spin style={{ fontSize: "20px" }} /> 正在下载...
+              <Icon type="sync" spin style={{ fontSize: "20px" }} /> 正在生成...
             </span>
           ) : (
             <span onClick={this.printClick} className="print-report">
@@ -1370,7 +1379,7 @@ class PrintPreview extends Component {
         <div className="body-content">
           <div className="content-container">
             <div className="left-contents" id="left-contents">
-              <div className="left-detail-container">
+              <div className="left-detail-container" id="page-break">
                 <div className="title-tips">1.项目整体流程概况</div>
                 <div className="details-contents">
                   <div
@@ -1457,7 +1466,7 @@ class PrintPreview extends Component {
                       id="first_node_one"
                     >
                       序列去噪或聚类
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -1466,7 +1475,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>此步骤主要有DADA2和Vsearch两种方法可选。</p>
@@ -1507,32 +1516,13 @@ class PrintPreview extends Component {
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
-                          {/* <div className="table-tips">
-                          <div>
-                            <span>SampleID：</span>
-                            <span>样品名称</span>
+                          <div className="table-tips-other">
+                            1. dada2:
+                            表中第一列为样本的ID；第二列为原始数据中能同时匹配到正向和反向引物的序列量；第三列为去除低质量序列后的数据量；第四列为去噪后的序列数据量，即有效序列量；第五列为拼接后的序列量，第六列为去除嵌合体后序列量，即为高质量序列量；第七列为去除singleton后的序列量。
+                            <br />
+                            2. vsearch:
+                            表中第一列为样本的ID；第二列为原始数据中能同时匹配到正向和反向引物的序列量；第三列为拼接后的序列量；第四列为去除低质量序列后的数据量；第五列为聚类后去除嵌合体后序列量，即为高质量序列量；使用了FrameBot的功能基因项目，第六列为FrameBot校正后的序列量；最后一列为去除singleton后的序列量。
                           </div>
-                          <div>
-                            <span>input：</span>
-                            <span>原始数据量</span>
-                          </div>
-                          <div>
-                            <span>filtered：</span>
-                            <span>去除低质量序列后的数据量</span>
-                          </div>
-                          <div>
-                            <span>Denoised：</span>
-                            <span>为去噪后的序列数据量，即有效序列量</span>
-                          </div>
-                          <div>
-                            <span>Non-singleton：</span>
-                            <span>去除singleton后的序列量</span>
-                          </div>
-                          <div>
-                            <span>Merged：</span>
-                            <span>为拼接后的序列量</span>
-                          </div>
-                        </div> */}
                         </div>
                       )}
                     </div>
@@ -1544,7 +1534,7 @@ class PrintPreview extends Component {
                       id="first_node_one_one"
                     >
                       序列长度分布
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -1553,7 +1543,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1574,6 +1564,9 @@ class PrintPreview extends Component {
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
+                          </div>
+                          <div className="table-tips-other">
+                            表中，第一列为序列长度；第二列为对应的序列数目/百分比。
                           </div>
                         </div>
                       )}
@@ -1600,8 +1593,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.seq_length_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，横坐标为序列的长度，纵坐标为序列的数目/百分比。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1612,7 +1608,7 @@ class PrintPreview extends Component {
                       id="first_node_four"
                     >
                       物种分类学注释
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -1621,7 +1617,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1723,6 +1719,9 @@ class PrintPreview extends Component {
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
+                          <div className="table-tips-other">
+                            第一列代表该分组方案各样本/各分组/整体的名称，第二列至第八列分别代表注释结果中最高分类水平分别为域、门、纲、目、科、属、种的ASV/OTU数（即只能注释到这些水平的ASV/OTU的数目；默认统计到种为止）。
+                          </div>
                         </div>
                       )}
 
@@ -1748,8 +1747,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.annotate_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            横坐标代表各样本/各分组/整体，纵坐标代表注释结果中最高注释分类水平分别为域、门、纲、目、科、属、种的ASV/OTU数（即只能注释到这些水平的ASV/OTU的数目；默认统计到种为止）。不同的分类水平由不同颜色标识，柱子高度对应ASV/OTU数量。通过该图可直观的展示各样本/各分组/整体的注释精度，以及不同样本/分组的注释情况。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1760,7 +1762,7 @@ class PrintPreview extends Component {
                       id="first_node_five"
                     >
                       构建系统发育树
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -1769,7 +1771,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1802,7 +1804,7 @@ class PrintPreview extends Component {
                       id="first_node_six"
                     >
                       ASV/OTU表抽平
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -1811,7 +1813,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1836,7 +1838,7 @@ class PrintPreview extends Component {
                       id="second_node_one"
                     >
                       分类单元数统计
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -1845,7 +1847,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1869,7 +1871,9 @@ class PrintPreview extends Component {
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
-                          <div className="table-tips-other"></div>
+                          <div className="table-tips-other">
+                            第一列代表该分组方案各样本/各分组/整体的名称，第二列至第八列为域、门、纲、目、科、属、种含有的分类单元数(具体列数视分类水平参数的选择情况而定)。
+                          </div>
                         </div>
                       )}
 
@@ -1895,8 +1899,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.taxa_stats_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            横坐标代表各样本/各分组/整体，纵坐标代表域至所选的最高分类水平（通过分类水平参数选择）的各分类水平各自含有的分类单元数。不同的分类水平由不同颜色标识，柱子高度对应分类单元数量。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1907,7 +1914,7 @@ class PrintPreview extends Component {
                       id="second_node_two"
                     >
                       分类学组成分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -1916,7 +1923,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1947,8 +1954,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.taxa_composition_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中横坐标为该分组方案各样本/各分组/整体的名称，纵坐标为特定分类水平下各分类单元的相对丰度。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1959,7 +1969,7 @@ class PrintPreview extends Component {
                       id="second_node_three"
                     >
                       分类等级树图
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -1968,7 +1978,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2012,8 +2022,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.taxa_tree_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，最大的圈代表门水平，逐渐缩小的圈按照梯度依次代表纲，目，科，属，种（具体依据“最高分类学水平”参数的选择情况而定），默认使用不同的颜色对不同分类学水平加以区分。最内层的圆点代表了丰度前100（默认值）的ASV或OTU，其大小（面积）与该ASV或OTU的丰度成正比。因此，也可以通过圈内原点的面积来指示该圈所对应的分类单元的丰度。当选择着色方式为group时（默认），每个ASV或OTU圆点又显示为一个饼图，展示了该ASV或OTU在各分组中的组成比例，扇形面积越大，表明该分类单元在对应分组中的丰度越高。当选择着色方式为“phylum”等分类水平时，每个圆点则以该ASV或OTU在该分类水平的具体分类学归属进行颜色填充。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2024,7 +2037,7 @@ class PrintPreview extends Component {
                       id="second_node_four"
                     >
                       PhyloTree可视化展示
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2033,7 +2046,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2077,8 +2090,18 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.phylogenetic_tree_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            进化树图默认以平铺形式展示，但也可通过改变图表类型选择环形图展示。不管是平铺图还是环形图，图形的元素主要包括：1)
+                            进化树图，固定绘制，默认按照选定的分类学水平对ASV特征序列或OTU代表序列（图中的tips）及其其相连的branches进行着色，还可按照需求选择特定的物种进行标记；2)
+                            丰度热图，可选绘制，可按组或按样本绘制；3)
+                            差异热图，可选绘制，展示各tip物种丰度最高的组，并检验该分组与余下样本相比的差异显著性，使用wilcoxon秩和检验，取FDR校正的p值&lt;0.05为显著；4)
+                            柱状图，可选绘制，高度展示各tip的总丰度，其颜色可按照选定的分类学水平进行着色，也可按照丰度进行着色。FDR校正即为“BH”多重检验校正(Benjamini,
+                            Y. and Hochberg, Y, 1995)。
+                            <br />
+                            注意，当样本数过多时，会导致丰度热图非常庞大，此时建议按组进行丰度热图的绘制或不绘制。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2089,7 +2112,7 @@ class PrintPreview extends Component {
                       id="second_node_five"
                     >
                       Krona交互示展示
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2098,7 +2121,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2124,7 +2147,7 @@ class PrintPreview extends Component {
                       id="third_node_one"
                     >
                       Alpha多样性指数
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2133,7 +2156,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2179,6 +2202,13 @@ class PrintPreview extends Component {
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
+                          <div className="table-tips-other">
+                            1.
+                            指数表：表中第一列为样本名，之后各列分别对应每个样本在相应测序深度下的alpha多样性指数的计算结果。
+                            <br />
+                            2.
+                            事后检验表：行列名为分组名，其间单元格中的数值为相应的两个组之间事后检验的显著性。
+                          </div>
                         </div>
                       )}
 
@@ -2204,8 +2234,13 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.index_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            每个panel对应一种alpha多样性指数,在其顶端灰色区域标识。每个panel中，横坐标为分组标签，纵坐标为相应alpha多样性指数的值。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
+                            range，IQR)；中位线，中位数；上下边缘，最大值和最小值值(1.5倍的IQR范围之内的极值)；在上下边缘的外部的点，表示异常值。多样性指数标签下的数字为Kruskal-Wallis检验的P值。当分组数小于等于4组时，默认绘制dunn’s
+                            test事后检验的显著性标记。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2216,7 +2251,7 @@ class PrintPreview extends Component {
                       id="third_node_two"
                     >
                       稀疏曲线
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2225,7 +2260,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2269,8 +2304,12 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.rarefaction_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：图中，横坐标为抽平深度，纵坐标为10次计算的alpha多样性指数的中位值与箱线图。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
+                            range，IQR)；中位线，中位数；上下边缘，最大值和最小值(1.5倍的IQR范围之内的极值)。曲线的平缓程度反映了测序深度对于观测样本多样性的影响大小，曲线越平缓，表明测序结果已足够反映当前样本所包含的多样性，继续增加测序深度已无法检测到大量的尚未发现的新ASV/OTU；反之，则表明alpha多样性尚未接近饱和。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2281,7 +2320,7 @@ class PrintPreview extends Component {
                       id="third_node_three"
                     >
                       物种积累曲线
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2290,7 +2329,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2324,8 +2363,12 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.specaccum_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：横坐标为样本量，纵坐标为在该样本量时进行100次（默认）取样所观测到的物种(ASV/OTU)数，黑色实线为中位值连线，蓝色阴影反映了该曲线的置信区间（95%），箱线图反映了所观测到的物种数的数值分布。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
+                            range，IQR)；中位线，中位数；上下边缘，最大值和最小值(1.5倍的IQR范围之内的极值)。物种累计曲线的结果反映了在对样本总体抽样的过程中，持续扩大样本量时所观察到的新物种的增加速率。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2336,7 +2379,7 @@ class PrintPreview extends Component {
                       id="third_node_four"
                     >
                       丰度等级曲线
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2345,7 +2388,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2387,8 +2430,12 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.rank_abund_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：横坐标为按丰度大小排列的ASV/OTU的序号；纵坐标为每个ASV/OTU在该样本/分组中的丰度值/均值经Log2对数转换（Log10转化,
+                            百分比转化或不转化）后的值；每条折线代表一个样本/分组，折线在横轴上的长度反映了该样本/分组具有该丰度的ASV/OTU的数目。折线的平缓程度，反映了群落组成的均匀度，折线越平缓，则群落中各ASV/OTU间的丰度差异越小，群落组成的均匀度越高，折线越陡峭，则均匀度越低。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2403,7 +2450,7 @@ class PrintPreview extends Component {
                       id="fourth_node_one"
                     >
                       距离矩阵与PCoA分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2412,7 +2459,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2473,8 +2520,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.pcoa_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：图中每个点代表一个样本，不同颜色的点指示不同的分组。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的群落组成越相似。当各分组的样本数不少于4个时，我们还提供了椭圆形虚线圈，默认为95%的置信椭圆(即该样本组若存在100个样本则会有95个落在该椭圆内)。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2485,7 +2535,7 @@ class PrintPreview extends Component {
                       id="fourth_node_two"
                     >
                       NMDS分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2494,7 +2544,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2528,8 +2578,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.nmds_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。由于NMDS采用等级排序，因此可近似认为两点之间的距离越近(远)，表明两个样本中微生物群落的差异越小(大)。我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2540,7 +2593,7 @@ class PrintPreview extends Component {
                       id="fourth_node_three"
                     >
                       层次聚类分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2549,7 +2602,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2586,8 +2639,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.hclust_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图注：图中，左边的panel为层次聚类树图，其中样本根据彼此之间的相似度聚类，样本间的分支长度越短，两样本越相似；右图的panel（默认绘制）为丰度排名前10的属的堆叠柱状图。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2598,7 +2654,7 @@ class PrintPreview extends Component {
                       id="fourth_node_four"
                     >
                       组间差异分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2607,7 +2663,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2653,6 +2709,14 @@ class PrintPreview extends Component {
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
+                          <div className="table-tips-other">
+                            1.
+                            当检验方法为“permanova”，“anosim”，“permdisp”时，表格的第一“Group1”和第二列“Group2”分别指示进行比较的两个分组，第三列“Samplesize”表示进行比较的总样本数之和，第四列“Permutation”表示置换检验的次数，第五列“pseudo-F”表示统计量F的值，第六列“p-value”表示置换检验的p值，第七列“q-value”为多重检验矫正后的q值。
+                            <br />
+                            2.
+                            当检验方法为“adonis”时，表格的第一列“Df”表示自由度，第二列“SumsOfSqs”和第三列“Mean
+                            Sqs”分别表示离差平方和以及均方差，第四列“F.Model”为F统计量检验值，第五列“R2”表明分组解释的方差以及残差分别占总体方差的比例。第六列“Pr(&gt;F)”为通过置换检验获得的P值。
+                          </div>
                         </div>
                       )}
                     </div>
@@ -2670,7 +2734,7 @@ class PrintPreview extends Component {
                       id="fifth_node_one"
                     >
                       ASV/OTU韦恩图
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2679,7 +2743,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2719,8 +2783,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.venn_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，每个色块代表一个分组，色块间的重叠区域指示相应组间所共有的ASV/OTU，每个区块的数字指示该区块所包含的ASV/OTU的数目。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2731,7 +2798,7 @@ class PrintPreview extends Component {
                       id="fifth_node_two"
                     >
                       物种组成热图
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2740,7 +2807,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2772,8 +2839,13 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.heatmap_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，样本按照物种组成数据的欧式距离(euclidean
+                            distance)进行UPGMA聚类（默认聚类算法），并默认根据聚类结果排列；否则则按照样本/分组的默认顺序排列。默认对物种进行聚类，即按照其组成数据的Pearson
+                            相关性系数矩阵进行UPGMA聚类（默认聚类算法），并根据聚类结果排列；否则则按照物种在样本/分组中的平均丰度排序。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2784,7 +2856,7 @@ class PrintPreview extends Component {
                       id="fifth_node_three"
                     >
                       PCA分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2793,7 +2865,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2829,8 +2901,18 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.pca_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            1.
+                            PCA图：每个点代表一个样本，不同颜色的点指示不同分组。此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本间的物种丰度组成在相应维度中越相似。我们提供了三种样本排序图展示方式，其中带椭圆形虚线圈的为95%置信椭圆(即若该分组含有100个样本，则会有95个落在该椭圆内)。
+                            <br />
+                            2.
+                            载荷图：每个点代表一个物种(默认为属)，点的横坐标和纵坐标可分别认为是该物种对样本在这两个维度上对样本差异的贡献大小；两个坐标轴括号中的百分数分别为所有样本在该维度上的物种丰度组成差异占总差异的比值。
+                            <br />
+                            3.
+                            “默认设置两个坐标轴的物理单位长度比值与其解释度比值相同，从而物种对于样本组间组成差异的贡献与其到坐标轴的距离之和呈正比，并以颜色从黄到红指示其数值从小到大。”这句话暂时不能加，因为图不是这样的。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2841,7 +2923,7 @@ class PrintPreview extends Component {
                       id="fifth_node_four"
                     >
                       MetagenomeSeq分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2850,7 +2932,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2888,8 +2970,13 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.metagenomeseq_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            以上两图分别采用ASV/OTU在分组A或B出现频次大于等于0.5(默认值)作为条件，对metagenomeSeq分析结果进行过滤。图中，横坐标为ASV/OTU按照其英文分类学信息名称(从门到种的信息)的排序；纵坐标为-log10(adj-Pvalue)值，差异越显著，Y轴位置越高。坐标系内每个圆点或圈代表1个ASV/OTU，大小代表其相对丰度(以log2(CPM/n)为单位；CPM:
+                            copy per million；n：sample
+                            number)，虚线分隔了显著差异(以上)与不显著的ASV/OTU，显著差异的点用彩色圆点或圆环标志，不显著的用灰色圆环表示，该分组内显著上调的用彩色实心圆点显示。图中，圆点的颜色标识其门水平名称并标注于图底部(显著上调的点数前10的门)；对显著上调的点数排在前15的目(默认值)，添加灰度背景，且该目的名称标注于图顶部。通过上图，我们可以找出各分组显著上调的ASV/OTU,以及上调较多的门和目。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2900,7 +2987,7 @@ class PrintPreview extends Component {
                       id="fifth_node_five"
                     >
                       LEfSe分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2909,7 +2996,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2976,8 +3063,15 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.lefse_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            1.
+                            柱状图：纵坐标为组间具有显著差异的分类单元，横坐标则以条形图直观地展示各分类单元的LDA分析对数得分值。分类单元按照得分值大小进行排序，以此描述它们在样本分组中的特异性。长度越长表明该分类单元的差异越显著，条形图的颜色指示了该分类单元所对应的丰度最高的样本分组。
+                            <br />
+                            2.
+                            分支图：分类学分枝图展示了样本群落中从门到属(从内圈到外圈)主要分类单元的分类等级关系。节点大小对应于该分类单元的平均相对丰度；空心节点代表组间差异不显著的分类单元，而其它颜色(如绿色和红色)的节点则表明这些分类单元体现出显著的组间差异，且在该色所代表分组样本中丰度较高。字母则标识了组间存在显著差异的分类单元的名称。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2988,7 +3082,7 @@ class PrintPreview extends Component {
                       id="fifth_node_six"
                     >
                       OPLS-DA分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -2997,7 +3091,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3042,8 +3136,21 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.oplsda_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            1.
+                            OPLS-DA图：每个点代表一个样本，不同颜色的点指示不同分组。此时建议做投影分析，即两点在坐标轴上的投影距离越近，表明这两个样本间的物种丰度组成在相应维度中越相似。然而，对OPLS-DA分析的样本排序图，我们建议主要关注样本组间的分离度，分离度越高则表明分类效果越好，即物种载荷图中找到的标志物种越有效。我们提供了三种样本排序图展示方式，其中带椭圆形虚线圈的为95%置信椭圆(即若该分组含有100个样本，则会有95个落在该椭圆内)。
+                            <br />
+                            2.
+                            载荷图：每个点代表一个物种(默认为属)，点的横坐标和纵坐标为该物种的VIP值(Variable
+                            importance in
+                            projection),可分别认为是该物种对样本在这两个维度上组间差异的贡献大小；两个坐标轴括号中的百分数分别为所有样本在该维度上的组间丰度差异占总的组间差异的比值。
+                            <br />
+                            3.
+                            “默认设置两个坐标轴的物理单位长度比值与其解释度比值相同，从而物种对于样本组间组成差异的贡献与其到原点的距离呈正比，并以颜色从黄到红指示其数值从小到大。”
+                            这句话暂时不能加，因为图不是这样的。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3054,7 +3161,7 @@ class PrintPreview extends Component {
                       id="fifth_node_seven"
                     >
                       随机森林分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3063,7 +3170,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3094,6 +3201,9 @@ class PrintPreview extends Component {
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
+                          <div className="table-tips-other">
+                            重要性排名前20位（默认值）的物种绝对丰度表，第一列为ASV/OTU的ID或分类单元名称，第二列至最后一列为相应物种在该分组方案各样本中的丰度。
+                          </div>
                         </div>
                       )}
                       <div className="image-details">
@@ -3118,8 +3228,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.randomforest_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，柱状图横坐标为物种对于分类器模型的重要性打分值，纵坐标为ASV/OTU的ID（默认），或是在门、纲、目、科、属或种水平的分类单元名；热图展示了这些物种在各样本/各分组中的丰度分布。从上到下，物种对模型的重要性依次递减；可认为这些重要性靠前的物种是组间差异的标志物种。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3134,7 +3247,7 @@ class PrintPreview extends Component {
                       id="sixth_node_one"
                     >
                       关联网络的构建
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3143,7 +3256,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3179,8 +3292,14 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.construction_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中X和Y轴分别代表相关阈值（r)和卡方检验值（P）。绿线表示卡方检验的临界值
+                            P = 0.001，红线表示卡方检验的临界值 P =
+                            0.01，蓝线表示卡方检验的临界值 P = 0.05。
+                            默认当P(r)大于临界值时，选择此时的r值作为构建关联网络的相关性阈值。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3191,7 +3310,7 @@ class PrintPreview extends Component {
                       id="sixth_node_one_one"
                     >
                       关联网络的绘制
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3200,7 +3319,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3236,8 +3355,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.network_plot_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，默认以不同的颜色标识前10个节点最多的模块(module)；也可以选择按物种，按分组的组成比例来注释节点。节点间连线(edge)表示被连接的两个节点之间存在相关性。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3248,7 +3370,7 @@ class PrintPreview extends Component {
                       id="sixth_node_two"
                     >
                       拓扑指数
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3257,7 +3379,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3282,9 +3404,16 @@ class PrintPreview extends Component {
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
-                          {/* <div className="table-tips-other">
-                           表注：表中第一列为拓扑指数，具体解释可参见附表4.4.3；第二列为微生物网络的拓扑指数值，第三列为通过Erdos-Renyi模型建立随机网络，网络节点数与微生物网络相同。
-                         </div> */}
+                          <div className="table-tips-other">
+                            1.
+                            网络水平拓扑指数表：表中第一列为拓扑指数，具体解释可参见附表【拓扑学指数简介】；第二列为微生物网络的拓扑指数值，第三列为通过Erdos-Renyi模型建立随机网络，网络节点数与微生物网络相同。
+                            <br />
+                            2.
+                            子网络水平拓扑指数表：表中第一列为样本/分组ID，其后每列为相应拓扑指数的值，具体解释可参见附表【拓扑学指数简介】。如有需要，可以进一步使用这些值进行差异分析、相关性分析等。
+                            <br />
+                            3.
+                            节点水平拓扑指数表：表中第一列为节点ID，其后每列为相应拓扑指数的值，具体解释可参见附表【拓扑学指数简介】。如有需要，可以进一步使用这些值进行差异分析、相关性分析等。{" "}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -3296,7 +3425,7 @@ class PrintPreview extends Component {
                       id="sixth_node_three"
                     >
                       度分布
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3305,7 +3434,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3340,8 +3469,15 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.degree_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，横坐标为节点的度(degree)，纵坐标为具有相应度的节点数。随机网络(Random
+                            network)与当前网络（Empirical
+                            network）具有相同的节点数，通过Erdos-Renyi模型建立。若被检验的网络的度符合幂律分布，即只有少数节点具有大量的连接，而大多数节点则只有少数或没有连接，此时，该网络属于无尺度网络；若被检验的网络与随机网路的度分布相似（呈钟形分布），则需进一步比较二者的全局集聚系数值(Global
+                            clustering
+                            coefficient，也称Transitivity，见网络拓扑指数表)。若二者的集聚系数相当(一个数量级内)，则属于随机网路，若二者差异悬殊，则属于小世界网络。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3352,7 +3488,7 @@ class PrintPreview extends Component {
                       id="sixth_node_four"
                     >
                       ZIPI图
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3361,7 +3497,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3407,8 +3543,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.zipi_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，X和Y轴分别代表网络中节点的Pi值和Zi值。节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，以不同的颜色标识属于丰度最高的前5个分类单元的节点。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3423,7 +3562,7 @@ class PrintPreview extends Component {
                       id="seventh_node_one"
                     >
                       PICRUSt2分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3432,7 +3571,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3554,7 +3693,7 @@ class PrintPreview extends Component {
                       id="seventh_node_two"
                     >
                       功能单元PCoA分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3563,7 +3702,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3595,8 +3734,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.fun_pcoa_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的功能组成越相似。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3607,7 +3749,7 @@ class PrintPreview extends Component {
                       id="seventh_node_three"
                     >
                       代谢通路统计
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3616,7 +3758,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3674,8 +3816,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.path_stats_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，横坐标为功能通路/分类的丰度(单位为每百万KO/PWY/COG)或计数，纵坐标为KEGG/MetaCyc/COG第二分类层次的功能通路/分类，最右侧为该通路所属的第一层次通路/分类。这里展示的是所有已选样本的平均丰度或所有已选样本的计数。默认不展示MetaCyc的Superpathway。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3686,7 +3831,7 @@ class PrintPreview extends Component {
                       id="seventh_node_four"
                     >
                       代谢通路差异分析
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3695,7 +3840,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3729,8 +3874,12 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.path_comparison_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中横轴logFC(log2(fold
+                            change))的正值代表上调组组相对对照组组上调，负值为下调；纵坐标为不同的pathway/group标签；以不同颜色展示显著性程度。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -3741,7 +3890,7 @@ class PrintPreview extends Component {
                       id="seventh_node_five"
                     >
                       代谢通路的物种组成
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo();
                         }}
@@ -3750,7 +3899,7 @@ class PrintPreview extends Component {
                           icon="icon-add_group"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </div>
                     <div className="details-contents-body-contents">
                       <p>
@@ -3783,8 +3932,11 @@ class PrintPreview extends Component {
                             </div>
                           );
                         })}
-                        {/* <div className="image-tips image-tip1">
-                        </div>  */}
+                        {this.state.path2taxa_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            图中，横坐标为样本标签，以不同颜色标识其分组归属；纵坐标为相关代谢通路的相对丰度；以不同颜色分层展示同一分类水平(默认采用属水平)下不同分类单元对该代谢通路的贡献值比例。
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
