@@ -267,7 +267,6 @@ class ProjectOverview extends Component {
       plainOptions,
       return_url
     } = this.state;
-    console.log(this.props);
     return (
       <div className="analysis-container">
         <HeaderComponent

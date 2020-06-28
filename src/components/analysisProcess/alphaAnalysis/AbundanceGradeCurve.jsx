@@ -119,7 +119,8 @@ class AbundanceGradeCurve extends Component {
       columns_backend: [],
       originalData: [],
       updateing: false,
-      isFold: false
+      isFold: false,
+      legend_max_length: 0
     };
   }
 
@@ -179,35 +180,47 @@ class AbundanceGradeCurve extends Component {
     const { chartSet, margin, colorGroupArr, samplesArr } = this.state;
     chartSet["display_method"] = value;
 
-    let groupDetail, columnLength;
+    let groupDetail, columnLength, legend_max_length;
     if (value === "group") {
       columnLength = colorGroupArr.length;
+      legend_max_length =
+        d3.max(colorGroupArr, d => {
+          return d.length;
+        }) *
+          10 +
+        30;
       groupDetail = getGroupMethod(
         colorGroupArr.length,
         20, //每组个数
-        80, //marginRight 向右移动的margin.right
-        60 //addRight 每组加上一个right
+        legend_max_length, //marginRight 向右移动的margin.right
+        legend_max_length //addRight 每组加上一个right
       );
     } else {
+      legend_max_length =
+        d3.max(samplesArr, d => {
+          return d.length;
+        }) *
+          10 +
+        30;
       columnLength = samplesArr.length;
       groupDetail = getGroupMethod(
         samplesArr.length,
         20, //每组个数
-        80, //marginRight 向右移动的margin.right
-        60 //addRight 每组加上一个right
+        legend_max_length, //marginRight 向右移动的margin.right
+        legend_max_length //addRight 每组加上一个right
       );
     }
     groupDetail.arr.forEach((item, index) => {
       if (index == 0) {
         if (columnLength <= item.all) {
-          margin["right"] = item.marginRight;
+          margin["right"] = item.marginRight + 25;
         }
       } else {
         if (
           columnLength > groupDetail.arr[index - 1].all &&
           columnLength <= item.all
         ) {
-          margin["right"] = item.marginRight;
+          margin["right"] = item.marginRight + 25;
         }
       }
     });
@@ -216,7 +229,8 @@ class AbundanceGradeCurve extends Component {
       {
         chartSet: chartSet,
         margin: margin,
-        groupDetail: groupDetail
+        groupDetail: groupDetail,
+        legend_max_length: legend_max_length
       },
       () => {
         this.createLineCurve();
@@ -413,7 +427,8 @@ class AbundanceGradeCurve extends Component {
       xAxisSet,
       yAxisSet,
       grid_color,
-      groupDetail
+      groupDetail,
+      legend_max_length
     } = this.state;
 
     let color = valueArr[chartSet.color_name];
@@ -424,9 +439,7 @@ class AbundanceGradeCurve extends Component {
       }
     });
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -471,9 +484,7 @@ class AbundanceGradeCurve extends Component {
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
           .attr("font-family", xAxisSet.x_title_font);
-        g.selectAll(".tick")
-          .selectAll("line")
-          .attr("stroke", grid_color);
+        g.selectAll(".tick").selectAll("line").attr("stroke", grid_color);
       });
     svg
       .append("g")
@@ -486,9 +497,7 @@ class AbundanceGradeCurve extends Component {
           .attr("fill", yAxisSet.y_text_color)
           .attr("font-size", yAxisSet.y_text_size)
           .attr("font-family", yAxisSet.y_text_font);
-        g.selectAll(".tick")
-          .selectAll("line")
-          .attr("stroke", grid_color);
+        g.selectAll(".tick").selectAll("line").attr("stroke", grid_color);
       });
 
     svg
@@ -496,8 +505,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -512,9 +522,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -529,9 +539,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(() => {
@@ -552,19 +562,19 @@ class AbundanceGradeCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(0);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
 
@@ -623,7 +633,7 @@ class AbundanceGradeCurve extends Component {
         .attr("fill", "#000000")
         .attr("font-family", "Arial")
         .attr("font-size", "13px")
-        .on("mouseover", function() {
+        .on("mouseover", function () {
           const newArr = [];
           if (chartSet.display_method === "group") {
             colorGroupArr.forEach(item => {
@@ -649,7 +659,7 @@ class AbundanceGradeCurve extends Component {
             );
           });
         })
-        .on("mouseout", function() {
+        .on("mouseout", function () {
           if (chartSet.display_method === "group") {
             colorGroupArr.forEach(item => {
               d3.selectAll(`.line-detail-${stripscript(item)}`).attr(
@@ -719,13 +729,13 @@ class AbundanceGradeCurve extends Component {
             if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
               line_details
                 .attr("x1", () => {
-                  return index * 60;
+                  return index * legend_max_length;
                 })
                 .attr("y1", () => {
                   return (i - groupDetail.arr[index - 1].all) * 18 + 2;
                 })
                 .attr("x2", () => {
-                  return 20 + index * 60;
+                  return 20 + index * legend_max_length;
                 })
                 .attr("y2", () => {
                   return (i - groupDetail.arr[index - 1].all) * 18 + 2;
@@ -733,7 +743,7 @@ class AbundanceGradeCurve extends Component {
 
               text_details
                 .attr("x", () => {
-                  return index * 60 + 25;
+                  return index * legend_max_length + 25;
                 })
                 .attr("y", () => {
                   return 18 * (i - groupDetail.arr[index - 1].all) + 6;
@@ -830,36 +840,48 @@ class AbundanceGradeCurve extends Component {
             x_max_value = res.data.table.max_sample;
 
           const { chartSet, margin } = this.state;
-          let groupDetail, columnLength;
+          let groupDetail, columnLength, legend_max_length;
 
           if (chartSet.display_method === "group") {
             columnLength = colorGroupArr.length;
+            legend_max_length =
+              d3.max(colorGroupArr, d => {
+                return d.length;
+              }) *
+                10 +
+              30;
             groupDetail = getGroupMethod(
               colorGroupArr.length,
               20, //每组个数
-              80, //marginRight 向右移动的margin.right
-              60 //addRight 每组加上一个right
+              legend_max_length, //marginRight 向右移动的margin.right
+              legend_max_length //addRight 每组加上一个right
             );
           } else {
+            legend_max_length =
+              d3.max(samplesArr, d => {
+                return d.length;
+              }) *
+                10 +
+              30;
             columnLength = samplesArr.length;
             groupDetail = getGroupMethod(
               samplesArr.length,
               20, //每组个数
-              80, //marginRight 向右移动的margin.right
-              60 //addRight 每组加上一个right
+              legend_max_length, //marginRight 向右移动的margin.right
+              legend_max_length //addRight 每组加上一个right
             );
           }
           groupDetail.arr.forEach((item, index) => {
             if (index == 0) {
               if (columnLength <= item.all) {
-                margin["right"] = item.marginRight;
+                margin["right"] = item.marginRight + 25;
               }
             } else {
               if (
                 columnLength > groupDetail.arr[index - 1].all &&
                 columnLength <= item.all
               ) {
-                margin["right"] = item.marginRight;
+                margin["right"] = item.marginRight + 25;
               }
             }
           });
@@ -871,7 +893,8 @@ class AbundanceGradeCurve extends Component {
               colorGroupArr: colorGroupArr,
               samplesArr: samplesArr,
               chartData: chartData,
-              groupDetail: groupDetail
+              groupDetail: groupDetail,
+              legend_max_length: legend_max_length
             },
             () => {
               this.resizeChange();

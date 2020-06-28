@@ -147,7 +147,8 @@ class ClassificationAnalysis extends Component {
       backupDataSource_chart: [],
       plot_data_backup: [],
       isFold: false,
-      max_length: 0
+      max_length: 0,
+      legend_max_length: 0
     };
     this.timeOut = null;
   }
@@ -352,19 +353,30 @@ class ClassificationAnalysis extends Component {
         margin
       } = this.state;
       if (value) {
-        const groupDetail = getGroupMethod(backupEventsArr.length, 21, 220, 80);
+        const legend_max_length =
+          d3.max(backupEventsArr, d => {
+            return d.length;
+          }) *
+            7 +
+          15;
+        const groupDetail = getGroupMethod(
+          backupEventsArr.length,
+          21,
+          legend_max_length,
+          legend_max_length
+        );
         const columnLength = backupEventsArr.length;
         groupDetail.arr.forEach((item, index) => {
           if (index == 0) {
             if (columnLength <= item.all) {
-              margin["right"] = item.marginRight;
+              margin["right"] = item.marginRight + 10;
             }
           } else {
             if (
               columnLength > groupDetail.arr[index - 1].all &&
               columnLength <= item.all
             ) {
-              margin["right"] = item.marginRight;
+              margin["right"] = item.marginRight + 10;
             }
           }
         });
@@ -408,24 +420,30 @@ class ClassificationAnalysis extends Component {
         backupEventsArr1.splice(backupEventsArr.indexOf("Others"), 1);
         backupSamples1.splice(backupSamples.indexOf("Others"), 1);
 
+        const legend_max_length =
+          d3.max(backupEventsArr1, d => {
+            return d.length;
+          }) *
+            7.5 +
+          15;
         const groupDetail = getGroupMethod(
           backupEventsArr1.length,
           21,
-          220,
-          80
+          legend_max_length,
+          legend_max_length
         );
         const columnLength = backupEventsArr1.length;
         groupDetail.arr.forEach((item, index) => {
           if (index == 0) {
             if (columnLength <= item.all) {
-              margin["right"] = item.marginRight;
+              margin["right"] = item.marginRight + 10;
             }
           } else {
             if (
               columnLength > groupDetail.arr[index - 1].all &&
               columnLength <= item.all
             ) {
-              margin["right"] = item.marginRight;
+              margin["right"] = item.marginRight + 10;
             }
           }
         });
@@ -584,9 +602,7 @@ class ClassificationAnalysis extends Component {
       }
     });
     const eventsArrReverse = [...eventsArr];
-    d3.select(".charts")
-      .select("svg")
-      .remove();
+    d3.select(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -613,8 +629,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} ${margin.top / 2})`
+        `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
+          margin.top / 2
+        })`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -629,11 +646,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "y-title-text")
       .attr(
         "transform",
-        `translate(${margin.left / 2 - 10}, ${(height -
-          margin.top -
-          margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2 - 10}, ${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
@@ -648,8 +663,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} ${height - 30})`
+        `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
+          height - 30
+        })`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -663,12 +679,8 @@ class ClassificationAnalysis extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container")
-      .select("path")
-      .attr("stroke", "#999999");
-    d3.select(".xaxis-container")
-      .selectAll("line")
-      .attr("stroke-width", "0");
+    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
+    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -740,7 +752,7 @@ class ClassificationAnalysis extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
-        .on("mousemove", function() {
+        .on("mousemove", function () {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -828,7 +840,8 @@ class ClassificationAnalysis extends Component {
       samples,
       eventsArr,
       chartSet,
-      groupDetail
+      groupDetail,
+      legend_max_length
     } = this.state;
     let color = valueArr[chartSet.color_name];
     let backup_color = [...valueArr[chartSet.color_name]];
@@ -839,9 +852,7 @@ class ClassificationAnalysis extends Component {
     });
     let legend = d3.select(".legend-container");
 
-    d3.select(".legend-container")
-      .selectAll("g")
-      .remove();
+    d3.select(".legend-container").selectAll("g").remove();
 
     if (legend_pos !== "bottom") {
       d3.select(".legend-container").attr(
@@ -906,7 +917,7 @@ class ClassificationAnalysis extends Component {
               if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
                 rect_details
                   .attr("x", () => {
-                    return index * 160;
+                    return index * legend_max_length;
                   })
                   .attr("y", () => {
                     return (
@@ -916,7 +927,7 @@ class ClassificationAnalysis extends Component {
                   });
                 text_details
                   .attr("x", () => {
-                    return index * 160 + 15;
+                    return index * legend_max_length + 15;
                   })
                   .attr("y", () => {
                     return (
@@ -932,14 +943,12 @@ class ClassificationAnalysis extends Component {
 
         this.timeOut = setTimeout(() => {
           legend_items
-            .on("mouseover", function(e) {
+            .on("mouseover", function (e) {
               const arr = [...samples],
                 arr_backup = [...samples],
                 id = d3.select(this).attr("id");
               arr.splice(arr.indexOf(id), 1);
-              d3.select(this)
-                .select("text")
-                .attr("font-weight", "bold");
+              d3.select(this).select("text").attr("font-weight", "bold");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -953,11 +962,9 @@ class ClassificationAnalysis extends Component {
                   .attr("fill-opacity", 0);
               }
             })
-            .on("mouseout", function() {
+            .on("mouseout", function () {
               const arr = [...samples];
-              d3.select(this)
-                .select("text")
-                .attr("font-weight", "normal");
+              d3.select(this).select("text").attr("font-weight", "normal");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -1210,11 +1217,17 @@ class ClassificationAnalysis extends Component {
             }
           });
 
+          const legend_max_length =
+            d3.max(res.data.table.plot_data.columns, d => {
+              return d.length;
+            }) *
+              7.5 +
+            15;
           const groupDetail = getGroupMethod(
             res.data.table.plot_data.columns.length,
             21,
-            220,
-            100
+            legend_max_length,
+            legend_max_length
           );
           const margin = this.state.margin;
           const columnLength = res.data.table.plot_data
@@ -1223,14 +1236,14 @@ class ClassificationAnalysis extends Component {
           groupDetail.arr.forEach((item, index) => {
             if (index == 0) {
               if (columnLength <= item.all) {
-                margin["right"] = item.marginRight;
+                margin["right"] = item.marginRight + 10;
               }
             } else {
               if (
                 columnLength > groupDetail.arr[index - 1].all &&
                 columnLength <= item.all
               ) {
-                margin["right"] = item.marginRight;
+                margin["right"] = item.marginRight + 10;
               }
             }
           });
@@ -1252,7 +1265,8 @@ class ClassificationAnalysis extends Component {
               plot_data_backup: [...plot_data2],
               qzv_url: qzv_url,
               groupDetail: groupDetail,
-              max_length: max_length
+              max_length: max_length,
+              legend_max_length: legend_max_length
             },
             () => {
               this.resizeChange();

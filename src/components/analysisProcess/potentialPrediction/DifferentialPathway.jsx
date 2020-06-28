@@ -140,7 +140,9 @@ class DifferentialPathway extends Component {
       loading: false,
       updateing: false,
       isFold: false,
-      submitDisable: false
+      submitDisable: false,
+      legend_max_length1: 0,
+      legend_max_length2: 0
     };
   }
 
@@ -155,32 +157,54 @@ class DifferentialPathway extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       const { chart_columns, margin, groupArr } = this.state;
+      let legend_max_length1, legend_max_length2;
       if (!this.state.message_tip) {
-        const groupDetail = getGroupMethod(
+        legend_max_length1 =
+          d3.max(chart_columns, d => {
+            return d.length;
+          }) *
+            6 +
+          20;
+
+        legend_max_length2 =
+          d3.max(groupArr, d => {
+            return d.group.length;
+          }) *
+            8 +
+          20;
+
+        const groupDetail1 = getGroupMethod(
           chart_columns.length,
           20, //每组个数
-          220, //marginRight 向右移动的margin.right
-          200 //addRight 每组加上一个right
+          legend_max_length1, //marginRight 向右移动的margin.right
+          legend_max_length1 //addRight 每组加上一个right
+        );
+
+        const groupDetail2 = getGroupMethod(
+          groupArr.length,
+          20, //每组个数
+          legend_max_length2, //marginRight 向右移动的margin.right
+          legend_max_length2 //addRight 每组加上一个right
         );
         const columnLength = chart_columns.length;
-        groupDetail.arr.forEach((item, index) => {
+        groupDetail1.arr.forEach((item, index) => {
           if (index == 0) {
             if (columnLength <= item.all) {
-              margin["right"] = item.marginRight;
+              margin["right"] = item.marginRight + 20;
             }
           } else {
             if (
-              columnLength > groupDetail.arr[index - 1].all &&
+              columnLength > groupDetail1.arr[index - 1].all &&
               columnLength <= item.all
             ) {
-              margin["right"] = item.marginRight;
+              margin["right"] = item.marginRight + 20;
             }
           }
         });
         if (clientWidth != null && clientHeight != null) {
           this.setState(
             {
-              width: clientWidth * 0.9,
+              width: clientWidth * 0.9 + margin.right,
               // height: (clientHeight - 120) * 1.5,
               height:
                 margin.top +
@@ -191,7 +215,10 @@ class DifferentialPathway extends Component {
                 30 +
                 (groupArr.length <= 20 ? groupArr.length * 15 : 20 * 15) +
                 10,
-              groupDetail: groupDetail
+              groupDetail1: groupDetail1,
+              groupDetail2: groupDetail2,
+              legend_max_length1: legend_max_length1,
+              legend_max_length2: legend_max_length2
             },
             () => {
               this.createDifferentialPathway();
@@ -353,9 +380,7 @@ class DifferentialPathway extends Component {
       });
     } else {
       legendSet[name] = value;
-      d3.select(".legend-group-title")
-        .selectAll("text")
-        .text(value);
+      d3.select(".legend-group-title").selectAll("text").text(value);
       this.setState({
         legendSet: legendSet
       });
@@ -598,23 +623,24 @@ class DifferentialPathway extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
-      groupDetail
+      groupDetail1,
+      groupDetail2,
+      legend_max_length1,
+      legend_max_length2
     } = this.state;
 
     let colorArr = valueArr[chartSet.color_name];
     let colorArr1 = valueArr[chartSet.group_color_name];
     let backup_color = [...valueArr[chartSet.color_name]];
     let backup_color1 = [...valueArr[chartSet.group_color_name]];
-    groupDetail.arr.forEach((item, index) => {
+    groupDetail1.arr.forEach((item, index) => {
       if (index >= 2) {
         colorArr = colorArr.concat(backup_color);
         colorArr1 = colorArr1.concat(backup_color1);
       }
     });
 
-    d3.selectAll(".bar-container")
-      .select("svg")
-      .remove();
+    d3.selectAll(".bar-container").select("svg").remove();
     const svg = d3
       .select(".bar-container")
       .append("svg")
@@ -737,8 +763,9 @@ class DifferentialPathway extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -753,9 +780,9 @@ class DifferentialPathway extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -770,9 +797,9 @@ class DifferentialPathway extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -934,7 +961,7 @@ class DifferentialPathway extends Component {
         .attr("font-size", legendSet.legend_text_size)
         .attr("font-style", chartSet.latin_italics ? "italic" : "normal");
 
-      if (groupDetail.group == 1) {
+      if (groupDetail1.group == 1) {
         rect_details
           .attr("x", () => {
             return 0;
@@ -950,7 +977,7 @@ class DifferentialPathway extends Component {
             return 15 * i + 15;
           });
       } else {
-        groupDetail.arr.forEach((item, index) => {
+        groupDetail1.arr.forEach((item, index) => {
           if (index == 0) {
             if (i <= item.all - 1) {
               rect_details
@@ -970,20 +997,20 @@ class DifferentialPathway extends Component {
                 });
             }
           } else {
-            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+            if (i <= item.all - 1 && i > groupDetail1.arr[index - 1].all - 1) {
               rect_details
                 .attr("x", () => {
-                  return index * 210;
+                  return index * legend_max_length1;
                 })
                 .attr("y", () => {
-                  return 15 * (i - groupDetail.arr[index - 1].all) + 8;
+                  return 15 * (i - groupDetail1.arr[index - 1].all) + 8;
                 });
               text_details
                 .attr("x", () => {
-                  return 20 + index * 210;
+                  return 20 + index * legend_max_length1;
                 })
                 .attr("y", () => {
-                  return 15 * (i - groupDetail.arr[index - 1].all) + 15;
+                  return 15 * (i - groupDetail1.arr[index - 1].all) + 15;
                 });
             }
           }
@@ -1007,9 +1034,10 @@ class DifferentialPathway extends Component {
       .append("g")
       .attr(
         "transform",
-        `translate(0,${(chart_columns.length <= 20
-          ? chart_columns.length * 15
-          : 20 * 15) + 30})`
+        `translate(0,${
+          (chart_columns.length <= 20 ? chart_columns.length * 15 : 20 * 15) +
+          30
+        })`
       );
 
     group_legend_container
@@ -1037,7 +1065,7 @@ class DifferentialPathway extends Component {
         .attr("font-family", legendSet.legend_text_font2)
         .attr("font-size", legendSet.legend_text_size2);
 
-      if (groupDetail.group == 1) {
+      if (groupDetail2.group == 1) {
         rect_details_group
           .attr("x", () => {
             return 0;
@@ -1053,7 +1081,7 @@ class DifferentialPathway extends Component {
             return i * 15 + 18;
           });
       } else {
-        groupDetail.arr.forEach((item, index) => {
+        groupDetail2.arr.forEach((item, index) => {
           if (index == 0) {
             if (i <= item.all - 1) {
               rect_details_group
@@ -1072,21 +1100,21 @@ class DifferentialPathway extends Component {
                 });
             }
           } else {
-            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+            if (i <= item.all - 1 && i > groupDetail2.arr[index - 1].all - 1) {
               rect_details_group
                 .attr("x", () => {
-                  return index * 30;
+                  return index * legend_max_length2;
                 })
                 .attr("y", () => {
-                  return 15 * (i - groupDetail.arr[index - 1].all) + 10;
+                  return 15 * (i - groupDetail2.arr[index - 1].all) + 10;
                 });
 
               text_details_group
                 .attr("x", () => {
-                  return index * 30 + 20;
+                  return index * legend_max_length2 + 20;
                 })
                 .attr("y", () => {
-                  return 15 * (i - groupDetail.arr[index - 1].all) + 18;
+                  return 15 * (i - groupDetail2.arr[index - 1].all) + 18;
                 });
             }
           }
@@ -1201,7 +1229,7 @@ class DifferentialPathway extends Component {
 
           const sumArr = [];
           newDataArr.forEach(item => {
-            let sum = item.reduce(function(prev, cur) {
+            let sum = item.reduce(function (prev, cur) {
               return prev + cur;
             }, 0);
             sumArr.push(sum);
