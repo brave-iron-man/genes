@@ -1223,9 +1223,9 @@ class AddCatalog extends Component {
                   </div>
                   <div className="first">1 一级目录的名称</div>
                   <div className="second">1.1 二级目录的名称</div>
-                  <div className="third">1.1.1 三级目录的名称</div>
+                  {/* <div className="third">1.1.1 三级目录的名称</div> */}
                   <div className="first">2 一级目录的标题</div>
-                  <div className="second">2.1.1 三级目录的名称</div>
+                  <div className="second">2.1 三级目录的名称</div>
                 </div>
               }
             >

@@ -292,6 +292,9 @@ export default class UploadVideo extends Component {
           });
         } else {
           message.error(res.data.message);
+          this.setState({
+            subject: ""
+          });
         }
         this.setState({
           start: false

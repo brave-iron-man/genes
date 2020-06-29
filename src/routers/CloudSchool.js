@@ -1,7 +1,6 @@
 import React from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import { asyncAnalysisComponent } from "../components/AsyncComponent";
-import { history } from "../App";
 
 const AsyncCloudClassroom = asyncAnalysisComponent(() =>
   import("../components/school/CloudClassroom")

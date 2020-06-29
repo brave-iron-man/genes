@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Tooltip } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -801,22 +801,48 @@ class MetagenomeSeq extends Component {
                       }
                       isValue={true}
                     />
-                    <InputAnalysisComponent
-                      inputValue={abund_aft}
-                      inputAnalysisChange={value => {
-                        this.inputAnalysisChange("abund_aft", value);
-                      }}
-                      labelName="ASV/OTU阈值"
-                      placeholder="取值范围：0-0.01"
-                    />
-                    <InputAnalysisComponent
-                      inputValue={thres}
-                      inputAnalysisChange={value => {
-                        this.inputAnalysisChange("thres", value);
-                      }}
-                      labelName="样本出现频率"
-                      placeholder="取值范围：0-1"
-                    />
+                    <div style={{ display: "flex" }}>
+                      <InputAnalysisComponent
+                        inputValue={abund_aft}
+                        inputAnalysisChange={value => {
+                          this.inputAnalysisChange("abund_aft", value);
+                        }}
+                        labelName="ASV/OTU阈值"
+                        placeholder="取值范围：0-0.01"
+                      />
+                      <Tooltip title="ASV/OTU在上调组样本中的相对丰度阈值">
+                        <Icon
+                          type="question-circle"
+                          style={{
+                            marginTop: 10,
+                            marginLeft: 10,
+                            fontSize: 18,
+                            color: "#ccc"
+                          }}
+                        />
+                      </Tooltip>
+                    </div>
+                    <div style={{ display: "flex" }}>
+                      <InputAnalysisComponent
+                        inputValue={thres}
+                        inputAnalysisChange={value => {
+                          this.inputAnalysisChange("thres", value);
+                        }}
+                        labelName="样本出现频率"
+                        placeholder="取值范围：0-1"
+                      />
+                      <Tooltip title="ASV/OTU在上调组样本中的出现次数与该组样本数比值">
+                        <Icon
+                          type="question-circle"
+                          style={{
+                            marginTop: 10,
+                            marginLeft: 10,
+                            fontSize: 18,
+                            color: "#ccc"
+                          }}
+                        />
+                      </Tooltip>
+                    </div>
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={calculation}
@@ -913,6 +939,57 @@ class MetagenomeSeq extends Component {
                             }}
                             value={chartSet.top_n}
                           />
+                          <SelectOtherComponent
+                            fontSelectOptionsArr={["sans", "serif", "mono"]}
+                            fontsizeSelectOptionsArr={[
+                              {
+                                name: "8",
+                                value: "8"
+                              },
+                              {
+                                name: "9",
+                                value: "9"
+                              },
+                              {
+                                name: "10",
+                                value: "10"
+                              },
+                              {
+                                name: "11",
+                                value: "11"
+                              },
+                              {
+                                name: "12",
+                                value: "12"
+                              },
+                              {
+                                name: "13",
+                                value: "13"
+                              },
+                              {
+                                name: "14",
+                                value: "14"
+                              },
+                              {
+                                name: "15",
+                                value: "15"
+                              }
+                            ]}
+                            fontsizeValue={chartSet.top_text_size}
+                            fontValue={chartSet.top_text_font}
+                            selecteOtherChange={(value, type) => {
+                              this.selecteOtherChange(
+                                value,
+                                type,
+                                "chartSet",
+                                "title"
+                              );
+                            }}
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.top_text_color}
+                            color_button={"top-text-color"}
+                          />
                           <RadioComponent
                             radioArr={[
                               { value: true, name: "是" },
@@ -975,57 +1052,7 @@ class MetagenomeSeq extends Component {
                               }}
                               value={chartSet.bottom_n}
                             />
-                            <SelectOtherComponent
-                              fontSelectOptionsArr={["sans", "serif", "mono"]}
-                              fontsizeSelectOptionsArr={[
-                                {
-                                  name: "8",
-                                  value: "8"
-                                },
-                                {
-                                  name: "9",
-                                  value: "9"
-                                },
-                                {
-                                  name: "10",
-                                  value: "10"
-                                },
-                                {
-                                  name: "11",
-                                  value: "11"
-                                },
-                                {
-                                  name: "12",
-                                  value: "12"
-                                },
-                                {
-                                  name: "13",
-                                  value: "13"
-                                },
-                                {
-                                  name: "14",
-                                  value: "14"
-                                },
-                                {
-                                  name: "15",
-                                  value: "15"
-                                }
-                              ]}
-                              fontsizeValue={chartSet.top_text_size}
-                              fontValue={chartSet.top_text_font}
-                              selecteOtherChange={(value, type) => {
-                                this.selecteOtherChange(
-                                  value,
-                                  type,
-                                  "chartSet",
-                                  "title"
-                                );
-                              }}
-                            />
-                            <ColpickComponent
-                              bg_color={chartSet.top_text_color}
-                              color_button={"top-text-color"}
-                            />
+
                             <RadioComponent
                               radioArr={[
                                 { value: true, name: "是" },

@@ -859,12 +859,7 @@ export default class AnalyseProject extends Component {
       pathname: "/project/projectList/detail",
       state: {
         type: type === "common" ? "inner" : type,
-        userType: type === "common" ? "inner" : type,
         // type: this.state.tab ? "inner" : "analysis",
-        // userType:
-        //   this.state.tab && sessionStorage.getItem("role") === "support"
-        //     ? "inner"
-        //     : "ordinary",
         project_id: val.analysis_project_id,
         dataSource: val.analysis_project_datasource,
         project_state:

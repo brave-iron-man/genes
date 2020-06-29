@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-10-23 11:44:29
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-05-27 11:38:58
+ * @Last Modified time: 2020-06-28 11:26:11
  */
 import React from "react";
 import { Breadcrumb } from "antd";
@@ -35,8 +35,12 @@ const BreadcrumbOwn = props => {
       // 回退几步
       let n = props.breadcrumb.length - index - 1;
       // 根据传入的回退函数及回退n步；不包含第一个和最后一个
-      if (props.goBack && typeof props.goBack[n] === "function") {
-        props.goBack[n]();
+      // if (props.goBack && typeof props.goBack[n] === "function") {
+      //   props.goBack[n]();
+      //   return;
+      // }
+      if (props.goBack && typeof props.goBack === "function") {
+        props.goBack();
         return;
       }
       history.go(-n);
