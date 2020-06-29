@@ -944,6 +944,65 @@ const icon_style_title = {
   cursor: "pointer"
 };
 
+const router_obj = {
+  sequenceAnalysis: {
+    parent: "sequenceAnalysis",
+    child_first: "sequentialDenoising",
+    child_second: "sequenceLengthDistr",
+    child_third: "speciesClassification",
+    child_fourth: "constructionTrees",
+    child_fifth: "asvOtu"
+  },
+  compositionAnalysis: {
+    parent: "compositionAnalysis",
+    child_first: "classifiedStatistics",
+    child_second: "classificationAnalysis",
+    child_third: "taxonomicTree",
+    child_fourth: "phyloTree",
+    child_fifth: "krona"
+  },
+  alphaAnalysis: {
+    parent: "alphaAnalysis",
+    child_first: "alphaIndex",
+    child_second: "arare",
+    child_third: "specaccum",
+    child_fourth: "rabund"
+  },
+  BetaAnalysis: {
+    parent: "BetaAnalysis",
+    child_first: "pcoaAnalysis",
+    child_second: "NMDSAnalysis",
+    child_third: "hclust",
+    child_fourth: "differenceAnalysis"
+  },
+  differenceAnalysis: {
+    parent: "differenceAnalysis",
+    child_first: "venn",
+    child_second: "heatMap",
+    child_third: "PCA",
+    child_fourth: "metagenomeSeq",
+    child_fifth: "LEfSe",
+    child_sixth: "OPLS-DA",
+    child_seventh: "randomForest"
+  },
+  networkAnalysis: {
+    parent: "networkAnalysis",
+    child_first: "createNetwork",
+    child_second: "visualizeNetwork",
+    child_third: "topologicalIndex",
+    child_fourth: "degreeDistr",
+    child_fifth: "zipiPage"
+  },
+  potentialPrediction: {
+    parent: "potentialPrediction",
+    child_first: "PICRUSt2",
+    child_second: "functionalBeta",
+    child_third: "metabolicPathway",
+    child_fourth: "metabolicPathwayAnalysis",
+    child_fifth: "differentialPathway"
+  }
+};
+
 export {
   columns1,
   columns2,
@@ -957,5 +1016,6 @@ export {
   first_data,
   customPanelStyle,
   icon_style,
-  icon_style_title
+  icon_style_title,
+  router_obj
 };
