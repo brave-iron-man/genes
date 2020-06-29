@@ -26,7 +26,7 @@ class AnalysisProcessContainer extends Component {
   }
 
   componentDidMount() {
-    var hiddenProperty =
+    const hiddenProperty =
       "hidden" in document
         ? "hidden"
         : "webkitHidden" in document
@@ -35,11 +35,11 @@ class AnalysisProcessContainer extends Component {
         ? "mozHidden"
         : null;
 
-    var visibilityChangeEvent = hiddenProperty.replace(
+    const visibilityChangeEvent = hiddenProperty.replace(
       /hidden/i,
       "visibilitychange"
     );
-    var onVisibilityChange = function () {
+    const onVisibilityChange = () => {
       if (!document[hiddenProperty]) {
         localStorage.setItem("documentHidden", false);
       }

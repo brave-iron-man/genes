@@ -122,7 +122,8 @@ class SparseCurve extends Component {
       renameArr: [],
       renameVisible: false,
       updateing: false,
-      isFold: false
+      isFold: false,
+      legend_max_length: 0
     };
   }
 
@@ -367,7 +368,8 @@ class SparseCurve extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      groupDetail
+      groupDetail,
+      legend_max_length
     } = this.state;
 
     let color = valueArr[chartSet.color_name];
@@ -378,9 +380,7 @@ class SparseCurve extends Component {
       }
     });
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -443,8 +443,9 @@ class SparseCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -459,9 +460,9 @@ class SparseCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -476,9 +477,9 @@ class SparseCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -490,19 +491,19 @@ class SparseCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
     // .curve(d3.curveCatmullRom.alpha(0.5));
@@ -574,17 +575,13 @@ class SparseCurve extends Component {
         .attr("index", i)
         .attr("fill", color[i])
         .attr("stroke", color[i])
-        .on("click", function(e) {
+        .on("click", function (e) {
           const index = parseInt(d3.select(this).attr("index"));
           if (d3.select(this).attr("isClick") === "true") {
-            d3.select(this)
-              .attr("isClick", "false")
-              .attr("fill", "#ffffff");
+            d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
             d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
           } else {
-            d3.select(this)
-              .attr("isClick", "true")
-              .attr("fill", color[index]);
+            d3.select(this).attr("isClick", "true").attr("fill", color[index]);
             d3.selectAll(`.line-detail${index}`).attr("visibility", "visible");
           }
         });
@@ -601,12 +598,10 @@ class SparseCurve extends Component {
           .attr("isClick", "true")
           .attr("fill", color[i])
           .attr("stroke", color[i])
-          .on("click", function(e) {
+          .on("click", function (e) {
             const index = parseInt(d3.select(this).attr("index"));
             if (d3.select(this).attr("isClick") === "true") {
-              d3.select(this)
-                .attr("isClick", "false")
-                .attr("fill", "#ffffff");
+              d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
               d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
             } else {
               d3.select(this)
@@ -685,7 +680,7 @@ class SparseCurve extends Component {
             if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
               rect_details
                 .attr("x", () => {
-                  return index * 90;
+                  return index * legend_max_length;
                 })
                 .attr("y", () => {
                   return 15 * (i - groupDetail.arr[index - 1].all) + 2;
@@ -694,7 +689,7 @@ class SparseCurve extends Component {
               if (chartSet.isDisplay) {
                 circle_details
                   .attr("cx", () => {
-                    return index * 90 + 35;
+                    return index * legend_max_length + 35;
                   })
                   .attr("cy", () => {
                     return 15 * (i - groupDetail.arr[index - 1].all) + 5;
@@ -703,7 +698,9 @@ class SparseCurve extends Component {
 
               text_details
                 .attr("x", () => {
-                  return chartSet.isDisplay ? index * 90 + 45 : index * 90 + 30;
+                  return chartSet.isDisplay
+                    ? index * legend_max_length + 45
+                    : index * legend_max_length + 30;
                 })
                 .attr("y", () => {
                   return 15 * (i - groupDetail.arr[index - 1].all) + 5 + 3;
@@ -964,24 +961,30 @@ class SparseCurve extends Component {
             return d;
           });
 
+          const legend_max_length =
+            d3.max(chartData, d => {
+              return d.line.length;
+            }) *
+              8 +
+            45;
           const groupDetail = getGroupMethod(
             chartData.length,
             20, //每组个数
-            90, //marginRight 向右移动的margin.right
-            100 //addRight 每组加上一个right
+            legend_max_length, //marginRight 向右移动的margin.right
+            legend_max_length //addRight 每组加上一个right
           );
           const columnLength = chartData.length;
           groupDetail.arr.forEach((item, index) => {
             if (index == 0) {
               if (columnLength <= item.all) {
-                margin["right"] = item.marginRight;
+                margin["right"] = item.marginRight + 15;
               }
             } else {
               if (
                 columnLength > groupDetail.arr[index - 1].all &&
                 columnLength <= item.all
               ) {
-                margin["right"] = item.marginRight;
+                margin["right"] = item.marginRight + 15;
               }
             }
           });
@@ -992,7 +995,8 @@ class SparseCurve extends Component {
               y_max_value: y_max_value,
               y_min_value: y_min_value,
               chartData: chartData,
-              groupDetail: groupDetail
+              groupDetail: groupDetail,
+              legend_max_length: legend_max_length
             },
             () => {
               this.resizeChange();
