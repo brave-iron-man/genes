@@ -197,7 +197,7 @@ export default class CloudEditor extends Component {
         <div className="cloud-editor-bread">
           <BreadcrumbOwn
             breadcrumb={this.props.location.state.bread}
-            goBack={{ 1: this.goBack }}
+            goBack={this.goBack}
           />
         </div>
         <div className="cloud-editor-main">

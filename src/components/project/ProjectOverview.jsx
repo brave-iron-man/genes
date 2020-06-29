@@ -340,11 +340,6 @@ export default class ProjectOverview extends Component {
     history.push({
       pathname: "/project/projectList/detail",
       state: {
-        userType:
-          val.datasource === "未知" &&
-          sessionStorage.getItem("role") === "support"
-            ? "inner"
-            : "ordinary",
         status:
           type !== "plot"
             ? supportState(val.analysis_project_state).status

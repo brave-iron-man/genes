@@ -1,5 +1,5 @@
 import React from "react";
-import { Route, Switch } from "react-router-dom";
+import { Route, Switch, Redirect } from "react-router-dom";
 import { asyncProjectMangeComponent } from "../components/AsyncComponent";
 
 const AsyncProjectOverview = asyncProjectMangeComponent(() =>
@@ -79,6 +79,7 @@ class ProjectManage extends React.Component {
           exact
           component={AsyncTecManage}
         />
+        <Redirect to="/project/overview" />
       </Switch>
     );
   }

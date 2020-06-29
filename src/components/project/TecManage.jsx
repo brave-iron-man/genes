@@ -774,7 +774,6 @@ export default class TecMange extends Component {
     history.push({
       pathname: "/project/projectList/detail",
       state: {
-        userType: "inner",
         type: "technique",
         status: val.data_state,
         project_id: val.project_id,
