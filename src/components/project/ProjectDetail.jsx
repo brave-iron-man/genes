@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-06-28 15:55:26
+ * @Last Modified time: 2020-06-30 11:43:08
  */
 
 import React, { Component } from "react";
@@ -33,6 +33,7 @@ const breadcrumbType = {
   technique: ["项目概况", "云分析", "分析详情"]
 };
 
+const typeArr = ["analysis", "technique", "inner"];
 // 绘图、云分析回退
 const goObj = {
   plot: () => {
@@ -51,6 +52,58 @@ const goObj = {
       }`
     );
   }
+};
+// 状态转换
+const statusInner = state => {
+  let result;
+  if (state === "待运行") {
+    result = {
+      class: "waiting",
+      alias: "waiting"
+    };
+  } else if (state === "失败") {
+    result = {
+      class: "fail-color",
+      alias: "failed"
+    };
+  } else if (state === "运行中") {
+    result = {
+      class: "ongoing",
+      alias: "ongoing"
+    };
+  } else if (state === "完成") {
+    result = {
+      class: "",
+      alias: "successed"
+    };
+  }
+  return result;
+};
+// 状态
+const statusTec = state => {
+  let result;
+  if (state === "待拷贝") {
+    result = {
+      class: "waiting",
+      alias: "waiting"
+    };
+  } else if (state === "拷贝失败") {
+    result = {
+      class: "fail-color",
+      alias: "failed"
+    };
+  } else if (state === "拷贝中") {
+    result = {
+      class: "ongoing",
+      alias: "ongoing"
+    };
+  } else if (state === "拷贝成功") {
+    result = {
+      class: "",
+      alias: "successed"
+    };
+  }
+  return result;
 };
 // 状态
 const status = {
@@ -142,41 +195,88 @@ export default class ProjectDetail extends Component {
     sample_info_file: "",
     analysisColumns: [], // 云分析表格columns
     analysisData: [], // 云分析表格data
-    project_state: "successed" // 绘图、云分析状态
+    project_state: "waiting", // 绘图、云分析状态
+    image: "",
+    getStatus: ""
   };
   blankType = this.props.match.params.type;
   blankProjectId = this.props.match.params.project_id;
 
   componentDidMount() {
-    console.log(this.props);
-    console.log(this.blankType);
-    console.log(this.blankProjectId);
     const { state } = this.props.location;
-    if (!state) {
-      history.push("/sportContainer");
+    if (state) {
+      this.setState({
+        project_state: state && state.project_state
+      });
     }
-    this.setState({
-      project_state: state && state.project_state
-    });
+    if (this.blankType && this.blankProjectId) {
+      if (this.blankType === "inner") {
+        this.innerProject(this.blankProjectId);
+      } else if (this.blankType === "technique") {
+        this.supProject(this.blankProjectId);
+      }
+    }
+
     if (state && state.type === "plot") {
       this.projectFile();
       this.showplotparaFn();
     } else if (state && state.type === "analysis") {
       this.commonDatafile();
       this.getSampleinfo();
-    } else if (state && state.type === "technique") {
+    } else if (
+      this.blankType === "technique" ||
+      (state && state.type === "technique")
+    ) {
       this.projectInfoTec();
       this.projectAnalysisFile();
-    } else if (state && state.type === "inner") {
+    } else if (
+      this.blankType === "inner" ||
+      (state && state.type === "inner")
+    ) {
       this.commonDatafile();
       this.userInner();
     }
   }
+
+  // 技术支持获取单个项目信息(从/analysisProcess/projectOverview云分析跳转到此页面)
+  supProject = id => {
+    handleFetchPostJson(manageApi.sup_project, {
+      project_id: id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            getStatus: data.project_info.data_state,
+            project_state: statusTec(data.project_info.data_state).alias
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 用户单个内部项目信息获取(从/analysisProcess/projectOverview云分析跳转到此页面)
+  innerProject = id => {
+    handleFetchPostJson(processApi.inner_project, {
+      project_id: id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            image: data.project_info.image,
+            getStatus: data.project_info.analysis_project_state,
+            project_state: statusInner(data.project_info.analysis_project_state)
+              .alias
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
   // 内部用户获取参数
   userInner = () => {
     const { state } = this.props.location;
     handleFetchPost(manageApi.user_inner, {
-      project_id: state && state.project_id
+      project_id: (state && state.project_id) || this.blankProjectId
     })
       .then(res => {
         if (res.data.code === 2000 && res.data.para_info) {
@@ -272,7 +372,7 @@ export default class ProjectDetail extends Component {
   projectInfoTec = () => {
     const { state } = this.props.location;
     handleFetchPost(manageApi.project_info, {
-      project_id: state && state.project_id
+      project_id: (state && state.project_id) || this.blankProjectId
     })
       .then(res => {
         if (res.data.code === 2000 && res.data.para_info) {
@@ -376,7 +476,7 @@ export default class ProjectDetail extends Component {
       })
       .catch(err => {});
   };
-  // 获取云分析sample_info
+  // 获取云分析sample_info(外部项目)
   getSampleinfo = () => {
     const { state } = this.props.location;
     handleFetchPostJson(api.get_sampleinfo, {
@@ -394,7 +494,7 @@ export default class ProjectDetail extends Component {
       .catch(err => {});
   };
 
-  // 云分析参数
+  // 云分析参数(外部项目)
   projectInfo = info => {
     const { state } = this.props.location;
     handleFetchPostJson(processApi.projectOverviewApi, {
@@ -549,7 +649,6 @@ export default class ProjectDetail extends Component {
       loading: true
     });
     let { state } = this.props.location;
-    console.log(api.project_file);
     handleFetchGet(
       `${api.project_file}?project_id=${state && state.project_id}`
     )
@@ -571,7 +670,7 @@ export default class ProjectDetail extends Component {
     });
     let { state } = this.props.location;
     handleFetchPostJson(api.mdpro_datafile, {
-      project_id: state && state.project_id
+      project_id: (state && state.project_id) || this.blankProjectId
     })
       .then(res => {
         if (res.data.code === 2000) {
@@ -597,7 +696,7 @@ export default class ProjectDetail extends Component {
     });
     let { state } = this.props.location;
     handleFetchPostJson(api.common_datafile, {
-      project_id: state && state.project_id
+      project_id: (state && state.project_id) || this.blankProjectId
     })
       .then(res => {
         if (res.data.code === 2000) {
@@ -690,7 +789,7 @@ export default class ProjectDetail extends Component {
       })
       .catch(err => {});
   };
-  // 参数
+  // 参数(云图汇)
   showplotparaFn = () => {
     const { state } = this.props.location;
     let params = {
@@ -817,7 +916,6 @@ export default class ProjectDetail extends Component {
 
   // 结果预览
   resultPreview = () => {
-    // let { en_name, type, project_id, dataSource } = this.props.location.state;
     const { state } = this.props.location;
     if (
       this.state.project_state === "failed" ||
@@ -826,12 +924,12 @@ export default class ProjectDetail extends Component {
       return;
     } else {
       if (state && state.type === "plot") {
-        if (state && interacteRouter.indexOf(state.en_name) !== -1) {
+        if (interacteRouter.indexOf(state.en_name) !== -1) {
           this.previewjsFn();
-        } else if (state) {
+        } else {
           this.preveiwFn();
         }
-      } else if (state) {
+      } else if (state || this.blankType) {
         if (this.state.project_state === "successed") {
           if (!this.state.sample_info_file) {
             message.error("暂无样本信息文件！");
@@ -840,12 +938,10 @@ export default class ProjectDetail extends Component {
           history.push({
             pathname: "/analysisProcess/projectOverview",
             state: {
-              project_id: state && state.project_id,
+              type: this.blankType || (state && state.type),
+              project_id: this.blankProjectId || (state && state.project_id),
               sample_info_file: this.state.sample_info_file,
-              data_source: state && state.dataSource,
-              callbackParams: {
-                ...this.props.location.state
-              }
+              data_source: state && state.dataSource
             }
           });
         } else {
@@ -858,20 +954,22 @@ export default class ProjectDetail extends Component {
   // 技术结果预览、内部项目结果预览
   resultPreviewTec = () => {
     const { state } = this.props.location;
-    if (!state || (state && state.project_state !== "successed")) return;
+    if (
+      (!this.blankType ||
+        (this.blankType && this.state.project_state !== "successed")) &&
+      (!state || (state && state.project_state !== "successed"))
+    )
+      return;
     history.push({
       pathname: "/analysisProcess/projectOverview",
       state: {
-        type: state.type,
-        project_id: state.project_id,
-        callbackParams: {
-          ...state
-        }
+        type: this.blankType || (state && state.type),
+        project_id: this.blankProjectId || (state && state.project_id)
       }
     });
   };
 
-  // 启动云分析
+  // 启动云分析(外部项目)
   startFlow = () => {
     const { state } = this.props.location;
     handleFetchPostJson(api.start_flow, {
@@ -889,7 +987,7 @@ export default class ProjectDetail extends Component {
       .catch(err => {});
   };
 
-  //文件预览(调用脚本的)
+  //文件预览(云图汇-调用脚本的)
   preveiwFn = () => {
     const { state } = this.props.location;
     handleFetchPostJson(api.previewplot, {
@@ -913,7 +1011,7 @@ export default class ProjectDetail extends Component {
       .catch(err => {});
   };
 
-  //文件预览js
+  //文件预览js(云图汇)
   previewjsFn = () => {
     const { state } = this.props.location;
     if (state && state.en_name == "InteHeatMap") {
@@ -965,9 +1063,11 @@ export default class ProjectDetail extends Component {
       analysisData,
       uploadPath,
       data,
-      uploadBool
+      uploadBool,
+      image,
+      getStatus,
+      project_state
     } = this.state;
-
     let { state } = this.props.location;
     // 监听checkbox变化
     const rowSelection = {
@@ -996,10 +1096,10 @@ export default class ProjectDetail extends Component {
         )}
         {/* title */}
         <div className="title">
-          {state ? (
+          {this.blankType || state ? (
             <BreadcrumbOwn
-              breadcrumb={breadcrumbType[state.type]}
-              goBack={goObj[state.type]}
+              breadcrumb={breadcrumbType[this.blankType || state.type]}
+              goBack={goObj[this.blankType || state.type]}
             />
           ) : (
             ""
@@ -1013,59 +1113,60 @@ export default class ProjectDetail extends Component {
             }`}
           ></div>
           <img
-            src={state && state.img}
-            className={`center-img${state && state.img ? " show" : " hide"}`}
+            src={image || (state && state.img)}
+            className={`center-img${
+              image || (state && state.img) ? " show" : " hide"
+            }`}
           />
           <img
             src={require("../../image/analysis_img.png")}
             className={`center-img${
-              state && !state.img && state.type === "technique"
+              this.blankType === "technique" ||
+              (state && !state.img && state.type === "technique")
                 ? " show"
                 : " hide"
             }`}
           />
           <div className="center-item2">
-            <div className="id">{state && state.project_id}</div>
+            <div className="id">
+              {this.blankProjectId || (state && state.project_id)}
+            </div>
             <div className="status">
               <span className="status-item1">状态:</span>
-              {state && state.type === "technique" ? (
-                <span
-                  className={`status-item2${
-                    status[this.state.project_state].class
-                  }`}
-                >
-                  {state.status}
+              {this.blankType === "technique" ||
+              (state && state.type === "technique") ? (
+                <span className={`status-item2${status[project_state].class}`}>
+                  {getStatus || (state && state.status)}
                 </span>
-              ) : state && this.state.project_state ? (
-                <span
-                  className={`status-item2${
-                    status[this.state.project_state].class
-                  }`}
-                >
-                  {status[this.state.project_state].txt}
+              ) : this.blankType || (state && project_state) ? (
+                <span className={`status-item2${status[project_state].class}`}>
+                  {getStatus || status[project_state].txt}
                 </span>
               ) : (
                 ""
               )}
             </div>
           </div>
-          {state && (state.type === "technique" || state.type === "inner") ? (
+          {this.blankType === "inner" ||
+          this.blankType === "technique" ||
+          (state && (state.type === "technique" || state.type === "inner")) ? (
             <div
               onClick={this.resultPreviewTec}
               className={`center-item3${
-                state.project_state !== "successed" ? " center-fail" : ""
+                project_state !== "successed" ||
+                (state && state.project_state !== "successed")
+                  ? " center-fail"
+                  : ""
               }`}
             >
               结果预览
             </div>
-          ) : state && this.state.project_state ? (
+          ) : state && project_state ? (
             <div
               onClick={this.resultPreview}
-              className={`center-item3${
-                status[this.state.project_state].resultClass
-              }`}
+              className={`center-item3${status[project_state].resultClass}`}
             >
-              {status[this.state.project_state].result}
+              {status[project_state].result}
             </div>
           ) : (
             ""
@@ -1132,7 +1233,10 @@ export default class ProjectDetail extends Component {
             </div>
             <div
               className={`btn-item3${
-                state && state.type === "technique" ? " btn-upload" : " hide"
+                this.blankType === "technique" ||
+                (state && state.type === "technique")
+                  ? " btn-upload"
+                  : " hide"
               }`}
             >
               <Upload
@@ -1257,10 +1361,8 @@ export default class ProjectDetail extends Component {
           </div>
           <div
             className={`set-item${
-              state &&
-              (state.type === "analysis" ||
-                state.type === "technique" ||
-                state.type === "inner")
+              (this.blankType && typeArr.indexOf(this.blankType) !== -1) ||
+              (state && typeArr.indexOf(state.type) !== -1)
                 ? " show"
                 : " hide"
             }`}

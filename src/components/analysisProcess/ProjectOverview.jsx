@@ -157,6 +157,7 @@ class ProjectOverview extends Component {
   }
 
   dataFromRequest = param => {
+    if (!store.getState().paramData.param_data) return;
     handleFetchPostJson(
       store.getState().paramData.param_data.type === "technique"
         ? api.project_info
@@ -269,10 +270,7 @@ class ProjectOverview extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="项目概况"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="项目概况" />
         <div className="analysis-content tabs-modify">
           <Tabs defaultActiveKey="1" onChange={this.callback}>
             <TabPane tab="项目信息" key="1">

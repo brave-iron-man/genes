@@ -82,7 +82,7 @@ export default {
   phytree_record: "imdiv/phytree_record/", // 进化树分析获取数据
   phytree_marker: "imdiv/phytree_marker/", // 标记顶点物种名下拉框获取
   level_table: "imdiv/level_table/", // 1.3节添加分类水平总表下载链接
-
+  inner_project: "micdiv/inner_project/", // 用户单个内部项目信息获取
   /*
 
 
