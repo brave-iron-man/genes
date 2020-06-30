@@ -1,5 +1,5 @@
 import React from "react";
-import { Collapse, Icon, Table, message } from "antd";
+import { Collapse, Icon, Table, message, Tooltip } from "antd";
 import { Link } from "react-router-dom";
 import { dataReorganization, formatDate } from "../../utils/tableMethods";
 import {
@@ -161,6 +161,95 @@ class PrintPreview extends React.Component {
       }
     });
 
+    this.getPageInfo();
+  }
+
+  scrollHandle() {
+    const rightContents = document.querySelector(".right-contents");
+    if (rightContents !== null) {
+      let scrollY = window.scrollY,
+        { nodeListId, titleData } = this.state;
+      this.state.scrollY = scrollY;
+      for (let i = 0, length = nodeListId.length; i < length; i++) {
+        let nodes = document.querySelector(`#${nodeListId[i]}`);
+        if (
+          Number.parseInt(nodes.offsetTop) - scrollY < 200 &&
+          Number.parseInt(nodes.offsetTop) - scrollY >= 0
+        ) {
+          if (
+            nodes.id === "project_detail" ||
+            nodes.id === "analysis_process"
+          ) {
+            const project_detail = document.querySelector(".project_detail"),
+              analysis_process = document.querySelector(".analysis_process");
+            if (nodes.id === "project_detail") {
+              project_detail.style.cssText = "color:rgba(29,106,242,1)";
+              analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else {
+              project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+              analysis_process.style.cssText = "color:rgba(29,106,242,1)";
+            }
+            for (let j = 0; j < titleData.length; j++) {
+              for (let n = 0; n < titleData[j].children.length; n++) {
+                titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
+              }
+            }
+            if (
+              analysis_process.getBoundingClientRect().top - 94 <= 40 ||
+              project_detail.getBoundingClientRect().top - 94 <= 40
+            ) {
+              analysis_process.scrollIntoView({
+                block: "center"
+              });
+            }
+          } else {
+            const project_detail = document.querySelector(".project_detail"),
+              analysis_process = document.querySelector(".analysis_process"),
+              height =
+                document.querySelector(".right-contents").offsetHeight - 50;
+
+            project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+            analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+
+            if (
+              document.querySelector(`.${nodes.id}`).offsetTop > height ||
+              document.querySelector(`.${nodes.id}`).getBoundingClientRect()
+                .top -
+                94 <=
+                40
+            ) {
+              document
+                .querySelector(`.${nodes.id}`)
+                .scrollIntoView({ block: "center" });
+            }
+            for (let j = 0; j < titleData.length; j++) {
+              for (let n = 0; n < titleData[j].children.length; n++) {
+                if (nodes.id === titleData[j].children[n].key) {
+                  titleData[j].children[n]["color"] = "rgba(29,106,242,1)";
+                } else {
+                  titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
+                }
+              }
+            }
+          }
+
+          this.setState({
+            titleData: titleData
+          });
+        }
+      }
+    }
+  }
+
+  scrollClick = value => {
+    const nodeItem = document.querySelector(`#${value}`);
+    window.scrollTo({
+      top: nodeItem.offsetTop - 94,
+      behavior: "instant"
+    });
+  };
+
+  getPageInfo = () => {
     handleFetchGet(
       `reports/${
         location.search.split("&")[0]
@@ -301,91 +390,6 @@ class PrintPreview extends React.Component {
         message.error("生成报告失败");
       }
     });
-  }
-
-  scrollHandle() {
-    const rightContents = document.querySelector(".right-contents");
-    if (rightContents !== null) {
-      let scrollY = window.scrollY,
-        { nodeListId, titleData } = this.state;
-      this.state.scrollY = scrollY;
-      for (let i = 0, length = nodeListId.length; i < length; i++) {
-        let nodes = document.querySelector(`#${nodeListId[i]}`);
-        if (
-          Number.parseInt(nodes.offsetTop) - scrollY < 200 &&
-          Number.parseInt(nodes.offsetTop) - scrollY >= 0
-        ) {
-          if (
-            nodes.id === "project_detail" ||
-            nodes.id === "analysis_process"
-          ) {
-            const project_detail = document.querySelector(".project_detail"),
-              analysis_process = document.querySelector(".analysis_process");
-            if (nodes.id === "project_detail") {
-              project_detail.style.cssText = "color:rgba(29,106,242,1)";
-              analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
-            } else {
-              project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
-              analysis_process.style.cssText = "color:rgba(29,106,242,1)";
-            }
-            for (let j = 0; j < titleData.length; j++) {
-              for (let n = 0; n < titleData[j].children.length; n++) {
-                titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
-              }
-            }
-            if (
-              analysis_process.getBoundingClientRect().top - 94 <= 40 ||
-              project_detail.getBoundingClientRect().top - 94 <= 40
-            ) {
-              analysis_process.scrollIntoView({
-                block: "center"
-              });
-            }
-          } else {
-            const project_detail = document.querySelector(".project_detail"),
-              analysis_process = document.querySelector(".analysis_process"),
-              height =
-                document.querySelector(".right-contents").offsetHeight - 50;
-
-            project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
-            analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
-
-            if (
-              document.querySelector(`.${nodes.id}`).offsetTop > height ||
-              document.querySelector(`.${nodes.id}`).getBoundingClientRect()
-                .top -
-                94 <=
-                40
-            ) {
-              document
-                .querySelector(`.${nodes.id}`)
-                .scrollIntoView({ block: "center" });
-            }
-            for (let j = 0; j < titleData.length; j++) {
-              for (let n = 0; n < titleData[j].children.length; n++) {
-                if (nodes.id === titleData[j].children[n].key) {
-                  titleData[j].children[n]["color"] = "rgba(29,106,242,1)";
-                } else {
-                  titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
-                }
-              }
-            }
-          }
-
-          this.setState({
-            titleData: titleData
-          });
-        }
-      }
-    }
-  }
-
-  scrollClick = value => {
-    const nodeItem = document.querySelector(`#${value}`);
-    window.scrollTo({
-      top: nodeItem.offsetTop - 94,
-      behavior: "instant"
-    });
   };
 
   printClick = () => {
@@ -416,7 +420,7 @@ class PrintPreview extends React.Component {
   deleteClick = value => {
     handleFetchDelete(`reports/?oss_key=${value}`).then(res => {
       if (res.data.code === 2000) {
-        window.location.reload();
+        this.getPageInfo();
       } else {
         message.error("删除失败！");
       }
@@ -465,17 +469,20 @@ class PrintPreview extends React.Component {
               <Icon type="sync" spin style={{ fontSize: "20px" }} /> 正在生成...
             </span>
           ) : (
-            <span onClick={this.printClick} className="print-report">
-              <Icon type="printer" className="print-report-detail" />
-            </span>
+            <Tooltip placement="bottom" title="导出报告">
+              <span onClick={this.printClick} className="print-report">
+                <Icon type="printer" className="print-report-detail" />
+              </span>
+            </Tooltip>
           )}
-
-          <span className="print-down" onClick={this.downloadReport}>
-            <IconFont
-              icon="icon-line_download"
-              style={{ fontSize: 30, fonteWeight: 500 }}
-            />
-          </span>
+          <Tooltip placement="bottom" title="下载文件">
+            <span className="print-down" onClick={this.downloadReport}>
+              <IconFont
+                icon="icon-line_download"
+                style={{ fontSize: 30, fonteWeight: 500 }}
+              />
+            </span>
+          </Tooltip>
         </div>
         <div className="top-height"></div>
         <div className="body-content">
