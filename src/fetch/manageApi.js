@@ -15,5 +15,6 @@ export default {
   project_info: "manager/project_info/", // 技术支持预览项目
   user_inner: "manager/user_inner/", // 释放成功之后用户预览自己内部项目参数获取接口
   op_search: "manager/op_search/", // 运营项目搜索
-  sup_search: "manager/sup_search/" // 技术支持项目搜索
+  sup_search: "manager/sup_search/", // 技术支持项目搜索
+  sup_project: "manager/sup_project/" // 技术支持获取单个项目信息
 };

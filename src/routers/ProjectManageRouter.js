@@ -55,6 +55,11 @@ class ProjectManage extends React.Component {
           component={AsyncProjectDetail}
         />
         <Route
+          path="/project/projectList/detail/:type/:project_id"
+          exact
+          component={AsyncProjectDetail}
+        />
+        <Route
           path="/project/projectData/dataCloud"
           exact
           component={AsyncProjectDataCloud}
@@ -79,7 +84,7 @@ class ProjectManage extends React.Component {
           exact
           component={AsyncTecManage}
         />
-        <Redirect to="/project/overview" />
+        {/* <Redirect to="/project/overview" /> */}
       </Switch>
     );
   }
