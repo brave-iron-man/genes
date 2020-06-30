@@ -23,10 +23,12 @@ import {
   titleData,
   first_data,
   customPanelStyle,
-  icon_style
+  icon_style,
+  icon_style_title,
+  router_obj
 } from "./printPreviewData";
 import "../../style/printPreview";
-// import { history } from "../../App";
+
 const { Panel } = Collapse;
 
 class PrintPreview extends React.Component {
@@ -397,7 +399,8 @@ class PrintPreview extends React.Component {
       download_loading: true
     });
     handleFetchPut("reports/", {
-      dom: xml
+      dom: xml,
+      toc: titleData
     }).then(res => {
       this.setState({
         download_loading: false
@@ -420,15 +423,26 @@ class PrintPreview extends React.Component {
     });
   };
 
-  // directTo = () => {
-  //   history.push({
-  //     pathname: "/analysisProcess/projectOverview",
-  //     state: {
-  //       type: this.state.type,
-  //       project_id: this.state.project_id
-  //     }
-  //   });
-  // };
+  directTo = (parent, child) => {
+    sessionStorage.setItem(
+      "menuChangeanalysisProcess",
+      JSON.stringify([parent])
+    );
+    sessionStorage.setItem("analysisProcess", child);
+    window.open(`analysisProcess/${parent}/${child}`);
+  };
+
+  downloadReport = () => {
+    handleFetchPostJson(`imdiv/down_report/`, {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        window.location.href = res.data.return_url;
+      } else {
+        message.error("下载失败！");
+      }
+    });
+  };
 
   render() {
     const { titleData, first_data, download_loading } = this.state;
@@ -445,6 +459,7 @@ class PrintPreview extends React.Component {
             </div>
           </Link>
           <span className="center-text">微生物群落多样性组成谱研究报告</span>
+
           {download_loading ? (
             <span className="print-report">
               <Icon type="sync" spin style={{ fontSize: "20px" }} /> 正在生成...
@@ -454,20 +469,27 @@ class PrintPreview extends React.Component {
               <Icon type="printer" className="print-report-detail" />
             </span>
           )}
+
+          <span className="print-down" onClick={this.downloadReport}>
+            <IconFont
+              icon="icon-line_download"
+              style={{ fontSize: 30, fonteWeight: 500 }}
+            />
+          </span>
         </div>
         <div className="top-height"></div>
         <div className="body-content">
           <div className="content-container">
             <div className="left-contents" id="left-contents">
               <div className="left-detail-container" id="page-break">
-                <div className="title-tips">1.项目整体流程概况</div>
+                <h1 className="title-tips">1.项目整体流程概况</h1>
                 <div className="details-contents">
-                  <div
+                  <h3
                     className="details-contents-title details-contents-body-title"
                     id="project_detail"
                   >
                     项目信息
-                  </div>
+                  </h3>
                   <div className="details-contents-body">
                     <Table
                       columns={projectColumns}
@@ -480,12 +502,12 @@ class PrintPreview extends React.Component {
                   </div>
                 </div>
                 <div className="details-contents">
-                  <div
+                  <h3
                     className="details-contents-title details-contents-body-title"
                     id="analysis_process"
                   >
                     分析流程
-                  </div>
+                  </h3>
                   <div className="details-contents-body">
                     <p>
                       1)
@@ -539,27 +561,17 @@ class PrintPreview extends React.Component {
                 </div>
               </div>
               <div className="left-detail-container" id="page-break">
-                <div className="title-tips">2.项目分析结果</div>
+                <h1 className="title-tips">2.项目分析结果</h1>
                 <div className="details-contents">
-                  <div className="details-contents-title">2.1 序列处理分析</div>
+                  <h2 className="details-contents-title">2.1 序列处理分析</h2>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="first_node_one"
                     >
                       序列去噪或聚类
-                      {/* <span
-                        onClick={() => {
-                          this.directTo();
-                        }}
-                      >
-                        <IconFont
-                          icon="icon-add_group"
-                          style={icon_style_title}
-                        />
-                      </span> */}
-                    </div>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>此步骤主要有DADA2和Vsearch两种方法可选。</p>
                       <p>
@@ -612,12 +624,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="first_node_one_one"
                     >
                       序列长度分布
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.sequenceAnalysis.parent,
+                            router_obj.sequenceAnalysis.child_second
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         获得了ASV特征序列或OTU代表序列之后，我们可以对其长度分布进行统计，以便检查这些序列的长度是否和测序目的片段的长度范围相当，是否存在异常长度的序列等。
@@ -676,12 +701,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="first_node_four"
                     >
                       物种分类学注释
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.sequenceAnalysis.parent,
+                            router_obj.sequenceAnalysis.child_third
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         物种的注释过程，其本质是与参考序列数据库进行比对，以及对比对结果进行打分判定的过程。因此，数据库的选择及其重要，一个好的物种注释数据库应该尽可能涵盖所有待测的序列的物种，同时，尽可能减少其他非待测的物种；这样的好处在于一方面提高真阳性，一方面降低假阳性，这相当于提高了物种注释分辨率。
@@ -820,12 +858,12 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="first_node_five"
                     >
                       构建系统发育树
-                    </div>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         微生物多样性组成谱分析中的许多分析都会用到系统发育树，因此，我们在获得了ASV特征序列或OTU代表序列之后，需要构建这些序列的系统发育树，以获得序列间的遗传距离或亲缘关系。构建系统发育树的方法很多，但基本可以归结为以下几类：UPGMA法，邻接法（neighbor
@@ -852,12 +890,12 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="first_node_six"
                     >
                       ASV/OTU表抽平
-                    </div>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         前面的分析步骤中，已经产生了ASV/OTU的丰度表，而后续的部分分析步骤需要各样本在同一测序深度水平下进行，因此需要对该表格进行一定的转化处理。可用稀疏(Rarefaction)的方法，它通过从每个样本中分别随机抽取一定数量的序列以到达统一的深度，从而预测各样本在该测序深度下，所能观测到的ASVs或OTUs及其相对丰度(Heck
@@ -874,14 +912,27 @@ class PrintPreview extends React.Component {
                 </div>
 
                 <div className="details-contents" id="page-break">
-                  <div className="details-contents-title">2.2 物种组成分析</div>
+                  <h2 className="details-contents-title">2.2 物种组成分析</h2>
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="second_node_one"
                     >
                       分类单元数统计
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.compositionAnalysis.parent,
+                            router_obj.compositionAnalysis.child_first
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         通过对抽平后的ASV/OTU表格进行统计，可以获得每个样本中的微生物群落在各分类水平的具体组成表。通过该表，首先可以计算不同样本在各分类水平所含有的分类单元的数目。
@@ -942,12 +993,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="second_node_two"
                     >
                       分类学组成分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.compositionAnalysis.parent,
+                            router_obj.compositionAnalysis.child_second
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         物种组成的堆叠柱状图或简称柱状图是最常用的表征多样本物种组成情况的手段。通过对去除singleton后的特征表进行统计，实现各样本在门、纲、目、科、属、种六个分类水平上的组成分布的可视化，并以柱状图呈现分析结果。
@@ -987,12 +1051,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="second_node_three"
                     >
                       分类等级树图
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.compositionAnalysis.parent,
+                            router_obj.compositionAnalysis.child_third
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         以上方法都是在分别选取一个分类水平展示相应分类单元的组成情况，那么如何才能同时展示所有分类单元的组成情况呢？
@@ -1045,12 +1122,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="second_node_four"
                     >
                       PhyloTree可视化展示
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.compositionAnalysis.parent,
+                            router_obj.compositionAnalysis.child_fourth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         除了通过树图的形式来展示分类学组成形成，还可以使用ggtree作进化树来展示各ASV/OTU在进化树中的位置,以及相互间的进化距离，并通过热图和柱状图等反映它们的组成与丰度、分类学等信息。
@@ -1110,12 +1200,12 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="second_node_five"
                     >
                       Krona交互示展示
-                    </div>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         此外，还可以使用Krona软件(
@@ -1133,16 +1223,29 @@ class PrintPreview extends React.Component {
                 </div>
 
                 <div className="details-contents" id="page-break">
-                  <div className="details-contents-title">
+                  <h2 className="details-contents-title">
                     2.3 Alpha多样性分析
-                  </div>
+                  </h2>
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="third_node_one"
                     >
                       Alpha多样性指数
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.alphaAnalysis.parent,
+                            router_obj.alphaAnalysis.child_first
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         Alpha多样性指数生态学家使用alpha多样性和beta多样性指数，分别表征物种在生境内和生境间的多样性，以综合评价其总体多样性(Whittaker，1972；Whittaker，1960)。这里我们先分析alpha多样性。alpha多样性是指局部均匀生境下的物种在丰富度(richness)、多样性(diversity)和均匀度(evenness)等方面的指标，也被称为生境内多样性(within-habitat
@@ -1231,12 +1334,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="third_node_two"
                     >
                       稀疏曲线
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.alphaAnalysis.parent,
+                            router_obj.alphaAnalysis.child_second
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         显然，alpha多样性指数的大小是与使用的ASV/OTU表的抽平深度有关，为了探究样本alpha多样性随抽平深度的变化趋势，可绘制稀疏曲线(Rarefaction
@@ -1281,7 +1397,7 @@ class PrintPreview extends React.Component {
                         })}
                         {this.state.rarefaction_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图注：图中，横坐标为抽平深度，纵坐标为10次计算的alpha多样性指数的中位值与箱线图。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
+                            图中，横坐标为抽平深度，纵坐标为10次计算的alpha多样性指数的中位值与箱线图。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
                             range，IQR)；中位线，中位数；上下边缘，最大值和最小值(1.5倍的IQR范围之内的极值)。曲线的平缓程度反映了测序深度对于观测样本多样性的影响大小，曲线越平缓，表明测序结果已足够反映当前样本所包含的多样性，继续增加测序深度已无法检测到大量的尚未发现的新ASV/OTU；反之，则表明alpha多样性尚未接近饱和。
                           </div>
                         )}
@@ -1290,12 +1406,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="third_node_three"
                     >
                       物种积累曲线
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.alphaAnalysis.parent,
+                            router_obj.alphaAnalysis.child_third
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         物种累积曲线(Species accumulation
@@ -1330,7 +1459,7 @@ class PrintPreview extends React.Component {
                         })}
                         {this.state.specaccum_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图注：横坐标为样本量，纵坐标为在该样本量时进行100次（默认）取样所观测到的物种(ASV/OTU)数，黑色实线为中位值连线，蓝色阴影反映了该曲线的置信区间（95%），箱线图反映了所观测到的物种数的数值分布。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
+                            横坐标为样本量，纵坐标为在该样本量时进行100次（默认）取样所观测到的物种(ASV/OTU)数，黑色实线为中位值连线，蓝色阴影反映了该曲线的置信区间（95%），箱线图反映了所观测到的物种数的数值分布。箱线图中，各符号含义如下：箱的上下端线，上下四分位数(Interquartile
                             range，IQR)；中位线，中位数；上下边缘，最大值和最小值(1.5倍的IQR范围之内的极值)。物种累计曲线的结果反映了在对样本总体抽样的过程中，持续扩大样本量时所观察到的新物种的增加速率。
                           </div>
                         )}
@@ -1339,12 +1468,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="third_node_four"
                     >
                       丰度等级曲线
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.alphaAnalysis.parent,
+                            router_obj.alphaAnalysis.child_fourth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         与稀疏曲线不同，丰度等级曲线(Rank abundance
@@ -1387,7 +1529,7 @@ class PrintPreview extends React.Component {
                         })}
                         {this.state.rank_abund_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图注：横坐标为按丰度大小排列的ASV/OTU的序号；纵坐标为每个ASV/OTU在该样本/分组中的丰度值/均值经Log2对数转换（Log10转化,
+                            横坐标为按丰度大小排列的ASV/OTU的序号；纵坐标为每个ASV/OTU在该样本/分组中的丰度值/均值经Log2对数转换（Log10转化,
                             百分比转化或不转化）后的值；每条折线代表一个样本/分组，折线在横轴上的长度反映了该样本/分组具有该丰度的ASV/OTU的数目。折线的平缓程度，反映了群落组成的均匀度，折线越平缓，则群落中各ASV/OTU间的丰度差异越小，群落组成的均匀度越高，折线越陡峭，则均匀度越低。
                           </div>
                         )}
@@ -1397,17 +1539,28 @@ class PrintPreview extends React.Component {
                 </div>
 
                 <div className="details-contents" id="page-break">
-                  <div className="details-contents-title">
-                    2.4 Beta多样性分析
-                  </div>
+                  <h2 className="details-contents-title">2.4 Beta多样性分析</h2>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fourth_node_one"
                     >
                       距离矩阵与PCoA分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.BetaAnalysis.parent,
+                            router_obj.BetaAnalysis.child_first
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         Beta多样性指数聚焦于不同生境间多样性的比较，也就是样本间的差异。事实上，每一个物种(ASV/OTU)在两个样本之间差异，即是反映这两个样本间群落差异的一个维度。而由于群落中物种的数量往往非常巨大，样本间群落的差异往往就会是多维度的，进而难以进行直接比较。此时，就需要相关算法对这个多维数据进行降维。不同的Beta多样性距离，其实就是采用了不同的算法(利用样本中物种(ASV/OTU)的丰度信息，特征/代表序列间的进化关系等)，来将多维度的物种数据降成一维数据——样本差异距离，从而在不同的角度表征这两个样本间的群落差异。常用的beta多样性距离如Jaccard距离(Jaccard，1908)，Bray-Curtis距离(Bray
@@ -1469,7 +1622,7 @@ class PrintPreview extends React.Component {
                         })}
                         {this.state.pcoa_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图注：图中每个点代表一个样本，不同颜色的点指示不同的分组。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的群落组成越相似。当各分组的样本数不少于4个时，我们还提供了椭圆形虚线圈，默认为95%的置信椭圆(即该样本组若存在100个样本则会有95个落在该椭圆内)。
+                            图中每个点代表一个样本，不同颜色的点指示不同的分组。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的群落组成越相似。当各分组的样本数不少于4个时，我们还提供了椭圆形虚线圈，默认为95%的置信椭圆(即该样本组若存在100个样本则会有95个落在该椭圆内)。
                           </div>
                         )}
                       </div>
@@ -1477,12 +1630,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fourth_node_two"
                     >
                       NMDS分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.BetaAnalysis.parent,
+                            router_obj.BetaAnalysis.child_second
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         非量度多维尺度分析(NMDS)与上述PCoA分析类似，也是通过对样本距离矩阵作降维分解，简化数据结构，从而在特定距离尺度下描述样本的分布特征。与PCoA分析不同，NMDS分析不依赖于特征根和特征向量的计算，而是通过对样本距离进行等级排序，使样本在低维空间中的排序尽可能符合彼此之间的相似距离的远近关系(而非确切的距离数值)。因此，NMDS分析不受样本距离的数值影响，仅考虑彼此之间的大小关系，对于结构复杂的数据，排序结果可能更稳定。NMDS结果的应力值(Stress)越小越好，一般认为当该值小于0.2时，NMDS分析的结果较可靠(Legendre,
@@ -1517,7 +1683,7 @@ class PrintPreview extends React.Component {
                         })}
                         {this.state.nmds_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图注：图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。由于NMDS采用等级排序，因此可近似认为两点之间的距离越近(远)，表明两个样本中微生物群落的差异越小(大)。我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
+                            图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。由于NMDS采用等级排序，因此可近似认为两点之间的距离越近(远)，表明两个样本中微生物群落的差异越小(大)。我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
                           </div>
                         )}
                       </div>
@@ -1525,12 +1691,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fourth_node_three"
                     >
                       层次聚类分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.BetaAnalysis.parent,
+                            router_obj.BetaAnalysis.child_third
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         如果说排序(ordination)的目的在于寻找数据的连续性(通过连续的排序轴展示数据的主要趋势)，那么聚类分析的目的则是在于寻找数据的间断性。Beta多样性聚类分析中多采用层次聚类(Hierarchical
@@ -1568,7 +1747,7 @@ class PrintPreview extends React.Component {
                         })}
                         {this.state.hclust_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图注：图中，左边的panel为层次聚类树图，其中样本根据彼此之间的相似度聚类，样本间的分支长度越短，两样本越相似；右图的panel（默认绘制）为丰度排名前10的属的堆叠柱状图。
+                            图中，左边的panel为层次聚类树图，其中样本根据彼此之间的相似度聚类，样本间的分支长度越短，两样本越相似；右图的panel（默认绘制）为丰度排名前10的属的堆叠柱状图。
                           </div>
                         )}
                       </div>
@@ -1576,12 +1755,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fourth_node_four"
                     >
                       组间差异分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.BetaAnalysis.parent,
+                            router_obj.BetaAnalysis.child_fourth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         PCoA、NMDS等排序分析只是一种探索分析手段，并不是统计检验；对于排序图中呈现的分布规律，又或是聚类分析中所呈现的分组规律，我们需要使用检验手段进行验证。常用的有PERMANOVA，anosim和permdisp等，这里做简要介绍如下：
@@ -1641,17 +1833,30 @@ class PrintPreview extends React.Component {
                 </div>
 
                 <div className="details-contents" id="page-break">
-                  <div className="details-contents-title">
+                  <h2 className="details-contents-title">
                     2.5 物种差异分析与标志物种
-                  </div>
+                  </h2>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fifth_node_one"
                     >
                       ASV/OTU韦恩图
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.differenceAnalysis.parent,
+                            router_obj.differenceAnalysis.child_first
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         为研究不同的样本(组)间有哪些物种是共有的，哪些是独有的，使用花瓣图或韦恩图(Venn;
@@ -1700,12 +1905,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fifth_node_two"
                     >
                       物种组成热图
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.differenceAnalysis.parent,
+                            router_obj.differenceAnalysis.child_second
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         为了进一步比较样本间的物种组成差异，实现对各样本的物种丰度分布趋势的展示，可以使用热图进行物种组成分析。我们默认使用平均丰度前50位的属的丰度数据绘制热图。热图的横、纵坐标可以按照特定的顺序进行的排列，如样本的采集时间等进行排序；也可根据样本间或者样本间的相关性绘制聚类树排序，即绘制聚类热图。
@@ -1748,12 +1966,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fifth_node_three"
                     >
                       PCA分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.differenceAnalysis.parent,
+                            router_obj.differenceAnalysis.child_third
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         在Beta多样性分析一章中，我们提到了PCoA相比于PCA更适合于生态数据的排序，这主要是由于微生物数据一般来说都非常复杂，物种(ASV/OTU)数远多于样本数，且常呈“长尾分布”，即高丰度物种较少，而大多数物种的丰度都极低；而PCA分析是基于物种丰度矩阵(欧式距离；PCoA分析则是基于样本距离矩阵)做降维处理的(Ramette,
@@ -1805,12 +2036,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fifth_node_four"
                     >
                       MetagenomeSeq分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.differenceAnalysis.parent,
+                            router_obj.differenceAnalysis.child_fourth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         样本(组)间的物种组成的差异并不是意味着所有物种组分的差异，而往往是一部分组分的差异分布。而这些差异的组分，又具体表现在不同的分类水平上。一般而言，对于本身环境类型迥异或是时空分布距离极大的样本(组)，那么它们可能在门、纲等水平就已经体现出了显著的差异；而对于本身环境类型相同、时空分布相近的样本(组)，它们之间的组成差异可能就仅限于ASV/OTU水平或是种、属水平，而在门、纲等分类水平上不具有或少有显著的差异性。所以，我们可以首先尝试寻找样本组间在统计上具有显著差异的ASV/OTU，再尝试找出这些差异ASV/OTU在不同分类水平上是否具有富集的趋势。这里使用了metagenomeSeq方法对样本组进行两两比较(默认)。该方法避免了数据稀疏(Rarefaction)过程对结果准确性的影响，特别适用于具有稀疏性的微生物组成数据。我们进一步通过曼哈顿图(Manhattan
@@ -1859,12 +2103,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fifth_node_five"
                     >
                       LEfSe分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.differenceAnalysis.parent,
+                            router_obj.differenceAnalysis.child_fifth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         EfSe (LDA Effect
@@ -1944,12 +2201,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fifth_node_six"
                     >
                       OPLS-DA分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.differenceAnalysis.parent,
+                            router_obj.differenceAnalysis.child_sixth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         寻找标志物的过程，其实就是模式识别的过程。之前介绍的PCA、层次聚类等分析方法，其实就属于无监督的模式识别方法。这里我们再介绍有监督的模式识别方法，即通过某种已知的样本关系(比如样本的来源，实验的分组)，尽可能地按照它们的变化规律提取原始数据中与之相关的变化模式，而不关注其它无关的数据信息。比如在LEfSe分析中使用的LDA分析就是一种基于监督的模式识别方法。(比如样本的来源，实验的分组)，尽可能地按照它们的变化规律提取原始数据中与之相关的变化模式，而不关注其它无关的数据信息。比如在LEfSe分析中使用的LDA分析就是一种基于监督的模式识别方法。
@@ -2013,12 +2283,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="fifth_node_seven"
                     >
                       随机森林分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.differenceAnalysis.parent,
+                            router_obj.differenceAnalysis.child_seventh
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         LDA和OPLS-DA分析其实都可以归类为有监督的机器学习算法，当然在使用中，我们更强调了它们的物种重要性指标，即寻找标志物种。而寻找标志物种的目的之一就在于建立样本分类器。QIIME2就介绍了许多适用于多种组学数据的机器学习方法(machine-learning
@@ -2086,15 +2369,28 @@ class PrintPreview extends React.Component {
                 </div>
 
                 <div className="details-contents" id="page-break">
-                  <div className="details-contents-title">2.6 关联网络分析</div>
+                  <h2 className="details-contents-title">2.6 关联网络分析</h2>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="sixth_node_one"
                     >
                       关联网络的构建
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.networkAnalysis.parent,
+                            router_obj.networkAnalysis.child_first
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         识别微生物成员之间相互关系，通常是通过相关性分析来实现的。但是，标准方法计算相关值可能会因为相对丰度的换算而产生偏差，从而导致错误的关联。SparCC方法避免了上述问题，能够根据微生物群落的组成数据估计成员之间的相关值。
@@ -2142,12 +2438,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="sixth_node_one_one"
                     >
                       关联网络的绘制
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.networkAnalysis.parent,
+                            router_obj.networkAnalysis.child_second
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         在微生物生态学的关联网络图中，每个点可称为一个node(或vertex)，它可以代表群落中的一个ASV/OTU,又或是一个分类单元；两个点之间的连接线可称为edge，代表所连接的两个点之间的正相关或负相关的分布趋势。通过关联分析的方法，寻找特定微生物群落在时空变化，环境过程驱动下所呈现的共现(Co-occurrence)或互斥(Co-exclusion)的固有模式。
@@ -2192,12 +2501,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="sixth_node_two"
                     >
                       拓扑指数
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.networkAnalysis.parent,
+                            router_obj.networkAnalysis.child_third
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         微生物生态学研究中，常常会使用到关联网络的拓扑指数，这里我们计算了常见的网络水平和节点水平拓扑指数以供此类研究需求。
@@ -2237,12 +2559,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="sixth_node_three"
                     >
                       度分布
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.networkAnalysis.parent,
+                            router_obj.networkAnalysis.child_fourth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         在自然界或人类社会中，绝大多数的网络都可以基于他们的拓扑结构分为随机网络、非随机网络、无尺度网络(或无标度网络)、小世界网络等。网络中某个节点与其他节点的连接数，称为这个节点的度(degree)。在随机网络中，节点的度服从泊松(poisson)分布。小世界网络的度分布与随机网络相似，但它具有更高的高集聚系数(Clustering
@@ -2290,12 +2625,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="sixth_node_four"
                     >
                       ZIPI图
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.networkAnalysis.parent,
+                            router_obj.networkAnalysis.child_fifth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         常用的指示关键物种(hubs or Keystone
@@ -2351,15 +2699,15 @@ class PrintPreview extends React.Component {
                 </div>
 
                 <div className="details-contents" id="page-break">
-                  <div className="details-contents-title">2.7 功能潜能预测</div>
+                  <h2 className="details-contents-title">2.7 功能潜能预测</h2>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="seventh_node_one"
                     >
                       PICRUSt2分析
-                    </div>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         PICRUSt2 (Phylogenetic Investigation of Communities by
@@ -2475,12 +2823,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="seventh_node_two"
                     >
                       功能单元PCoA分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.potentialPrediction.parent,
+                            router_obj.potentialPrediction.child_second
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         由于功能单元(EC/KO/COG)的数量往往也非常巨大，难以直接比较，我们同样也可以使用样本差异距离矩阵(默认采用Bray-Curtis距离)结合主坐标分析将样本功能差异在低维度展开。
@@ -2521,12 +2882,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="seventh_node_three"
                     >
                       代谢通路统计
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.potentialPrediction.parent,
+                            router_obj.potentialPrediction.child_third
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         获得的功能单元，可以依据代谢通路数据库和一定的计算方法，获得代谢通路的丰度值。KEGG数据库、MetaCyc数据以及COG数据都是常用的数据库。
@@ -2593,12 +2967,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="seventh_node_four"
                     >
                       代谢通路差异分析
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.potentialPrediction.parent,
+                            router_obj.potentialPrediction.child_fourth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         在获得代谢通路的丰度数据后，我们可以尝试找出组间具有显著差异代谢通路。这里我们使用metagenomeSeq的方法(2.5.4中已有介绍)。
@@ -2642,12 +3029,25 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="seventh_node_five"
                     >
                       代谢通路的物种组成
-                    </div>
+                      <span
+                        onClick={() => {
+                          this.directTo(
+                            router_obj.potentialPrediction.parent,
+                            router_obj.potentialPrediction.child_fifth
+                          );
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-add_group"
+                          style={icon_style_title}
+                        />
+                      </span>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         获得了样本/分组的功能组成，特别是一些差异通路之后，我们还需要知道是哪些物种编码了这些具有这些功能潜能的基因。可使用分层的样本代谢通路丰度表进行通路的物种组成分析。需要注意的是，这里我们是将通路与物种进行关联，那么隐含的假设就是：这些代谢通路可由该物种独立实现全部或大部分的功能，如固氮，产甲烷等功能。如果一条通路被认为是由多种微生物协同完成的，那么此时就不建议在通路水平上进行物种组成的分析了，如硝化作用、反硝化作用等功能。
@@ -2689,26 +3089,26 @@ class PrintPreview extends React.Component {
                   </div>
                 </div>
                 <div className="details-contents" id="page-break">
-                  <div className="details-contents-title">2.8 附录</div>
+                  <h2 className="details-contents-title">2.8 附录</h2>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="eighth_node_one"
                     >
                       文档结构
-                    </div>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <p>暂无文档结构</p>
                     </div>
                   </div>
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="eighth_node_two"
                     >
                       附表
-                    </div>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <div className="appendix-container2">
                         <div className="details-content2">
@@ -2758,12 +3158,12 @@ class PrintPreview extends React.Component {
                   </div>
 
                   <div className="details-contents-body">
-                    <div
+                    <h3
                       className="details-contents-body-title"
                       id="eighth_node_three"
                     >
                       参考文献
-                    </div>
+                    </h3>
                     <div className="details-contents-body-contents">
                       <div className="reference-container2">
                         <div className="details-content">

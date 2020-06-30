@@ -14,6 +14,7 @@ class HeaderComponent extends React.Component {
     // message.warning("敬请期待，暂未上线！");
     // this.props.modifyModalAction(true);
     // history.push("/printPreview");
+    sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
       `/printPreview?project_id=${store.getState().paramData.param_data &&
         store.getState().paramData.param_data
