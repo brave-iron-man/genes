@@ -244,7 +244,7 @@ class PrintPreview extends React.Component {
   scrollClick = value => {
     const nodeItem = document.querySelector(`#${value}`);
     window.scrollTo({
-      top: nodeItem.offsetTop - 94,
+      top: nodeItem.offsetTop - 75,
       behavior: "instant"
     });
   };
@@ -458,7 +458,7 @@ class PrintPreview extends React.Component {
             <div className="logo-container">
               <IconFont
                 icon="icon-logo_white"
-                style={{ color: "#1D6AF2", fontSize: 31 }}
+                style={{ color: "#1D6AF2", fontSize: 24 }}
               />
             </div>
           </Link>
@@ -471,7 +471,11 @@ class PrintPreview extends React.Component {
           ) : (
             <Tooltip placement="bottom" title="导出报告">
               <span onClick={this.printClick} className="print-report">
-                <Icon type="printer" className="print-report-detail" />
+                <Icon
+                  type="printer"
+                  className="print-report-detail"
+                  style={{ color: "#999999", position: "relative", top: "5px" }}
+                />
               </span>
             </Tooltip>
           )}
@@ -479,7 +483,7 @@ class PrintPreview extends React.Component {
             <span className="print-down" onClick={this.downloadReport}>
               <IconFont
                 icon="icon-line_download"
-                style={{ fontSize: 30, fonteWeight: 500 }}
+                style={{ fontSize: 26, fonteWeight: 500 }}
               />
             </span>
           </Tooltip>
@@ -3268,7 +3272,7 @@ class PrintPreview extends React.Component {
                 <div className="details-contents" id="page-break">
                   <h2 className="details-contents-title">2.8 附录</h2>
 
-                  <div className="details-contents-body">
+                  {/* <div className="details-contents-body">
                     <h3
                       className="details-contents-body-title"
                       id="eighth_node_one"
@@ -3278,7 +3282,7 @@ class PrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>暂无文档结构</p>
                     </div>
-                  </div>
+                  </div> */}
                   <div className="details-contents-body">
                     <h3
                       className="details-contents-body-title"

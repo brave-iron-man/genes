@@ -542,9 +542,7 @@ class MetabolicPathwayAnalysis extends Component {
       legendSet
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -576,10 +574,7 @@ class MetabolicPathwayAnalysis extends Component {
         maxScale + 2 <= 0 ? 0 : maxScale + 2
       ]);
 
-    const xAxis = d3
-      .axisBottom(xScale)
-      .ticks(6)
-      .tickPadding(6);
+    const xAxis = d3.axisBottom(xScale).ticks(6).tickPadding(6);
 
     svg
       .append("g")
@@ -646,8 +641,9 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${margin.top /
-          2})`
+        `translate(${(width + margin.left - margin.right) / 2},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .attr("class", "main-title-text")
@@ -662,8 +658,9 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${height -
-          margin.bottom / 2})`
+        `translate(${(width + margin.left - margin.right) / 2},${
+          height - margin.bottom / 2
+        })`
       )
       .append("text")
       .attr("class", "xAxis-title-text")
@@ -723,7 +720,7 @@ class MetabolicPathwayAnalysis extends Component {
       })
       .attr("stroke", "#000000")
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -742,7 +739,7 @@ class MetabolicPathwayAnalysis extends Component {
         d3.select(".data-tips1").text(e.description);
         d3.select(".value-tips1").text(e.value);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       })
       .transition()
@@ -759,10 +756,9 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
-          leftWidth +
-          rightRectWidth +
-          30},${margin.top + 50})`
+        `translate(${margin.left + leftWidth + rightRectWidth + 30},${
+          margin.top + 50
+        })`
       );
 
     legend_container
@@ -818,6 +814,14 @@ class MetabolicPathwayAnalysis extends Component {
   componentWillUnmount() {
     removeColPickMethod();
   }
+
+  swapClick = () => {
+    this.state.grp_up = [
+      this.state.grp_down,
+      (this.state.grp_down = this.state.grp_up)
+    ][0];
+    this.forceUpdate();
+  };
 
   submitClick = () => {
     if (this.state.grp_down === "请选择" || this.state.grp_up === "请选择") {
@@ -1258,6 +1262,20 @@ class MetabolicPathwayAnalysis extends Component {
                       }
                       isValue={true}
                     />
+
+                    <div
+                      style={{
+                        display: "inline-block",
+                        position: "relative",
+                        top: "-10px",
+                        left: "180px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.swapClick}
+                    >
+                      <Icon type="swap" rotate={90} />
+                    </div>
                     <SelectAnalysisComponent
                       value={grp_down}
                       selectOptionsArr={grp_down_arr}
