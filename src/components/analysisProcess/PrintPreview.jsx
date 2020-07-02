@@ -1,5 +1,5 @@
 import React from "react";
-import { Collapse, Icon, Table, message } from "antd";
+import { Collapse, Icon, Table, message, Tooltip } from "antd";
 import { Link } from "react-router-dom";
 import { dataReorganization, formatDate } from "../../utils/tableMethods";
 import {
@@ -161,6 +161,95 @@ class PrintPreview extends React.Component {
       }
     });
 
+    this.getPageInfo();
+  }
+
+  scrollHandle() {
+    const rightContents = document.querySelector(".right-contents");
+    if (rightContents !== null) {
+      let scrollY = window.scrollY,
+        { nodeListId, titleData } = this.state;
+      this.state.scrollY = scrollY;
+      for (let i = 0, length = nodeListId.length; i < length; i++) {
+        let nodes = document.querySelector(`#${nodeListId[i]}`);
+        if (
+          Number.parseInt(nodes.offsetTop) - scrollY < 200 &&
+          Number.parseInt(nodes.offsetTop) - scrollY >= 0
+        ) {
+          if (
+            nodes.id === "project_detail" ||
+            nodes.id === "analysis_process"
+          ) {
+            const project_detail = document.querySelector(".project_detail"),
+              analysis_process = document.querySelector(".analysis_process");
+            if (nodes.id === "project_detail") {
+              project_detail.style.cssText = "color:rgba(29,106,242,1)";
+              analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else {
+              project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+              analysis_process.style.cssText = "color:rgba(29,106,242,1)";
+            }
+            for (let j = 0; j < titleData.length; j++) {
+              for (let n = 0; n < titleData[j].children.length; n++) {
+                titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
+              }
+            }
+            if (
+              analysis_process.getBoundingClientRect().top - 94 <= 40 ||
+              project_detail.getBoundingClientRect().top - 94 <= 40
+            ) {
+              analysis_process.scrollIntoView({
+                block: "center"
+              });
+            }
+          } else {
+            const project_detail = document.querySelector(".project_detail"),
+              analysis_process = document.querySelector(".analysis_process"),
+              height =
+                document.querySelector(".right-contents").offsetHeight - 50;
+
+            project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+            analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+
+            if (
+              document.querySelector(`.${nodes.id}`).offsetTop > height ||
+              document.querySelector(`.${nodes.id}`).getBoundingClientRect()
+                .top -
+                94 <=
+                40
+            ) {
+              document
+                .querySelector(`.${nodes.id}`)
+                .scrollIntoView({ block: "center" });
+            }
+            for (let j = 0; j < titleData.length; j++) {
+              for (let n = 0; n < titleData[j].children.length; n++) {
+                if (nodes.id === titleData[j].children[n].key) {
+                  titleData[j].children[n]["color"] = "rgba(29,106,242,1)";
+                } else {
+                  titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
+                }
+              }
+            }
+          }
+
+          this.setState({
+            titleData: titleData
+          });
+        }
+      }
+    }
+  }
+
+  scrollClick = value => {
+    const nodeItem = document.querySelector(`#${value}`);
+    window.scrollTo({
+      top: nodeItem.offsetTop - 75,
+      behavior: "instant"
+    });
+  };
+
+  getPageInfo = () => {
     handleFetchGet(
       `reports/${
         location.search.split("&")[0]
@@ -301,91 +390,6 @@ class PrintPreview extends React.Component {
         message.error("生成报告失败");
       }
     });
-  }
-
-  scrollHandle() {
-    const rightContents = document.querySelector(".right-contents");
-    if (rightContents !== null) {
-      let scrollY = window.scrollY,
-        { nodeListId, titleData } = this.state;
-      this.state.scrollY = scrollY;
-      for (let i = 0, length = nodeListId.length; i < length; i++) {
-        let nodes = document.querySelector(`#${nodeListId[i]}`);
-        if (
-          Number.parseInt(nodes.offsetTop) - scrollY < 200 &&
-          Number.parseInt(nodes.offsetTop) - scrollY >= 0
-        ) {
-          if (
-            nodes.id === "project_detail" ||
-            nodes.id === "analysis_process"
-          ) {
-            const project_detail = document.querySelector(".project_detail"),
-              analysis_process = document.querySelector(".analysis_process");
-            if (nodes.id === "project_detail") {
-              project_detail.style.cssText = "color:rgba(29,106,242,1)";
-              analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
-            } else {
-              project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
-              analysis_process.style.cssText = "color:rgba(29,106,242,1)";
-            }
-            for (let j = 0; j < titleData.length; j++) {
-              for (let n = 0; n < titleData[j].children.length; n++) {
-                titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
-              }
-            }
-            if (
-              analysis_process.getBoundingClientRect().top - 94 <= 40 ||
-              project_detail.getBoundingClientRect().top - 94 <= 40
-            ) {
-              analysis_process.scrollIntoView({
-                block: "center"
-              });
-            }
-          } else {
-            const project_detail = document.querySelector(".project_detail"),
-              analysis_process = document.querySelector(".analysis_process"),
-              height =
-                document.querySelector(".right-contents").offsetHeight - 50;
-
-            project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
-            analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
-
-            if (
-              document.querySelector(`.${nodes.id}`).offsetTop > height ||
-              document.querySelector(`.${nodes.id}`).getBoundingClientRect()
-                .top -
-                94 <=
-                40
-            ) {
-              document
-                .querySelector(`.${nodes.id}`)
-                .scrollIntoView({ block: "center" });
-            }
-            for (let j = 0; j < titleData.length; j++) {
-              for (let n = 0; n < titleData[j].children.length; n++) {
-                if (nodes.id === titleData[j].children[n].key) {
-                  titleData[j].children[n]["color"] = "rgba(29,106,242,1)";
-                } else {
-                  titleData[j].children[n]["color"] = "rgba(0,0,0,0.6)";
-                }
-              }
-            }
-          }
-
-          this.setState({
-            titleData: titleData
-          });
-        }
-      }
-    }
-  }
-
-  scrollClick = value => {
-    const nodeItem = document.querySelector(`#${value}`);
-    window.scrollTo({
-      top: nodeItem.offsetTop - 94,
-      behavior: "instant"
-    });
   };
 
   printClick = () => {
@@ -416,7 +420,7 @@ class PrintPreview extends React.Component {
   deleteClick = value => {
     handleFetchDelete(`reports/?oss_key=${value}`).then(res => {
       if (res.data.code === 2000) {
-        window.location.reload();
+        this.getPageInfo();
       } else {
         message.error("删除失败！");
       }
@@ -454,7 +458,7 @@ class PrintPreview extends React.Component {
             <div className="logo-container">
               <IconFont
                 icon="icon-logo_white"
-                style={{ color: "#1D6AF2", fontSize: 31 }}
+                style={{ color: "#1D6AF2", fontSize: 24 }}
               />
             </div>
           </Link>
@@ -465,17 +469,24 @@ class PrintPreview extends React.Component {
               <Icon type="sync" spin style={{ fontSize: "20px" }} /> 正在生成...
             </span>
           ) : (
-            <span onClick={this.printClick} className="print-report">
-              <Icon type="printer" className="print-report-detail" />
-            </span>
+            <Tooltip placement="bottom" title="导出报告">
+              <span onClick={this.printClick} className="print-report">
+                <Icon
+                  type="printer"
+                  className="print-report-detail"
+                  style={{ color: "#999999", position: "relative", top: "5px" }}
+                />
+              </span>
+            </Tooltip>
           )}
-
-          <span className="print-down" onClick={this.downloadReport}>
-            <IconFont
-              icon="icon-line_download"
-              style={{ fontSize: 30, fonteWeight: 500 }}
-            />
-          </span>
+          <Tooltip placement="bottom" title="下载文件">
+            <span className="print-down" onClick={this.downloadReport}>
+              <IconFont
+                icon="icon-line_download"
+                style={{ fontSize: 26, fonteWeight: 500 }}
+              />
+            </span>
+          </Tooltip>
         </div>
         <div className="top-height"></div>
         <div className="body-content">
@@ -601,6 +612,10 @@ class PrintPreview extends React.Component {
                       </p>
                       {this.state.sequential_denoising_table.length !== 0 && (
                         <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
                           <div className="table-titles">每样本测序量统计表</div>
                           <div className="table-bodys">
                             <Table
@@ -653,6 +668,10 @@ class PrintPreview extends React.Component {
                       </p>
                       {this.state.seq_length_table.length !== 0 && (
                         <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
                           <div className="table-titles">序列长度表</div>
                           <div className="table-bodys">
                             <Table
@@ -808,6 +827,10 @@ class PrintPreview extends React.Component {
 
                       {this.state.annotate_table.length !== 0 && (
                         <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
                           <div className="table-titles">
                             物种分类学注释结果统计表
                           </div>
@@ -943,6 +966,10 @@ class PrintPreview extends React.Component {
                       </p>
                       {this.state.taxa_stats_table.length !== 0 && (
                         <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
                           <div className="table-titles">
                             各水平微生物分类单元数统计表
                           </div>
@@ -1020,6 +1047,12 @@ class PrintPreview extends React.Component {
                       <p>分析步骤：调用“qiime taxa barplot”命令，进行绘图。</p>
 
                       <div className="image-details">
+                        {this.state.taxa_composition_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.taxa_composition_img.map(item => {
@@ -1091,6 +1124,12 @@ class PrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
+                        {this.state.taxa_tree_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.taxa_tree_img.map(item => {
@@ -1162,6 +1201,12 @@ class PrintPreview extends React.Component {
                         ）。
                       </p>
                       <div className="image-details">
+                        {this.state.phylogenetic_tree_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.phylogenetic_tree_img.map(item => {
@@ -1280,6 +1325,10 @@ class PrintPreview extends React.Component {
                       </p>
                       {this.state.index_table.length !== 0 && (
                         <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
                           <div className="table-titles">指数表</div>
                           <div className="table-bodys">
                             <Table
@@ -1374,6 +1423,12 @@ class PrintPreview extends React.Component {
                         ，可实现可视化。
                       </p>
                       <div className="image-details">
+                        {this.state.rarefaction_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.rarefaction_img.map(item => {
@@ -1436,6 +1491,12 @@ class PrintPreview extends React.Component {
                         使用R脚本，对ASV/OTU丰度矩阵中每个样本所对应的ASV/OTU总数绘制Specaccum物种累积曲线。
                       </p>
                       <div className="image-details">
+                        {this.state.specaccum_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.specaccum_img.map(item => {
@@ -1506,6 +1567,12 @@ class PrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
+                        {this.state.rank_abund_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.rank_abund_img.map(item => {
@@ -1599,6 +1666,12 @@ class PrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
+                        {this.state.pcoa_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.pcoa_img.map(item => {
@@ -1660,6 +1733,12 @@ class PrintPreview extends React.Component {
                         使用R脚本对4.1节分析所获得的bray-curtis距离矩阵（默认）进行NMDS分析，并通过二维排序图展示微生物群落的组成差异。
                       </p>
                       <div className="image-details">
+                        {this.state.nmds_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.nmds_img.map(item => {
@@ -1724,6 +1803,12 @@ class PrintPreview extends React.Component {
                         分析步骤：使用R语言stat包的uclust函数，默认对bray-curtis距离矩阵采用UPGMA算法（即聚类方法为average）进行聚类分析，并使用R脚本ggtree包进行可视化。
                       </p>
                       <div className="image-details">
+                        {this.state.hclust_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.hclust_img.map(item => {
@@ -1808,6 +1893,10 @@ class PrintPreview extends React.Component {
                       </p>
                       {this.state.group_diff_table.length !== 0 && (
                         <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
                           <div className="table-titles">组间差异分析统计表</div>
                           <div className="table-bodys">
                             <Table
@@ -1874,6 +1963,12 @@ class PrintPreview extends React.Component {
                         分析步骤：默认采用ASV/OTU在所有样本中的丰度数据，每个分组作为一个集合，按样品的分组情况统计每个集合中的成员（ASV/OTU），并计算各个集合之间的关系。
                       </p>
                       <div className="image-details">
+                        {this.state.venn_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.venn_img.map(item => {
@@ -1933,6 +2028,12 @@ class PrintPreview extends React.Component {
                         分析步骤：使用R脚本计算各样本以及各分类单元的聚类结果，以交互图的形式呈现
                       </p>
                       <div className="image-details">
+                        {this.state.heatmap_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.heatmap_img.map(item => {
@@ -1998,6 +2099,12 @@ class PrintPreview extends React.Component {
                         分析步骤：使用R脚本计算各样本以及各分类单元的主成分坐标得分或载荷值，并以交互图的形式呈现。
                       </p>
                       <div className="image-details">
+                        {this.state.pca_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.pca_img.map(item => {
@@ -2070,6 +2177,12 @@ class PrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
+                        {this.state.metagenomeseq_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.metagenomeseq_img.map(item => {
@@ -2166,6 +2279,12 @@ class PrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
+                        {this.state.lefse_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.lefse_img.map(item => {
@@ -2242,6 +2361,12 @@ class PrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
+                        {this.state.oplsda_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.oplsda_img.map(item => {
@@ -2319,6 +2444,10 @@ class PrintPreview extends React.Component {
                       </p>
                       {this.state.randomforest_table.length !== 0 && (
                         <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
                           <div className="table-titles">
                             随机森林分析特征重要性表
                           </div>
@@ -2404,6 +2533,12 @@ class PrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
+                        {this.state.construction_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.construction_img.map(item => {
@@ -2470,6 +2605,12 @@ class PrintPreview extends React.Component {
                         2003)供其他个性化的操作。
                       </p>
                       <div className="image-details">
+                        {this.state.network_plot_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.network_plot_img.map(item => {
@@ -2531,6 +2672,10 @@ class PrintPreview extends React.Component {
                       </p>
                       {this.state.topology_table.length !== 0 && (
                         <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
                           <div className="table-titles">
                             网络水平的拓扑指数表
                           </div>
@@ -2590,6 +2735,12 @@ class PrintPreview extends React.Component {
                         Renyl模型以及当前网络的节点数目和边数目，构建随机网络。再分别计算当前网络、随机网络中每个节点的相连节点数(度)。最后，分别计算当前网络、随机网络中不同度对应的节点数量。
                       </p>
                       <div className="image-details">
+                        {this.state.degree_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.degree_img.map(item => {
@@ -2667,6 +2818,12 @@ class PrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
+                        {this.state.zipi_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.zipi_img.map(item => {
@@ -2851,6 +3008,12 @@ class PrintPreview extends React.Component {
                         分析步骤：使用归一化后的功能单元丰度表（每个样本丰度和为1M），使用R脚本在R中计算距离矩阵并进行PCoA分析输出样本点的PCoA坐标，并将其绘制成二维散点图。
                       </p>
                       <div className="image-details">
+                        {this.state.fun_pcoa_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.fun_pcoa_img.map(item => {
@@ -2936,6 +3099,12 @@ class PrintPreview extends React.Component {
                         分析步骤：使用归一化的pathway/group丰度表，依据选择的样本，计算第二层次通路/分类的平均丰度或全部数量。
                       </p>
                       <div className="image-details">
+                        {this.state.path_stats_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.path_stats_img.map(item => {
@@ -2997,6 +3166,12 @@ class PrintPreview extends React.Component {
                         model对每个pathway/group的分布进行拟合，并使用该模型的拟合结果判别差异的显著性。
                       </p>
                       <div className="image-details">
+                        {this.state.path_comparison_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.path_comparison_img.map(item => {
@@ -3058,6 +3233,12 @@ class PrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
+                        {this.state.path2taxa_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.path2taxa_img.map(item => {
@@ -3091,7 +3272,7 @@ class PrintPreview extends React.Component {
                 <div className="details-contents" id="page-break">
                   <h2 className="details-contents-title">2.8 附录</h2>
 
-                  <div className="details-contents-body">
+                  {/* <div className="details-contents-body">
                     <h3
                       className="details-contents-body-title"
                       id="eighth_node_one"
@@ -3101,7 +3282,7 @@ class PrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>暂无文档结构</p>
                     </div>
-                  </div>
+                  </div> */}
                   <div className="details-contents-body">
                     <h3
                       className="details-contents-body-title"

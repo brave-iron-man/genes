@@ -841,11 +841,11 @@ const titleData = [
     title: "2.8 附录",
     key: "eighth_node",
     children: [
-      {
-        title: "文档结构",
-        key: "eighth_node_one",
-        color: "rgba(0, 0, 0, 0.6)"
-      },
+      // {
+      //   title: "文档结构",
+      //   key: "eighth_node_one",
+      //   color: "rgba(0, 0, 0, 0.6)"
+      // },
       {
         title: "附表",
         key: "eighth_node_two",

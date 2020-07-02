@@ -163,7 +163,7 @@ class DifferentialPathway extends Component {
           d3.max(chart_columns, d => {
             return d.length;
           }) *
-            6 +
+            8 +
           20;
 
         legend_max_length2 =
@@ -205,7 +205,6 @@ class DifferentialPathway extends Component {
           this.setState(
             {
               width: clientWidth * 0.9 + margin.right,
-              // height: (clientHeight - 120) * 1.5,
               height:
                 margin.top +
                 margin.bottom +

@@ -12,9 +12,9 @@ const storageRequest = params => {
 
   handleFetchPostJson("reports/", params).then(res => {
     if (res.data.code === 2000) {
-      message.success("存入成功");
+      message.success(res.data.messages ? res.data.messages : "存入成功");
     } else {
-      message.error("存入失败");
+      message.error(res.data.messages ? res.data.messages : "存入失败");
     }
   });
 };

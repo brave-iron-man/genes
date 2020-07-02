@@ -31,14 +31,19 @@
 
     .print-down {
       position: absolute;
-      right: 5%;
+      right: 7%;
       top: -5px;
       font-size: 15px;
       cursor: pointer;
     }
+    .print-down i {
+      color: #999999;
+      position: relative;
+      top: 5px;
+    }
 
-    .print-down:hover {
-      color: #1890ff;
+    .print-down:hover i {
+      color: #1890ff !important;
     }
 
     .print-report {
@@ -54,7 +59,7 @@
     }
 
     .print-report .print-report-detail:hover {
-      color: #1890ff;
+      color: #1890ff !important;
     }
   }
   .top-height {
@@ -196,7 +201,7 @@
                     overflow-x: auto;
                   }
                   .table-tips-other {
-                    font-size: 12px;
+                    font-size: 14px;
                     font-family: PingFangSC-Regular, PingFang SC;
                     font-weight: 400;
                     color: rgba(0, 0, 0, 0.4);
@@ -327,4 +332,24 @@
       }
     }
   }
+}
+
+#left-contents table td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.analysis-result {
+  margin-bottom: 10px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.analysis-result span {
+  display: inline-block;
+  height: 18px;
+  width: 3px;
+  background: #909090;
+  margin-right: 3px;
 }
