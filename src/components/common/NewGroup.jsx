@@ -1,6 +1,8 @@
 import React, { PureComponent } from "react";
 import { Modal, Input, Select, Icon, Popover, Checkbox, message } from "antd";
 import $ from "jquery";
+import { SortableContainer, SortableElement } from "react-sortable-hoc";
+import arrayMove from "array-move";
 import { IconFont } from "./IconFontComponent";
 import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/processApi";
@@ -51,6 +53,18 @@ const style = {
     color: "#1d6af2"
   }
 };
+
+// const SortableItem = SortableElement(({value}) => <li>{value}</li>);
+
+// const SortableList = SortableContainer(({items}) => {
+//   return (
+//     <ul>
+//       {items.map((value, index) => (
+//         <SortableItem key={`item-${value}`} index={index} value={value} />
+//       ))}
+//     </ul>
+//   );
+// });
 
 export default class NewGroup extends PureComponent {
   state = {
