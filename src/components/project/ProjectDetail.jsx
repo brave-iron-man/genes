@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-06-30 18:05:56
+ * @Last Modified time: 2020-07-02 14:27:51
  */
 
 import React, { Component } from "react";
@@ -112,7 +112,7 @@ const status = {
     txt: "完成",
     class: "",
     resultClass: "",
-    result: "结果预览"
+    result: "结果查看"
   },
   waiting: {
     txt: "待运行",
@@ -124,13 +124,13 @@ const status = {
     txt: "运行中",
     class: " ongoing",
     resultClass: " center-fail",
-    result: "结果预览"
+    result: "结果查看"
   },
   failed: {
     txt: "失败",
     class: " fail-color",
     resultClass: " center-fail",
-    result: "结果预览"
+    result: "结果查看"
   }
 };
 
@@ -1160,7 +1160,7 @@ export default class ProjectDetail extends Component {
                   : ""
               }`}
             >
-              结果预览
+              结果查看
             </div>
           ) : state && project_state ? (
             <div

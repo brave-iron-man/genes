@@ -54,18 +54,195 @@ const style = {
   }
 };
 
-// const SortableItem = SortableElement(({value}) => <li>{value}</li>);
+// 分组排序
+const SortableItem = SortableElement(
+  ({
+    groupTabFn,
+    checkChange,
+    groupEdit,
+    saveCancelName,
+    groudNameEdit,
+    select,
+    check,
+    value,
+    popover,
+    defaultInput,
+    editValue,
+    error,
+    keyIndex
+  }) => {
+    return (
+      <li
+        className={`ngplcn-ul-li${select ? " ngplcn-ul-li-active" : ""}`}
+        onClick={() => groupTabFn(keyIndex)}
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: 38,
+          fontSize: 16,
+          fontFamily: "Helvetica",
+          color: select ? "#1d6af2" : "rgba(0, 0, 0, 0.6)",
+          zIndex: 1000
+        }}
+      >
+        <Checkbox
+          checked={check}
+          onChange={e => checkChange(e, keyIndex)}
+          onClick={e => {
+            e.stopPropagation();
+          }}
+        />
+        <span
+          className="ngplcnu-li-txt"
+          style={{
+            margin: "0 5px",
+            display: "inline-block",
+            width: 50,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis"
+          }}
+        >
+          {value}
+        </span>
+        <Popover
+          placement="right"
+          visible={popover}
+          content={
+            <div>
+              <Input
+                value={defaultInput}
+                style={style.input}
+                onChange={e => groupEdit(e, keyIndex)}
+                placeholder="分组名"
+              />
+              <div style={style.error}>{!!editValue && error}</div>
+              <div style={style.btnBox}>
+                <div
+                  onClick={e => {
+                    e.stopPropagation();
+                    saveCancelName("cancel", keyIndex);
+                  }}
+                  style={{ ...style.btnBox, ...style.cancel }}
+                >
+                  取消
+                </div>
+                <div
+                  style={{
+                    ...style.btnBox,
+                    ...style.cancel,
+                    ...style.sure
+                  }}
+                  onClick={e => {
+                    e.stopPropagation();
+                    saveCancelName("save", keyIndex);
+                  }}
+                >
+                  保存
+                </div>
+              </div>
+            </div>
+          }
+          overlayClassName="new-group-popover"
+          overlayStyle={{ marginLeft: 20 }}
+        >
+          <Icon
+            type="edit"
+            className="ngplcnu-li-icon"
+            onClick={e => {
+              e.stopPropagation();
+              groudNameEdit(popover, keyIndex);
+            }}
+          />
+        </Popover>
+      </li>
+    );
+  }
+);
+const SortableList = SortableContainer(
+  ({
+    defaultInput,
+    groupArr,
+    groupTabFn,
+    checkChange,
+    groupEdit,
+    saveCancelName,
+    groudNameEdit
+  }) => {
+    return (
+      <ul className="ngplc-name-ul">
+        {!!groupArr.length &&
+          groupArr.map((item, index) => (
+            <SortableItem
+              key={item.value}
+              index={index}
+              keyIndex={index}
+              value={item.value}
+              select={item.select}
+              check={item.check}
+              popover={item.popover}
+              defaultInput={defaultInput}
+              editValue={item.editValue}
+              error={item.error}
+              groupTabFn={groupTabFn}
+              checkChange={checkChange}
+              groupEdit={groupEdit}
+              saveCancelName={saveCancelName}
+              groudNameEdit={groudNameEdit}
+            />
+          ))}
+      </ul>
+    );
+  }
+);
 
-// const SortableList = SortableContainer(({items}) => {
-//   return (
-//     <ul>
-//       {items.map((value, index) => (
-//         <SortableItem key={`item-${value}`} index={index} value={value} />
-//       ))}
-//     </ul>
-//   );
-// });
-
+// 分组下的样品
+const SortableGroupDetal = SortableElement(
+  ({ value, keyIndex, groupDetailDel }) => (
+    <li
+      className="ngplcd-ul-li"
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        height: 32,
+        padding: "0 5px",
+        marginRight: 10,
+        marginBottom: 10,
+        fontFamily: "Helvetica",
+        // color: "rgba(0, 0, 0, 0.6)",
+        cursor: "pointer",
+        borderRadius: 2,
+        background: "#eae9e9",
+        zIndex: 1000
+      }}
+    >
+      <span className="ngpcdu-li-txt">{value}</span>
+      <Icon
+        type="close-circle"
+        className="ngplcdu-li-icon"
+        onClick={() => groupDetailDel(keyIndex)}
+      />
+    </li>
+  )
+);
+const SortableGroupDetailList = SortableContainer(
+  ({ groupDetailArr, groupDetailDel }) => (
+    <ul className="ngplc-detail-ul">
+      {!!groupDetailArr.length &&
+        groupDetailArr.map((val, index) => (
+          <SortableGroupDetal
+            key={val}
+            index={index}
+            keyIndex={index}
+            value={val}
+            groupDetailDel={groupDetailDel}
+          />
+        ))}
+    </ul>
+  )
+);
 export default class NewGroup extends PureComponent {
   state = {
     planName: "",
@@ -298,7 +475,8 @@ export default class NewGroup extends PureComponent {
     group.forEach((item, index) => {
       group[index].select = false;
     });
-    group.unshift({
+    group.push({
+      // group.unshift({
       select: true,
       check: false,
       popover: false,
@@ -527,6 +705,19 @@ export default class NewGroup extends PureComponent {
     });
   };
 
+  // 排序后的分组
+  onSortEnd = ({ oldIndex, newIndex }) => {
+    this.setState(({ groupArr }) => ({
+      groupArr: arrayMove(groupArr, oldIndex, newIndex)
+    }));
+  };
+
+  // 分组下的样品排序
+  onSortEndGroupDetail = ({ oldIndex, newIndex }) => {
+    this.setState(({ groupDetailArr }) => ({
+      groupDetailArr: arrayMove(groupDetailArr, oldIndex, newIndex)
+    }));
+  };
   render() {
     let {
       groupArr,
@@ -632,7 +823,19 @@ export default class NewGroup extends PureComponent {
             </div>
             <div className="ngp-left-content">
               <div className="ngpl-content-name">
-                <ul className="ngplc-name-ul">
+                <SortableList
+                  axis="y"
+                  distance={10}
+                  onSortEnd={this.onSortEnd}
+                  defaultInput={defaultInput}
+                  groupArr={groupArr}
+                  groupTabFn={this.groupTabFn}
+                  checkChange={this.checkChange}
+                  groupEdit={this.groupEdit}
+                  saveCancelName={this.saveCancelName}
+                  groudNameEdit={this.groudNameEdit}
+                />
+                {/* <ul className="ngplc-name-ul">
                   {!!groupArr.length &&
                     groupArr.map((item, index) => (
                       <li
@@ -704,10 +907,17 @@ export default class NewGroup extends PureComponent {
                         </Popover>
                       </li>
                     ))}
-                </ul>
+                </ul> */}
               </div>
               <div className="ngpl-content-detail">
-                <ul className="ngplc-detail-ul">
+                <SortableGroupDetailList
+                  axis="xy"
+                  distance={10}
+                  onSortEnd={this.onSortEndGroupDetail}
+                  groupDetailArr={groupDetailArr}
+                  groupDetailDel={this.groupDetailDel}
+                />
+                {/* <ul className="ngplc-detail-ul">
                   {!!groupDetailArr.length &&
                     groupDetailArr.map((val, index) => (
                       <li className="ngplcd-ul-li" key={val}>
@@ -719,7 +929,7 @@ export default class NewGroup extends PureComponent {
                         />
                       </li>
                     ))}
-                </ul>
+                </ul> */}
               </div>
             </div>
           </div>
