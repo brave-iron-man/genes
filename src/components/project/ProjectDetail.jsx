@@ -2,13 +2,14 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-06-30 11:43:08
+ * @Last Modified time: 2020-06-30 18:05:56
  */
 
 import React, { Component } from "react";
 import { Breadcrumb, Table, message, Popconfirm, Upload } from "antd";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import PreviewInfo from "../common/PreviewInfo";
+import $ from "jquery";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import manageApi from "../../fetch/manageApi";
@@ -195,7 +196,7 @@ export default class ProjectDetail extends Component {
     sample_info_file: "",
     analysisColumns: [], // 云分析表格columns
     analysisData: [], // 云分析表格data
-    project_state: "waiting", // 绘图、云分析状态
+    project_state: "failed", // 绘图、云分析状态
     image: "",
     getStatus: ""
   };

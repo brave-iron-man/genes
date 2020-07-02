@@ -2644,7 +2644,7 @@ class PcoaAnalysis extends Component {
     // let symbolRadius = {};
     let selectLeftArr = [];
     // let selectLeftSizeArr = [];
-    let { checkedArr, selected, iconSelectedArr, chartSet } = this.state;
+    let { checkedArr, selected, iconSelectedArr } = this.state;
     this.setState({
       loading: true
     });
@@ -2708,7 +2708,10 @@ class PcoaAnalysis extends Component {
               startIndex: 0,
               endIndex: 1,
               iconSelectedArr,
-              chartSet: { ...chartSetObj },
+              chartSet: {
+                ...chartSetObj,
+                selectValue: this.state.chartSet.selectValue
+              },
               themeSet: { ...themeSetObj },
               xAxisSet: { ...xAxisSetObj },
               yAxisSet: { ...yAxisSetObj },
@@ -2737,7 +2740,7 @@ class PcoaAnalysis extends Component {
                 reSet: false
               });
               if (type === "exist") {
-                if (chartSet.selectValue === "PCA") {
+                if (this.state.chartSet.selectValue === "PCA") {
                   if (!res.data.table.list) {
                     message.error("分组或样品数据不满足要求！");
                     return;
@@ -2751,7 +2754,7 @@ class PcoaAnalysis extends Component {
                     message.error("分组或样品数据不满足要求！");
                     return;
                   }
-                  if (this.state.taxaScore.length) {
+                  if (d3.select("#svg-scatter").empty()) {
                     this.drawScatter();
                   } else {
                     this.scatterUpdate();
