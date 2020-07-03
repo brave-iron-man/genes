@@ -10,6 +10,7 @@ import BackendContainer from "./containers/BackendContainer";
 import ChartOverviewContainer from "./containers/ChartOverviewContainer";
 import AnalysisContainer from "./containers/AnalysisContainer";
 import AnalysisProcessContainer from "./containers/AnalysisProcessContainer";
+import TranscriptomeProcessContainer from "./containers/TranscriptomeProcessContainer";
 import CloudClassromContainer from "./containers/CloudClassromContainer";
 import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
 import PrintPreview from "./components/analysisProcess/PrintPreview";
@@ -26,7 +27,7 @@ message.config({
 });
 
 // 页面刷新操作，防止store 数据丢失
-window.onbeforeunload = function() {
+window.onbeforeunload = function () {
   if (window.event === undefined) {
     return;
   } else {
@@ -57,6 +58,10 @@ class App extends Component {
             <Route
               path="/analysisProcess"
               component={AnalysisProcessContainer}
+            />
+            <Route
+              path="/transcriptomeProcess"
+              component={TranscriptomeProcessContainer}
             />
             <Route path="/analysis" component={AnalysisContainer} />
             <Route path="/backend" component={BackendContainer} />

@@ -1122,7 +1122,6 @@ class AbundanceGradeCurve extends Component {
                       ]}
                       radioChange={value => this.radioChange(value, "scale")}
                       isValue={true}
-                      isOtherStyle={true}
                     />
                     <RadioAnalysisComponent
                       labelName="数据处理"

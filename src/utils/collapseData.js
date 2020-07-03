@@ -591,3 +591,14 @@ export const differentialPathway_data = [
     }
   }
 ];
+
+export const common_data = [
+  {
+    title: "分析要求",
+    content: ""
+  },
+  {
+    title: "图表注解",
+    content: ""
+  }
+];
