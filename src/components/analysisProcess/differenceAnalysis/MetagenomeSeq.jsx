@@ -897,7 +897,10 @@ class MetagenomeSeq extends Component {
                             }
                           />
                         </div>
-                        <div className="modal-container modal-top-border">
+                        <div
+                          className="modal-container modal-top-border"
+                          style={{ marginTop: 0 }}
+                        >
                           <div
                             className="modal-title"
                             style={{ marginBottom: "10px", fontWeight: "700" }}

@@ -12,6 +12,7 @@ import {
 import { backendContext } from "./methodsContext";
 import api from "../fetch/fetch";
 import { handleFetchGet } from "../request/request";
+import { history } from "../App";
 import "../style/backendContainer";
 
 class BackendContainer extends Component {
@@ -54,6 +55,7 @@ class BackendContainer extends Component {
       this.setState({
         notify: false
       });
+      history.push("/backend/personWrap/securitySetWrap");
       // this.props.router.goBack();
     }
   };

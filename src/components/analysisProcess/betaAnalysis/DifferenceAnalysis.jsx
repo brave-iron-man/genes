@@ -1324,13 +1324,15 @@ class DifferenceAnalysis extends Component {
                             color_button={"color-button-chartSet"}
                             label_name="图表颜色"
                           />
-                          <SelectIconColumnComponent
-                            value={chartSet.fill_color}
-                            labelName="填充颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(value, "fill_color")
-                            }
-                          />
+                          <div style={{ marginTop: -6 }}>
+                            <SelectIconColumnComponent
+                              value={chartSet.fill_color}
+                              labelName="填充颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(value, "fill_color")
+                              }
+                            />
+                          </div>
                           <Transparency
                             {...{
                               min: 0,
@@ -1340,6 +1342,10 @@ class DifferenceAnalysis extends Component {
                               onChange: this.transparencyChange,
                               iconStyle: {
                                 marginLeft: 48
+                              },
+                              transparencyStyle: {
+                                marginTop: 10,
+                                marginBottom: 10
                               }
                             }}
                           />

@@ -1236,8 +1236,16 @@ class SequentialDenoising extends Component {
                             // bg_color={xAxisSet.x_title_color}
                             // color_button={"color-button-xAxis-title"}
                           />
-                          <div className="form-details">
-                            <span className="form-label">图表类型</span>
+                          <div
+                            className="form-details"
+                            style={{ paddingTop: 10, paddingBottom: 10 }}
+                          >
+                            <span
+                              className="form-label"
+                              style={{ position: "relative", top: -5 }}
+                            >
+                              图表类型
+                            </span>
                             <div className="form-element">
                               <SelectedIcon
                                 selectClick={this.selectClick}

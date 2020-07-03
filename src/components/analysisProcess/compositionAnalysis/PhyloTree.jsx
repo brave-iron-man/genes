@@ -1590,6 +1590,7 @@ class PhyloTree extends Component {
                                 marginLeft: 20
                               },
                               selectColpickStyle: {
+                                marginTop: 5,
                                 marginBottom: 25
                               }
                             }}
@@ -1610,6 +1611,10 @@ class PhyloTree extends Component {
                               },
                               inputStyle: {
                                 marginLeft: -3
+                              },
+                              inputAddonStyle: {
+                                marginTop: 24,
+                                marginBottom: 24
                               }
                             }}
                           />
@@ -1650,7 +1655,7 @@ class PhyloTree extends Component {
                                 }
                               ],
                               radioStyle: {
-                                marginTop: 15
+                                marginTop: 24
                               },
                               labelNameStyle: {
                                 fontWeight: 500,
@@ -2416,8 +2421,8 @@ class PhyloTree extends Component {
                               marginRight: 38
                             },
                             inputAddonStyle: {
-                              marginTop: 15,
-                              marginBottom: 15
+                              marginTop: 27,
+                              marginBottom: 27
                             }
                           }}
                         />

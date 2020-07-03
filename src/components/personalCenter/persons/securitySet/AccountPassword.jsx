@@ -37,7 +37,6 @@ export default class AccountPassword extends Component {
       success: true //允许调用接口
     };
   }
-
   componentWillUnmount() {
     // 清除定时器
     clearInterval(this.state.timer);

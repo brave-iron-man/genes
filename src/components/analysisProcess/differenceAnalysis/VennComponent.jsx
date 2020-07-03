@@ -1669,8 +1669,8 @@ class FlowerComponent extends Component {
                               disabled:
                                 chartSet.plot_mode === "flower" ? false : true,
                               transparencyStyle: {
-                                marginTop: 30,
-                                marginBottom: 15
+                                marginTop: 10,
+                                marginBottom: 11
                               }
                             }}
                           />
@@ -1725,7 +1725,7 @@ class FlowerComponent extends Component {
                                   "classSet"
                                 ),
                               selectStyle: {
-                                marginLeft: 34
+                                marginLeft: 62
                               },
                               selectContainer: {
                                 marginBottom: 30
@@ -1742,6 +1742,9 @@ class FlowerComponent extends Component {
                               selectArr: selectArr,
                               selectColpickStyle: {
                                 marginBottom: 30
+                              },
+                              selectBoxStyle: {
+                                marginLeft: 62
                               },
                               disabled:
                                 chartSet.plot_mode !== "flower" ? false : true,
@@ -1763,6 +1766,9 @@ class FlowerComponent extends Component {
                               colorBgValue: classSet.sampleBg_color,
                               selectValue: classSet.sampleBg,
                               selectArr: selectArr,
+                              selectBoxStyle: {
+                                marginLeft: 62
+                              },
                               disabled:
                                 chartSet.plot_mode !== "flower" ? false : true,
                               colorDisabled:

@@ -1051,6 +1051,10 @@ class TaxonomicTree extends Component {
                                   "chartSet",
                                   "top"
                                 ),
+                              inputAddonStyle: {
+                                marginTop: 15,
+                                marginBottom: 15
+                              },
                               inputStyle: {
                                 width: 219,
                                 marginLeft: 16
@@ -1102,7 +1106,7 @@ class TaxonomicTree extends Component {
                                 marginRight: 0
                               },
                               labelNameStyle: {
-                                marginRight: 44,
+                                marginRight: 30,
                                 fontWeight: "normal",
                                 color: "rgba(0, 0, 0, 0.6)",
                                 fontFamily: "PingFang SC"
@@ -1255,7 +1259,7 @@ class TaxonomicTree extends Component {
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
-                        <div style={{ marginBottom: 20 }}>
+                        <div style={{ marginTop: 15, marginBottom: 24 }}>
                           <InputAddonComponent
                             {...{
                               labelName: "标题1",

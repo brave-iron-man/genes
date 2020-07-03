@@ -1322,7 +1322,7 @@ class SpeciesClassification extends Component {
                           color: "rgba(0, 0, 0, 0.4)"
                         },
                         radioGroupSubStyle: {
-                          marginBottom: 25
+                          marginBottom: 10
                         },
                         radioGroupSubSpanStyle: {
                           verticalAlign: "middle"

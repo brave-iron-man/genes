@@ -1705,10 +1705,18 @@ class ColpickComponent extends Component {
             <div className="color-rgba">{colorRgb(bg_color)}</div>
             <div
               className="color-button"
-              id={color_button}
-              style={disabled ? { pointerEvents: "none" } : {}}
+              style={disabled ? { cursor: "not-allowed" } : {}}
             >
-              <img src={require("../../../image/color_template.png")} alt="" />
+              <div
+                // className="color-button"
+                id={color_button}
+                style={disabled ? { pointerEvents: "none" } : {}}
+              >
+                <img
+                  src={require("../../../image/color_template.png")}
+                  alt=""
+                />
+              </div>
             </div>
           </div>
         </div>

@@ -2629,6 +2629,9 @@ class FunctionalUnit extends Component {
                                 marginRight: 5,
                                 marginBottom: 15
                               },
+                              checkedStyle: {
+                                marginLeft: 33
+                              },
                               checkboxChartChange: this.checkboxChartChange
                             }}
                           />
@@ -2730,7 +2733,7 @@ class FunctionalUnit extends Component {
                               disabled: chartType === "one" ? true : false,
                               onChange: this.transparencyChange,
                               iconStyle: {
-                                marginLeft: 10
+                                marginLeft: 19
                               },
                               transparencyStyle: {
                                 marginTop: 30,

@@ -1195,6 +1195,9 @@ class Hclust extends Component {
                               ),
                             selectStyle: {
                               marginLeft: 62
+                            },
+                            selectContainer: {
+                              marginBottom: 16
                             }
                           }}
                         />
@@ -1333,6 +1336,10 @@ class Hclust extends Component {
                             },
                             selectRightStyle: {
                               fontWeight: "normal"
+                            },
+                            selectContainer: {
+                              marginTop: 10,
+                              marginBottom: 15
                             }
                           }}
                         />
@@ -1397,6 +1404,10 @@ class Hclust extends Component {
                             },
                             selectRightStyle: {
                               fontWeight: "normal"
+                            },
+                            selectContainer: {
+                              marginTop: 10,
+                              marginBottom: 15
                             }
                           }}
                         />

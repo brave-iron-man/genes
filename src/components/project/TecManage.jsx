@@ -525,6 +525,7 @@ export default class TecMange extends Component {
   // 搜索
   searchChange = e => {
     let value = e.target.value.replace(/\s/g, "");
+    if (value.length > 32) return;
     this.setState({
       update: true,
       content: value,

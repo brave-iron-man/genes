@@ -98,7 +98,7 @@ export default class AmendInfo extends Component {
     handleFetchPatch(api.modify, params)
       .then(res => {
         if (res.data.code === 2000) {
-          message.success("信息修改成功", 3, () => {
+          message.success("信息修改成功", 1, () => {
             history.push("/backend/personWrap/basicInfo");
           });
         } else {

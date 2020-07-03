@@ -950,7 +950,10 @@ class AlphaIndex extends Component {
                       }}
                     />
                     <div className="element-detail">
-                      <span className="form-content-label checkbox-group-label">
+                      <span
+                        className="form-content-label checkbox-group-label"
+                        style={{ verticalAlign: 15 }}
+                      >
                         指数选择
                       </span>
                       <Checkbox.Group
@@ -958,7 +961,7 @@ class AlphaIndex extends Component {
                         disabled={false}
                         value={checkGroup}
                         onChange={this.onCheckBoxGroupChange}
-                        className="check-box-group-detail"
+                        className="check-box-group-detail check-box-group-label"
                       />
                     </div>
                     <div

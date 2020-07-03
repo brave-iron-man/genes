@@ -2785,7 +2785,7 @@ class PcoaAnalysis extends Component {
                                 marginLeft: 20
                               },
                               transparencyStyle: {
-                                marginTop: 30,
+                                marginTop: 15,
                                 marginBottom: 15
                               }
                             }}
@@ -2843,7 +2843,7 @@ class PcoaAnalysis extends Component {
                                 color: "rgba(0, 0, 0, 0.6)"
                               },
                               radioGroupStyle: {
-                                marginLeft: 29,
+                                marginLeft: 38,
                                 fontWeight: "normal"
                               },
                               radioGroupSubSpanStyle: {
