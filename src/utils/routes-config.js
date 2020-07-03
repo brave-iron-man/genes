@@ -545,6 +545,358 @@ const AnalysisProcessRoutes = [
   }
 ];
 
+const TranscriptomeProcessRoutes = [
+  {
+    path: "/transcriptomeOverview",
+    name: "项目概况",
+    key: "transcriptomeOverview",
+    icon: "icon-project-overview",
+    selected: false
+  },
+  {
+    path: "/rawDataQC",
+    name: "原始数据处理与质控",
+    key: "rawDataQC",
+    icon: "icon-dna",
+    childRoutes: [
+      {
+        path: "/rawDataIntroduce",
+        name: "分析介绍",
+        key: "rawDataIntroduce",
+        selected: false
+      },
+      {
+        path: "/rawSummary",
+        name: "数据整理",
+        key: "rawSummary",
+        selected: false
+      },
+      {
+        path: "/cleanSummary",
+        name: "数据过滤",
+        key: "cleanSummary",
+        selected: false
+      },
+      {
+        path: "/perBaseQuality",
+        name: "碱基质量分布",
+        key: "perBaseQuality",
+        selected: false
+      },
+      {
+        path: "/perBaseSeqContent",
+        name: "碱基含量分布",
+        key: "perBaseSeqContent",
+        selected: false
+      },
+      {
+        path: "/perSeqQuality",
+        name: "Reads平均质量分布",
+        key: "perSeqQuality",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/mapStat",
+    name: "比对分析",
+    key: "mapStat",
+    icon: "icon-dna",
+    childRoutes: [
+      {
+        path: "/mapStatIntroduce",
+        name: "分析介绍",
+        key: "mapStatIntroduce",
+        selected: false
+      },
+      {
+        path: "/mapSummary",
+        name: "比对结果统计",
+        key: "mapSummary",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/mapQC",
+    name: "比对结果质控",
+    key: "mapQC",
+    icon: "icon-dna",
+    childRoutes: [
+      {
+        path: "/mapQCIntroduce",
+        name: "分析介绍",
+        key: "mapQCIntroduce",
+        selected: false
+      },
+      {
+        path: "/geneBodyCoverage",
+        name: "基因覆盖均一度",
+        key: "geneBodyCoverage",
+        selected: false
+      },
+      {
+        path: "/saturation",
+        name: "饱和度分析",
+        key: "saturation",
+        selected: false
+      },
+      {
+        path: "/readDistribution",
+        name: "比对区域分布统计",
+        key: "readDistribution",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/expressionAnalysis",
+    name: "表达量分析",
+    key: "expressionAnalysis",
+    icon: "icon-dna",
+    childRoutes: [
+      {
+        path: "/expressionIntroduce",
+        name: "分析介绍",
+        key: "expressionIntroduce",
+        selected: false
+      },
+      {
+        path: "/expression",
+        name: "表达量分析",
+        key: "expression",
+        selected: false
+      },
+      {
+        path: "/fpkmDistribution",
+        name: "表达量区间统计",
+        key: "fpkmDistribution",
+        selected: false
+      },
+      {
+        path: "/geneBiotypeStat",
+        name: "样本已知基因类型分布",
+        key: "geneBiotypeStat",
+        selected: false
+      },
+      {
+        path: "/fpkmDensity",
+        name: "FPKM密度分布",
+        key: "fpkmDensity",
+        selected: false
+      },
+      {
+        path: "/correlation",
+        name: "相关性分析",
+        key: "correlation",
+        selected: false
+      },
+      {
+        path: "/PCA",
+        name: "PCA分析",
+        key: "PCA",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/diffExpAnalysis",
+    name: "表达差异分析",
+    key: "diffExpAnalysis",
+    icon: "icon-dna",
+    childRoutes: [
+      {
+        path: "/diffExpIntroduce",
+        name: "分析介绍",
+        key: "diffExpIntroduce",
+        selected: false
+      },
+      {
+        path: "/diffExp",
+        name: "差异表达分析",
+        key: "diffExp",
+        selected: false
+      },
+      {
+        path: "/diffStats",
+        name: "差异表达结果统计",
+        key: "diffStats",
+        selected: false
+      },
+      {
+        path: "/volcano",
+        name: "火山图",
+        key: "volcano",
+        selected: false
+      },
+      {
+        path: "/heatmap",
+        name: "聚类分析",
+        key: "heatmap",
+        selected: false
+      },
+      {
+        path: "/trend",
+        name: "趋势分析",
+        key: "trend",
+        selected: false
+      },
+      {
+        path: "/groupDiffVeen",
+        name: "差异基因韦恩图",
+        key: "groupDiffVeen",
+        selected: false
+      },
+      {
+        path: "/genomeCircos",
+        name: "基因组圈图",
+        key: "genomeCircos",
+        selected: false
+      },
+      {
+        path: "/PPI",
+        name: "蛋白网络互作分析",
+        key: "PPI",
+        selected: false
+      },
+      {
+        path: "/exonDEXSeq",
+        name: "外显子差异分析",
+        key: "exonDEXSeq",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/enrichment",
+    name: "富集分析",
+    key: "enrichment",
+    icon: "icon-dna",
+    childRoutes: [
+      {
+        path: "/enrichmentIntroduce",
+        name: "分析介绍",
+        key: "enrichmentIntroduce",
+        selected: false
+      },
+      {
+        path: "/goEnrichment",
+        name: "GO富集分析",
+        key: "goEnrichment",
+        selected: false
+      },
+      {
+        path: "/keggEnrichment",
+        name: "KEGG富集分析",
+        key: "keggEnrichment",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/structure",
+    name: "结构分析",
+    key: "structure",
+    icon: "icon-dna",
+    childRoutes: [
+      {
+        path: "/structureIntroduce",
+        name: "分析介绍",
+        key: "structureIntroduce",
+        selected: false
+      },
+      {
+        path: "/transcript",
+        name: "转录本拼接",
+        key: "transcript",
+        selected: false
+      },
+      {
+        path: "/newTranscript",
+        name: "新转录本分析",
+        key: "newTranscript",
+        selected: false
+      },
+      {
+        path: "/UTR",
+        name: "UTR优化分析",
+        key: "UTR",
+        selected: false
+      },
+      {
+        path: "/diffAS",
+        name: "差异可变剪切分析",
+        key: "diffAS",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/variantions",
+    name: "变异检测",
+    key: "variantions",
+    icon: "icon-dna",
+    childRoutes: [
+      {
+        path: "/variantionsIntroduce",
+        name: "分析介绍",
+        key: "variantionsIntroduce",
+        selected: false
+      },
+      {
+        path: "/SNP",
+        name: "SNP",
+        key: "SNP",
+        selected: false
+      },
+      {
+        path: "/InDel",
+        name: "InDel",
+        key: "InDel",
+        selected: false
+      },
+      {
+        path: "/annovar",
+        name: "Annovar注释",
+        key: "annovar",
+        selected: false
+      },
+      {
+        path: "/variantionStat",
+        name: "突变类型统计",
+        key: "variantionStat",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/tf",
+    name: "转录因子分析",
+    key: "tf",
+    icon: "icon-dna",
+    childRoutes: [
+      {
+        path: "/tfIntroduce",
+        name: "分析介绍",
+        key: "tfIntroduce",
+        selected: false
+      },
+      {
+        path: "/tfDistribution",
+        name: "转录因子家族分布",
+        key: "tfDistribution",
+        selected: false
+      },
+      {
+        path: "/diffExpTf",
+        name: "差异表达转录因子分布",
+        key: "diffExpTf",
+        selected: false
+      }
+    ]
+  }
+];
+
 const projectManageRoutes = [
   {
     path: "/overview",
@@ -666,6 +1018,7 @@ export {
   backendRoutes,
   AnalysisRoutes,
   AnalysisProcessRoutes,
+  TranscriptomeProcessRoutes,
   backendRoutesManage,
   projectManageRoutes,
   projectManageOperateRoutes,

@@ -1604,7 +1604,6 @@ class ClassificationAnalysis extends Component {
                       ]}
                       radioChange={value => this.radioChange(value, "process")}
                       isValue={true}
-                      isOtherStyle={true}
                     />
                   </div>
                 </div>
