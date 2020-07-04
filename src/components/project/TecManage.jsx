@@ -369,10 +369,12 @@ export default class TecMange extends Component {
                     //     : "pointer"
                   }}
                 >
-                  <IconFontSymbol icon="icon-select_file" />
+                  <IconFontSymbol icon="icon-f_new" />
                 </a>
               </Tooltip>
-              <span className="vertical">|</span>
+              <span className="vertical" style={{ margin: "0 10px" }}>
+                |
+              </span>
               <Popconfirm
                 placement="top"
                 title="是否通过审核？"

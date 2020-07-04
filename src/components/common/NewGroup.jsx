@@ -665,6 +665,7 @@ export default class NewGroup extends PureComponent {
 
   // 确认
   sure = () => {
+    let arr = [];
     let params = {
       info: {}
     };
@@ -685,15 +686,20 @@ export default class NewGroup extends PureComponent {
       );
       return;
     }
-    params.tname = planName;
+    // params.tname = planName;
     group.forEach((item, i) => {
       item.arr.forEach((val, j) => {
         params.info[val] = group[i].value;
       });
+      arr.push({
+        [item.value]: item.arr
+      });
     });
     handleFetchPostJson(api.new_treat, {
       project_id: this.props.project_id,
-      group_info: params
+      group_info: params,
+      tname: planName,
+      seq_info: arr
     }).then(res => {
       if (res && res.data.code === 2000) {
         this.props.createPlan();
@@ -820,6 +826,7 @@ export default class NewGroup extends PureComponent {
           <div className="ng-pool-left">
             <div className="ngp-left-title">
               <span className="ngpl-title-txt">分组池</span>
+              <span>(*拖动分组或样品进行排序)</span>
             </div>
             <div className="ngp-left-content">
               <div className="ngpl-content-name">

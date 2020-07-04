@@ -1391,7 +1391,9 @@ export default class Barplot extends PureComponent {
                   </div>
                   {/* 图注位置 */}
                   <div className="legend">
-                    <div className="legend-item1">图注位置</div>
+                    <div className="legend-item1" style={{ marginRight: 30 }}>
+                      图注位置
+                    </div>
                     <div className="legend-item2">
                       {/* <Radio.Group>  */}
                       <Radio.Group

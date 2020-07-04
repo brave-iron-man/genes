@@ -140,21 +140,33 @@ class BackendNav extends Component {
               this.state.login ? "" : " hide"
             }`}
           >
-            <Popover placement="bottom" content={<div>项目中心</div>}>
-              <a
+            {/* <Popover placement="bottom" content={<div>项目中心</div>}> */}
+            <a
+              style={{
+                position: "relative",
+                zIndex: 9999,
+                marginRight: 20,
+                cursor: "pointer"
+              }}
+              href="/project/overview"
+              target="_blank"
+              // onClick={() => history.push("/project/overview")}
+            >
+              <IconFont
+                icon="icon-project"
+                style={{ color: "rgba(255, 255, 255, 0.8)" }}
+              />
+              <span
                 style={{
-                  position: "relative",
-                  zIndex: 9999,
-                  marginRight: 30,
-                  cursor: "pointer"
+                  verticalAlign: "1px",
+                  marginLeft: 5,
+                  color: "rgba(255, 255, 255, 0.8)"
                 }}
-                href="/project/overview"
-                target="_blank"
-                // onClick={() => history.push("/project/overview")}
               >
-                <IconFont icon="icon-project1" style={{ color: "#fff" }} />
-              </a>
-            </Popover>
+                项目中心
+              </span>
+            </a>
+            {/* </Popover> */}
             <div
               className={`bn-login${
                 (this.props.userInfo && this.props.userInfo.avatar) ||

@@ -6,6 +6,90 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "15615326",
+      "name": "save",
+      "font_class": "save1",
+      "unicode": "e72e",
+      "unicode_decimal": 59182
+    },
+    {
+      "icon_id": "15615327",
+      "name": "sort",
+      "font_class": "sort",
+      "unicode": "e72f",
+      "unicode_decimal": 59183
+    },
+    {
+      "icon_id": "15606330",
+      "name": "g_pie_chart",
+      "font_class": "g_pie_chart",
+      "unicode": "e72b",
+      "unicode_decimal": 59179
+    },
+    {
+      "icon_id": "15606360",
+      "name": "g_3d_pie_chart",
+      "font_class": "g_3d_pie_chart",
+      "unicode": "e72c",
+      "unicode_decimal": 59180
+    },
+    {
+      "icon_id": "15606361",
+      "name": "g_circular_graph",
+      "font_class": "g_circular_graph1",
+      "unicode": "e72d",
+      "unicode_decimal": 59181
+    },
+    {
+      "icon_id": "15604209",
+      "name": "circular_graph",
+      "font_class": "circular_graph1",
+      "unicode": "e724",
+      "unicode_decimal": 59172
+    },
+    {
+      "icon_id": "15604210",
+      "name": "3d_pie_chart",
+      "font_class": "3d_pie_chart",
+      "unicode": "e725",
+      "unicode_decimal": 59173
+    },
+    {
+      "icon_id": "15604211",
+      "name": "pie_chart",
+      "font_class": "pie_chart",
+      "unicode": "e726",
+      "unicode_decimal": 59174
+    },
+    {
+      "icon_id": "15604212",
+      "name": "g_horizontal_bar_graph",
+      "font_class": "g_horizontal_bar_graph",
+      "unicode": "e727",
+      "unicode_decimal": 59175
+    },
+    {
+      "icon_id": "15604213",
+      "name": "g_vertical_bar_graph",
+      "font_class": "g_vertical_bar_graph",
+      "unicode": "e728",
+      "unicode_decimal": 59176
+    },
+    {
+      "icon_id": "15604214",
+      "name": "horizontal_bar_graph",
+      "font_class": "horizontal_bar_graph",
+      "unicode": "e729",
+      "unicode_decimal": 59177
+    },
+    {
+      "icon_id": "15604215",
+      "name": "vertical_bar_graph",
+      "font_class": "vertical_bar_graph",
+      "unicode": "e72a",
+      "unicode_decimal": 59178
+    },
+    {
       "icon_id": "15526397",
       "name": "click_tv",
       "font_class": "click_tv",
