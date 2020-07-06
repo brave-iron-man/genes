@@ -1058,7 +1058,7 @@ class LEfSe extends Component {
         }
       };
       if (Number(lda) > Number(chartSet_first.lda)) {
-        message.warning("此处lda阈值必须大于等于分析设置中的lda");
+        message.warning("此处LDA阈值必须大于等于分析设置中的LDA阈值");
         return false;
       }
     } else {
@@ -1071,7 +1071,7 @@ class LEfSe extends Component {
         }
       };
       if (Number(lda) > Number(chartSet_second.lda)) {
-        message.warning("此处lda阈值必须大于等于分析设置中的lda");
+        message.warning("此处LDA阈值必须大于等于分析设置中的LDA阈值");
         return false;
       }
     }
