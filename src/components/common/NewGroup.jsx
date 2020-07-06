@@ -720,9 +720,14 @@ export default class NewGroup extends PureComponent {
 
   // 分组下的样品排序
   onSortEndGroupDetail = ({ oldIndex, newIndex }) => {
-    this.setState(({ groupDetailArr }) => ({
-      groupDetailArr: arrayMove(groupDetailArr, oldIndex, newIndex)
-    }));
+    let { groupArr, groupDetailArr } = this.state;
+    let groupDetailMoveArr = arrayMove(groupDetailArr, oldIndex, newIndex);
+    let index = groupArr.findIndex((item, index) => item.select === true);
+    groupArr[index].arr = groupDetailMoveArr;
+    this.setState({
+      groupArr,
+      groupDetailArr: groupDetailMoveArr
+    });
   };
   render() {
     let {

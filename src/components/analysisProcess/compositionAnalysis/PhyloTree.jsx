@@ -376,6 +376,7 @@ class PhyloTree extends Component {
       }
       if (name === "bar_type") {
         if (value === "自定义") {
+          chartSet.bar_type = "none";
           chartSet.bar_fil = "#000000";
         } else if (value === "abund") {
           chartSet.bar_fil = "first_color";
@@ -396,7 +397,9 @@ class PhyloTree extends Component {
       //   }
       // } else {
       // }
-      chartSet[name] = value;
+      if (name !== "bar_type") {
+        chartSet[name] = value;
+      }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     } else if (obj_name === "legendSet") {
