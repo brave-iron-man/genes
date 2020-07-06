@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "15732846",
+      "name": "proceed",
+      "font_class": "proceed",
+      "unicode": "e730",
+      "unicode_decimal": 59184
+    },
+    {
       "icon_id": "15615326",
       "name": "save",
       "font_class": "save1",

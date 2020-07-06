@@ -653,7 +653,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -734,7 +734,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -951,7 +951,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1034,7 +1034,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1098,7 +1098,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1175,7 +1175,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1286,7 +1286,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1397,7 +1397,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1475,7 +1475,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1543,7 +1543,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1623,7 +1623,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1717,7 +1717,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1784,7 +1784,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1854,7 +1854,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -1941,7 +1941,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2014,7 +2014,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2081,7 +2081,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2157,7 +2157,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2230,7 +2230,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2334,7 +2334,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2422,7 +2422,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2515,7 +2515,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2587,7 +2587,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2656,7 +2656,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2718,7 +2718,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2790,7 +2790,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -2994,7 +2994,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -3059,7 +3059,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -3150,7 +3150,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>
@@ -3218,7 +3218,7 @@ class PrintPreview extends React.Component {
                         }}
                       >
                         <IconFont
-                          icon="icon-add_group"
+                          icon="icon-proceed"
                           style={icon_style_title}
                         />
                       </span>

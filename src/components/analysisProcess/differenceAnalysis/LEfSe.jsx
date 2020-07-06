@@ -35,6 +35,8 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
+import { number } from "echarts/lib/export";
+import { NumberSet } from "../../common/plotCommon/SetComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -678,6 +680,8 @@ class LEfSe extends Component {
       legendSet_second,
       isDisplay
     } = this.state;
+    chartSet_first["lda"] = lda;
+    chartSet_second["lda"] = lda;
     let arr1 = [],
       arr2 = [];
     if (resultArr1 !== undefined) {
@@ -1018,7 +1022,8 @@ class LEfSe extends Component {
       legendSet_second,
       project_id,
       recordValue,
-      selectValue
+      selectValue,
+      lda
     } = this.state;
 
     const chartSetBack_up_second = { ...chartSet_second };
@@ -1052,6 +1057,10 @@ class LEfSe extends Component {
           branch_plot: branch_plot
         }
       };
+      if (Number(lda) > Number(chartSet_first.lda)) {
+        message.warning("此处lda阈值必须大于等于分析设置中的lda");
+        return false;
+      }
     } else {
       params = {
         project_id: project_id,
@@ -1061,6 +1070,10 @@ class LEfSe extends Component {
           bar_plot: bar_plot
         }
       };
+      if (Number(lda) > Number(chartSet_second.lda)) {
+        message.warning("此处lda阈值必须大于等于分析设置中的lda");
+        return false;
+      }
     }
 
     handleFetchPostJson("imdiv/lefse_plot/", params).then(res => {
