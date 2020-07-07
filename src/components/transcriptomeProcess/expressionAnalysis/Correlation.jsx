@@ -1,10 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import { Tabs, Icon, Collapse, Checkbox } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import { removeColPickMethod } from "../../../utils/tableMethods";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
+import { SelectIconComponent } from "../../common/analysisCommon/FormComponent";
 import { common_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -13,13 +17,214 @@ class Correlation extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1"
+      activeKey: "1",
+      chartSet: {
+        color_name: "first_color",
+        add_grid: true,
+        frame: true
+      },
+      themeSet: {
+        main_title: "",
+        main_title_font: "Arial",
+        main_title_size: "12",
+        main_title_color: "#000000",
+        subtitle_font: "Arial",
+        subtitle_size: "12",
+        subtitle_color: "#000000"
+      },
+      xAxisSet: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_size: "12",
+        x_title_color: "#000000",
+        x_text_size: "12",
+        x_text_font: "Arial",
+        x_text_rotate: "90",
+        x_text_color: "#000000"
+      },
+      yAxisSet: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: "12",
+        y_title_color: "#000000",
+        y_text_size: "12",
+        y_text_font: "Arial",
+        y_text_color: "#000000"
+      },
+      legendSet: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: "12",
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: "12",
+        legend_text_color: "#000000"
+      }
     };
   }
 
   componentDidMount() {}
 
+  selectChartChange = (value, obj_name, name) => {
+    this.state[obj_name][name] = value;
+  };
+
+  onChangeCheck = (value, name) => {
+    let { chartSet } = this.state;
+    chartSet[name] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+  };
+
+  inputChartChange = (value, obj_name, name) => {
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    if (obj_name === "themeSet") {
+      themeSet[name] = value;
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+    } else {
+      yAxisSet[name] = value;
+    }
+  };
+
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    if (obj_name === "themeSet") {
+      if (style === "title") {
+        if (type === "font") {
+          themeSet["main_title_font"] = value;
+        } else {
+          themeSet["main_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          themeSet["subtitle_font"] = value;
+        } else {
+          themeSet["subtitle_size"] = value;
+        }
+      }
+    } else if (obj_name === "xAxisSet") {
+      if (type === "font") {
+        xAxisSet["x_text_font"] = value;
+      } else {
+        xAxisSet["x_text_size"] = value;
+      }
+    } else if (obj_name === "yAxisSet") {
+      if (type === "font") {
+        yAxisSet["y_text_font"] = value;
+      } else {
+        yAxisSet["y_text_size"] = value;
+      }
+    } else {
+      if (style === "title") {
+        if (type === "font") {
+          legendSet["legend_title_font"] = value;
+        } else {
+          legendSet["legend_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          legendSet["legend_text_font"] = value;
+        } else {
+          legendSet["legend_text_size"] = value;
+        }
+      }
+    }
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          themeSet[name] = `#${hex}`;
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
+        } else if (obj_name === "yAxisSet") {
+          yAxisSet[name] = `#${hex}`;
+        } else {
+          legendSet[name] = `#${hex}`;
+        }
+        this.setState({
+          themeSet: themeSet,
+          xAxisSet: xAxisSet,
+          yAxisSet: yAxisSet,
+          legendSet: legendSet
+        });
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button",
+          "themeSet",
+          "main_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-sub-button",
+          "themeSet",
+          "subtitle_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxis-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+      if (key.includes("legendSet")) {
+        this.setState({}, () => {
+          this.bindColpickMethods(
+            "#color-button-legend-title",
+            "legendSet",
+            "legend_title_color"
+          );
+          this.bindColpickMethods(
+            "#color-button-legend-text",
+            "legendSet",
+            "legend_text_color"
+          );
+        });
+      }
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxis-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxis-text",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
+  };
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
+
   render() {
+    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -94,7 +299,7 @@ class Correlation extends Component {
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
-                    // onChange={this.collapseChange}
+                    onChange={this.collapseChange}
                   >
                     <Panel
                       header="全局设置"
@@ -102,7 +307,44 @@ class Correlation extends Component {
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
-                        <div className="adjustment-form-container"></div>
+                        <div className="adjustment-form-container">
+                          <SelectIconComponent
+                            value={chartSet.color_name}
+                            labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name"
+                              )
+                            }
+                          />
+
+                          <div className="form-details">
+                            <span className="form-label">图表样式</span>
+                            <div className="form-element">
+                              <Checkbox
+                                onChange={e =>
+                                  this.onChangeCheck(
+                                    e.target.checked,
+                                    "add_grid"
+                                  )
+                                }
+                                checked={chartSet.add_grid}
+                              >
+                                添加网格线
+                              </Checkbox>
+                              <Checkbox
+                                onChange={e =>
+                                  this.onChangeCheck(e.target.checked, "frame")
+                                }
+                                checked={chartSet.frame}
+                              >
+                                显示边框
+                              </Checkbox>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </Panel>
                     <Panel
@@ -110,45 +352,191 @@ class Correlation extends Component {
                       key="themeSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="主标题样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "themeSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="副标题样式"
+                          bg_color={themeSet.subtitle_color}
+                          color_button={"color-sub-button"}
+                          fontsizeValue={themeSet.subtitle_size}
+                          fontValue={themeSet.subtitle_font}
+                          type="tag"
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "themeSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
                     </Panel>
                     <Panel
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          }
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxis-text"}
+                          type="tag"
+                          isRotate={true}
+                          rotateValue={xAxisSet.x_text_rotate}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "tag"
+                            );
+                          }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "xAxisSet",
+                              "x_text_rotate"
+                            )
+                          }
+                        />
+                      </div>
                     </Panel>
                     <Panel
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          }
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={yAxisSet.y_text_color}
+                          color_button={"color-button-yAxis-text"}
+                          type="tag"
+                          rotateValue={yAxisSet.y_text_rotate}
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
                     </Panel>
                     <Panel
                       header="图例设置"
                       key="legendSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={legendSet.legend_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title"
+                            )
+                          }
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.legend_text_color}
+                          color_button={"color-button-legend-text"}
+                          type="tag"
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

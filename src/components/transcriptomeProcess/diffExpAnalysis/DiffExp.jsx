@@ -94,9 +94,10 @@ class DiffExp extends Component {
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
-                    // onChange={this.collapseChange}
+                    onChange={this.collapseChange}
                   >
                     <Panel
+                      disabled
                       header="全局设置"
                       key="chartSet"
                       style={customPanelStyle}
@@ -106,6 +107,7 @@ class DiffExp extends Component {
                       </div>
                     </Panel>
                     <Panel
+                      disabled
                       header="主标题设置"
                       key="themeSet"
                       style={customPanelStyle}
@@ -113,6 +115,7 @@ class DiffExp extends Component {
                       <div className="chart-adjustment-detail"></div>
                     </Panel>
                     <Panel
+                      disabled
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
@@ -120,6 +123,7 @@ class DiffExp extends Component {
                       <div className="chart-adjustment-detail"></div>
                     </Panel>
                     <Panel
+                      disabled
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
@@ -127,6 +131,7 @@ class DiffExp extends Component {
                       <div className="chart-adjustment-detail"></div>
                     </Panel>
                     <Panel
+                      disabled
                       header="图例设置"
                       key="legendSet"
                       style={customPanelStyle}
@@ -135,20 +140,6 @@ class DiffExp extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>
