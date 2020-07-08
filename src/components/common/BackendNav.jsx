@@ -150,17 +150,18 @@ class BackendNav extends Component {
               }}
               href="/project/overview"
               target="_blank"
+              className="bn-flex-project"
               // onClick={() => history.push("/project/overview")}
             >
               <IconFont
                 icon="icon-project"
-                style={{ color: "rgba(255, 255, 255, 0.8)" }}
+                // style={{ color: "rgba(255, 255, 255, 0.8)" }}
               />
               <span
                 style={{
                   verticalAlign: "1px",
-                  marginLeft: 5,
-                  color: "rgba(255, 255, 255, 0.8)"
+                  marginLeft: 5
+                  // color: "rgba(255, 255, 255, 0.8)"
                 }}
               >
                 项目中心

@@ -163,20 +163,19 @@ class HomeNav extends React.Component {
               }}
               href="/project/overview"
               target="_blank"
+              className={`${isColor ? " h-login-project" : ""}`}
               // onClick={() => history.push("/project/overview")}
             >
               <IconFont
                 icon="icon-project"
-                iconClass={`hl-popover-icon${
-                  isColor ? " hl-popover-icon-active" : ""
-                }`}
+                iconClass={`${isColor ? "" : " hl-popover-icon"}`}
               />
               <span
                 style={{
-                  color: "rgba(255, 255, 255, 0.8)",
                   marginLeft: 5,
                   verticalAlign: "1px"
                 }}
+                className={`${isColor ? "" : " hl-Popover-txt"}`}
               >
                 项目中心
               </span>

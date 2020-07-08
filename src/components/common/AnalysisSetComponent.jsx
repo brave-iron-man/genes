@@ -6,7 +6,6 @@ import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
 import { groupTranform } from "../../utils/utils";
 import "../../style/analysisSetComponent";
-import { async } from "q";
 // const flex = {
 //   display: "flex",
 //   justifyContent: "space-between",
@@ -156,18 +155,20 @@ export default class AnalysisSetComponent extends PureComponent {
 
   // 选择分组方案
   planSelect = value => {
+    console.log(value);
     // if (value !== "newgroup" && value !== "download") {
     let obj = this.state.planOrigin.filter(
       (item, index) => Object.keys(item)[0] === value
     );
+    let arr = groupTranform(obj[0]);
     this.setState({
       planValue: value,
-      groupArr: groupTranform(obj[0])
+      groupArr: arr
     });
     this.props.saveAnalysisSet({
       set: "none",
       treat: value,
-      arr: groupTranform(obj[0])
+      arr
     });
     // }
   };
@@ -209,6 +210,38 @@ export default class AnalysisSetComponent extends PureComponent {
       treat: this.state.planValue
     });
   };
+
+  // 删除分组
+  delGroup = (tname, bool, index) => {
+    if (bool) return;
+    let { groupArr, planValue, planArr, planOrigin } = this.state;
+    handleFetchPostJson(processApi.del_treat, {
+      project_id: this.props.project_id,
+      tname
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          message.success("删除成功！");
+          if (planValue === tname) {
+            planValue = Object.keys(planOrigin[0])[0];
+            groupArr = groupTranform(planOrigin[0]);
+          }
+          planOrigin = planOrigin.filter(
+            (item, i) => Object.keys(item)[0] !== tname
+          );
+          planArr.splice(index, 1);
+          this.setState({
+            planArr,
+            planValue,
+            groupArr,
+            planOrigin
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
   render() {
     let {
       link,
@@ -231,7 +264,32 @@ export default class AnalysisSetComponent extends PureComponent {
               {!!planArr.length &&
                 planArr.map((value, index) => (
                   <Select.Option value={value} key={value}>
-                    {value}
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between"
+                      }}
+                    >
+                      <span>{value}</span>
+
+                      <Icon
+                        type="delete"
+                        className="ascsc-select-del"
+                        onClick={e => {
+                          e.stopPropagation();
+                          this.delGroup(
+                            value,
+                            index === planArr.length - 1,
+                            index
+                          );
+                        }}
+                        style={{
+                          cursor: "pointer",
+                          color:
+                            index === planArr.length - 1 ? "#ccc" : "#53a9ff"
+                        }}
+                      />
+                    </div>
                   </Select.Option>
                 ))}
               {/* {defaultArr.map((item, index) => (
