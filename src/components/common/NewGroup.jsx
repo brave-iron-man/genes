@@ -430,7 +430,7 @@ export default class NewGroup extends PureComponent {
       return;
     }
     if (type === "planAdd") {
-      if (planRe.test(e.target.value)) {
+      if (groupRe.test(e.target.value)) {
         if (this.props.plan.indexOf(e.target.value) !== -1) {
           params.planNameErr = "分组方案已存在！";
         } else {
