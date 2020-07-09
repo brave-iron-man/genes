@@ -223,20 +223,6 @@ class DiffStats extends Component {
           "x_text_color"
         );
       });
-      if (key.includes("legendSet")) {
-        this.setState({}, () => {
-          this.bindColpickMethods(
-            "#color-button-legend-title",
-            "legendSet",
-            "legend_title_color"
-          );
-          this.bindColpickMethods(
-            "#color-button-legend-text",
-            "legendSet",
-            "legend_text_color"
-          );
-        });
-      }
     }
     if (key.includes("yAxisSet")) {
       this.setState({}, () => {
@@ -249,6 +235,21 @@ class DiffStats extends Component {
           "#color-button-yAxis-text",
           "yAxisSet",
           "y_text_color"
+        );
+      });
+    }
+
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-legend-title",
+          "legendSet",
+          "legend_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "legend_text_color"
         );
       });
     }
