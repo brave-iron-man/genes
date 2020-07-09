@@ -251,6 +251,8 @@ export default class AnalysisSetComponent extends PureComponent {
       visible,
       planOrigin
     } = this.state;
+    const { delHide } = this.props;
+    console.log(this.props);
     return (
       <div className="analysis-set-component">
         <div className="as-component-scheme">
@@ -274,7 +276,7 @@ export default class AnalysisSetComponent extends PureComponent {
 
                       <Icon
                         type="delete"
-                        className="ascsc-select-del"
+                        className={`ascsc-select-del${delHide ? " hide" : ""}`}
                         onClick={e => {
                           e.stopPropagation();
                           this.delGroup(
