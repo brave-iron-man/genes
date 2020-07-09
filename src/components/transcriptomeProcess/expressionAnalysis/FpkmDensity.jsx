@@ -17,7 +17,6 @@ import TranscriptomeHeaderComponent from "../../common/analysisCommon/Transcript
 import { handleFetchPostJson } from "../../../request/request";
 import dataSource from "./fpkmDensityData";
 import $ from "jquery";
-import { attr } from "highcharts";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;

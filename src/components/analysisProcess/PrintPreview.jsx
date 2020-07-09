@@ -1165,7 +1165,7 @@ class PrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="second_node_four"
                     >
-                      PhyloTree可视化展示
+                      进化树图
                       <span
                         onClick={() => {
                           this.directTo(
@@ -1249,7 +1249,7 @@ class PrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="second_node_five"
                     >
-                      Krona交互示展示
+                      Krona物种组成图
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
