@@ -671,12 +671,12 @@ const titleData = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "PhyloTree可视化展示",
+        title: "进化树图",
         key: "second_node_four",
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "Krona交互示展示",
+        title: "Krona物种组成图",
         key: "second_node_five",
         color: "rgba(0, 0, 0, 0.6)"
       }
