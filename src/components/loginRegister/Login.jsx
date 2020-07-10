@@ -192,6 +192,7 @@ class Login extends Component {
             pVal: "用户名或密码错误"
           });
         } else {
+          this.statisticsActive();
           localStorage.setItem("userName", res.data.username);
           // this.spaceFn();
           if (this.state.checked) {
@@ -260,6 +261,7 @@ class Login extends Component {
             tVal: "登陆失败"
           });
         } else {
+          this.statisticsActive();
           // this.spaceFn();
           localStorage.setItem("userName", res.data.username);
         }
@@ -325,6 +327,13 @@ class Login extends Component {
   // 统计文件大小
   spaceFn = () => {
     handleFetchGet("user/used_space/")
+      .then(res => {})
+      .catch(err => {});
+  };
+
+  // 统计登录量
+  statisticsActive = () => {
+    handleFetchPostJson(api.statistics_active)
       .then(res => {})
       .catch(err => {});
   };

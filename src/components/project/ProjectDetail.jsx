@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-07-02 14:27:51
+ * @Last Modified time: 2020-07-09 18:46:29
  */
 
 import React, { Component } from "react";
@@ -1122,7 +1122,7 @@ export default class ProjectDetail extends Component {
           <img
             src={require("../../image/analysis_img.png")}
             className={`center-img${
-              this.blankType === "technique" ||
+              this.blankType ||
               (state && !state.img && state.type === "technique")
                 ? " show"
                 : " hide"
