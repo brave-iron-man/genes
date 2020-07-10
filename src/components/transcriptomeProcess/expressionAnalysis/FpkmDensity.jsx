@@ -44,7 +44,7 @@ class FpkmDensity extends Component {
       isFold: false,
       chartSet: {
         color_name: "first_color",
-        add_grid: true,
+        add_grid: false,
         frame: true
       },
       themeSet: {
@@ -154,15 +154,9 @@ class FpkmDensity extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.setState(
-          {
-            width: clientWidth * 0.95,
-            height: clientHeight * 0.78
-          },
-          () => {
-            this.createFpkm();
-          }
-        );
+        this.state.width = clientWidth * 0.95;
+        this.state.height = clientHeight * 0.78;
+        this.createFpkm();
       }
     }
   };
@@ -212,10 +206,18 @@ class FpkmDensity extends Component {
     const yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([-(max_y * 0.1), max_y + max_y * 0.1]);
+      .domain([-(max_y * 0.05), max_y + max_y * 0.1]);
 
-    const xAxis = d3.axisBottom(xScale).ticks(6).tickSizeOuter(0);
-    const yAxis = d3.axisLeft(yScale).ticks(6).tickSizeOuter(0);
+    const xAxis = d3
+      .axisBottom(xScale)
+      .ticks(6)
+      .tickSizeInner(7)
+      .tickSize(chartSet.add_grid ? -height + margin.top + margin.bottom : 5);
+
+    const yAxis = d3
+      .axisLeft(yScale)
+      .ticks(6)
+      .tickSize(chartSet.add_grid ? -width + margin.left + margin.right : 5);
     svg
       .append("g")
       .attr("transform", `translate(0,${height - margin.bottom})`)
@@ -444,6 +446,7 @@ class FpkmDensity extends Component {
     this.setState({
       chartSet: chartSet
     });
+    this.createFpkm();
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -810,14 +813,14 @@ class FpkmDensity extends Component {
                               >
                                 添加网格线
                               </Checkbox>
-                              <Checkbox
+                              {/* <Checkbox
                                 onChange={e =>
                                   this.onChangeCheck(e.target.checked, "frame")
                                 }
                                 checked={chartSet.frame}
                               >
                                 显示边框
-                              </Checkbox>
+                              </Checkbox> */}
                             </div>
                           </div>
                         </div>
