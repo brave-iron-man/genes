@@ -252,7 +252,6 @@ export default class AnalysisSetComponent extends PureComponent {
       planOrigin
     } = this.state;
     const { delHide } = this.props;
-    console.log(this.props);
     return (
       <div className="analysis-set-component">
         <div className="as-component-scheme">
@@ -277,18 +276,19 @@ export default class AnalysisSetComponent extends PureComponent {
                       <Icon
                         type="delete"
                         className={`ascsc-select-del${delHide ? " hide" : ""}`}
-                        onClick={e => {
-                          e.stopPropagation();
-                          this.delGroup(
-                            value,
-                            index === planArr.length - 1,
-                            index
-                          );
-                        }}
+                        // onClick={e => {
+                        //   e.stopPropagation();
+                        //   this.delGroup(
+                        //     value,
+                        //     index === planArr.length - 1,
+                        //     index
+                        //   );
+                        // }}
                         style={{
                           cursor: "pointer",
-                          color:
-                            index === planArr.length - 1 ? "#ccc" : "#53a9ff"
+                          color: "#ccc"
+                          // color:
+                          //   index === planArr.length - 1 ? "#ccc" : "#53a9ff"
                         }}
                       />
                     </div>
