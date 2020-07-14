@@ -122,9 +122,9 @@ class Correlation extends Component {
   componentDidMount() {
     window.addEventListener("resize", () => {
       if (this.state.isFold) {
-        this.resizeChange(0.035);
+        this.resizeChange(0.045);
       } else {
-        this.resizeChange(0.03);
+        this.resizeChange(0.06);
       }
     });
 
@@ -164,9 +164,9 @@ class Correlation extends Component {
       },
       () => {
         if (this.state.isFold) {
-          this.resizeChange(0.035);
+          this.resizeChange(0.045);
         } else {
-          this.resizeChange(0.03);
+          this.resizeChange(0.06);
         }
       }
     );
@@ -177,9 +177,9 @@ class Correlation extends Component {
       isFold: value
     });
     if (value) {
-      this.resizeChange(0.035);
+      this.resizeChange(0.045);
     } else {
-      this.resizeChange(0.03);
+      this.resizeChange(0.06);
     }
   };
 
@@ -190,20 +190,14 @@ class Correlation extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.right = this.state.max_length * 10 + 100;
-        this.setState(
-          {
-            width: Number.parseInt(
-              clientWidth * gride * xLines.length + margin.left + margin.right
-            ),
-            height: Number.parseInt(
-              clientWidth * gride * yLines.length + margin.top + margin.bottom
-            ),
-            gridSize: Number.parseInt(clientWidth * gride)
-          },
-          () => {
-            this.drawChart();
-          }
+        this.state.width = Number.parseInt(
+          clientWidth * gride * xLines.length + margin.left + margin.right
         );
+        this.state.height = Number.parseInt(
+          clientWidth * gride * yLines.length + margin.top + margin.bottom
+        );
+        this.state.gridSize = Number.parseInt(clientWidth * gride);
+        this.drawChart();
       }
     }
   };
@@ -622,93 +616,228 @@ class Correlation extends Component {
       return a.value - b.value;
     });
 
-    svg
+    const rect_container = svg
       .append("g")
       .attr("class", "rect-container")
-      .attr("transform", `translate(${margin.left},${margin.top})`)
-      .selectAll(".rect")
-      .data(heatMapData)
-      .enter()
-      .append("rect")
-      .attr("class", d => {
-        return `xLines${Number.parseInt(
-          xLines.indexOf(d.hour) * gridSize + toRight
-        )} yLines${Number.parseInt(
-          yLines.indexOf(d.day) * gridSize + toBottom
-        )} rect-details-item`;
-      })
-      .attr("x", d => {
-        return Number.parseInt(xLines.indexOf(d.hour) * gridSize + toRight);
-      })
-      .attr("y", d => {
-        return Number.parseInt(yLines.indexOf(d.day) * gridSize + toBottom);
-      })
-      .attr("id", d => {
-        return d.value;
-      })
-      .attr("width", gridSize)
-      .attr("height", gridSize)
-      .style("cursor", "pointer")
-      .on("mouseover", function (e) {
-        d3.selectAll(
-          `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
-        ).style("opacity", "0.4");
-        d3.selectAll(
-          `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
-        ).style("opacity", "0.4");
-        d3.select(".tips-content")
-          .style("display", "block")
-          .style(
-            "left",
-            (xLines.indexOf(e.hour) + 1) * gridSize +
-              toRight +
-              margin.left +
-              offsetX +
-              "px"
-          )
-          .style(
-            "top",
-            (yLines.indexOf(e.day) + 1) * gridSize +
-              toBottom +
-              margin.top +
-              "px"
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    for (let i = 0; i < heatMapData.length; i++) {
+      const rect_details = rect_container
+        .append("g")
+        .attr("class", "rect-details")
+        .attr(
+          "hour_length",
+          `${xLines.indexOf(heatMapData[i].hour) * gridSize + toRight}`
+        )
+        .attr(
+          "day_length",
+          `${yLines.indexOf(heatMapData[i].day) * gridSize + toBottom}`
+        )
+        .attr("hour", `${heatMapData[i].hour}`)
+        .attr("day", `${heatMapData[i].day}`)
+        .attr("value", heatMapData[i].value)
+        .on("mouseover", function () {
+          let self = d3.select(this);
+          const hour = self.attr("hour"),
+            day = self.attr("day"),
+            value = self.attr("value"),
+            hour_length = Number.parseInt(self.attr("hour_length")),
+            day_length = Number.parseInt(self.attr("day_length"));
+
+          d3.selectAll(`.xLines${hour_length}`).style("opacity", "0.4");
+          d3.selectAll(`.yLines${day_length}`).style("opacity", "0.4");
+
+          d3.select(".tips-content")
+            .style("display", "block")
+            .style(
+              "left",
+              (xLines.indexOf(hour) + 1) * gridSize +
+                toRight +
+                margin.left +
+                offsetX +
+                "px"
+            )
+            .style(
+              "top",
+              (yLines.indexOf(day) + 1) * gridSize +
+                toBottom +
+                margin.top +
+                "px"
+            );
+          d3.select(".data-tips").text(day);
+          d3.select(".hour-tips").text(
+            that.state.renameArr[xLines.indexOf(hour)]
           );
-        d3.select(".data-tips").text(e.day);
-        d3.select(".hour-tips").text(
-          that.state.renameArr[xLines.indexOf(e.hour)]
-        );
-        d3.select(".value-tips").text(e.value);
-        d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
-        d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
-      })
-      .on("mouseout", function (e) {
-        d3.select(".tips-content").style("display", "none");
-        d3.selectAll(
-          `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
-        ).style("opacity", "1");
-        d3.selectAll(
-          `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
-        ).style("opacity", "1");
+          d3.select(".value-tips").text(value);
+          d3.select(`.x-${stripscript(hour)}`).attr("fill", "red");
+          d3.select(`.y-${stripscript(day)}`).attr("fill", "red");
+        })
+        .on("mouseout", function () {
+          let self = d3.select(this);
+          const hour_length = Number.parseInt(self.attr("hour_length")),
+            day_length = Number.parseInt(self.attr("day_length")),
+            hour = self.attr("hour"),
+            day = self.attr("day");
 
-        !that.state.xSelectedArr.includes(e.hour) &&
-          d3
-            .selectAll(`.x-${stripscript(e.hour)}`)
-            .attr("fill", xAxisSet.x_text_color);
+          d3.select(".tips-content").style("display", "none");
+          d3.selectAll(`.xLines${hour_length}`).style("opacity", "1");
+          d3.selectAll(`.yLines${day_length}`).style("opacity", "1");
 
-        !that.state.ySelectedArr.includes(e.day) &&
-          d3
-            .selectAll(`.y-${stripscript(e.day)}`)
-            .attr("fill", yAxisSet.y_text_color);
-      })
-      .style("fill", d => {
-        return colorScale(d.value);
-      })
-      .style("stroke", "#fefefe")
-      .style("stroke-width", chartSet.type === "1" ? "0.7px" : "0px")
-      .style("opacity", 0.2)
-      .transition()
-      .duration(1500)
-      .style("opacity", 1);
+          !that.state.xSelectedArr.includes(hour) &&
+            d3.selectAll(`.x-${stripscript(hour)}`).attr("fill", "black");
+
+          !that.state.ySelectedArr.includes(day) &&
+            d3.selectAll(`.y-${stripscript(day)}`).attr("fill", "black");
+        });
+
+      rect_details
+        .append("rect")
+        .attr(
+          "class",
+          `xLines${Number.parseInt(
+            xLines.indexOf(heatMapData[i].hour) * gridSize + toRight
+          )} yLines${Number.parseInt(
+            yLines.indexOf(heatMapData[i].day) * gridSize + toBottom
+          )}`
+        )
+        .attr(
+          "x",
+          Number.parseInt(
+            xLines.indexOf(heatMapData[i].hour) * gridSize + toRight
+          )
+        )
+        .attr(
+          "y",
+          Number.parseInt(
+            yLines.indexOf(heatMapData[i].day) * gridSize + toBottom
+          )
+        )
+        .attr("id", heatMapData[i].value)
+        .attr("width", gridSize)
+        .attr("height", gridSize)
+        .style("cursor", "pointer")
+        .style("fill", colorScale(heatMapData[i].value))
+        .style("stroke", "#fefefe")
+        .style("stroke-width", chartSet.type === "1" ? "0.7px" : "0px")
+        .style("opacity", 0.2)
+        .transition()
+        .duration(1500)
+        .style("opacity", 1);
+
+      rect_details
+        .append("text")
+        .attr(
+          "x",
+          Number.parseInt(
+            xLines.indexOf(heatMapData[i].hour) * gridSize +
+              toRight +
+              gridSize / 2
+          )
+        )
+        .attr(
+          "y",
+          Number.parseInt(
+            yLines.indexOf(heatMapData[i].day) * gridSize +
+              toBottom +
+              gridSize / 2 +
+              5
+          )
+        )
+        .text(heatMapData[i].value.toFixed(4))
+        .attr("text-anchor", "middle")
+        .attr("cursor", "pointer")
+        .attr("fill", "#000000")
+        .attr("font-family", "Arial")
+        .attr("font-size", "10px");
+    }
+
+    // svg
+    //   .append("g")
+    //   .attr("class", "rect-container")
+    //   .attr("transform", `translate(${margin.left},${margin.top})`)
+    //   .selectAll(".rect")
+    //   .data(heatMapData)
+    //   .enter()
+    //   .append("rect")
+    //   .attr("class", d => {
+    //     return `xLines${Number.parseInt(
+    //       xLines.indexOf(d.hour) * gridSize + toRight
+    //     )} yLines${Number.parseInt(
+    //       yLines.indexOf(d.day) * gridSize + toBottom
+    //     )} rect-details-item`;
+    //   })
+    //   .attr("x", d => {
+    //     return Number.parseInt(xLines.indexOf(d.hour) * gridSize + toRight);
+    //   })
+    //   .attr("y", d => {
+    //     return Number.parseInt(yLines.indexOf(d.day) * gridSize + toBottom);
+    //   })
+    //   .attr("id", d => {
+    //     return d.value;
+    //   })
+    //   .attr("width", gridSize)
+    //   .attr("height", gridSize)
+    //   .style("cursor", "pointer")
+    //   .on("mouseover", function (e) {
+    //     d3.selectAll(
+    //       `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
+    //     ).style("opacity", "0.4");
+    //     d3.selectAll(
+    //       `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
+    //     ).style("opacity", "0.4");
+    //     d3.select(".tips-content")
+    //       .style("display", "block")
+    //       .style(
+    //         "left",
+    //         (xLines.indexOf(e.hour) + 1) * gridSize +
+    //           toRight +
+    //           margin.left +
+    //           offsetX +
+    //           "px"
+    //       )
+    //       .style(
+    //         "top",
+    //         (yLines.indexOf(e.day) + 1) * gridSize +
+    //           toBottom +
+    //           margin.top +
+    //           "px"
+    //       );
+    //     d3.select(".data-tips").text(e.day);
+    //     d3.select(".hour-tips").text(
+    //       that.state.renameArr[xLines.indexOf(e.hour)]
+    //     );
+    //     d3.select(".value-tips").text(e.value);
+    //     d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
+    //     d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
+    //   })
+    //   .on("mouseout", function (e) {
+    //     d3.select(".tips-content").style("display", "none");
+    //     d3.selectAll(
+    //       `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
+    //     ).style("opacity", "1");
+    //     d3.selectAll(
+    //       `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
+    //     ).style("opacity", "1");
+
+    //     !that.state.xSelectedArr.includes(e.hour) &&
+    //       d3
+    //         .selectAll(`.x-${stripscript(e.hour)}`)
+    //         .attr("fill", xAxisSet.x_text_color);
+
+    //     !that.state.ySelectedArr.includes(e.day) &&
+    //       d3
+    //         .selectAll(`.y-${stripscript(e.day)}`)
+    //         .attr("fill", yAxisSet.y_text_color);
+    //   })
+    //   .style("fill", d => {
+    //     return colorScale(d.value);
+    //   })
+    //   .style("stroke", "#fefefe")
+    //   .style("stroke-width", chartSet.type === "1" ? "0.7px" : "0px")
+    //   .style("opacity", 0.2)
+    //   .transition()
+    //   .duration(1500)
+    //   .style("opacity", 1);
 
     const legend_container = svg
       .append("g")
