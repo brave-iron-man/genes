@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-07-14 18:29:40
+ * @Last Modified time: 2020-07-14 18:51:17
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -167,7 +167,5 @@ export default {
   share: "imdiv/share/", // 分享项目
   share_list: "imdiv/share_list/", // 用户共享项目列表
   del_share: "imdiv/del_share/", // 用户删除共享项目
-  shared_project: "imdiv/shared_project/", // 用户获取单个分享项目信息
-
   statistics_active: "/user/active/" // 统计用户登录量
 };

@@ -84,6 +84,7 @@ export default {
   level_table: "imdiv/level_table/", // 1.3节添加分类水平总表下载链接
   inner_project: "micdiv/inner_project/", // 用户单个内部项目信息获取
   del_treat: "imdiv/del_treat/", // 删除treat
+  shared_project: "imdiv/shared_project/", // 用户获取单个分享项目信息
   /*
 
 

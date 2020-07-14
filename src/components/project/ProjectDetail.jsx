@@ -2,14 +2,13 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-07-14 18:37:05
+ * @Last Modified time: 2020-07-14 18:47:38
  */
 
 import React, { Component } from "react";
 import { Breadcrumb, Table, message, Popconfirm, Upload } from "antd";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import PreviewInfo from "../common/PreviewInfo";
-import $ from "jquery";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import manageApi from "../../fetch/manageApi";
@@ -31,7 +30,8 @@ const breadcrumbType = {
   plot: ["项目概况", "云图汇", "项目详情"],
   analysis: ["项目概况", "云分析", "分析详情"],
   inner: ["项目概况", "云分析", "分析详情"],
-  technique: ["项目概况", "云分析", "分析详情"]
+  technique: ["项目概况", "云分析", "分析详情"],
+  common: ["项目概况", "云分析", "分析详情"]
 };
 
 const typeArr = ["analysis", "technique", "inner"];
@@ -44,6 +44,9 @@ const goObj = {
     history.push("/project/projectList/listAnalysis");
   },
   inner: () => {
+    history.push("/project/projectList/listAnalysis");
+  },
+  common: () => {
     history.push("/project/projectList/listAnalysis");
   },
   technique: () => {
@@ -211,7 +214,7 @@ export default class ProjectDetail extends Component {
       });
     }
     if (this.blankType && this.blankProjectId) {
-      if (this.blankType === "inner") {
+      if (this.blankType !== "technique") {
         this.innerProject(this.blankProjectId);
       } else if (this.blankType === "technique") {
         this.supProject(this.blankProjectId);
@@ -231,8 +234,8 @@ export default class ProjectDetail extends Component {
       this.projectInfoTec();
       this.projectAnalysisFile();
     } else if (
-      this.blankType === "inner" ||
-      (state && state.type === "inner")
+      this.blankType !== "technique" ||
+      (state && (state.type === "inner" || state.type === "common"))
     ) {
       this.commonDatafile();
       this.userInner();
@@ -1070,7 +1073,6 @@ export default class ProjectDetail extends Component {
       project_state
     } = this.state;
     let { state } = this.props.location;
-    console.log(state);
     // 监听checkbox变化
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
@@ -1151,7 +1153,11 @@ export default class ProjectDetail extends Component {
           </div>
           {this.blankType === "inner" ||
           this.blankType === "technique" ||
-          (state && (state.type === "technique" || state.type === "inner")) ? (
+          this.blankType === "commone" ||
+          (state &&
+            (state.type === "common" ||
+              state.type === "technique" ||
+              state.type === "inner")) ? (
             <div
               onClick={this.resultPreviewTec}
               className={`center-item3${

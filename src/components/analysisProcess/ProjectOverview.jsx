@@ -163,6 +163,8 @@ class ProjectOverview extends Component {
         ? api.project_info
         : store.getState().paramData.param_data.type === "inner"
         ? api.user_inner
+        : store.getState().paramData.param_data.type === "common"
+        ? processApi.shared_project
         : processApi.projectOverviewApi,
       param
     ).then(res => {
@@ -178,16 +180,26 @@ class ProjectOverview extends Component {
           para_info = res.data.para_info,
           project_info = res.data.project_info,
           sample_file_content = res.data.sample_data.sample_file_content || [];
-        first_data[0]["detail"] = project_info.project_id;
+        first_data[0]["detail"] =
+          project_info.project_id || project_info.analysis_project_id;
         first_data[1]["detail"] = project_info.contract_id;
         first_data[2]["detail"] = project_info.iproject_id;
-        first_data[3]["detail"] = project_info.project_name;
-        first_data[4]["detail"] = project_info.project_class;
-        first_data[5]["detail"] = project_info.project_description;
+        first_data[3]["detail"] =
+          project_info.project_name || project_info.analysis_project_name;
+        first_data[4]["detail"] =
+          project_info.project_class || project_info.analysis_project_class;
+        first_data[5]["detail"] =
+          project_info.project_description ||
+          project_info.analysis_project_description;
         first_data[6]["detail"] = project_info.project_type;
-        first_data[7]["detail"] = project_info.project_endtime
-          ? formatDate(new Date(project_info.project_endtime))
-          : "--";
+        first_data[7]["detail"] =
+          project_info.project_endtime || project_info.share_time
+            ? formatDate(
+                new Date(
+                  project_info.project_endtime || project_info.share_time
+                )
+              )
+            : "--";
         third_data[0]["detail"] =
           para_info.forward_primer !== ""
             ? `F:${para_info.forward_primer} R:${para_info.reverse_primer}`

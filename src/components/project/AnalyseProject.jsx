@@ -858,7 +858,8 @@ export default class AnalyseProject extends Component {
     history.push({
       pathname: "/project/projectList/detail",
       state: {
-        type: type === "common" ? "inner" : type,
+        type,
+        // type: type === "common" ? "inner" : type,
         // type: this.state.tab ? "inner" : "analysis",
         project_id: val.analysis_project_id,
         dataSource: val.analysis_project_datasource,
