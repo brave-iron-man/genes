@@ -267,7 +267,8 @@ export default class NewGroup extends PureComponent {
     sampleArr: [],
     sampleOrigin: [],
     recordArr: ["origin", ...this.props.plan],
-    recordValue: "origin"
+    recordValue: "origin",
+    createBool: false
   };
 
   componentDidMount() {
@@ -663,6 +664,25 @@ export default class NewGroup extends PureComponent {
     });
   };
 
+  // 排序后的分组
+  onSortEnd = ({ oldIndex, newIndex }) => {
+    this.setState(({ groupArr }) => ({
+      groupArr: arrayMove(groupArr, oldIndex, newIndex)
+    }));
+  };
+
+  // 分组下的样品排序
+  onSortEndGroupDetail = ({ oldIndex, newIndex }) => {
+    let { groupArr, groupDetailArr } = this.state;
+    let groupDetailMoveArr = arrayMove(groupDetailArr, oldIndex, newIndex);
+    let index = groupArr.findIndex((item, index) => item.select === true);
+    groupArr[index].arr = groupDetailMoveArr;
+    this.setState({
+      groupArr,
+      groupDetailArr: groupDetailMoveArr
+    });
+  };
+
   // 确认
   sure = () => {
     let arr = [];
@@ -686,6 +706,7 @@ export default class NewGroup extends PureComponent {
       );
       return;
     }
+    if (this.state.createBool) return;
     // params.tname = planName;
     group.forEach((item, i) => {
       item.arr.forEach((val, j) => {
@@ -700,35 +721,26 @@ export default class NewGroup extends PureComponent {
       group_info: params,
       tname: planName,
       seq_info: arr
-    }).then(res => {
-      if (res && res.data.code === 2000) {
-        this.props.createPlan();
-        this.props.showNewGroup();
-        message.success(res.data.message);
-      } else {
-        message.error(res.data.message);
-      }
-    });
+    })
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          this.setState({
+            createBool: true
+          });
+          message.success(res.data.message, 0.5, () => {
+            this.props.createPlan();
+            this.props.showNewGroup();
+          });
+        } else {
+          message.error(res.data.message);
+          this.setState({
+            createBool: false
+          });
+        }
+      })
+      .catch(err => {});
   };
 
-  // 排序后的分组
-  onSortEnd = ({ oldIndex, newIndex }) => {
-    this.setState(({ groupArr }) => ({
-      groupArr: arrayMove(groupArr, oldIndex, newIndex)
-    }));
-  };
-
-  // 分组下的样品排序
-  onSortEndGroupDetail = ({ oldIndex, newIndex }) => {
-    let { groupArr, groupDetailArr } = this.state;
-    let groupDetailMoveArr = arrayMove(groupDetailArr, oldIndex, newIndex);
-    let index = groupArr.findIndex((item, index) => item.select === true);
-    groupArr[index].arr = groupDetailMoveArr;
-    this.setState({
-      groupArr,
-      groupDetailArr: groupDetailMoveArr
-    });
-  };
   render() {
     let {
       groupArr,
