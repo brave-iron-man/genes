@@ -959,6 +959,7 @@ export default class AnalyseProject extends Component {
     });
     handleFetchGet(api.share_list)
       .then(({ data }) => {
+        console.log(data);
         this.processShareData(data);
       })
       .catch(err => {

@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-07-09 18:46:29
+ * @Last Modified time: 2020-07-14 18:37:05
  */
 
 import React, { Component } from "react";
@@ -1070,6 +1070,7 @@ export default class ProjectDetail extends Component {
       project_state
     } = this.state;
     let { state } = this.props.location;
+    console.log(state);
     // 监听checkbox变化
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
