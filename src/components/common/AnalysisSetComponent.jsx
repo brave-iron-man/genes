@@ -276,14 +276,14 @@ export default class AnalysisSetComponent extends PureComponent {
                       <Icon
                         type="delete"
                         className={`ascsc-select-del${delHide ? " hide" : ""}`}
-                        // onClick={e => {
-                        //   e.stopPropagation();
-                        //   this.delGroup(
-                        //     value,
-                        //     index === planArr.length - 1,
-                        //     index
-                        //   );
-                        // }}
+                        onClick={e => {
+                          e.stopPropagation();
+                          // this.delGroup(
+                          //   value,
+                          //   index === planArr.length - 1,
+                          //   index
+                          // );
+                        }}
                         style={{
                           cursor: "pointer",
                           color: "#ccc"
