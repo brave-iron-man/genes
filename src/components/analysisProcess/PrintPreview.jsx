@@ -134,6 +134,8 @@ class PrintPreview extends React.Component {
         ? api.project_info
         : this.state.type === "inner"
         ? api.user_inner
+        : this.state.type === "common"
+        ? processApi.shared_project
         : processApi.projectOverviewApi,
       { project_id: this.state.project_id, type: this.state.type }
     ).then(res => {
