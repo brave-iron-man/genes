@@ -1360,10 +1360,10 @@ class LEfSe extends Component {
                       labelName="比较策略"
                       radioValue={method}
                       radioList={[
-                        { value: "0", name: "all-against-all" },
+                        { value: "0", name: "one-against-all" },
                         {
                           value: "1",
-                          name: "one-against-all"
+                          name: "all-against-all"
                         }
                       ]}
                       radioChange={value => {
