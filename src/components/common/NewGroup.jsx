@@ -727,10 +727,9 @@ export default class NewGroup extends PureComponent {
           this.setState({
             createBool: true
           });
-          message.success(res.data.message, 0.5, () => {
-            this.props.createPlan();
-            this.props.showNewGroup();
-          });
+          message.success(res.data.message);
+          this.props.createPlan();
+          this.props.showNewGroup();
         } else {
           message.error(res.data.message);
           this.setState({
