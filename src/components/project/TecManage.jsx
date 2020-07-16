@@ -69,6 +69,13 @@ const dataStatus = state => {
   }
   return color;
 };
+
+const releaseState = {
+  释放成功: "success-color",
+  待释放: "waiting",
+  释放中: "ongoing",
+  释放失败: "fail-color"
+};
 const columns = [
   {
     title: "项目编号",
@@ -148,6 +155,10 @@ const columns = [
     sorter: true
   },
   {
+    title: "释放状态",
+    dataIndex: "release_state"
+  },
+  {
     title: "运营备注",
     dataIndex: "operator_note"
   },
@@ -206,6 +217,7 @@ const plainOptions = [
   "拷贝结束时间",
   "文件大小",
   "审核状态",
+  "释放状态",
   "运营备注",
   "技术备注"
 ];
@@ -239,6 +251,7 @@ const transformExcel = params => {
         "copy_end_time",
         "file_size",
         "check_state",
+        "release_state",
         "operator_note",
         "tech_note"
       ],
@@ -340,6 +353,11 @@ export default class TecMange extends Component {
               {item.check_state}
             </span>
           ),
+          release_state: (
+            <span className={`${releaseState[item.release_state]}`}>
+              {item.release_state}
+            </span>
+          ),
           operator_note: item.operator_note ? item.operator_note : "--",
           tech_note: item.tech_note ? item.tech_note : "--",
           operate: (
@@ -352,6 +370,7 @@ export default class TecMange extends Component {
                     //   item.data_state === "拷贝中"
                     // )
                     //   return;
+                    if (item.release_state === "释放成功") return;
                     this.setState({
                       tablevisible: true,
                       contract_id: item.contract_id,
@@ -361,7 +380,10 @@ export default class TecMange extends Component {
                   }}
                   style={{
                     verticalAlign: -1,
-                    cursor: "pointer"
+                    cursor:
+                      item.release_state === "释放成功"
+                        ? "not-allowed"
+                        : "pointer"
                     // cursor:
                     //   item.data_state === "拷贝成功" ||
                     //   item.data_state === "拷贝中"
