@@ -19,6 +19,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import $ from "jquery";
+import dataSource from "./diffStatsData";
 Exporting(Highcharts);
 
 const { TabPane } = Tabs;
@@ -41,14 +42,24 @@ const exportArr = [
 
 const iconSelectedArr = [
   {
-    icon: "icon-single_horizontal_histogram",
-    iconActive: "icon-single_histogram",
+    icon: "icon-g_histogram",
+    iconActive: "icon-histogram",
     name: "垂直柱状图"
   },
   {
-    icon: "icon-g_single_horizontal_histogram",
-    iconActive: "icon-g_single_histogram",
+    icon: "icon-g_cluster",
+    iconActive: "icon-cluster",
     name: "水平柱状图"
+  },
+  {
+    icon: "icon-g_accumulation",
+    iconActive: "icon-accumulation",
+    name: "垂直堆积柱状图"
+  },
+  {
+    icon: "icon-g_percentage_accumulation",
+    iconActive: "icon-percentage_accumulation",
+    name: "水平堆积柱状图"
   }
 ];
 
@@ -57,8 +68,8 @@ class DiffStats extends Component {
     super(props);
     this.state = {
       activeKey: "1",
-      selected: [true, false],
-      selectedValue: ["v", "h"],
+      selected: [true, false, false, false],
+      selectedValue: ["v", "h", "v", "h"],
       chartSet: {
         color_name: "first_color",
         type: "v",
@@ -102,13 +113,56 @@ class DiffStats extends Component {
       },
       width: 0,
       height: 0,
-      isFold: false
+      isFold: false,
+      categories: [],
+      categories_other: [],
+      series: [],
+      series_other: [],
+      chart_type: true
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.resizeChange();
+    const plot_data = dataSource.plot_data;
+    let categories = [],
+      series = [],
+      categories_other = [],
+      series_other = [];
+    categories = Object.keys(plot_data);
+    let first_key = categories[0];
+    for (let key in plot_data[first_key]) {
+      let obj = {};
+      obj["name"] = key;
+      obj["data"] = [];
+      for (let keys in plot_data) {
+        obj["data"].push(plot_data[keys][key]);
+      }
+      series.push(obj);
+      categories_other.push(key);
+    }
+
+    categories.forEach(item => {
+      let obj = {};
+      obj["name"] = item;
+      obj["data"] = [];
+      for (let key in plot_data[item]) {
+        obj["data"].push(plot_data[item][key]);
+      }
+      series_other.push(obj);
+    });
+
+    this.setState(
+      {
+        categories: categories,
+        categories_other: categories_other,
+        series: series,
+        series_other: series_other
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   }
 
   resizeChange = () => {
@@ -137,7 +191,18 @@ class DiffStats extends Component {
   };
 
   drawDiffStats = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      categories,
+      categories_other,
+      series,
+      series_other,
+      chart_type
+    } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
       chart: {
         type: "column",
@@ -157,13 +222,7 @@ class DiffStats extends Component {
         }
       },
       xAxis: {
-        categories: [
-          "GroupA_vs_GroupB",
-          "GroupA_vs_GroupC",
-          "GroupA_vs_GroupD",
-          "GroupB_vs_GroupC",
-          "GroupC_vs_GroupD"
-        ],
+        categories: chart_type ? categories : categories_other,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -227,6 +286,9 @@ class DiffStats extends Component {
             }
           },
           pointPadding: 0
+        },
+        series: {
+          stacking: chart_type ? null : "normal"
         }
       },
       legend: {
@@ -253,16 +315,7 @@ class DiffStats extends Component {
           fontFamily: legendSet.legend_text_font
         }
       },
-      series: [
-        {
-          name: "up",
-          data: [100, 600, 635, 436, 401]
-        },
-        {
-          name: "down",
-          data: [300, 500, 907, 408, 360]
-        }
-      ]
+      series: chart_type ? series : series_other
     });
   };
 
@@ -353,15 +406,16 @@ class DiffStats extends Component {
     }
     selected[index] = true;
     chartSet["type"] = selectedValue[selected.indexOf(true)];
-    this.setState({
-      selected,
-      chartSet
-    });
-    this.diffStatsCharts.update({
-      chart: {
-        inverted: index ? true : false
+    this.setState(
+      {
+        selected,
+        chartSet,
+        chart_type: index === 0 || index === 1 ? true : false
+      },
+      () => {
+        this.drawDiffStats();
       }
-    });
+    );
   };
 
   inputChartChange = (value, obj_name, name) => {
