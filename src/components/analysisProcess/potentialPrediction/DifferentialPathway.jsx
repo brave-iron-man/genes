@@ -1153,9 +1153,9 @@ class DifferentialPathway extends Component {
       message.warn("物种数目不能为空");
       return;
     }
-    this.setState({
-      updateing: true
-    });
+    // this.setState({
+    //   updateing: true
+    // });
 
     handleFetchPostJson("imdiv/path2taxa/", {
       project_id: this.state.project_id,
@@ -1168,19 +1168,22 @@ class DifferentialPathway extends Component {
       pathway: pathway
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success(`分析成功，记录号为：${res.data.rnumber}`);
-        this.setState({
-          recordValue: res.data.rnumber,
-          updateing: false
-        });
-        this.sequence({
-          project_id: this.state.project_id,
-          record: res.data.rnumber
-        });
+        message.success(
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber},`
+        );
+        // message.success(`分析成功，记录号为：${res.data.rnumber}`);
+        // this.setState({
+        //   recordValue: res.data.rnumber,
+        //   updateing: false
+        // });
+        // this.sequence({
+        //   project_id: this.state.project_id,
+        //   record: res.data.rnumber
+        // });
       } else {
-        this.setState({
-          updateing: false
-        });
+        // this.setState({
+        //   updateing: false
+        // });
         message.error(res.data.message);
       }
     });
@@ -1395,7 +1398,6 @@ class DifferentialPathway extends Component {
         <HeaderComponent
           firstTitle="功能潜能预测"
           secondTitle="代谢通路的物种组成"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1420,6 +1422,8 @@ class DifferentialPathway extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      refresh: true,
+                      spinTime: 1000,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -1431,7 +1435,17 @@ class DifferentialPathway extends Component {
                       renameVisible,
                       renameArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      reload: () => {
+                        this.sequence(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
                     }}
                   />
                 </div>
