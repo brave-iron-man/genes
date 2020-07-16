@@ -399,16 +399,21 @@ class CloudClassroom extends Component {
         <div className="cloud-classroom">
           <div className="cloud-classroom-top">
             <div className="cl-top-content">
+              <img
+                src={require("../../image/classroom.png")}
+                alt="classroom.png"
+                style={{ display: "block", marginBottom: -40 }}
+              />
               <div className="clt-content-left">
                 <div className="cltc-left-title">基因云学院</div>
                 <div className="cltc-left-txt">
                   多样化的在线知识，让学识技能快速精进
                 </div>
               </div>
-              <img
+              {/* <img
                 src={require("../../image/cloud_college.png")}
                 className="clt-content-right"
-              />
+              /> */}
             </div>
           </div>
           <div className="cloud-classroom-bottom">

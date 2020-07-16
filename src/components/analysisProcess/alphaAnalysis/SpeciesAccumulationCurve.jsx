@@ -916,24 +916,38 @@ class SpeciesAccumulationCurve extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
-          if (res.data.table && res.data.table.messages) {
-            this.setState({
-              runBool: false
-            });
-            message.error(res.data.table.messages);
-            return;
-          }
-          this.setState({
-            recordValue: res.data.rnumber
-          });
-          this.specaccumPlot(
-            {
-              project_id: this.project_id,
-              record: res.data.rnumber
-            },
-            "run"
+          // if (res.data.table && res.data.table.messages) {
+          //   this.setState({
+          //     runBool: false
+          //   });
+          //   message.error(res.data.table.messages);
+          //   return;
+          // }
+          // this.setState({
+          //   recordValue: res.data.rnumber
+          // });
+          // this.specaccumPlot(
+          //   {
+          //     project_id: this.project_id,
+          //     record: res.data.rnumber
+          //   },
+          //   "run"
+          // );
+          // message.success(`分析成功！记录号为：${res.data.rnumber}`);
+          message.success(
+            <span
+              style={{
+                display: "inline-block",
+                textAlign: "left",
+                verticalAlign: "top"
+              }}
+            >
+              分析任务已提交，请稍后选择刷新！ <br />
+              <span style={{ marginLeft: -25 }}>
+                记录号为：{res.data.rnumber}
+              </span>
+            </span>
           );
-          message.success(`分析成功！记录号为：${res.data.rnumber}`);
         } else {
           message.error(res.data.message);
         }
@@ -1133,6 +1147,7 @@ class SpeciesAccumulationCurve extends Component {
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
+                        refresh: true,
                         recordValue: recordValue,
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
