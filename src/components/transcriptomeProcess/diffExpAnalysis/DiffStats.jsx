@@ -8,16 +8,25 @@ import {
   SelectIconColumnComponent,
   SelectComponent,
   IconFoldComponent,
-  valueArr
+  valueArr,
+  SelectAnalysisComponent,
+  InputAddonAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  checkBoxChangeMethod,
+  searchMethod,
+  debounce
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import { common_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import $ from "jquery";
 import dataSource from "./diffStatsData";
 Exporting(Highcharts);
@@ -118,7 +127,20 @@ class DiffStats extends Component {
       categories_other: [],
       series: [],
       series_other: [],
-      chart_type: true
+      chart_type: true,
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+
+      sigMethod: "pvalue",
+      sigMethod_option: ["pvalue", "padjust"],
+      sigLevel: 0.05,
+      FC: 2
     };
   }
 
@@ -126,9 +148,9 @@ class DiffStats extends Component {
     window.addEventListener("resize", this.resizeChange);
     const plot_data = dataSource.plot_data;
     let categories = [],
-      series = [],
-      categories_other = [],
-      series_other = [];
+      series = [];
+    // categories_other = [],
+    // series_other = [];
     categories = Object.keys(plot_data);
     let first_key = categories[0];
     for (let key in plot_data[first_key]) {
@@ -139,25 +161,25 @@ class DiffStats extends Component {
         obj["data"].push(plot_data[keys][key]);
       }
       series.push(obj);
-      categories_other.push(key);
+      // categories_other.push(key);
     }
 
-    categories.forEach(item => {
-      let obj = {};
-      obj["name"] = item;
-      obj["data"] = [];
-      for (let key in plot_data[item]) {
-        obj["data"].push(plot_data[item][key]);
-      }
-      series_other.push(obj);
-    });
+    // categories.forEach(item => {
+    //   let obj = {};
+    //   obj["name"] = item;
+    //   obj["data"] = [];
+    //   for (let key in plot_data[item]) {
+    //     obj["data"].push(plot_data[item][key]);
+    //   }
+    //   series_other.push(obj);
+    // });
 
     this.setState(
       {
         categories: categories,
-        categories_other: categories_other,
-        series: series,
-        series_other: series_other
+        // categories_other: categories_other,
+        series: series
+        // series_other: series_other
       },
       () => {
         this.resizeChange();
@@ -198,9 +220,7 @@ class DiffStats extends Component {
       yAxisSet,
       legendSet,
       categories,
-      categories_other,
       series,
-      series_other,
       chart_type
     } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
@@ -222,7 +242,7 @@ class DiffStats extends Component {
         }
       },
       xAxis: {
-        categories: chart_type ? categories : categories_other,
+        categories: categories,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -315,7 +335,7 @@ class DiffStats extends Component {
           fontFamily: legendSet.legend_text_font
         }
       },
-      series: chart_type ? series : series_other
+      series: series
     });
   };
 
@@ -684,6 +704,47 @@ class DiffStats extends Component {
     removeColPickMethod();
   }
 
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  inputAnalysisChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  submitClick = () => {};
+
   render() {
     const {
       chartSet,
@@ -693,7 +754,15 @@ class DiffStats extends Component {
       legendSet,
       selected,
       width,
-      height
+      height,
+      sigMethod,
+      sigMethod_option,
+      sigLevel,
+      FC,
+      plainOptions,
+      dataSource,
+      columns,
+      loading
     } = this.state;
     return (
       <div className="analysis-container">
@@ -754,7 +823,23 @@ class DiffStats extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="统计表"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -778,12 +863,41 @@ class DiffStats extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container"></div>
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={sigMethod}
+                      selectOptionsArr={sigMethod_option}
+                      labelName="显著性检验"
+                      selectChange={value =>
+                        this.selectChange("sigMethod", value)
+                      }
+                      isValue={true}
+                    />
+
+                    <InputAddonAnalysisComponent
+                      inputValue={sigLevel}
+                      inputAnalysisChange={value =>
+                        this.inputAnalysisChange(value, "sigLevel")
+                      }
+                      labelName="显著性水平"
+                      placeholder="[0,1]"
+                    />
+
+                    <InputAddonAnalysisComponent
+                      inputValue={FC}
+                      inputAnalysisChange={value =>
+                        this.inputAnalysisChange(value, "FC")
+                      }
+                      labelName="差异倍数"
+                      tipContents="处理组/对照组的表达差异倍数"
+                      placeholder=""
+                    />
+                  </div>
                 </div>
                 <div className="button-container">
                   <div
                     className="form-content-button"
-                    // onClick={this.submitClick}
+                    onClick={this.submitClick}
                   >
                     运行
                   </div>
