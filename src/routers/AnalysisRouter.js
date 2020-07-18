@@ -9,6 +9,9 @@ const AsyncAnalysisOverview = asyncAnalysisComponent(() =>
 const AnyncDiversityAnalysis = asyncAnalysisComponent(() =>
   import("../components/analysis/DiversityAnalysis")
 );
+const AnyncTranscriptomeIndex = asyncAnalysisComponent(() =>
+  import("../components/analysis/TranscriptomeIndex")
+);
 
 const AnyncAnalysisSet = asyncAnalysisComponent(() =>
   import("../components/analysis/AnalysisSet")
@@ -27,6 +30,11 @@ class AnalysisRouter extends React.Component {
           path="/analysis/diversityAnalysis"
           exact
           component={AnyncDiversityAnalysis}
+        />
+        <Route
+          path="/analysis/transcriptome"
+          exact
+          component={AnyncTranscriptomeIndex}
         />
         {/* <Route
           path="/analysis/microbioAnalysis/diversityAnalysis"

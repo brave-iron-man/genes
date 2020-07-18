@@ -229,7 +229,7 @@ class DiversityAnalysis extends Component {
                 </span>
               </div>
               <div style={{ display: "flex" }}>
-                <div
+                {/* <div
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
                   onClick={() => {
                     message.warning(
@@ -239,8 +239,12 @@ class DiversityAnalysis extends Component {
                   }}
                 >
                   立即使用
-                </div>
-                <div onClick={this.getCase} className="das-ul-li4-btn2">
+                </div> */}
+                <div
+                  onClick={this.getCase}
+                  className="das-ul-li4-btn1 linear-gradient-btn-hover"
+                  // className="das-ul-li4-btn2"
+                >
                   获取示例
                 </div>
               </div>

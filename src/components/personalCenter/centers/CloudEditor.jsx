@@ -156,6 +156,7 @@ export default class CloudEditor extends Component {
     history.push(this.props.location.state.route);
   };
   publish = () => {
+    const { type, id, page, route } = this.props.location.state;
     if (!this.state.title) {
       message.error("标题不能为空！");
     } else if (this.state.error) {
@@ -166,32 +167,36 @@ export default class CloudEditor extends Component {
       message.error("内容不能为空！");
     } else {
       let params = {};
-      if (this.props.location.state.type === "editor") {
-        params.id = this.props.location.state.id;
+      if (type === "editor") {
+        params.id = id;
       }
-      handleFetchPost(
-        this.props.location.state.type === "add"
-          ? api.document
-          : api.update_doc,
-        {
-          ...params,
-          content: this.state.md.replace(/↵/g, "\n"),
-          title: this.state.title,
-          parent_class: this.props.location.state.page,
-          sub_class: this.state.tag
-        }
-      )
+      handleFetchPost(type === "add" ? api.document : api.update_doc, {
+        ...params,
+        content: this.state.md.replace(/↵/g, "\n"),
+        title: this.state.title,
+        parent_class: page,
+        sub_class: this.state.tag
+      })
         .then(res => {
           if (res.data.code === 2000) {
-            history.push({
-              pathname: this.props.location.state.route
-            });
+            message.success(
+              `${type === "editor" ? "保存成功！" : "发布成功！"}`,
+              0.5,
+              () => {
+                history.push({
+                  pathname: route
+                });
+              }
+            );
+          } else {
+            message.error(res.data.message);
           }
         })
         .catch(err => {});
     }
   };
   render() {
+    const { type } = this.props.location.state;
     return (
       <div className="cloud-editor">
         <div className="cloud-editor-bread">
@@ -252,7 +257,7 @@ export default class CloudEditor extends Component {
             onClick={this.publish}
             className="ce-main-btn linear-gradient-btn-hover"
           >
-            发布
+            {type === "editor" ? "保存" : "发布"}
           </div>
         </div>
       </div>

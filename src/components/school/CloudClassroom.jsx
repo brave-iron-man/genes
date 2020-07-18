@@ -218,7 +218,7 @@ class CloudClassroom extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "0",
+      activeKey: "1",
       docArr: [
         {
           icon: "icon-drawing",

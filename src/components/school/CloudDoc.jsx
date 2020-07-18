@@ -151,7 +151,7 @@ export default class CloudDoc extends PureComponent {
       });
     return (
       <div className="cloud-doc">
-        <HomeNav isClassroom={true} />
+        <HomeNav isClassroom={true} isColor={true} />
         <div className="cloud-doc-shade"></div>
         <div className="cloud-doc-main">
           <div className="cd-main-left">

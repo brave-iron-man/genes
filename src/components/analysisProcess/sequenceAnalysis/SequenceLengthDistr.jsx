@@ -604,6 +604,7 @@ class SequentialDenoising extends Component {
                 };
         }
         this.setState({
+          chartSet,
           themeSet,
           xAxisSet,
           yAxisSet
