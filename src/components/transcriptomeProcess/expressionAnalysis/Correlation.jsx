@@ -6,10 +6,18 @@ import { customPanelStyle } from "../../../utils/utils";
 import {
   removeColPickMethod,
   dataJsonMethod,
-  stripscript
+  stripscript,
+  checkBoxChangeMethod,
+  searchMethod,
+  debounce
 } from "../../../utils/tableMethods";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
+  ColpickComponent,
+  RadioAnalysisComponent,
+  SelectAnalysisComponent,
   IconFoldComponent,
   SelectIconComponent,
   SelectComponent,
@@ -54,7 +62,9 @@ class Correlation extends Component {
         clustering: "cols_rows",
         show_group: "0",
         latin_italics: true,
-        show_name: "cols_rows"
+        show_name: "cols_rows",
+        text_color: "#000000",
+        number: true
       },
       themeSet: {
         main_title: "",
@@ -115,7 +125,23 @@ class Correlation extends Component {
       max_length: 0,
       renameArr: [],
       is_group: false,
-      isFold: false
+      isFold: false,
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+
+      cor_method: "pearson",
+      cor_method_option: ["pearson", "kendall", "spearman"],
+      cluster_method: "complete",
+      cluster_method_option: ["none", "single", "complete", "average"],
+      cluster_distance: "euclidean",
+      cluster_distance_option: ["euclidean", "manhattan"],
+      scale: "none"
     };
   }
 
@@ -209,11 +235,22 @@ class Correlation extends Component {
 
   onChangeCheck = (value, name) => {
     let { chartSet } = this.state;
-    chartSet[name] = value ? "1" : "0";
+    if (name === "type") {
+      chartSet[name] = value ? "1" : "0";
+    } else {
+      chartSet[name] = value;
+    }
     this.setState({
       chartSet: chartSet
     });
-    this.drawChart();
+    if (name === "type") {
+      this.drawChart();
+    } else {
+      d3.selectAll(".chartSet-text").attr(
+        "visibility",
+        value ? "visible" : "hidden"
+      );
+    }
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -315,7 +352,7 @@ class Correlation extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, chartSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -342,6 +379,9 @@ class Correlation extends Component {
               .selectAll("text")
               .attr("fill", `#${hex}`);
           }
+        } else if (obj_name === "chartSet") {
+          chartSet[name] = `#${hex}`;
+          d3.selectAll(".chartSet-text").attr("fill", `#${hex}`);
         } else {
           legendSet[name] = `#${hex}`;
           if (name === "legend_title_color") {
@@ -354,7 +394,8 @@ class Correlation extends Component {
           themeSet: themeSet,
           xAxisSet: xAxisSet,
           yAxisSet: yAxisSet,
-          legendSet: legendSet
+          legendSet: legendSet,
+          chartSet: chartSet
         });
         $(el).colpickHide();
       }
@@ -415,6 +456,16 @@ class Correlation extends Component {
           "#color-button-legend-text",
           "legendSet",
           "legend_text_color"
+        );
+      });
+    }
+
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet",
+          "chartSet",
+          "text_color"
         );
       });
     }
@@ -726,6 +777,7 @@ class Correlation extends Component {
 
       rect_details
         .append("text")
+        .attr("class", "chartSet-text")
         .attr(
           "x",
           Number.parseInt(
@@ -746,9 +798,10 @@ class Correlation extends Component {
         .text(heatMapData[i].value.toFixed(4))
         .attr("text-anchor", "middle")
         .attr("cursor", "pointer")
-        .attr("fill", "#000000")
+        .attr("fill", chartSet.text_color)
         .attr("font-family", "Arial")
-        .attr("font-size", "10px");
+        .attr("font-size", "10px")
+        .attr("visibility", chartSet.number ? "visible" : "hidden");
     }
 
     // svg
@@ -1597,8 +1650,66 @@ class Correlation extends Component {
       });
   };
 
+  selectChange = (name, value) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  radioChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  submitClick = () => {};
+
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      plainOptions,
+      dataSource,
+      columns,
+      loading,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      cor_method,
+      cor_method_option,
+      cluster_method,
+      cluster_method_option,
+      cluster_distance,
+      cluster_distance_option,
+      scale
+    } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -1668,7 +1779,23 @@ class Correlation extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="统计表"
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -1692,12 +1819,56 @@ class Correlation extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container"></div>
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={cor_method}
+                      selectOptionsArr={cor_method_option}
+                      labelName="相关性算法"
+                      selectChange={value =>
+                        this.selectChange("cor_method", value)
+                      }
+                      isValue={true}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={cluster_method}
+                      selectOptionsArr={cluster_method_option}
+                      labelName="聚类方式"
+                      selectChange={value =>
+                        this.selectChange("cluster_method", value)
+                      }
+                      isValue={true}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={cluster_distance}
+                      selectOptionsArr={cluster_distance_option}
+                      labelName="距离算法"
+                      selectChange={value =>
+                        this.selectChange("cluster_distance", value)
+                      }
+                      isValue={true}
+                    />
+
+                    <RadioAnalysisComponent
+                      labelName="数据处理"
+                      radioValue={scale}
+                      radioList={[
+                        { value: "none", name: "none" },
+                        {
+                          value: "log10",
+                          name: "log10"
+                        }
+                      ]}
+                      radioChange={value => this.radioChange(value, "scale")}
+                      isValue={true}
+                    />
+                  </div>
                 </div>
                 <div className="button-container">
                   <div
                     className="form-content-button"
-                    // onClick={this.submitClick}
+                    onClick={this.submitClick}
                   >
                     运行
                   </div>
@@ -1731,7 +1902,11 @@ class Correlation extends Component {
                               )
                             }
                           />
-
+                          <ColpickComponent
+                            bg_color={chartSet.text_color}
+                            color_button={"color-button-chartSet"}
+                            label_name="数值颜色"
+                          />
                           <div className="form-details">
                             <span className="form-label">图表样式</span>
                             <div className="form-element">
@@ -1742,6 +1917,14 @@ class Correlation extends Component {
                                 checked={chartSet.type === "1" ? true : false}
                               >
                                 添加网格线
+                              </Checkbox>
+                              <Checkbox
+                                onChange={e =>
+                                  this.onChangeCheck(e.target.checked, "number")
+                                }
+                                checked={chartSet.number}
+                              >
+                                显示数值
                               </Checkbox>
                             </div>
                           </div>

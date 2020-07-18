@@ -693,6 +693,12 @@ const TranscriptomeProcessRoutes = [
         selected: false
       },
       {
+        path: "/fpkmDensityViolin",
+        name: "FPKM密度小提琴图",
+        key: "fpkmDensityViolin",
+        selected: false
+      },
+      {
         path: "/correlation",
         name: "相关性分析",
         key: "correlation",

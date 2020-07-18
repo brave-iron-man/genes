@@ -64,6 +64,11 @@ const AsyncGeneBiotypeStat = asyncProcessComponent(() =>
 const AsyncFpkmDensity = asyncProcessComponent(() =>
   import("../components/transcriptomeProcess/expressionAnalysis/FpkmDensity")
 );
+const AsyncFpkmDensityViolin = asyncProcessComponent(() =>
+  import(
+    "../components/transcriptomeProcess/expressionAnalysis/FpkmDensityViolin"
+  )
+);
 const AsyncCorrelation = asyncProcessComponent(() =>
   import("../components/transcriptomeProcess/expressionAnalysis/Correlation")
 );
@@ -242,6 +247,11 @@ class TranscriptomeProcessRouter extends React.Component {
           path="/transcriptomeProcess/expressionAnalysis/fpkmDensity"
           exact
           component={AsyncFpkmDensity}
+        />
+        <Route
+          path="/transcriptomeProcess/expressionAnalysis/fpkmDensityViolin"
+          exact
+          component={AsyncFpkmDensityViolin}
         />
         <Route
           path="/transcriptomeProcess/expressionAnalysis/correlation"

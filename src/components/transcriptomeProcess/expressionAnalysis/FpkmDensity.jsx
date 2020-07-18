@@ -723,7 +723,7 @@ class FpkmDensity extends Component {
                   <div className="charts"></div>
                 </div>
               </TabPane>
-              <TabPane
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -736,7 +736,7 @@ class FpkmDensity extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview"></div>
-              </TabPane>
+              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">
@@ -758,17 +758,7 @@ class FpkmDensity extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview">
-                  <div className="form-container"></div>
-                </div>
-                <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div>
+                <div className="right-process-overview"></div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
