@@ -146,15 +146,17 @@ class PICRUSt2 extends Component {
       database: database
     }).then(res => {
       if (res && res.data.code === 2000) {
-        message.success(`分析成功，记录号为：${res.data.rnumber}`);
+        message.success(
+          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+        );
         this.setState({
           recordValue: res.data.rnumber,
           updateing: false
         });
-        this.sequence({
-          project_id: this.state.project_id,
-          record: res.data.rnumber
-        });
+        // this.sequence({
+        //   project_id: this.state.project_id,
+        //   record: res.data.rnumber
+        // });
       } else {
         this.setState({
           updateing: false
@@ -279,11 +281,7 @@ class PICRUSt2 extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="功能潜能预测"
-          secondTitle="PICRUSt2分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="功能潜能预测" secondTitle="PICRUSt2分析" />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs onChange={this.callback}>
@@ -302,6 +300,8 @@ class PICRUSt2 extends Component {
                 <div style={{ marginBottom: "15px" }} className="picrust2">
                   <AnalysisRecordComponent
                     {...{
+                      refresh: true,
+                      spinTime: 1000,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -312,7 +312,17 @@ class PICRUSt2 extends Component {
                       exportArr: exportArr,
                       rename: false,
                       qzv: false,
-                      isDelete: true
+                      isDelete: true,
+                      reload: () => {
+                        this.sequence(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
                     }}
                   />
                 </div>

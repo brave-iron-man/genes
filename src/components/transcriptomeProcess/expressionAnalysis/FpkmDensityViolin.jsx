@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -14,6 +14,8 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
+import store from "../../../redux/config/Store";
+import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import $ from "jquery";
 import dataSource from "./FpkmDensityViolinData";
 import "../../../utils/d3.v3.min.js";
@@ -38,16 +40,68 @@ const exportArr = [
   }
 ];
 
+const iconSelectedArr = [
+  {
+    icon: "icon-g_boxplot",
+    iconActive: "icon-boxplot1",
+    name: "箱线图"
+  },
+  {
+    icon: "icon-g_notched_boxplot",
+    iconActive: "icon-notched_boxplot",
+    name: "缺口箱线图"
+  },
+  {
+    icon: "icon-g_violin_plot_unbound",
+    iconActive: "icon-violinplot_unbound",
+    name: "小提琴图"
+  },
+  {
+    icon: "icon-g_violin_plot_clamp_to_data",
+    iconActive: "icon-violin_plot_clamp_to_dat",
+    name: "去尾小提琴图"
+  },
+  {
+    icon: "icon-g_bean_plot",
+    iconActive: "icon-bean_plot",
+    name: "豆形图"
+  },
+  {
+    icon: "icon-g_beeswarm",
+    iconActive: "icon-beeswarm",
+    name: "蜂巢图"
+  },
+  {
+    icon: "icon-g_scatter_plot1",
+    iconActive: "icon-scatter_plot2",
+    name: "散点图"
+  }
+];
+
 class FpkmDensityViolin extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       isFold: false,
+      selected: [true, false, false, false, false, false, false],
+      selectedValue: [
+        "first",
+        "second",
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh"
+      ],
       chartSet: {
         color_name: "first_color",
-        add_grid: false,
-        frame: true
+        add_trend: false,
+        frame: true,
+        type: "first"
       },
       themeSet: {
         main_title: "",
@@ -73,20 +127,10 @@ class FpkmDensityViolin extends Component {
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
-      legendSet: {
-        legend_title: "sample",
-        legend_title_font: "Arial",
-        legend_title_size: "12",
-        legend_title_color: "#000000",
-        legend_text_font: "Arial",
-        legend_text_size: "12",
-        legend_text_color: "#000000"
-      },
-
       margin: {
-        top: 40,
-        right: 120,
-        bottom: 50,
+        top: 50,
+        right: 50,
+        bottom: 70,
         left: 80
       },
       width: 0,
@@ -102,8 +146,20 @@ class FpkmDensityViolin extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
+    this.getData({ project_id: this.state.project_id });
+
     this.resizeChange();
   }
+
+  getData = param => {
+    handleFetchPostJson("trans/density/", param).then(res => {
+      if (res && res.data.code === 2000) {
+        console.log(res.data);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
@@ -111,123 +167,160 @@ class FpkmDensityViolin extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         this.state.width = clientWidth * 0.95;
-        this.state.height = clientHeight * 0.65;
+        this.state.height = clientHeight * 0.76;
         this.createfpkmDensityViolinChart();
       }
     }
   };
 
   createfpkmDensityViolinChart = () => {
+    const { chartSet, themeSet, xAxisSet, yAxisSet, margin } = this.state;
     dataSource.forEach(function (d) {
       d.value = +d.value;
     });
-
     d3.select(".inner-wrapper").remove();
     this.chart1 = makeDistroChart({
       data: dataSource,
       xName: "date",
       yName: "value",
-      axisLabels: { xAxis: null, yAxis: "Values" },
+      axisLabels: {
+        xAxis: xAxisSet.x_title,
+        yAxis: yAxisSet.y_title,
+        mainTitle: themeSet.main_title
+      },
       selector: "#chart-distro1",
       chartSize: { height: this.state.height, width: this.state.width },
-      constrainExtremes: true
+      margin: margin,
+      constrainExtremes: true,
+      colors: valueArr[chartSet.color_name],
+      titleStyle: {
+        xAxisSet: xAxisSet,
+        yAxisSet: yAxisSet,
+        themeSet: themeSet
+      }
     });
     this.chart1.renderBoxPlot();
     this.chart1.renderDataPlots();
     this.chart1.renderNotchBoxes({ showNotchBox: false });
     this.chart1.renderViolinPlot({ showViolinPlot: false });
-  };
-
-  boxPlot = () => {
-    this.chart1.violinPlots.hide();
-    this.chart1.boxPlots.show({ reset: true });
-    this.chart1.notchBoxes.hide();
-    this.chart1.dataPlots.change({ showPlot: false, showBeanLines: false });
-  };
-  notchedBoxPlot = () => {
-    this.chart1.violinPlots.hide();
-    this.chart1.notchBoxes.show({ reset: true });
-    this.chart1.boxPlots.show({
-      reset: true,
-      showBox: false,
-      showOutliers: true,
-      boxWidth: 20,
-      scatterOutliers: true
-    });
-    this.chart1.dataPlots.change({ showPlot: false, showBeanLines: false });
-  };
-  violinPlotUnbound = () => {
-    this.chart1.violinPlots.show({ reset: true, clamp: 0 });
-    this.chart1.boxPlots.show({
-      reset: true,
-      showWhiskers: false,
-      showOutliers: false,
-      boxWidth: 10,
-      lineWidth: 15,
-      colors: ["#555"]
-    });
-    this.chart1.notchBoxes.hide();
-    this.chart1.dataPlots.change({ showPlot: false, showBeanLines: false });
-  };
-  violinPlotClamptoData = () => {
-    this.chart1.violinPlots.show({ reset: true, clamp: 1 });
-    this.chart1.boxPlots.show({
-      reset: true,
-      showWhiskers: false,
-      showOutliers: false,
-      boxWidth: 10,
-      lineWidth: 15,
-      colors: ["#555"]
-    });
-    this.chart1.notchBoxes.hide();
-    this.chart1.dataPlots.change({ showPlot: false, showBeanLines: false });
-  };
-  beanPlot = () => {
-    this.chart1.violinPlots.show({
-      reset: true,
-      width: 75,
-      clamp: 0,
-      resolution: 30,
-      bandwidth: 50
-    });
-    this.chart1.dataPlots.show({
-      showBeanLines: true,
-      beanWidth: 15,
-      showPlot: false,
-      colors: ["#555"]
-    });
-    this.chart1.boxPlots.hide();
-    this.chart1.notchBoxes.hide();
-  };
-  beeswarmPlot = () => {
-    this.chart1.violinPlots.hide();
-    this.chart1.dataPlots.show({
-      showPlot: true,
-      plotType: "beeswarm",
-      showBeanLines: false,
-      colors: null
-    });
-    this.chart1.notchBoxes.hide();
-    this.chart1.boxPlots.hide();
-  };
-  scatterPlot = () => {
-    this.chart1.violinPlots.hide();
-    this.chart1.dataPlots.show({
-      showPlot: true,
-      plotType: 40,
-      showBeanLines: false,
-      colors: null
-    });
-    this.chart1.notchBoxes.hide();
-    this.chart1.boxPlots.hide();
-  };
-  trendLines = () => {
-    if (this.chart1.dataPlots.options.showLines) {
-      this.chart1.dataPlots.change({ showLines: false });
-    } else {
+    this.typeMethod(chartSet.type);
+    if (chartSet.add_trend) {
       this.chart1.dataPlots.change({
         showLines: ["median", "quartile1", "quartile3"]
       });
+    } else {
+      this.chart1.dataPlots.change({ showLines: false });
+    }
+  };
+
+  selectClick = index => {
+    let { selected, selectedValue, chartSet } = this.state;
+    for (let i = 0; i < selected.length; i++) {
+      selected[i] = false;
+    }
+    selected[index] = true;
+    chartSet["type"] = selectedValue[selected.indexOf(true)];
+    this.setState(
+      {
+        selected,
+        chartSet,
+        chart_type: index === 0 || index === 1 ? true : false
+      },
+      () => {
+        this.typeMethod(chartSet.type);
+      }
+    );
+  };
+
+  typeMethod = type => {
+    if (type == "first") {
+      this.chart1.violinPlots.hide();
+      this.chart1.boxPlots.show({ reset: true });
+      this.chart1.notchBoxes.hide();
+      this.chart1.dataPlots.change({
+        showPlot: false,
+        showBeanLines: false
+      });
+    } else if (type == "second") {
+      this.chart1.violinPlots.hide();
+      this.chart1.notchBoxes.show({ reset: true });
+      this.chart1.boxPlots.show({
+        reset: true,
+        showBox: false,
+        showOutliers: true,
+        boxWidth: 20,
+        scatterOutliers: true
+      });
+      this.chart1.dataPlots.change({
+        showPlot: false,
+        showBeanLines: false
+      });
+    } else if (type == "third") {
+      this.chart1.violinPlots.show({ reset: true, clamp: 0 });
+      this.chart1.boxPlots.show({
+        reset: true,
+        showWhiskers: false,
+        showOutliers: false,
+        boxWidth: 10,
+        lineWidth: 15,
+        colors: ["#555"]
+      });
+      this.chart1.notchBoxes.hide();
+      this.chart1.dataPlots.change({
+        showPlot: false,
+        showBeanLines: false
+      });
+    } else if (type == "fourth") {
+      this.chart1.violinPlots.show({ reset: true, clamp: 1 });
+      this.chart1.boxPlots.show({
+        reset: true,
+        showWhiskers: false,
+        showOutliers: false,
+        boxWidth: 10,
+        lineWidth: 15,
+        colors: ["#555"]
+      });
+      this.chart1.notchBoxes.hide();
+      this.chart1.dataPlots.change({
+        showPlot: false,
+        showBeanLines: false
+      });
+    } else if (type == "fifth") {
+      this.chart1.violinPlots.show({
+        reset: true,
+        width: 75,
+        clamp: 0,
+        resolution: 30,
+        bandwidth: 50
+      });
+      this.chart1.dataPlots.show({
+        showBeanLines: true,
+        beanWidth: 15,
+        showPlot: false,
+        colors: ["#555"]
+      });
+      this.chart1.boxPlots.hide();
+      this.chart1.notchBoxes.hide();
+    } else if (type == "sixth") {
+      this.chart1.violinPlots.hide();
+      this.chart1.dataPlots.show({
+        showPlot: true,
+        plotType: "beeswarm",
+        showBeanLines: false,
+        colors: null
+      });
+      this.chart1.notchBoxes.hide();
+      this.chart1.boxPlots.hide();
+    } else {
+      this.chart1.violinPlots.hide();
+      this.chart1.dataPlots.show({
+        showPlot: true,
+        plotType: 40,
+        showBeanLines: false,
+        colors: null
+      });
+      this.chart1.notchBoxes.hide();
+      this.chart1.boxPlots.hide();
     }
   };
 
@@ -241,6 +334,7 @@ class FpkmDensityViolin extends Component {
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
     if (obj_name == "chartSet") {
+      this.createfpkmDensityViolinChart();
     }
   };
 
@@ -250,36 +344,38 @@ class FpkmDensityViolin extends Component {
     this.setState({
       chartSet: chartSet
     });
+    this.createfpkmDensityViolinChart();
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
-    } else {
-      legendSet[name] = value;
     }
-    this.setState({
-      themeSet: themeSet,
-      xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet,
-      legendSet: legendSet
-    });
+    this.setState(
+      {
+        themeSet: themeSet,
+        xAxisSet: xAxisSet,
+        yAxisSet: yAxisSet
+      },
+      () => {
+        this.createfpkmDensityViolinChart();
+      }
+    );
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       if (style === "title") {
         if (type === "font") {
           themeSet["main_title_font"] = value;
         } else {
           themeSet["main_title_size"] = value;
-          main_title_text.attr("font-size", value);
         }
       }
     } else if (obj_name === "xAxisSet") {
@@ -310,26 +406,22 @@ class FpkmDensityViolin extends Component {
           yAxisSet["y_text_size"] = value;
         }
       }
-    } else {
-      if (style === "title") {
-        if (type === "font") {
-          legendSet["legend_title_font"] = value;
-        } else {
-          legendSet["legend_title_size"] = value;
-        }
-      } else {
-        if (type === "font") {
-          legendSet["legend_text_font"] = value;
-        } else {
-          legendSet["legend_text_size"] = value;
-        }
-      }
     }
+
+    this.setState(
+      {
+        xAxisSet: xAxisSet,
+        yAxisSet: yAxisSet
+      },
+      () => {
+        this.createfpkmDensityViolinChart();
+      }
+    );
   };
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -341,15 +433,17 @@ class FpkmDensityViolin extends Component {
           xAxisSet[name] = `#${hex}`;
         } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
-        } else {
-          legendSet[name] = `#${hex}`;
         }
-        this.setState({
-          themeSet: themeSet,
-          xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet,
-          legendSet: legendSet
-        });
+        this.setState(
+          {
+            themeSet: themeSet,
+            xAxisSet: xAxisSet,
+            yAxisSet: yAxisSet
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
         $(el).colpickHide();
       }
     });
@@ -398,20 +492,6 @@ class FpkmDensityViolin extends Component {
         );
       });
     }
-    if (key.includes("legendSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#color-button-legend-title",
-          "legendSet",
-          "legend_title_color"
-        );
-        this.bindColpickMethods(
-          "#color-button-legend-text",
-          "legendSet",
-          "legend_text_color"
-        );
-      });
-    }
   };
 
   exportFile = type => {
@@ -444,7 +524,7 @@ class FpkmDensityViolin extends Component {
   }
 
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, selected } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -466,45 +546,15 @@ class FpkmDensityViolin extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
+                <div style={{ marginBottom: "15px" }} className="fpkm-other">
                   <AnalysisRecordComponent
                     {...{
-                      // long_chapter: long_chapter,
-                      // chapter: chapter,
-                      // newPlan: newPlan,
-                      // recordValue: recordValue,
-                      // project_id: this.state.project_id,
-                      // recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
                       exportArr: exportArr
-                      // renameVisible,
-                      // renameArr,
-                      // rename: false,
-                      // qzv: false
                     }}
                   />
                 </div>
-                {/* <div className="project-overview-other chart-container"> */}
                 <div className="chart-wrapper" id="chart-distro1"></div>
-
-                <div className="chart-options">
-                  <p>Show:</p>
-                  <button onClick={this.boxPlot}>Box Plot</button>
-                  <button onClick={this.notchedBoxPlot}>
-                    Notched Box Plot
-                  </button>
-                  <button onClick={this.violinPlotUnbound}>
-                    Violin Plot Unbound
-                  </button>
-                  <button onClick={this.violinPlotClamptoData}>
-                    Violin Plot Clamp to Data
-                  </button>
-                  <button onClick={this.beanPlot}>Bean Plot</button>
-                  <button onClick={this.beeswarmPlot}>Beeswarm Plot</button>
-                  <button onClick={this.scatterPlot}>Scatter Plot</button>
-                  <button onClick={this.trendLines}>Trend Lines</button>
-                </div>
-                {/* </div> */}
               </TabPane>
             </Tabs>
           </div>
@@ -558,6 +608,25 @@ class FpkmDensityViolin extends Component {
                             }
                           />
 
+                          <div
+                            className="form-details"
+                            style={{ paddingTop: 20, paddingBottom: 10 }}
+                          >
+                            <span
+                              className="form-label"
+                              style={{ position: "relative", top: -5 }}
+                            >
+                              图表类型
+                            </span>
+                            <div className="form-element form-element-fpkm">
+                              <SelectedIcon
+                                selectClick={this.selectClick}
+                                selected={selected}
+                                iconSelectedArr={iconSelectedArr}
+                              />
+                            </div>
+                          </div>
+
                           <div className="form-details">
                             <span className="form-label">图表样式</span>
                             <div className="form-element">
@@ -565,12 +634,12 @@ class FpkmDensityViolin extends Component {
                                 onChange={e =>
                                   this.onChangeCheck(
                                     e.target.checked,
-                                    "add_grid"
+                                    "add_trend"
                                   )
                                 }
-                                checked={chartSet.add_grid}
+                                checked={chartSet.add_trend}
                               >
-                                添加网格线
+                                添加趋势线
                               </Checkbox>
                               {/* <Checkbox
                                 onChange={e =>
@@ -700,55 +769,6 @@ class FpkmDensityViolin extends Component {
                               value,
                               type,
                               "yAxisSet",
-                              "tag"
-                            );
-                          }}
-                        />
-                      </div>
-                    </Panel>
-                    <Panel
-                      header="图例设置"
-                      key="legendSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail">
-                        <TitleModalComponent
-                          modalTitle="标题样式"
-                          bg_color={legendSet.legend_title_color}
-                          color_button={"color-button-legend-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(
-                              value,
-                              "legendSet",
-                              "legend_title"
-                            )
-                          }
-                          isValue={true}
-                          inputValue={legendSet.legend_title}
-                          fontsizeValue={legendSet.legend_title_size}
-                          fontValue={legendSet.legend_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "legendSet",
-                              "title"
-                            );
-                          }}
-                        />
-
-                        <TitleModalComponent
-                          modalTitle="标签样式"
-                          bg_color={legendSet.legend_text_color}
-                          color_button={"color-button-legend-text"}
-                          type="tag"
-                          fontsizeValue={legendSet.legend_text_size}
-                          fontValue={legendSet.legend_text_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "legendSet",
                               "tag"
                             );
                           }}

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, Checkbox } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -9,7 +9,8 @@ import {
   stripscript,
   checkBoxChangeMethod,
   searchMethod,
-  debounce
+  debounce,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -24,13 +25,14 @@ import {
   heatMapColor,
   valueArr
 } from "../../common/analysisCommon/FormComponent";
+import store from "../../../redux/config/Store";
 import { common_data } from "../../../utils/collapseData";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import $ from "jquery";
-import dataSource from "./correlationData";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -50,11 +52,17 @@ const exportArr = [
   }
 ];
 
+const long_chapter = "4_expression/4.5_correlation";
+const chapter = "correlation";
+
 class Correlation extends Component {
   constructor(props) {
     super(props);
     this.state = {
       activeKey: "1",
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       chartSet: {
         color_name: "first_color",
         group_color: "first_color",
@@ -105,7 +113,7 @@ class Correlation extends Component {
       margin: {
         top: 50,
         left: 60,
-        bottom: 100,
+        bottom: 0,
         right: 0
       },
       gridSize: 0,
@@ -123,6 +131,8 @@ class Correlation extends Component {
       xSelectedArr: [],
       ySelectedArr: [],
       max_length: 0,
+      max_x_length: 0,
+      group_max_length: 0,
       renameArr: [],
       is_group: false,
       isFold: false,
@@ -134,6 +144,15 @@ class Correlation extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
+
+      recordValue: "origin",
+      newPlan: true,
+      renameVisible: false,
+      renameArr: [],
+      treat: "",
+      resultArr: [],
+      record: "",
+      refresh: false,
 
       cor_method: "pearson",
       cor_method_option: ["pearson", "kendall", "spearman"],
@@ -154,48 +173,7 @@ class Correlation extends Component {
       }
     });
 
-    let dataJson = dataSource.json;
-    let data;
-    if (dataJson.grouporder) {
-      data = dataJsonMethod(dataJson, dataJson.grouporder);
-    } else {
-      data = dataJsonMethod(dataJson);
-    }
-
-    let yLabel_length = [];
-    data.yLabel.forEach(item => {
-      yLabel_length.push(item.length);
-    });
-    let max_length = d3.max(yLabel_length, d => {
-      return d;
-    });
-    this.state.margin.right = max_length * 10 + 100;
-    let chartSet = this.state.chartSet;
-    chartSet["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-
-    this.setState(
-      {
-        yLines: data.yLabel,
-        xLines: data.xLabel,
-        heatMapData: data.heatMapData,
-        colJSON: data.colJSON,
-        rowJSON: data.rowJSON,
-        groupArr: data.groupArr,
-        uniqueArr: data.uniqueArr,
-        max_length: max_length,
-        renameArr: data.xLabel,
-        chartSet: chartSet,
-        is_group: dataJson.group.length == 0 ? true : false,
-        groupHeight: dataJson.group.length == 0 ? -2 : 20
-      },
-      () => {
-        if (this.state.isFold) {
-          this.resizeChange(0.045);
-        } else {
-          this.resizeChange(0.06);
-        }
-      }
-    );
+    this.sequence({ project_id: this.state.project_id });
   }
 
   foldCallBack = value => {
@@ -215,7 +193,9 @@ class Correlation extends Component {
       const { margin, yLines, xLines } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.margin.right = this.state.max_length * 10 + 100;
+        this.state.margin.right =
+          this.state.max_length * 10 + this.state.group_max_length * 16 + 50;
+        this.state.margin.bottom = this.state.max_x_length * 10 + 20;
         this.state.width = Number.parseInt(
           clientWidth * gride * xLines.length + margin.left + margin.right
         );
@@ -645,12 +625,12 @@ class Correlation extends Component {
       d3.min(heatMapData, d => {
         return d.value;
       }),
-      // this.state.scale == "row" || this.state.scale == "column"
-      //   ?
-      0,
-      // : d3.median(heatMapData, d => {
-      //     return d.value;
-      // })
+      // // this.state.scale == "row" || this.state.scale == "column"
+      // //   ?
+      // 0,
+      d3.median(heatMapData, d => {
+        return d.value;
+      }),
       d3.max(heatMapData, d => {
         return d.value;
       })
@@ -1689,7 +1669,225 @@ class Correlation extends Component {
     );
   };
 
-  submitClick = () => {};
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.cor_method
+      ? {}
+      : {
+          cor_method: "pearson",
+          cluster_method: "complete",
+          cluster_distance: "euclidean",
+          scale: "none"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
+    });
+  };
+
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  submitClick = () => {
+    let smap = [];
+    let {
+      cor_method,
+      cluster_method,
+      cluster_distance,
+      scale,
+      treat,
+      resultArr
+    } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let jmap = {
+      cor_method: cor_method,
+      cluster_method: cluster_method,
+      cluster_distance: cluster_distance,
+      scale: scale,
+      treat: treat,
+      arr: resultArr
+    };
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+
+    // if (!smap.length) {
+    //   message.warn("对应分组不能为空！");
+    //   return;
+    // }
+
+    // let groups = [],
+    //   allSample = [];
+    // resultArr.forEach(item => {
+    //   if (item.status) {
+    //     groups.push(item.group);
+    //     item.list.forEach(data => {
+    //       if (data.status) {
+    //         allSample.push(data.value);
+    //       }
+    //     });
+    //   }
+    // });
+
+    // if (groups.length < 1) {
+    //   message.warn("分组数必须≥1");
+    //   return false;
+    // }
+
+    // if (allSample.length < 3) {
+    //   message.warn("总样本数必须≥3");
+    //   return false;
+    // }
+
+    this.setState({
+      updateing: true
+    });
+    handleFetchPostJson("trans/correlation/", {
+      project_id: this.state.project_id,
+      treat: treat,
+      smap: smap,
+      jmap: jmap,
+      cor_method: cor_method,
+      cluster_method: cluster_method,
+      cluster_distance: cluster_distance,
+      scale: scale
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState({
+          recordValue: res.data.rnumber,
+          updateing: false
+        });
+        if (res.data.is_async) {
+          this.setState({ refresh: true });
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+        } else {
+          this.setState({ refresh: false });
+          message.success(`分析成功，记录号为：${res.data.rnumber}`);
+          this.sequence({
+            project_id: this.state.project_id,
+            record: res.data.rnumber
+          });
+        }
+      } else {
+        this.setState({
+          updateing: false
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("trans/corre_record/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let resource = res.data.res;
+        let dataJson = resource;
+        let data;
+        if (dataJson.grouporder) {
+          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        } else {
+          data = dataJsonMethod(dataJson);
+        }
+        let yLabel_length = [],
+          xLabel_length = [];
+        data.yLabel.forEach(item => {
+          yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
+        });
+        let max_length = d3.max(yLabel_length, d => {
+          return d;
+        });
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        this.state.margin.right = max_length * 10 + group_max_length * 16 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 20;
+        let chartSet = this.state.chartSet;
+        chartSet["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+
+        this.setState(
+          {
+            yLines: data.yLabel,
+            xLines: data.xLabel,
+            heatMapData: data.heatMapData,
+            colJSON: data.colJSON,
+            rowJSON: data.rowJSON,
+            groupArr: data.groupArr,
+            uniqueArr: data.uniqueArr,
+            max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
+            renameArr: data.xLabel,
+            chartSet: chartSet,
+            is_group: dataJson.group.length == 0 ? true : false,
+            groupHeight: dataJson.group.length == 0 ? -2 : 20
+          },
+          () => {
+            if (this.state.isFold) {
+              this.resizeChange(0.045);
+            } else {
+              this.resizeChange(0.06);
+            }
+          }
+        );
+
+        const table_data = resource.cor || [];
+        const originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            loading: false,
+            reSet: true,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   render() {
     const {
@@ -1708,7 +1906,13 @@ class Correlation extends Component {
       cluster_method_option,
       cluster_distance,
       cluster_distance_option,
-      scale
+      scale,
+      newPlan,
+      recordValue,
+      renameVisible,
+      renameArr,
+      refresh,
+      updateing
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1734,18 +1938,30 @@ class Correlation extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
-                      // long_chapter: long_chapter,
-                      // chapter: chapter,
-                      // newPlan: newPlan,
-                      // recordValue: recordValue,
-                      // project_id: this.state.project_id,
-                      // recordSelect: this.recordSelect,
+                      refresh: refresh,
+                      spinTime: 1000,
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
-                      exportArr: exportArr
-                      // renameVisible,
-                      // renameArr,
-                      // rename: false,
-                      // qzv: false
+                      exportArr: exportArr,
+                      renameVisible,
+                      renameArr,
+                      rename: false,
+                      qzv: false,
+                      reload: () => {
+                        this.sequence(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
                     }}
                   />
                 </div>
@@ -1820,6 +2036,19 @@ class Correlation extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <AnalysisSetComponent
+                      {...{
+                        app_type: "trans",
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
+
                     <SelectAnalysisComponent
                       value={cor_method}
                       selectOptionsArr={cor_method_option}
@@ -1866,12 +2095,18 @@ class Correlation extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

@@ -247,7 +247,9 @@ class HeatMapComponent extends Component {
       renameArr: [],
       renameVisible: false,
       updateing: false,
-      max_length: 0
+      max_length: 0,
+      group_max_length: 0,
+      max_x_length: 0
     };
     this.timer = null;
   }
@@ -272,6 +274,9 @@ class HeatMapComponent extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         if (!this.state.message_tip) {
+          this.state.margin.right =
+            this.state.max_length * 10 + this.state.group_max_length * 16 + 50;
+          this.state.margin.bottom = this.state.max_x_length * 10 + 20;
           this.setState(
             {
               width: Number.parseInt(
@@ -1615,14 +1620,26 @@ class HeatMapComponent extends Component {
           } else {
             data = dataJsonMethod(dataJson);
           }
-          let yLabel_length = [];
+          let yLabel_length = [],
+            xLabel_length = [];
           data.yLabel.forEach(item => {
             yLabel_length.push(item.length);
+          });
+          data.xLabel.forEach(item => {
+            xLabel_length.push(item.length);
           });
           let max_length = d3.max(yLabel_length, d => {
             return d;
           });
-          this.state.margin.right = max_length * 8 + 150;
+          let max_x_length = d3.max(xLabel_length, d => {
+            return d;
+          });
+          let group_max_length = d3.max(data.groupArr, d => {
+            return d.group.length;
+          });
+          this.state.margin.right =
+            max_length * 10 + 50 + group_max_length * 12;
+          this.state.margin.bottom = max_x_length * 10 + 20;
           this.setState(
             {
               yLines: data.yLabel,
@@ -1633,7 +1650,9 @@ class HeatMapComponent extends Component {
               rowJSON: data.rowJSON,
               groupArr: data.groupArr,
               uniqueArr: data.uniqueArr,
-              max_length: max_length
+              max_length: max_length,
+              max_x_length: max_x_length,
+              group_max_length: group_max_length
             },
             () => {
               this.timer = setTimeout(() => {

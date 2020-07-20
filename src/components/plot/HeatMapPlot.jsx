@@ -190,6 +190,8 @@ class HeatMapPlot extends Component {
       xSelectedArr: [],
       ySelectedArr: [],
       max_length: 0,
+      max_x_length: 0,
+      group_max_length: 0,
       renameArr: [],
       is_group: false
     };
@@ -268,14 +270,26 @@ class HeatMapPlot extends Component {
         } else {
           data = dataJsonMethod(dataJson);
         }
-        let yLabel_length = [];
+        let yLabel_length = [],
+          xLabel_length = [];
         data.yLabel.forEach(item => {
           yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
         });
         let max_length = d3.max(yLabel_length, d => {
           return d;
         });
-        this.state.margin.right = max_length * 10 + 100;
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        console.log(group_max_length);
+        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
+        this.state.margin.bottom = max_x_length * 10 + 20;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
@@ -298,6 +312,8 @@ class HeatMapPlot extends Component {
             groupArr: data.groupArr,
             uniqueArr: data.uniqueArr,
             max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
             renameArr: data.xLabel,
             chartParam: chartParam,
             is_group: dataJson.group.length == 0 ? true : false,
@@ -319,7 +335,9 @@ class HeatMapPlot extends Component {
       const { margin, yLines, xLines } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.margin.right = this.state.max_length * 10 + 100;
+        this.state.margin.right =
+          this.state.max_length * 10 + this.state.group_max_length * 16 + 50;
+        this.state.bottom = this.state.max_x_length * 10 + 20;
         this.setState(
           {
             width: Number.parseInt(
@@ -411,14 +429,27 @@ class HeatMapPlot extends Component {
           data = dataJsonMethod(dataJson);
         }
 
-        let yLabel_length = [];
+        let yLabel_length = [],
+          xLabel_length = [];
         data.yLabel.forEach(item => {
           yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
         });
         let max_length = d3.max(yLabel_length, d => {
           return d;
         });
-        this.state.margin.right = max_length * 10 + 100;
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        console.log(group_max_length);
+
+        this.state.margin.right = max_length * 10 + group_max_length * 16 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 20;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
@@ -431,6 +462,8 @@ class HeatMapPlot extends Component {
             groupArr: data.groupArr,
             uniqueArr: data.uniqueArr,
             max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
             renameArr: data.xLabel,
             chartParam: chartParam,
             is_group: dataJson.group.length == 0 ? true : false,
@@ -587,14 +620,25 @@ class HeatMapPlot extends Component {
           data = dataJsonMethod(dataJson);
         }
 
-        let yLabel_length = [];
+        let yLabel_length = [],
+          xLabel_length = [];
         data.yLabel.forEach(item => {
           yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
         });
         let max_length = d3.max(yLabel_length, d => {
           return d;
         });
-        this.state.margin.right = max_length * 10 + 100;
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        this.state.margin.right = max_length * 10 + group_max_length * 16 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 20;
         this.chartOpen = true;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
@@ -608,6 +652,8 @@ class HeatMapPlot extends Component {
             groupArr: data.groupArr,
             uniqueArr: data.uniqueArr,
             max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
             renameArr: data.xLabel,
             chartParam: chartParam,
             is_group: dataJson.group.length == 0 ? true : false,
@@ -675,6 +721,8 @@ class HeatMapPlot extends Component {
         groupArr: this.state.groupArr,
         uniqueArr: this.state.uniqueArr,
         max_length: this.state.max_length,
+        max_x_length: this.state.max_x_length,
+        group_max_length: this.state.group_max_length,
         renameArr: this.state.xLines,
         plotTitle: this.state.plotTitle,
         fileState: this.state.fileState,

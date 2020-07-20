@@ -349,16 +349,18 @@ function makeDistroChart(settings) {
     chart.objs.g.select(".x.axis .label").attr("x", chart.width / 2);
     chart.objs.g
       .select(".x.axis path")
-      .attr("stroke", "#ddd")
-      .attr("stroke-width", 2);
+      .attr("stroke", "#ccc")
+      .attr("stroke-width", 2)
+      .attr("fill", "none");
     chart.objs.g
       .select(".y.axis")
       .call(chart.objs.yAxis.innerTickSize(-chart.width));
     chart.objs.g.select(".y.axis .label").attr("x", -chart.height / 2);
     chart.objs.g
       .select(".y.axis path")
-      .attr("stroke", "#ddd")
-      .attr("stroke-width", 2);
+      .attr("stroke", "#ccc")
+      .attr("stroke-width", 2)
+      .attr("fill", "none");
     chart.objs.chartDiv
       .select("svg")
       .attr("width", chart.width + (chart.margin.left + chart.margin.right))
@@ -401,25 +403,65 @@ function makeDistroChart(settings) {
         "translate(" + chart.margin.left + "," + chart.margin.top + ")"
       );
 
+    chart.objs.g
+      .append("g")
+      .attr("class", "main-title-container")
+      .append("text")
+      .attr("class", "main-title")
+      .attr("transform", `translate(${chart.width / 2},${-20})`)
+      .text(chart.settings.axisLabels.mainTitle)
+      .style("text-anchor", "middle")
+      .attr("font-size", chart.settings.titleStyle.themeSet.main_title_size)
+      .attr("font-family", chart.settings.titleStyle.themeSet.main_title_font)
+      .attr("fill", chart.settings.titleStyle.themeSet.main_title_color);
+
     // Create axes
     chart.objs.axes = chart.objs.g.append("g").attr("class", "axis");
     chart.objs.axes
       .append("g")
       .attr("class", "x axis")
       .attr("transform", "translate(0," + chart.height + ")")
-      .call(chart.objs.xAxis);
+      .call(chart.objs.xAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "xAxis-text")
+          .attr("fill", chart.settings.titleStyle.xAxisSet.x_text_color)
+          .attr("font-size", chart.settings.titleStyle.xAxisSet.x_text_size)
+          .attr("font-family", chart.settings.titleStyle.xAxisSet.x_text_font);
+      });
+
+    chart.objs.axes
+      .append("g")
+      .attr("class", "xAxis-title-text")
+      .append("text")
+      .text(chart.xAxisLable)
+      .attr("x", chart.width / 2)
+      .attr("y", chart.height + 70)
+      .style("text-anchor", "middle")
+      .attr("font-size", chart.settings.titleStyle.xAxisSet.x_title_size)
+      .attr("font-family", chart.settings.titleStyle.xAxisSet.x_title_font)
+      .attr("fill", chart.settings.titleStyle.xAxisSet.x_title_color);
+
     chart.objs.axes
       .append("g")
       .attr("class", "y axis")
       .call(chart.objs.yAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "yAxis-text")
+          .attr("fill", chart.settings.titleStyle.yAxisSet.y_text_color)
+          .attr("font-size", chart.settings.titleStyle.yAxisSet.y_text_size)
+          .attr("font-family", chart.settings.titleStyle.yAxisSet.y_text_font);
+      })
       .append("text")
-      .attr("font-family", "sans-serif")
-      .attr("font-size", "13px")
+      .attr("font-family", chart.settings.titleStyle.yAxisSet.y_title_font)
+      .attr("font-size", chart.settings.titleStyle.yAxisSet.y_title_size)
+      .attr("fill", chart.settings.titleStyle.yAxisSet.y_title_color)
       .attr("class", "label")
       .attr("transform", "rotate(-90)")
-      .attr("y", -42)
-      .attr("x", -chart.height / 2)
-      .attr("dy", ".71em")
+      .attr("y", -52)
+      .attr("x", 20)
+      .attr("dy", ".70em")
       .style("text-anchor", "middle")
       .text(chart.yAxisLable);
 
@@ -732,23 +774,32 @@ function makeDistroChart(settings) {
           cViolinPlot.objs.left.area = cViolinPlot.objs.left.g
             .append("path")
             .attr("class", "area")
-            .style("fill", chart.violinPlots.color(cName));
+            .style("fill", chart.violinPlots.color(cName))
+            .attr("shape-rendering", "geometricPrecision")
+            .attr("opacity", "0.4");
           cViolinPlot.objs.right.area = cViolinPlot.objs.right.g
             .append("path")
             .attr("class", "area")
+            .attr("shape-rendering", "geometricPrecision")
+            .attr("opacity", "0.4")
             .style("fill", chart.violinPlots.color(cName));
 
           //Lines
           cViolinPlot.objs.left.line = cViolinPlot.objs.left.g
             .append("path")
             .attr("class", "line")
+            .style("stroke", chart.violinPlots.color(cName))
             .attr("fill", "none")
-            .style("stroke", chart.violinPlots.color(cName));
+            .attr("stroke-width", "2px")
+            .attr("shape-rendering", "geometricPrecision");
           cViolinPlot.objs.right.line = cViolinPlot.objs.right.g
             .append("path")
             .attr("class", "line")
             .attr("fill", "none")
-            .style("stroke", chart.violinPlots.color(cName));
+            .style("stroke", chart.violinPlots.color(cName))
+            .attr("fill", "none")
+            .attr("stroke-width", "2px")
+            .attr("shape-rendering", "geometricPrecision");
         }
       }
     };
@@ -1075,12 +1126,17 @@ function makeDistroChart(settings) {
           cBoxPlot.objs.median = { line: null, circle: null };
           cBoxPlot.objs.median.line = cBoxPlot.objs.g
             .append("line")
-            .attr("class", "median");
-          cBoxPlot.objs.median.circle = cBoxPlot.objs.g
-            .append("circle")
             .attr("class", "median")
-            .attr("r", bOpts.medianCSize)
-            .style("fill", chart.boxPlots.colorFunct(cName));
+            .attr("stroke-width", "2px")
+            .attr("stroke", "black");
+          (cBoxPlot.objs.median.circle = cBoxPlot.objs.g
+            .append("circle")
+            .attr("stroke-width", "2px"))
+            .attr("fill", "white")
+            .attr("stroke", "black")
+            .attr("class", "median")
+            .attr("r", bOpts.medianCSize);
+          // .style("fill", chart.boxPlots.colorFunct(cName));
         }
 
         // Plot Mean (default no plot)
@@ -1088,12 +1144,18 @@ function makeDistroChart(settings) {
           cBoxPlot.objs.mean = { line: null, circle: null };
           cBoxPlot.objs.mean.line = cBoxPlot.objs.g
             .append("line")
-            .attr("class", "mean");
+            .attr("class", "mean")
+            .attr("stroke-width", "1px")
+            .attr("stroke", "white")
+            .attr("stroke-dasharray", "2,1");
           cBoxPlot.objs.mean.circle = cBoxPlot.objs.g
             .append("circle")
             .attr("class", "mean")
             .attr("r", bOpts.medianCSize)
-            .style("fill", chart.boxPlots.colorFunct(cName));
+            .style("fill", chart.boxPlots.colorFunct(cName))
+            .attr("stroke-width", "1px")
+            .attr("stroke", "white")
+            .attr("stroke-dasharray", "2,1");
         }
 
         // Plot Whiskers (default show)
@@ -1103,19 +1165,23 @@ function makeDistroChart(settings) {
           cBoxPlot.objs.upperWhisker.fence = cBoxPlot.objs.g
             .append("line")
             .attr("class", "upper whisker")
+            .attr("stroke-width", "2px")
             .style("stroke", chart.boxPlots.colorFunct(cName));
           cBoxPlot.objs.upperWhisker.line = cBoxPlot.objs.g
             .append("line")
             .attr("class", "upper whisker")
+            .attr("stroke-width", "2px")
             .style("stroke", chart.boxPlots.colorFunct(cName));
 
           cBoxPlot.objs.lowerWhisker.fence = cBoxPlot.objs.g
             .append("line")
             .attr("class", "lower whisker")
+            .attr("stroke-width", "2px")
             .style("stroke", chart.boxPlots.colorFunct(cName));
           cBoxPlot.objs.lowerWhisker.line = cBoxPlot.objs.g
             .append("line")
             .attr("class", "lower whisker")
+            .attr("stroke-width", "2px")
             .style("stroke", chart.boxPlots.colorFunct(cName));
         }
 
@@ -1130,6 +1196,9 @@ function makeDistroChart(settings) {
             for (pt in cBoxPlot.objs.outliers) {
               cBoxPlot.objs.outliers[pt].point = outDiv
                 .append("circle")
+                .attr("stroke-width", "2px")
+                // .attr("fill", "white")
+                .attr("stroke", "black")
                 .attr("class", "outlier")
                 .attr("r", bOpts.outlierCSize)
                 .style("fill", chart.boxPlots.colorFunct(cName));
@@ -1144,6 +1213,9 @@ function makeDistroChart(settings) {
               cBoxPlot.objs.extremes[pt].point = extDiv
                 .append("circle")
                 .attr("class", "extreme")
+                .attr("stroke-width", "2px")
+                .attr("fill", "white")
+                .attr("stroke", "black")
                 .attr("r", bOpts.outlierCSize)
                 .style("stroke", chart.boxPlots.colorFunct(cName));
             }
@@ -1387,7 +1459,10 @@ function makeDistroChart(settings) {
             .append("polygon")
             .attr("class", "notch")
             .style("fill", chart.notchBoxes.colorFunct(cName))
-            .style("stroke", chart.notchBoxes.colorFunct(cName));
+            .style("stroke", chart.notchBoxes.colorFunct(cName))
+            .attr("fill-opacity", "0.4")
+            .attr("stroke-width", "2");
+
           //A stroke is added to the notch with the group color, it is
           // hidden by default and can be shown through css with stroke-width
         }
@@ -1650,7 +1725,8 @@ function makeDistroChart(settings) {
             .attr("class", "line " + cMetric)
             .attr("data-metric", cMetric)
             .style("fill", "none")
-            .style("stroke", chart.colorFunct(cMetric));
+            .style("stroke", chart.settings.colors[line])
+            .attr("stroke-width", "2px");
         }
       }
 
@@ -1673,6 +1749,8 @@ function makeDistroChart(settings) {
                 .attr("class", "point")
                 .attr("r", dOpts.pointSize / 2) // Options is diameter, r takes radius so divide by 2
                 .style("fill", chart.dataPlots.colorFunct(cName))
+                .attr("stroke", "black")
+                .attr("stroke-width", "1px")
             );
           }
         }
