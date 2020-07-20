@@ -131,6 +131,7 @@ class ExpressionComponent extends Component {
       searchValue: "",
       downloadOptions: [],
       refresh: false,
+      isFold: false,
 
       resultArr: [],
       recordValue: "origin",
@@ -518,6 +519,35 @@ class ExpressionComponent extends Component {
     // }
   };
 
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 1.0,
+            height: clientHeight * 0.8
+          },
+          () => {
+            // this.highchartsFn();
+          }
+        );
+      }
+    }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       activeKey,
@@ -535,7 +565,8 @@ class ExpressionComponent extends Component {
       newPlan,
       filter_matrix,
       runBool,
-      refresh
+      refresh,
+      isFold
     } = this.state;
     return (
       <div className="analysis-container">
@@ -641,6 +672,10 @@ class ExpressionComponent extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               onChange={key => {
@@ -659,13 +694,13 @@ class ExpressionComponent extends Component {
                   <div className="form-container">
                     <AnalysisSetComponent
                       {...{
+                        newPlan,
+                        chapter,
+                        long_chapter,
+                        recordValue,
                         app_type: "trans",
-                        newPlan: newPlan,
-                        chapter: chapter,
                         createPlan: this.createPlan,
-                        long_chapter: long_chapter,
                         project_id: this.project_id,
-                        recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
                     />

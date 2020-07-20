@@ -109,7 +109,6 @@ export default class AnalysisSetComponent extends PureComponent {
   };
   // 获取分组详情
   groupDetail = (type, params) => {
-    console.log(22);
     let appType = this.props.app_type ? { app_type: this.props.app_type } : {};
     handleFetchPostJson(processApi.group_detail, {
       ...params,

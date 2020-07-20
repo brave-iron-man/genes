@@ -281,8 +281,9 @@ let yAxisSetObj = {
   y_text_color: "#000000"
 };
 
-const long_chapter = "5_comparison/5.3_pca";
-const chapter = "pca";
+const long_chapter = "4_expression/4.6_PCA";
+const chapter = "PCA";
+const delChapter = "TRPCA";
 let padding = { top: 60, right: 150, bottom: 60, left: 80 };
 let scatterPadding = {
   top: 50,
@@ -304,6 +305,7 @@ class PCA extends Component {
       reSet: false,
       loading: false,
       runBool: false,
+      refresh: false,
 
       symbolObj: {},
       chartSet: {
@@ -375,16 +377,14 @@ class PCA extends Component {
       lineAdd: false,
       chartType: "one",
       xyAxis: false,
-
       taxaScore: [],
+      topN: "500",
 
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
       treat: "",
       resultArr: [],
-      level: "genus",
-      c_level: "0.95",
       isFold: false
     };
     this.project_id = "TR202007171344US70";
@@ -2562,15 +2562,14 @@ class PCA extends Component {
 
   submitClick = () => {
     let smap = [];
-    let { treat, resultArr, level, c_level, runBool } = this.state;
+    let { treat, resultArr, runBool, topN } = this.state;
     if (!resultArr.length || runBool) return;
 
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
       arr: resultArr,
-      level: level,
-      c_level: c_level
+      topN
     };
     arr = arr.filter((item, index) => item.status === true);
     arr.forEach((item, index) => {
@@ -2587,25 +2586,24 @@ class PCA extends Component {
     this.setState({
       runBool: true
     });
-    handleFetchPostJson(processApi.pca_run, {
+    handleFetchPostJson(api.pca, {
       project_id: this.project_id,
-      treat: treat,
-      chapter: chapter,
-      smap: smap,
-      jmap: jmap,
-      level: level,
-      c_level: c_level
+      treat,
+      topN,
+      smap,
+      jmap
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
-          if (res.data.table && res.data.table.messages) {
-            message.error(res.data.table.messages);
-            this.setState({
-              runBool: false
-            });
-            return;
-          }
+          // if (res.data.table && res.data.table.messages) {
+          //   message.error(res.data.table.messages);
+          //   this.setState({
+          //     runBool: false
+          //   });
+          //   return;
+          // }
           this.setState({
+            refresh: res.dat.is_async,
             recordValue: res.data.rnumber
           });
           this.pcaPlot(
@@ -2641,117 +2639,113 @@ class PCA extends Component {
       loading: true
     });
     handleFetchPostJson(api.pca_record, params)
-      .then(res => {
-        if (res.data && res.data.code === 2000) {
+      .then(({ data }) => {
+        if (data && data.code === 2000) {
           // if (res.data.table && res.data.table.messages) {
           //   message.error(res.data.table.messages);
           //   return;
           // }
-          // let matrixData = res.data.table.table_data || [];
-          // let taxaData = res.data.table.taxa_score || [];
-          // let originalMatrix = dataReorganization(matrixData);
-          // let originTaxa = dataReorganization(taxaData);
-          // let taxaScore = [
-          //   ...JSON.parse(JSON.stringify(res.data.table.taxa_score))
-          // ];
-          // taxaScore.shift();
-          // let taxaTable = dataReorganization(taxaScore);
-          // res.data.table.list.forEach((item, index) => {
-          //   legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
-          //   symbolObj[item.group] = d3.symbolCircle;
-          //   selectLeftArr.push({
-          //     name: item.group,
-          //     type: "circle",
-          //     value: `.subsymbol-pca${index}`
-          //   });
-          //   groupIndex[item.group] = index;
-          // });
-          // checkedArr.forEach((item, index) => {
-          //   checkedArr[index].checked = index === 3 ? true : false;
-          //   selected[index] = index ? false : true;
-          // });
-          // checkedArr[1].disabled = res.data.table.line_add ? false : true;
-          // iconSelectedArr[1].disabled =
-          //   res.data.table.type === "one" ? true : false;
-          // iconSelectedArr[2].disabled =
-          //   res.data.table.type !== "three" ? true : false;
-          // this.setState(
-          //   {
-          //     taxaTable,
-          //     taxaScore,
-          //     selected,
-          //     symbolObj,
-          //     selectLeftArr,
-          //     loading: false,
-          //     reSet: true,
-          //     checkedArr,
-          //     axisType: "PC1_PC2",
-          //     selectLeftValue: "A",
-          //     selectRightValue: "circle",
-          //     startIndex: 0,
-          //     endIndex: 1,
-          //     iconSelectedArr,
-          //     chartSet: {
-          //       ...chartSetObj,
-          //       selectValue: this.state.chartSet.selectValue
-          //     },
-          //     themeSet: { ...themeSetObj },
-          //     xAxisSet: { ...xAxisSetObj },
-          //     yAxisSet: { ...yAxisSetObj },
-          //     c_level: res.data.c_level,
-          //     level: res.data.level,
-          //     lineAdd: res.data.table.line_add,
-          //     chartType: res.data.table.type,
-          //     xyAxis: res.data.table.axis,
-          //     title: res.data.table.var,
-          //     width: this.container.clientWidth,
-          //     height: this.container.clientHeight - 20,
-          //     selectLeftValue: res.data.table.list[0].group,
-          //     initialData: this.dataTransform(res.data.table.list),
-          //     columns: originalMatrix.columns,
-          //     originalData: originalMatrix.data,
-          //     dataSource: originalMatrix.data,
-          //     columns_backend: originalMatrix.columns,
-          //     plainOptions: originalMatrix.plainOptions,
-          //     matrixTable: originalMatrix,
-          //     taxaTable: originTaxa
-          //   },
-          //   () => {
-          //     this.setState({
-          //       reSet: false
-          //     });
-          //     if (type === "exist") {
-          //       if (this.state.chartSet.selectValue === "PCA") {
-          //         if (!res.data.table.list) {
-          //           message.error("分组或样品数据不满足要求！");
-          //           return;
-          //         } else if (d3.select(".svg-pca").empty()) {
-          //           this.drawPCA();
-          //         } else {
-          //           this.chartUpdate();
-          //         }
-          //       } else {
-          //         if (!this.state.taxaScore.length) {
-          //           message.error("分组或样品数据不满足要求！");
-          //           return;
-          //         }
-          //         if (d3.select("#svg-scatter").empty()) {
-          //           this.drawScatter();
-          //         } else {
-          //           this.scatterUpdate();
-          //         }
-          //       }
-          //     } else {
-          //       if (!res.data.table.list) {
-          //         message.error("分组或样品数据不满足要求！");
-          //       } else {
-          //         this.drawPCA();
-          //       }
-          //     }
-          //   }
-          // );
+          let matrixData = data.res.table_data || [];
+          let taxaData = data.res.taxa_score || [];
+          let originalMatrix = dataReorganization(matrixData);
+          let originTaxa = dataReorganization(taxaData);
+          let taxaScore = [...JSON.parse(JSON.stringify(data.res.taxa_score))];
+          taxaScore.shift();
+          let taxaTable = dataReorganization(taxaScore);
+          data.res.list.forEach((item, index) => {
+            legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
+            symbolObj[item.group] = d3.symbolCircle;
+            selectLeftArr.push({
+              name: item.group,
+              type: "circle",
+              value: `.subsymbol-pca${index}`
+            });
+            groupIndex[item.group] = index;
+          });
+          checkedArr.forEach((item, index) => {
+            checkedArr[index].checked = index === 3 ? true : false;
+            selected[index] = index ? false : true;
+          });
+          checkedArr[1].disabled = data.res.line_add ? false : true;
+          iconSelectedArr[1].disabled = data.res.type === "one" ? true : false;
+          iconSelectedArr[2].disabled =
+            data.res.type !== "three" ? true : false;
+          this.setState(
+            {
+              taxaTable,
+              taxaScore,
+              selected,
+              symbolObj,
+              selectLeftArr,
+              loading: false,
+              reSet: true,
+              checkedArr,
+              axisType: "PC1_PC2",
+              selectLeftValue: "A",
+              selectRightValue: "circle",
+              startIndex: 0,
+              endIndex: 1,
+              iconSelectedArr,
+              chartSet: {
+                ...chartSetObj,
+                selectValue: this.state.chartSet.selectValue
+              },
+              themeSet: { ...themeSetObj },
+              xAxisSet: { ...xAxisSetObj },
+              yAxisSet: { ...yAxisSetObj },
+              lineAdd: data.res.line_add,
+              topN: data.topN,
+              chartType: data.res.type,
+              xyAxis: data.res.axis,
+              title: data.res.var,
+              width: this.container.clientWidth,
+              height: this.container.clientHeight - 20,
+              selectLeftValue: data.res.list[0].group,
+              initialData: this.dataTransform(data.res.list),
+              columns: originalMatrix.columns,
+              originalData: originalMatrix.data,
+              dataSource: originalMatrix.data,
+              columns_backend: originalMatrix.columns,
+              plainOptions: originalMatrix.plainOptions,
+              matrixTable: originalMatrix,
+              taxaTable: originTaxa
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              if (type === "exist") {
+                if (this.state.chartSet.selectValue === "PCA") {
+                  if (!data.res.list) {
+                    message.error("分组或样品数据不满足要求！");
+                    return;
+                  } else if (d3.select(".svg-pca").empty()) {
+                    this.drawPCA();
+                  } else {
+                    this.chartUpdate();
+                  }
+                } else {
+                  if (!this.state.taxaScore.length) {
+                    message.error("分组或样品数据不满足要求！");
+                    return;
+                  }
+                  if (d3.select("#svg-scatter").empty()) {
+                    this.drawScatter();
+                  } else {
+                    this.scatterUpdate();
+                  }
+                }
+              } else {
+                if (!data.res.list) {
+                  message.error("分组或样品数据不满足要求！");
+                } else {
+                  this.drawPCA();
+                }
+              }
+            }
+          );
         } else {
-          message.error(res.data.message);
+          message.error(data.message);
           this.setState({
             loading: false
           });
@@ -2884,20 +2878,20 @@ class PCA extends Component {
       activeKey,
       newPlan,
       recordValue,
-      resultArr,
       checkedArr,
       selected,
       selectLeftValue,
       selectRightValue,
       selectLeftArr,
-      level,
-      c_level,
       tab,
       tableTitle,
       xyAxis,
       chartType,
       iconSelectedArr,
-      runBool
+      runBool,
+      isFold,
+      topN,
+      refresh
     } = this.state;
     const menu = (
       <Menu>
@@ -2988,14 +2982,15 @@ class PCA extends Component {
                   <div style={{ position: "relative", marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
-                        long_chapter: long_chapter,
-                        chapter: chapter,
-                        newPlan: newPlan,
-                        recordValue: recordValue,
+                        long_chapter,
+                        newPlan,
+                        recordValue,
+                        exportArr,
+                        refresh,
+                        chapter: delChapter,
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
-                        exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportFile: this.exportFile
                       }}
                     />
                     <Dropdown
@@ -3105,11 +3100,11 @@ class PCA extends Component {
           </div>
           <div className="right-process-content">
             <IconFoldComponent
-              isFold={this.state.isFold}
+              isFold={isFold}
               foldCallBack={this.foldCallBack}
             />
             <Tabs
-              activeKey={this.state.activeKey}
+              activeKey={activeKey}
               onChange={key => {
                 this.setState({
                   activeKey: key
@@ -3126,30 +3121,22 @@ class PCA extends Component {
                   <div className="form-container">
                     <AnalysisSetComponent
                       {...{
-                        newPlan: newPlan,
-                        chapter: chapter,
+                        app_type: "trans",
+                        newPlan,
+                        chapter: delChapter,
+                        long_chapter,
+                        recordValue,
                         createPlan: this.createPlan,
-                        long_chapter: long_chapter,
                         project_id: this.project_id,
-                        recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet
                       }}
                     />
                     <div style={{ marginTop: 15 }}>
                       <SelectAnalysisComponent
-                        value={level}
-                        selectOptionsArr={[
-                          "phylum",
-                          "class",
-                          "order",
-                          "family",
-                          "genus",
-                          "species"
-                        ]}
-                        labelName="分类水平"
-                        selectChange={value =>
-                          this.selectChange("level", value)
-                        }
+                        value={topN}
+                        selectOptionsArr={["500", "1000", "2000", "all"]}
+                        labelName="丰度大小"
+                        selectChange={value => this.selectChange("topN", value)}
                         isValue={true}
                       />
                     </div>
