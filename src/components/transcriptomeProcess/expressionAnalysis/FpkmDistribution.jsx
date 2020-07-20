@@ -501,14 +501,14 @@ class FpkmDistribution extends Component {
                   }
                 };
         }
+        $(el).colpickHide();
+        if (!plotData.length) return;
         this.setState({
           chartSet,
           themeSet,
           xAxisSet,
           yAxisSet
         });
-        $(el).colpickHide();
-        if (!plotData.length) return;
         _this.chartInstance.update(params);
       }
     });

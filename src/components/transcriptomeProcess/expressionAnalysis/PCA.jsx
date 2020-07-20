@@ -395,12 +395,12 @@ class PCA extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("pcoa-container");
-    // this.pcaPlot(
-    //   {
-    //     project_id: this.project_id
-    //   },
-    //   "origin"
-    // );
+    this.pcaPlot(
+      {
+        project_id: this.project_id
+      },
+      "origin"
+    );
     $(window).bind("resize", this.resizeFn);
   }
 

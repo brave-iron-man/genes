@@ -88,7 +88,9 @@ export default class AnalysisSetComponent extends PureComponent {
   };
   // 获取分区详情列表
   groupDetailPlan = () => {
+    let appType = this.props.app_type ? { app_type: this.props.app_type } : {};
     handleFetchPostJson(processApi.group_detail, {
+      ...appType,
       project_id: this.props.project_id
     }).then(res => {
       if (res.data.code === 2000) {
@@ -107,7 +109,12 @@ export default class AnalysisSetComponent extends PureComponent {
   };
   // 获取分组详情
   groupDetail = (type, params) => {
-    handleFetchPostJson(processApi.group_detail, params).then(res => {
+    console.log(22);
+    let appType = this.props.app_type ? { app_type: this.props.app_type } : {};
+    handleFetchPostJson(processApi.group_detail, {
+      ...params,
+      ...appType
+    }).then(res => {
       let obj = {};
       if (
         res.data &&
