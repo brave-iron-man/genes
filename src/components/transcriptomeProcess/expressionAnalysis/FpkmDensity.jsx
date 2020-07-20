@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, Checkbox } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -15,7 +15,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
-import dataSource from "./fpkmDensityData";
+import store from "../../../redux/config/Store";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -40,6 +40,9 @@ class FpkmDensity extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       isFold: false,
       chartSet: {
@@ -99,55 +102,65 @@ class FpkmDensity extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-
-    let chartData = [],
-      xAxisData = [],
-      yAxisData = [];
-    for (let key in dataSource) {
-      let obj = {};
-      obj.name = key;
-      obj.x = dataSource[key].x;
-      obj.y = dataSource[key].y;
-      chartData.push(obj);
-      xAxisData.push(...dataSource[key].x);
-      yAxisData.push(...dataSource[key].y);
-    }
-    let max_y = d3.max(yAxisData, item => {
-      return item;
-    });
-    let min_y = d3.min(yAxisData, item => {
-      return item;
-    });
-    let max_x = d3.max(xAxisData, item => {
-      return item;
-    });
-    let min_x = d3.min(xAxisData, item => {
-      return item;
-    });
-
-    chartData.forEach(item => {
-      item.data = [];
-      item.x.forEach((items, index) => {
-        let obj = {};
-        obj.x = items;
-        obj.y = item.y[index];
-        item.data.push(obj);
-      });
-    });
-
-    this.setState(
-      {
-        max_y: max_y,
-        min_y: min_y,
-        max_x: max_x,
-        min_x: min_x,
-        chartData: chartData
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
+    this.getData({ project_id: this.state.project_id });
   }
+
+  getData = param => {
+    handleFetchPostJson("trans/density/", param).then(res => {
+      if (res && res.data.code === 2000) {
+        let dataSource = res.data.res;
+        let chartData = [],
+          xAxisData = [],
+          yAxisData = [];
+        for (let key in dataSource) {
+          let obj = {};
+          obj.name = key;
+          obj.x = dataSource[key].x;
+          obj.y = dataSource[key].y;
+          chartData.push(obj);
+          xAxisData.push(...dataSource[key].x);
+          yAxisData.push(...dataSource[key].y);
+        }
+        let max_y = d3.max(yAxisData, item => {
+          return item;
+        });
+        let min_y = d3.min(yAxisData, item => {
+          return item;
+        });
+        let max_x = d3.max(xAxisData, item => {
+          return item;
+        });
+        let min_x = d3.min(xAxisData, item => {
+          return item;
+        });
+
+        chartData.forEach(item => {
+          item.data = [];
+          item.x.forEach((items, index) => {
+            let obj = {};
+            obj.x = items;
+            obj.y = item.y[index];
+            item.data.push(obj);
+          });
+        });
+
+        this.setState(
+          {
+            max_y: max_y,
+            min_y: min_y,
+            max_x: max_x,
+            min_x: min_x,
+            chartData: chartData
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
@@ -701,21 +714,11 @@ class FpkmDensity extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
+                <div style={{ marginBottom: "15px" }} className="fpkm-other">
                   <AnalysisRecordComponent
                     {...{
-                      // long_chapter: long_chapter,
-                      // chapter: chapter,
-                      // newPlan: newPlan,
-                      // recordValue: recordValue,
-                      // project_id: this.state.project_id,
-                      // recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
                       exportArr: exportArr
-                      // renameVisible,
-                      // renameArr,
-                      // rename: false,
-                      // qzv: false
                     }}
                   />
                 </div>
@@ -723,20 +726,6 @@ class FpkmDensity extends Component {
                   <div className="charts"></div>
                 </div>
               </TabPane>
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    小提琴图
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview"></div>
-              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">
@@ -803,14 +792,6 @@ class FpkmDensity extends Component {
                               >
                                 添加网格线
                               </Checkbox>
-                              {/* <Checkbox
-                                onChange={e =>
-                                  this.onChangeCheck(e.target.checked, "frame")
-                                }
-                                checked={chartSet.frame}
-                              >
-                                显示边框
-                              </Checkbox> */}
                             </div>
                           </div>
                         </div>

@@ -60,6 +60,7 @@ class PrintPreview extends React.Component {
       taxa_composition_img: [],
       taxa_tree_img: [],
       phylogenetic_tree_img: [],
+      krona_img: [],
       index_img: [],
       rarefaction_img: [],
       specaccum_img: [],
@@ -306,7 +307,10 @@ class PrintPreview extends React.Component {
             composition["2.2_taxa_composition"].image_list || [],
           taxa_tree_img = composition["2.3_taxa_tree"].image_list || [],
           phylogenetic_tree_img =
-            composition["2.4_phylogenetic_tree"].image_list || [];
+            composition["2.4_phylogenetic_tree"].image_list || [],
+          krona_img = composition["2.5_krona"]
+            ? composition["2.5_krona"].image_list || []
+            : [];
 
         let alpha_div = dataSource["3_alpha_div"];
         let index_img = alpha_div["3.1_index"].image_list || [],
@@ -365,6 +369,7 @@ class PrintPreview extends React.Component {
           taxa_composition_img: taxa_composition_img,
           taxa_tree_img: taxa_tree_img,
           phylogenetic_tree_img: phylogenetic_tree_img,
+          krona_img: krona_img,
           index_img: index_img,
           rarefaction_img: rarefaction_img,
           specaccum_img: specaccum_img,
@@ -1265,6 +1270,40 @@ class PrintPreview extends React.Component {
                         </a>
                         )进行群落分类学组成的交互展示(Ondov et al., 2011)。
                       </p>
+                      <div className="image-details">
+                        {this.state.phylogenetic_tree_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
+                        <div className="image-tips"></div>
+                        <div className="image-title"></div>
+                        {this.state.krona_img.map(item => {
+                          return (
+                            <div className="image-contents" key={item}>
+                              <div
+                                className="delete-image"
+                                onClick={() => {
+                                  this.deleteClick(item);
+                                }}
+                              >
+                                <IconFont
+                                  icon="icon-delete"
+                                  style={icon_style}
+                                />
+                                删除
+                              </div>
+                              <img src={item} />
+                            </div>
+                          );
+                        })}
+                        {this.state.krona_img.length !== 0 && (
+                          <div className="image-tips image-tip1">
+                            krona圈图从内到外依次代表域、门、纲、目、科、属，种七个分类水平，扇形的大小反映了不同分类单元的相对丰度高低，并给出具体数值。在每个分类水平，各分类单元以不同的颜色加以区分。网页左上方提供了图形的可视化选项，可通过点击相应按钮调整图形的尺寸和显示的分类水平深度等。点击图形中某一分类单元，将在网页右上方显示它在各分类层次中所占的比例。
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -6,6 +6,104 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "16010140",
+      "name": "g_bean_plot",
+      "font_class": "g_bean_plot",
+      "unicode": "e73e",
+      "unicode_decimal": 59198
+    },
+    {
+      "icon_id": "16010106",
+      "name": "g_boxplot",
+      "font_class": "g_boxplot",
+      "unicode": "e738",
+      "unicode_decimal": 59192
+    },
+    {
+      "icon_id": "16010107",
+      "name": "g_notched_boxplot",
+      "font_class": "g_notched_boxplot",
+      "unicode": "e739",
+      "unicode_decimal": 59193
+    },
+    {
+      "icon_id": "16010108",
+      "name": "g_scatter_plot",
+      "font_class": "g_scatter_plot1",
+      "unicode": "e73a",
+      "unicode_decimal": 59194
+    },
+    {
+      "icon_id": "16010109",
+      "name": "g_violin_plot_unbound",
+      "font_class": "g_violin_plot_unbound",
+      "unicode": "e73b",
+      "unicode_decimal": 59195
+    },
+    {
+      "icon_id": "16010110",
+      "name": "g_beeswarm",
+      "font_class": "g_beeswarm",
+      "unicode": "e73c",
+      "unicode_decimal": 59196
+    },
+    {
+      "icon_id": "16010111",
+      "name": "g_violin_plot_clamp_to_data",
+      "font_class": "g_violin_plot_clamp_to_data",
+      "unicode": "e73d",
+      "unicode_decimal": 59197
+    },
+    {
+      "icon_id": "16008916",
+      "name": "scatter_plot",
+      "font_class": "scatter_plot2",
+      "unicode": "e737",
+      "unicode_decimal": 59191
+    },
+    {
+      "icon_id": "16008904",
+      "name": "violin_plot_clamp_to_dat",
+      "font_class": "violin_plot_clamp_to_dat",
+      "unicode": "e731",
+      "unicode_decimal": 59185
+    },
+    {
+      "icon_id": "16008905",
+      "name": "beeswarm",
+      "font_class": "beeswarm",
+      "unicode": "e732",
+      "unicode_decimal": 59186
+    },
+    {
+      "icon_id": "16008906",
+      "name": "boxplot",
+      "font_class": "boxplot1",
+      "unicode": "e733",
+      "unicode_decimal": 59187
+    },
+    {
+      "icon_id": "16008907",
+      "name": "notched_boxplot",
+      "font_class": "notched_boxplot",
+      "unicode": "e734",
+      "unicode_decimal": 59188
+    },
+    {
+      "icon_id": "16008908",
+      "name": "bean_plot",
+      "font_class": "bean_plot",
+      "unicode": "e735",
+      "unicode_decimal": 59189
+    },
+    {
+      "icon_id": "16008909",
+      "name": "violinplot_unbound",
+      "font_class": "violinplot_unbound",
+      "unicode": "e736",
+      "unicode_decimal": 59190
+    },
+    {
       "icon_id": "15732846",
       "name": "proceed",
       "font_class": "proceed",
