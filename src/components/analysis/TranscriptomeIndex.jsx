@@ -132,7 +132,7 @@ class TranscriptomeIndex extends Component {
           history.push({
             pathname: "/transcriptomeProcess/transcriptomeOverview",
             state: {
-              type: "inner",
+              type: "transcriptome",
               project_id: res.data.project_id
             }
           });

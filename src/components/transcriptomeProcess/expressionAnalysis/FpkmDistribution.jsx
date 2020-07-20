@@ -19,7 +19,8 @@ import api from "../../../fetch/transcriptome";
 import {
   ColpickComponent,
   MultiCheckboxComponent,
-  SelectComponent
+  SelectComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -147,6 +148,7 @@ class FpkmDistribution extends Component {
       },
       sampleList: [],
       selectValue: "",
+      isFold: false,
 
       columns_backend: [],
       plainOptions: [],
@@ -782,6 +784,35 @@ class FpkmDistribution extends Component {
       );
     }
   };
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 1.0,
+            height: clientHeight * 0.8
+          },
+          () => {
+            this.highchartsFn();
+          }
+        );
+      }
+    }
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
   render() {
     const {
       chartSet,
@@ -804,7 +835,11 @@ class FpkmDistribution extends Component {
           secondTitle="表达量区间统计"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div
+            className="left-process-content"
+            id="left-process-content"
+            style={{ paddingBottom: 0 }}
+          >
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
@@ -880,6 +915,10 @@ class FpkmDistribution extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               onChange={key => {

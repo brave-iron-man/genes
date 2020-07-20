@@ -152,7 +152,7 @@ const flatArr = [
     type: "matrixTable"
   },
   {
-    name: "物种得分表",
+    name: "基因得分表",
     type: "taxaTable"
   }
 ];
@@ -2887,13 +2887,9 @@ class PCA extends Component {
       resultArr,
       checkedArr,
       selected,
-      // groupArr,
       selectLeftValue,
       selectRightValue,
       selectLeftArr,
-      // selectLeftSizeValue,
-      // selectRightSizeValue,
-      // selectLeftSizeArr,
       level,
       c_level,
       tab,
@@ -2905,57 +2901,59 @@ class PCA extends Component {
     } = this.state;
     const menu = (
       <Menu>
-        {flatArr.map((item, index) => (
-          <Menu.Item key={item.type}>
-            <div
-              style={{
-                textAlign: "center",
-                color: tab === item.type ? "#1d6af2" : "inherit"
-              }}
-              onClick={() => {
-                this.setState(
-                  {
-                    reSet: true,
-                    tab: item.type,
-                    tableTitle: item.name,
-                    columns: this.state[item.type].columns,
-                    originalData: this.state[item.type].data,
-                    dataSource: this.state[item.type].data,
-                    columns_backend: this.state[item.type].columns,
-                    plainOptions: this.state[item.type].plainOptions
-                  },
-                  () => {
-                    this.setState({
-                      reSet: false
-                    });
-                  }
-                );
-              }}
-            >
-              {item.name}
-            </div>
-          </Menu.Item>
-        ))}
+        {!!flatArr.length &&
+          flatArr.map((item, index) => (
+            <Menu.Item key={item.type}>
+              <div
+                style={{
+                  textAlign: "center",
+                  color: tab === item.type ? "#1d6af2" : "inherit"
+                }}
+                onClick={() => {
+                  this.setState(
+                    {
+                      reSet: true,
+                      tab: item.type,
+                      tableTitle: item.name,
+                      columns: this.state[item.type].columns,
+                      originalData: this.state[item.type].data,
+                      dataSource: this.state[item.type].data,
+                      columns_backend: this.state[item.type].columns,
+                      plainOptions: this.state[item.type].plainOptions
+                    },
+                    () => {
+                      this.setState({
+                        reSet: false
+                      });
+                    }
+                  );
+                }}
+              >
+                {item.name}
+              </div>
+            </Menu.Item>
+          ))}
       </Menu>
     );
     const menuChart = (
       <Menu>
-        {chartList.map((item, index) => (
-          <Menu.Item key={item.value}>
-            <div
-              style={{
-                textAlign: "center",
-                color:
-                  chartSet.selectValue === item.value ? "#1d6af2" : "inherit"
-              }}
-              onClick={e => {
-                this.chartTypeChange(e, item.value);
-              }}
-            >
-              {item.name}
-            </div>
-          </Menu.Item>
-        ))}
+        {!!chartList.length &&
+          chartList.map((item, index) => (
+            <Menu.Item key={item.value}>
+              <div
+                style={{
+                  textAlign: "center",
+                  color:
+                    chartSet.selectValue === item.value ? "#1d6af2" : "inherit"
+                }}
+                onClick={e => {
+                  this.chartTypeChange(e, item.value);
+                }}
+              >
+                {item.name}
+              </div>
+            </Menu.Item>
+          ))}
       </Menu>
     );
     return (
@@ -3257,7 +3255,7 @@ class PCA extends Component {
                           >
                             <InputAddonComponent
                               {...{
-                                labelName: "显示物种名",
+                                labelName: "显示基因名",
                                 addonBefore: "TOP",
                                 placeholder: "范围1-20",
                                 inputValue: chartSet.scatterRange,
