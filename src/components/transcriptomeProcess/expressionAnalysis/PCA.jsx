@@ -3006,7 +3006,7 @@ class PCA extends Component {
                         style={{
                           position: "absolute",
                           top: 0,
-                          right: 43,
+                          right: refresh ? 106 : 43,
                           borderRadius: 2,
                           background: "rgb(240, 240, 240)",
                           display: "flex",
