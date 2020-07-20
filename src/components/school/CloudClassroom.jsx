@@ -98,7 +98,10 @@ const DocList = props => {
 const CourseList = props => {
   return (
     <Fragment>
-      <div className="clbt-doc-icon" style={{ marginLeft: 12 }}>
+      <div
+        className={`clbt-doc-icon${props.arr.length ? "" : " hide"}`}
+        style={{ marginLeft: 12 }}
+      >
         {props.title}
       </div>
       <ul className="clb-tab-course">
@@ -237,7 +240,9 @@ class CloudClassroom extends Component {
         }
       ],
       courseArr: [],
-      subjectArr: []
+      subjectArr: [],
+      courseBool: true,
+      subjectBool: true
     };
   }
 
@@ -363,11 +368,21 @@ class CloudClassroom extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
+            courseBool:
+              res.data.video_list && res.data.video_list.length ? true : false,
             courseArr: res.data.video_list
+          });
+        } else {
+          this.setState({
+            courseBool: false
           });
         }
       })
-      .catch(err => {});
+      .catch(err => {
+        this.setState({
+          courseBool: false
+        });
+      });
   };
 
   // 专题视频列表
@@ -376,11 +391,23 @@ class CloudClassroom extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
+            subjectBool:
+              res.data.subject_list && res.data.subject_list.length
+                ? true
+                : false,
             subjectArr: res.data.subject_list
+          });
+        } else {
+          this.setState({
+            subjectBool: false
           });
         }
       })
-      .catch(err => {});
+      .catch(err => {
+        this.setState({
+          subjectBool: false
+        });
+      });
   };
 
   // 累加专题点击量
@@ -392,7 +419,7 @@ class CloudClassroom extends Component {
       .catch(err => {});
   };
   render() {
-    let { courseArr, subjectArr } = this.state;
+    let { courseArr, subjectArr, courseBool, subjectBool } = this.state;
     return (
       <div className="cloud-classroom-container">
         <HomeNav class=" class-home" isClassroom={true} />
@@ -402,7 +429,7 @@ class CloudClassroom extends Component {
               <img
                 src={require("../../image/classroom.png")}
                 alt="classroom.png"
-                style={{ display: "block", marginBottom: -40 }}
+                style={{ display: "block", marginBottom: "-20%" }}
               />
               <div className="clt-content-left">
                 <div className="cltc-left-title">基因云学院</div>
@@ -507,16 +534,20 @@ class CloudClassroom extends Component {
                   title="专题视频"
                   fn={this.clicksFn}
                 />
-                {/* <div className="clb-tab-nodata"> */}
-                {/* <div style={{ textAlign: "center" }}>
+                <div
+                  className={`clb-tab-nodata${
+                    !courseBool && !subjectBool ? "" : " hide"
+                  }`}
+                >
+                  <div style={{ textAlign: "center" }}>
                     <img
                       src={require("../../image/watch_history.png")}
                       className="clbt-nodata-icon"
                       alt="图片"
                     />
                     <div className="clbt-nodata-txt">暂无视频</div>
-                  </div> */}
-                {/* </div> */}
+                  </div>
+                </div>
               </TabPane>
               <TabPane key="2">
                 <div className="clb-tab-nodata">
