@@ -82,9 +82,9 @@ class FpkmDensityViolin extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id:
-        store.getState().transcriptome.transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.project_id,
+      project_id: "TR202007171757YT8N",
+      // store.getState().transcriptome.transcriptome_data &&
+      // store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       isFold: false,
       selected: [true, false, false, false, false, false, false],
@@ -147,7 +147,6 @@ class FpkmDensityViolin extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     this.getData({ project_id: this.state.project_id });
-
     this.resizeChange();
   }
 
@@ -162,7 +161,7 @@ class FpkmDensityViolin extends Component {
   };
 
   resizeChange = () => {
-    const resize_node = document.getElementById("left-process-content");
+    const resize_node = document.getElementById("left-process-content-violin");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -179,6 +178,7 @@ class FpkmDensityViolin extends Component {
       d.value = +d.value;
     });
     d3.select(".inner-wrapper").remove();
+    d3.select(".tooltip").remove();
     this.chart1 = makeDistroChart({
       data: dataSource,
       xName: "date",
@@ -532,7 +532,10 @@ class FpkmDensityViolin extends Component {
           secondTitle="FPKM密度小提琴图"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content" id="left-process-content">
+          <div
+            className="left-process-content"
+            id="left-process-content-violin"
+          >
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import { Tabs, Icon, Collapse, Select, Tooltip } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
@@ -9,18 +9,28 @@ import { SelectAnalysisComponent } from "../../common/analysisCommon/FormCompone
 import {
   checkBoxChangeMethod,
   searchMethod,
-  debounce
+  debounce,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
+import store from "../../../redux/config/Store";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import NewComparisonScheme from "./NewComparisonScheme";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const long_chapter = "5_diffExp/5.1_diffExp";
+const chapter = "diffExp";
 
 class DiffExp extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      visible: false,
+      project_id: "TR202007171757YT8N",
+      // store.getState().transcriptome.transcriptome_data &&
+      // store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       method: "DESeq",
       method_option: ["DESeq", "DESeq2", "edgeR"],
@@ -30,11 +40,52 @@ class DiffExp extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      loading: false
+      loading: false,
+
+      recordValue: "origin",
+      newPlan: true,
+      resultArr: [],
+      record: "",
+
+      treat: "",
+
+      method_type: "first",
+      path_list: [
+        {
+          name: "方案一",
+          data: ["A_vs_C", "A_vs_C", "A_vs_C"],
+          value: "first"
+        },
+        {
+          name: "方案二",
+          data: ["B_vs_C", "B_vs_C", "B_vs_C"],
+          value: "second"
+        },
+        {
+          name: "方案三",
+          data: ["A_vs_B", "A_vs_B", "A_vs_B"],
+          value: "third"
+        }
+      ],
+      method_detail: ["A_vs_C", "A_vs_C", "A_vs_C"]
     };
   }
 
   componentDidMount() {}
+
+  onSelectChange = value => {
+    const { path_list, method_detail } = this.state;
+    path_list.forEach(item => {
+      if (item.value === value) {
+        method_detail.length = 0;
+        method_detail.push(...item.data);
+      }
+    });
+    this.setState({
+      method_type: value,
+      method_detail: method_detail
+    });
+  };
 
   searchChangeDebounce = debounce(value => {
     this.searchChange(value);
@@ -63,9 +114,42 @@ class DiffExp extends Component {
     );
   };
 
+  showNewGroup = () => {
+    this.setState({
+      visible: true
+    });
+  };
+
+  cancelClick = () => {
+    this.setState({
+      visible: false
+    });
+  };
+
   selectChange = (name, value) => {
     this.setState({
       [name]: value
+    });
+  };
+
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+    let obj = params.method
+      ? {}
+      : {
+          method: "DESeq"
+        };
+    this.setState({
+      ...obj,
+      ...other,
+      resultArr: arr
     });
   };
 
@@ -78,10 +162,24 @@ class DiffExp extends Component {
       plainOptions,
       dataSource,
       columns,
-      loading
+      loading,
+      newPlan,
+      recordValue,
+      path_list,
+      method_type,
+      method_detail,
+      visible,
+      treat
     } = this.state;
     return (
       <div className="analysis-container">
+        <NewComparisonScheme
+          {...{
+            visible: visible,
+            cancelClick: this.cancelClick,
+            treat: treat
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="表达量分析"
           secondTitle="差异表达分析"
@@ -152,6 +250,18 @@ class DiffExp extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <AnalysisSetComponent
+                      {...{
+                        app_type: "trans",
+                        newPlan: newPlan,
+                        chapter: chapter,
+                        createPlan: this.createPlan,
+                        long_chapter: long_chapter,
+                        project_id: this.state.project_id,
+                        recordValue: recordValue,
+                        saveAnalysisSet: this.saveAnalysisSet
+                      }}
+                    />
                     <SelectAnalysisComponent
                       value={method}
                       selectOptionsArr={method_option}
@@ -159,6 +269,34 @@ class DiffExp extends Component {
                       selectChange={value => this.selectChange("method", value)}
                       isValue={true}
                     />
+
+                    <div className="element-detail">
+                      <span className="form-content-label input-label">
+                        比较方案
+                      </span>
+                      <Select
+                        showSearch
+                        placeholder="请选择比较方案"
+                        onChange={this.onSelectChange}
+                        value={method_type}
+                      >
+                        {renderOptionMethod(path_list)}
+                      </Select>
+                      <Tooltip title="新建比较方案">
+                        <span
+                          className="diff-exp-container"
+                          onClick={this.showNewGroup}
+                        >
+                          <IconFont icon="icon-add_group" />
+                        </span>
+                      </Tooltip>
+
+                      <div className="diff-exp-detail">
+                        {method_detail.map((item, index) => {
+                          return <p key={index}>{item}</p>;
+                        })}
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div className="button-container">

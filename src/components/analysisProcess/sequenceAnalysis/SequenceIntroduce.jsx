@@ -214,7 +214,7 @@ const SequenceIntroduce = () => {
                 https://github.com/QIIME2/q2-feature-classifier
               </a>
               )：对于每个ASVs的特征序列或每个OTU的代表序列，在QIIME2软件中使用默认参数，使用预先训练好的Naive
-              Bayes分类器进物种注释。
+              Bayes分类器进行物种注释。
             </div>
             <div>
               2. 对于nt或nr数据库，采用BROCC算法(Nilsson et al., 2006) (

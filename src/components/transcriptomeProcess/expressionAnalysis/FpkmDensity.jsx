@@ -7,7 +7,8 @@ import { removeColPickMethod } from "../../../utils/tableMethods";
 import {
   SelectIconColumnComponent,
   IconFoldComponent,
-  valueArr
+  valueArr,
+  RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { common_data } from "../../../utils/collapseData";
@@ -40,15 +41,16 @@ class FpkmDensity extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id:
-        store.getState().transcriptome.transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.project_id,
+      project_id: "TR202007171757YT8N",
+      // store.getState().transcriptome.transcriptome_data &&
+      // store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       isFold: false,
       chartSet: {
         color_name: "first_color",
         add_grid: false,
-        frame: true
+        frame: true,
+        is_color: false
       },
       themeSet: {
         main_title: "",
@@ -163,7 +165,7 @@ class FpkmDensity extends Component {
   };
 
   resizeChange = () => {
-    const resize_node = document.getElementById("left-process-content");
+    const resize_node = document.getElementById("left-process-content-density");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -346,12 +348,12 @@ class FpkmDensity extends Component {
 
       area_container
         .append("g")
-        .attr("class", `area-detail${item.name}`)
+        .attr("class", `area-detail${item.name} area-common`)
         .append("path")
         .style("fill", () => {
-          return colorArr[index];
+          return chartSet.is_color ? colorArr[index] : "none"; //colorArr[index];
         })
-        .attr("fill-opacity", 0.5)
+        .attr("fill-opacity", 0.4)
         .attr("d", area_generator(item.data));
     });
 
@@ -384,7 +386,7 @@ class FpkmDensity extends Component {
       .attr("fill", (d, i) => {
         return colorArr[i];
       })
-      .attr("opacity", 0.5)
+      // .attr("opacity", 0.5)
       .attr("stroke", (d, i) => {
         return colorArr[i];
       })
@@ -451,6 +453,19 @@ class FpkmDensity extends Component {
     if (obj_name == "chartSet") {
       this.createFpkm();
     }
+  };
+
+  radioChartChange = (value, name) => {
+    const { chartSet } = this.state;
+    chartSet[name] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   onChangeCheck = (value, name) => {
@@ -700,7 +715,10 @@ class FpkmDensity extends Component {
           secondTitle="FPKM密度分布"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content" id="left-process-content">
+          <div
+            className="left-process-content"
+            id="left-process-content-density"
+          >
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
@@ -794,6 +812,18 @@ class FpkmDensity extends Component {
                               </Checkbox>
                             </div>
                           </div>
+
+                          <RadioComponent
+                            radioArr={[
+                              { value: true, name: "是" },
+                              { value: false, name: "否" }
+                            ]}
+                            value={chartSet.is_color}
+                            labelName="图表区着色"
+                            radioChartChange={value => {
+                              this.radioChartChange(value, "is_color");
+                            }}
+                          />
                         </div>
                       </div>
                     </Panel>
