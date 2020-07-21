@@ -387,10 +387,10 @@ class PCA extends Component {
       resultArr: [],
       isFold: false
     };
-    this.project_id = "TR202007171344US70";
-    // this.project_id =
-    //   store.getState().paramData.param_data &&
-    //   store.getState().paramData.param_data.project_id;
+    // this.project_id = "TR202007171344US70";
+    this.project_id =
+      store.getState().transcriptome.transcriptome_data &&
+      store.getState().transcriptome.transcriptome_data.project_id;
   }
 
   componentDidMount() {
@@ -2473,7 +2473,7 @@ class PCA extends Component {
           .html(
             `<div>X轴：${d[startIndex + 1]}</div><div>Y轴：${
               d[endIndex + 1]
-            }</div><div>taxon: ${d[0]}</div>`
+            }</div><div>gene: ${d[0]}</div>`
           )
           .style("left", `${d3.event.pageX + 15}px`)
           .style("top", `${d3.event.pageY - 27}px`)
@@ -2646,10 +2646,10 @@ class PCA extends Component {
           //   return;
           // }
           let matrixData = data.res.table_data || [];
-          let taxaData = data.res.taxa_score || [];
+          let taxaData = data.res.gene_score || [];
           let originalMatrix = dataReorganization(matrixData);
           let originTaxa = dataReorganization(taxaData);
-          let taxaScore = [...JSON.parse(JSON.stringify(data.res.taxa_score))];
+          let taxaScore = [...JSON.parse(JSON.stringify(data.res.gene_score))];
           taxaScore.shift();
           let taxaTable = dataReorganization(taxaScore);
           data.res.list.forEach((item, index) => {
@@ -3135,7 +3135,7 @@ class PCA extends Component {
                       <SelectAnalysisComponent
                         value={topN}
                         selectOptionsArr={["500", "1000", "2000", "all"]}
-                        labelName="丰度大小"
+                        labelName="基因数目"
                         selectChange={value => this.selectChange("topN", value)}
                         isValue={true}
                       />

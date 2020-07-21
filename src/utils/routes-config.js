@@ -169,14 +169,14 @@ const AnalysisRoutes = [
     key: "diversityAnalysis",
     icon: "icon-microbio",
     selected: false
+  },
+  {
+    path: "/transcriptome",
+    name: "真核有参转录组分析",
+    key: "transcriptome",
+    icon: "icon-transcription",
+    selected: false
   }
-  // {
-  //   path: "/transcriptome",
-  //   name: "真核有参转录组分析",
-  //   key: "transcriptome",
-  //   icon: "icon-transcription",
-  //   selected: false
-  // }
 ];
 
 const AnalysisProcessRoutes = [
