@@ -139,10 +139,10 @@ class ExpressionComponent extends Component {
       treat: "",
       runBool: false
     };
-    this.project_id = "TR202007171344US70";
-    // this.project_id =
-    //   store.getState().paramData.param_data &&
-    //   store.getState().paramData.param_data.project_id;
+    // this.project_id = "TR202007171344US70";
+    this.project_id =
+      store.getState().transcriptome.transcriptome_data &&
+      store.getState().transcriptome.transcriptome_data.project_id;
   }
 
   componentDidMount() {
