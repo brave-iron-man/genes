@@ -60,16 +60,16 @@ class Correlation extends Component {
     super(props);
     this.state = {
       activeKey: "1",
-      project_id:
-        store.getState().transcriptome.transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.project_id,
+      project_id: "TR202007171757YT8N",
+      // store.getState().transcriptome.transcriptome_data &&
+      // store.getState().transcriptome.transcriptome_data.project_id,
       chartSet: {
         color_name: "first_color",
         group_color: "first_color",
         type: "1",
         clustering: "cols_rows",
         show_group: "0",
-        latin_italics: true,
+        latin_italics: false,
         show_name: "cols_rows",
         text_color: "#000000",
         number: true
@@ -188,7 +188,7 @@ class Correlation extends Component {
   };
 
   resizeChange = gride => {
-    const resize_node = document.getElementById("left-process-content");
+    const resize_node = document.getElementById("left-process-content-heatmap");
     if (resize_node) {
       const { margin, yLines, xLines } = this.state;
       const { clientWidth, clientHeight } = resize_node;
@@ -1921,7 +1921,10 @@ class Correlation extends Component {
           secondTitle="相关性分析"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content" id="left-process-content">
+          <div
+            className="left-process-content"
+            id="left-process-content-heatmap"
+          >
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

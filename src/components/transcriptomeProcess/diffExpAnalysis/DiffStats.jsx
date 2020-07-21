@@ -188,7 +188,7 @@ class DiffStats extends Component {
   }
 
   resizeChange = () => {
-    const resize_node = document.getElementById("left-process-content");
+    const resize_node = document.getElementById("left-process-content-stats");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -771,7 +771,7 @@ class DiffStats extends Component {
           secondTitle="差异表达结果统计"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content" id="left-process-content">
+          <div className="left-process-content" id="left-process-content-stats">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

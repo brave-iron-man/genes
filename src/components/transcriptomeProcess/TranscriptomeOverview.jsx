@@ -23,9 +23,10 @@ class TranscriptomeOverview extends Component {
       param = this.props.location.state;
       this.props.storageTranscriptomeAction(this.state.transcriptome_data);
     } else {
-      const transcriptome_data = this.props.transcriptome_data;
+      const transcriptome_data = this.props.transcriptome_data || {};
       transcriptome_data["project_id"] = "TR202007171757YT8N"; //临时调试使用的project_id
       this.state.transcriptome_data = transcriptome_data;
+      this.props.storageTranscriptomeAction(this.state.transcriptome_data);
       param = transcriptome_data;
     }
   }

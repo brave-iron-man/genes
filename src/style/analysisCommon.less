@@ -682,3 +682,107 @@
 .fpkm-other .analysis-record-component > div div:nth-child(1) {
   visibility: hidden;
 }
+
+.diff-exp-container {
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+  border-radius: 2px;
+  border: 1px solid #e1e1e1;
+  text-align: center;
+  line-height: 34px;
+  margin-left: 10px;
+  cursor: pointer;
+}
+
+.diff-exp-container:hover {
+  color: #1d6af2;
+  border-color: #1d6af2;
+}
+
+.diff-exp-detail {
+  width: 180px;
+  height: 100px;
+  border: 1px solid rgba(225, 225, 225, 1);
+  margin-top: 10px;
+  margin-left: 100px;
+  overflow: auto;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  p {
+    padding-left: 10px;
+    padding-bottom: 10px;
+  }
+}
+
+.comparison-container {
+  .top-container {
+    .detail-container {
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      .left-label {
+        width: 115px;
+        font-size: 14px;
+        font-family: PingFang-SC-Medium, PingFang-SC;
+        font-weight: 500;
+        color: rgba(0, 0, 0, 0.6);
+      }
+    }
+  }
+
+  .bottom-container {
+    padding-left: 115px;
+    .top-select {
+      .left-label {
+        display: inline-block;
+        width: 60px;
+        border: 1px solid #d9d9d9;
+        height: 32px;
+        line-height: 32px;
+        text-align: center;
+        position: relative;
+        top: 1px;
+        border-right: none;
+      }
+      .ant-select-selection {
+        border-radius: 0px;
+      }
+      .middle-tips {
+        margin-left: 10px;
+        margin-right: 10px;
+        font-weight: 700;
+      }
+    }
+    .bottom-details {
+      margin-top: 20px;
+      border-radius: 2px;
+      border: 1px solid rgba(229, 229, 229, 1);
+      height: 120px;
+      width: 358px;
+      overflow: auto;
+      p {
+        padding-left: 20px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        position: relative;
+        span {
+          position: absolute;
+          right: 10px;
+          top: 6px;
+          display: none;
+        }
+      }
+      p:hover {
+        background: rgba(240, 240, 240, 1);
+        cursor: pointer;
+        span {
+          display: inline-block;
+        }
+        span:hover {
+          color: rgb(81, 174, 251);
+        }
+      }
+    }
+  }
+}
