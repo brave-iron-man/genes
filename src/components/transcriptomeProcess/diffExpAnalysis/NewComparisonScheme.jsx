@@ -32,7 +32,19 @@ class NewComparisonScheme extends Component {
         visible={this.props.visible}
         okText="确认"
         cancelText="取消"
-        title="新建方案"
+        title={
+          <div
+            style={{
+              textAlign: "center",
+              fontSize: "18px",
+              fontFamily: "PingFang-SC-Bold,PingFang-SC",
+              fontWeight: "bold",
+              color: "rgba(0,0,0,0.8)"
+            }}
+          >
+            新建方案
+          </div>
+        }
         onOk={this.props.createComparison}
         onCancel={this.props.cancelClick}
         width={662}

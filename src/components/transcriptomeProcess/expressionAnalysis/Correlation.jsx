@@ -1972,15 +1972,15 @@ class Correlation extends Component {
                   <div className="charts"></div>
                   <div className="tips-content">
                     <div>
-                      <span>样品</span>
+                      <span>X: </span>
                       <span className="hour-tips"></span>
                     </div>
                     <div>
-                      <span>物种</span>
+                      <span>Y: </span>
                       <span className="data-tips"></span>
                     </div>
                     <div>
-                      <span>数值</span>
+                      <span>value: </span>
                       <span className="value-tips"></span>
                     </div>
                   </div>
