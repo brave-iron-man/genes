@@ -41,9 +41,10 @@ class FpkmDensity extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "TR202007171757YT8N",
-      // store.getState().transcriptome.transcriptome_data &&
-      // store.getState().transcriptome.transcriptome_data.project_id,
+      //"TR202007171757YT8N",
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       isFold: false,
       chartSet: {
@@ -110,7 +111,7 @@ class FpkmDensity extends Component {
   getData = param => {
     handleFetchPostJson("trans/density/", param).then(res => {
       if (res && res.data.code === 2000) {
-        let dataSource = res.data.res;
+        let dataSource = res.data.res.fpkm_density;
         let chartData = [],
           xAxisData = [],
           yAxisData = [];

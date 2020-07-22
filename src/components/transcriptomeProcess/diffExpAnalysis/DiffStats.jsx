@@ -10,7 +10,7 @@ import {
   IconFoldComponent,
   valueArr,
   SelectAnalysisComponent,
-  InputAddonAnalysisComponent
+  InputAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import {
@@ -874,7 +874,7 @@ class DiffStats extends Component {
                       isValue={true}
                     />
 
-                    <InputAddonAnalysisComponent
+                    <InputAnalysisComponent
                       inputValue={sigLevel}
                       inputAnalysisChange={value =>
                         this.inputAnalysisChange(value, "sigLevel")
@@ -883,7 +883,7 @@ class DiffStats extends Component {
                       placeholder="[0,1]"
                     />
 
-                    <InputAddonAnalysisComponent
+                    <InputAnalysisComponent
                       inputValue={FC}
                       inputAnalysisChange={value =>
                         this.inputAnalysisChange(value, "FC")
