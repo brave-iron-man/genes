@@ -142,7 +142,6 @@ export default class MyCollection extends Component {
   // 全选
   selectAll = () => {
     let { historyArr, collectionArr, select } = this.state;
-    console.log(select);
     select = select ? false : true;
     if (this.props.type === "collection") {
       collectionArr.forEach((item, index) => {
@@ -419,7 +418,7 @@ export default class MyCollection extends Component {
             </div>
           </div>
           <div
-            className={`${
+            className={`mcc-content-batch-box${
               type === "collection"
                 ? !empty
                   ? ""
@@ -428,9 +427,9 @@ export default class MyCollection extends Component {
                 ? ""
                 : "hide"
             }`}
-            style={{
-              padding: "60px 16px 0 24px"
-            }}
+            // style={{
+            //   padding: "60px 16px 0 24px"
+            // }}
           >
             <div className="mcc-content-batch">
               <div

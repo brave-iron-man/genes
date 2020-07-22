@@ -356,8 +356,11 @@ class ExpressionComponent extends Component {
     // 底部左侧条形图X轴
     let vxAxisCall = svg.append("g").attr("class", "v-xaxis");
   };
+
   // 更新绘图
-  updateDraw = () => {};
+  updateDraw = () => {
+    
+  };
 
   // 主标题
   themeFn = () => {
