@@ -51,9 +51,9 @@ export default class videoPlay extends Component {
         video_id: videoData && videoData.video_id,
         title: videoData && videoData.video_name,
         introduce: videoData && videoData.video_intro,
-        special_class: videoData && videoData.special_class,
+        special_class: videoData && videoData.special_class
         // selectIndex: sessionStorage.getItem("selectIndex"),
-        collect_tag: JSON.parse(sessionStorage.getItem("collect_tag"))
+        // collect_tag: JSON.parse(sessionStorage.getItem("collect_tag"))
       });
       if (params.type === "subject") {
         this.subDetailFn(videoData.special_class);
@@ -63,6 +63,7 @@ export default class videoPlay extends Component {
       this.timesFn(params.id);
       this.colStatus(params.id);
     }
+    this.colStatus(params.id);
     if (params.type === "single") {
       this.videoList();
     } else if (params.type !== "subject") {
