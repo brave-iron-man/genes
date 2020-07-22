@@ -11,10 +11,10 @@ class UploadCover extends Component {
     width: 0,
     height: 0
   };
-  imgType = this.props.imgType;
 
   saveImg = () => {
     if (this.state.width < 380) return;
+    this.imgType = this.imgType || this.props.imgType;
     let value = this.cropper
       .getCroppedCanvas({ width: "auto", imageSmoothingQuality: "high" })
       .toDataURL(this.imgType);

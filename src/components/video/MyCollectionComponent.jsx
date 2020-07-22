@@ -422,10 +422,10 @@ export default class MyCollection extends Component {
               type === "collection"
                 ? !empty
                   ? ""
-                  : "hide"
+                  : " hide"
                 : !empty
                 ? ""
-                : "hide"
+                : " hide"
             }`}
             // style={{
             //   padding: "60px 16px 0 24px"
