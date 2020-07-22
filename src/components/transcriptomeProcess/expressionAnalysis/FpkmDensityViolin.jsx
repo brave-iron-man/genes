@@ -17,7 +17,7 @@ import { handleFetchPostJson } from "../../../request/request";
 import store from "../../../redux/config/Store";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import $ from "jquery";
-import dataSource from "./FpkmDensityViolinData";
+// import dataSource from "./FpkmDensityViolinData";
 import "../../../utils/d3.v3.min.js";
 import "../../../style/distrochart";
 import { makeDistroChart } from "../../../utils/distrochart.js";
@@ -82,9 +82,10 @@ class FpkmDensityViolin extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      project_id: "TR202007171757YT8N",
-      // store.getState().transcriptome.transcriptome_data &&
-      // store.getState().transcriptome.transcriptome_data.project_id,
+      //"TR202007171757YT8N",
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       isFold: false,
       selected: [true, false, false, false, false, false, false],
@@ -147,13 +148,30 @@ class FpkmDensityViolin extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     this.getData({ project_id: this.state.project_id });
-    this.resizeChange();
   }
 
   getData = param => {
     handleFetchPostJson("trans/density/", param).then(res => {
       if (res && res.data.code === 2000) {
-        console.log(res.data);
+        const dataSource = res.data.res.fpkm_density_violin;
+        let chartData = [];
+        dataSource.forEach(item => {
+          item.y.forEach(items => {
+            let obj = {};
+            obj["date"] = item.x;
+            obj["value"] = items;
+            chartData.push(obj);
+          });
+        });
+        console.log(chartData);
+        this.setState(
+          {
+            chartData: chartData
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -173,14 +191,21 @@ class FpkmDensityViolin extends Component {
   };
 
   createfpkmDensityViolinChart = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, margin } = this.state;
-    dataSource.forEach(function (d) {
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      margin,
+      chartData
+    } = this.state;
+    chartData.forEach(function (d) {
       d.value = +d.value;
     });
     d3.select(".inner-wrapper").remove();
     d3.select(".tooltip").remove();
     this.chart1 = makeDistroChart({
-      data: dataSource,
+      data: chartData,
       xName: "date",
       yName: "value",
       axisLabels: {

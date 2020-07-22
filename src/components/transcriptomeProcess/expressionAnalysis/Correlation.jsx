@@ -60,9 +60,10 @@ class Correlation extends Component {
     super(props);
     this.state = {
       activeKey: "1",
-      project_id: "TR202007171757YT8N",
-      // store.getState().transcriptome.transcriptome_data &&
-      // store.getState().transcriptome.transcriptome_data.project_id,
+      //"TR202007171757YT8N",
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       chartSet: {
         color_name: "first_color",
         group_color: "first_color",

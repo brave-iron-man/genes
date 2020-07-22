@@ -1,25 +1,754 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import * as d3 from "d3";
+import { Tabs, Icon, Collapse, Dropdown, Menu } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import {
+  SelectIconColumnComponent,
+  valueArr,
+  CheckboxComponent,
+  SelectComponent
+} from "../../common/analysisCommon/FormComponent";
+import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import $ from "jquery";
+
+import volcanoData from "./volcanoData";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const chartList = [
+  {
+    value: "first-image",
+    name: "火山图"
+  },
+  {
+    value: "second-image",
+    name: "MA图"
+  }
+];
+
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
 
 class Volcano extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1"
+      selectValue: "first-image",
+      activeKey: "1",
+      chartSet: {
+        color_name: "first_color",
+        add_border: true,
+        circle_size: "2.0"
+      },
+      themeSet: {
+        main_title: "",
+        main_title_font: "Arial",
+        main_title_size: "12",
+        main_title_color: "#000000"
+      },
+      xAxisSet: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_size: "12",
+        x_text_size: "12",
+        x_text_font: "Arial",
+        x_title_color: "#000000",
+        x_text_color: "#000000"
+      },
+      yAxisSet: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: "12",
+        y_text_size: "12",
+        y_text_font: "Arial",
+        y_title_color: "#000000",
+        y_text_color: "#000000"
+      },
+      legendSet: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: "12",
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: "12",
+        legend_text_color: "#000000"
+      },
+
+      chartData: [],
+      A_max: 0,
+      A_min: 0,
+      Y_max: 0,
+      Y_min: 0,
+      X_max: 0,
+      X_min: 0,
+      regulationArr: [],
+
+      width: 0,
+      height: 0,
+      margin: {
+        top: 40,
+        right: 150,
+        bottom: 50,
+        left: 80
+      }
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    const dataSource = volcanoData.Col_0Mock_vs_wrky33Mock;
+    let chartData = [],
+      regulationArr = [];
+    for (let key in dataSource) {
+      let obj = {};
+      obj["name"] = key;
+      obj["A"] = dataSource[key]["A"];
+      obj["X"] = dataSource[key]["X"];
+      obj["Y"] = dataSource[key]["Y"];
+      obj["Regulation"] = dataSource[key]["Regulation"];
+      regulationArr.push(dataSource[key]["Regulation"]);
+      chartData.push(obj);
+    }
+    const A_max = d3.max(chartData, d => {
+        return d.A;
+      }),
+      A_min = d3.min(chartData, d => {
+        return d.A;
+      }),
+      X_max = d3.max(chartData, d => {
+        return d.X;
+      }),
+      X_min = d3.min(chartData, d => {
+        return d.X;
+      }),
+      Y_max = d3.max(chartData, d => {
+        return d.Y;
+      }),
+      Y_min = d3.min(chartData, d => {
+        return d.Y;
+      });
+
+    this.setState(
+      {
+        chartData: chartData,
+        A_max: A_max,
+        A_min: A_min,
+        Y_max: Y_max,
+        Y_min: Y_min,
+        X_max: X_max,
+        X_min: X_min,
+        regulationArr: [...new Set(regulationArr)]
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  }
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content-volcano");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.78
+          },
+          () => {
+            this.createVolcanoChart();
+          }
+        );
+      }
+    }
+  };
+
+  chartTypeChange = (e, value) => {
+    this.setState(
+      {
+        selectValue: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  checkboxChartChange = value => {
+    const chartSet = this.state.chartSet;
+    chartSet["add_border"] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.createVolcanoChart();
+      }
+    );
+  };
+
+  selectChartChange = (value, name) => {
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
+    if (name == "circle_size") {
+      d3.select(".circle-container").selectAll("circle").attr("r", value);
+    } else {
+      this.createVolcanoChart();
+    }
+  };
+
+  inputChartChange = (value, obj_name, name) => {
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    if (obj_name === "themeSet") {
+      themeSet[name] = value;
+      d3.select(".main-title-text").text(value);
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+      d3.select(".xAxis-title-text").text(value);
+    } else {
+      yAxisSet[name] = value;
+      d3.select(".yAxis-title-text").text(value);
+    }
+    this.setState({
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet
+    });
+  };
+
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    if (obj_name === "themeSet") {
+      let main_title_text = d3.select(".main-title-text");
+      if (type === "font") {
+        themeSet["main_title_font"] = value;
+        main_title_text.attr("font-family", value);
+      } else {
+        themeSet["main_title_size"] = value;
+        main_title_text.attr("font-size", value);
+      }
+    } else if (obj_name === "xAxisSet") {
+      if (style === "title") {
+        let xAxis_title_text = d3.select(".xAxis-title-text");
+        if (type === "font") {
+          xAxisSet["x_title_font"] = value;
+          xAxis_title_text.attr("font-family", value);
+        } else {
+          xAxisSet["x_title_size"] = value;
+          xAxis_title_text.attr("font-size", value);
+        }
+      } else {
+        let xAxis_text = d3.selectAll(".xAxis-text");
+        if (type === "font") {
+          xAxisSet["x_text_font"] = value;
+          xAxis_text.attr("font-family", value);
+        } else {
+          xAxisSet["x_text_size"] = value;
+          xAxis_text.attr("font-size", value);
+        }
+      }
+    } else if (obj_name === "yAxisSet") {
+      if (style === "title") {
+        let yAxis_title_text = d3.select(".yAxis-title-text");
+        if (type === "font") {
+          yAxisSet["y_title_font"] = value;
+          yAxis_title_text.attr("font-family", value);
+        } else {
+          yAxisSet["y_title_size"] = value;
+          yAxis_title_text.attr("font-size", value);
+        }
+      } else {
+        let yAxis_text = d3.selectAll(".yAxis-text");
+        if (type === "font") {
+          yAxisSet["y_text_font"] = value;
+          yAxis_text.attr("font-family", value);
+        } else {
+          yAxisSet["y_text_size"] = value;
+          yAxis_text.attr("font-size", value);
+        }
+      }
+    } else {
+      if (style === "title") {
+        if (type === "font") {
+          legendSet["legend_title_font"] = value;
+          d3.select(".legend-title").attr("font-family", value);
+        } else {
+          legendSet["legend_title_size"] = value;
+          d3.select(".legend-title").attr("font-size", value);
+        }
+      } else {
+        if (type === "font") {
+          legendSet["legend_text_font"] = value;
+          d3.selectAll(".legend-text").attr("font-family", value);
+        } else {
+          legendSet["legend_text_size"] = value;
+          d3.selectAll(".legend-text").attr("font-size", value);
+        }
+      }
+    }
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          themeSet[name] = `#${hex}`;
+          d3.select(".main-title-text").attr("fill", `#${hex}`);
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
+          if (name === "x_title_color") {
+            d3.select(".xAxis-title-text").attr("fill", `#${hex}`);
+          } else {
+            d3.selectAll(".xAxis-text").attr("fill", `#${hex}`);
+          }
+        } else if (obj_name === "yAxisSet") {
+          yAxisSet[name] = `#${hex}`;
+          if (name === "y_title_color") {
+            d3.select(".yAxis-title-text").attr("fill", `#${hex}`);
+          } else {
+            d3.selectAll(".yAxis-text").attr("fill", `#${hex}`);
+          }
+        } else {
+          legendSet[name] = `#${hex}`;
+          if (name === "legend_title_color") {
+            d3.select(".legend-title").attr("fill", `#${hex}`);
+          } else {
+            d3.selectAll(".legend-text").attr("fill", `#${hex}`);
+          }
+        }
+        this.setState({
+          themeSet: themeSet,
+          xAxisSet: xAxisSet,
+          yAxisSet: yAxisSet,
+          legendSet: legendSet
+        });
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxis-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxis-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxis-text",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        // this.bindColpickMethods(
+        //   "#color-button-legend-title",
+        //   "legendSet",
+        //   "legend_title_color"
+        // );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "legend_text_color"
+        );
+      });
+    }
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
+
+  createVolcanoChart = () => {
+    const {
+      A_max,
+      A_min,
+      Y_max,
+      Y_min,
+      X_max,
+      X_min,
+      chartData,
+      width,
+      height,
+      margin,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      regulationArr,
+      selectValue
+    } = this.state;
+
+    let svg, offsetX;
+    if (selectValue == "first-image") {
+      d3.selectAll(".charts").select("svg").remove();
+      svg = d3
+        .select(".charts")
+        .append("svg")
+        .attr("id", "volcano-chart-first")
+        .attr("width", width)
+        .attr("height", height);
+      offsetX =
+        $("#volcano-chart-first").offset().left - $(".charts").offset().left;
+    } else {
+      d3.selectAll(".charts").select("svg").remove();
+      svg = d3
+        .select(".charts")
+        .append("svg")
+        .attr("id", "volcano-chart-second")
+        .attr("width", width)
+        .attr("height", height);
+      offsetX =
+        $("#volcano-chart-second").offset().left - $(".charts").offset().left;
+    }
+    let xScale = d3.scaleLinear().range([margin.left, width - margin.right]),
+      yScale = d3.scaleLinear().range([height - margin.bottom, margin.top]);
+
+    if (selectValue == "first-image") {
+      xScale.domain([
+        X_min > 0 ? X_min - X_min * 0.1 : X_min + X_min * 0.1,
+        X_max + X_max * 0.1
+      ]);
+      yScale.domain([
+        Y_min == 0
+          ? -Y_max * 0.03
+          : Y_min < 0
+          ? Y_min + Y_min * 0.1
+          : Y_min - Y_min * 0.1,
+        Y_max + Y_max * 0.1
+      ]);
+    } else {
+      xScale.domain([A_min > 0 ? 0 : A_min + A_min * 0.2, A_max + A_max * 0.1]);
+      yScale.domain([
+        X_min == 0
+          ? -X_max * 0.03
+          : X_min < 0
+          ? X_min + X_min * 0.1
+          : X_min - X_min * 0.1,
+        X_max + X_max * 0.1
+      ]);
+    }
+
+    const xAxis = d3
+      .axisBottom(xScale)
+      .ticks(6)
+      .tickSize(5)
+      .tickSizeOuter(
+        chartSet.add_border ? -(height - margin.top - margin.bottom) : 0
+      );
+    const yAxis = d3
+      .axisLeft(yScale)
+      .ticks(6)
+      .tickSize(5)
+      .tickSizeOuter(
+        chartSet.add_border ? -(width - margin.left - margin.right) : 0
+      );
+
+    svg
+      .append("g")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .attr("class", "xAxis-container")
+      .call(xAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "xAxis-text")
+          .attr("fill", xAxisSet.x_text_color)
+          .attr("font-size", xAxisSet.x_text_size)
+          .attr("font-family", xAxisSet.x_title_font);
+      });
+    svg
+      .append("g")
+      .attr("transform", `translate(${margin.left},0)`)
+      .attr("class", "yAxis-container")
+      .call(yAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "yAxis-text")
+          .attr("fill", yAxisSet.y_text_color)
+          .attr("font-size", yAxisSet.y_text_size)
+          .attr("font-family", yAxisSet.y_text_font);
+      });
+
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .attr(
+        "transform",
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
+      )
+      .append("text")
+      .text(themeSet.main_title)
+      .attr("class", "main-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-size", themeSet.main_title_size)
+      .attr("font-family", themeSet.main_title_font);
+
+    svg
+      .append("g")
+      .attr("class", "xAxis-title-container")
+      .attr(
+        "transform",
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
+      )
+      .append("text")
+      .text(xAxisSet.x_title)
+      .attr("class", "xAxis-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-size", themeSet.main_title_size)
+      .attr("font-family", themeSet.main_title_font);
+
+    svg
+      .append("g")
+      .attr("class", "yAxis-title-container")
+      .attr(
+        "transform",
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
+      )
+      .append("text")
+      .text(yAxisSet.y_title)
+      .attr("class", "yAxis-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-size", themeSet.main_title_size)
+      .attr("font-family", themeSet.main_title_font);
+
+    svg
+      .append("g")
+      .attr("class", "circle-container")
+      .selectAll(".circle-details")
+      .data(chartData)
+      .enter()
+      .append("circle")
+      .attr("class", d => {
+        return `circle-details-${stripscript(d.Regulation)}`;
+      })
+      .attr("cx", d => {
+        if (selectValue == "first-image") {
+          return xScale(d.X);
+        } else {
+          return xScale(d.A);
+        }
+      })
+      .attr("cy", d => {
+        if (selectValue == "first-image") {
+          return yScale(d.Y);
+        } else {
+          return yScale(d.X);
+        }
+      })
+      .attr("r", chartSet.circle_size)
+      .attr("fill", d => {
+        return valueArr[chartSet.color_name][
+          regulationArr.indexOf(d.Regulation)
+        ];
+      })
+      .attr("cursor", "pointer")
+      .on("mouseover", function (e) {
+        d3.select(".tips-content1")
+          .style("display", "block")
+          .style(
+            "left",
+            xScale(selectValue == "first-image" ? e.X : e.A) +
+              15 +
+              offsetX +
+              "px"
+          )
+          .style(
+            "top",
+            yScale(selectValue == "first-image" ? e.Y : e.X) - 40 + "px"
+          );
+        d3.select(".data-tips1").text(selectValue == "first-image" ? e.X : e.A);
+        d3.select(".value-tips1").text(
+          selectValue == "first-image" ? e.Y : e.X
+        );
+        d3.select(".group-tips1").text(e.name);
+      })
+      .on("mouseout", function () {
+        d3.select(".tips-content1").style("display", "none");
+      });
+
+    const legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr("transform", `translate(${width - margin.right}, ${margin.top})`);
+
+    // legend_container
+    // .append("g")
+    // .attr("class", "legend-title-container")
+    // .append("text")
+    // .text(this.state.level)
+    // .attr("x", 20)
+    // .attr("y", 20)
+    // .attr("text-anchor", "start")
+    // .attr("fill", "#000000");
+
+    legend_container
+      .append("g")
+      .selectAll(".legend-circle-detail")
+      .data(regulationArr)
+      .enter()
+      .append("circle")
+      .attr("cx", 20)
+      .attr("cy", (d, i) => {
+        return 40 + 20 * i;
+      })
+      .attr("r", "3")
+      .attr("fill", (d, i) => {
+        return valueArr[chartSet.color_name][i];
+      });
+
+    legend_container
+      .append("g")
+      .selectAll(".legend-text")
+      .data(regulationArr)
+      .enter()
+      .append("text")
+      .attr("class", "legend-text")
+      .text(d => {
+        return d;
+      })
+      .attr("x", 30)
+      .attr("y", (d, i) => {
+        return 40 + 20 * i + 4;
+      })
+      .on("mouseover", e => {
+        regulationArr.forEach(item => {
+          if (e === item) {
+            d3.selectAll(`.circle-details-${stripscript(e)}`).attr(
+              "opacity",
+              "1"
+            );
+          } else {
+            d3.selectAll(`.circle-details-${stripscript(item)}`).attr(
+              "opacity",
+              "0"
+            );
+          }
+        });
+      })
+      .on("mouseout", e => {
+        d3.select(".circle-container").selectAll("circle").attr("opacity", "1");
+      })
+      .attr("text-anchor", "start")
+      .attr("cursor", "pointer")
+      .attr("fill", legendSet.legend_text_color)
+      .attr("font-size", legendSet.legend_text_size)
+      .attr("font-family", legendSet.legend_text_font);
+  };
+
+  exportFile = type => {
+    const svg = document.querySelector(
+      this.state.selectValue == "first-image"
+        ? "#volcano-chart-first"
+        : "#volcano-chart-second"
+    );
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: this.state.selectValue == "first-image" ? "火山图" : "MA图",
+      type: type,
+      size: [this.state.width, this.state.height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
+  };
 
   render() {
+    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const menuChart = (
+      <Menu>
+        {!!chartList.length &&
+          chartList.map(item => (
+            <Menu.Item key={item.value}>
+              <div
+                style={{
+                  textAlign: "center",
+                  color:
+                    this.state.selectValue === item.value
+                      ? "#1d6af2"
+                      : "inherit"
+                }}
+                onClick={e => {
+                  this.chartTypeChange(e, item.value);
+                }}
+              >
+                {item.name}
+              </div>
+            </Menu.Item>
+          ))}
+      </Menu>
+    );
+
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -27,8 +756,11 @@ class Volcano extends Component {
           secondTitle="火山图"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+          <div
+            className="left-process-content"
+            id="left-process-content-volcano"
+          >
+            <Tabs>
               <TabPane
                 tab={
                   <span>
@@ -36,26 +768,79 @@ class Volcano extends Component {
                       icon="icon-image"
                       style={{ marginRight: "5px" }}
                     />
-                    图(Figures)
+                    火山图
                   </span>
                 }
                 key="firstTab"
               >
-                <div className="project-overview"></div>
-              </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview"></div>
+                <div style={{ position: "relative", marginBottom: 20 }}>
+                  <AnalysisRecordComponent
+                    {...{
+                      // long_chapter,
+                      // newPlan,
+                      // recordValue,
+                      exportArr,
+                      // refresh,
+                      // chapter: delChapter,
+                      // project_id: this.project_id,
+                      // recordSelect: this.recordSelect,
+                      exportFile: this.exportFile
+                    }}
+                  />
+                  <Dropdown
+                    trigger={["click"]}
+                    overlay={menuChart}
+                    placement="bottomCenter"
+                    getPopupContainer={() => {
+                      return document.getElementById("asvOtu-chart");
+                    }}
+                  >
+                    <div
+                      id="asvOtu-chart"
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 43, //refresh ? 106 : 43,
+                        borderRadius: 2,
+                        background: "rgb(240, 240, 240)",
+                        display: "flex",
+                        alignItems: "center",
+                        height: 32,
+                        width: 100,
+                        justifyContent: "center",
+                        cursor: "pointer"
+                      }}
+                    >
+                      <IconFont
+                        icon="icon-image"
+                        style={{ marginRight: "5px" }}
+                      />
+                      <span>图表切换</span>
+                      <Icon
+                        type="down"
+                        style={{ marginBottom: -3, fontSize: 12 }}
+                      />
+                    </div>
+                  </Dropdown>
+                </div>
+                <div className="project-overview-other chart-container">
+                  <div className="charts">
+                    <div className="tips-content1">
+                      <div>
+                        <span>X: </span>
+                        <span className="data-tips1"></span>
+                      </div>
+                      <div>
+                        <span>Y: </span>
+                        <span className="value-tips1"></span>
+                      </div>
+                      <div>
+                        <span>name: </span>
+                        <span className="group-tips1"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -94,7 +879,7 @@ class Volcano extends Component {
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
-                    // onChange={this.collapseChange}
+                    onChange={this.collapseChange}
                   >
                     <Panel
                       header="全局设置"
@@ -102,7 +887,40 @@ class Volcano extends Component {
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
-                        <div className="adjustment-form-container"></div>
+                        <div className="adjustment-form-container">
+                          <SelectIconColumnComponent
+                            value={chartSet.color_name}
+                            labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(value, "color_name")
+                            }
+                          />
+
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加边框"
+                            checked={chartSet.add_border}
+                            checkboxChartChange={this.checkboxChartChange}
+                          />
+
+                          <SelectComponent
+                            labelName="点大小"
+                            selectOptionsArr={[
+                              "0.4",
+                              "0.8",
+                              "1.2",
+                              "1.6",
+                              "2.0",
+                              "2.4",
+                              "2.8",
+                              "3.2"
+                            ]}
+                            value={chartSet.circle_size}
+                            selectChartChange={value =>
+                              this.selectChartChange(value, "circle_size")
+                            }
+                          />
+                        </div>
                       </div>
                     </Panel>
                     <Panel
@@ -110,45 +928,169 @@ class Volcano extends Component {
                       key="themeSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="文本样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "themeSet");
+                          }}
+                        />
+                      </div>
                     </Panel>
                     <Panel
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          }
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxis-text"}
+                          type="tag"
+                          isRotate={false}
+                          rotateValue={xAxisSet.x_text_rotate}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
                     </Panel>
                     <Panel
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          }
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={yAxisSet.y_text_color}
+                          color_button={"color-button-yAxis-text"}
+                          type="tag"
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
                     </Panel>
                     <Panel
                       header="图例设置"
                       key="legendSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        {/* <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={legendSet.legend_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title"
+                            )
+                          }
+                          isValue={true}
+                          inputValue={legendSet.legend_title}
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        /> */}
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.legend_text_color}
+                          color_button={"color-button-legend-text"}
+                          type="tag"
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

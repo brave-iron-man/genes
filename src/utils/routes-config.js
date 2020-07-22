@@ -564,7 +564,7 @@ const TranscriptomeProcessRoutes = [
     path: "/rawDataQC",
     name: "原始数据处理与质控",
     key: "rawDataQC",
-    icon: "icon-dna",
+    icon: "icon-qc",
     childRoutes: [
       {
         path: "/rawDataIntroduce",
@@ -608,7 +608,7 @@ const TranscriptomeProcessRoutes = [
     path: "/mapStat",
     name: "比对分析",
     key: "mapStat",
-    icon: "icon-dna",
+    icon: "icon-comparison",
     childRoutes: [
       {
         path: "/mapStatIntroduce",
@@ -628,7 +628,7 @@ const TranscriptomeProcessRoutes = [
     path: "/mapQC",
     name: "比对结果质控",
     key: "mapQC",
-    icon: "icon-dna",
+    icon: "icon-result1",
     childRoutes: [
       {
         path: "/mapQCIntroduce",
@@ -660,7 +660,7 @@ const TranscriptomeProcessRoutes = [
     path: "/expressionAnalysis",
     name: "表达量分析",
     key: "expressionAnalysis",
-    icon: "icon-dna",
+    icon: "icon-expression_level",
     childRoutes: [
       {
         path: "/expressionIntroduce",
@@ -716,7 +716,7 @@ const TranscriptomeProcessRoutes = [
     path: "/diffExpAnalysis",
     name: "表达差异分析",
     key: "diffExpAnalysis",
-    icon: "icon-dna",
+    icon: "icon-difference1",
     childRoutes: [
       {
         path: "/diffExpIntroduce",
@@ -784,7 +784,7 @@ const TranscriptomeProcessRoutes = [
     path: "/enrichment",
     name: "富集分析",
     key: "enrichment",
-    icon: "icon-dna",
+    icon: "icon-enrichment",
     childRoutes: [
       {
         path: "/enrichmentIntroduce",
@@ -810,7 +810,7 @@ const TranscriptomeProcessRoutes = [
     path: "/structure",
     name: "结构分析",
     key: "structure",
-    icon: "icon-dna",
+    icon: "icon-structural_analysis",
     childRoutes: [
       {
         path: "/structureIntroduce",
@@ -848,7 +848,7 @@ const TranscriptomeProcessRoutes = [
     path: "/variantions",
     name: "变异检测",
     key: "variantions",
-    icon: "icon-dna",
+    icon: "icon-testing",
     childRoutes: [
       {
         path: "/variantionsIntroduce",
@@ -886,7 +886,7 @@ const TranscriptomeProcessRoutes = [
     path: "/tf",
     name: "转录因子分析",
     key: "tf",
-    icon: "icon-dna",
+    icon: "icon-transcription1",
     childRoutes: [
       {
         path: "/tfIntroduce",
