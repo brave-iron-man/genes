@@ -593,6 +593,7 @@ class VideoRadioGroup extends Component {
 
 class VideoCover extends Component {
   state = {
+    imgType: "",
     localImg: "",
     visible: false
   };
@@ -620,7 +621,7 @@ class VideoCover extends Component {
       type,
       ...other
     } = this.props;
-    let { localImg, visible } = this.state;
+    let { localImg, visible, imgType } = this.state;
     const valueObj = defaultBool ? { defaultValue: value } : { value: value };
     return (
       <div className="video-cover-component" style={{ ...coverBoxStyle }}>
@@ -660,6 +661,12 @@ class VideoCover extends Component {
                       if (!file) {
                         message.error("请先选择需要上传的图片！");
                         return;
+                      } else if (
+                        file.type !== "image/jpeg" &&
+                        file.type !== "image/png"
+                      ) {
+                        message.error("请上传格式为jpeg/png的图片！");
+                        return;
                       }
                       let reader = new FileReader();
                       reader.readAsDataURL(file);
@@ -674,7 +681,7 @@ class VideoCover extends Component {
                               image.height
                           );
                           this.form.reset();
-                          if (image.width < 380 || image.heightv < 200) {
+                          if (image.width < 380 || image.height < 200) {
                             message.error(
                               `图片解析失败，请上传 380*200 尺寸以上图片，当前图片 ${image.width}*${image.height}`
                             );
@@ -682,6 +689,7 @@ class VideoCover extends Component {
                           }
                           this.setState({
                             visible: true,
+                            imgType: file.type,
                             localImg: event.target.result
                           });
                         };
@@ -721,6 +729,7 @@ class VideoCover extends Component {
           localImg={localImg}
           visible={visible}
           type={type}
+          imgType={imgType}
           replaceCover={replaceCover}
           cancel={this.cancelFn}
         />

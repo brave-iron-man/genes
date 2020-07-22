@@ -142,7 +142,6 @@ export default class MyCollection extends Component {
   // 全选
   selectAll = () => {
     let { historyArr, collectionArr, select } = this.state;
-    console.log(select);
     select = select ? false : true;
     if (this.props.type === "collection") {
       collectionArr.forEach((item, index) => {
@@ -395,6 +394,48 @@ export default class MyCollection extends Component {
               <IconFont icon="icon-delete" className="mccct-right-icon" />
               <span className="mccct-right-txt">清空历史</span>
             </div> */}
+            <div className="mcc-title-right">
+              <div
+                className={`mcct-right-container${
+                  type === "collection"
+                    ? collectionArr.length
+                      ? ""
+                      : " hide"
+                    : historyArr.length
+                    ? ""
+                    : " hide"
+                }`}
+              >
+                <div
+                  className={`mcctr-container-manage${batch ? " hide" : ""}`}
+                  onClick={() => this.batchFn(true)}
+                >
+                  <IconFont
+                    icon="icon-select1"
+                    iconClass="mcctrc-manage-item1"
+                  />
+                  <span className="mcctrc-manage-item2">批量管理</span>
+                </div>
+                <div className={`mcctr-container-wrap${batch ? "" : " hide"}`}>
+                  <div className="mcctrc-wrap-all" onClick={this.selectAll}>
+                    {select ? "取消全选" : "全部"}
+                  </div>
+                  <div className="mcctrc-wrap-del" onClick={this.delAll}>
+                    <IconFont
+                      icon="icon-delete"
+                      iconClass="mcctrcw-del-item1"
+                    />
+                    <span className="mcctrcw-del-item2">删除</span>
+                  </div>
+                  <div
+                    className="mcctrc-wrap-cancel"
+                    onClick={() => this.batchFn(false)}
+                  >
+                    取消
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
           <div
             className={`mcc-content-nodata${
@@ -419,20 +460,20 @@ export default class MyCollection extends Component {
             </div>
           </div>
           <div
-            className={`${
+            className={`mcc-content-batch-box${
               type === "collection"
                 ? !empty
                   ? ""
-                  : "hide"
+                  : " hide"
                 : !empty
                 ? ""
-                : "hide"
+                : " hide"
             }`}
-            style={{
-              padding: "60px 16px 0 24px"
-            }}
+            // style={{
+            //   padding: "60px 16px 0 24px"
+            // }}
           >
-            <div className="mcc-content-batch">
+            {/* <div className="mcc-content-batch">
               <div
                 className={`mccc-batch-manage${batch ? " hide" : ""}`}
                 onClick={() => this.batchFn(true)}
@@ -455,7 +496,7 @@ export default class MyCollection extends Component {
                   取消
                 </div>
               </div>
-            </div>
+            </div> */}
             <div className="mcc-content-history">
               {type === "collection" ? (
                 <List

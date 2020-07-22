@@ -14,9 +14,10 @@ class UploadCover extends Component {
 
   saveImg = () => {
     if (this.state.width < 380) return;
+    this.imgType = this.imgType || this.props.imgType;
     let value = this.cropper
       .getCroppedCanvas({ width: "auto", imageSmoothingQuality: "high" })
-      .toDataURL("image/jpeg");
+      .toDataURL(this.imgType);
 
     value = value.toString();
     let arr = value.split(",");
@@ -89,10 +90,22 @@ class UploadCover extends Component {
                 <form ref={form => (this.form = form)}>
                   <input
                     type="file"
+                    accept="image/png, image/jpeg"
                     className="uccmcl-btn-input"
                     onChange={e => {
+                      let file = e.target.files[0];
+                      if (!file) {
+                        message.error("请先选择需要上传的图片！");
+                        return;
+                      } else if (
+                        file.type !== "image/jpeg" &&
+                        file.type !== "image/png"
+                      ) {
+                        message.error("请上传格式为jpeg/png的图片！");
+                        return;
+                      }
                       let reader = new FileReader();
-                      reader.readAsDataURL(e.target.files[0]);
+                      reader.readAsDataURL(file);
                       reader.onload = event => {
                         let image = new Image();
                         image.src = event.target.result;
@@ -104,12 +117,13 @@ class UploadCover extends Component {
                               image.height
                           );
                           this.form.reset();
-                          if (image.width < 380 || image.heightv < 200) {
+                          if (image.width < 380 || image.height < 200) {
                             message.error(
                               `图片解析失败，请上传 380*200 尺寸以上图片，当前图片 ${image.width}*${image.height}`
                             );
                             return;
                           }
+                          this.imgType = file.type;
                           this.cropper.replace(event.target.result);
                         };
                       };
