@@ -244,9 +244,9 @@ class HomePage extends Component {
             </li>
             <li
               className="h-modules-item3"
-              // onClick={() => this.goChart("cloudClassroom")}
+              onClick={() => this.goChart("cloudClassroom")}
             >
-              <div className="h-modules-opacity">
+              {/* <div className="h-modules-opacity">
                 <img src={require("../image/college.png")} alt="" />
                 <div>
                   <div className="title">云学院</div>
@@ -257,8 +257,8 @@ class HomePage extends Component {
               <div className="h-hover-two">
                 <div></div>
                 <span>敬请期待，暂未上线</span>
-              </div>
-              {/* <div>
+              </div> */}
+              <div>
                 <img src={require("../image/college.png")} alt="" />
                 <div>
                   <div className="title">云学院</div>
@@ -266,7 +266,7 @@ class HomePage extends Component {
                   <div className="txt">快速精进</div>
                 </div>
               </div>
-              <div className="h-hover-one"></div> */}
+              <div className="h-hover-one"></div>
             </li>
           </ul>
           <Popover

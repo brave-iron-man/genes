@@ -115,7 +115,8 @@ class BackendNav extends Component {
               <div
               // onClick={() => this.topNav("/cloudClassroom")}
               >
-                云学院
+                <Link to="/cloudClassroom">云学院</Link>
+                {/* 云学院 */}
               </div>
             </div>
           )}
