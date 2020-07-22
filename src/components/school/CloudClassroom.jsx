@@ -17,7 +17,7 @@ import {
 import "../../style/cloudClassroom";
 const { TabPane } = Tabs;
 const playTimes = times => {
-  if (!times) return;
+  // if (!times) return;
   let time = times;
   if (time >= 10000) {
     time = (time / 10000).toFixed(1) + "万";
@@ -201,10 +201,12 @@ const CourseList = props => {
                   style={{ fontSize: 14 }}
                 />
                 <span style={{ marginLeft: 5 }}>
-                  {playTimes(
+                  {/* {playTimes(
                     props.type === "single" ? item.play_times : item.click
-                  )}
-                  {props.type === "single" ? "人观看过" : "点击过"}
+                  )} */}
+                  {props.type === "single"
+                    ? `${playTimes(item.play_times)}人观看过`
+                    : `点击量 ${playTimes(item.click)}`}
                 </span>
               </div>
               <div className="clbtcl-condition-item2">
@@ -419,7 +421,13 @@ class CloudClassroom extends Component {
       .catch(err => {});
   };
   render() {
-    let { courseArr, subjectArr, courseBool, subjectBool } = this.state;
+    let {
+      courseArr,
+      subjectArr,
+      courseBool,
+      subjectBool,
+      activeKey
+    } = this.state;
     return (
       <div className="cloud-classroom-container">
         <HomeNav class=" class-home" isClassroom={true} />
@@ -445,7 +453,7 @@ class CloudClassroom extends Component {
           </div>
           <div className="cloud-classroom-bottom">
             <Tabs
-              activeKey={this.state.activeKey}
+              activeKey={activeKey}
               renderTabBar={() => (
                 <div className="cl-bottom-render">
                   {tabArr.map((item, index) => (
@@ -479,7 +487,9 @@ class CloudClassroom extends Component {
                   ))}
                 </div>
               )}
-              className="cl-bottom-tab"
+              className={`cl-bottom-tab${
+                activeKey === "2" ? " cl-bottom-tab-book" : ""
+              }`}
             >
               <TabPane key="0">
                 <div

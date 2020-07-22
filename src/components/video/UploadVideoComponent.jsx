@@ -251,7 +251,7 @@ export default class UploadVideo extends Component {
     }
     this.setState({
       ...obj,
-      [name]: value.replace(/\s/g, "")
+      [name]: name === "introduce" ? value : value.replace(/\s/g, "")
     });
   };
 
@@ -273,7 +273,6 @@ export default class UploadVideo extends Component {
 
   // 文件上传
   selectFile = params => {
-    console.log(params);
     this.setState({
       videoId: params.videoId,
       uploadBool: false,
@@ -289,6 +288,7 @@ export default class UploadVideo extends Component {
     tagsArr[index].checked = tagsArr[index].checked ? false : true;
     let arr = tagsArr.filter((item, index) => item.checked === true);
     if (arr.length > 3) {
+      message.warn("最多只能选择3个标签！");
       return;
     }
     this.setState({
