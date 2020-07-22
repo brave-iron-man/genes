@@ -68,12 +68,12 @@ export default class UploadVideo extends Component {
     tagsArr: [
       {
         checked: false,
-        value: "平台操作",
+        value: "云端实战",
         disabled: true
       },
       {
         checked: false,
-        value: "报告解读",
+        value: "分析解读",
         disabled: true
       },
       {
@@ -83,7 +83,7 @@ export default class UploadVideo extends Component {
       },
       {
         checked: false,
-        value: "研究指南",
+        value: "QIIME2",
         disabled: true
       }
     ],
