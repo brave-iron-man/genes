@@ -2595,25 +2595,37 @@ class PCA extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
-          // if (res.data.table && res.data.table.messages) {
-          //   message.error(res.data.table.messages);
-          //   this.setState({
-          //     runBool: false
-          //   });
-          //   return;
-          // }
           this.setState({
-            refresh: res.dat.is_async,
-            recordValue: res.data.rnumber
+            refresh: res.data.is_async ? true : false
           });
-          this.pcaPlot(
-            {
-              project_id: this.project_id,
-              record: res.data.rnumber
-            },
-            "exist"
-          );
-          message.success(`分析成功！记录号为：${res.data.rnumber}`);
+          if (!res.data.is_async) {
+            this.setState({
+              recordValue: res.data.rnumber
+            });
+            this.pcaPlot(
+              {
+                project_id: this.project_id,
+                record: res.data.rnumber
+              },
+              "exist"
+            );
+            message.success(`分析成功！记录号为：${res.data.rnumber}`);
+          } else {
+            message.success(
+              <span
+                style={{
+                  display: "inline-block",
+                  textAlign: "left",
+                  verticalAlign: "top"
+                }}
+              >
+                分析任务已提交，请稍后选择刷新！ <br />
+                <span style={{ marginLeft: -25 }}>
+                  记录号为：{res.data.rnumber}
+                </span>
+              </span>
+            );
+          }
         } else {
           message.error(res.data.message);
         }
