@@ -1,31 +1,154 @@
 import React, { Component } from "react";
-import { Icon, Select, Tooltip, Modal, Input } from "antd";
+import { Icon, Select, Tooltip, Modal, Input, message } from "antd";
 import { renderOptionMethod } from "../../../utils/tableMethods";
 import { IconFont } from "../../common/IconFontComponent";
-
-const methodArr = [
-  { name: "请选择", value: "none" },
-  { name: "方案一", value: "first" },
-  { name: "方案二", value: "second" },
-  { name: "方案三", value: "third" }
-];
 
 class NewComparisonScheme extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      method: "none"
+      method_title: "",
+      method: "",
+      method1: "none",
+      method2: "none",
+      detail_list: [],
+      origin_data: []
     };
   }
+
   componentDidMount() {}
 
-  selectChange = value => {
+  componentDidUpdate() {
+    if (this.props.isUpdateModal) {
+      this.state.origin_data =
+        this.props.methodArr.length > 0 ? this.props.methodArr : [];
+      this.state.method =
+        this.props.methodArr.length > 0 ? this.props.methodArr[0].name : "";
+      if (this.props.methodArr[0] !== undefined) {
+        let arr = [];
+        this.props.methodArr[0].data.forEach(item => {
+          arr.push(item);
+        });
+        this.state.detail_list = arr;
+      }
+    }
+  }
+
+  selectChange = (value, name) => {
+    if (name == "method1" && value == this.state.method2 && value !== "none") {
+      message.warning("对照组与处理组不能相同");
+      return false;
+    }
+    if (name == "method2" && value == this.state.method1 && value !== "none") {
+      message.warning("对照组与处理组不能相同");
+      return false;
+    }
+
+    if (name == "method") {
+      const { origin_data, detail_list } = this.state;
+      let arr = [];
+      detail_list.length = 0;
+      origin_data.forEach(item => {
+        if (value === item.value) {
+          item.data.forEach(items => {
+            arr.push(items);
+          });
+        }
+      });
+      this.setState({
+        detail_list: arr
+      });
+    }
+
     this.setState({
-      method: value
+      [name]: value
     });
   };
 
+  createClick = () => {
+    const { detail_list } = this.state;
+    if (this.state.method1 === "none") {
+      message.warning("请选择对照组！");
+      return false;
+    }
+    if (this.state.method2 === "none") {
+      message.warning("请选择处理组！");
+      return false;
+    }
+
+    let str = `${this.state.method1}_vs_${this.state.method2}`;
+    if (detail_list.includes(str)) {
+      message.warning("列表中已有此对比方案，请重新选择");
+      return false;
+    }
+    detail_list.push(str);
+    this.setState({
+      detail_list: detail_list
+    });
+  };
+
+  onInputChange = e => {
+    this.setState({
+      method_title: e.target.value
+    });
+  };
+
+  cancelClick = () => {
+    this.setState({
+      detail_list: [],
+      method1: "none",
+      method2: "none"
+    });
+    this.props.cancelClick();
+  };
+  deleteDetail = value => {
+    const { detail_list } = this.state;
+    detail_list.splice(detail_list.indexOf(value), 1);
+    this.setState({
+      detail_list: detail_list
+    });
+  };
+
+  createComparison = () => {
+    if (this.state.method_title == "") {
+      message.warning("请填写比较组方案名称");
+      return false;
+    }
+    let list = [];
+    this.props.resultArr.forEach(item => {
+      let obj = {};
+      obj["name"] = item.group;
+      obj["value"] = item.group;
+      list.push(item.group);
+    });
+    let params = {
+      map_name: this.props.treat,
+      project_id: this.props.project_id,
+      map_list: list.toString(),
+      compare_name: this.state.method_title,
+      compare_detail: this.state.detail_list
+    };
+    this.cancelClick();
+    this.props.createComparison(params);
+  };
+
+  swapClick = () => {
+    this.state.method1 = [
+      this.state.method2,
+      (this.state.method2 = this.state.method1)
+    ][0];
+    this.forceUpdate();
+  };
+
   render() {
+    const list = [];
+    this.props.resultArr.forEach(item => {
+      let obj = {};
+      obj["name"] = item.group;
+      obj["value"] = item.group;
+      list.push(item.group);
+    });
+    list.unshift({ name: "请选择", value: "none" });
     return (
       <Modal
         centered
@@ -45,8 +168,8 @@ class NewComparisonScheme extends Component {
             新建方案
           </div>
         }
-        onOk={this.props.createComparison}
-        onCancel={this.props.cancelClick}
+        onOk={this.createComparison}
+        onCancel={this.cancelClick}
         width={662}
       >
         <div className="comparison-container">
@@ -55,9 +178,9 @@ class NewComparisonScheme extends Component {
               <div className="left-label">比较组方案名称</div>
               <div className="right-input">
                 <Input
-                  onChange={this.onChange}
+                  onChange={this.onInputChange}
                   placeholder=""
-                  style={{ width: "160px" }}
+                  style={{ width: "180px" }}
                 />
                 <Tooltip title={"暂无"} placement="top">
                   <span
@@ -77,11 +200,11 @@ class NewComparisonScheme extends Component {
               <div className="left-label">基于方案调整</div>
               <div className="right-input">
                 <Select
-                  defaultValue={this.state.method}
-                  onChange={value => this.selectChange(value)}
-                  style={{ width: "160px" }}
+                  value={this.state.method}
+                  onChange={value => this.selectChange(value, "method")}
+                  style={{ width: "180px" }}
                 >
-                  {renderOptionMethod(methodArr)}
+                  {renderOptionMethod(this.props.methodArr)}
                 </Select>
               </div>
             </div>
@@ -91,53 +214,50 @@ class NewComparisonScheme extends Component {
             <div className="top-select">
               <span className="left-label">对照组</span>
               <Select
-                defaultValue={this.state.method}
-                onChange={value => this.selectChange(value)}
-                style={{ width: "100px" }}
+                value={this.state.method1}
+                onChange={value => this.selectChange(value, "method1")}
+                style={{ width: "120px" }}
+                dropdownClassName="top-select-drop"
               >
-                {renderOptionMethod(methodArr)}
+                {renderOptionMethod(list)}
               </Select>
 
-              <span className="middle-tips">VS</span>
+              <span className="middle-tips" onClick={this.swapClick}>
+                <Icon type="swap" />
+              </span>
 
               <span className="left-label">处理组</span>
               <Select
-                defaultValue={this.state.method}
-                onChange={value => this.selectChange(value)}
-                style={{ width: "100px" }}
+                value={this.state.method2}
+                onChange={value => this.selectChange(value, "method2")}
+                style={{ width: "120px" }}
+                dropdownClassName="top-select-drop"
               >
-                {renderOptionMethod(methodArr)}
+                {renderOptionMethod(list)}
               </Select>
 
               <span
                 className="diff-exp-container"
-                onClick={this.showNewGroup}
+                onClick={this.createClick}
                 style={{ position: "relative", top: "2px" }}
               >
                 <IconFont icon="icon-add_group" />
               </span>
             </div>
-
+            {/* {this.state.detail_list.length != 0 && ( */}
             <div className="bottom-details">
-              <p>
-                A_vs_B
-                <span>
-                  <Icon type="delete" />
-                </span>
-              </p>
-              <p>
-                B_vs_C
-                <span>
-                  <Icon type="delete" />
-                </span>
-              </p>
-              <p>
-                C_vs_D
-                <span>
-                  <Icon type="delete" />
-                </span>
-              </p>
+              {this.state.detail_list.map(item => {
+                return (
+                  <p key={item}>
+                    {item}
+                    <span onClick={() => this.deleteDetail(item)}>
+                      <Icon type="delete" />
+                    </span>
+                  </p>
+                );
+              })}
             </div>
+            {/* )} */}
           </div>
         </div>
       </Modal>

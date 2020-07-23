@@ -172,6 +172,7 @@ export default class AnalysisSetComponent extends PureComponent {
       groupArr: arr
     });
     this.props.saveAnalysisSet({
+      diff_exp: true,
       set: "none",
       treat: value,
       arr

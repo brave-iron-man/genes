@@ -1840,7 +1840,8 @@ class SelectAnalysisComponent extends Component {
       labelName,
       isValue,
       isdropdownMatchSelectWidth,
-      isSplitParams
+      isSplitParams,
+      isDisabled
     } = this.props;
     return (
       <div className="element-detail">
@@ -1850,6 +1851,7 @@ class SelectAnalysisComponent extends Component {
             value={value}
             onChange={this.selectChange}
             dropdownMatchSelectWidth={isdropdownMatchSelectWidth ? false : true}
+            disabled={isDisabled ? true : false}
           >
             {isSplitParams
               ? renderOptionMethod(selectOptionsArr, isSplitParams)
@@ -1860,6 +1862,7 @@ class SelectAnalysisComponent extends Component {
             defaultValue={value}
             onChange={this.selectChange}
             dropdownMatchSelectWidth={isdropdownMatchSelectWidth ? false : true}
+            disabled={isDisabled ? true : false}
           >
             {isSplitParams
               ? renderOptionMethod(selectOptionsArr, isSplitParams)
