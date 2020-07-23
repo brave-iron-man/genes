@@ -1092,24 +1092,38 @@ class FlowerComponent extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
-          if (res.data.table && res.data.table.messages) {
-            message.error(res.data.messages);
-            this.setState({
-              runBool: false
-            });
-            return;
-          }
-          this.setState({
-            recordValue: res.data.rnumber
-          });
-          this.vennPlot(
-            {
-              project_id: this.project_id,
-              record: res.data.rnumber
-            },
-            "exist"
+          // if (res.data.table && res.data.table.messages) {
+          //   message.error(res.data.messages);
+          //   this.setState({
+          //     runBool: false
+          //   });
+          //   return;
+          // }
+          // this.setState({
+          //   recordValue: res.data.rnumber
+          // });
+          // this.vennPlot(
+          //   {
+          //     project_id: this.project_id,
+          //     record: res.data.rnumber
+          //   },
+          //   "exist"
+          // );
+          // message.success(`分析成功！记录号为：${res.data.rnumber}`);
+          message.success(
+            <span
+              style={{
+                display: "inline-block",
+                textAlign: "left",
+                verticalAlign: "top"
+              }}
+            >
+              分析任务已提交，请稍后选择刷新！ <br />
+              <span style={{ marginLeft: -25 }}>
+                记录号为：{res.data.rnumber}
+              </span>
+            </span>
           );
-          message.success(`分析成功！记录号为：${res.data.rnumber}`);
         } else {
           message.error(res.data.message);
         }
@@ -1440,6 +1454,7 @@ class FlowerComponent extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        refresh: true,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
