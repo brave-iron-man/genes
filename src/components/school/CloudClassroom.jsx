@@ -227,7 +227,7 @@ class CloudClassroom extends Component {
       docArr: [
         {
           icon: "icon-drawing",
-          txt: "云图绘",
+          txt: "云图汇",
           arr: []
         },
         {
@@ -300,12 +300,13 @@ class CloudClassroom extends Component {
   }
 
   goDetail = (type, url, title) => {
+    console.log(type);
     if (!localStorage.getItem("token")) {
       message.error("你还没有登录，请先登录！");
       return;
     }
     let arr = [];
-    if (type === "云图绘") {
+    if (type === "云图汇") {
       arr = this.plotArr;
     } else if (type === "云分析") {
       arr = this.analysisArr;

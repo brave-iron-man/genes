@@ -111,7 +111,7 @@ class HomeNav extends React.Component {
                 to="/chart"
                 className={`h-nav-link${isColor ? " h-nav-link-color" : ""}`}
               >
-                云图绘
+                云图汇
               </Link>
               <Link
                 to="/analysis/diversityAnalysis"

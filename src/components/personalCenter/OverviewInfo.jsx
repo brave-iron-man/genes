@@ -722,7 +722,7 @@ export default class OverviewInfo extends Component {
                   onClick={() => this.forward("/chart/")}
                   className="prnb-content-item1"
                 >
-                  前往云图绘
+                  前往云图汇
                 </div>
                 <div
                   onClick={() => this.forward("/analysis/diversityAnalysis")}
@@ -749,7 +749,7 @@ export default class OverviewInfo extends Component {
             <Process
               {...{
                 type: "plot",
-                txt: "云图绘项目进展",
+                txt: "云图汇项目进展",
                 more: () => {
                   this.more("/backend/itemWrap/drawProjectWrap");
                 },
