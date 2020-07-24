@@ -4,10 +4,10 @@
   height: 100%;
   overflow: auto;
   background: #3a3a3a;
-  video {
-    // width: 100% !important;
-    width: auto !important;
-  }
+  // video {
+  //   // width: 100% !important;
+  //   width: auto !important;
+  // }
   .video-play-empty {
     height: 40px;
     margin-top: 60px;
@@ -48,6 +48,13 @@
     overflow: hidden;
     background: rgba(0, 0, 0, 0.5);
     // background: #d8d8d8;
+  }
+  .prism-player {
+    height: 100% !important;
+  }
+  video {
+    width: calc(100% + 2px) !important;
+    object-fit: fill;
   }
   .prism-cc-btn,
   .prism-setting-btn {

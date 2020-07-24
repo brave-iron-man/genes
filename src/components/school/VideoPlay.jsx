@@ -10,8 +10,10 @@ import api from "../../fetch/cloudClass";
 import "../../style/videoPlay";
 const { Panel } = Collapse;
 const config = {
-  width: "100%",
-  height: "100%",
+  // width: "100%",
+  // height: "100%",
+  // videoWidth: "936px",
+  // videoHeight: "100%",
   autoplay: false,
   isLive: false,
   rePlay: false,
