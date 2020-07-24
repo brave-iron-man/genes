@@ -411,7 +411,7 @@ export default class ProjectOverview extends Component {
                   <Process
                     {...{
                       type: "plot",
-                      txt: "云图绘项目进展",
+                      txt: "云图汇项目进展",
                       fn: this.goProjectDetail,
                       arr: plotProcess
                     }}

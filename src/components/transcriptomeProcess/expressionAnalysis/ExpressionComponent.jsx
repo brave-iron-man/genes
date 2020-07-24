@@ -165,10 +165,33 @@ class ExpressionComponent extends Component {
     this.expreRecord({
       project_id: this.project_id
     });
+    $(window).bind("resize", this.resizeFn);
   }
   componentWillUnmount() {
+    $(window).unbind("resize", this.resizeFn);
+    clearTimeout(this.timer);
     removeColPickMethod();
   }
+
+  resizeFn = () => {
+    this.setState({
+      update: true,
+      width: this.container.clientWidth,
+      height: this.container.clientHeight - 20
+    });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+      if (this.state.update) {
+        if (!d3.select(".svg-express").empty()) {
+          this.updateDraw();
+        }
+      }
+      this.setState({
+        update: false
+      });
+    }, 1000);
+  };
 
   // 表达量分析记录数据获取
   expreRecord = (params, type) => {
@@ -473,10 +496,20 @@ class ExpressionComponent extends Component {
 
   // 更新绘图
   updateDraw = () => {
-    let { width, height, barCircle, barSample } = this.state;
+    let {
+      width,
+      height,
+      barCircle,
+      barSample,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    } = this.state;
     this.themeFn();
     this.yAxisFn();
     this.xAxisFn();
+
     this.topHeight = parseInt(
       ((height -
         axisDis -
@@ -510,6 +543,27 @@ class ExpressionComponent extends Component {
     this.leftWidth =
       width - padding.left - padding.right - this.sampleWidth - this.rightWidth;
 
+    let lMinX = d3.min(barSample, d => d.value);
+    let lMaxX = d3.max(barSample, d => d.value);
+    this.vxScale = d3
+      .scaleLinear()
+      .domain([lMaxX, lMinX])
+      .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
+
+    let vxAxis = d3.axisBottom(this.vxScale).ticks(3);
+
+    d3.select(".v-xaxis")
+      .attr(
+        "transform",
+        `translate(${padding.left + bottomWidthDis}, ${height +
+          dis -
+          padding.bottom -
+          this.xTitleHeight -
+          bottomHeightDis -
+          axisDis})`
+      )
+      .call(vxAxis);
+
     this.r =
       (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 > 5
         ? 5
@@ -520,7 +574,7 @@ class ExpressionComponent extends Component {
 
     let topMinY = d3.min(barCircle, d => d.value);
     let topMaxY = d3.max(barCircle, d => d.value);
-    let yDomain = [topMinY, topMaxY + 2000];
+    let yDomain = [topMinY, topMaxY + topMaxY * 0.1];
 
     this.xScale = d3
       .scaleLinear()
@@ -532,10 +586,7 @@ class ExpressionComponent extends Component {
       .domain(yDomain)
       .range([this.topHeight, 0]);
 
-    let xAxisBar = d3
-      .axisBottom(this.xScale)
-      .ticks(32)
-      .tickSizeOuter(-this.topHeight);
+    let xAxisBar = d3.axisBottom(this.xScale).tickSizeOuter(-this.topHeight);
 
     let yAxisBar = d3.axisLeft(this.yScale).tickSizeOuter(-this.rightWidth);
 
@@ -550,7 +601,10 @@ class ExpressionComponent extends Component {
       )
       .call(xAxisBar);
     d3.select(".bar-xaxis")
-      .selectAll("g")
+      .selectAll("g text")
+      .attr("opacity", 0);
+    d3.select(".bar-xaxis")
+      .selectAll("g line")
       .attr("opacity", 0);
 
     d3.select(".bar-yaxis")
@@ -562,30 +616,29 @@ class ExpressionComponent extends Component {
       )
       .call(yAxisBar);
 
-    let lMinX = d3.min(barSample, d => d.value);
-    let lMaxX = d3.max(barSample, d => d.value);
-    this.vxScale = d3
-      .scaleLinear()
-      .domain([lMaxX, lMinX])
-      .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
+    // let lMinX = d3.min(barSample, d => d.value);
+    // let lMaxX = d3.max(barSample, d => d.value);
+    // this.vxScale = d3
+    //   .scaleLinear()
+    //   .domain([lMaxX, lMinX])
+    //   .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
 
-    let vxAxis = d3
-      .axisBottom(this.vxScale)
-      .ticks(Math.floor(barSample.length / 2));
+    // let vxAxis = d3.axisBottom(this.vxScale).ticks(3);
 
-    d3.select(".v-xaxis")
-      .attr(
-        "transform",
-        `translate(${padding.left + bottomWidthDis}, ${height +
-          dis -
-          padding.bottom -
-          this.xTitleHeight -
-          bottomHeightDis -
-          axisDis})`
-      )
-      .call(vxAxis);
+    // d3.select(".v-xaxis")
+    //   .attr(
+    //     "transform",
+    //     `translate(${padding.left + bottomWidthDis}, ${height +
+    //       dis -
+    //       padding.bottom -
+    //       this.xTitleHeight -
+    //       bottomHeightDis -
+    //       axisDis})`
+    //   )
+    //   .call(vxAxis);
 
     this.topBar();
+    this.gridXY();
     this.leftBarFn();
     this.bottomBar();
     this.bottomCircle();
@@ -602,6 +655,7 @@ class ExpressionComponent extends Component {
           this.rightWidth / 2}, ${this.themeHeight + padding.top})`
       )
       .attr("opacity", 1);
+
     d3.select(".y-title")
       .attr(
         "transform",
@@ -611,7 +665,7 @@ class ExpressionComponent extends Component {
             .node()
             .getBBox().width -
           this.yTitleHeight -
-          padding.right / 2}, ${padding.top +
+          padding.right}, ${padding.top +
           this.themeHeight +
           axisDis +
           this.topHeight / 2}) rotate(-90)`
@@ -639,16 +693,53 @@ class ExpressionComponent extends Component {
           (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
       )
       .attr("opacity", 1);
+
+    d3.selectAll(".v-xaxis text")
+      .attr("font-size", xAxisSet.x_text_size)
+      .attr("font-family", xAxisSet.x_text_font)
+      .attr("fill", xAxisSet.x_text_color);
+  };
+  // 网格线X轴、网格线Y轴
+  gridXY = () => {
+    let { chartSet } = this.state;
+    d3.selectAll(".bar-xaxis-grid").remove();
+    d3.selectAll(".bar-yaxis-grid").remove();
+    // 网格线X轴
+    d3.selectAll(".bar-xaxis .tick")
+      .append("line")
+      .attr("class", "bar-xaxis-grid")
+      .attr("x1", 0)
+      .attr("y1", 0)
+      .attr("x2", 0)
+      .attr("y2", -this.topHeight)
+      .attr("stroke", "rgba(0, 0, 0, 0.2)")
+      .attr("stroke-width", 1)
+      .attr("visibility", chartSet.checkedArr[0].checked ? "visible" : "hidden")
+      .style("stroke-dasharray", "5 5");
+
+    // 网格线Y轴
+    d3.selectAll(".bar-yaxis .tick")
+      .append("line")
+      .attr("class", "bar-yaxis-grid")
+      .attr("x1", 0)
+      .attr("y1", 0)
+      .attr("x2", this.rightWidth)
+      .attr("y2", 0)
+      .attr("stroke", "rgba(0, 0, 0, 0.2)")
+      .attr("stroke-width", 1)
+      .attr("visibility", chartSet.checkedArr[0].checked ? "visible" : "hidden")
+      .style("stroke-dasharray", "5 5");
   };
 
   // 主标题
   themeFn = () => {
     const { themeSet } = this.state;
     d3.select(".theme")
-      .text(111)
+      .text(themeSet.main_title)
       .attr("opacity", 0)
       .attr("text-anchor", "middle")
-      .attr("font-size", 12)
+      .attr("font-size", themeSet.main_title_size)
+      .attr("font-family", themeSet.main_title_font)
       .attr("fill", themeSet.main_title_color);
 
     this.themeHeight = d3
@@ -661,10 +752,11 @@ class ExpressionComponent extends Component {
   yAxisFn = () => {
     const { yAxisSet } = this.state;
     d3.select(".y-title")
-      .text(222)
+      .text(yAxisSet.y_title)
       .attr("opaction", 0)
       .attr("dominant-baseline", "middle")
-      .attr("font-size", 12)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font)
       .attr("fill", yAxisSet.y_title_color);
 
     this.yTitleHeight = d3
@@ -677,11 +769,12 @@ class ExpressionComponent extends Component {
   xAxisFn = () => {
     const { xAxisSet } = this.state;
     d3.select(".x-title")
-      .text(333)
+      .text(xAxisSet.x_title)
       .attr("opacity", 0)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "central")
-      .attr("font-size", 12)
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font)
       .attr("fill", xAxisSet.x_title_color);
 
     this.xTitleHeight = d3
@@ -691,7 +784,7 @@ class ExpressionComponent extends Component {
   };
   // 样品名称
   sampleFn = () => {
-    const { barSample, xAxisSet } = this.state;
+    const { barSample, yAxisSet } = this.state;
     let sampleUpdate = d3
       .select(".sample-box")
       .selectAll("text")
@@ -704,9 +797,10 @@ class ExpressionComponent extends Component {
         );
       })
       .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
-      .style("font-size", 12)
-      .attr("fill", xAxisSet.x_title_color)
-      .style("dominant-baseline", "central");
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font)
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("dominant-baseline", "central");
 
     let sampleEnter = sampleUpdate.enter();
     let sampleExit = sampleUpdate.exit();
@@ -721,9 +815,10 @@ class ExpressionComponent extends Component {
         );
       })
       .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
-      .style("font-size", 12)
-      .attr("fill", xAxisSet.x_title_color)
-      .style("dominant-baseline", "central");
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font)
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("dominant-baseline", "central");
     sampleExit.remove();
 
     this.sampleWidth = d3
@@ -740,7 +835,7 @@ class ExpressionComponent extends Component {
       .selectAll(".bar-rect-g")
       .data(barCircle)
       .attr("transform", (d, i) => {
-        return `translate(${xScale(2 * i + 1) +
+        return `translate(${this.xScale(2 * i + 1) +
           this.leftWidth +
           this.sampleWidth +
           padding.left -
@@ -769,8 +864,9 @@ class ExpressionComponent extends Component {
       })
       .attr("font-size", 12)
       .attr("fill", "#666")
-      .style("text-anchor", "middle")
-      .style("dominant-baseline", "ideographic");
+      .attr("visibility", chartSet.numberBool ? "visible" : "hidden")
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "ideographic");
 
     let barRectEnterEnd = barRectEnter
       .append("g")
@@ -807,8 +903,9 @@ class ExpressionComponent extends Component {
       })
       .attr("fill", "#666")
       .attr("font-size", 12)
-      .style("text-anchor", "middle")
-      .style("dominant-baseline", "ideographic");
+      .attr("visibility", chartSet.numberBool ? "visible" : "hidden")
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "ideographic");
 
     barRectExit.remove();
   };
@@ -847,8 +944,7 @@ class ExpressionComponent extends Component {
         return (
           -(2 * i + 1) *
             ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
-          (i + 1) *
-            ((this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2)
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2
         );
       });
     let vEnter = vUpdate.enter();
@@ -952,7 +1048,7 @@ class ExpressionComponent extends Component {
     let circle = circleBoxUpdate
       .selectAll("circle")
       .data((d, i) => {
-        return d.arr.filter((item, index) => item.subValue === 0);
+        return d.circle.filter((item, index) => item.subValue === 0);
       })
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
@@ -1054,7 +1150,7 @@ class ExpressionComponent extends Component {
     let lineChild = lineUpdate
       .selectAll("line")
       .data(d => {
-        let arr = d.arr.filter((item, i) => item.subValue === 1);
+        let arr = d.circle.filter((item, i) => item.subValue === 1);
         let arrAxis = [];
         if (arr.length === 1) {
           arrAxis = [
@@ -1252,7 +1348,7 @@ class ExpressionComponent extends Component {
     let circle = circleBoxUpdate
       .selectAll("circle")
       .data((d, i) => {
-        return d.arr.filter((item, index) => item.subValue === 1);
+        return d.circle.filter((item, index) => item.subValue === 1);
       })
       .attr(
         "class",
@@ -1427,31 +1523,49 @@ class ExpressionComponent extends Component {
     );
   };
   bindColpickMethods = (type, obj_name, name) => {
-    let _this = this;
     const obj = this.state;
-    const { chartSet, themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, barCircle } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
-        if (obj_name === "chartSet") {
-          chartSet[name] = `#${hex}`;
-        } else if (obj_name === "themeSet") {
-          themeSet[name] = `#${hex}`;
-        } else if (obj_name === "xAxisSet") {
-          xAxisSet[name] = `#${hex}`;
-        } else {
-          yAxisSet[name] = `#${hex}`;
+        if (barCircle.length) {
+          if (obj_name === "chartSet") {
+            chartSet[name] = `#${hex}`;
+            if (name === "chartBg") {
+              d3.selectAll(".bar-rect-g rect").attr("fill", `#${hex}`);
+              d3.selectAll(".v-g rect").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".circle-column circle").attr("fill", `#${hex}`);
+              d3.selectAll(".line-column line").attr("stroke", `#${hex}`);
+            }
+          } else if (obj_name === "themeSet") {
+            themeSet[name] = `#${hex}`;
+            d3.select(".theme").attr("fill", `#${hex}`);
+          } else if (obj_name === "xAxisSet") {
+            xAxisSet[name] = `#${hex}`;
+            if (name === "x_title_color") {
+              d3.select(".x-title").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".v-xaxis text").attr("fill", `#${hex}`);
+            }
+          } else {
+            yAxisSet[name] = `#${hex}`;
+            if (name === "y_title_color") {
+              d3.select(".y-title").attr("fill", `#${hex}`);
+            } else {
+              d3.selectAll(".bar-yaxis text").attr("fill", `#${hex}`);
+            }
+          }
+          this.setState({
+            chartSet,
+            themeSet,
+            xAxisSet,
+            yAxisSet
+          });
         }
         $(el).colpickHide();
-        this.setState({
-          chartSet,
-          themeSet,
-          xAxisSet,
-          yAxisSet
-        });
-        // if (!plotData.length) return;
       }
     });
   };
@@ -1512,13 +1626,28 @@ class ExpressionComponent extends Component {
 
   // 图表样式
   checkboxChartChange = (value, index) => {
-    const { chartSet, plotData } = this.state;
-    // if (!plotData.length) return;
+    const { chartSet, barCircle } = this.state;
+    if (!barCircle.length) return;
     chartSet[chartStyle[index]] = value;
     chartSet.checkedArr[index].checked = value;
     this.setState({
       chartSet
     });
+    if (index) {
+      d3.selectAll(".bar-rect-g text").attr(
+        "visibility",
+        chartSet.numberBool ? "visible" : "hidden"
+      );
+    } else {
+      d3.selectAll(".bar-xaxis-grid").attr(
+        "visibility",
+        chartSet.gridBool ? "visible" : "hidden"
+      );
+      d3.selectAll(".bar-yaxis-grid").attr(
+        "visibility",
+        chartSet.gridBool ? "visible" : "hidden"
+      );
+    }
   };
 
   selectChartChange = (value, obj_name, name) => {
@@ -1536,8 +1665,8 @@ class ExpressionComponent extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    let params = {};
-    const { themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, barCircle } = this.state;
+    if (!barCircle.length) return;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
@@ -1545,17 +1674,21 @@ class ExpressionComponent extends Component {
     } else {
       yAxisSet[name] = value;
     }
-    // if (!plotData.length) return;
-    this.setState({
-      themeSet,
-      xAxisSet,
-      yAxisSet
-    });
+    this.setState(
+      {
+        themeSet,
+        xAxisSet,
+        yAxisSet
+      },
+      () => {
+        this.updateDraw();
+      }
+    );
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    let params = {};
-    const { themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, barCircle } = this.state;
+    if (!barCircle.length) return;
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet["main_title_font"] = value)
@@ -1581,12 +1714,16 @@ class ExpressionComponent extends Component {
           : (yAxisSet["y_text_size"] = value)
         : "";
     }
-    // if (!plotData.length) return;
-    this.setState({
-      themeSet,
-      xAxisSet,
-      yAxisSet
-    });
+    this.setState(
+      {
+        themeSet,
+        xAxisSet,
+        yAxisSet
+      },
+      () => {
+        this.updateDraw();
+      }
+    );
   };
 
   // 保留分析设置参数
@@ -1623,47 +1760,43 @@ class ExpressionComponent extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    // if (!this.state.dataSource.length) {
-    //   message.error("暂无数据！");
-    //   return;
-    // }
-    // if (type === "print") {
-    //   this.chartInstance.print();
-    // } else {
-    //   const svg = document.querySelector(".highcharts-root");
-    //   if (!svg) return;
-    //   svg.removeAttribute("style");
-    //   svg.removeAttribute("viewBox");
-    //   const width = svg.clientWidth;
-    //   const height = svg.clientHeight;
-    //   downloadImg(
-    //     svg,
-    //     "分类单元数统计",
-    //     type,
-    //     width,
-    //     height,
-    //     handleFetchPostJson,
-    //     message
-    //   );
-    // }
+    const { width, height, barCircle } = this.state;
+    if (!this.state.dataSource.length) {
+      message.error("暂无数据！");
+      return;
+    }
+    let svg = document.querySelector("#svg-express");
+    let xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "表达量分析",
+      type: type,
+      size: [width, height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
   };
 
   resizeChange = () => {
-    const resize_node = document.getElementById("left-process-content");
-    if (resize_node) {
-      const { clientWidth, clientHeight } = resize_node;
-      if (clientWidth != null && clientHeight != null) {
-        this.setState(
-          {
-            width: clientWidth * 1.0,
-            height: clientHeight * 0.8
-          },
-          () => {
-            // this.highchartsFn();
-          }
-        );
+    this.setState(
+      {
+        width: this.container.clientWidth,
+        height: this.container.clientHeight - 20
+      },
+      () => {
+        if (!d3.select(".svg-express").empty()) {
+          this.updateDraw();
+        }
       }
-    }
+    );
   };
 
   foldCallBack = value => {
@@ -1896,7 +2029,7 @@ class ExpressionComponent extends Component {
                             checkedStyle={{ marginLeft: 34 }}
                             checkboxStyle={{ marginBottom: 8, marginRight: 5 }}
                           />
-                          <div style={{ marginTop: 5 }}>
+                          {/* <div style={{ marginTop: 5 }}>
                             <SelectComponent
                               selectOptionsArr={barPaddingArr}
                               value={chartSet.bar_padding}
@@ -1909,7 +2042,7 @@ class ExpressionComponent extends Component {
                                 )
                               }
                             />
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </Panel>
@@ -1971,7 +2104,7 @@ class ExpressionComponent extends Component {
                           bg_color={xAxisSet.x_text_color}
                           color_button={"color-button-xAxisSet-text"}
                           type="tag"
-                          isRotate={true}
+                          // isRotate={true}
                           rotateValue={xAxisSet.x_text_rotate}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}
@@ -1983,13 +2116,13 @@ class ExpressionComponent extends Component {
                               "tag"
                             );
                           }}
-                          selectChartChange={value =>
-                            this.selectChartChange(
-                              value,
-                              "xAxisSet",
-                              "x_text_rotate"
-                            )
-                          }
+                          // selectChartChange={value =>
+                          //   this.selectChartChange(
+                          //     value,
+                          //     "xAxisSet",
+                          //     "x_text_rotate"
+                          //   )
+                          // }
                         />
                       </div>
                     </Panel>
