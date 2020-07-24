@@ -10,7 +10,9 @@ import {
   SelectIconColumnComponent,
   valueArr,
   CheckboxComponent,
-  SelectComponent
+  SelectComponent,
+  SelectAnalysisComponent,
+  InputAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -860,7 +862,37 @@ class Volcano extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container"></div>
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={""}
+                      selectOptionsArr={[]}
+                      labelName="差异结果"
+                      selectChange={value =>
+                        this.selectChange("cor_method", value)
+                      }
+                      isValue={true}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={"p-value"}
+                      labelName="显著性检验"
+                      selectOptionsArr={[]}
+                      isDisabled={true}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={"0.01"}
+                      selectOptionsArr={[]}
+                      labelName="显著性水平"
+                      isDisabled={true}
+                    />
+
+                    <InputAnalysisComponent
+                      inputValue={""}
+                      labelName="差异倍数"
+                      isDisabled={true}
+                    />
+                  </div>
                 </div>
                 <div className="button-container">
                   <div

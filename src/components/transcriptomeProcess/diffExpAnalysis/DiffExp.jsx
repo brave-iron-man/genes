@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Select, Tooltip } from "antd";
+import { Tabs, Icon, Collapse, Select, Tooltip, message } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
@@ -13,6 +13,7 @@ import {
   renderOptionMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
+import { handleFetchPostJson } from "../../../request/request";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -28,10 +29,10 @@ class DiffExp extends Component {
     super(props);
     this.state = {
       visible: false,
-      //"TR202007171757YT8N",
-      project_id:
-        store.getState().transcriptome.transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.project_id,
+      project_id: "TR202007171757YT8N",
+
+      // store.getState().transcriptome.transcriptome_data &&
+      // store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       method: "DESeq",
       method_option: ["DESeq", "DESeq2", "edgeR"],
@@ -50,41 +51,40 @@ class DiffExp extends Component {
 
       treat: "",
 
-      method_type: "first",
-      path_list: [
-        {
-          name: "方案一",
-          data: ["A_vs_C", "A_vs_C", "A_vs_C"],
-          value: "first"
-        },
-        {
-          name: "方案二",
-          data: ["B_vs_C", "B_vs_C", "B_vs_C"],
-          value: "second"
-        },
-        {
-          name: "方案三",
-          data: ["A_vs_B", "A_vs_B", "A_vs_B"],
-          value: "third"
-        }
-      ],
-      method_detail: ["A_vs_C", "A_vs_C", "A_vs_C"]
+      all_method_arr: [],
+
+      method_type: "",
+      path_list: [],
+      method_detail: [],
+
+      isUpdateModal: false
     };
   }
 
   componentDidMount() {}
 
   onSelectChange = value => {
-    const { path_list, method_detail } = this.state;
+    const { path_list } = this.state;
+    let arr = [];
     path_list.forEach(item => {
       if (item.value === value) {
-        method_detail.length = 0;
-        method_detail.push(...item.data);
+        arr.push(...item.data);
       }
     });
     this.setState({
       method_type: value,
-      method_detail: method_detail
+      method_detail: arr
+    });
+  };
+
+  createComparison = obj => {
+    handleFetchPostJson("trans/new_compare/", obj).then(res => {
+      if (res && res.data.code === 2000) {
+        message.success(res.data.message);
+        this.getMethod({ treat: this.state.treat });
+      } else {
+        message.error(res.data.message);
+      }
     });
   };
 
@@ -116,9 +116,17 @@ class DiffExp extends Component {
   };
 
   showNewGroup = () => {
-    this.setState({
-      visible: true
-    });
+    this.setState(
+      {
+        visible: true,
+        isUpdateModal: true
+      },
+      () => {
+        this.setState({
+          isUpdateModal: false
+        });
+      }
+    );
   };
 
   cancelClick = () => {
@@ -152,6 +160,53 @@ class DiffExp extends Component {
       ...other,
       resultArr: arr
     });
+    if (
+      (other.set === "none" && other.diff_exp == true) ||
+      other.set === undefined
+    ) {
+      this.getMethod(other);
+    }
+  };
+
+  getMethod = other => {
+    handleFetchPostJson("trans/compare_detail/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState(
+          {
+            all_method_arr: res.data.res || []
+          },
+          () => {
+            this.getMethodDetail(other.treat);
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  getMethodDetail = treat => {
+    const { all_method_arr } = this.state;
+    let newArr = [];
+    all_method_arr.forEach(item => {
+      if (treat === item.tname) {
+        item.compare_list.forEach(items => {
+          let obj = {};
+          obj["name"] = items.compare_name;
+          obj["value"] = items.compare_name;
+          obj["data"] = items.compare_detail;
+          newArr.push(obj);
+        });
+      }
+    });
+
+    this.setState({
+      path_list: newArr,
+      method_type: newArr[0] ? newArr[0].value : "",
+      method_detail: newArr[0] ? newArr[0].data : []
+    });
   };
 
   submitClick = () => {};
@@ -170,7 +225,8 @@ class DiffExp extends Component {
       method_type,
       method_detail,
       visible,
-      treat
+      treat,
+      isUpdateModal
     } = this.state;
     return (
       <div className="analysis-container">
@@ -178,7 +234,12 @@ class DiffExp extends Component {
           {...{
             visible: visible,
             cancelClick: this.cancelClick,
-            treat: treat
+            treat: treat,
+            resultArr: this.state.resultArr,
+            createComparison: this.createComparison,
+            methodArr: path_list,
+            isUpdateModal: isUpdateModal,
+            project_id: this.state.project_id
           }}
         />
         <TranscriptomeHeaderComponent
