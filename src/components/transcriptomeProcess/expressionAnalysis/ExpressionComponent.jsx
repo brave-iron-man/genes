@@ -702,6 +702,11 @@ class ExpressionComponent extends Component {
       .attr("font-size", xAxisSet.x_text_size)
       .attr("font-family", xAxisSet.x_text_font)
       .attr("fill", xAxisSet.x_text_color);
+
+    d3.selectAll(".bar-yaxis text")
+      .attr("font-size", yAxisSet.y_text_size)
+      .attr("font-family", yAxisSet.y_text_font)
+      .attr("fill", yAxisSet.y_text_color);
   };
   // 网格线X轴、网格线Y轴
   gridXY = () => {
