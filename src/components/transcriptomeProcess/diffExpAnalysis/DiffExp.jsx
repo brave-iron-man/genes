@@ -10,13 +10,15 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   debounce,
-  renderOptionMethod
+  renderOptionMethod,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import NewComparisonScheme from "./NewComparisonScheme";
 
 const { TabPane } = Tabs;
@@ -29,10 +31,10 @@ class DiffExp extends Component {
     super(props);
     this.state = {
       visible: false,
-      project_id: "TR202007171757YT8N",
-
-      // store.getState().transcriptome.transcriptome_data &&
-      // store.getState().transcriptome.transcriptome_data.project_id,
+      project_id: "TR202007241037REZM",
+      // project_id:
+      //   store.getState().transcriptome.transcriptome_data &&
+      //   store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       method: "DESeq",
       method_option: ["DESeq", "DESeq2", "edgeR"],
@@ -43,25 +45,25 @@ class DiffExp extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
-
       recordValue: "origin",
       newPlan: true,
       resultArr: [],
       record: "",
-
       treat: "",
-
       all_method_arr: [],
-
       method_type: "",
       path_list: [],
       method_detail: [],
-
-      isUpdateModal: false
+      file_list: [],
+      isUpdateModal: false,
+      refresh: false,
+      updateing: false
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.sequence({ project_id: this.state.project_id });
+  }
 
   onSelectChange = value => {
     const { path_list } = this.state;
@@ -209,7 +211,145 @@ class DiffExp extends Component {
     });
   };
 
-  submitClick = () => {};
+  submitClick = () => {
+    let smap = [];
+    let { method, treat, resultArr } = this.state;
+    let arr = [...JSON.parse(JSON.stringify(resultArr))];
+    let selected_arr = [];
+    let jmap = {
+      method: method,
+      treat: treat,
+      arr: resultArr
+    };
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      if (item.status) {
+        selected_arr.push(item.group);
+      }
+      item.list.forEach(val => {
+        if (val.status) {
+          smap.push(val.value);
+        }
+      });
+    });
+    if (this.state.method_detail.length == 0) {
+      message.warning("请创建比较方案！");
+      return false;
+    }
+
+    let method_detail_arr = [];
+    this.state.method_detail.forEach(item => {
+      method_detail_arr.push(
+        item.split("vs")[0].substring(0, item.split("vs")[0].length - 1)
+      );
+      method_detail_arr.push(item.split("vs")[1].substr(1));
+    });
+    let method_detail_arr1 = [...new Set(method_detail_arr)];
+    let other_arr = [];
+    method_detail_arr1.forEach(item => {
+      if (selected_arr.indexOf(item) < 0) {
+        other_arr.push(item);
+      }
+    });
+
+    if (other_arr.length > 0) {
+      message.warning(
+        "比较方案中有对应分组中未选中的分组，请重新选择对应分组，或者创建新的比较方案",
+        6
+      );
+      return false;
+    }
+
+    this.setState({
+      updateing: true
+    });
+
+    handleFetchPostJson("trans/diffExp/", {
+      project_id: this.state.project_id,
+      treat: treat,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      method: method,
+      compare_name: this.state.method_type,
+      compare_detail: this.state.method_detail
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState({
+          // recordValue: res.data.rnumber,
+          updateing: false
+        });
+        if (res.data.is_async) {
+          this.setState({ refresh: true });
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+        } else {
+          this.setState({ refresh: false });
+          message.success(`分析成功，记录号为：${res.data.rnumber}`);
+          this.sequence({
+            project_id: this.state.project_id,
+            record: res.data.rnumber
+          });
+        }
+      } else {
+        this.setState({
+          updateing: false
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("trans/diffExp_record/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let resource = res.data;
+        const table_data = resource.res_data.show_data || [];
+        const originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            loading: false,
+            reSet: true,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            file_list: resource.res_data.file_list || []
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  downClick = url => {
+    window.location.href = url;
+  };
 
   render() {
     const {
@@ -226,7 +366,9 @@ class DiffExp extends Component {
       method_detail,
       visible,
       treat,
-      isUpdateModal
+      isUpdateModal,
+      refresh,
+      updateing
     } = this.state;
     return (
       <div className="analysis-container">
@@ -249,7 +391,7 @@ class DiffExp extends Component {
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
-              <TabPane
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -262,7 +404,7 @@ class DiffExp extends Component {
                 key="firstTab"
               >
                 <div className="project-overview"></div>
-              </TabPane>
+              </TabPane> */}
               <TabPane
                 tab={
                   <span>
@@ -275,6 +417,34 @@ class DiffExp extends Component {
                 }
                 key="secondTab"
               >
+                <div style={{ marginBottom: "15px" }} className="picrust2">
+                  <AnalysisRecordComponent
+                    {...{
+                      refresh: refresh,
+                      spinTime: 1000,
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: [],
+                      rename: false,
+                      qzv: false,
+                      reload: () => {
+                        this.sequence(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
+                    }}
+                  />
+                </div>
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="统计表"
@@ -291,6 +461,26 @@ class DiffExp extends Component {
                     dataSource={dataSource}
                     loading={loading}
                   />
+                  <div className="result-file-download">
+                    <div className="top-title">
+                      <IconFont
+                        icon="icon-result1"
+                        style={{ marginRight: "5px" }}
+                      />
+                      <span className="title-tips">结果文件下载</span>
+                    </div>
+                    <div className="bottom-detail">
+                      {this.state.file_list.map((item, index) => {
+                        return (
+                          <div key={index}>
+                            <a onClick={() => this.downClick(item.down_url)}>
+                              {item.file_name}
+                            </a>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
@@ -321,7 +511,8 @@ class DiffExp extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        diff_exp: true
                       }}
                     />
                     <SelectAnalysisComponent
@@ -338,7 +529,6 @@ class DiffExp extends Component {
                       </span>
                       <Select
                         showSearch
-                        placeholder="请选择比较方案"
                         onChange={this.onSelectChange}
                         value={method_type}
                       >
@@ -362,12 +552,18 @@ class DiffExp extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
