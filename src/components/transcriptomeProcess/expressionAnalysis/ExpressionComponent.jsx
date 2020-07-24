@@ -366,10 +366,14 @@ class ExpressionComponent extends Component {
               height: this.container.clientHeight - 20
             },
             () => {
-              this.originDraw();
               this.setState({
                 reSet: false
               });
+              if (!d3.select(".svg-express").empty()) {
+                this.updateDraw();
+              } else {
+                this.originDraw();
+              }
             }
           );
         } else {
@@ -468,7 +472,7 @@ class ExpressionComponent extends Component {
       .attr("class", "x-title");
 
     // 上部柱状图
-    let barRectBox = svg.append("g").attr("class", "bar-rect");
+    let barRectBox = svg.append("g").attr("class", "bar-rect-box");
     // 底部左侧条形图
     let vRectBox = svg.append("g").attr("class", "v-g");
     // 底部间隔条形图
@@ -831,7 +835,7 @@ class ExpressionComponent extends Component {
   topBar = () => {
     const { barCircle, chartSet } = this.state;
     let barRectUpdate = d3
-      .select(".bar-rect")
+      .select(".bar-rect-box")
       .selectAll(".bar-rect-g")
       .data(barCircle)
       .attr("transform", (d, i) => {
@@ -845,7 +849,7 @@ class ExpressionComponent extends Component {
     let barRectEnter = barRectUpdate.enter();
     let barRectExit = barRectUpdate.exit();
     barRectUpdate
-      .selectAll(".bar-rect")
+      .select(".bar-rect")
       .attr("width", this.rightWidth / (barCircle.length * 2))
       .attr("height", d => {
         return this.topHeight - this.yScale(d.value);
@@ -856,7 +860,7 @@ class ExpressionComponent extends Component {
       });
 
     barRectUpdate
-      .selectAll(".bar-text")
+      .select(".bar-text")
       .text(d => d.value)
       .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
       .attr("y", d => {
@@ -1048,7 +1052,7 @@ class ExpressionComponent extends Component {
     let circle = circleBoxUpdate
       .selectAll("circle")
       .data((d, i) => {
-        return d.circle.filter((item, index) => item.subValue === 0);
+        return d.circle.filter((item, index) => Number(item.subValue) === 0);
       })
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
@@ -1102,7 +1106,7 @@ class ExpressionComponent extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => item.subValue === 0))
+      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 0))
       .enter()
       .append("circle")
       .attr("class", "circle")
@@ -1150,7 +1154,7 @@ class ExpressionComponent extends Component {
     let lineChild = lineUpdate
       .selectAll("line")
       .data(d => {
-        let arr = d.circle.filter((item, i) => item.subValue === 1);
+        let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
           arrAxis = [
@@ -1245,7 +1249,7 @@ class ExpressionComponent extends Component {
       .attr("class", "line-column")
       .selectAll("line")
       .data(d => {
-        let arr = d.circle.filter((item, i) => item.subValue === 1);
+        let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
           arrAxis = [
@@ -1348,7 +1352,7 @@ class ExpressionComponent extends Component {
     let circle = circleBoxUpdate
       .selectAll("circle")
       .data((d, i) => {
-        return d.circle.filter((item, index) => item.subValue === 1);
+        return d.circle.filter((item, index) => Number(item.subValue) === 1);
       })
       .attr(
         "class",
@@ -1408,7 +1412,7 @@ class ExpressionComponent extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => item.subValue === 1))
+      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 1))
       .enter()
       .append("circle")
       .attr(
