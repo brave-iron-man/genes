@@ -171,12 +171,22 @@ export default class AnalysisSetComponent extends PureComponent {
       planValue: value,
       groupArr: arr
     });
-    this.props.saveAnalysisSet({
-      diff_exp: true,
-      set: "none",
-      treat: value,
-      arr
-    });
+
+    if (this.props.diff_exp) {
+      this.props.saveAnalysisSet({
+        diff_exp: true,
+        set: "none",
+        treat: value,
+        arr
+      });
+    } else {
+      this.props.saveAnalysisSet({
+        set: "none",
+        treat: value,
+        arr
+      });
+    }
+
     // }
   };
   // 显示隐藏新建分组

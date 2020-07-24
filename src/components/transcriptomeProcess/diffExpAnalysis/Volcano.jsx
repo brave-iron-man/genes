@@ -15,6 +15,7 @@ import {
   InputAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
+import { handleFetchPostJson } from "../../../request/request";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import $ from "jquery";

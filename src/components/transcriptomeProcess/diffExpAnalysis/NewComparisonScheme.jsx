@@ -97,7 +97,8 @@ class NewComparisonScheme extends Component {
     this.setState({
       detail_list: [],
       method1: "none",
-      method2: "none"
+      method2: "none",
+      method_title: ""
     });
     this.props.cancelClick();
   };
@@ -112,6 +113,10 @@ class NewComparisonScheme extends Component {
   createComparison = () => {
     if (this.state.method_title == "") {
       message.warning("请填写比较组方案名称");
+      return false;
+    }
+    if (this.state.detail_list.length == 0) {
+      message.warning("比较方案列表不能为空");
       return false;
     }
     let list = [];
@@ -178,6 +183,7 @@ class NewComparisonScheme extends Component {
               <div className="left-label">比较组方案名称</div>
               <div className="right-input">
                 <Input
+                  value={this.state.method_title}
                   onChange={this.onInputChange}
                   placeholder=""
                   style={{ width: "180px" }}
