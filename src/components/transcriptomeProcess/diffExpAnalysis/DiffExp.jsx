@@ -31,10 +31,10 @@ class DiffExp extends Component {
     super(props);
     this.state = {
       visible: false,
-      project_id: "TR202007241037REZM",
-      // project_id:
-      //   store.getState().transcriptome.transcriptome_data &&
-      //   store.getState().transcriptome.transcriptome_data.project_id,
+      // project_id: "TR202007241037REZM",
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       method: "DESeq",
       method_option: ["DESeq", "DESeq2", "edgeR"],
