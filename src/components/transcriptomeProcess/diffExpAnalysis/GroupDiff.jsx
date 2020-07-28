@@ -42,7 +42,8 @@ import {
   IconFoldComponent,
   InputAddonComponent,
   SelectOwnComponent,
-  AlternativeScheme
+  AlternativeScheme,
+  MultiCheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -77,14 +78,17 @@ const fontSizeArr = [
   "19",
   "20"
 ];
-
+const chartStyle = {
+  0: "gridBool",
+  1: "numberBool"
+};
 const chartSet = {
   color_name1: "first_color",
   color_name2: "first_color",
   flowerWidth: "10",
   flowerColor: "rgb(241, 43, 11)",
   opacity: 0.5,
-  plot_mode: "flower",
+  plot_mode: "difference",
   selected: [true, false],
   iconSelectedArr: [
     {
@@ -99,16 +103,46 @@ const chartSet = {
       name: "齿轮韦恩图",
       disabled: false
     }
-  ]
+  ],
+  chartBg: "#53a9ff",
+  dotBg: "#FF8600",
+  checkedArr: [
+    {
+      txt: "添加网络线",
+      checked: false
+    },
+    {
+      txt: "显示数值",
+      checked: false
+    }
+  ],
+  gridBool: false,
+  numberBool: false
 };
-const xAxisSet = {};
-const yAxisSet = {};
-
+const xAxisSet = {
+  x_title: "",
+  x_title_font: "Arial",
+  x_title_size: "12",
+  x_text_size: "12",
+  x_text_font: "Arial",
+  x_text_rotate: "0",
+  x_title_color: "#333333",
+  x_text_color: "#000000"
+};
+const yAxisSet = {
+  y_title: "",
+  y_title_font: "Arial",
+  y_title_size: "12",
+  y_text_size: "12",
+  y_text_font: "Arial",
+  y_title_color: "#333333",
+  y_text_color: "#000000"
+};
 const classSet = {
   family: "Arial",
   size: "13",
-  sample: "",
-  sampleBg: "",
+  sample: "TKFA",
+  sampleBg: "TKFA",
   sample_color: valueRgbArr.first_color[0],
   sampleBg_color: valueRgbArr.first_color[0]
 };
@@ -130,7 +164,18 @@ const labelSet = {
   center_family: "Arial",
   center_size: "12",
   center_color: "#fff",
-  center_txt: ""
+  center_txt: "157",
+  labelSelect: [
+    {
+      checked: true
+    },
+    {
+      checked: true
+    },
+    {
+      checked: true
+    }
+  ]
 };
 const flowerExport = [
   {
@@ -188,7 +233,7 @@ class GroupDiff extends Component {
         ...themeSet
       },
       labelSet: {
-        ...labelSet
+        ...JSON.parse(JSON.stringify(labelSet))
       },
 
       differenceArr: ["kkk", "aaa", "bbb"],
@@ -199,11 +244,116 @@ class GroupDiff extends Component {
       levelLeft: "11",
       levelRight: "111",
       multipleValue: "11",
-      selectArr: [],
+      selectArr: ["TKFA", "TKFB", "TMFA", "TMFB", "TZFA", "TZFB"],
       colors: [...valueRgbArr.first_color],
       labelColors: [...valueRgbArr.first_color],
-      venn_data: [],
-      flower_data: [],
+      venn_data: [
+        {
+          data: [
+            "x5952",
+            "x151",
+            "x154",
+            "x3429",
+            "x6270",
+            "x6271",
+            "x6273",
+            "x6267",
+            "x6269",
+            "x6265",
+            "x6266"
+          ],
+          name: "TKFA"
+        },
+        {
+          data: [
+            "x5952",
+            "x3855",
+            "x149",
+            "x156",
+            "x3425",
+            "x3424",
+            "x3427",
+            "x6270",
+            "x6268",
+            "x6265",
+            "x6266"
+          ],
+          name: "TKFB"
+        },
+        {
+          data: [
+            "x3855",
+            "x152",
+            "x157",
+            "x1132",
+            "x3424",
+            "x3427",
+            "x3426",
+            "x3431",
+            "x6269",
+            "x6265",
+            "x6059"
+          ],
+          name: "TMFA"
+        },
+        {
+          data: [
+            "x3855",
+            "x149",
+            "x157",
+            "x1132",
+            "x3429",
+            "x3427",
+            "x3426",
+            "x3431",
+            "x6265",
+            "x6266",
+            "x3234"
+          ],
+          name: "TMFB"
+        },
+        {
+          data: [
+            "x5952",
+            "x3855",
+            "x1133",
+            "x149",
+            "x150",
+            "x155",
+            "x156",
+            "x153",
+            "x158",
+            "x3426",
+            "x3430",
+            "x1135"
+          ],
+          name: "TZFA"
+        },
+        {
+          data: [
+            "x5952",
+            "x3855",
+            "x1133",
+            "x149",
+            "x155",
+            "x156",
+            "x153",
+            "x3428",
+            "x3429",
+            "x3425",
+            "x3424"
+          ],
+          name: "TZFB"
+        }
+      ],
+      flower_data: [
+        { sample: "TKFA", value: 584 },
+        { sample: "TKFB", value: 491 },
+        { sample: "TMFA", value: 758 },
+        { sample: "TMFB", value: 630 },
+        { sample: "TZFA", value: 658 },
+        { sample: "TZFB", value: 657 }
+      ],
 
       runBool: false
     };
@@ -321,75 +471,39 @@ class GroupDiff extends Component {
     );
   };
 
-  selectClick = index => {
-    let {
-      chartSet,
-      selected,
-      labelSelect,
-      flower_data,
-      venn_data,
-      exportArr
-    } = this.state;
-    if (index !== 2 && !venn_data.length) return;
-    // selected.forEach((item, i) => {
-    //   selected[i] = false;
-    // });
-    // selected[index] = true;
-    // chartSet.plot_mode = index === 2 ? "flower" : index ? "edwards" : "classic";
-    // if (index === 2) {
-    //   labelSelect.forEach((item, i) => {
-    //     labelSelect[i].checked = true;
-    //     labelSelect[i].disabled = false;
-    //   });
-    //   exportArr = [...JSON.parse(JSON.stringify(flowerExport))];
-    // } else {
-    //   labelSelect.forEach((item, i) => {
-    //     labelSelect[i].checked = false;
-    //     labelSelect[i].disabled = true;
-    //   });
-    //   exportArr = [...JSON.parse(JSON.stringify(vennExport))];
-    // }
-
+  transparencyChange = value => {
+    let { chartSet } = this.state;
+    chartSet.opacity = value;
     this.setState(
       {
-        exportArr,
-        selected,
-        labelSelect,
-        chartSet: {
-          ...chartSet,
-          color_name1: "first_color",
-          color_name2: "first_color",
-          flowerWidth: "10",
-          flowerColor: "rgb(241, 43, 11)",
-          opacity: 0.5
-        },
-        classSet: {
-          ...classSet,
-          sample: flower_data[0].sample,
-          sampleBg: flower_data[0].sample
-        },
-        themeSet: {
-          ...themeSet
-        },
-        labelSet: {
-          ...labelSet,
-          center_txt: this.state.labelSet.center_txt
-        },
-        colors: [...valueRgbArr.first_color],
-        labelColors: [...valueRgbArr.first_color]
+        chartSet
       },
       () => {
-        // if (index === 2) {
-        //   this.flowerUpdate();
-        // } else {
-        //   this.vennFn();
-        // }
+        // this.flowerUpdate();
+      }
+    );
+  };
+
+  selectClick = index => {
+    let { chartSet, venn_data } = this.state;
+    if (!venn_data.length) return;
+    chartSet.selected.forEach((item, i) => {
+      chartSet.selected[i] = false;
+    });
+    chartSet.selected[index] = true;
+    chartSet.plot_mode = index ? "edwards" : "classic";
+    this.setState(
+      {
+        chartSet
+      },
+      () => {
+        //  this.vennFn();
       }
     );
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { chartSet, themeSet, classSet, labelSet, numberSet } = this.state;
+    const { themeSet, classSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
@@ -402,31 +516,59 @@ class GroupDiff extends Component {
       } else {
         classSet["size"] = value;
       }
+    } else if (obj_name === "xAxisSet") {
+      style === "title"
+        ? type === "font"
+          ? (xAxisSet["x_title_font"] = value)
+          : (xAxisSet["x_title_size"] = value)
+        : style === "tag"
+        ? type === "font"
+          ? (xAxisSet["x_text_font"] = value)
+          : (xAxisSet["x_text_size"] = value)
+        : "";
+    } else {
+      style === "title"
+        ? type === "font"
+          ? (yAxisSet["y_title_font"] = value)
+          : (yAxisSet["y_title_size"] = value)
+        : style === "tag"
+        ? type === "font"
+          ? (yAxisSet["y_text_font"] = value)
+          : (yAxisSet["y_text_size"] = value)
+        : "";
     }
 
     this.setState(
       {
         themeSet,
-        classSet
+        classSet,
+        xAxisSet,
+        yAxisSet
       },
       () => {
-        if (chartSet.plot_mode !== "flower") {
-          this.vennFn();
-        } else {
-          this.flowerUpdate();
-        }
+        // if (chartSet.plot_mode !== "flower") {
+        //   this.vennFn();
+        // } else {
+        //   this.flowerUpdate();
+        // }
       }
     );
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { chartSet, themeSet } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+    } else if (obj_name === "yAxisSet") {
+      yAxisSet[name] = value;
     }
     this.setState(
       {
-        themeSet
+        themeSet,
+        xAxisSet,
+        yAxisSet
       },
       () => {
         // if (chartSet.plot_mode !== "flower") {
@@ -439,16 +581,196 @@ class GroupDiff extends Component {
   };
 
   lableChange = (value, index) => {
-    let { labelSelect } = this.state;
-    labelSelect[index].checked = value;
+    let { labelSet } = this.state;
+    labelSet.labelSelect[index].checked = value;
     this.setState(
       {
-        labelSelect
+        labelSet
       },
       () => {
-        this.flowerUpdate();
+        // this.flowerUpdate();
       }
     );
+  };
+
+  // 图表样式
+  checkboxChartChange = (value, index) => {
+    const { chartSet, barCircle } = this.state;
+    // if (!barCircle.length) return;
+    chartSet[chartStyle[index]] = value;
+    chartSet.checkedArr[index].checked = value;
+    this.setState({
+      chartSet
+    });
+    // if (index) {
+    //   d3.selectAll(".bar-rect-g text").attr(
+    //     "visibility",
+    //     chartSet.numberBool ? "visible" : "hidden"
+    //   );
+    // } else {
+    //   d3.selectAll(".bar-xaxis-grid").attr(
+    //     "visibility",
+    //     chartSet.gridBool ? "visible" : "hidden"
+    //   );
+    //   d3.selectAll(".bar-yaxis-grid").attr(
+    //     "visibility",
+    //     chartSet.gridBool ? "visible" : "hidden"
+    //   );
+    // }
+  };
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    const {
+      // chartSet,
+      // classSet,
+      // themeSet,
+      // labelSet,
+      // numberSet,
+      selectArr,
+      colors,
+      labelColors
+    } = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "chartSet") {
+          this.state.chartSet[name] = `#${hex}`;
+        } else if (obj_name === "themeSet") {
+          this.state.themeSet[name] = `#${hex}`;
+        } else if (obj_name === "classSet") {
+          this.state.classSet[name] = `#${hex}`;
+          if (name === "sample_color") {
+            let index = selectArr.indexOf(this.state.classSet.sample);
+            labelColors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
+          } else {
+            let index = selectArr.indexOf(this.state.classSet.sampleBg);
+            colors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
+          }
+        } else if (obj_name === "labelSet") {
+          this.state.labelSet[name] = `#${hex}`;
+        } else if (obj_name === "xAxisSet") {
+          this.state.xAxisSet[name] = `#${hex}`;
+        } else if (obj_name === "yAxisSet") {
+          this.state.yAxisSet[name] = `#${hex}`;
+        }
+        this.setState(
+          {
+            chartSet: this.state.chartSet,
+            themeSet: this.state.themeSet,
+            classSet: this.state.classSet,
+            xAxisSet: this.state.xAxisSet,
+            yAxisSet: this.state.yAxisSet,
+            labelSet: this.state.labelSet,
+            numberSet: this.state.numberSet,
+            colors,
+            labelColors
+          },
+          () => {
+            // if (this.state.chartSet.plot_mode !== "flower") {
+            //   this.vennFn();
+            // } else {
+            //   this.flowerUpdate();
+            // }
+          }
+        );
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  collapseChange = key => {
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet-flower",
+          "chartSet",
+          "flowerColor"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-type",
+          "chartSet",
+          "chartBg"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet-dot",
+          "chartSet",
+          "dotBg"
+        );
+      });
+    }
+    if (key.includes("classSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-classSet-sample",
+          "classSet",
+          "sample_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-classSet-sampleBg",
+          "classSet",
+          "sampleBg_color"
+        );
+      });
+    }
+
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-theme",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxisSet-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxisSet-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxisSet-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxisSet-text",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
+    if (key.includes("labelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-labelSet-class",
+          "labelSet",
+          "class_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-labelSet-number",
+          "labelSet",
+          "number_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-labelSet-center",
+          "labelSet",
+          "center_color"
+        );
+      });
+    }
   };
 
   render() {
@@ -541,6 +863,9 @@ class GroupDiff extends Component {
                     selectValue={alternativeValue}
                     selectArr={alternativeArr}
                     displayArr={displayArr}
+                    alternativeChange={value =>
+                      this.differenceChange(value, "alternativeValue")
+                    }
                     alternativeContainer={{
                       marginTop: 24,
                       marignBottom: 24,
@@ -565,13 +890,6 @@ class GroupDiff extends Component {
                     inputStyle={{ marginLeft: 40 }}
                     inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
                   />
-                  {/* <div className="form-container">
-                    <InputAnalysisComponent
-                      labelName="差异倍数"
-                      inputValue={multipleValue}
-                      isDisabled={true}
-                    />
-                  </div> */}
                 </div>
                 <div className="button-container">
                   <div
@@ -590,7 +908,7 @@ class GroupDiff extends Component {
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
-                    // onChange={this.collapseChange}
+                    onChange={this.collapseChange}
                   >
                     <Panel
                       header="全局设置"
@@ -599,7 +917,11 @@ class GroupDiff extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <div>
+                          <div
+                            className={`${
+                              chartSet.plot_mode === "difference" ? " hide" : ""
+                            }`}
+                          >
                             <SelectIconColumnComponent
                               colorsArr={
                                 chartSet.plot_mode === "flower"
@@ -624,7 +946,63 @@ class GroupDiff extends Component {
                               }
                             />
                           </div>
-                          <div className="form-details">
+                          <div
+                            className={`${
+                              chartSet.plot_mode === "flower" ? "" : " hide"
+                            }`}
+                          >
+                            <SelectComponent
+                              selectOptionsArr={[
+                                "5",
+                                "10",
+                                "15",
+                                "20",
+                                "30",
+                                "40",
+                                "50",
+                                "60",
+                                "70"
+                              ]}
+                              value={chartSet.flowerWidth}
+                              labelName="花瓣宽度"
+                              defaulBool={true}
+                              selectChartChange={value => {
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "flowerWidth"
+                                );
+                              }}
+                            />
+
+                            <ColpickComponent
+                              label_name="中心颜色"
+                              bg_color={chartSet.flowerColor}
+                              color_button="color-button-chartSet-flower"
+                            />
+                            <Transparency
+                              {...{
+                                min: 0,
+                                max: 1,
+                                step: 0.01,
+                                value: chartSet.opacity,
+                                labelName: "透明度",
+                                onChange: this.transparencyChange,
+                                iconStyle: {
+                                  marginLeft: 48
+                                },
+                                transparencyStyle: {
+                                  marginTop: 10,
+                                  marginBottom: 11
+                                }
+                              }}
+                            />
+                          </div>
+                          <div
+                            className={`form-details${
+                              chartSet.plot_mode === "venn" ? "" : " hide"
+                            }`}
+                          >
                             <span
                               className="form-label"
                               style={{ verticalAlign: "super" }}
@@ -639,6 +1017,33 @@ class GroupDiff extends Component {
                               />
                             </div>
                           </div>
+                          <div
+                            className={`${
+                              chartSet.plot_mode === "difference" ? "" : " hide"
+                            }`}
+                          >
+                            <ColpickComponent
+                              label_name="图表颜色"
+                              bg_color={chartSet.chartBg}
+                              color_button="color-button-chartSet-type"
+                            />
+                            <ColpickComponent
+                              label_name="点的颜色"
+                              bg_color={chartSet.dotBg}
+                              color_button="color-button-chartSet-dot"
+                            />
+                            <MultiCheckboxComponent
+                              labelName="图表样式"
+                              checkedArr={chartSet.checkedArr}
+                              checkboxChartChange={this.checkboxChartChange}
+                              checkedContainer={{ marginTop: 8 }}
+                              checkedStyle={{ marginLeft: 34 }}
+                              checkboxStyle={{
+                                marginBottom: 8,
+                                marginRight: 5
+                              }}
+                            />
+                          </div>
                         </div>
                       </div>
                     </Panel>
@@ -646,6 +1051,9 @@ class GroupDiff extends Component {
                       header="类别设置"
                       key="classSet"
                       style={customPanelStyle}
+                      className={`${
+                        chartSet.plot_mode === "venn" ? "" : " hide"
+                      }`}
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
@@ -657,10 +1065,6 @@ class GroupDiff extends Component {
                               selectRightValue: classSet.size,
                               selectLeftArr: fontFamilyArr,
                               selectRightArr: fontSizeArr,
-                              selectLeftDisabled:
-                                chartSet.plot_mode !== "flower" ? false : true,
-                              selectRightDisabled:
-                                chartSet.plot_mode !== "flower" ? false : true,
                               selectLeftChange: value =>
                                 this.selecteOtherChange(
                                   value,
@@ -695,10 +1099,6 @@ class GroupDiff extends Component {
                               selectBoxStyle: {
                                 marginLeft: 62
                               },
-                              disabled:
-                                chartSet.plot_mode !== "flower" ? false : true,
-                              colorDisabled:
-                                chartSet.plot_mode !== "flower" ? false : true,
                               selectChange: value =>
                                 this.selectChartChange(
                                   value,
@@ -718,10 +1118,6 @@ class GroupDiff extends Component {
                               selectBoxStyle: {
                                 marginLeft: 62
                               },
-                              disabled:
-                                chartSet.plot_mode !== "flower" ? false : true,
-                              colorDisabled:
-                                chartSet.plot_mode !== "flower" ? false : true,
                               selectChange: value =>
                                 this.selectChartChange(
                                   value,
@@ -764,9 +1160,12 @@ class GroupDiff extends Component {
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
+                      className={`${
+                        chartSet.plot_mode === "difference" ? "" : " hide"
+                      }`}
                     >
                       <div className="chart-adjustment-detail">
-                        {/* <TitleModalComponent
+                        <TitleModalComponent
                           modalTitle="标题样式"
                           isValue={true}
                           inputValue={xAxisSet.x_title}
@@ -803,16 +1202,19 @@ class GroupDiff extends Component {
                               "tag"
                             );
                           }}
-                        /> */}
+                        />
                       </div>
                     </Panel>
                     <Panel
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
+                      className={`${
+                        chartSet.plot_mode === "difference" ? "" : " hide"
+                      }`}
                     >
                       <div className="chart-adjustment-detail">
-                        {/* <TitleModalComponent
+                        <TitleModalComponent
                           modalTitle="标题样式"
                           isValue={true}
                           inputValue={yAxisSet.y_title}
@@ -849,20 +1251,22 @@ class GroupDiff extends Component {
                               "tag"
                             );
                           }}
-                        /> */}
+                        />
                       </div>
                     </Panel>
                     <Panel
                       header="标签设置"
                       key="labelSet"
                       style={customPanelStyle}
+                      className={`${
+                        chartSet.plot_mode === "flower" ? "" : " hide"
+                      }`}
                     >
-                      {/* <div className="chart-adjustment-detail">
+                      <div className="chart-adjustment-detail">
                         <LabelSwitchComponent
                           {...{
                             labelName: "显示类别设置",
-                            checked: labelSelect[0].checked,
-                            disabled: labelSelect[0].disabled,
+                            checked: labelSet.labelSelect[0].checked,
                             checkboxChange: e =>
                               this.lableChange(e.target.checked, 0),
                             labelNameStyle: {
@@ -877,8 +1281,6 @@ class GroupDiff extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "字体",
-                            selectLeftDisabled: !labelSelect[0].checked,
-                            selectRightDisabled: !labelSelect[0].checked,
                             selectLeftValue: labelSet.class_family,
                             selectRightValue: labelSet.class_size,
                             selectLeftArr: fontFamilyArr,
@@ -912,7 +1314,6 @@ class GroupDiff extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             label_name="颜色"
-                            disabled={!labelSelect[0].checked}
                             bg_color={labelSet.class_color}
                             color_button="color-button-labelSet-class"
                           />
@@ -920,8 +1321,7 @@ class GroupDiff extends Component {
                         <LabelSwitchComponent
                           {...{
                             labelName: "显示数值设置",
-                            checked: labelSelect[1].checked,
-                            disabled: labelSelect[1].disabled,
+                            checked: labelSet.labelSelect[1].checked,
                             checkboxChange: e =>
                               this.lableChange(e.target.checked, 1),
                             labelNameStyle: {
@@ -936,8 +1336,6 @@ class GroupDiff extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "字体",
-                            selectLeftDisabled: !labelSelect[1].checked,
-                            selectRightDisabled: !labelSelect[1].checked,
                             selectLeftValue: labelSet.number_family,
                             selectRightValue: labelSet.number_size,
                             selectLeftArr: fontFamilyArr,
@@ -971,7 +1369,6 @@ class GroupDiff extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             label_name="颜色"
-                            disabled={!labelSelect[1].checked}
                             bg_color={labelSet.number_color}
                             color_button="color-button-labelSet-number"
                           />
@@ -979,8 +1376,7 @@ class GroupDiff extends Component {
                         <LabelSwitchComponent
                           {...{
                             labelName: "显示中心设置",
-                            checked: labelSelect[2].checked,
-                            disabled: labelSelect[2].disabled,
+                            checked: labelSet.labelSelect[2].checked,
                             checkboxChange: e =>
                               this.lableChange(e.target.checked, 2),
                             labelNameStyle: {
@@ -995,8 +1391,6 @@ class GroupDiff extends Component {
                         <MultiSelectComponent
                           {...{
                             labelName: "字体",
-                            selectLeftDisabled: !labelSelect[2].checked,
-                            selectRightDisabled: !labelSelect[2].checked,
                             selectLeftValue: labelSet.center_family,
                             selectRightValue: labelSet.center_size,
                             selectLeftArr: fontFamilyArr,
@@ -1030,29 +1424,14 @@ class GroupDiff extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             label_name="颜色"
-                            disabled={!labelSelect[2].checked}
                             bg_color={labelSet.center_color}
                             color_button="color-button-labelSet-center"
                           />
                         </div>
-                      </div> */}
+                      </div>
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>
