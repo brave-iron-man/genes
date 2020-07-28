@@ -65,9 +65,17 @@ const DocList = props => {
         </div>
         <span
           className={`clbt-doc-more${props.arr.length ? "" : " hide"}`}
-          onClick={() =>
-            props.goDetail(props.txt, props.arr[0].doc_addr, props.arr[0].title)
-          }
+          onClick={() => {
+            if (!localStorage.getItem("token")) {
+              message.error("你还没有登录，请先登录！");
+              return;
+            }
+            props.goDetail(
+              props.txt,
+              props.arr[0].doc_addr,
+              props.arr[0].title
+            );
+          }}
         >
           查看更多>
         </span>
@@ -78,9 +86,13 @@ const DocList = props => {
             <li
               className="clbtd-ul-li fl"
               key={item.title}
-              onClick={() =>
-                props.goDetail(props.txt, item.doc_addr, item.title)
-              }
+              onClick={() => {
+                if (!localStorage.getItem("token")) {
+                  message.error("你还没有登录，请先登录！");
+                  return;
+                }
+                props.goDetail(props.txt, item.doc_addr, item.title);
+              }}
             >
               {item.title}
             </li>
@@ -126,6 +138,7 @@ const CourseList = props => {
                 if (!localStorage.getItem("token")) {
                   message.error("你还没有登录，请先登录！");
                   e.preventDefault();
+                  return;
                 }
                 if (props.type === "subject") {
                   props.fn(item.special_name);
@@ -178,15 +191,18 @@ const CourseList = props => {
                     : `/cloudClassroom/courseDetails/${item.special_name}`
               }}
               target="_blank"
+              onClick={e => {
+                if (!localStorage.getItem("token")) {
+                  message.error("你还没有登录，请先登录！");
+                  e.preventDefault();
+                  return;
+                }
+                if (props.type === "subject") {
+                  props.fn(item.special_name);
+                }
+              }}
             >
-              <div
-                className="clbtc-li-title"
-                onClick={() => {
-                  if (props.type === "subject") {
-                    props.fn(item.special_name);
-                  }
-                }}
-              >
+              <div className="clbtc-li-title">
                 {props.type === "single" ? item.video_name : item.special_name}
               </div>
             </Link>

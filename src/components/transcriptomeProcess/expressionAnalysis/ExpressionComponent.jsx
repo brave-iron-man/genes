@@ -419,21 +419,41 @@ class ExpressionComponent extends Component {
       jmap,
       project_id: this.project_id
     })
-      .then(res => {
-        if (res.data.code === 2000) {
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          if (data.is_async) {
+            message.success(
+              <span
+                style={{
+                  display: "inline-block",
+                  textAlign: "left",
+                  verticalAlign: "top"
+                }}
+              >
+                分析任务已提交，请稍后选择刷新！ <br />
+                <span style={{ marginLeft: -25 }}>
+                  记录号为：{data.rnumber}
+                </span>
+              </span>
+            );
+          } else {
+            this.setState({
+              recordValue: data.rnumber
+            });
+            this.expreRecord({
+              project_id: this.project_id,
+              record: data.rnumber
+            });
+            message.success(`分析成功！记录号为：${data.rnumber}`);
+          }
           this.setState({
-            refresh: res.data.is_async,
-            recordValue: res.data.rnumber
+            refresh: data.is_async ? false : true
           });
         } else {
-          message.error(res.data.message);
+          message.error(data.message);
         }
         this.setState({
           runBool: false
-        });
-        this.expreRecord({
-          project_id: this.project_id,
-          record: res.data.rnumber
         });
       })
       .catch(err => {
