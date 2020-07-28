@@ -18,6 +18,7 @@ import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
 import { handleFetchPostJson } from "../../../request/request";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import store from "../../../redux/config/Store";
 import $ from "jquery";
 
 import volcanoData from "./volcanoData";
@@ -55,6 +56,9 @@ class Volcano extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       selectValue: "first-image",
       activeKey: "1",
       chartSet: {
@@ -112,7 +116,14 @@ class Volcano extends Component {
         right: 150,
         bottom: 50,
         left: 80
-      }
+      },
+
+      record_list: [],
+      recordArr: [],
+      base_record: "",
+      FC: "",
+      sigLevel: "",
+      sigMethod: ""
     };
   }
 
@@ -163,6 +174,7 @@ class Volcano extends Component {
       },
       () => {
         this.resizeChange();
+        this.getDetailList();
       }
     );
   }
@@ -183,6 +195,51 @@ class Volcano extends Component {
         );
       }
     }
+  };
+
+  getDetailList = () => {
+    handleFetchPostJson("trans/stats_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let recordArr = [];
+        res.data.record_list &&
+          res.data.record_list.forEach(item => {
+            recordArr.push(item.record);
+          });
+        this.setState({
+          recordArr: recordArr,
+          base_record: recordArr[0],
+          record_list: res.data.record_list,
+          FC: res.data.record_list[0] ? res.data.record_list[0].FC : "",
+          sigLevel: res.data.record_list[0]
+            ? res.data.record_list[0].sigLevel
+            : "",
+          sigMethod: res.data.record_list[0]
+            ? res.data.record_list[0].sigMethod
+            : ""
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  selectChange = (name, value) => {
+    const { record_list, FC, sigLevel, sigMethod } = this.state;
+    record_list.forEach(item => {
+      if (value === item.record) {
+        FC = item.FC;
+        sigLevel = item.sigLevel;
+        sigMethod = item.sigMethod;
+      }
+    });
+    this.setState({
+      FC: FC,
+      sigLevel: sigLevel,
+      sigMethod: sigMethod,
+      [name]: value
+    });
   };
 
   chartTypeChange = (e, value) => {
@@ -727,7 +784,18 @@ class Volcano extends Component {
   };
 
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      recordArr,
+      base_record,
+      FC,
+      sigLevel,
+      sigMethod
+    } = this.state;
     const menuChart = (
       <Menu>
         {!!chartList.length &&
@@ -865,31 +933,32 @@ class Volcano extends Component {
                 <div className="right-process-overview">
                   <div className="form-container">
                     <SelectAnalysisComponent
-                      value={""}
-                      selectOptionsArr={[]}
+                      value={base_record}
+                      selectOptionsArr={recordArr}
                       labelName="差异结果"
                       selectChange={value =>
-                        this.selectChange("cor_method", value)
+                        this.selectChange("base_record", value)
                       }
                       isValue={true}
+                      isSplitParams={true}
+                      isdropdownMatchSelectWidth={true}
                     />
 
                     <SelectAnalysisComponent
-                      value={"p-value"}
+                      value={sigMethod}
                       labelName="显著性检验"
                       selectOptionsArr={[]}
                       isDisabled={true}
                     />
 
-                    <SelectAnalysisComponent
-                      value={"0.01"}
-                      selectOptionsArr={[]}
+                    <InputAnalysisComponent
+                      inputValue={sigLevel}
                       labelName="显著性水平"
                       isDisabled={true}
                     />
 
                     <InputAnalysisComponent
-                      inputValue={""}
+                      inputValue={FC}
                       labelName="差异倍数"
                       isDisabled={true}
                     />

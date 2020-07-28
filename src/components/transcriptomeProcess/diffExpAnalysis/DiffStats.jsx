@@ -837,6 +837,10 @@ class DiffStats extends Component {
       base_record: base_record
     };
 
+    this.setState({
+      updateing: true
+    });
+
     handleFetchPostJson("trans/diffStats/", {
       project_id: project_id,
       treat: planValue,
@@ -849,7 +853,7 @@ class DiffStats extends Component {
       FC: FC,
       sigMethod: sigMethod,
       sigLevel: sigLevel,
-      base_record: base_record
+      base_record: base_record === "origin" ? null : base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
         this.setState({
@@ -861,7 +865,7 @@ class DiffStats extends Component {
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
         } else {
-          this.setState({ refresh: false });
+          this.setState({ refresh: false, recordValue: res.data.rnumber });
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.sequence({
             project_id: this.state.project_id,
