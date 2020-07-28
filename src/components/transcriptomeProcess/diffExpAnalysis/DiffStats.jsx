@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
@@ -17,7 +17,8 @@ import {
   removeColPickMethod,
   checkBoxChangeMethod,
   searchMethod,
-  debounce
+  debounce,
+  dataReorganization
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -27,12 +28,15 @@ import TranscriptomeHeaderComponent from "../../common/analysisCommon/Transcript
 import { handleFetchPostJson } from "../../../request/request";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import store from "../../../redux/config/Store";
+import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
 import $ from "jquery";
-import dataSource from "./diffStatsData";
 Exporting(Highcharts);
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const long_chapter = "5_diffExp/5.2_diffStats";
+const chapter = "diffStats";
 
 const exportArr = [
   {
@@ -76,6 +80,9 @@ class DiffStats extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       selected: [true, false, false, false],
       selectedValue: ["v", "h", "v", "h"],
@@ -136,56 +143,62 @@ class DiffStats extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
+      reSet: false,
+      file_list: [],
+
+      recordValue: "origin",
+      newPlan: true,
+
+      base_record: "",
+      recordArr: [],
+      treat_detail: [],
+      record_list: [],
+      compare_name: "",
+      compare_detail: [],
+      method: "",
 
       sigMethod: "pvalue",
       sigMethod_option: ["pvalue", "padjust"],
       sigLevel: 0.05,
-      FC: 2
+      FC: 2,
+
+      refresh: false,
+      updateing: false
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    const plot_data = dataSource.plot_data;
-    let categories = [],
-      series = [];
-    // categories_other = [],
-    // series_other = [];
-    categories = Object.keys(plot_data);
-    let first_key = categories[0];
-    for (let key in plot_data[first_key]) {
-      let obj = {};
-      obj["name"] = key;
-      obj["data"] = [];
-      for (let keys in plot_data) {
-        obj["data"].push(plot_data[keys][key]);
-      }
-      series.push(obj);
-      // categories_other.push(key);
-    }
-
-    // categories.forEach(item => {
-    //   let obj = {};
-    //   obj["name"] = item;
-    //   obj["data"] = [];
-    //   for (let key in plot_data[item]) {
-    //     obj["data"].push(plot_data[item][key]);
-    //   }
-    //   series_other.push(obj);
-    // });
-
-    this.setState(
-      {
-        categories: categories,
-        // categories_other: categories_other,
-        series: series
-        // series_other: series_other
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
+    this.getDetailList();
   }
+
+  getDetailList = () => {
+    handleFetchPostJson("trans/exp_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const record_list = res.data.record_list || [];
+        let recordArr = [];
+        record_list.forEach(item => {
+          recordArr.push(item.record);
+        });
+        this.setState({
+          recordArr: recordArr,
+          base_record: recordArr[0] ? recordArr[0] : "",
+          treat_detail: res.data.record_list[0]
+            ? res.data.record_list[0].treat_detail
+            : [],
+          record_list: res.data.record_list || [],
+          compare_name: record_list[0] ? record_list[0].compare_name : "",
+          compare_detail: record_list[0] ? record_list[0].compare_detail : [],
+          method: record_list[0] ? record_list[0].method : ""
+        });
+        this.sequence({ project_id: this.state.project_id });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content-stats");
@@ -732,6 +745,23 @@ class DiffStats extends Component {
   };
 
   selectChange = (name, value) => {
+    if (name == "base_record") {
+      let treat_detail, compare_name, compare_detail, method;
+      this.state.record_list.forEach(item => {
+        if (item.record === value) {
+          treat_detail = item.treat_detail;
+          compare_name = item.compare_name;
+          compare_detail = item.compare_detail;
+          method = item.method;
+        }
+      });
+      this.setState({
+        treat_detail: treat_detail,
+        compare_name: compare_name,
+        compare_detail: compare_detail,
+        method: method
+      });
+    }
     this.setState({
       [name]: value
     });
@@ -743,7 +773,185 @@ class DiffStats extends Component {
     });
   };
 
-  submitClick = () => {};
+  submitClick = () => {
+    const {
+      method,
+      compare_name,
+      compare_detail,
+      FC,
+      sigMethod,
+      sigLevel,
+      base_record,
+      project_id
+    } = this.state;
+
+    let planValue = "",
+      groupArr = [],
+      smap = [];
+
+    let type = Object.prototype.toString.call(this.state.treat_detail),
+      treat_detail = this.state.treat_detail;
+    if (type === "[object Array]") {
+      let keys = Object.keys(treat_detail[0]);
+      let newArr = treat_detail[0][keys[0]];
+      let groupArrOther = [];
+      newArr.forEach(item => {
+        let obj = {};
+        obj["list"] = [];
+        obj["group"] = Object.keys(item)[0];
+        obj["status"] = true;
+        groupArrOther.push(obj);
+        item[Object.keys(item)[0]].forEach((items, index) => {
+          let objs = {};
+          objs["value"] = items;
+          objs["status"] = true;
+          obj["list"].push(objs);
+        });
+      });
+      planValue = keys[0];
+      groupArr = groupArrOther;
+    } else {
+      planValue = treat_detail.treat;
+      groupArr = treat_detail.arr;
+    }
+
+    groupArr.forEach(item => {
+      if (item.status) {
+        item.list.forEach(data => {
+          if (data.status) {
+            smap.push(data.value);
+          }
+        });
+      }
+    });
+
+    let jmap = {
+      treat: planValue,
+      arr: groupArr,
+      method: method,
+      compare_name: compare_name,
+      compare_detail: compare_detail,
+      FC: FC,
+      sigMethod: sigMethod,
+      sigLevel: sigLevel,
+      base_record: base_record
+    };
+
+    handleFetchPostJson("trans/diffStats/", {
+      project_id: project_id,
+      treat: planValue,
+      chapter: chapter,
+      smap: smap,
+      jmap: jmap,
+      method: method,
+      compare_name: compare_name,
+      compare_detail: compare_detail,
+      FC: FC,
+      sigMethod: sigMethod,
+      sigLevel: sigLevel,
+      base_record: base_record
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState({
+          updateing: false
+        });
+        if (res.data.is_async) {
+          this.setState({ refresh: true });
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+        } else {
+          this.setState({ refresh: false });
+          message.success(`分析成功，记录号为：${res.data.rnumber}`);
+          this.sequence({
+            project_id: this.state.project_id,
+            record: res.data.rnumber
+          });
+        }
+      } else {
+        this.setState({
+          updateing: false
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  sequence = params => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("trans/diffStats_record/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let resource = res.data;
+        const plot_data = resource.res.json_data.plot_data || {};
+        const table_data = resource.res.json_data.table_data || [];
+        const originalResponse = dataReorganization(table_data);
+        let categories = [],
+          series = [];
+        categories = Object.keys(plot_data);
+        let first_key = categories[0];
+        for (let key in plot_data[first_key]) {
+          let obj = {};
+          obj["name"] = key;
+          obj["data"] = [];
+          for (let keys in plot_data) {
+            obj["data"].push(plot_data[keys][key]);
+          }
+          series.push(obj);
+        }
+        this.setState(
+          {
+            categories: categories,
+            series: series,
+            base_record:
+              resource.base_record !== null ? resource.base_record : "origin",
+            compare_name: resource.compare_name,
+            compare_detail: resource.compare_detail,
+            method: resource.method,
+            sigLevel: resource.sigLevel,
+            sigMethod: resource.sigMethod,
+            FC: resource.FC,
+
+            loading: false,
+            reSet: true,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            file_list: resource.res.file_list || []
+          },
+          () => {
+            this.resizeChange();
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.sequence(params);
+  };
+
+  downClick = url => {
+    window.location.href = url;
+  };
 
   render() {
     const {
@@ -762,7 +970,17 @@ class DiffStats extends Component {
       plainOptions,
       dataSource,
       columns,
-      loading
+      loading,
+      recordValue,
+      newPlan,
+      recordArr,
+      base_record,
+      treat_detail,
+      compare_detail,
+      compare_name,
+      method,
+      refresh,
+      updateing
     } = this.state;
     return (
       <div className="analysis-container">
@@ -788,18 +1006,28 @@ class DiffStats extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
-                      // long_chapter: long_chapter,
-                      // chapter: chapter,
-                      // newPlan: newPlan,
-                      // recordValue: recordValue,
-                      // project_id: this.state.project_id,
-                      // recordSelect: this.recordSelect,
+                      refresh: refresh,
+                      spinTime: 1000,
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
-                      exportArr: exportArr
-                      // renameVisible,
-                      // renameArr,
-                      // rename: false,
-                      // qzv: false
+                      exportArr: exportArr,
+                      rename: false,
+                      qzv: false,
+                      reload: () => {
+                        this.sequence(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
                     }}
                   />
                 </div>
@@ -825,20 +1053,41 @@ class DiffStats extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="统计表"
+                    title="差异表达结果统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="统计表"
+                    fileName="差异表达结果统计表"
                   />
                   <TableComponent
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
                   />
+
+                  <div className="result-file-download">
+                    <div className="top-title">
+                      <IconFont
+                        icon="icon-result1"
+                        style={{ marginRight: "5px" }}
+                      />
+                      <span className="title-tips">结果文件下载</span>
+                    </div>
+                    <div className="bottom-detail">
+                      {this.state.file_list.map((item, index) => {
+                        return (
+                          <div key={index}>
+                            <a onClick={() => this.downClick(item.down_url)}>
+                              {item.file_name}
+                            </a>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
@@ -864,6 +1113,31 @@ class DiffStats extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={base_record}
+                      selectOptionsArr={recordArr}
+                      labelName="差异数据"
+                      selectChange={value =>
+                        this.selectChange("base_record", value)
+                      }
+                      isValue={true}
+                      isSplitParams={true}
+                      isdropdownMatchSelectWidth={true}
+                    />
+
+                    <AnalysisSetComponentNotDiff
+                      treat_detail={treat_detail}
+                      compare_name={compare_name}
+                      compare_detail={compare_detail}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={method}
+                      selectOptionsArr={[]}
+                      labelName="分析方法"
+                      isDisabled={true}
+                    />
+
                     <SelectAnalysisComponent
                       value={sigMethod}
                       selectOptionsArr={sigMethod_option}
@@ -895,12 +1169,18 @@ class DiffStats extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

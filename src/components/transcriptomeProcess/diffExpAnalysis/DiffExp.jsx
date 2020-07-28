@@ -31,10 +31,10 @@ class DiffExp extends Component {
     super(props);
     this.state = {
       visible: false,
-      project_id: "TR202007241037REZM",
-      // project_id:
-      //   store.getState().transcriptome.transcriptome_data &&
-      //   store.getState().transcriptome.transcriptome_data.project_id,
+      // project_id: "TR202007241037REZM",
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       method: "DESeq",
       method_option: ["DESeq", "DESeq2", "edgeR"],
@@ -48,7 +48,6 @@ class DiffExp extends Component {
       recordValue: "origin",
       newPlan: true,
       resultArr: [],
-      record: "",
       treat: "",
       all_method_arr: [],
       method_type: "",
@@ -447,14 +446,14 @@ class DiffExp extends Component {
                 </div>
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="统计表"
+                    title="差异表达分析表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="统计表"
+                    fileName="差异表达分析表"
                   />
                   <TableComponent
                     columns={columns}
