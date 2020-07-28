@@ -2286,7 +2286,7 @@ class SelectOwnComponent extends Component {
       : { value: selectValue };
     return (
       <div style={{ display: "flex", alignItems: "center", ...selectBoxStyle }}>
-        <span style={{ ...labelNameStyle }}>{labelName}：</span>
+        <span style={{ ...labelNameStyle }}>{labelName}</span>
         <Select
           style={{ width: 210, marginLeft: 14, ...selectStyle }}
           {...value}
@@ -2343,6 +2343,80 @@ class LabelSwitchComponent extends Component {
   }
 }
 
+class AlternativeScheme extends Component {
+  render() {
+    const {
+      labelName,
+      selectValue,
+      defaultBool,
+      selectArr,
+      displayArr,
+      alternativeChange,
+      alternativeLi,
+      alternativeUl,
+      alternativeWrap,
+      alternativeSelect,
+      alternativeContainer,
+      labelNameStyle
+    } = this.props;
+    const value = defaultBool
+      ? { defaultValue: selectValue }
+      : { value: selectValue };
+    return (
+      <div style={{ display: "flex", ...alternativeContainer }}>
+        <span
+          style={{
+            fontSize: 14,
+            color: "rgba(0, 0, 0, 0.6)",
+            fontFamily: "PingFang",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div style={{ marginLeft: 40, ...alternativeWrap }}>
+          <Select
+            {...value}
+            style={{ width: 220, ...alternativeSelect }}
+            onChange={alternativeChange}
+          >
+            {selectArr.map((item, index) => (
+              <Select.Option
+                value={typeof item === "object" ? item.value : item}
+                key={typeof item === "object" ? item.value : item}
+              >
+                {typeof item === "object" ? item.value : item}
+              </Select.Option>
+            ))}
+          </Select>
+          <ul
+            style={{
+              display: displayArr.length ? "block" : "none",
+              width: 220,
+              minHeight: 50,
+              maxHeight: 114,
+              paddingTop: 8,
+              paddingLeft: 16,
+              paddingBottom: 8,
+              marginTop: 10,
+              border: "1px solid #E1E1E1",
+              ...alternativeUl
+            }}
+          >
+            {displayArr.map((item, index) => (
+              <li
+                style={{ height: 32, lineHeight: "32px", ...alternativeLi }}
+                key={typeof item === "object" ? item.value : item}
+              >
+                {typeof item === "object" ? item.value : item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  }
+}
 export {
   SelectIconComponent,
   SelectComponent,
@@ -2374,5 +2448,6 @@ export {
   SelectIconStyleComponent,
   SelectIconColumnStyle,
   coloArr,
-  heatMapcoloArr
+  heatMapcoloArr,
+  AlternativeScheme
 };

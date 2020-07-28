@@ -141,7 +141,7 @@ const addLine = {
 
 const flatArr = [
   {
-    name: "距离矩阵表",
+    name: "距离矩阵表(部分)",
     type: "matrixTable"
   },
   {
@@ -285,9 +285,10 @@ class PcoaAnalysis extends Component {
       dataSource: [],
       columns_backend: [],
       originalData: [],
-      tableTitle: "距离矩阵表",
+      tableTitle: "距离矩阵表(部分)",
       reSet: false,
       loading: false,
+      xls_url: "",
 
       symbolObj: {
         // A: d3.symbolCircle,
@@ -2148,6 +2149,7 @@ class PcoaAnalysis extends Component {
               themeSet: { ...themeSet },
               xAxisSet: { ...xAxisSet },
               yAxisSet: { ...yAxisSet },
+              xls_url: res.data.xls_url,
               lineAdd: res.data.table.line_add,
               chartType: res.data.table.type,
               xyAxis: res.data.table.axis,
@@ -2360,7 +2362,8 @@ class PcoaAnalysis extends Component {
       stress,
       centerTab,
       runBool,
-      isTree
+      isTree,
+      xls_url
     } = this.state;
     const menu = (
       <Menu>
@@ -2527,6 +2530,18 @@ class PcoaAnalysis extends Component {
                     fileName={tableTitle}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
+                  <div
+                    style={{ position: "relative", top: -150 }}
+                    onClick={e => {
+                      if (!xls_url) {
+                        message.error("暂无表格数据！");
+                        return;
+                      }
+                      location.href = xls_url;
+                    }}
+                  >
+                    <a>点击下载完整距离矩阵表</a>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

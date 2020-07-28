@@ -92,11 +92,6 @@ class HomePage extends Component {
                   >
                     立即体验
                   </div>
-                  {/* <img
-                    src={require("../image/banner_four_subtitle.png")}
-                    className="hco-left-img3"
-                    alt="图片"
-                  /> */}
                 </div>
                 <div className="hc-one-analyze">
                   <img
@@ -146,6 +141,47 @@ class HomePage extends Component {
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
+                    src={require("../image/school_font.png")}
+                    alt=""
+                    className="hc-one-left-item1"
+                    style={{ width: "55%" }}
+                  />
+                  <div className="hc-one-left-item2">
+                    多样化的在线知识，让学识技能快速精进
+                  </div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("cloudClassroom")}
+                  >
+                    点击查看
+                  </div>
+                </div>
+                <div
+                  className="hc-one-interactive"
+                  style={{ display: "flex", justifyContent: "flex-end" }}
+                >
+                  <img
+                    src={require("../image/cloud_school.png")}
+                    alt="cloud_school.png"
+                    style={{ width: "70%" }}
+                  />
+                  {/* <img
+                    src={require("../image/banner_two.gif")}
+                    className="hc-one-interactive-item1"
+                    alt=""
+                  />
+                  <img
+                    src={require("../image/banner_two_shadow.png")}
+                    className="hc-one-interactive-item2"
+                    alt=""
+                  /> */}
+                </div>
+              </div>
+            </div>
+            {/* <div className="h-carousel-one carousel1">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <img
                     src={require("../image/P_two.png")}
                     alt=""
                     className="hc-one-left-item1"
@@ -173,7 +209,7 @@ class HomePage extends Component {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
             {/* <div className="h-carousel-one carousel2">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">

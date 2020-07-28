@@ -73,7 +73,19 @@ export default class Chordplot extends Component {
         { name: "楷体", value: "KaiTi" },
         { name: "黑体", value: "SimHei" }
       ],
-      maintitleFontsize: ["12", "13", "14", "15", "16"], //主标题字体大小;默认14
+      maintitleFontsize: [
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16"
+      ], //主标题字体大小;默认14
       isFontweight: false
     };
 
