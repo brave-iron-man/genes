@@ -2,7 +2,7 @@
  * @Author: wangyao 
  * @Date: 2019-08-22 17:55:59 
  * @Last Modified by: wangyao
- * @Last Modified time: 2019-08-27 15:05:31
+ * @Last Modified time: 2020-07-28 11:42:17
  */
 .venn-plot {
   .chart-type {
@@ -82,8 +82,9 @@
     width: 80%;
     min-width: 500px;
     left: 50% !important;
-    top: 50% !important;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
+    // top: 50% !important;
+    // transform: translate(-50%, -50%);
   }
   #example-format-png,
   #example-format-svg {
@@ -109,7 +110,7 @@
     color: rgba(102, 102, 102, 1);
   }
   .plot-content-botto-textarea {
-    height: ~'calc(100% - 42px)';
+    height: ~"calc(100% - 42px)";
     min-height: 80px;
     max-height: 200px;
   }

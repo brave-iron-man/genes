@@ -419,6 +419,38 @@ class GroupDiff extends Component {
     );
   };
 
+  inputChartChange = (value, obj_name, name) => {
+    const { chartSet, themeSet } = this.state;
+    if (obj_name === "themeSet") {
+      themeSet[name] = value;
+    }
+    this.setState(
+      {
+        themeSet
+      },
+      () => {
+        // if (chartSet.plot_mode !== "flower") {
+        //   this.vennFn();
+        // } else {
+        //   this.flowerUpdate();
+        // }
+      }
+    );
+  };
+
+  lableChange = (value, index) => {
+    let { labelSelect } = this.state;
+    labelSelect[index].checked = value;
+    this.setState(
+      {
+        labelSelect
+      },
+      () => {
+        this.flowerUpdate();
+      }
+    );
+  };
+
   render() {
     let {
       chartSet,
@@ -706,28 +738,304 @@ class GroupDiff extends Component {
                       key="themeSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="文本样式"
+                          isValue={true}
+                          inputValue={themeSet.main_title}
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button-theme"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(value, type, "themeSet");
+                          }}
+                        />
+                      </div>
                     </Panel>
                     <Panel
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        {/* <TitleModalComponent
+                          modalTitle="标题样式"
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxisSet-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          }
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxisSet-text"}
+                          type="tag"
+                          // isRotate={true}
+                          rotateValue={xAxisSet.x_text_rotate}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "tag"
+                            );
+                          }}
+                        /> */}
+                      </div>
                     </Panel>
                     <Panel
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        {/* <TitleModalComponent
+                          modalTitle="标题样式"
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxisSet-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          }
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={yAxisSet.y_text_color}
+                          color_button={"color-button-yAxisSet-text"}
+                          type="tag"
+                          rotateValue={yAxisSet.y_text_rotate}
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        /> */}
+                      </div>
                     </Panel>
                     <Panel
-                      header="图例设置"
-                      key="legendSet"
+                      header="标签设置"
+                      key="labelSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      {/* <div className="chart-adjustment-detail">
+                        <LabelSwitchComponent
+                          {...{
+                            labelName: "显示类别设置",
+                            checked: labelSelect[0].checked,
+                            disabled: labelSelect[0].disabled,
+                            checkboxChange: e =>
+                              this.lableChange(e.target.checked, 0),
+                            labelNameStyle: {
+                              fontSiZe: 14,
+                              fontFamily: "PingFang-SC-Bold, PingFang-SC",
+                              fontWeight: "bold",
+                              color: "rgba(0, 0, 0, 0.6)",
+                              marginRight: 5
+                            }
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "字体",
+                            selectLeftDisabled: !labelSelect[0].checked,
+                            selectRightDisabled: !labelSelect[0].checked,
+                            selectLeftValue: labelSet.class_family,
+                            selectRightValue: labelSet.class_size,
+                            selectLeftArr: fontFamilyArr,
+                            selectRightArr: fontSizeArr,
+                            selectContainer: {
+                              margin: "15px 0"
+                            },
+                            selectLeftChange: value =>
+                              this.selectChartChange(
+                                value,
+                                "labelSet",
+                                "class_family"
+                              ),
+                            selectRightChange: value =>
+                              this.selectChartChange(
+                                value,
+                                "labelSet",
+                                "class_size"
+                              ),
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectStyle: {
+                              marginLeft: 62
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            label_name="颜色"
+                            disabled={!labelSelect[0].checked}
+                            bg_color={labelSet.class_color}
+                            color_button="color-button-labelSet-class"
+                          />
+                        </div>
+                        <LabelSwitchComponent
+                          {...{
+                            labelName: "显示数值设置",
+                            checked: labelSelect[1].checked,
+                            disabled: labelSelect[1].disabled,
+                            checkboxChange: e =>
+                              this.lableChange(e.target.checked, 1),
+                            labelNameStyle: {
+                              fontSiZe: 14,
+                              fontFamily: "PingFang-SC-Bold, PingFang-SC",
+                              fontWeight: "bold",
+                              color: "rgba(0, 0, 0, 0.6)",
+                              marginRight: 5
+                            }
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "字体",
+                            selectLeftDisabled: !labelSelect[1].checked,
+                            selectRightDisabled: !labelSelect[1].checked,
+                            selectLeftValue: labelSet.number_family,
+                            selectRightValue: labelSet.number_size,
+                            selectLeftArr: fontFamilyArr,
+                            selectRightArr: fontSizeArr,
+                            selectContainer: {
+                              margin: "15px 0"
+                            },
+                            selectLeftChange: value =>
+                              this.selectChartChange(
+                                value,
+                                "labelSet",
+                                "number_family"
+                              ),
+                            selectRightChange: value =>
+                              this.selectChartChange(
+                                value,
+                                "labelSet",
+                                "number_size"
+                              ),
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectStyle: {
+                              marginLeft: 62
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            label_name="颜色"
+                            disabled={!labelSelect[1].checked}
+                            bg_color={labelSet.number_color}
+                            color_button="color-button-labelSet-number"
+                          />
+                        </div>
+                        <LabelSwitchComponent
+                          {...{
+                            labelName: "显示中心设置",
+                            checked: labelSelect[2].checked,
+                            disabled: labelSelect[2].disabled,
+                            checkboxChange: e =>
+                              this.lableChange(e.target.checked, 2),
+                            labelNameStyle: {
+                              fontSiZe: 14,
+                              fontFamily: "PingFang-SC-Bold, PingFang-SC",
+                              fontWeight: "bold",
+                              color: "rgba(0, 0, 0, 0.6)",
+                              marginRight: 5
+                            }
+                          }}
+                        />
+                        <MultiSelectComponent
+                          {...{
+                            labelName: "字体",
+                            selectLeftDisabled: !labelSelect[2].checked,
+                            selectRightDisabled: !labelSelect[2].checked,
+                            selectLeftValue: labelSet.center_family,
+                            selectRightValue: labelSet.center_size,
+                            selectLeftArr: fontFamilyArr,
+                            selectRightArr: fontSizeArr,
+                            selectContainer: {
+                              margin: "15px 0"
+                            },
+                            selectLeftChange: value =>
+                              this.selectChartChange(
+                                value,
+                                "labelSet",
+                                "center_family"
+                              ),
+                            selectRightChange: value =>
+                              this.selectChartChange(
+                                value,
+                                "labelSet",
+                                "center_size"
+                              ),
+                            selectLeftStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectRightStyle: {
+                              fontWeight: "normal"
+                            },
+                            selectStyle: {
+                              marginLeft: 62
+                            }
+                          }}
+                        />
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            label_name="颜色"
+                            disabled={!labelSelect[2].checked}
+                            bg_color={labelSet.center_color}
+                            color_button="color-button-labelSet-center"
+                          />
+                        </div>
+                      </div> */}
                     </Panel>
                   </Collapse>
                 </div>
