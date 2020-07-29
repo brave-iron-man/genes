@@ -25,9 +25,7 @@ import {
   RadioAnalysisComponent,
   SelectAnalysisComponent,
   IconFoldComponent,
-  SelectIconComponent,
   SelectComponent,
-  heatMapColor,
   valueArr
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
@@ -168,7 +166,6 @@ class Trend extends Component {
   }
 
   componentDidMount() {
-    window.addEventListener("resize", this.resizeChange);
     this.resizeChange();
   }
 

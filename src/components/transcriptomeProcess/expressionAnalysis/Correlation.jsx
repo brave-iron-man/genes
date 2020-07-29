@@ -164,14 +164,6 @@ class Correlation extends Component {
   }
 
   componentDidMount() {
-    window.addEventListener("resize", () => {
-      if (this.state.isFold) {
-        this.resizeChange(0.045);
-      } else {
-        this.resizeChange(0.06);
-      }
-    });
-
     this.sequence({ project_id: this.state.project_id });
   }
 

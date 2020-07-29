@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -17,7 +17,6 @@ import { handleFetchPostJson } from "../../../request/request";
 import store from "../../../redux/config/Store";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import $ from "jquery";
-// import dataSource from "./FpkmDensityViolinData";
 import "../../../utils/d3.v3.min.js";
 import "../../../style/distrochart";
 import { makeDistroChart } from "../../../utils/distrochart.js";
@@ -82,7 +81,6 @@ class FpkmDensityViolin extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      //"TR202007171757YT8N",
       project_id:
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
@@ -140,17 +138,20 @@ class FpkmDensityViolin extends Component {
       min_y: 0,
       max_x: 0,
       min_x: 0,
-      chartData: []
+      chartData: [],
+      isSpin: false
     };
     this.chart1;
   }
 
   componentDidMount() {
-    window.addEventListener("resize", this.resizeChange);
     this.getData({ project_id: this.state.project_id });
   }
 
   getData = param => {
+    this.setState({
+      isSpin: true
+    });
     handleFetchPostJson("trans/density/", param).then(res => {
       if (res && res.data.code === 2000) {
         const dataSource = res.data.res.fpkm_density_violin;
@@ -163,10 +164,10 @@ class FpkmDensityViolin extends Component {
             chartData.push(obj);
           });
         });
-        console.log(chartData);
         this.setState(
           {
-            chartData: chartData
+            chartData: chartData,
+            isSpin: false
           },
           () => {
             this.resizeChange();
@@ -185,7 +186,9 @@ class FpkmDensityViolin extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.state.width = clientWidth * 0.95;
         this.state.height = clientHeight * 0.76;
-        this.createfpkmDensityViolinChart();
+        if (!this.state.Spin) {
+          this.createfpkmDensityViolinChart();
+        }
       }
     }
   };
@@ -549,7 +552,14 @@ class FpkmDensityViolin extends Component {
   }
 
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, selected } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      selected,
+      isSpin
+    } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -582,7 +592,19 @@ class FpkmDensityViolin extends Component {
                     }}
                   />
                 </div>
-                <div className="chart-wrapper" id="chart-distro1"></div>
+                {isSpin ? (
+                  <div className="project-overview-other chart-container">
+                    <div
+                      className="charts"
+                      style={{ paddingTop: "25%" }}
+                      key="chart1"
+                    >
+                      <Spin size="large" tip="loading" />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="chart-wrapper" id="chart-distro1"></div>
+                )}
               </TabPane>
             </Tabs>
           </div>
@@ -669,14 +691,6 @@ class FpkmDensityViolin extends Component {
                               >
                                 添加趋势线
                               </Checkbox>
-                              {/* <Checkbox
-                                onChange={e =>
-                                  this.onChangeCheck(e.target.checked, "frame")
-                                }
-                                checked={chartSet.frame}
-                              >
-                                显示边框
-                              </Checkbox> */}
                             </div>
                           </div>
                         </div>

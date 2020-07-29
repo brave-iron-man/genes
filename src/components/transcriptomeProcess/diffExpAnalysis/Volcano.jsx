@@ -1,6 +1,15 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, Dropdown, Menu } from "antd";
+import {
+  Tabs,
+  Icon,
+  Collapse,
+  Dropdown,
+  Menu,
+  Select,
+  message,
+  Spin
+} from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
@@ -14,14 +23,19 @@ import {
   SelectAnalysisComponent,
   InputAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
-import { removeColPickMethod, stripscript } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  stripscript,
+  renderOptionMethod
+} from "../../../utils/tableMethods";
 import { handleFetchPostJson } from "../../../request/request";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
 import $ from "jquery";
 
-import volcanoData from "./volcanoData";
+const long_chapter = "5_diffExp/5.3_volcano";
+const chapter = "volcano";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -99,7 +113,6 @@ class Volcano extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000"
       },
-
       chartData: [],
       A_max: 0,
       A_min: 0,
@@ -108,7 +121,8 @@ class Volcano extends Component {
       X_max: 0,
       X_min: 0,
       regulationArr: [],
-
+      hline: 0,
+      vline: 0,
       width: 0,
       height: 0,
       margin: {
@@ -117,66 +131,27 @@ class Volcano extends Component {
         bottom: 50,
         left: 80
       },
-
       record_list: [],
       recordArr: [],
       base_record: "",
       FC: "",
       sigLevel: "",
-      sigMethod: ""
+      sigMethod: "",
+      recordValue: "origin",
+      newPlan: true,
+      treat: "",
+      resultArr: [],
+      refresh: false,
+      compare_group: "",
+      compare_group_arr: [],
+      updateing: false,
+      isSpin: false
     };
   }
 
   componentDidMount() {
-    window.addEventListener("resize", this.resizeChange);
-    const dataSource = volcanoData.Col_0Mock_vs_wrky33Mock;
-    let chartData = [],
-      regulationArr = [];
-    for (let key in dataSource) {
-      let obj = {};
-      obj["name"] = key;
-      obj["A"] = dataSource[key]["A"];
-      obj["X"] = dataSource[key]["X"];
-      obj["Y"] = dataSource[key]["Y"];
-      obj["Regulation"] = dataSource[key]["Regulation"];
-      regulationArr.push(dataSource[key]["Regulation"]);
-      chartData.push(obj);
-    }
-    const A_max = d3.max(chartData, d => {
-        return d.A;
-      }),
-      A_min = d3.min(chartData, d => {
-        return d.A;
-      }),
-      X_max = d3.max(chartData, d => {
-        return d.X;
-      }),
-      X_min = d3.min(chartData, d => {
-        return d.X;
-      }),
-      Y_max = d3.max(chartData, d => {
-        return d.Y;
-      }),
-      Y_min = d3.min(chartData, d => {
-        return d.Y;
-      });
-
-    this.setState(
-      {
-        chartData: chartData,
-        A_max: A_max,
-        A_min: A_min,
-        Y_max: Y_max,
-        Y_min: Y_min,
-        X_max: X_max,
-        X_min: X_min,
-        regulationArr: [...new Set(regulationArr)]
-      },
-      () => {
-        this.resizeChange();
-        this.getDetailList();
-      }
-    );
+    this.getDetailList();
+    this.getCompareDetail({ record: null });
   }
 
   resizeChange = () => {
@@ -190,7 +165,9 @@ class Volcano extends Component {
             height: clientHeight * 0.78
           },
           () => {
-            this.createVolcanoChart();
+            if (!this.state.Spin) {
+              this.createVolcanoChart();
+            }
           }
         );
       }
@@ -225,8 +202,28 @@ class Volcano extends Component {
     });
   };
 
+  getCompareDetail = params => {
+    params["project_id"] = this.state.project_id;
+    params["long_chapter"] = long_chapter;
+    handleFetchPostJson("trans/volcano_rlist/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        this.setState({
+          compare_group_arr: res.data.vs_list,
+          compare_group: res.data.vs_list[0] ? res.data.vs_list[0] : ""
+        });
+        this.sequence({
+          project_id: this.state.project_id,
+          record: params.record,
+          compare_group: res.data.vs_list[0]
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
   selectChange = (name, value) => {
-    const { record_list, FC, sigLevel, sigMethod } = this.state;
+    let { record_list, FC, sigLevel, sigMethod } = this.state;
     record_list.forEach(item => {
       if (value === item.record) {
         FC = item.FC;
@@ -486,7 +483,9 @@ class Volcano extends Component {
       yAxisSet,
       legendSet,
       regulationArr,
-      selectValue
+      selectValue,
+      vline,
+      hline
     } = this.state;
 
     let svg, offsetX;
@@ -630,6 +629,52 @@ class Volcano extends Component {
       .attr("font-size", themeSet.main_title_size)
       .attr("font-family", themeSet.main_title_font);
 
+    if (selectValue == "first-image") {
+      const lineArr = [
+        {
+          x1: margin.left,
+          y1: yScale(hline),
+          x2: width - margin.right,
+          y2: yScale(hline)
+        },
+        {
+          x1: xScale(vline),
+          y1: height - margin.bottom,
+          x2: xScale(vline),
+          y2: margin.top
+        },
+        {
+          x1: xScale(-vline),
+          y1: height - margin.bottom,
+          x2: xScale(-vline),
+          y2: margin.top
+        }
+      ];
+      svg
+        .append("g")
+        .attr("class", "line-container")
+        .selectAll(".line-details")
+        .data(lineArr)
+        .enter()
+        .append("line")
+        .attr("class", "line-details")
+        .attr("x1", d => {
+          return d.x1;
+        })
+        .attr("y1", d => {
+          return d.y1;
+        })
+        .attr("x2", d => {
+          return d.x2;
+        })
+        .attr("y2", d => {
+          return d.y2;
+        })
+        .attr("stroke", "#000000")
+        .style("stroke-dasharray", "5,5")
+        .attr("stroke-width", "1");
+    }
+
     svg
       .append("g")
       .attr("class", "circle-container")
@@ -638,7 +683,7 @@ class Volcano extends Component {
       .enter()
       .append("circle")
       .attr("class", d => {
-        return `circle-details-${stripscript(d.Regulation)}`;
+        return `circle-details-${stripscript(d.Regu)}`;
       })
       .attr("cx", d => {
         if (selectValue == "first-image") {
@@ -656,9 +701,7 @@ class Volcano extends Component {
       })
       .attr("r", chartSet.circle_size)
       .attr("fill", d => {
-        return valueArr[chartSet.color_name][
-          regulationArr.indexOf(d.Regulation)
-        ];
+        return valueArr[chartSet.color_name][regulationArr.indexOf(d.Regu)];
       })
       .attr("cursor", "pointer")
       .on("mouseover", function (e) {
@@ -783,6 +826,144 @@ class Volcano extends Component {
       });
   };
 
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState(
+      {
+        activeKey: "2",
+        recordValue: value
+      },
+      () => {
+        this.getCompareDetail({ record: value === "origin" ? null : value });
+      }
+    );
+  };
+
+  compareChange = value => {
+    this.setState(
+      {
+        compare_group: value
+      },
+      () => {
+        this.sequence({
+          project_id: this.state.project_id,
+          record:
+            this.state.recordValue === "origin" ? null : this.state.recordValue,
+          compare_group: value
+        });
+      }
+    );
+  };
+
+  submitClick = () => {
+    const { FC, sigMethod, sigLevel, base_record, project_id } = this.state;
+    this.setState({
+      updateing: true
+    });
+    handleFetchPostJson("trans/volcano/", {
+      project_id: project_id,
+      FC: FC,
+      sigMethod: sigMethod,
+      sigLevel: sigLevel,
+      base_record: base_record === "origin" ? null : base_record
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState({
+          updateing: false
+        });
+        if (res.data.is_async) {
+          this.setState({ refresh: true });
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+        } else {
+          this.setState({ refresh: false, recordValue: res.data.rnumber });
+          message.success(`分析成功，记录号为：${res.data.rnumber}`);
+          this.getCompareDetail({
+            record: res.data.rnumber
+          });
+        }
+      } else {
+        this.setState({
+          updateing: false
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  sequence = params => {
+    this.setState({
+      isSpin: true
+    });
+    handleFetchPostJson("trans/volcano_record/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const resource = res.data;
+        const dataSource = resource.res.plot_data;
+        let chartData = [],
+          regulationArr = [];
+        for (let key in dataSource) {
+          let obj = {};
+          obj["name"] = key;
+          obj["A"] = dataSource[key]["A"];
+          obj["X"] = dataSource[key]["x"];
+          obj["Y"] = dataSource[key]["y"];
+          obj["Regu"] = dataSource[key]["Regu"];
+          regulationArr.push(dataSource[key]["Regu"]);
+          chartData.push(obj);
+        }
+        const A_max = d3.max(chartData, d => {
+            return d.A;
+          }),
+          A_min = d3.min(chartData, d => {
+            return d.A;
+          }),
+          X_max = d3.max(chartData, d => {
+            return d.X;
+          }),
+          X_min = d3.min(chartData, d => {
+            return d.X;
+          }),
+          Y_max = d3.max(chartData, d => {
+            return d.Y;
+          }),
+          Y_min = d3.min(chartData, d => {
+            return d.Y;
+          });
+        this.setState(
+          {
+            FC: resource.FC,
+            base_record:
+              resource.base_record === null ? "origin" : resource.base_record,
+            sigLevel: resource.sigLevel,
+            sigMethod: resource.sigMethod,
+            chartData: chartData,
+            A_max: A_max,
+            A_min: A_min,
+            Y_max: Y_max,
+            Y_min: Y_min,
+            X_max: X_max,
+            X_min: X_min,
+            regulationArr: [...new Set(regulationArr)],
+            vline: resource.res.vline,
+            hline: resource.res.hline,
+            isSpin: false
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
   render() {
     const {
       chartSet,
@@ -794,7 +975,12 @@ class Volcano extends Component {
       base_record,
       FC,
       sigLevel,
-      sigMethod
+      sigMethod,
+      updateing,
+      newPlan,
+      recordValue,
+      refresh,
+      isSpin
     } = this.state;
     const menuChart = (
       <Menu>
@@ -847,15 +1033,27 @@ class Volcano extends Component {
                 <div style={{ position: "relative", marginBottom: 20 }}>
                   <AnalysisRecordComponent
                     {...{
-                      // long_chapter,
-                      // newPlan,
-                      // recordValue,
-                      exportArr,
-                      // refresh,
-                      // chapter: delChapter,
-                      // project_id: this.project_id,
-                      // recordSelect: this.recordSelect,
-                      exportFile: this.exportFile
+                      refresh: refresh,
+                      spinTime: 1000,
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      rename: false,
+                      qzv: false,
+                      reload: () => {
+                        this.getCompareDetail(
+                          {
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
+                      }
                     }}
                   />
                   <Dropdown
@@ -871,7 +1069,7 @@ class Volcano extends Component {
                       style={{
                         position: "absolute",
                         top: 0,
-                        right: 43, //refresh ? 106 : 43,
+                        right: refresh ? 106 : 43,
                         borderRadius: 2,
                         background: "rgb(240, 240, 240)",
                         display: "flex",
@@ -893,24 +1091,50 @@ class Volcano extends Component {
                       />
                     </div>
                   </Dropdown>
+
+                  <div
+                    className="compare-select"
+                    style={{ position: "absolute", top: "0px", left: "310px" }}
+                  >
+                    <span style={{ marginRight: "10px", fontSize: "15px" }}>
+                      比较方案：
+                    </span>
+                    <Select
+                      style={{ width: "208px" }}
+                      value={this.state.compare_group}
+                      onChange={this.compareChange}
+                    >
+                      {renderOptionMethod(this.state.compare_group_arr)}
+                    </Select>
+                  </div>
                 </div>
                 <div className="project-overview-other chart-container">
-                  <div className="charts">
-                    <div className="tips-content1">
-                      <div>
-                        <span>X: </span>
-                        <span className="data-tips1"></span>
-                      </div>
-                      <div>
-                        <span>Y: </span>
-                        <span className="value-tips1"></span>
-                      </div>
-                      <div>
-                        <span>name: </span>
-                        <span className="group-tips1"></span>
+                  {isSpin ? (
+                    <div
+                      className="charts"
+                      style={{ paddingTop: "25%" }}
+                      key="chart1"
+                    >
+                      <Spin size="large" tip="loading" />
+                    </div>
+                  ) : (
+                    <div className="charts" key="chart2">
+                      <div className="tips-content1">
+                        <div>
+                          <span>X: </span>
+                          <span className="data-tips1"></span>
+                        </div>
+                        <div>
+                          <span>Y: </span>
+                          <span className="value-tips1"></span>
+                        </div>
+                        <div>
+                          <span>name: </span>
+                          <span className="group-tips1"></span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </TabPane>
             </Tabs>
@@ -965,12 +1189,18 @@ class Volcano extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
