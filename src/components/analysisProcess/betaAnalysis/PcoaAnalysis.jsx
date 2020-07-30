@@ -2507,13 +2507,18 @@ class PcoaAnalysis extends Component {
                     fileName={tableTitle}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
-                  <div style={{position: "relative", top: -150}} onClick={e => {
-                    if (!xls_url) {
-                      message.error("暂无表格数据！");
-                      return;
-                    } 
-                    location.href = xls_url;
-                  }}><a>点击下载完整距离矩阵表</a></div>
+                  <div
+                    style={{ position: "relative", top: -150 }}
+                    onClick={e => {
+                      if (!xls_url) {
+                        message.error("暂无表格数据！");
+                        return;
+                      }
+                      location.href = xls_url;
+                    }}
+                  >
+                    <a>点击下载完整距离矩阵表</a>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

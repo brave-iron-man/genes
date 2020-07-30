@@ -352,8 +352,6 @@ class FlowerComponent extends Component {
     } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
-      console.log(name);
-      console.log(value);
       if (name === "color_name2") {
         colors = [...valueRgbArr[value]];
         let index = selectArr.indexOf(classSet.sampleBg);

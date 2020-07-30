@@ -290,6 +290,7 @@ class FunctionalUnit extends Component {
       reSet: false,
       loading: false,
       runBool: false,
+      xls_url: "",
 
       symbolObj: {
         // A: d3.symbolCircle,
@@ -2073,17 +2074,31 @@ class FunctionalUnit extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
-          this.setState({
-            recordValue: res.data.rnumber
-          });
-          this.funPlot(
-            {
-              project_id: this.project_id,
-              record: res.data.rnumber
-            },
-            "exist"
+          // this.setState({
+          //   recordValue: res.data.rnumber
+          // });
+          // this.funPlot(
+          //   {
+          //     project_id: this.project_id,
+          //     record: res.data.rnumber
+          //   },
+          //   "exist"
+          // );
+          // message.success(`分析成功！记录号为：${res.data.rnumber}`);
+          message.success(
+            <span
+              style={{
+                display: "inline-block",
+                textAlign: "left",
+                verticalAlign: "top"
+              }}
+            >
+              分析任务已提交，请稍后选择刷新！ <br />
+              <span style={{ marginLeft: -25 }}>
+                记录号为：{res.data.rnumber}
+              </span>
+            </span>
           );
-          message.success(`分析成功！记录号为：${res.data.rnumber}`);
         } else {
           message.error(res.data.message);
         }
@@ -2171,6 +2186,7 @@ class FunctionalUnit extends Component {
               xAxisSet: { ...xAxisSet },
               yAxisSet: { ...yAxisSet },
               c_level: res.data.c_level,
+              xls_url: res.data.xls_url,
               method: res.data.method,
               lineAdd: res.data.table.line_add,
               chartType: res.data.table.type,
@@ -2344,7 +2360,8 @@ class FunctionalUnit extends Component {
       iconSelectedArr,
       base_record,
       recordArr,
-      runBool
+      runBool,
+      xls_url
     } = this.state;
     const menu = (
       <Menu>
@@ -2420,6 +2437,7 @@ class FunctionalUnit extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        refresh: true,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
@@ -2501,6 +2519,19 @@ class FunctionalUnit extends Component {
                     fileName={tableTitle}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
+                  <div style={{ position: "relative", top: -150 }}>
+                    <a
+                      onClick={() => {
+                        if (!xls_url) {
+                          message.error("暂无数据！");
+                          return;
+                        }
+                        location.href = xls_url;
+                      }}
+                    >
+                      点击下载完整距离矩阵表
+                    </a>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
