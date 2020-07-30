@@ -1329,7 +1329,7 @@ class GoEnrichment extends Component {
 
   exportFile = type => {
     let svg, width, height;
-    if (this.selectValue === "first-image") {
+    if (this.state.selectValue === "first-image") {
       svg = document.querySelector(".highcharts-root");
       svg.removeAttribute("style");
       svg.removeAttribute("viewBox");
