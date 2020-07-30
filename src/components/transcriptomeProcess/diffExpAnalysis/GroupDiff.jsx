@@ -1,7 +1,17 @@
 import * as d3 from "d3";
 import $ from "jquery";
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Radio, message, Button } from "antd";
+import {
+  Tabs,
+  Icon,
+  Collapse,
+  Radio,
+  message,
+  Button,
+  Dropdown,
+  Menu,
+  Tooltip 
+} from "antd";
 import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -52,7 +62,6 @@ import "../../../utils/jvenn";
 import "../../../style/venn";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const numberRe = /^([1]|(0(\.[0-9]{0,3})?))$/;
 const fontFamilyArr = [
   { name: "Arial", value: "Arial" },
   { name: "Times New Roman", value: "Times New Roman" },
@@ -82,13 +91,62 @@ const chartStyle = {
   0: "gridBool",
   1: "numberBool"
 };
+const flowerExport = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  }
+];
+const vennExport = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
+const chartList = [
+  {
+    value: "花瓣图",
+    name: "flower"
+  },
+  {
+    value: "venn图",
+    name: "venn"
+  },
+  {
+    value: "upset图",
+    name: "difference"
+  }
+];
+const flatArr = [
+  {
+    name: "差异基因统计表",
+    type: "difGenTable"
+  },
+  {
+    name: "基因集列表",
+    type: "geneTable"
+  }
+];
 const chartSet = {
   color_name1: "first_color",
   color_name2: "first_color",
   flowerWidth: "10",
   flowerColor: "rgb(241, 43, 11)",
   opacity: 0.5,
-  plot_mode: "difference",
+  plot_mode: "flower",
+  displayMode: "classic",
   selected: [true, false],
   iconSelectedArr: [
     {
@@ -177,37 +235,102 @@ const labelSet = {
     }
   ]
 };
-const flowerExport = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
-  },
-  {
-    value: "下载 pdf",
-    type: "pdf"
-  }
-];
-const vennExport = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
-  }
-];
+
+const axisDis = 5;
+const topWidthDis = 20;
+const topHeightDis = 30;
+const dis = 5;
+const bottomWidthDis = 10;
+const bottomHeightDis = 10;
+const padding = {
+  top: 10,
+  bottom: 20,
+  left: 20,
+  right: 20
+};
+
 const long_chapter = "5_diffExp/5.6_venn";
 const chapter = "venn";
+let barCircle = [];
+let dataTop = [
+  {
+    value: 50,
+    circle: [1, 0, 1, 0, 1, 0, 1]
+  },
+  {
+    value: 100,
+    circle: [1, 0, 0, 0, 1, 1, 0]
+  },
+  {
+    value: 60,
+    circle: [1, 0, 0, 0, 1, 0, 0]
+  },
+  {
+    value: 90,
+    circle: [1, 1, 0, 0, 1, 1, 1]
+  },
+  {
+    value: 80,
+    circle: [1, 0, 0, 0, 1, 0, 1]
+  },
+  {
+    value: 70,
+    circle: [1, 0, 0, 0, 1, 1, 0]
+  },
+  {
+    value: 60,
+    circle: [1, 0, 0, 0, 1, 0, 1]
+  },
+  {
+    value: 20,
+    circle: [1, 0, 0, 0, 1, 1, 0]
+  },
+  {
+    value: 10,
+    circle: [1, 0, 0, 0, 1, 0, 0]
+  },
+  {
+    value: 8,
+    circle: [1, 0, 0, 0, 1, 0, 0]
+  },
+  {
+    value: 20,
+    circle: [1, 0, 0, 0, 1, 1, 1]
+  },
+  {
+    value: 85,
+    circle: [1, 0, 0, 0, 1, 1, 1]
+  },
+  {
+    value: 95,
+    circle: [1, 0, 0, 0, 1, 0, 1]
+  },
+  {
+    value: 85,
+    circle: [1, 0, 0, 0, 1, 1, 0]
+  },
+  {
+    value: 65,
+    circle: [1, 0, 0, 0, 1, 0, 1]
+  }
+];
+dataTop.forEach((item, index) => {
+  barCircle.push({
+    value: item.value,
+    circle: []
+  });
+  item.circle.forEach((val, i) => {
+    barCircle[index].circle[i] = {
+      childrenIndex: i,
+      index,
+      subValue: val
+    };
+  });
+});
 class GroupDiff extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1",
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -216,6 +339,7 @@ class GroupDiff extends Component {
       columns_backend: [],
       originalData: [],
       reSet: false,
+      tableTitle: "差异基因统计表",
 
       chartSet: {
         ...JSON.parse(JSON.stringify(chartSet))
@@ -354,21 +478,1536 @@ class GroupDiff extends Component {
         { sample: "TZFA", value: 658 },
         { sample: "TZFB", value: 657 }
       ],
+      barSample: [
+        {
+          value: 20,
+          name: "AAAAA"
+        },
+        {
+          value: 50,
+          name: "BBBBBBBB"
+        },
+        {
+          value: 80,
+          name: "CCC"
+        },
+        {
+          value: 100,
+          name: "DDD"
+        },
+        {
+          value: 60,
+          name: "EEE"
+        },
+        {
+          value: 40,
+          name: "FFF"
+        },
+        {
+          value: 30,
+          name: "GGGG"
+        },
+        {
+          value: 70,
+          name: "HHH"
+        }
+      ],
+      barCircle,
+      exportArr: [...JSON.parse(JSON.stringify(flowerExport))],
 
-      runBool: false
+      recordValue: "origin",
+      newPlan: true,
+      activeKey: "1",
+      treat: "",
+      resultArr: [],
+      isFoldL: false,
+      runBool: false,
+      is_async: false
     };
+    this.project_id =
+      store.getState().transcriptome.transcriptome_data &&
+      store.getState().transcriptome.transcriptome_data.project_id;
   }
 
   componentDidMount() {
-    this.container = document.getElementById("flower-venn");
-    // $(window).bind("resize", this.resizeFn);
+    this.container = document.getElementById("flower-venn-difference");
+    let winWidth = window.screen.width;
+    let centerWidth = winWidth - 790;
+    this.setState(
+      {
+        width:
+          this.container.clientWidth > centerWidth
+            ? centerWidth
+            : this.container.clientWidth,
+        height: this.container.clientHeight
+      },
+      () => {
+        this.drawFlower();
+        // this.vennFn();
+        // this.originDraw();
+      }
+    );
+    $(window).bind("resize", this.resizeFn);
   }
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
     removeColPickMethod();
   }
+  //绘图venn
+  vennFn = () => {
+    const {
+      chartSet,
+      classSet,
+      themeSet,
+      colors,
+      labelColors,
+      venn_data
+    } = this.state;
+    if (!venn_data.length) return;
+    $("#venn-container").jvenn({
+      displayMode: chartSet.displayMode,
+      displayStat: false,
+      displaySwitch: false,
+      shortNumber: false,
+      title: themeSet.main_title,
+      titleSize: themeSet.main_title_size + "px",
+      titleFamily: themeSet.main_title_font,
+      titleColor: themeSet.main_title_color,
+      fontSize: classSet.size + "px",
+      color: "#333",
+      // color: classSet.sample_color,
+      fontFamily: classSet.family,
+      classFontSize: classSet.size + "px",
+      classFontFamily: classSet.family,
+      exporting: true,
+      colors: colors,
+      labelColors: labelColors,
+      series: venn_data,
+      fnClickCallback: function() {}
+    });
+    $("#venn-container-module-export").css("visibility", "hidden");
+  };
+
+  drawFlower = () => {
+    let { width, height, chartSet, labelSet, flower_data } = this.state;
+    if (!flower_data.length) return;
+    let svg = d3
+      .select("#flower-container")
+      .append("svg")
+      .attr("id", "svg")
+      .attr("width", "100%")
+      .attr("height", "100%");
+
+    svg
+      .append("g")
+      .attr("class", "t-title-flower")
+      .append("text")
+      .attr("text-anchor", "middle");
+
+    let g = svg
+      .append("g")
+      .attr("class", "g-flower")
+      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`);
+
+    this.flowerUpdate();
+
+    svg
+      .append("g")
+      .attr("class", "circle")
+      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`)
+      .append("circle")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("r", Math.ceil(width / 38))
+      .attr("fill", chartSet.flowerColor)
+      .attr("fill-opacity", chartSet.opacity)
+      .attr("stroke", chartSet.flowerColor)
+      .attr(
+        "visibility",
+        labelSet.labelSelect[2].checked ? "visible" : "hidden"
+      )
+      .attr("stroke-opacity", 0.8);
+
+    d3.select(".circle")
+      .append("text")
+      .text(labelSet.center_txt)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("font-size", labelSet.center_size)
+      .attr("font-family", labelSet.center_family)
+      .attr("fill", labelSet.center_color)
+      .attr(
+        "visibility",
+        labelSet.labelSelect[2].checked ? "visible" : "hidden"
+      )
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("dy", 3);
+
+    this.mouseFn();
+  };
+
+  // 花瓣图
+  flowerUpdate = () => {
+    let _this = this;
+    let {
+      width,
+      height,
+      chartSet,
+      themeSet,
+      labelSet,
+      flower_data
+    } = this.state;
+    if (!flower_data.length) return;
+    d3.select(".g-flower").attr(
+      "transform",
+      `translate(${width / 2}, ${height / 2 + 20})`
+    );
+    d3.select(".t-title-flower text")
+      .text(themeSet.main_title)
+      .attr(
+        "transform",
+        `translate(${width / 2}, ${
+          parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
+        })`
+      )
+      .attr("font-size", themeSet.main_title_size)
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-family", themeSet.main_title_font);
+
+    let update = d3
+      .select(".g-flower")
+      .selectAll(".g-subflower")
+      .data(flower_data)
+      .attr("transform", (d, i) => {
+        return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
+          width / 13.5
+        )}, 0)`;
+      })
+      .attr("index", (d, i) => i);
+
+    let enter = update.enter();
+    let exit = update.exit();
+
+    update
+      .selectAll(".g-ellipse-subflower")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("rx", parseInt(width / 10))
+      .attr("ry", chartSet.flowerWidth)
+      .attr("fill", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return flowerColors[
+          chartSet.color_name1
+        ][index % flowerColors[chartSet.color_name1].length];
+      })
+      .attr("fill-opacity", 0.5)
+      .attr("stroke", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return flowerColors[
+          chartSet.color_name1
+        ][index % flowerColors[chartSet.color_name1].length];
+      })
+      .attr("stroke-opacity", 0.4);
+
+    update
+      .selectAll(".g-textsample-subflower")
+      .text(function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return flower_data[index].value;
+      })
+      .attr("font-size", labelSet.number_size)
+      .attr("font-family", labelSet.number_family)
+      .attr("fill", labelSet.number_color)
+      .attr("text-anchor", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return deg > 90 && deg <= 270 ? "start" : "end";
+      })
+      .attr("dominant-baseline", "middle")
+      .attr("transform", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 12)
+          : parseInt(width / 12);
+      })
+      .attr(
+        "visibility",
+        labelSet.labelSelect[1].checked ? "visible" : "hidden"
+      )
+      .attr("dy", 2);
+
+    update
+      .selectAll(".g-textgroup-subflower")
+      .text(function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return flower_data[index].sample;
+      })
+      .attr("font-size", labelSet.class_size)
+      .attr("font-family", labelSet.class_family)
+      .attr("fill", labelSet.class_color)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("transform", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .attr("dy", 2)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 9)
+          : parseInt(width / 9);
+      })
+      .attr(
+        "visibility",
+        labelSet.labelSelect[0].checked ? "visible" : "hidden"
+      )
+      .attr("text-anchor", function(d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return deg > 90 && deg <= 270 ? "end" : "start";
+      });
+
+    let entered = enter
+      .append("g")
+      .attr("class", "g-subflower")
+      .attr("transform", (d, i) => {
+        return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
+          width / 13.5
+        )}, 0)`;
+      })
+      .attr("index", (d, i) => i);
+
+    entered
+      .append("ellipse")
+      .attr("class", "g-ellipse-subflower")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("rx", parseInt(width / 10))
+      .attr("ry", chartSet.flowerWidth)
+      .attr("fill", (d, i) => {
+        // return this.colors[i];
+        // return this.scaleSequential(i);
+        return flowerColors[chartSet.color_name1][
+          i % flowerColors[chartSet.color_name1].length
+        ];
+      })
+      .attr("fill-opacity", 0.5)
+      .attr("stroke", (d, i) => {
+        // return this.scaleSequential(i);
+        return flowerColors[chartSet.color_name1][
+          i % flowerColors[chartSet.color_name1].length
+        ];
+      })
+      .attr("stroke-opacity", 0.4);
+
+    entered
+      .append("text")
+      .attr("class", "g-textsample-subflower")
+      .text((d, i) => {
+        return flower_data[i].value;
+      })
+      .attr("font-size", labelSet.number_size)
+      .attr("font-family", labelSet.number_family)
+      .attr("fill", labelSet.number_color)
+      .attr("text-anchor", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return deg > 90 && deg <= 270 ? "start" : "end";
+      })
+      .attr("dominant-baseline", "middle")
+      .attr("transform", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 12)
+          : parseInt(width / 12);
+      })
+      .attr(
+        "visibility",
+        labelSet.labelSelect[1].checked ? "visible" : "hidden"
+      )
+      .attr("dy", 2);
+    entered
+      .append("text")
+      .attr("class", "g-textgroup-subflower")
+      .text((d, i) => {
+        return flower_data[i].sample;
+      })
+      .attr("font-size", labelSet.class_size)
+      .attr("font-family", labelSet.class_family)
+      .attr("fill", labelSet.class_color)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("transform", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .attr("dy", 2)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 9)
+          : parseInt(width / 9);
+      })
+      .attr(
+        "visibility",
+        labelSet.labelSelect[0].checked ? "visible" : "hidden"
+      )
+      .attr("text-anchor", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return deg > 90 && deg <= 270 ? "end" : "start";
+      });
+
+    exit.remove();
+
+    d3.select(".circle").attr(
+      "transform",
+      `translate(${width / 2}, ${height / 2 + 20})`
+    );
+    d3.select(".circle circle")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("r", Math.ceil(width / 38))
+      .attr("fill", chartSet.flowerColor)
+      .attr("fill-opacity", chartSet.opacity)
+      .attr("stroke", chartSet.flowerColor)
+      .attr(
+        "visibility",
+        labelSet.labelSelect[2].checked ? "visible" : "hidden"
+      )
+      .attr("stroke-opacity", 0.8);
+
+    d3.select(".circle text")
+      .text(labelSet.center_txt)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("font-size", labelSet.center_size)
+      .attr("font-family", labelSet.center_family)
+      .attr("fill", labelSet.center_color)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr(
+        "visibility",
+        labelSet.labelSelect[2].checked ? "visible" : "hidden"
+      )
+      .attr("dy", 3);
+    this.mouseFn();
+  };
+
+  mouseFn = () => {
+    d3.selectAll(".g-ellipse-subflower, .g-textsample-subflower")
+      .on("mouseover", function(d, i) {
+        d3.selectAll(".g-subflower").attr("opacity", 0.5);
+        d3.select(this.parentNode).attr("opacity", 1);
+      })
+      .on("mouseout", function(d, i) {
+        d3.selectAll(".g-subflower").attr("opacity", 1);
+      });
+    d3.select(".circle")
+      .on("mouseover", function(d, i) {
+        d3.selectAll(".g-subflower").attr("opacity", 0.5);
+      })
+      .on("mouseout", function(d, i) {
+        d3.selectAll(".g-subflower").attr("opacity", 1);
+      });
+  };
+
+  // 初始化绘图
+  originDraw = () => {
+    let svg = d3
+      .select("#difference-container")
+      .append("svg")
+      .attr("width", "100%")
+      .attr("height", "100%")
+      .attr("class", "svg-express")
+      .attr("id", "svg-express");
+
+    // 主标题
+    let themeTitle = svg
+      .append("g")
+      .append("text")
+      .attr("class", "theme");
+
+    // Y轴标题
+    let yTitle = svg
+      .append("g")
+      .append("text")
+      .attr("class", "y-title");
+
+    // X轴标题
+    let xTitle = svg
+      .append("g")
+      .append("text")
+      .attr("class", "x-title");
+
+    // 上部柱状图
+    let barRectBox = svg.append("g").attr("class", "bar-rect-box");
+    // 底部左侧条形图
+    let vRectBox = svg.append("g").attr("class", "v-g");
+    // 底部间隔条形图
+    let bottomRect = svg.append("g").attr("class", "bottom-rect");
+    // 灰色圆圈
+    let circleBox = svg.append("g").attr("class", "circle-box");
+    // 连线
+    let line = svg.append("g").attr("class", "line-box");
+    // 高亮圆圈
+    let circleLightBox = svg.append("g").attr("class", "circle-highlight-box");
+    // 样品名
+    let sample = svg
+      .append("g")
+      .attr("class", "sample-box")
+      .attr("opacity", 0);
+    // 上部柱状图X轴
+    let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
+    // 上部柱状图Y轴
+    let yAxisCall = svg.append("g").attr("class", "bar-yaxis");
+    // 底部左侧条形图X轴
+    let vxAxisCall = svg.append("g").attr("class", "v-xaxis");
+
+    this.updateDraw();
+  };
+
+  // 更新绘图
+  updateDraw = () => {
+    let {
+      width,
+      height,
+      barCircle,
+      barSample,
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet
+    } = this.state;
+    this.themeFn();
+    this.yAxisFn();
+    this.xAxisFn();
+
+    this.topHeight = parseInt(
+      ((height -
+        axisDis -
+        axisDis -
+        topHeightDis -
+        padding.top -
+        padding.bottom -
+        this.themeHeight -
+        this.xTitleHeight) *
+        barCircle.length) /
+        (barCircle.length + barSample.length)
+    );
+
+    this.bottomHeight =
+      height -
+      axisDis -
+      axisDis -
+      padding.top -
+      padding.bottom -
+      this.themeHeight -
+      this.xTitleHeight -
+      this.topHeight;
+
+    this.sampleFn();
+
+    this.rightWidth = parseInt(
+      ((width - padding.left - padding.right - this.sampleWidth - topWidthDis) *
+        barCircle.length) /
+        (barCircle.length + barSample.length)
+    );
+    this.leftWidth =
+      width - padding.left - padding.right - this.sampleWidth - this.rightWidth;
+
+    let lMinX = d3.min(barSample, d => d.value);
+    let lMaxX = d3.max(barSample, d => d.value);
+    this.vxScale = d3
+      .scaleLinear()
+      .domain([lMaxX, lMinX])
+      .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
+
+    let vxAxis = d3.axisBottom(this.vxScale).ticks(3);
+
+    d3.select(".v-xaxis")
+      .attr(
+        "transform",
+        `translate(${padding.left + bottomWidthDis}, ${height +
+          dis -
+          padding.bottom -
+          this.xTitleHeight -
+          bottomHeightDis -
+          axisDis})`
+      )
+      .call(vxAxis);
+
+    this.r =
+      (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 > 5
+        ? 5
+        : (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2;
+
+    this.dif =
+      (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 - this.r;
+
+    let topMinY = d3.min(barCircle, d => d.value);
+    let topMaxY = d3.max(barCircle, d => d.value);
+    let yDomain = [topMinY, topMaxY + topMaxY * 0.1];
+
+    this.xScale = d3
+      .scaleLinear()
+      .domain([0, barCircle.length * 2])
+      .range([0, this.rightWidth]);
+
+    this.yScale = d3
+      .scaleLinear()
+      .domain(yDomain)
+      .range([this.topHeight, 0]);
+
+    let xAxisBar = d3.axisBottom(this.xScale).tickSizeOuter(-this.topHeight);
+
+    let yAxisBar = d3.axisLeft(this.yScale).tickSizeOuter(-this.rightWidth);
+
+    d3.select(".bar-xaxis")
+      .attr(
+        "transform",
+        `translate(${padding.left + this.leftWidth + this.sampleWidth}, ${this
+          .topHeight +
+          padding.top +
+          axisDis +
+          this.themeHeight})`
+      )
+      .call(xAxisBar);
+    d3.select(".bar-xaxis")
+      .selectAll("g text")
+      .attr("opacity", 0);
+    d3.select(".bar-xaxis")
+      .selectAll("g line")
+      .attr("opacity", 0);
+
+    d3.select(".bar-yaxis")
+      .attr(
+        "transform",
+        `translate(${padding.left +
+          this.leftWidth +
+          this.sampleWidth}, ${padding.top + this.themeHeight + axisDis})`
+      )
+      .call(yAxisBar);
+
+    // let lMinX = d3.min(barSample, d => d.value);
+    // let lMaxX = d3.max(barSample, d => d.value);
+    // this.vxScale = d3
+    //   .scaleLinear()
+    //   .domain([lMaxX, lMinX])
+    //   .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
+
+    // let vxAxis = d3.axisBottom(this.vxScale).ticks(3);
+
+    // d3.select(".v-xaxis")
+    //   .attr(
+    //     "transform",
+    //     `translate(${padding.left + bottomWidthDis}, ${height +
+    //       dis -
+    //       padding.bottom -
+    //       this.xTitleHeight -
+    //       bottomHeightDis -
+    //       axisDis})`
+    //   )
+    //   .call(vxAxis);
+
+    this.topBar();
+    this.gridXY();
+    this.leftBarFn();
+    this.bottomBar();
+    this.bottomCircle();
+    this.lineFn();
+    this.bottomHighlightCircle();
+    this.mouseDifferenceFn();
+
+    d3.select(".theme")
+      .attr(
+        "transform",
+        `translate(${padding.left +
+          this.sampleWidth +
+          this.leftWidth +
+          this.rightWidth / 2}, ${this.themeHeight + padding.top})`
+      )
+      .attr("opacity", 1);
+
+    d3.select(".y-title")
+      .attr(
+        "transform",
+        `translate(${width -
+          d3
+            .select(".bar-yaxis")
+            .node()
+            .getBBox().width -
+          this.yTitleHeight -
+          padding.right}, ${padding.top +
+          this.themeHeight +
+          axisDis +
+          this.topHeight / 2}) rotate(-90)`
+      )
+      .attr("opacity", 1);
+
+    d3.select(".x-title")
+      .attr(
+        "transform",
+        `translate(${padding.left +
+          bottomWidthDis / 2 +
+          (this.leftWidth - topWidthDis) / 2}, ${height - padding.bottom})`
+      )
+      .attr("opacity", 1);
+
+    d3.select(".sample-box")
+      .attr(
+        "transform",
+        `translate(${padding.left + this.leftWidth - 5}, ${height +
+          dis -
+          padding.bottom -
+          this.xTitleHeight -
+          axisDis -
+          bottomHeightDis -
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+      )
+      .attr("opacity", 1);
+
+    d3.selectAll(".v-xaxis text")
+      .attr("font-size", xAxisSet.x_text_size)
+      .attr("font-family", xAxisSet.x_text_font)
+      .attr("fill", xAxisSet.x_text_color);
+
+    d3.selectAll(".bar-yaxis text")
+      .attr("font-size", yAxisSet.y_text_size)
+      .attr("font-family", yAxisSet.y_text_font)
+      .attr("fill", yAxisSet.y_text_color);
+  };
+  // 网格线X轴、网格线Y轴
+  gridXY = () => {
+    let { chartSet } = this.state;
+    d3.selectAll(".bar-xaxis-grid").remove();
+    d3.selectAll(".bar-yaxis-grid").remove();
+    // 网格线X轴
+    d3.selectAll(".bar-xaxis .tick")
+      .append("line")
+      .attr("class", "bar-xaxis-grid")
+      .attr("x1", 0)
+      .attr("y1", 0)
+      .attr("x2", 0)
+      .attr("y2", -this.topHeight)
+      .attr("stroke", "rgba(0, 0, 0, 0.2)")
+      .attr("stroke-width", 1)
+      .attr("visibility", chartSet.checkedArr[0].checked ? "visible" : "hidden")
+      .style("stroke-dasharray", "5 5");
+
+    // 网格线Y轴
+    d3.selectAll(".bar-yaxis .tick")
+      .append("line")
+      .attr("class", "bar-yaxis-grid")
+      .attr("x1", 0)
+      .attr("y1", 0)
+      .attr("x2", this.rightWidth)
+      .attr("y2", 0)
+      .attr("stroke", "rgba(0, 0, 0, 0.2)")
+      .attr("stroke-width", 1)
+      .attr("visibility", chartSet.checkedArr[0].checked ? "visible" : "hidden")
+      .style("stroke-dasharray", "5 5");
+  };
+
+  // 主标题
+  themeFn = () => {
+    const { themeSet } = this.state;
+    d3.select(".theme")
+      .text(themeSet.main_title)
+      .attr("opacity", 0)
+      .attr("text-anchor", "middle")
+      .attr("font-size", themeSet.main_title_size)
+      .attr("font-family", themeSet.main_title_font)
+      .attr("fill", themeSet.main_title_color);
+
+    this.themeHeight = d3
+      .select(".theme")
+      .node()
+      .getBBox().height;
+  };
+
+  // Y轴标题
+  yAxisFn = () => {
+    const { yAxisSet } = this.state;
+    d3.select(".y-title")
+      .text(yAxisSet.y_title)
+      .attr("opaction", 0)
+      .attr("dominant-baseline", "middle")
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font)
+      .attr("fill", yAxisSet.y_title_color);
+
+    this.yTitleHeight = d3
+      .select(".y-title")
+      .node()
+      .getBBox().height;
+  };
+
+  // X轴标题
+  xAxisFn = () => {
+    const { xAxisSet } = this.state;
+    d3.select(".x-title")
+      .text(xAxisSet.x_title)
+      .attr("opacity", 0)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "central")
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font)
+      .attr("fill", xAxisSet.x_title_color);
+
+    this.xTitleHeight = d3
+      .select(".x-title")
+      .node()
+      .getBBox().height;
+  };
+  // 样品名称
+  sampleFn = () => {
+    const { barSample, yAxisSet } = this.state;
+    let sampleUpdate = d3
+      .select(".sample-box")
+      .selectAll("text")
+      .data(barSample)
+      .text(d => d.name)
+      .attr("y", (d, i) => {
+        return (
+          -(2 * i + 1) *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+        );
+      })
+      .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font)
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("dominant-baseline", "central");
+
+    let sampleEnter = sampleUpdate.enter();
+    let sampleExit = sampleUpdate.exit();
+    sampleEnter
+      .append("text")
+      .attr("class", "text")
+      .text(d => d.name)
+      .attr("y", (d, i) => {
+        return (
+          -(2 * i + 1) *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+        );
+      })
+      .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font)
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("dominant-baseline", "central");
+    sampleExit.remove();
+
+    this.sampleWidth = d3
+      .select(".sample-box")
+      .node()
+      .getBBox().width;
+  };
+
+  // 上部柱状图
+  topBar = () => {
+    const { barCircle, chartSet } = this.state;
+    let barRectUpdate = d3
+      .select(".bar-rect-box")
+      .selectAll(".bar-rect-g")
+      .data(barCircle)
+      .attr("transform", (d, i) => {
+        return `translate(${this.xScale(2 * i + 1) +
+          this.leftWidth +
+          this.sampleWidth +
+          padding.left -
+          this.rightWidth / (barCircle.length * 2 * 2)}, 0)`;
+      });
+
+    let barRectEnter = barRectUpdate.enter();
+    let barRectExit = barRectUpdate.exit();
+    barRectUpdate
+      .select(".bar-rect")
+      .attr("width", this.rightWidth / (barCircle.length * 2))
+      .attr("height", d => {
+        return this.topHeight - this.yScale(d.value);
+      })
+      .attr("fill", chartSet.chartBg)
+      .attr("y", d => {
+        return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
+      });
+
+    barRectUpdate
+      .select(".bar-text")
+      .text(d => d.value)
+      .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
+      .attr("y", d => {
+        return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
+      })
+      .attr("font-size", 12)
+      .attr("fill", "#666")
+      .attr("visibility", chartSet.numberBool ? "visible" : "hidden")
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "ideographic");
+
+    let barRectEnterEnd = barRectEnter
+      .append("g")
+      .attr("class", "bar-rect-g")
+      .attr("transform", (d, i) => {
+        return `translate(${this.xScale(2 * i + 1) +
+          this.leftWidth +
+          this.sampleWidth +
+          padding.left -
+          this.rightWidth / (barCircle.length * 2 * 2)}, 0)`;
+      });
+    barRectEnterEnd
+      .append("rect")
+      .attr("class", (d, i) => {
+        return `bar-rect bar-rect${i}`;
+      })
+      .attr("width", this.rightWidth / (barCircle.length * 2))
+      .attr("height", d => {
+        return this.topHeight - this.yScale(d.value);
+      })
+      .attr("fill", chartSet.chartBg)
+      .attr("y", d => {
+        return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
+      });
+    barRectEnterEnd
+      .append("text")
+      .attr("class", (d, i) => {
+        return `bar-text bar-text${i}`;
+      })
+      .text(d => d.value)
+      .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
+      .attr("y", d => {
+        return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
+      })
+      .attr("fill", "#666")
+      .attr("font-size", 12)
+      .attr("visibility", chartSet.numberBool ? "visible" : "hidden")
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "ideographic");
+
+    barRectExit.remove();
+  };
+
+  // 底部左侧条形图
+  leftBarFn = () => {
+    const { height, barSample, chartSet } = this.state;
+    d3.select(".v-g").attr(
+      "transform",
+      `translate(${padding.left + bottomWidthDis}, ${height +
+        dis -
+        padding.bottom -
+        this.xTitleHeight -
+        axisDis -
+        bottomHeightDis -
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+    );
+
+    let vUpdate = d3
+      .select(".v-g")
+      .selectAll(".v-rect")
+      .data(barSample)
+      .attr("width", d => {
+        return (
+          this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
+        );
+      })
+      .attr("height", d => {
+        return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
+      })
+      .attr("fill", chartSet.chartBg)
+      .attr("x", d => {
+        return this.vxScale(d.value);
+      })
+      .attr("y", (d, i) => {
+        return (
+          -(2 * i + 1) *
+            ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2
+        );
+      });
+    let vEnter = vUpdate.enter();
+    let vExit = vUpdate.exit();
+
+    vEnter
+      .append("rect")
+      .attr("class", (d, i) => `v-rect v-rect${i}`)
+      .attr("width", d => {
+        return (
+          this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
+        );
+      })
+      .attr("height", d => {
+        return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
+      })
+      .attr("fill", chartSet.chartBg)
+      .attr("x", d => {
+        return this.vxScale(d.value);
+      })
+      .attr("y", (d, i) => {
+        return (
+          -(2 * i + 1) *
+            ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2
+        );
+      });
+    vExit.remove();
+  };
+
+  // 底部间隔
+  bottomBar = () => {
+    const { height, barSample } = this.state;
+    d3.select(".bottom-rect").attr(
+      "transform",
+      `translate(0, ${height +
+        dis -
+        padding.bottom -
+        this.xTitleHeight -
+        axisDis -
+        bottomHeightDis -
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+    );
+    let bottomRectUpdate = d3
+      .select(".bottom-rect")
+      .selectAll("rect")
+      .data(barSample)
+      .attr("x", padding.left + this.leftWidth + this.sampleWidth)
+      .attr("y", (d, i) => {
+        return (
+          -i * ((this.bottomHeight - bottomHeightDis) / barSample.length) -
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+        );
+      })
+      .attr("fill", (d, i) => {
+        return i % 2 ? "rgba(204, 204, 204, 0.3)" : "#fff";
+      })
+      .attr("width", this.rightWidth)
+      .attr("height", (this.bottomHeight - bottomHeightDis) / barSample.length);
+
+    let bottomRectEnter = bottomRectUpdate.enter();
+    let bottomRectExit = bottomRectUpdate.exit();
+    bottomRectEnter
+      .append("rect")
+      .attr("class", "rect")
+      .attr("x", padding.left + this.leftWidth + this.sampleWidth)
+      .attr("y", (d, i) => {
+        return (
+          -i * ((this.bottomHeight - bottomHeightDis) / barSample.length) -
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+        );
+      })
+      .attr("fill", (d, i) => {
+        return i % 2 ? "#fff" : "rgba(204, 204, 204, 0.3)";
+      })
+      .attr("width", this.rightWidth)
+      .attr("height", (this.bottomHeight - bottomHeightDis) / barSample.length);
+
+    bottomRectExit.remove();
+  };
+
+  // 底部圆点
+  bottomCircle = () => {
+    const { height, barSample, barCircle } = this.state;
+    d3.select(".circle-box").attr(
+      "transform",
+      `translate(0, ${height +
+        dis -
+        padding.bottom -
+        this.xTitleHeight -
+        axisDis -
+        bottomHeightDis -
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+    );
+
+    let circleBoxUpdate = d3
+      .select(".circle-box")
+      .selectAll(".circle-column")
+      .data(barCircle);
+
+    let circle = circleBoxUpdate
+      .selectAll("circle")
+      .data((d, i) => {
+        return d.circle.filter((item, index) => Number(item.subValue) === 0);
+      })
+      .attr("fill", "rgba(204, 204, 204, 0.5)")
+      .attr("r", this.r)
+      .attr("cx", d => {
+        return (
+          this.xScale(2 * d.index + 1) +
+          padding.left +
+          this.leftWidth +
+          this.sampleWidth
+        );
+      })
+      .attr("cy", (d, i) => {
+        return (
+          -d.childrenIndex *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length)
+          //   +
+          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
+          // this.dif
+        );
+      });
+    let circleEnter = circle.enter();
+    let circleExit = circle.exit();
+    circleEnter
+      .append("circle")
+      .attr("class", "circle")
+      .attr("fill", "rgba(204, 204, 204, 0.5)")
+      .attr("r", this.r)
+      .attr("cx", d => {
+        return (
+          this.xScale(2 * d.index + 1) +
+          padding.left +
+          this.leftWidth +
+          this.sampleWidth
+        );
+      })
+      .attr("cy", (d, i) => {
+        return (
+          -d.childrenIndex *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length)
+          //    +
+          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
+          // this.dif
+        );
+      });
+
+    circleExit.remove();
+
+    let circleBoxEnter = circleBoxUpdate.enter();
+    let circleBoxExit = circleBoxUpdate.exit();
+    circleBoxEnter
+      .append("g")
+      .attr("class", "circle-column")
+      .selectAll("circle")
+      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 0))
+      .enter()
+      .append("circle")
+      .attr("class", "circle")
+      .attr("fill", "rgba(204, 204, 204, 0.5)")
+      .attr("r", this.r)
+      .attr("cx", d => {
+        return (
+          this.xScale(2 * d.index + 1) +
+          padding.left +
+          this.leftWidth +
+          this.sampleWidth
+        );
+      })
+      .attr("cy", (d, i) => {
+        return (
+          -d.childrenIndex *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length)
+          //   +
+          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
+          // this.dif
+        );
+      });
+
+    circleBoxExit.remove();
+  };
+
+  // 底部连线
+  lineFn = () => {
+    const { height, barSample, barCircle, chartSet } = this.state;
+    let lineUpdate = d3
+      .select(".line-box")
+      .attr(
+        "transform",
+        `translate(0, ${height +
+          dis -
+          padding.bottom -
+          this.xTitleHeight -
+          axisDis -
+          bottomHeightDis -
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+      )
+      .selectAll(".line-column")
+      .data(barCircle);
+
+    let lineChild = lineUpdate
+      .selectAll("line")
+      .data(d => {
+        let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
+        let arrAxis = [];
+        if (arr.length === 1) {
+          arrAxis = [
+            {
+              a1: {
+                x:
+                  this.xScale(2 * arr[0].index + 1) +
+                  padding.left +
+                  this.leftWidth +
+                  this.sampleWidth,
+                y:
+                  -arr[0].childrenIndex *
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
+              },
+              a2: {
+                x:
+                  this.xScale(2 * arr[0].index + 1) +
+                  padding.left +
+                  this.leftWidth +
+                  this.sampleWidth,
+                y:
+                  -arr[0].childrenIndex *
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
+              }
+            }
+          ];
+        } else if (arr.length >= 2) {
+          for (let i = 0; i < arr.length - 1; i++) {
+            arrAxis.push({
+              a1: {},
+              a2: {}
+            });
+            arrAxis[i].a1 = {
+              ...arr[i],
+              x:
+                this.xScale(2 * arr[i].index + 1) +
+                padding.left +
+                this.leftWidth +
+                this.sampleWidth,
+              y:
+                -arr[i].childrenIndex *
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length) -
+                (this.bottomHeight - bottomHeightDis) /
+                  barSample.length /
+                  2 /
+                  2 +
+                this.dif
+            };
+            arrAxis[i].a2 = {
+              ...arr[i + 1],
+              x:
+                this.xScale(2 * arr[i + 1].index + 1) +
+                padding.left +
+                this.leftWidth +
+                this.sampleWidth,
+              y:
+                -arr[i + 1].childrenIndex *
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length) +
+                (this.bottomHeight - bottomHeightDis) /
+                  barSample.length /
+                  2 /
+                  2 -
+                this.dif
+            };
+          }
+        }
+        return arrAxis;
+      })
+      .attr("class", d => `line line-top${d.a1.index}`)
+      .attr("stroke", chartSet.dotBg)
+      .attr("x1", d => d.a1.x)
+      .attr("y1", d => d.a1.y)
+      .attr("x2", d => d.a2.x)
+      .attr("y2", d => d.a2.y);
+
+    let lineChildEnter = lineChild.enter();
+    let lineChildExit = lineChild.exit();
+    lineChildEnter
+      .append("line")
+      .attr("class", d => `line line-top${d.a1.index}`)
+      .attr("stroke", chartSet.dotBg)
+      .attr("x1", d => d.a1.x)
+      .attr("y1", d => d.a1.y)
+      .attr("x2", d => d.a2.x)
+      .attr("y2", d => d.a2.y);
+
+    lineChildExit.remove();
+    let lineEnter = lineUpdate.enter();
+    let lineExit = lineUpdate.exit();
+    lineEnter
+      .append("g")
+      .attr("class", "line-column")
+      .selectAll("line")
+      .data(d => {
+        let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
+        let arrAxis = [];
+        if (arr.length === 1) {
+          arrAxis = [
+            {
+              a1: {
+                x:
+                  this.xScale(2 * arr[0].index + 1) +
+                  padding.left +
+                  this.leftWidth +
+                  this.sampleWidth,
+                y:
+                  -arr[0].childrenIndex *
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
+              },
+              a2: {
+                x:
+                  this.xScale(2 * arr[0].index + 1) +
+                  padding.left +
+                  this.leftWidth +
+                  this.sampleWidth,
+                y:
+                  -arr[0].childrenIndex *
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
+              }
+            }
+          ];
+        } else if (arr.length >= 2) {
+          for (let i = 0; i < arr.length - 1; i++) {
+            arrAxis.push({
+              a1: {},
+              a2: {}
+            });
+            arrAxis[i].a1 = {
+              ...arr[i],
+              x:
+                this.xScale(2 * arr[i].index + 1) +
+                padding.left +
+                this.leftWidth +
+                this.sampleWidth,
+              y:
+                -arr[i].childrenIndex *
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length) -
+                (this.bottomHeight - bottomHeightDis) /
+                  barSample.length /
+                  2 /
+                  2 +
+                this.dif
+            };
+            arrAxis[i].a2 = {
+              ...arr[i + 1],
+              x:
+                this.xScale(2 * arr[i + 1].index + 1) +
+                padding.left +
+                this.leftWidth +
+                this.sampleWidth,
+              y:
+                -arr[i + 1].childrenIndex *
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length) +
+                (this.bottomHeight - bottomHeightDis) /
+                  barSample.length /
+                  2 /
+                  2 -
+                this.dif
+            };
+          }
+        }
+        return arrAxis;
+      })
+      .enter()
+      .append("line")
+      .attr("class", d => `line line-top${d.a1.index}`)
+      .attr("stroke", chartSet.dotBg)
+      .attr("x1", d => d.a1.x)
+      .attr("y1", d => d.a1.y)
+      .attr("x2", d => d.a2.x)
+      .attr("y2", d => d.a2.y);
+
+    lineExit.remove();
+  };
+
+  // 底部圆点(高亮)
+  bottomHighlightCircle = () => {
+    const { height, barSample, barCircle, chartSet } = this.state;
+    d3.select(".circle-highlight-box").attr(
+      "transform",
+      `translate(0, ${height +
+        dis -
+        padding.bottom -
+        this.xTitleHeight -
+        axisDis -
+        bottomHeightDis -
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+    );
+
+    let circleBoxUpdate = d3
+      .select(".circle-highlight-box")
+      .selectAll(".circle-column")
+      .data(barCircle);
+
+    let circle = circleBoxUpdate
+      .selectAll("circle")
+      .data((d, i) => {
+        return d.circle.filter((item, index) => Number(item.subValue) === 1);
+      })
+      .attr(
+        "class",
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+      )
+      .attr("fill", chartSet.dotBg)
+      .attr("r", this.r)
+      .attr("cx", d => {
+        return (
+          this.xScale(2 * d.index + 1) +
+          padding.left +
+          this.leftWidth +
+          this.sampleWidth
+        );
+      })
+      .attr("cy", (d, i) => {
+        return (
+          -d.childrenIndex *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length)
+          //   +
+          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
+          // this.dif
+        );
+      });
+    let circleEnter = circle.enter();
+    let circleExit = circle.exit();
+    circleEnter
+      .append("circle")
+      .attr(
+        "class",
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+      )
+      .attr("fill", chartSet.dotBg)
+      .attr("r", this.r)
+      .attr("cx", d => {
+        return (
+          this.xScale(2 * d.index + 1) +
+          padding.left +
+          this.leftWidth +
+          this.sampleWidth
+        );
+      })
+      .attr("cy", (d, i) => {
+        return (
+          -d.childrenIndex *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length)
+          //   +
+          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
+          // this.dif
+        );
+      });
+
+    circleExit.remove();
+    let circleBoxEnter = circleBoxUpdate.enter();
+    let circleBoxExit = circleBoxUpdate.exit();
+    circleBoxEnter
+      .append("g")
+      .attr("class", "circle-column")
+      .selectAll("circle")
+      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 1))
+      .enter()
+      .append("circle")
+      .attr(
+        "class",
+        (d, i) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+      )
+      .attr("fill", chartSet.dotBg)
+      .attr("r", this.r)
+      .attr("cx", d => {
+        return (
+          this.xScale(2 * d.index + 1) +
+          padding.left +
+          this.leftWidth +
+          this.sampleWidth
+        );
+      })
+      .attr("cy", (d, i) => {
+        return (
+          -d.childrenIndex *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length)
+          //   +
+          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
+          // this.dif
+        );
+      });
+
+    circleBoxExit.remove();
+  };
+
+  // 鼠标事件
+  mouseDifferenceFn = () => {
+    // 柱状图hover
+    d3.selectAll(".bar-rect-g rect")
+      .on("mouseover", (d, i) => {
+        d3.select(`.bar-rect${i}`).attr("fill-opacity", 0.7);
+        d3.select(`.bar-text${i}`).attr("fill-opacity", 0.7);
+        d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
+        d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
+      })
+      .on("mouseout", (d, i) => {
+        d3.select(`.bar-rect${i}`).attr("fill-opacity", 1);
+        d3.select(`.bar-text${i}`).attr("fill-opacity", 1);
+        d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
+        d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 1);
+      });
+
+    // 柱状图文字hover
+    d3.selectAll(".bar-rect-g text")
+      .on("mouseover", (d, i) => {
+        d3.select(`.bar-rect${i}`).attr("fill-opacity", 0.7);
+        d3.select(`.bar-text${i}`).attr("fill-opacity", 0.7);
+        d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
+        d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
+      })
+      .on("mouseout", (d, i) => {
+        d3.select(`.bar-rect${i}`).attr("fill-opacity", 1);
+        d3.select(`.bar-text${i}`).attr("fill-opacity", 1);
+        d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
+        d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 1);
+      });
+
+    // 左侧柱状图hover
+    d3.selectAll(".v-g rect")
+      .on("mouseover", (d, i) => {
+        d3.select(`.v-rect${i}`).attr("fill-opacity", 0.7);
+        d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 0.7);
+      })
+      .on("mouseout", (d, i) => {
+        d3.select(`.v-rect${i}`).attr("fill-opacity", 1);
+        d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 1);
+      });
+
+    // 高亮圆点hover
+    d3.selectAll(".circle-highlight-box circle")
+      .on("mouseover", function(d, i) {
+        d3.select(this).attr("fill-opacity", 0.7);
+        d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 0.7);
+        d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 0.7);
+        d3.select(`.bar-rect .bar-text${d.index}`).attr("fill-opacity", 0.7);
+      })
+      .on("mouseout", function(d, i) {
+        d3.select(this).attr("fill-opacity", 1);
+        d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 1);
+        d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 1);
+        d3.select(`.bar-rect .bar-text${d.index}`).attr("fill-opacity", 1);
+      });
+  };
+
   resizeFn = () => {
+    const { venn_data, flower_data, barCircle, chartSet } = this.state;
     let winWidth = window.screen.width;
     let centerWidth = winWidth - 790;
     this.setState({
@@ -383,12 +2022,12 @@ class GroupDiff extends Component {
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        if (this.state.chartSet.plot_mode === "flower") {
-          if (!d3.select("#svg").empty()) {
-            this.flowerUpdate();
-          }
-        } else {
+        if (chartSet.plot_mode === "flower" && flower_data.length) {
+          this.flowerUpdate();
+        } else if (chartSet.plot_mode === "venn" && venn_data.length) {
           this.vennFn();
+        } else if (chartSet.plot_mode === "difference" && barCircle.length) {
+          this.updateDraw();
         }
       }
       this.setState({
@@ -434,7 +2073,9 @@ class GroupDiff extends Component {
       labelSet,
       colors,
       selectArr,
-      labelColors
+      labelColors,
+      venn_data,
+      flower_data
     } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
@@ -462,24 +2103,24 @@ class GroupDiff extends Component {
         colors
       },
       () => {
-        // if (chartSet.plot_mode === "flower") {
-        //   this.flowerUpdate();
-        // } else {
-        //   this.vennFn();
-        // }
+        if (flower_data.length && chartSet.plot_mode === "flower") {
+          this.flowerUpdate();
+        } else if (venn_data.length && chartSet.plot_mode === "venn") {
+          this.vennFn();
+        }
       }
     );
   };
 
   transparencyChange = value => {
-    let { chartSet } = this.state;
+    let { chartSet, flower_data } = this.state;
     chartSet.opacity = value;
     this.setState(
       {
         chartSet
       },
       () => {
-        // this.flowerUpdate();
+        if (flower_data.length) this.flowerUpdate();
       }
     );
   };
@@ -491,19 +2132,27 @@ class GroupDiff extends Component {
       chartSet.selected[i] = false;
     });
     chartSet.selected[index] = true;
-    chartSet.plot_mode = index ? "edwards" : "classic";
+    chartSet.displayMode = index ? "edwards" : "classic";
     this.setState(
       {
         chartSet
       },
       () => {
-        //  this.vennFn();
+        if (venn_data.length) this.vennFn();
       }
     );
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, classSet, xAxisSet, yAxisSet } = this.state;
+    const {
+      themeSet,
+      classSet,
+      xAxisSet,
+      yAxisSet,
+      venn_data,
+      flower_data,
+      barCircle
+    } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
@@ -546,17 +2195,27 @@ class GroupDiff extends Component {
         yAxisSet
       },
       () => {
-        // if (chartSet.plot_mode !== "flower") {
-        //   this.vennFn();
-        // } else {
-        //   this.flowerUpdate();
-        // }
+        if (chartSet.plot_mode === "venn" && venn_data.length) {
+          this.vennFn();
+        } else if (chartSet.plot_mode === "flower" && flower_data.length) {
+          this.flowerUpdate();
+        } else if (barCircle.length) {
+          this.updateDraw();
+        }
       }
     );
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      venn_data,
+      flower_data,
+      barCircle
+    } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
@@ -571,24 +2230,26 @@ class GroupDiff extends Component {
         yAxisSet
       },
       () => {
-        // if (chartSet.plot_mode !== "flower") {
-        //   this.vennFn();
-        // } else {
-        //   this.flowerUpdate();
-        // }
+        if (chartSet.plot_mode === "venn" && venn_data.length) {
+          this.vennFn();
+        } else if (chartSet.plot_mode === "flower" && flower_data.length) {
+          this.flowerUpdate();
+        } else if (barCircle.length) {
+          this.updateDraw();
+        }
       }
     );
   };
 
   lableChange = (value, index) => {
-    let { labelSet } = this.state;
+    let { labelSet, flower_data } = this.state;
     labelSet.labelSelect[index].checked = value;
     this.setState(
       {
         labelSet
       },
       () => {
-        // this.flowerUpdate();
+        if (flower_data.length) this.flowerUpdate();
       }
     );
   };
@@ -596,27 +2257,27 @@ class GroupDiff extends Component {
   // 图表样式
   checkboxChartChange = (value, index) => {
     const { chartSet, barCircle } = this.state;
-    // if (!barCircle.length) return;
     chartSet[chartStyle[index]] = value;
     chartSet.checkedArr[index].checked = value;
     this.setState({
       chartSet
     });
-    // if (index) {
-    //   d3.selectAll(".bar-rect-g text").attr(
-    //     "visibility",
-    //     chartSet.numberBool ? "visible" : "hidden"
-    //   );
-    // } else {
-    //   d3.selectAll(".bar-xaxis-grid").attr(
-    //     "visibility",
-    //     chartSet.gridBool ? "visible" : "hidden"
-    //   );
-    //   d3.selectAll(".bar-yaxis-grid").attr(
-    //     "visibility",
-    //     chartSet.gridBool ? "visible" : "hidden"
-    //   );
-    // }
+    if (!barCircle.length) return;
+    if (index) {
+      d3.selectAll(".bar-rect-g text").attr(
+        "visibility",
+        chartSet.numberBool ? "visible" : "hidden"
+      );
+    } else {
+      d3.selectAll(".bar-xaxis-grid").attr(
+        "visibility",
+        chartSet.gridBool ? "visible" : "hidden"
+      );
+      d3.selectAll(".bar-yaxis-grid").attr(
+        "visibility",
+        chartSet.gridBool ? "visible" : "hidden"
+      );
+    }
   };
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
@@ -628,7 +2289,10 @@ class GroupDiff extends Component {
       // numberSet,
       selectArr,
       colors,
-      labelColors
+      labelColors,
+      venn_data,
+      flower_data,
+      barCircle
     } = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -668,11 +2332,16 @@ class GroupDiff extends Component {
             labelColors
           },
           () => {
-            // if (this.state.chartSet.plot_mode !== "flower") {
-            //   this.vennFn();
-            // } else {
-            //   this.flowerUpdate();
-            // }
+            if (this.state.chartSet.plot_mode === "venn" && venn_data.length) {
+              this.vennFn();
+            } else if (
+              this.state.chartSet.plot_mode === "flower" &&
+              flower_data.length
+            ) {
+              this.flowerUpdate();
+            } else if (barCircle.length) {
+              this.updateDraw();
+            }
           }
         );
         $(el).colpickHide();
@@ -773,6 +2442,188 @@ class GroupDiff extends Component {
     }
   };
 
+  // 保留分析设置参数
+  saveAnalysisSet = params => {
+    if (!params) return;
+    let { arr, ...other } = params;
+
+    this.setState({
+      ...other,
+      resultArr: arr
+    });
+  };
+  // 分析记录
+  recordSelect = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    // this.expreRecord(params, "record");
+  };
+
+  // 新建分组方案回调
+  createPlan = () => {
+    this.setState(state => ({
+      newPlan: state.newPlan ? false : true
+    }));
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const {
+      width,
+      height,
+      barCircle,
+      venn_data,
+      flower_data,
+      chartSet
+    } = this.state;
+    if (
+      (chartSet.plot_mode === "venn" && !venn_data.length) ||
+      (chartSet.plot_mode === "flower" && !flower_data.length) ||
+      (chartSet.plot_mode === "difference" && !barCircle.length)
+    ) {
+      message.error("暂无数据！");
+      return;
+    }
+    if (chartSet.plot_mode === "venn") {
+      if (type === "png") {
+        $("#venn-container-format-png").click();
+      } else {
+        $("#venn-container-format-svg").click();
+      }
+    } else {
+      let svg = document.querySelector(
+        `#${chartSet.plot_mode === "flower" ? "svg" : "svg-express"}`
+      );
+      let xml = new XMLSerializer().serializeToString(svg);
+      handleFetchPostJson("transformer/svg", {
+        source: xml,
+        prefix: chartSet.plot_mode === "flower" ? "花瓣图" : "upset",
+        type: type,
+        size: [width, height]
+      })
+        .then(res => {
+          if (res.data.errMsg === "ok") {
+            window.location.href = res.data.file_url;
+          } else {
+            message.error("下载失败！");
+          }
+        })
+        .catch(err => {
+          message.error("下载失败！");
+        });
+    }
+  };
+
+  resizeChange = () => {
+    const { chartSet, flower_data, venn_data, barCircle } = this.state;
+    let winWidth = window.screen.width;
+    let centerWidth = winWidth - 790;
+    this.setState(
+      {
+        width:
+          this.container.clientWidth > centerWidth
+            ? centerWidth
+            : this.container.clientWidth,
+        height: this.container.clientHeight
+      },
+      () => {
+        if (chartSet.plot_mode === "flower" && flower_data.length) {
+          this.flowerUpdate();
+        } else if (chartSet.plot_mode === "venn" && venn_data.length) {
+          this.vennFn();
+        } else if (barCircle.length) {
+          this.updateDraw();
+        }
+      }
+    );
+  };
+
+  foldCallBack = value => {
+    this.setState(
+      {
+        isFold: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  // 图形切换
+  menuChart = () => {
+    const { barCircle, venn_data, flower_data } = this.state;
+    return (
+      <Menu>
+        {chartList.map((item, index) => (
+          <Menu.Item key={item.value}>
+            <div
+              style={{
+                textAlign: "center",
+                color:
+                  this.state.chartSet.plot_mode === item.name
+                    ? "#1d6af2"
+                    : "inherit"
+              }}
+              onClick={e => {
+                this.setState(
+                  {
+                    chartSet: {
+                      ...JSON.parse(JSON.stringify(chartSet)),
+                      plot_mode: item.name
+                    },
+                    xAxisSet: {
+                      ...xAxisSet
+                    },
+                    yAxisSet: {
+                      ...yAxisSet
+                    },
+                    classSet: {
+                      ...classSet
+                    },
+                    themeSet: {
+                      ...themeSet
+                    },
+                    labelSet: {
+                      ...JSON.parse(JSON.stringify(labelSet))
+                    },
+                    exportArr: item.name === "venn" ? vennExport : flowerExport
+                  },
+                  () => {
+                    if (item.name === "venn" && venn_data.length) {
+                      this.vennFn();
+                    } else if (item.name === "flower" && flower_data.length) {
+                      if (d3.select("#svg").empty()) {
+                        this.drawFlower();
+                      } else {
+                        this.flowerUpdate();
+                      }
+                    } else if (item.name === "difference" && barCircle.length) {
+                      if (d3.select("#svg-express").empty()) {
+                        this.originDraw();
+                      } else {
+                        this.updateDraw();
+                      }
+                    }
+                  }
+                );
+              }}
+            >
+              {item.value}
+            </div>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
+  };
+
   render() {
     let {
       chartSet,
@@ -790,8 +2641,53 @@ class GroupDiff extends Component {
       levelLeft,
       levelRight,
       multipleValue,
-      selectArr
+      selectArr,
+      newPlan,
+      recordValue,
+      isFold,
+      is_async,
+      exportArr,
+      tableTitle,
+      plainOptions,
+      columns,
+      dataSource,
+      reSet
     } = this.state;
+    const menu = (
+      <Menu>
+        {flatArr.map((item, index) => (
+          <Menu.Item key={item.type}>
+            <div
+              style={{
+                textAlign: "center",
+                color: tableTitle === item.name ? "#1d6af2" : "inherit"
+              }}
+              onClick={() => {
+                this.setState(
+                  {
+                    reSet: true,
+                    // tab: item.type,
+                    tableTitle: item.name
+                    // columns: this.state[item.type].columns,
+                    // originalData: this.state[item.type].data,
+                    // dataSource: this.state[item.type].data,
+                    // columns_backend: this.state[item.type].columns,
+                    // plainOptions: this.state[item.type].plainOptions
+                  },
+                  () => {
+                    this.setState({
+                      reSet: false
+                    });
+                  }
+                );
+              }}
+            >
+              {item.name}
+            </div>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -800,7 +2696,7 @@ class GroupDiff extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -813,7 +2709,110 @@ class GroupDiff extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview"></div>
+                <div
+                  className="project-overview"
+                  style={{
+                    minHeight: "480px",
+                    overflow: "auto",
+                    width: "100%"
+                  }}
+                >
+                  <div style={{ position: "relative", marginBottom: 20 }}>
+                    <AnalysisRecordComponent
+                      {...{
+                        // refresh: true,
+                        refresh: is_async,
+                        long_chapter: long_chapter,
+                        chapter: chapter,
+                        newPlan: newPlan,
+                        recordValue: recordValue,
+                        project_id: this.project_id,
+                        recordSelect: this.recordSelect,
+                        exportFile: this.exportFile,
+                        exportArr: exportArr
+                      }}
+                    />
+                    <Dropdown
+                      trigger={["click"]}
+                      overlay={this.menuChart()}
+                      placement="bottomCenter"
+                      getPopupContainer={() => {
+                        return document.getElementById("fvd");
+                      }}
+                    >
+                      <div
+                        id="fvd"
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          right: is_async ? 105 : 43,
+                          borderRadius: 2,
+                          background: "rgb(240, 240, 240)",
+                          display: "flex",
+                          alignItems: "center",
+                          height: 32,
+                          width: 100,
+                          justifyContent: "center",
+                          cursor: "pointer"
+                        }}
+                      >
+                        <IconFont
+                          icon="icon-image"
+                          style={{ marginRight: "5px" }}
+                        />
+                        <span>图表切换</span>
+                        <Icon
+                          type="down"
+                          style={{ marginBottom: -3, fontSize: 12 }}
+                        />
+                      </div>
+                    </Dropdown>
+                  </div>
+                  <div
+                    id="flower-venn-difference"
+                    style={{
+                      width: "100%",
+                      height: "calc(100% - 52px)",
+                      paddingBottom: 20
+                    }}
+                  >
+                    <div
+                      id="flower-container"
+                      style={{
+                        position: "relative",
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        // width: this.state.width,
+                        height: "100%"
+                      }}
+                      className={chartSet.plot_mode === "flower" ? "" : "hide"}
+                    ></div>
+                    <div
+                      id="venn-container"
+                      style={{
+                        position: "relative",
+                        left: "50%",
+                        top: "50%",
+                        transform: "translate(-50%, -50%)",
+                        height: "100%"
+                      }}
+                      className={chartSet.plot_mode === "venn" ? "" : "hide"}
+                    ></div>
+                    <div
+                      id="difference-container"
+                      style={{
+                        position: "relative",
+                        left: "50%",
+                        top: "50%",
+                        transform: "translate(-50%, -50%)",
+                        height: "100%"
+                      }}
+                      className={
+                        chartSet.plot_mode === "difference" ? "" : "hide"
+                      }
+                    ></div>
+                  </div>
+                </div>
               </TabPane>
               <TabPane
                 tab={
@@ -827,11 +2826,59 @@ class GroupDiff extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview asvOtu-project-overview">
+                  <Tooltip
+                    title={
+                      <span>
+                        本表仅展示部分数据，
+                        <br />
+                        可点击下载全部数据
+                      </span>
+                    }
+                    placement="top"
+                    overlayStyle={{ whiteSpace: "nowrap" }}
+                  >
+                    <Dropdown
+                      trigger={["click"]}
+                      overlay={menu}
+                      placement="bottomCenter"
+                      getPopupContainer={() => {
+                        return document.getElementById("asvOtu");
+                      }}
+                    >
+                      <div id="asvOtu">
+                        <IconFont
+                          icon="icon-g_form"
+                          style={{ marginRight: "5px" }}
+                        />
+                        <span>表格切换</span>
+                        <Icon
+                          type="down"
+                          style={{ marginBottom: -3, fontSize: 12 }}
+                        />
+                      </div>
+                    </Dropdown>
+                  </Tooltip>
+                  <TableTitleComponent
+                    title={tableTitle}
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    columns={columns}
+                    dataSource={dataSource}
+                    reSet={reSet}
+                    fileName={tableTitle}
+                  />
+                  <TableComponent columns={columns} dataSource={dataSource} />
+                </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={activeKey}
               onChange={key => {

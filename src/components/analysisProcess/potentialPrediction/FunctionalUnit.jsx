@@ -290,6 +290,7 @@ class FunctionalUnit extends Component {
       reSet: false,
       loading: false,
       runBool: false,
+      xls_url: "",
 
       symbolObj: {
         // A: d3.symbolCircle,
@@ -2171,6 +2172,7 @@ class FunctionalUnit extends Component {
               xAxisSet: { ...xAxisSet },
               yAxisSet: { ...yAxisSet },
               c_level: res.data.c_level,
+              xls_url: res.data.xls_url,
               method: res.data.method,
               lineAdd: res.data.table.line_add,
               chartType: res.data.table.type,
@@ -2344,7 +2346,8 @@ class FunctionalUnit extends Component {
       iconSelectedArr,
       base_record,
       recordArr,
-      runBool
+      runBool,
+      xls_url
     } = this.state;
     const menu = (
       <Menu>
@@ -2420,6 +2423,7 @@ class FunctionalUnit extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        refresh: true,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
@@ -2501,6 +2505,19 @@ class FunctionalUnit extends Component {
                     fileName={tableTitle}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
+                  <div style={{ position: "relative", top: -150 }}>
+                    <a
+                      onClick={() => {
+                        if (!xls_url) {
+                          message.error("暂无数据！");
+                          return;
+                        }
+                        location.href = xls_url;
+                      }}
+                    >
+                      点击下载完整距离矩阵表
+                    </a>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
