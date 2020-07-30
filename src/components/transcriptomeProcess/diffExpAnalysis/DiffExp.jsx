@@ -275,7 +275,6 @@ class DiffExp extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         this.setState({
-          // recordValue: res.data.rnumber,
           updateing: false
         });
         if (res.data.is_async) {
@@ -284,7 +283,7 @@ class DiffExp extends Component {
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
         } else {
-          this.setState({ refresh: false });
+          this.setState({ refresh: false, recordValue: res.data.rnumber });
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.sequence({
             project_id: this.state.project_id,

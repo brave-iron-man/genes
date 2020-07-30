@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -41,7 +41,6 @@ class FpkmDensity extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      //"TR202007171757YT8N",
       project_id:
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
@@ -99,16 +98,19 @@ class FpkmDensity extends Component {
       min_y: 0,
       max_x: 0,
       min_x: 0,
-      chartData: []
+      chartData: [],
+      isSpin: false
     };
   }
 
   componentDidMount() {
-    window.addEventListener("resize", this.resizeChange);
     this.getData({ project_id: this.state.project_id });
   }
 
   getData = param => {
+    this.setState({
+      isSpin: true
+    });
     handleFetchPostJson("trans/density/", param).then(res => {
       if (res && res.data.code === 2000) {
         let dataSource = res.data.res.fpkm_density;
@@ -153,7 +155,8 @@ class FpkmDensity extends Component {
             min_y: min_y,
             max_x: max_x,
             min_x: min_x,
-            chartData: chartData
+            chartData: chartData,
+            isSpin: false
           },
           () => {
             this.resizeChange();
@@ -172,7 +175,9 @@ class FpkmDensity extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.state.width = clientWidth * 0.95;
         this.state.height = clientHeight * 0.78;
-        this.createFpkm();
+        if (!this.state.Spin) {
+          this.createFpkm();
+        }
       }
     }
   };
@@ -708,7 +713,14 @@ class FpkmDensity extends Component {
   }
 
   render() {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      isSpin
+    } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -742,7 +754,17 @@ class FpkmDensity extends Component {
                   />
                 </div>
                 <div className="project-overview-other chart-container">
-                  <div className="charts"></div>
+                  {isSpin ? (
+                    <div
+                      className="charts"
+                      style={{ paddingTop: "25%" }}
+                      key="chart1"
+                    >
+                      <Spin size="large" tip="loading" />
+                    </div>
+                  ) : (
+                    <div className="charts" key="chart2"></div>
+                  )}
                 </div>
               </TabPane>
             </Tabs>

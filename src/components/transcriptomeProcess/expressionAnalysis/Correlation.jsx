@@ -60,7 +60,6 @@ class Correlation extends Component {
     super(props);
     this.state = {
       activeKey: "1",
-      //"TR202007171757YT8N",
       project_id:
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
@@ -152,7 +151,6 @@ class Correlation extends Component {
       renameArr: [],
       treat: "",
       resultArr: [],
-      record: "",
       refresh: false,
 
       cor_method: "pearson",
@@ -166,14 +164,6 @@ class Correlation extends Component {
   }
 
   componentDidMount() {
-    window.addEventListener("resize", () => {
-      if (this.state.isFold) {
-        this.resizeChange(0.045);
-      } else {
-        this.resizeChange(0.06);
-      }
-    });
-
     this.sequence({ project_id: this.state.project_id });
   }
 
