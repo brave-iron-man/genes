@@ -141,7 +141,7 @@ class Volcano extends Component {
       newPlan: true,
       treat: "",
       resultArr: [],
-      refresh: false,
+      refresh: true,
       compare_group: "",
       compare_group_arr: [],
       updateing: false,
@@ -161,8 +161,8 @@ class Volcano extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.95,
-            height: clientHeight * 0.78
+            width: clientWidth * 0.9,
+            height: clientHeight * 0.75
           },
           () => {
             if (!this.state.Spin) {
@@ -287,7 +287,8 @@ class Volcano extends Component {
     }
     this.setState({
       xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet
+      yAxisSet: yAxisSet,
+      themeSet: themeSet
     });
   };
 
@@ -877,7 +878,6 @@ class Volcano extends Component {
           updateing: false
         });
         if (res.data.is_async) {
-          this.setState({ refresh: true });
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
@@ -1092,13 +1092,8 @@ class Volcano extends Component {
                     </div>
                   </Dropdown>
 
-                  <div
-                    className="compare-select"
-                    style={{ position: "absolute", top: "0px", left: "310px" }}
-                  >
-                    <span style={{ marginRight: "10px", fontSize: "15px" }}>
-                      比较方案：
-                    </span>
+                  <div className="compare-select">
+                    <span>比较方案：</span>
                     <Select
                       style={{ width: "208px" }}
                       value={this.state.compare_group}
