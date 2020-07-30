@@ -10,7 +10,7 @@ import {
   Button,
   Dropdown,
   Menu,
-  Tooltip 
+  Tooltip
 } from "antd";
 import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
@@ -2720,8 +2720,8 @@ class GroupDiff extends Component {
                   <div style={{ position: "relative", marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
-                        // refresh: true,
-                        refresh: is_async,
+                        refresh: true,
+                        // refresh: is_async,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
