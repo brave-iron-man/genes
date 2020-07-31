@@ -1,25 +1,101 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import {
+  checkBoxChangeMethod,
+  searchMethod,
+  debounce,
+  dataReorganization
+} from "../../../utils/tableMethods";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
+import store from "../../../redux/config/Store";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const long_chapter = "1_rawDataQC/1.1_rawSummary";
+const chapter = "rawSummary";
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
 
 class RawSummary extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1"
+      activeKey: "1",
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
+      recordValue: "origin",
+      newPlan: true,
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false,
+      xls_url: ""
     };
   }
 
   componentDidMount() {}
 
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
   render() {
+    const {
+      newPlan,
+      recordValue,
+      plainOptions,
+      dataSource,
+      columns,
+      loading
+    } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -33,20 +109,6 @@ class RawSummary extends Component {
                 tab={
                   <span>
                     <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    图(Figures)
-                  </span>
-                }
-                key="firstTab"
-              >
-                <div className="project-overview"></div>
-              </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont
                       icon="icon-g_form"
                       style={{ marginRight: "5px" }}
                     />
@@ -55,7 +117,49 @@ class RawSummary extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div style={{ marginBottom: "15px" }} className="picrust2">
+                  <AnalysisRecordComponent
+                    {...{
+                      refresh: false,
+                      spinTime: 1000,
+                      long_chapter: long_chapter,
+                      chapter: chapter,
+                      newPlan: newPlan,
+                      recordValue: recordValue,
+                      project_id: this.state.project_id,
+                      recordSelect: this.recordSelect,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      rename: false,
+                      qzv: false,
+                      isDelete: true
+                    }}
+                  />
+                </div>
+
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="数据整理表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="数据整理表"
+                    downloadOptions={[
+                      {
+                        down_format: "xls",
+                        down_url: this.state.xls_url
+                      }
+                    ]}
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -77,14 +181,6 @@ class RawSummary extends Component {
                 <div className="right-process-overview">
                   <div className="form-container"></div>
                 </div>
-                <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
@@ -94,61 +190,39 @@ class RawSummary extends Component {
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
-                    // onChange={this.collapseChange}
                   >
                     <Panel
                       header="全局设置"
                       key="chartSet"
                       style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail">
-                        <div className="adjustment-form-container"></div>
-                      </div>
-                    </Panel>
+                      disabled
+                    ></Panel>
                     <Panel
                       header="主标题设置"
                       key="themeSet"
                       style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
+                      disabled
+                    ></Panel>
                     <Panel
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
+                      disabled
+                    ></Panel>
                     <Panel
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
+                      disabled
+                    ></Panel>
                     <Panel
                       header="图例设置"
                       key="legendSet"
                       style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
+                      disabled
+                    ></Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

@@ -43,20 +43,6 @@ class PerBaseQuality extends Component {
               >
                 <div className="project-overview"></div>
               </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview"></div>
-              </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
@@ -77,14 +63,6 @@ class PerBaseQuality extends Component {
                 <div className="right-process-overview">
                   <div className="form-container"></div>
                 </div>
-                <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
@@ -94,7 +72,7 @@ class PerBaseQuality extends Component {
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
-                    // onChange={this.collapseChange}
+                    onChange={this.collapseChange}
                   >
                     <Panel
                       header="全局设置"

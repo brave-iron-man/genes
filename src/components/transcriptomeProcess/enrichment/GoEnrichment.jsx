@@ -96,6 +96,9 @@ class GoEnrichment extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
       selectValue: "first-image",
       selected: [true, false],
@@ -197,8 +200,8 @@ class GoEnrichment extends Component {
       newPlan: true,
       refresh: true,
 
-      compare_group: "",
-      compare_group_arr: [],
+      compare_name: "",
+      compare_detail: [],
 
       searchValue: "",
       plainOptions: [],
@@ -207,12 +210,21 @@ class GoEnrichment extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
-      reSet: false
+      reSet: false,
+
+      base_record: "",
+      recordArr: [],
+
+      padjustMethod_method: "BH",
+      padjustMethod_method_option: ["BH", "Bonferroni", "Holm"],
+      geneSet: "DEG",
+      geneSet_option: ["DEG", "up", "down"],
+      topN: "20"
     };
   }
 
   componentDidMount() {
-    // window.addEventListener("resize", this.resizeChange);
+    this.getDetailList();
     const plot_data = goEnrichment.Col_0AB_vs_wrky33AB;
     const term = plot_data.term,
       Pvalue = plot_data.Pvalue,
@@ -260,6 +272,29 @@ class GoEnrichment extends Component {
       }
     );
   }
+
+  getDetailList = () => {
+    handleFetchPostJson("trans/stats_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let recordArr = [];
+        res.data.record_list &&
+          res.data.record_list.forEach(item => {
+            recordArr.push(item.record);
+          });
+        this.setState({
+          recordArr: recordArr,
+          base_record: recordArr[0],
+          record_list: res.data.record_list,
+          compare_name: res.data.record_list[0].compare_name,
+          compare_detail: res.data.record_list[0].compare_detail
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   resizeChange = () => {
     const { second_y_max_length, selectValue } = this.state;
@@ -1364,6 +1399,33 @@ class GoEnrichment extends Component {
       });
   };
 
+  selectChange = (name, value) => {
+    if (name === "base_record") {
+      let { record_list, compare_detail, compare_name } = this.state;
+      record_list.forEach(item => {
+        if (value === item.record) {
+          compare_detail = item.compare_detail;
+          compare_name = item.compare_name;
+        }
+      });
+      this.setState({
+        compare_detail: compare_detail,
+        compare_name: compare_name,
+        [name]: value
+      });
+    } else {
+      this.setState({
+        [name]: value
+      });
+    }
+  };
+
+  inputAnalysisChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
   render() {
     const {
       width,
@@ -1385,7 +1447,18 @@ class GoEnrichment extends Component {
       plainOptions,
       dataSource,
       columns,
-      loading
+      loading,
+
+      recordArr,
+      base_record,
+      compare_name,
+      compare_detail,
+
+      padjustMethod_method,
+      padjustMethod_method_option,
+      geneSet,
+      geneSet_option,
+      topN
     } = this.state;
 
     const menuChart = (
@@ -1491,7 +1564,7 @@ class GoEnrichment extends Component {
                     </div>
                   </Dropdown>
 
-                  <div className="compare-select">
+                  {/* <div className="compare-select">
                     <span>比较方案：</span>
                     <Select
                       style={{ width: "208px" }}
@@ -1500,7 +1573,7 @@ class GoEnrichment extends Component {
                     >
                       {renderOptionMethod(this.state.compare_group_arr)}
                     </Select>
-                  </div>
+                  </div> */}
                 </div>
                 <div className="project-overview-other chart-container">
                   {selectValue === "first-image" ? (
@@ -1578,7 +1651,53 @@ class GoEnrichment extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container"></div>
+                  <div className="form-container">
+                    <SelectAnalysisComponent
+                      value={base_record}
+                      selectOptionsArr={recordArr}
+                      labelName="差异结果"
+                      selectChange={value =>
+                        this.selectChange("base_record", value)
+                      }
+                      isValue={true}
+                      isSplitParams={true}
+                      isdropdownMatchSelectWidth={true}
+                    />
+
+                    <AnalysisSetComponentNotDiff
+                      compare_name={compare_name}
+                      compare_detail={compare_detail}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={padjustMethod_method}
+                      selectOptionsArr={padjustMethod_method_option}
+                      labelName="检验方法"
+                      selectChange={value =>
+                        this.selectChange("padjustMethod_method", value)
+                      }
+                      isValue={true}
+                    />
+
+                    <SelectAnalysisComponent
+                      value={geneSet}
+                      selectOptionsArr={geneSet_option}
+                      labelName="基因集"
+                      selectChange={value =>
+                        this.selectChange("geneSet", value)
+                      }
+                      isValue={true}
+                    />
+
+                    <InputAnalysisComponent
+                      inputValue={topN}
+                      inputAnalysisChange={value =>
+                        this.inputAnalysisChange(value, "topN")
+                      }
+                      labelName="Go term数目"
+                      placeholder="10~30之间的整数 #选择前N个结果展示在图上"
+                    />
+                  </div>
                 </div>
                 <div className="button-container">
                   <div
