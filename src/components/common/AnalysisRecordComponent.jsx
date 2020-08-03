@@ -34,8 +34,8 @@ const style = {
     fontFamily: "PingFangSC-Regular, PingFang SC"
   },
   analysisSelect: {
-    width: 210,
-    marginLeft: 10
+    width: 145,
+    marginLeft: 0
   },
   syncIcon: {
     fontSize: 18,

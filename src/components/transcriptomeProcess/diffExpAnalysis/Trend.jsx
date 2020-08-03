@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message, Spin, Select } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
@@ -9,12 +9,11 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import {
   removeColPickMethod,
-  dataJsonMethod,
-  stripscript,
   checkBoxChangeMethod,
   searchMethod,
   debounce,
-  dataReorganization
+  dataReorganization,
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -31,7 +30,7 @@ import {
 import store from "../../../redux/config/Store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
-import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
 import $ from "jquery";
 Exporting(Highcharts);
 
@@ -105,6 +104,7 @@ class Trend extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isSpin: false,
       activeKey: "1",
       project_id:
         store.getState().transcriptome.transcriptome_data &&
@@ -149,25 +149,77 @@ class Trend extends Component {
       updateing: false,
       recordValue: "origin",
       newPlan: true,
-      renameVisible: false,
-      renameArr: [],
       treat: "",
-      resultArr: [],
-      refresh: false,
+      refresh: true,
+      treat_detail: [],
+
+      FC: "",
+      sigMethod: "",
+      sigLevel: "",
+      base_record: "",
+      recordArr: [],
 
       subcluster: "9",
-      data_processing: "F",
+      data_processing: false,
       scale: "row",
       clustering_method: "complete",
       clustering_method_option: ["complete", "average", "single"],
       clustering_distance: "euclidean",
-      clustering_distance_option: ["euclidean", "manhattan"]
+      clustering_distance_option: ["euclidean", "manhattan"],
+
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false,
+      xls_url: "",
+
+      series_arr: [],
+      categories: [],
+      series: [],
+      series_name_arr: [],
+      series_name: ""
     };
   }
 
   componentDidMount() {
-    this.resizeChange();
+    this.sequence({ project_id: this.state.project_id });
+    this.getDetailList();
   }
+
+  getDetailList = () => {
+    handleFetchPostJson("trans/stats_rlist/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let recordArr = [];
+        res.data.record_list &&
+          res.data.record_list.forEach(item => {
+            recordArr.push(item.record);
+          });
+        this.setState({
+          recordArr: recordArr,
+          base_record: recordArr[0],
+          record_list: res.data.record_list,
+          FC: res.data.record_list[0] ? res.data.record_list[0].FC : "",
+          sigLevel: res.data.record_list[0]
+            ? res.data.record_list[0].sigLevel
+            : "",
+          sigMethod: res.data.record_list[0]
+            ? res.data.record_list[0].sigMethod
+            : "",
+          treat_detail: res.data.record_list[0]
+            ? res.data.record_list[0].treat_detail
+            : []
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content-trend");
@@ -187,6 +239,33 @@ class Trend extends Component {
     }
   };
 
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
   foldCallBack = value => {
     this.setState({
       isFold: value
@@ -195,7 +274,14 @@ class Trend extends Component {
   };
 
   drawTrend = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      categories,
+      series
+    } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"
@@ -214,20 +300,7 @@ class Trend extends Component {
         }
       },
       xAxis: {
-        categories: [
-          "Col_0AB_1",
-          "Col_0AB_2",
-          "Col_0AB_3",
-          "Col_0Mock_1",
-          "Col_0Mock_2",
-          "Col_0Mock_3",
-          "wrky33AB_1",
-          "wrky33AB_2",
-          "wrky33AB_3",
-          "wrky33Mock_1",
-          "wrky33Mock_2",
-          "wrky33Mock_3"
-        ],
+        categories: categories,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -288,25 +361,7 @@ class Trend extends Component {
       legend: {
         enabled: false
       },
-      series: [
-        {
-          name: "clust1",
-          data: [
-            -0.5647842390092067,
-            -0.9415309012059658,
-            -0.7656711466017336,
-            0.8389681239269722,
-            0.7467178772334412,
-            0.757210938345504,
-            -0.516522587839458,
-            -0.692343234765336,
-            -0.628314178802859,
-            0.7051969653401727,
-            0.5250893537101535,
-            0.5359830296683007
-          ]
-        }
-      ]
+      series: [series]
     });
   };
 
@@ -602,9 +657,28 @@ class Trend extends Component {
   };
 
   selectChange = (name, value) => {
-    this.setState({
-      [name]: value
-    });
+    if (name === "base_record") {
+      let { record_list, FC, sigLevel, sigMethod, treat_detail } = this.state;
+      record_list.forEach(item => {
+        if (value === item.record) {
+          FC = item.FC;
+          sigLevel = item.sigLevel;
+          sigMethod = item.sigMethod;
+          treat_detail = item.treat_detail;
+        }
+      });
+      this.setState({
+        treat_detail: treat_detail,
+        FC: FC,
+        sigLevel: sigLevel,
+        sigMethod: sigMethod,
+        [name]: value
+      });
+    } else {
+      this.setState({
+        [name]: value
+      });
+    }
   };
   radioChange = (value, name) => {
     this.setState({
@@ -614,30 +688,6 @@ class Trend extends Component {
   inputAnalysisChange = (value, name) => {
     this.setState({
       [name]: value
-    });
-  };
-
-  createPlan = () => {
-    this.setState(state => ({
-      newPlan: state.newPlan ? false : true
-    }));
-  };
-
-  saveAnalysisSet = params => {
-    if (!params) return;
-    let { arr, ...other } = params;
-    let obj = params.cor_method
-      ? {}
-      : {
-          // cor_method: "pearson",
-          // cluster_method: "complete",
-          // cluster_distance: "euclidean",
-          // scale: "none"
-        };
-    this.setState({
-      ...obj,
-      ...other,
-      resultArr: arr
     });
   };
 
@@ -655,9 +705,197 @@ class Trend extends Component {
     this.sequence(params);
   };
 
-  submitClick = () => {};
+  submitClick = () => {
+    let {
+      project_id,
+      base_record,
+      FC,
+      sigMethod,
+      sigLevel,
+      scale,
+      data_processing,
+      subcluster,
+      clustering_distance,
+      clustering_method,
+      treat_detail
+    } = this.state;
 
-  sequence = params => {};
+    let planValue = "",
+      groupArr = [],
+      smap = [];
+
+    let type = Object.prototype.toString.call(treat_detail);
+
+    if (type === "[object Array]") {
+      let keys = Object.keys(treat_detail[0]);
+      let newArr = treat_detail[0][keys[0]];
+      let groupArrOther = [];
+      newArr.forEach(item => {
+        let obj = {};
+        obj["list"] = [];
+        obj["group"] = Object.keys(item)[0];
+        obj["status"] = true;
+        groupArrOther.push(obj);
+        item[Object.keys(item)[0]].forEach((items, index) => {
+          let objs = {};
+          objs["value"] = items;
+          objs["status"] = true;
+          obj["list"].push(objs);
+        });
+      });
+      planValue = keys[0];
+      groupArr = groupArrOther;
+    } else {
+      planValue = treat_detail.treat;
+      groupArr = treat_detail.arr;
+    }
+
+    groupArr.forEach(item => {
+      if (item.status) {
+        item.list.forEach(data => {
+          if (data.status) {
+            smap.push(data.value);
+          }
+        });
+      }
+    });
+
+    let jmap = {
+      treat: planValue,
+      arr: groupArr,
+      base_record: base_record
+    };
+
+    this.setState({
+      updateing: true
+    });
+    handleFetchPostJson("trans/trend/", {
+      project_id,
+      treat: planValue,
+      smap: smap,
+      jmap: jmap,
+      FC: FC,
+      sigMethod: sigMethod,
+      sigLevel: sigLevel,
+      scale: scale,
+      data_processing: data_processing,
+      subcluster: subcluster,
+      clustering_distance: clustering_distance,
+      clustering_method: clustering_method,
+      base_record: base_record === "origin" ? null : base_record
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState({
+          updateing: false
+        });
+        if (res.data.is_async) {
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+        } else {
+          this.setState({ recordValue: res.data.rnumber });
+          message.success(`分析成功，记录号为：${res.data.rnumber}`);
+          this.sequence({
+            project_id: this.state.project_id,
+            record: res.data.rnumber
+          });
+        }
+      } else {
+        this.setState({
+          updateing: false
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  sequence = params => {
+    this.setState({
+      loading: true,
+      isSpin: true
+    });
+    handleFetchPostJson("trans/trend_record/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const response = res.data;
+        const table_data = res.data.res.cluster_file.show_data || [];
+        const originalResponse = dataReorganization(table_data);
+        const plot_data = res.data.res.json_data.broken_line;
+        let categories_other = [],
+          series_arr = [],
+          series_name_arr = [];
+        for (let key in plot_data) {
+          let obj = {};
+          obj["name"] = key;
+          obj["data"] = [];
+          series_name_arr.push(key);
+          for (let keys in plot_data[key]) {
+            categories_other.push(keys);
+            obj["data"].push(plot_data[key][keys]);
+          }
+          series_arr.push(obj);
+        }
+        let categories = [...new Set([...categories_other])];
+        this.setState(
+          {
+            series_arr: series_arr,
+            categories: categories,
+            series: series_arr[0],
+            series_name_arr: series_name_arr,
+            series_name: series_name_arr[0],
+            loading: false,
+            reSet: true,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            xls_url: res.data.res.cluster_file.down_link || "",
+
+            isSpin: false,
+
+            FC: response.FC,
+            base_record:
+              response.base_record === null ? "origin" : response.base_record,
+            clustering_distance: response.clustering_distance,
+            clustering_method: response.clustering_method,
+            data_processing: response.data_processing,
+            scale: response.scale,
+            sigLevel: response.sigLevel,
+            sigMethod: response.sigMethod,
+            subcluster: response.subcluster,
+            treat_detail: response.treat_detail
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  compareChange = value => {
+    const { series_arr } = this.state;
+    let data = [];
+    series_arr.forEach(item => {
+      if (item.name == value) {
+        data = item;
+      }
+    });
+    this.setState(
+      {
+        series_name: value,
+        series: data
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
 
   render() {
     const {
@@ -670,18 +908,27 @@ class Trend extends Component {
       clustering_distance,
       clustering_distance_option,
       scale,
-
       newPlan,
       recordValue,
-      renameVisible,
-      renameArr,
       refresh,
       updateing,
-
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      plainOptions,
+      dataSource,
+      columns,
+      loading,
+      sigLevel,
+      sigMethod,
+      base_record,
+      FC,
+      recordArr,
+      treat_detail,
+      isSpin,
+      series_name_arr,
+      series_name
     } = this.state;
     return (
       <div className="analysis-container">
@@ -704,7 +951,7 @@ class Trend extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
+                <div style={{ marginBottom: "15px", position: "relative" }}>
                   <AnalysisRecordComponent
                     {...{
                       refresh: refresh,
@@ -717,8 +964,6 @@ class Trend extends Component {
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
                       exportArr: exportArr,
-                      renameVisible,
-                      renameArr,
                       rename: false,
                       qzv: false,
                       reload: () => {
@@ -733,13 +978,34 @@ class Trend extends Component {
                       }
                     }}
                   />
+                  <div className="compare-select">
+                    <span>比较方案：</span>
+                    <Select
+                      style={{ width: "208px" }}
+                      value={series_name}
+                      onChange={this.compareChange}
+                    >
+                      {renderOptionMethod(series_name_arr)}
+                    </Select>
+                  </div>
                 </div>
                 <div className="project-overview-other chart-container">
-                  <div
-                    className="charts"
-                    id="highcharts-trend"
-                    style={{ width: width, height: height }}
-                  ></div>
+                  {isSpin ? (
+                    <div
+                      className="charts"
+                      style={{ paddingTop: "25%" }}
+                      key="chart1"
+                    >
+                      <Spin size="large" tip="loading" />
+                    </div>
+                  ) : (
+                    <div
+                      className="charts"
+                      id="highcharts-trend"
+                      key="chart2"
+                      style={{ width: width, height: height }}
+                    ></div>
+                  )}
                 </div>
               </TabPane>
               <TabPane
@@ -754,7 +1020,29 @@ class Trend extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="趋势分析统计表"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={this.state.reSet}
+                    fileName="趋势分析统计表"
+                    downloadOptions={[
+                      {
+                        down_format: "xls",
+                        down_url: this.state.xls_url
+                      }
+                    ]}
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -779,17 +1067,37 @@ class Trend extends Component {
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
                   <div className="form-container">
-                    <AnalysisSetComponent
-                      {...{
-                        app_type: "trans",
-                        newPlan: newPlan,
-                        chapter: chapter,
-                        createPlan: this.createPlan,
-                        long_chapter: long_chapter,
-                        project_id: this.state.project_id,
-                        recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
-                      }}
+                    <SelectAnalysisComponent
+                      value={base_record}
+                      selectOptionsArr={recordArr}
+                      labelName="差异结果"
+                      selectChange={value =>
+                        this.selectChange("base_record", value)
+                      }
+                      isValue={true}
+                      isSplitParams={true}
+                      isdropdownMatchSelectWidth={true}
+                    />
+
+                    <AnalysisSetComponentNotDiff treat_detail={treat_detail} />
+
+                    <SelectAnalysisComponent
+                      value={sigMethod}
+                      labelName="显著性检验"
+                      selectOptionsArr={[]}
+                      isDisabled={true}
+                    />
+
+                    <InputAnalysisComponent
+                      inputValue={sigLevel}
+                      labelName="显著性水平"
+                      isDisabled={true}
+                    />
+
+                    <InputAnalysisComponent
+                      inputValue={FC}
+                      labelName="差异倍数"
+                      isDisabled={true}
                     />
                     <InputAnalysisComponent
                       inputValue={subcluster}
@@ -803,9 +1111,9 @@ class Trend extends Component {
                       labelName="数据处理"
                       radioValue={data_processing}
                       radioList={[
-                        { value: "F", name: "无" },
+                        { value: false, name: "无" },
                         {
-                          value: "T",
+                          value: true,
                           name: "按组求均值"
                         }
                       ]}

@@ -828,12 +828,12 @@ class DiffStats extends Component {
     let jmap = {
       treat: planValue,
       arr: groupArr,
-      method: method,
+      // method: method,
       compare_name: compare_name,
       compare_detail: compare_detail,
-      FC: FC,
-      sigMethod: sigMethod,
-      sigLevel: sigLevel,
+      // FC: FC,
+      // sigMethod: sigMethod,
+      // sigLevel: sigLevel,
       base_record: base_record
     };
 
