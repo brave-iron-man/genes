@@ -173,6 +173,10 @@ class SequentialDenoising extends Component {
     });
   }
 
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
+
   // 绘图方法
   highchartsFn = index => {
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
@@ -664,10 +668,6 @@ class SequentialDenoising extends Component {
       });
     }
   };
-
-  componentWillUnmount() {
-    removeColPickMethod();
-  }
 
   submitClick = () => {
     let smap = [];

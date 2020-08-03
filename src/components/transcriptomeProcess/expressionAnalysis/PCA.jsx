@@ -2796,7 +2796,7 @@ class PCA extends Component {
   // 绘图导出或打印文件
   exportFile = type => {
     const { width, height, chartSet, initialData } = this.state;
-    if (!initialData.length)return;
+    if (!initialData.length) return;
     let svg = document.querySelector(
       `#${chartSet.selectValue === "PCA" ? "svg-pca" : "svg-scatter"}`
     );

@@ -1512,18 +1512,22 @@ class RadioWordwrap extends Component {
             </Radio.Group>
           }
         </div>
-        <Tooltip placement="top" title={tooltipIconTitle}>
-          <Icon
-            type="question-circle"
-            style={{
-              display: "none",
-              marginBottom: -5,
-              fontSize: 16,
-              color: "rgba(0,0,0,0.2)",
-              ...tooltipIconStyle
-            }}
-          />
-        </Tooltip>
+        {tooltipIconTitle ? (
+          <Tooltip placement="top" title={tooltipIconTitle}>
+            <Icon
+              type="question-circle"
+              style={{
+                display: "none",
+                marginBottom: -5,
+                fontSize: 16,
+                color: "rgba(0,0,0,0.2)",
+                ...tooltipIconStyle
+              }}
+            />
+          </Tooltip>
+        ) : (
+          ""
+        )}
       </div>
     );
   }
@@ -2293,12 +2297,13 @@ class SelectOwnComponent extends Component {
           onChange={selectChange}
         >
           {selectArr.map((item, index) => (
-            <Option
+            <Select.Option
+              index={index}
               value={typeof item === "object" ? item.value : item}
               key={typeof item === "object" ? item.value : item}
             >
               {typeof item === "object" ? item.name : item}
-            </Option>
+            </Select.Option>
           ))}
         </Select>
       </div>
@@ -2346,6 +2351,7 @@ class LabelSwitchComponent extends Component {
 class AlternativeScheme extends Component {
   render() {
     const {
+      disabled,
       labelName,
       selectValue,
       defaultBool,
@@ -2377,6 +2383,7 @@ class AlternativeScheme extends Component {
         <div style={{ marginLeft: 40, ...alternativeWrap }}>
           <Select
             {...value}
+            disabled={disabled}
             style={{ width: 220, ...alternativeSelect }}
             onChange={alternativeChange}
           >
@@ -2399,7 +2406,13 @@ class AlternativeScheme extends Component {
               paddingLeft: 16,
               paddingBottom: 8,
               marginTop: 10,
+              whiteSpace: "nowrap",
+              textOverflow: "ellipsis",
+              overflowX: "hidden",
+              overflowY: "auto",
               border: "1px solid #E1E1E1",
+              color: disabled ? "rgba(0, 0, 0, 0.25)" : "inherit",
+              background: disabled ? "#f5f5f5" : "#fff",
               ...alternativeUl
             }}
           >

@@ -197,7 +197,7 @@ export default class SampleListSelect extends Component {
       </Menu>
     );
     return (
-      <div className="analysis-record-component">
+      <div className="analysis-sample-component">
         <div style={style.box}>
           <div>
             <span style={style.analysisTitle}>样品列表：</span>

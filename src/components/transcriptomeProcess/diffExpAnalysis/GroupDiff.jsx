@@ -55,7 +55,7 @@ import {
   AlternativeScheme,
   MultiCheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
-import processApi from "../../../fetch/processApi";
+import api from "../../../fetch/transcriptome";
 import { handleFetchPostJson } from "../../../request/request";
 import "../../../utils/canvas2svg";
 import "../../../utils/jvenn";
@@ -129,23 +129,12 @@ const chartList = [
     name: "difference"
   }
 ];
-const flatArr = [
-  {
-    name: "差异基因统计表",
-    type: "difGenTable"
-  },
-  {
-    name: "基因集列表",
-    type: "geneTable"
-  }
-];
 const chartSet = {
   color_name1: "first_color",
   color_name2: "first_color",
   flowerWidth: "10",
   flowerColor: "rgb(241, 43, 11)",
   opacity: 0.5,
-  plot_mode: "flower",
   displayMode: "classic",
   selected: [true, false],
   iconSelectedArr: [
@@ -199,8 +188,8 @@ const yAxisSet = {
 const classSet = {
   family: "Arial",
   size: "13",
-  sample: "TKFA",
-  sampleBg: "TKFA",
+  sample: "",
+  sampleBg: "",
   sample_color: valueRgbArr.first_color[0],
   sampleBg_color: valueRgbArr.first_color[0]
 };
@@ -251,82 +240,6 @@ const padding = {
 
 const long_chapter = "5_diffExp/5.6_venn";
 const chapter = "venn";
-let barCircle = [];
-let dataTop = [
-  {
-    value: 50,
-    circle: [1, 0, 1, 0, 1, 0, 1]
-  },
-  {
-    value: 100,
-    circle: [1, 0, 0, 0, 1, 1, 0]
-  },
-  {
-    value: 60,
-    circle: [1, 0, 0, 0, 1, 0, 0]
-  },
-  {
-    value: 90,
-    circle: [1, 1, 0, 0, 1, 1, 1]
-  },
-  {
-    value: 80,
-    circle: [1, 0, 0, 0, 1, 0, 1]
-  },
-  {
-    value: 70,
-    circle: [1, 0, 0, 0, 1, 1, 0]
-  },
-  {
-    value: 60,
-    circle: [1, 0, 0, 0, 1, 0, 1]
-  },
-  {
-    value: 20,
-    circle: [1, 0, 0, 0, 1, 1, 0]
-  },
-  {
-    value: 10,
-    circle: [1, 0, 0, 0, 1, 0, 0]
-  },
-  {
-    value: 8,
-    circle: [1, 0, 0, 0, 1, 0, 0]
-  },
-  {
-    value: 20,
-    circle: [1, 0, 0, 0, 1, 1, 1]
-  },
-  {
-    value: 85,
-    circle: [1, 0, 0, 0, 1, 1, 1]
-  },
-  {
-    value: 95,
-    circle: [1, 0, 0, 0, 1, 0, 1]
-  },
-  {
-    value: 85,
-    circle: [1, 0, 0, 0, 1, 1, 0]
-  },
-  {
-    value: 65,
-    circle: [1, 0, 0, 0, 1, 0, 1]
-  }
-];
-dataTop.forEach((item, index) => {
-  barCircle.push({
-    value: item.value,
-    circle: []
-  });
-  item.circle.forEach((val, i) => {
-    barCircle[index].circle[i] = {
-      childrenIndex: i,
-      index,
-      subValue: val
-    };
-  });
-});
 class GroupDiff extends Component {
   constructor(props) {
     super(props);
@@ -338,8 +251,9 @@ class GroupDiff extends Component {
       downloadOptions: [],
       columns_backend: [],
       originalData: [],
+      downloadOptions: [],
       reSet: false,
-      tableTitle: "差异基因统计表",
+      plot_mode: "flower",
 
       chartSet: {
         ...JSON.parse(JSON.stringify(chartSet))
@@ -360,159 +274,22 @@ class GroupDiff extends Component {
         ...JSON.parse(JSON.stringify(labelSet))
       },
 
-      differenceArr: ["kkk", "aaa", "bbb"],
-      differenceValue: "kkk",
-      alternativeValue: "方案一",
-      alternativeArr: ["方案一", "方案二", "方案三"],
-      displayArr: ["one", "two", "three"],
-      levelLeft: "11",
-      levelRight: "111",
-      multipleValue: "11",
-      selectArr: ["TKFA", "TKFB", "TMFA", "TMFB", "TZFA", "TZFB"],
+      record_list: [],
+      record: "",
+      alternativeValue: "",
+      alternativeArr: [],
+      compare_detail: [],
+      sigMethod: "",
+      sigLevel: "",
+      FC: "",
+
+      selectArr: [],
       colors: [...valueRgbArr.first_color],
       labelColors: [...valueRgbArr.first_color],
-      venn_data: [
-        {
-          data: [
-            "x5952",
-            "x151",
-            "x154",
-            "x3429",
-            "x6270",
-            "x6271",
-            "x6273",
-            "x6267",
-            "x6269",
-            "x6265",
-            "x6266"
-          ],
-          name: "TKFA"
-        },
-        {
-          data: [
-            "x5952",
-            "x3855",
-            "x149",
-            "x156",
-            "x3425",
-            "x3424",
-            "x3427",
-            "x6270",
-            "x6268",
-            "x6265",
-            "x6266"
-          ],
-          name: "TKFB"
-        },
-        {
-          data: [
-            "x3855",
-            "x152",
-            "x157",
-            "x1132",
-            "x3424",
-            "x3427",
-            "x3426",
-            "x3431",
-            "x6269",
-            "x6265",
-            "x6059"
-          ],
-          name: "TMFA"
-        },
-        {
-          data: [
-            "x3855",
-            "x149",
-            "x157",
-            "x1132",
-            "x3429",
-            "x3427",
-            "x3426",
-            "x3431",
-            "x6265",
-            "x6266",
-            "x3234"
-          ],
-          name: "TMFB"
-        },
-        {
-          data: [
-            "x5952",
-            "x3855",
-            "x1133",
-            "x149",
-            "x150",
-            "x155",
-            "x156",
-            "x153",
-            "x158",
-            "x3426",
-            "x3430",
-            "x1135"
-          ],
-          name: "TZFA"
-        },
-        {
-          data: [
-            "x5952",
-            "x3855",
-            "x1133",
-            "x149",
-            "x155",
-            "x156",
-            "x153",
-            "x3428",
-            "x3429",
-            "x3425",
-            "x3424"
-          ],
-          name: "TZFB"
-        }
-      ],
-      flower_data: [
-        { sample: "TKFA", value: 584 },
-        { sample: "TKFB", value: 491 },
-        { sample: "TMFA", value: 758 },
-        { sample: "TMFB", value: 630 },
-        { sample: "TZFA", value: 658 },
-        { sample: "TZFB", value: 657 }
-      ],
-      barSample: [
-        {
-          value: 20,
-          name: "AAAAA"
-        },
-        {
-          value: 50,
-          name: "BBBBBBBB"
-        },
-        {
-          value: 80,
-          name: "CCC"
-        },
-        {
-          value: 100,
-          name: "DDD"
-        },
-        {
-          value: 60,
-          name: "EEE"
-        },
-        {
-          value: 40,
-          name: "FFF"
-        },
-        {
-          value: 30,
-          name: "GGGG"
-        },
-        {
-          value: 70,
-          name: "HHH"
-        }
-      ],
-      barCircle,
+      venn_data: [],
+      flower_data: [],
+      barSample: [],
+      barCircle: [],
       exportArr: [...JSON.parse(JSON.stringify(flowerExport))],
 
       recordValue: "origin",
@@ -520,9 +297,8 @@ class GroupDiff extends Component {
       activeKey: "1",
       treat: "",
       resultArr: [],
-      isFoldL: false,
-      runBool: false,
-      is_async: false
+      isFold: false,
+      runBool: false
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -531,29 +307,266 @@ class GroupDiff extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("flower-venn-difference");
-    let winWidth = window.screen.width;
-    let centerWidth = winWidth - 790;
-    this.setState(
-      {
-        width:
-          this.container.clientWidth > centerWidth
-            ? centerWidth
-            : this.container.clientWidth,
-        height: this.container.clientHeight
-      },
-      () => {
-        this.drawFlower();
-        // this.vennFn();
-        // this.originDraw();
-      }
-    );
     $(window).bind("resize", this.resizeFn);
+    this.vennRecord(
+      {
+        project_id: this.project_id
+      },
+      "origin"
+    );
+    this.statsRlist();
   }
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
     removeColPickMethod();
   }
+
+  // 获取5.2分析记录数据
+  statsRlist = () => {
+    handleFetchPostJson(api.stats_rlist, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let record_list = [];
+          data.record_list.forEach((item, index) => {
+            record_list.push({
+              ...item,
+              name: item.record,
+              value: item.record
+            });
+          });
+          this.setState({
+            record_list
+            // FC: record_list.length && record_list[0].FC,
+            // record: record_list.length && record_list[0].record,
+            // sigLevel: record_list.length && record_list[0].sigLevel,
+            // sigMethod: record_list.length && record_list[0].sigMethod,
+            // compare_name: record_list.length && record_list[0].compare_name,
+            // compare_detail: record_list.length && record_list[0].compare_detail
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+  // 运行
+  vennRun = () => {
+    const {
+      compare_name,
+      record,
+      compare_detail,
+      sigMethod,
+      sigLevel,
+      FC,
+      record_list
+    } = this.state;
+    if (!record_list.length) {
+      message.error("分析设置出错！");
+      return;
+    }
+    this.setState({
+      runBool: true
+    });
+    let params =
+      record === "origin"
+        ? {}
+        : {
+            base_record: record
+          };
+    handleFetchPostJson(api.trans_venn, {
+      ...params,
+      project_id: this.project_id,
+      compare_name,
+      compare_detail,
+      sigMethod,
+      sigLevel,
+      FC
+    })
+      .then(({ data }) => {
+        this.setState({
+          runBool: false
+        });
+        if (data.code === 2000) {
+          if (data.is_async) {
+            message.success(
+              <span
+                style={{
+                  display: "inline-block",
+                  textAlign: "left",
+                  verticalAlign: "top"
+                }}
+              >
+                分析任务已提交，请稍后选择刷新！ <br />
+                <span style={{ marginLeft: -25 }}>
+                  记录号为：{data.rnumber}
+                </span>
+              </span>
+            );
+          } else {
+            message.success(data.rnumber);
+            this.vennRecord({
+              project_id: this.project_id,
+              record: data.rnumber
+            });
+          }
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+      });
+  };
+  // 获取数据
+  vennRecord = (params, type) => {
+    let stateObj =
+      type === "origin"
+        ? {
+            classSet: {
+              ...classSet
+            }
+          }
+        : {
+            chartSet: {
+              ...JSON.parse(JSON.stringify(chartSet))
+            },
+            themeSet: {
+              ...themeSet
+            },
+            xAxisSet: {
+              ...xAxisSet
+            },
+            yAxisSet: {
+              ...yAxisSet
+            },
+            classSet: {
+              ...classSet
+            },
+            labelSet: {
+              ...JSON.parse(JSON.stringify(labelSet))
+            }
+          };
+
+    handleFetchPostJson(api.venn_record, {
+      ...params
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let winWidth = window.screen.width;
+          let centerWidth = winWidth - 790;
+          let difGeneTable = dataReorganization(
+            data.res.diff_file.show_data || []
+          );
+          let downloadOptions = [
+            {
+              down_format: "差异基因统计表",
+              down_url: data.res.diff_file.down_link
+            },
+            {
+              down_format: "基因集列表",
+              down_url: data.res.data_file.down_link
+            }
+          ];
+          let barCircle = [];
+          data.res.json_data.barCircle.forEach((item, index) => {
+            barCircle.push({
+              value: item.value,
+              circle: []
+            });
+            item.circle.forEach((val, i) => {
+              barCircle[index].circle[i] = {
+                childrenIndex: i,
+                index,
+                subValue: val
+              };
+            });
+          });
+          let selectArr = [];
+          data.res.json_data.venn_data.forEach((item, index) => {
+            selectArr.push(item.name);
+          });
+          stateObj.classSet.sample = selectArr[0];
+          stateObj.classSet.sampleBg = selectArr[0];
+          this.setState(
+            {
+              ...stateObj,
+              selectArr,
+              barCircle,
+              downloadOptions,
+              colors: [...valueRgbArr.first_color],
+              labelColors: [...valueRgbArr.first_color],
+              center_txt: data.res.json_data.flower_center,
+              barSample: data.res.json_data.barSample,
+              venn_data: data.res.json_data.venn_data,
+              flower_data: data.res.json_data.flower_data,
+              columns: difGeneTable.columns,
+              originalData: difGeneTable.data,
+              dataSource: difGeneTable.data,
+              columns_backend: difGeneTable.columns,
+              plainOptions: difGeneTable.plainOptions,
+              width:
+                this.container.clientWidth > centerWidth
+                  ? centerWidth
+                  : this.container.clientWidth,
+              height: this.container.clientHeight - 20,
+              FC: data.FC,
+              record: data.base_record,
+              sigLevel: data.sigLevel,
+              sigMethod: data.sigMethod,
+              compare_name: data.compare_name,
+              compare_detail: data.compare_detail
+            },
+            () => {
+              if (
+                data.res.json_data.flower_data.length &&
+                this.state.plot_mode === "flower"
+              ) {
+                if (d3.select("#svg").empty()) {
+                  this.drawFlower();
+                } else {
+                  this.flowerUpdate();
+                }
+              } else if (
+                data.res.json_data.venn_data.length &&
+                this.state.plot_mode === "venn"
+              ) {
+                this.vennFn();
+              } else if (
+                data.res.json_data.barCircle.length &&
+                this.state.plot_mode === "difference"
+              ) {
+                if (d3.select("#svg-express").empty()) {
+                  this.originDraw();
+                } else {
+                  this.updateDraw();
+                }
+              } else if (
+                !data.res.json_data.venn_data.length &&
+                this.state.plot_mode === "venn"
+              ) {
+                this.setState({
+                  plot_mode: "flower",
+                  exportArr: flowerExport
+                });
+                if (d3.select("#svg").empty()) {
+                  this.drawFlower();
+                } else {
+                  this.flowerUpdate();
+                }
+              }
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
   //绘图venn
   vennFn = () => {
     const {
@@ -652,7 +665,6 @@ class GroupDiff extends Component {
 
   // 花瓣图
   flowerUpdate = () => {
-    let _this = this;
     let {
       width,
       height,
@@ -1054,7 +1066,7 @@ class GroupDiff extends Component {
       .domain([lMaxX, lMinX])
       .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
 
-    let vxAxis = d3.axisBottom(this.vxScale).ticks(3);
+    let vxAxis = d3.axisBottom(this.vxScale).ticks(2);
 
     d3.select(".v-xaxis")
       .attr(
@@ -2007,7 +2019,13 @@ class GroupDiff extends Component {
   };
 
   resizeFn = () => {
-    const { venn_data, flower_data, barCircle, chartSet } = this.state;
+    const {
+      venn_data,
+      flower_data,
+      barCircle,
+      chartSet,
+      plot_mode
+    } = this.state;
     let winWidth = window.screen.width;
     let centerWidth = winWidth - 790;
     this.setState({
@@ -2016,17 +2034,17 @@ class GroupDiff extends Component {
         this.container.clientWidth > centerWidth
           ? centerWidth
           : this.container.clientWidth,
-      height: this.container.clientHeight
+      height: this.container.clientHeight - 20
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        if (chartSet.plot_mode === "flower" && flower_data.length) {
+        if (plot_mode === "flower" && flower_data.length) {
           this.flowerUpdate();
-        } else if (chartSet.plot_mode === "venn" && venn_data.length) {
+        } else if (plot_mode === "venn" && venn_data.length) {
           this.vennFn();
-        } else if (chartSet.plot_mode === "difference" && barCircle.length) {
+        } else if (plot_mode === "difference" && barCircle.length) {
           this.updateDraw();
         }
       }
@@ -2075,7 +2093,8 @@ class GroupDiff extends Component {
       selectArr,
       labelColors,
       venn_data,
-      flower_data
+      flower_data,
+      plot_mode
     } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
@@ -2103,9 +2122,9 @@ class GroupDiff extends Component {
         colors
       },
       () => {
-        if (flower_data.length && chartSet.plot_mode === "flower") {
+        if (flower_data.length && plot_mode === "flower") {
           this.flowerUpdate();
-        } else if (venn_data.length && chartSet.plot_mode === "venn") {
+        } else if (venn_data.length && plot_mode === "venn") {
           this.vennFn();
         }
       }
@@ -2151,7 +2170,8 @@ class GroupDiff extends Component {
       yAxisSet,
       venn_data,
       flower_data,
-      barCircle
+      barCircle,
+      plot_mode
     } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
@@ -2195,9 +2215,9 @@ class GroupDiff extends Component {
         yAxisSet
       },
       () => {
-        if (chartSet.plot_mode === "venn" && venn_data.length) {
+        if (plot_mode === "venn" && venn_data.length) {
           this.vennFn();
-        } else if (chartSet.plot_mode === "flower" && flower_data.length) {
+        } else if (plot_mode === "flower" && flower_data.length) {
           this.flowerUpdate();
         } else if (barCircle.length) {
           this.updateDraw();
@@ -2214,7 +2234,8 @@ class GroupDiff extends Component {
       yAxisSet,
       venn_data,
       flower_data,
-      barCircle
+      barCircle,
+      plot_mode
     } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
@@ -2230,9 +2251,9 @@ class GroupDiff extends Component {
         yAxisSet
       },
       () => {
-        if (chartSet.plot_mode === "venn" && venn_data.length) {
+        if (plot_mode === "venn" && venn_data.length) {
           this.vennFn();
-        } else if (chartSet.plot_mode === "flower" && flower_data.length) {
+        } else if (plot_mode === "flower" && flower_data.length) {
           this.flowerUpdate();
         } else if (barCircle.length) {
           this.updateDraw();
@@ -2292,7 +2313,8 @@ class GroupDiff extends Component {
       labelColors,
       venn_data,
       flower_data,
-      barCircle
+      barCircle,
+      plot_mode
     } = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -2332,12 +2354,9 @@ class GroupDiff extends Component {
             labelColors
           },
           () => {
-            if (this.state.chartSet.plot_mode === "venn" && venn_data.length) {
+            if (plot_mode === "venn" && venn_data.length) {
               this.vennFn();
-            } else if (
-              this.state.chartSet.plot_mode === "flower" &&
-              flower_data.length
-            ) {
+            } else if (plot_mode === "flower" && flower_data.length) {
               this.flowerUpdate();
             } else if (barCircle.length) {
               this.updateDraw();
@@ -2482,17 +2501,18 @@ class GroupDiff extends Component {
       barCircle,
       venn_data,
       flower_data,
-      chartSet
+      chartSet,
+      plot_mode
     } = this.state;
     if (
-      (chartSet.plot_mode === "venn" && !venn_data.length) ||
-      (chartSet.plot_mode === "flower" && !flower_data.length) ||
-      (chartSet.plot_mode === "difference" && !barCircle.length)
+      (plot_mode === "venn" && !venn_data.length) ||
+      (plot_mode === "flower" && !flower_data.length) ||
+      (plot_mode === "difference" && !barCircle.length)
     ) {
       message.error("暂无数据！");
       return;
     }
-    if (chartSet.plot_mode === "venn") {
+    if (plot_mode === "venn") {
       if (type === "png") {
         $("#venn-container-format-png").click();
       } else {
@@ -2500,12 +2520,12 @@ class GroupDiff extends Component {
       }
     } else {
       let svg = document.querySelector(
-        `#${chartSet.plot_mode === "flower" ? "svg" : "svg-express"}`
+        `#${plot_mode === "flower" ? "svg" : "svg-express"}`
       );
       let xml = new XMLSerializer().serializeToString(svg);
       handleFetchPostJson("transformer/svg", {
         source: xml,
-        prefix: chartSet.plot_mode === "flower" ? "花瓣图" : "upset",
+        prefix: plot_mode === "flower" ? "花瓣图" : "upset",
         type: type,
         size: [width, height]
       })
@@ -2523,7 +2543,13 @@ class GroupDiff extends Component {
   };
 
   resizeChange = () => {
-    const { chartSet, flower_data, venn_data, barCircle } = this.state;
+    const {
+      chartSet,
+      flower_data,
+      venn_data,
+      barCircle,
+      plot_mode
+    } = this.state;
     let winWidth = window.screen.width;
     let centerWidth = winWidth - 790;
     this.setState(
@@ -2535,9 +2561,9 @@ class GroupDiff extends Component {
         height: this.container.clientHeight
       },
       () => {
-        if (chartSet.plot_mode === "flower" && flower_data.length) {
+        if (plot_mode === "flower" && flower_data.length) {
           this.flowerUpdate();
-        } else if (chartSet.plot_mode === "venn" && venn_data.length) {
+        } else if (plot_mode === "venn" && venn_data.length) {
           this.vennFn();
         } else if (barCircle.length) {
           this.updateDraw();
@@ -2559,25 +2585,25 @@ class GroupDiff extends Component {
 
   // 图形切换
   menuChart = () => {
-    const { barCircle, venn_data, flower_data } = this.state;
+    const { barCircle, venn_data, flower_data, plot_mode } = this.state;
     return (
       <Menu>
         {chartList.map((item, index) => (
-          <Menu.Item key={item.value}>
+          <Menu.Item
+            key={item.value}
+            disabled={item.name === "venn" && !venn_data.length ? true : false}
+          >
             <div
               style={{
                 textAlign: "center",
-                color:
-                  this.state.chartSet.plot_mode === item.name
-                    ? "#1d6af2"
-                    : "inherit"
+                color: plot_mode === item.name ? "#1d6af2" : "inherit"
               }}
               onClick={e => {
                 this.setState(
                   {
+                    plot_mode: item.name,
                     chartSet: {
-                      ...JSON.parse(JSON.stringify(chartSet)),
-                      plot_mode: item.name
+                      ...JSON.parse(JSON.stringify(chartSet))
                     },
                     xAxisSet: {
                       ...xAxisSet
@@ -2633,61 +2659,28 @@ class GroupDiff extends Component {
       xAxisSet,
       yAxisSet,
       activeKey,
-      differenceArr,
-      differenceValue,
-      alternativeValue,
+      // differenceArr,
+      record_list,
+      record,
+      compare_name,
       alternativeArr,
-      displayArr,
-      levelLeft,
-      levelRight,
-      multipleValue,
+      compare_detail,
+      sigMethod,
+      sigLevel,
+      FC,
       selectArr,
       newPlan,
       recordValue,
       isFold,
-      is_async,
       exportArr,
-      tableTitle,
       plainOptions,
       columns,
       dataSource,
-      reSet
+      reSet,
+      downloadOptions,
+      plot_mode,
+      runBool
     } = this.state;
-    const menu = (
-      <Menu>
-        {flatArr.map((item, index) => (
-          <Menu.Item key={item.type}>
-            <div
-              style={{
-                textAlign: "center",
-                color: tableTitle === item.name ? "#1d6af2" : "inherit"
-              }}
-              onClick={() => {
-                this.setState(
-                  {
-                    reSet: true,
-                    // tab: item.type,
-                    tableTitle: item.name
-                    // columns: this.state[item.type].columns,
-                    // originalData: this.state[item.type].data,
-                    // dataSource: this.state[item.type].data,
-                    // columns_backend: this.state[item.type].columns,
-                    // plainOptions: this.state[item.type].plainOptions
-                  },
-                  () => {
-                    this.setState({
-                      reSet: false
-                    });
-                  }
-                );
-              }}
-            >
-              {item.name}
-            </div>
-          </Menu.Item>
-        ))}
-      </Menu>
-    );
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -2721,9 +2714,8 @@ class GroupDiff extends Component {
                     <AnalysisRecordComponent
                       {...{
                         refresh: true,
-                        // refresh: is_async,
                         long_chapter: long_chapter,
-                        chapter: chapter,
+                        chapter: "TRvenn",
                         newPlan: newPlan,
                         recordValue: recordValue,
                         project_id: this.project_id,
@@ -2745,7 +2737,7 @@ class GroupDiff extends Component {
                         style={{
                           position: "absolute",
                           top: 0,
-                          right: is_async ? 105 : 43,
+                          right: 105,
                           borderRadius: 2,
                           background: "rgb(240, 240, 240)",
                           display: "flex",
@@ -2785,7 +2777,7 @@ class GroupDiff extends Component {
                         // width: this.state.width,
                         height: "100%"
                       }}
-                      className={chartSet.plot_mode === "flower" ? "" : "hide"}
+                      className={plot_mode === "flower" ? "" : "hide"}
                     ></div>
                     <div
                       id="venn-container"
@@ -2796,7 +2788,7 @@ class GroupDiff extends Component {
                         transform: "translate(-50%, -50%)",
                         height: "100%"
                       }}
-                      className={chartSet.plot_mode === "venn" ? "" : "hide"}
+                      className={plot_mode === "venn" ? "" : "hide"}
                     ></div>
                     <div
                       id="difference-container"
@@ -2807,9 +2799,7 @@ class GroupDiff extends Component {
                         transform: "translate(-50%, -50%)",
                         height: "100%"
                       }}
-                      className={
-                        chartSet.plot_mode === "difference" ? "" : "hide"
-                      }
+                      className={plot_mode === "difference" ? "" : "hide"}
                     ></div>
                   </div>
                 </div>
@@ -2827,47 +2817,16 @@ class GroupDiff extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview asvOtu-project-overview">
-                  <Tooltip
-                    title={
-                      <span>
-                        本表仅展示部分数据，
-                        <br />
-                        可点击下载全部数据
-                      </span>
-                    }
-                    placement="top"
-                    overlayStyle={{ whiteSpace: "nowrap" }}
-                  >
-                    <Dropdown
-                      trigger={["click"]}
-                      overlay={menu}
-                      placement="bottomCenter"
-                      getPopupContainer={() => {
-                        return document.getElementById("asvOtu");
-                      }}
-                    >
-                      <div id="asvOtu">
-                        <IconFont
-                          icon="icon-g_form"
-                          style={{ marginRight: "5px" }}
-                        />
-                        <span>表格切换</span>
-                        <Icon
-                          type="down"
-                          style={{ marginBottom: -3, fontSize: 12 }}
-                        />
-                      </div>
-                    </Dropdown>
-                  </Tooltip>
                   <TableTitleComponent
-                    title={tableTitle}
+                    title="差异基因韦恩图"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     columns={columns}
+                    downloadOptions={downloadOptions}
                     dataSource={dataSource}
                     reSet={reSet}
-                    fileName={tableTitle}
+                    // fileName={tableTitle}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
                 </div>
@@ -2897,21 +2856,32 @@ class GroupDiff extends Component {
                   <div className="form-container">
                     <SelectOwnComponent
                       labelName="差异结果"
-                      selectArr={differenceArr}
-                      selectValue={differenceValue}
-                      selectChange={value =>
-                        this.differenceChange(value, "differenceValue")
-                      }
+                      selectArr={record_list}
+                      selectValue={record}
+                      selectChange={(value, option) => {
+                        this.setState({
+                          FC: record_list[option.props.index].FC,
+                          record: record_list[option.props.index].record,
+                          sigLevel: record_list[option.props.index].sigLevel,
+                          sigMethod: record_list[option.props.index].sigMethod,
+                          compare_name:
+                            record_list[option.props.index].compare_name,
+                          compare_detail:
+                            record_list[option.props.index].compare_detail
+                        });
+                        this.differenceChange(value, "record");
+                      }}
                       selectStyle={{ width: 260, marginLeft: 40 }}
                     />
                   </div>
                   <AlternativeScheme
                     labelName="比较方案"
-                    selectValue={alternativeValue}
+                    disabled={true}
+                    selectValue={compare_name}
                     selectArr={alternativeArr}
-                    displayArr={displayArr}
+                    displayArr={compare_detail}
                     alternativeChange={value =>
-                      this.differenceChange(value, "alternativeValue")
+                      this.differenceChange(value, "compare_name")
                     }
                     alternativeContainer={{
                       marginTop: 24,
@@ -2921,9 +2891,9 @@ class GroupDiff extends Component {
                   />
                   <MultiSelectComponent
                     labelName="显著性水平"
-                    selectLeftValue={levelLeft}
+                    selectLeftValue={sigMethod}
                     selectLeftDisabled={true}
-                    selectRightValue={levelRight}
+                    selectRightValue={sigLevel}
                     selectRightDisabled={true}
                     selectLeftArr={[]}
                     selectRightArr={[]}
@@ -2932,18 +2902,22 @@ class GroupDiff extends Component {
                   />
                   <InputAddonComponent
                     labelName="差异倍数"
-                    inputValue={multipleValue}
+                    inputValue={FC}
                     disabled={true}
                     inputStyle={{ marginLeft: 40 }}
                     inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
                   />
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
+                  <div className="form-content-button" onClick={this.vennRun}>
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>
@@ -2966,18 +2940,16 @@ class GroupDiff extends Component {
                         <div className="adjustment-form-container">
                           <div
                             className={`${
-                              chartSet.plot_mode === "difference" ? " hide" : ""
+                              plot_mode === "difference" ? " hide" : ""
                             }`}
                           >
                             <SelectIconColumnComponent
                               colorsArr={
-                                chartSet.plot_mode === "flower"
-                                  ? flowerArr
-                                  : valueRgbArr
+                                plot_mode === "flower" ? flowerArr : valueRgbArr
                               }
                               marginRight={130}
                               value={
-                                chartSet.plot_mode === "flower"
+                                plot_mode === "flower"
                                   ? chartSet.color_name1
                                   : chartSet.color_name2
                               }
@@ -2986,7 +2958,7 @@ class GroupDiff extends Component {
                                 this.selectChartChange(
                                   value,
                                   "chartSet",
-                                  chartSet.plot_mode === "flower"
+                                  plot_mode === "flower"
                                     ? "color_name1"
                                     : "color_name2"
                                 )
@@ -2995,7 +2967,7 @@ class GroupDiff extends Component {
                           </div>
                           <div
                             className={`${
-                              chartSet.plot_mode === "flower" ? "" : " hide"
+                              plot_mode === "flower" ? "" : " hide"
                             }`}
                           >
                             <SelectComponent
@@ -3047,7 +3019,7 @@ class GroupDiff extends Component {
                           </div>
                           <div
                             className={`form-details${
-                              chartSet.plot_mode === "venn" ? "" : " hide"
+                              plot_mode === "venn" ? "" : " hide"
                             }`}
                           >
                             <span
@@ -3066,7 +3038,7 @@ class GroupDiff extends Component {
                           </div>
                           <div
                             className={`${
-                              chartSet.plot_mode === "difference" ? "" : " hide"
+                              plot_mode === "difference" ? "" : " hide"
                             }`}
                           >
                             <ColpickComponent
@@ -3098,9 +3070,7 @@ class GroupDiff extends Component {
                       header="类别设置"
                       key="classSet"
                       style={customPanelStyle}
-                      className={`${
-                        chartSet.plot_mode === "venn" ? "" : " hide"
-                      }`}
+                      className={`${plot_mode === "venn" ? "" : " hide"}`}
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
@@ -3207,9 +3177,7 @@ class GroupDiff extends Component {
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
-                      className={`${
-                        chartSet.plot_mode === "difference" ? "" : " hide"
-                      }`}
+                      className={`${plot_mode === "difference" ? "" : " hide"}`}
                     >
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
@@ -3256,9 +3224,7 @@ class GroupDiff extends Component {
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
-                      className={`${
-                        chartSet.plot_mode === "difference" ? "" : " hide"
-                      }`}
+                      className={`${plot_mode === "difference" ? "" : " hide"}`}
                     >
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
@@ -3305,9 +3271,7 @@ class GroupDiff extends Component {
                       header="标签设置"
                       key="labelSet"
                       style={customPanelStyle}
-                      className={`${
-                        chartSet.plot_mode === "flower" ? "" : " hide"
-                      }`}
+                      className={`${plot_mode === "flower" ? "" : " hide"}`}
                     >
                       <div className="chart-adjustment-detail">
                         <LabelSwitchComponent

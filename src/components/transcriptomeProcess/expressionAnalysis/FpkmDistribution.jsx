@@ -826,7 +826,8 @@ class FpkmDistribution extends Component {
       loading,
       activeKey,
       sampleList,
-      selectValue
+      selectValue,
+      isFold
     } = this.state;
     return (
       <div className="analysis-container">
@@ -840,7 +841,7 @@ class FpkmDistribution extends Component {
             id="left-process-content"
             style={{ paddingBottom: 0 }}
           >
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+            <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={
                   <span>
@@ -916,7 +917,7 @@ class FpkmDistribution extends Component {
           </div>
           <div className="right-process-content">
             <IconFoldComponent
-              isFold={this.state.isFold}
+              isFold={isFold}
               foldCallBack={this.foldCallBack}
             />
             <Tabs
