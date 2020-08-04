@@ -7,16 +7,7 @@ import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import {
-  removeColPickMethod,
-  checkBoxChangeMethod,
-  searchMethod,
-  debounce,
-  dataReorganization,
-  renderOptionMethod
-} from "../../../utils/tableMethods";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
+import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   InputAnalysisComponent,
@@ -30,9 +21,10 @@ import {
 import store from "../../../redux/config/Store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
-import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
+import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import $ from "jquery";
 Exporting(Highcharts);
+import geneBodyCoverageData from "./3.1_geneBodyCoverage.json";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -145,18 +137,44 @@ class GeneBodyCoverage extends Component {
       width: 0,
       height: 0,
       isFold: false,
-
-      updateing: false,
-      recordValue: "origin",
-      newPlan: true,
-      treat: "",
-      refresh: true
+      plot_data: [],
+      categories: [],
+      series: [],
+      selectArr: [],
+      selectValue: "",
+      max_x: 0
     };
   }
 
   componentDidMount() {
-    this.resizeChange();
+    const plot_data = geneBodyCoverageData.plot_data;
+    this.setState(
+      {
+        selectArr: Object.keys(plot_data),
+        selectValue: Object.keys(plot_data)[0],
+        series: plot_data[Object.keys(plot_data)[0]],
+        plot_data: plot_data,
+        max_x: plot_data[Object.keys(plot_data)[0]].length
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   }
+
+  groupSelectMethod = value => {
+    const plot_data = this.state.plot_data;
+    this.setState(
+      {
+        selectValue: value,
+        series: plot_data[value],
+        max_x: plot_data[value].length
+      },
+      () => {
+        this.drawTrend();
+      }
+    );
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content-trend");
@@ -184,7 +202,14 @@ class GeneBodyCoverage extends Component {
   };
 
   drawTrend = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      series,
+      max_x
+    } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"
@@ -203,20 +228,7 @@ class GeneBodyCoverage extends Component {
         }
       },
       xAxis: {
-        categories: [
-          "Col_0AB_1",
-          "Col_0AB_2",
-          "Col_0AB_3",
-          "Col_0Mock_1",
-          "Col_0Mock_2",
-          "Col_0Mock_3",
-          "wrky33AB_1",
-          "wrky33AB_2",
-          "wrky33AB_3",
-          "wrky33Mock_1",
-          "wrky33Mock_2",
-          "wrky33Mock_3"
-        ],
+        max: max_x,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -279,21 +291,8 @@ class GeneBodyCoverage extends Component {
       },
       series: [
         {
-          name: "clust1",
-          data: [
-            -0.5647842390092067,
-            -0.9415309012059658,
-            -0.7656711466017336,
-            0.8389681239269722,
-            0.7467178772334412,
-            0.757210938345504,
-            -0.516522587839458,
-            -0.692343234765336,
-            -0.628314178802859,
-            0.7051969653401727,
-            0.5250893537101535,
-            0.5359830296683007
-          ]
+          name: "value",
+          data: series
         }
       ]
     });
@@ -594,15 +593,13 @@ class GeneBodyCoverage extends Component {
     const {
       width,
       height,
-      newPlan,
-      recordValue,
-      refresh,
       isSpin,
-
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      selectArr,
+      selectValue
     } = this.state;
     return (
       <div className="analysis-container">
@@ -625,34 +622,20 @@ class GeneBodyCoverage extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px", position: "relative" }}>
-                  <AnalysisRecordComponent
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponentNot
                     {...{
-                      refresh: refresh,
-                      spinTime: 1000,
-                      long_chapter: long_chapter,
-                      chapter: chapter,
-                      newPlan: newPlan,
-                      recordValue: recordValue,
-                      project_id: this.state.project_id,
-                      recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
                       exportArr: exportArr,
-                      rename: false,
-                      qzv: false,
-                      reload: () => {
-                        // this.sequence(
-                        //   {
-                        //     project_id: this.state.project_id,
-                        //     record:
-                        //       recordValue === "origin" ? null : recordValue
-                        //   },
-                        //   "reload"
-                        // );
-                      }
+                      selectValue: selectValue,
+                      groupSelectMethod: this.groupSelectMethod,
+                      selectArr: selectArr
                     }}
                   />
                 </div>
+                <div
+                  style={{ marginBottom: "15px", position: "relative" }}
+                ></div>
                 <div className="project-overview-other chart-container">
                   {isSpin ? (
                     <div

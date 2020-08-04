@@ -452,13 +452,15 @@ class DiffStats extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-    } else {
+    } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
+    } else {
+      legendSet[name] = value;
     }
     this.diffStatsCharts.update({
       title: {
@@ -472,6 +474,11 @@ class DiffStats extends Component {
       yAxis: {
         title: {
           text: yAxisSet.y_title
+        }
+      },
+      legend: {
+        title: {
+          text: legendSet.legend_title
         }
       }
     });

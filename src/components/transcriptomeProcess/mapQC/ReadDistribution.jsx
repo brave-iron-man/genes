@@ -632,10 +632,6 @@ class ReadDistribution extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet,
-      newPlan,
-      recordValue,
-      refresh,
       width,
       height,
       selected,
@@ -665,34 +661,7 @@ class ReadDistribution extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
-                  <AnalysisRecordComponent
-                    {...{
-                      refresh: refresh,
-                      spinTime: 1000,
-                      long_chapter: long_chapter,
-                      chapter: chapter,
-                      newPlan: newPlan,
-                      recordValue: recordValue,
-                      project_id: this.state.project_id,
-                      recordSelect: this.recordSelect,
-                      exportFile: this.exportFile,
-                      exportArr: exportArr,
-                      rename: false,
-                      qzv: false,
-                      reload: () => {
-                        // this.sequence(
-                        //   {
-                        //     project_id: this.state.project_id,
-                        //     record:
-                        //       recordValue === "origin" ? null : recordValue
-                        //   },
-                        //   "reload"
-                        // );
-                      }
-                    }}
-                  />
-                </div>
+                <div style={{ marginBottom: "15px" }}></div>
                 <div className="project-overview-other chart-container">
                   <div
                     className="charts"
