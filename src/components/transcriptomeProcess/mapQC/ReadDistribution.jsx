@@ -5,35 +5,25 @@ import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
-  SelectIconColumnComponent,
   IconFoldComponent,
-  valueArr
+  ColpickComponent
 } from "../../common/analysisCommon/FormComponent";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import {
-  removeColPickMethod,
-  checkBoxChangeMethod,
-  searchMethod,
-  debounce,
-  dataReorganization
-} from "../../../utils/tableMethods";
+import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import { common_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
+import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import store from "../../../redux/config/Store";
 import $ from "jquery";
 Exporting(Highcharts);
 
+import readDistributionData from "./3.3_readDistribution.json";
+
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
-const long_chapter = "3_mapQC/3.1_geneBodyCoverage";
-const chapter = "geneBodyCoverage";
 
 const exportArr = [
   {
@@ -78,7 +68,8 @@ class ReadDistribution extends Component {
         type: "v",
         add_grid: true,
         number: true,
-        bar_width: "0.4"
+        percent: true,
+        line_color: "#1759e8"
       },
       themeSet: {
         main_title: "",
@@ -105,44 +96,64 @@ class ReadDistribution extends Component {
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
-      legendSet: {
-        legend_title: "",
-        legend_title_font: "Arial",
-        legend_title_size: "12",
-        legend_title_color: "#000000",
-        legend_text_font: "Arial",
-        legend_text_size: "12",
-        legend_text_color: "#000000"
-      },
       width: 0,
       height: 0,
       isFold: false,
-      categories: [],
-      categories_other: [],
-      series: [],
-      series_other: [],
       chart_type: true,
-
-      searchValue: "",
-      plainOptions: [],
-      columns: [],
-      dataSource: [],
-      columns_backend: [],
-      originalData: [],
-      loading: false,
-      reSet: false,
-
       recordValue: "origin",
-      newPlan: true,
-
-      refresh: true,
-      updateing: false
+      updateing: false,
+      selectArr: [],
+      selectValue: "",
+      plot_data: []
     };
   }
 
   componentDidMount() {
     this.resizeChange();
+    const plot_data = readDistributionData.plot_data;
+    let series = [],
+      series_other = {};
+    let value = Object.keys(plot_data)[0];
+    let key_arr = Object.keys(plot_data[value]);
+    key_arr.forEach(item => {
+      let arr = [];
+      arr[0] = item;
+      arr[1] = plot_data[value][item]["num"];
+      series.push(arr);
+      series_other[item] = plot_data[value][item]["percent"];
+    });
+    this.setState({
+      series: series,
+      series_other: series_other,
+      selectArr: Object.keys(plot_data),
+      selectValue: value,
+      plot_data: plot_data
+    });
   }
+
+  groupSelectMethod = value => {
+    const plot_data = this.state.plot_data;
+    let series = [],
+      series_other = {};
+    let key_arr = Object.keys(plot_data[value]);
+    key_arr.forEach(item => {
+      let arr = [];
+      arr[0] = item;
+      arr[1] = plot_data[value][item]["num"];
+      series.push(arr);
+      series_other[item] = plot_data[value][item]["percent"];
+    });
+    this.setState(
+      {
+        selectValue: value,
+        series: series,
+        series_other: series_other
+      },
+      () => {
+        this.drawDiffStats();
+      }
+    );
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content-stats");
@@ -170,13 +181,20 @@ class ReadDistribution extends Component {
   };
 
   drawDiffStats = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      series,
+      series_other
+    } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
       chart: {
         type: "column",
         inverted: chartSet.type === "v" ? false : true
       },
-      colors: valueArr[chartSet.color_name],
+      colors: [chartSet.line_color],
       credits: { enabled: false },
       exporting: {
         enabled: false
@@ -236,17 +254,13 @@ class ReadDistribution extends Component {
         column: {
           dataLabels: {
             enabled: chartSet.number,
-            style: {
-              fontWeight: 0,
-              fontSize: "12px",
-              color: "#000000"
-            }
-          },
-          pointPadding: 0
-        },
-        bar: {
-          dataLabels: {
-            enabled: chartSet.number,
+            formatter: function () {
+              return `<span>
+             ${chartSet.number ? this.y : ""}
+              <br/>
+              ${chartSet.percent ? series_other[this.key] : ""}
+              </span>`;
+            },
             style: {
               fontWeight: 0,
               fontSize: "12px",
@@ -259,33 +273,7 @@ class ReadDistribution extends Component {
       legend: {
         enabled: false
       },
-      series: [
-        {
-          name: "总人口",
-          data: [
-            ["上海", 24.25],
-            ["卡拉奇", 23.5],
-            ["北京", 21.51],
-            ["德里", 16.78],
-            ["拉各斯", 16.06],
-            ["天津", 15.2],
-            ["伊斯坦布尔", 14.16],
-            ["东京", 13.51],
-            ["广州", 13.08],
-            ["孟买", 12.44],
-            ["莫斯科", 12.19],
-            ["圣保罗", 12.03],
-            ["深圳", 10.46],
-            ["雅加达", 10.07],
-            ["拉合尔", 10.05],
-            ["首尔", 9.99],
-            ["武汉", 9.78],
-            ["金沙萨", 9.73],
-            ["开罗", 9.27],
-            ["墨西哥", 8.87]
-          ]
-        }
-      ]
+      series: [{ name: "value", data: series }]
     });
   };
 
@@ -302,7 +290,7 @@ class ReadDistribution extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "差异表达结果",
+      prefix: "比对区域分布统计",
       type: type,
       size: [width, height]
     })
@@ -320,11 +308,6 @@ class ReadDistribution extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
-    if (obj_name == "chartSet") {
-      this.diffStatsCharts.update({
-        colors: valueArr[value]
-      });
-    }
     if (obj_name == "xAxisSet") {
       this.diffStatsCharts.update({
         xAxis: {
@@ -337,7 +320,7 @@ class ReadDistribution extends Component {
   };
 
   onChangeCheck = (value, name) => {
-    let { chartSet } = this.state;
+    let { chartSet, series_other } = this.state;
     chartSet[name] = value;
     this.setState({
       chartSet: chartSet
@@ -347,12 +330,29 @@ class ReadDistribution extends Component {
         plotOptions: {
           column: {
             dataLabels: {
-              enabled: value
+              formatter: function () {
+                return `<span>
+               ${chartSet.number ? this.y : ""}
+                <br/>
+                ${chartSet.percent ? series_other[this.key] : ""}
+                </span>`;
+              }
             }
-          },
-          bar: {
+          }
+        }
+      });
+    } else if (name === "percent") {
+      this.diffStatsCharts.update({
+        plotOptions: {
+          column: {
             dataLabels: {
-              enabled: value
+              formatter: function () {
+                return `<span>
+             ${chartSet.number ? this.y : ""}
+              <br/>
+              ${chartSet.percent ? series_other[this.key] : ""}
+              </span>`;
+              }
             }
           }
         }
@@ -500,7 +500,7 @@ class ReadDistribution extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, chartSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -512,8 +512,11 @@ class ReadDistribution extends Component {
           xAxisSet[name] = `#${hex}`;
         } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
+        } else {
+          chartSet[name] = `#${hex}`;
         }
         this.diffStatsCharts.update({
+          colors: [chartSet.line_color],
           title: {
             style: {
               color: themeSet.main_title_color
@@ -546,6 +549,7 @@ class ReadDistribution extends Component {
         });
 
         this.setState({
+          chartSet: chartSet,
           themeSet: themeSet,
           xAxisSet: xAxisSet,
           yAxisSet: yAxisSet
@@ -593,33 +597,15 @@ class ReadDistribution extends Component {
         );
       });
     }
-  };
-
-  searchChangeDebounce = debounce(value => {
-    this.searchChange(value);
-  });
-
-  searchChange = value => {
-    const arr = [];
-    searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.setState({
-      searchValue: value,
-      dataSource: arr
-    });
-  };
-
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
-      },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet",
+          "chartSet",
+          "line_color"
+        );
+      });
+    }
   };
 
   componentWillUnmount() {
@@ -635,10 +621,8 @@ class ReadDistribution extends Component {
       width,
       height,
       selected,
-      plainOptions,
-      dataSource,
-      columns,
-      loading
+      selectValue,
+      selectArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -661,6 +645,17 @@ class ReadDistribution extends Component {
                 }
                 key="firstTab"
               >
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponentNot
+                    {...{
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      selectValue: selectValue,
+                      groupSelectMethod: this.groupSelectMethod,
+                      selectArr: selectArr
+                    }}
+                  />
+                </div>
                 <div style={{ marginBottom: "15px" }}></div>
                 <div className="project-overview-other chart-container">
                   <div
@@ -668,36 +663,6 @@ class ReadDistribution extends Component {
                     id="highcharts-diffStats"
                     style={{ width: width, height: height }}
                   ></div>
-                </div>
-              </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title="比对区域分布统计表"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    dataSource={dataSource}
-                    columns={columns}
-                    reSet={this.state.reSet}
-                    fileName="比对区域分布统计表"
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
                 </div>
               </TabPane>
             </Tabs>
@@ -742,16 +707,10 @@ class ReadDistribution extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
+                          <ColpickComponent
+                            bg_color={chartSet.line_color}
+                            color_button={"color-button-chartSet"}
+                            label_name="图表颜色"
                           />
 
                           <div
@@ -795,6 +754,23 @@ class ReadDistribution extends Component {
                               >
                                 显示数值
                               </Checkbox>
+                            </div>
+
+                            <div className="form-details">
+                              <span className="form-label"></span>
+                              <div className="form-element">
+                                <Checkbox
+                                  onChange={e =>
+                                    this.onChangeCheck(
+                                      e.target.checked,
+                                      "percent"
+                                    )
+                                  }
+                                  checked={chartSet.percent}
+                                >
+                                  显示百分比
+                                </Checkbox>
+                              </div>
                             </div>
                           </div>
                         </div>

@@ -266,7 +266,7 @@ class PerBaseQuality extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "差异表达结果",
+      prefix: "碱基质量分布",
       type: type,
       size: [width, height]
     })

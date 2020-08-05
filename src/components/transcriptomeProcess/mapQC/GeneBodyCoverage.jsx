@@ -10,16 +10,12 @@ import TranscriptomeHeaderComponent from "../../common/analysisCommon/Transcript
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
-  InputAnalysisComponent,
   ColpickComponent,
-  RadioAnalysisComponent,
-  SelectAnalysisComponent,
   IconFoldComponent,
   SelectComponent,
   valueArr
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import $ from "jquery";
@@ -317,9 +313,6 @@ class GeneBodyCoverage extends Component {
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
     if (obj_name == "chartSet") {
-      this.diffStatsCharts.update({
-        colors: valueArr[value]
-      });
       if (name == "line_width" || name == "lineShape") {
         this.resizeChange();
       }
@@ -573,7 +566,7 @@ class GeneBodyCoverage extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "趋势分析",
+      prefix: "基因覆盖均一度",
       type: type,
       size: [width, height]
     })

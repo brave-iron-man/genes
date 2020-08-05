@@ -309,17 +309,6 @@ class DiffStats extends Component {
           },
           pointPadding: 0
         },
-        bar: {
-          dataLabels: {
-            enabled: chartSet.number,
-            style: {
-              fontWeight: 0,
-              fontSize: "12px",
-              color: "#000000"
-            }
-          },
-          pointPadding: 0
-        },
         series: {
           stacking: chart_type ? null : "normal"
         }

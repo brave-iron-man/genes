@@ -8,7 +8,8 @@ import {
   message,
   Dropdown,
   Menu,
-  Select
+  Select,
+  Spin
 } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
@@ -16,8 +17,6 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectIconColumnComponent,
-  SelectComponent,
-  IconFoldComponent,
   valueArr,
   SelectAnalysisComponent,
   InputAnalysisComponent,
@@ -44,7 +43,6 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import store from "../../../redux/config/Store";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
 import $ from "jquery";
-import goEnrichment from "./goEnrichmentData";
 Exporting(Highcharts);
 
 const { TabPane } = Tabs;
@@ -56,7 +54,7 @@ const chapter = "goEnrichment";
 const chartList = [
   {
     value: "first-image",
-    name: "柱状图图"
+    name: "柱状图"
   },
   {
     value: "second-image",
@@ -96,6 +94,7 @@ class GoEnrichment extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isSpin: false,
       project_id:
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
@@ -176,7 +175,6 @@ class GoEnrichment extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000"
       },
-
       margin: {
         top: 40,
         right: 200,
@@ -195,14 +193,12 @@ class GoEnrichment extends Component {
       adjustPvalue: [],
       number: [],
       rich: [],
-
       recordValue: "origin",
       newPlan: true,
       refresh: true,
-
       compare_name: "",
       compare_detail: [],
-
+      xls_url: "",
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -211,66 +207,22 @@ class GoEnrichment extends Component {
       originalData: [],
       loading: false,
       reSet: false,
-
       base_record: "",
       recordArr: [],
-
       padjustMethod_method: "BH",
       padjustMethod_method_option: ["BH", "Bonferroni", "Holm"],
       geneSet: "DEG",
       geneSet_option: ["DEG", "up", "down"],
-      topN: "20"
+      topN: "20",
+      compare_group: "",
+      compare_group_arr: [],
+      updateing: false
     };
   }
 
   componentDidMount() {
     this.getDetailList();
-    const plot_data = goEnrichment.Col_0AB_vs_wrky33AB;
-    const term = plot_data.term,
-      Pvalue = plot_data.Pvalue,
-      category = plot_data.category,
-      number = plot_data.number,
-      adjustPvalue = plot_data.adjustPvalue,
-      rich = plot_data.rich;
-
-    let chart_data = [];
-    term.forEach((item, index) => {
-      let obj = {};
-      obj["term"] = item;
-      obj["category"] = category[index];
-      obj["Pvalue"] = Pvalue[index];
-      chart_data.push(obj);
-    });
-    const newArr = [...new Set([...category])];
-
-    const second_x_min = d3.min(rich, item => {
-      return item;
-    });
-
-    const second_x_max = d3.max(rich, item => {
-      return item;
-    });
-
-    const second_y_max_length = d3.max(term, item => {
-      return item.length;
-    });
-
-    this.setState(
-      {
-        newArr: newArr,
-        chart_data: chart_data,
-        term: term,
-        second_x_min: second_x_min,
-        second_x_max: second_x_max,
-        second_y_max_length: second_y_max_length,
-        adjustPvalue: adjustPvalue,
-        number: number,
-        rich: rich
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
+    this.getCompareDetail({ record: null, project_id: this.state.project_id });
   }
 
   getDetailList = () => {
@@ -290,6 +242,189 @@ class GoEnrichment extends Component {
           compare_name: res.data.record_list[0].compare_name,
           compare_detail: res.data.record_list[0].compare_detail
         });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  getCompareDetail = param => {
+    param["chapter"] = chapter;
+    handleFetchPostJson("trans/PPI_group/", param).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const compare_detail = res.data.compare_detail;
+        this.setState(
+          {
+            compare_group_arr: compare_detail,
+            compare_group: compare_detail[0]
+          },
+          () => {
+            if (param.record === null) {
+              this.sequence({
+                project_id: this.state.project_id,
+                compare_group: compare_detail[0]
+              });
+            } else {
+              this.sequence({
+                project_id: this.state.project_id,
+                compare_group: compare_detail[0],
+                record: param.record
+              });
+            }
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  compareChange = value => {
+    this.setState(
+      {
+        compare_group: value
+      },
+      () => {
+        if (this.state.recordValue === "origin") {
+          this.sequence({
+            project_id: this.state.project_id,
+            compare_group: value
+          });
+        } else {
+          this.sequence({
+            project_id: this.state.project_id,
+            compare_group: value,
+            record: this.state.recordValue
+          });
+        }
+      }
+    );
+  };
+
+  submitClick = () => {
+    let {
+      project_id,
+      base_record,
+      compare_name,
+      compare_detail,
+      padjustMethod,
+      geneSet,
+      topN
+    } = this.state;
+
+    this.setState({
+      updateing: true
+    });
+    handleFetchPostJson("trans/goenrich/", {
+      project_id: project_id,
+      compare_name: compare_name,
+      compare_detail: compare_detail,
+      padjustMethod: padjustMethod,
+      geneSet: geneSet,
+      topN: topN,
+      base_record: base_record === "origin" ? null : base_record
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState({
+          updateing: false
+        });
+        if (res.data.is_async) {
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+        } else {
+          this.setState({ recordValue: res.data.rnumber });
+          message.success(`分析成功，记录号为：${res.data.rnumber}`);
+          this.getCompareDetail({
+            record: res.data.rnumber,
+            project_id: this.state.project_id
+          });
+        }
+      } else {
+        this.setState({
+          updateing: false
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  sequence = params => {
+    this.setState({
+      loading: true,
+      isSpin: true
+    });
+    handleFetchPostJson("trans/goenrich_record/", params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const resource = res.data;
+        const plot_data = resource.res.json_data[params.compare_group];
+        const table_data = resource.res.GO_file.show_data || [];
+        const originalResponse = dataReorganization(table_data);
+        const term = plot_data.term,
+          Pvalue = plot_data.Pvalue,
+          category = plot_data.category,
+          number = plot_data.number,
+          adjustPvalue = plot_data.adjustPvalue,
+          rich = plot_data.rich;
+
+        let chart_data = [];
+        term.forEach((item, index) => {
+          let obj = {};
+          obj["term"] = item;
+          obj["category"] = category[index];
+          obj["Pvalue"] = Pvalue[index];
+          chart_data.push(obj);
+        });
+        const newArr = [...new Set([...category])];
+
+        const second_x_min = d3.min(rich, item => {
+          return item;
+        });
+
+        const second_x_max = d3.max(rich, item => {
+          return item;
+        });
+
+        const second_y_max_length = d3.max(term, item => {
+          return item.length;
+        });
+
+        this.setState(
+          {
+            newArr: newArr,
+            chart_data: chart_data,
+            term: term,
+            second_x_min: second_x_min,
+            second_x_max: second_x_max,
+            second_y_max_length: second_y_max_length,
+            adjustPvalue: adjustPvalue,
+            number: number,
+            rich: rich,
+            isSpin: false,
+            base_record:
+              resource.base_record !== null ? resource.base_record : "origin",
+            compare_name: resource.compare_name,
+            compare_detail: resource.compare_detail,
+            geneSet: resource.geneSet,
+            padjustMethod: resource.padjustMethod,
+            topN: resource.topN,
+            xls_url: res.data.res.GO_file.down_link || "",
+            downloadUrl: res.data.res.topGo_url,
+            loading: false,
+            reSet: true,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data
+          },
+          () => {
+            this.resizeChange();
+            this.setState({
+              reSet: false
+            });
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -537,7 +672,6 @@ class GoEnrichment extends Component {
       })
       .attr("cursor", "pointer")
       .on("mouseover", function (e) {
-        // console.log(e);
         // d3.select(".tips-content1")
         //   .style("display", "block")
         //   .style(
@@ -1383,7 +1517,7 @@ class GoEnrichment extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: selectValue === "first-image" ? "柱状图" : "因子图",
+      prefix: this.state.selectValue === "first-image" ? "柱状图" : "因子图",
       type: type,
       size: [width, height]
     })
@@ -1426,6 +1560,20 @@ class GoEnrichment extends Component {
     });
   };
 
+  recordSelect = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.getCompareDetail(params);
+  };
+
   render() {
     const {
       width,
@@ -1448,17 +1596,18 @@ class GoEnrichment extends Component {
       dataSource,
       columns,
       loading,
-
       recordArr,
       base_record,
       compare_name,
       compare_detail,
-
       padjustMethod_method,
       padjustMethod_method_option,
       geneSet,
       geneSet_option,
-      topN
+      topN,
+      updateing,
+      isSpin,
+      downloadUrl
     } = this.state;
 
     const menuChart = (
@@ -1518,13 +1667,14 @@ class GoEnrichment extends Component {
                       rename: false,
                       qzv: false,
                       reload: () => {
-                        // this.getCompareDetail(
-                        //   {
-                        //     record:
-                        //       recordValue === "origin" ? null : recordValue
-                        //   },
-                        //   "reload"
-                        // );
+                        this.getCompareDetail(
+                          {
+                            project_id: this.state.project_id,
+                            record:
+                              recordValue === "origin" ? null : recordValue
+                          },
+                          "reload"
+                        );
                       }
                     }}
                   />
@@ -1564,7 +1714,7 @@ class GoEnrichment extends Component {
                     </div>
                   </Dropdown>
 
-                  {/* <div className="compare-select">
+                  <div className="compare-select">
                     <span>比较方案：</span>
                     <Select
                       style={{ width: "208px" }}
@@ -1573,32 +1723,44 @@ class GoEnrichment extends Component {
                     >
                       {renderOptionMethod(this.state.compare_group_arr)}
                     </Select>
-                  </div> */}
+                  </div>
                 </div>
                 <div className="project-overview-other chart-container">
-                  {selectValue === "first-image" ? (
+                  {isSpin ? (
                     <div
                       className="charts"
-                      id="highcharts-diffStats"
-                      key="chart1"
-                      style={{ width: width, height: height }}
-                    ></div>
+                      style={{ paddingTop: "25%" }}
+                      key="chart3"
+                    >
+                      <Spin size="large" tip="loading" />
+                    </div>
                   ) : (
-                    <div className="charts" key="chart2">
-                      <div className="tips-content1">
-                        <div>
-                          <span>X: </span>
-                          <span className="data-tips1"></span>
+                    <div key="chart4">
+                      {selectValue === "first-image" ? (
+                        <div
+                          className="charts"
+                          id="highcharts-diffStats"
+                          key="chart1"
+                          style={{ width: width, height: height }}
+                        ></div>
+                      ) : (
+                        <div className="charts" key="chart2">
+                          <div className="tips-content1">
+                            <div>
+                              <span>X: </span>
+                              <span className="data-tips1"></span>
+                            </div>
+                            <div>
+                              <span>Y: </span>
+                              <span className="value-tips1"></span>
+                            </div>
+                            <div>
+                              <span>name: </span>
+                              <span className="group-tips1"></span>
+                            </div>
+                          </div>
                         </div>
-                        <div>
-                          <span>Y: </span>
-                          <span className="value-tips1"></span>
-                        </div>
-                        <div>
-                          <span>name: </span>
-                          <span className="group-tips1"></span>
-                        </div>
-                      </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1625,12 +1787,31 @@ class GoEnrichment extends Component {
                     columns={columns}
                     reSet={this.state.reSet}
                     fileName="GO富集分析统计表"
+                    downloadOptions={[
+                      {
+                        down_format: "xls",
+                        down_url: this.state.xls_url
+                      }
+                    ]}
                   />
                   <TableComponent
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
                   />
+                  <div style={{ position: "relative", top: -150 }}>
+                    <a
+                      onClick={() => {
+                        if (downloadUrl) {
+                          location.href = downloadUrl;
+                        } else {
+                          message.error("暂无！");
+                        }
+                      }}
+                    >
+                      点击下载topGO文件
+                    </a>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>
@@ -1663,12 +1844,10 @@ class GoEnrichment extends Component {
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
                     />
-
                     <AnalysisSetComponentNotDiff
                       compare_name={compare_name}
                       compare_detail={compare_detail}
                     />
-
                     <SelectAnalysisComponent
                       value={padjustMethod_method}
                       selectOptionsArr={padjustMethod_method_option}
@@ -1678,7 +1857,6 @@ class GoEnrichment extends Component {
                       }
                       isValue={true}
                     />
-
                     <SelectAnalysisComponent
                       value={geneSet}
                       selectOptionsArr={geneSet_option}
@@ -1688,7 +1866,6 @@ class GoEnrichment extends Component {
                       }
                       isValue={true}
                     />
-
                     <InputAnalysisComponent
                       inputValue={topN}
                       inputAnalysisChange={value =>
@@ -1700,12 +1877,18 @@ class GoEnrichment extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
+                  {updateing ? (
+                    <div className="form-content-button">
+                      <Icon type="loading" /> 运行中
+                    </div>
+                  ) : (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

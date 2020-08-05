@@ -648,7 +648,7 @@ class PerBaseSeqContent extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "趋势分析",
+      prefix: "碱基含量分布",
       type: type,
       size: [width, height]
     })

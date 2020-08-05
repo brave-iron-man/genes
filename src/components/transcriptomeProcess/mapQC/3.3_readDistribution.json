@@ -1,0 +1,130 @@
+{
+    "plot_data": {
+        "S1": {
+            "CDS_Exons": {
+                "num": 15,
+                "percent": "10%"
+            },
+            "5'UTR_Exons": {
+                "num": 4428,
+                "percent": "10%"
+            },
+            "3'UTR_Exons": {
+                "num": 1558,
+                "percent": "10%"
+            },
+            "Introns": {
+                "num": 2055,
+                "percent": "20%"
+            },
+            "TSS_up_1kb": {
+                "num": 15,
+                "percent": "10%"
+            },
+            "TSS_up_5kb": {
+                "num": 4428,
+                "percent": "10%"
+            },
+            "TSS_up_10kb": {
+                "num": 1558,
+                "percent": "10%"
+            },
+            "TES_down_1kb": {
+                "num": 2055,
+                "percent": "20%"
+            },
+            "TES_up_5kb": {
+                "num": 1558,
+                "percent": "10%"
+            },
+            "TES_down_10kb": {
+                "num": 2055,
+                "percent": "20%"
+            }
+        },
+        "S2": {
+            "CDS_Exons": {
+                "num": 15,
+                "percent": "10%"
+            },
+            "5'UTR_Exons": {
+                "num": 4428,
+                "percent": "10%"
+            },
+            "3'UTR_Exons": {
+                "num": 1558,
+                "percent": "10%"
+            },
+            "Introns": {
+                "num": 2055,
+                "percent": "20%"
+            },
+            "TSS_up_1kb": {
+                "num": 15,
+                "percent": "10%"
+            },
+            "TSS_up_5kb": {
+                "num": 4428,
+                "percent": "10%"
+            },
+            "TSS_up_10kb": {
+                "num": 1558,
+                "percent": "10%"
+            },
+            "TES_down_1kb": {
+                "num": 2055,
+                "percent": "20%"
+            },
+            "TES_up_5kb": {
+                "num": 1558,
+                "percent": "10%"
+            },
+            "TES_down_10kb": {
+                "num": 2055,
+                "percent": "20%"
+            }
+        },
+        "S3": {
+            "CDS_Exons": {
+                "num": 15,
+                "percent": "10%"
+            },
+            "5'UTR_Exons": {
+                "num": 4428,
+                "percent": "10%"
+            },
+            "3'UTR_Exons": {
+                "num": 1558,
+                "percent": "10%"
+            },
+            "Introns": {
+                "num": 2055,
+                "percent": "20%"
+            },
+            "TSS_up_1kb": {
+                "num": 15,
+                "percent": "10%"
+            },
+            "TSS_up_5kb": {
+                "num": 4428,
+                "percent": "10%"
+            },
+            "TSS_up_10kb": {
+                "num": 1558,
+                "percent": "10%"
+            },
+            "TES_down_1kb": {
+                "num": 2055,
+                "percent": "20%"
+            },
+            "TES_up_5kb": {
+                "num": 1558,
+                "percent": "10%"
+            },
+            "TES_down_10kb": {
+                "num": 2055,
+                "percent": "20%"
+            }
+        }
+    }
+}
