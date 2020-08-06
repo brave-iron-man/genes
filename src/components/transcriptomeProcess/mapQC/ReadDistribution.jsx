@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import Highcharts from "highcharts";
-import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -18,9 +17,6 @@ import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import store from "../../../redux/config/Store";
 import $ from "jquery";
-Exporting(Highcharts);
-
-import readDistributionData from "./3.3_readDistribution.json";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -109,27 +105,46 @@ class ReadDistribution extends Component {
   }
 
   componentDidMount() {
-    this.resizeChange();
-    const plot_data = readDistributionData.plot_data;
-    let series = [],
-      series_other = {};
-    let value = Object.keys(plot_data)[0];
-    let key_arr = Object.keys(plot_data[value]);
-    key_arr.forEach(item => {
-      let arr = [];
-      arr[0] = item;
-      arr[1] = plot_data[value][item]["num"];
-      series.push(arr);
-      series_other[item] = plot_data[value][item]["percent"];
-    });
-    this.setState({
-      series: series,
-      series_other: series_other,
-      selectArr: Object.keys(plot_data),
-      selectValue: value,
-      plot_data: plot_data
-    });
+    window.addEventListener("resize", this.resizeChange);
+    this.getPlotData();
   }
+
+  getPlotData = () => {
+    handleFetchPostJson("trans/read_distri/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const plot_data = res.data.res.plot_data;
+        if (plot_data) {
+          let series = [],
+            series_other = {};
+          let value = Object.keys(plot_data)[0];
+          let key_arr = Object.keys(plot_data[value]);
+          key_arr.forEach(item => {
+            let arr = [];
+            arr[0] = item;
+            arr[1] = plot_data[value][item]["num"];
+            series.push(arr);
+            series_other[item] = plot_data[value][item]["percent"];
+          });
+          this.setState(
+            {
+              series: series,
+              series_other: series_other,
+              selectArr: Object.keys(plot_data),
+              selectValue: value,
+              plot_data: plot_data
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   groupSelectMethod = value => {
     const plot_data = this.state.plot_data;

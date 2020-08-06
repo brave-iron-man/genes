@@ -1,7 +1,6 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin, Select } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import Highcharts from "highcharts";
-import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
@@ -12,15 +11,12 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import {
   ColpickComponent,
   IconFoldComponent,
-  SelectComponent,
-  valueArr
+  SelectComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import $ from "jquery";
-Exporting(Highcharts);
-import geneBodyCoverageData from "./3.1_geneBodyCoverage.json";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -85,9 +81,6 @@ const lineShapeArr = [
   }
 ];
 
-const long_chapter = "3_mapQC/3.1_geneBodyCoverage";
-const chapter = "geneBodyCoverage";
-
 class GeneBodyCoverage extends Component {
   constructor(props) {
     super(props);
@@ -143,20 +136,35 @@ class GeneBodyCoverage extends Component {
   }
 
   componentDidMount() {
-    const plot_data = geneBodyCoverageData.plot_data;
-    this.setState(
-      {
-        selectArr: Object.keys(plot_data),
-        selectValue: Object.keys(plot_data)[0],
-        series: plot_data[Object.keys(plot_data)[0]],
-        plot_data: plot_data,
-        max_x: plot_data[Object.keys(plot_data)[0]].length
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
+    window.addEventListener("resize", this.resizeChange);
+    this.getPlotData();
   }
+
+  getPlotData = () => {
+    handleFetchPostJson("trans/gene_body/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const plot_data = res.data.res;
+        if (plot_data) {
+          this.setState(
+            {
+              selectArr: Object.keys(plot_data),
+              selectValue: Object.keys(plot_data)[0],
+              series: plot_data[Object.keys(plot_data)[0]],
+              plot_data: plot_data,
+              max_x: plot_data[Object.keys(plot_data)[0]].length
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   groupSelectMethod = value => {
     const plot_data = this.state.plot_data;

@@ -5,21 +5,102 @@ import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
+import store from "../../../redux/config/Store";
+import { handleFetchPostJson } from "../../../request/request";
+import Zmage from "react-zmage";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  }
+];
 
 class SaturationComponent extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1"
+      activeKey: "1",
+      selectArr: [],
+      selectValue: "",
+      img_data: "",
+      pdf_downlink: "",
+      png_downlink: "",
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
+      plot_data: []
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.getPlotData();
+  }
+
+  getPlotData = () => {
+    handleFetchPostJson("trans/saturation/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const plot_data = res.data.res;
+        let selectArr = [];
+        if (plot_data) {
+          plot_data.forEach(item => {
+            selectArr.push(item.sample);
+          });
+        }
+        this.setState({
+          selectArr: selectArr,
+          selectValue: selectArr[0],
+          pdf_downlink: plot_data[0].pdf_downlink,
+          png_downlink: plot_data[0].png_downlink,
+          img_data: plot_data[0].png_preview,
+          plot_data: plot_data
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  groupSelectMethod = value => {
+    const plot_data = this.state.plot_data;
+    let png_downlink = "",
+      pdf_downlink = "",
+      png_preview = "";
+    plot_data.forEach(item => {
+      if (item.sample === value) {
+        png_downlink = item.png_downlink;
+        pdf_downlink = item.pdf_downlink;
+        png_preview = item.png_preview;
+      }
+    });
+    this.setState({
+      png_downlink: png_downlink,
+      pdf_downlink: pdf_downlink,
+      png_preview: png_preview,
+      selectValue: value
+    });
+  };
+
+  exportFile = type => {
+    if (type === "png") {
+      window.location.href = this.state.png_downlink;
+    } else {
+      window.location.href = this.state.pdf_downlink;
+    }
+  };
 
   render() {
+    const { selectArr, selectValue, img_data } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -41,21 +122,23 @@ class SaturationComponent extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview"></div>
-              </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview"></div>
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponentNot
+                    {...{
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      selectValue: selectValue,
+                      groupSelectMethod: this.groupSelectMethod,
+                      selectArr: selectArr
+                    }}
+                  />
+                </div>
+                <div className="project-overview image-chart-container">
+                  <Zmage
+                    src={img_data + `?key=${new Date().getTime()}`}
+                    style={{ width: "90%" }}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
@@ -73,19 +156,7 @@ class SaturationComponent extends Component {
                   <CollapseComponent collapseData={common_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview">
-                  <div className="form-container"></div>
-                </div>
-                <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div>
-              </TabPane>
+              <TabPane tab="分析设置" key="2"></TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
                   <Collapse

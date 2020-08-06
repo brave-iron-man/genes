@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import Highcharts from "highcharts";
-import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
@@ -19,8 +18,6 @@ import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot"
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
 import $ from "jquery";
-Exporting(Highcharts);
-import perSeqQualityData from "./1.5_perSeqQuality.json";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -85,9 +82,6 @@ const lineShapeArr = [
   }
 ];
 
-const long_chapter = "1_rawDataQC/1.5_perSeqQuality";
-const chapter = "perSeqQuality";
-
 class PerSeqQuality extends Component {
   constructor(props) {
     super(props);
@@ -129,56 +123,56 @@ class PerSeqQuality extends Component {
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
-
       width: 0,
       height: 0,
       isFold: false,
       selectValue: "",
       selectArr: [],
       categories: [],
-      line_arr: [],
       plot_data: []
     };
   }
 
   componentDidMount() {
-    this.resizeChange();
-    const plot_data = perSeqQualityData.plot_data;
-    let selectArr = [];
-    plot_data.line.forEach(item => {
-      selectArr.push(item.name);
-    });
-    this.setState({
-      plot_data: plot_data,
-      categories: plot_data.categories,
-      line_arr: plot_data.line,
-      selectArr: selectArr,
-      selectValue: selectArr[0],
-      series: plot_data.line[0]["data"]
-    });
+    window.addEventListener("resize", this.resizeChange);
+    this.getPlotData();
   }
 
-  groupSelectMethod = value => {
-    const line_arr = this.state.line_arr;
-    let series;
-    line_arr.forEach(item => {
-      if (item.name === value) {
-        series = item.data;
+  getPlotData = () => {
+    handleFetchPostJson("trans/seq_quality/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const plot_data = res.data.res.plot_data;
+        let selectArr = Object.keys(plot_data);
+        this.setState(
+          {
+            plot_data: plot_data,
+            categories: plot_data[selectArr[0]].categories,
+            selectArr: selectArr,
+            selectValue: selectArr[0],
+            series: plot_data[selectArr[0]].data
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.error(res.data.message);
       }
     });
+  };
+
+  groupSelectMethod = value => {
+    const plot_data = this.state.plot_data;
     this.setState(
       {
-        selectValue: value
+        categories: plot_data[value].categories,
+        selectValue: value,
+        series: plot_data[value].data
       },
       () => {
-        this.diffStatsCharts.update({
-          series: [
-            {
-              name: "value",
-              data: series
-            }
-          ]
-        });
+        this.resizeChange();
       }
     );
   };
@@ -640,9 +634,6 @@ class PerSeqQuality extends Component {
                     }}
                   />
                 </div>
-                <div
-                  style={{ marginBottom: "15px", position: "relative" }}
-                ></div>
                 <div className="project-overview-other chart-container">
                   {isSpin ? (
                     <div

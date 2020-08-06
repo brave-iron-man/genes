@@ -12,7 +12,6 @@ import {
   Spin
 } from "antd";
 import Highcharts from "highcharts";
-import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -43,7 +42,6 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import store from "../../../redux/config/Store";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
 import $ from "jquery";
-Exporting(Highcharts);
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;

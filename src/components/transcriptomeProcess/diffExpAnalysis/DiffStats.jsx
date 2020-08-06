@@ -1,12 +1,10 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import Highcharts from "highcharts";
-import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectIconColumnComponent,
-  SelectComponent,
   IconFoldComponent,
   valueArr,
   SelectAnalysisComponent,
@@ -31,7 +29,6 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import store from "../../../redux/config/Store";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
 import $ from "jquery";
-Exporting(Highcharts);
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;

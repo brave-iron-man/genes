@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import Highcharts from "highcharts";
-import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
@@ -19,7 +18,6 @@ import store from "../../../redux/config/Store";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import { handleFetchPostJson } from "../../../request/request";
 import $ from "jquery";
-Exporting(Highcharts);
 import perBaseSeqContentData from "./1.4_perBaseSeqContent.json";
 
 const { TabPane } = Tabs;
@@ -84,9 +82,6 @@ const lineShapeArr = [
     )
   }
 ];
-
-const long_chapter = "1_rawDataQC/1.4_perBaseSeqContent";
-const chapter = "perBaseSeqContent";
 
 class PerBaseSeqContent extends Component {
   constructor(props) {
@@ -153,10 +148,11 @@ class PerBaseSeqContent extends Component {
   }
 
   componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    this.getPlotData();
     const plot_data = perBaseSeqContentData.plot_data,
       categories = perBaseSeqContentData.plot_data.categories,
       line_arr = perBaseSeqContentData.plot_data.line;
-
     this.setState(
       {
         line_arr: line_arr,
@@ -171,6 +167,18 @@ class PerBaseSeqContent extends Component {
       }
     );
   }
+
+  getPlotData = () => {
+    handleFetchPostJson("trans/base_content/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        console.log(res.data.res);
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   groupSelectMethod = value => {
     const line_arr = this.state.line_arr;
@@ -668,7 +676,6 @@ class PerBaseSeqContent extends Component {
       width,
       height,
       isSpin,
-
       chartSet,
       themeSet,
       xAxisSet,

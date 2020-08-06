@@ -2,7 +2,6 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import Highcharts from "highcharts";
 import highchartsMore from "highcharts/highcharts-more";
-import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -18,14 +17,10 @@ import { handleFetchPostJson } from "../../../request/request";
 import store from "../../../redux/config/Store";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import $ from "jquery";
-Exporting(Highcharts);
 highchartsMore(Highcharts);
-import perBaseQuality from "./1.3_perBaseQuality.json";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const long_chapter = "5_diffExp/5.2_diffStats";
-const chapter = "diffStats";
 
 const exportArr = [
   {
@@ -50,8 +45,8 @@ class PerBaseQuality extends Component {
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
       activeKey: "1",
-      selectValue: "A",
-      selectArr: ["A", "B", "C", "D"],
+      selectValue: "",
+      selectArr: [],
       chartSet: {
         color_name: "first_color",
         add_grid: true,
@@ -88,58 +83,79 @@ class PerBaseQuality extends Component {
       isFold: false,
       plot_data: [],
       categories: [],
-      series: []
+      series: [],
+      line_data: []
     };
   }
 
   componentDidMount() {
+    this.getPlotData();
     window.addEventListener("resize", this.resizeChange);
-    const plot_data = perBaseQuality.plot_data;
-    let selectArr = [],
-      categories = [],
-      series = [{ name: "value", data: [] }];
-    plot_data.forEach(item => {
-      selectArr.push(Object.keys(item)[0]);
-    });
-
-    plot_data[0][selectArr[0]].forEach(item => {
-      categories.push(item.position);
-      series[0]["data"].push(item.matrix);
-    });
-
-    this.setState(
-      {
-        selectArr: selectArr,
-        selectValue: selectArr[0],
-        plot_data: plot_data,
-        categories: categories,
-        series: series
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
   }
+
+  getPlotData = () => {
+    handleFetchPostJson("trans/base_quality/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const plot_data = res.data.res.plot_data;
+        if (plot_data) {
+          let selectArr = [],
+            categories = [],
+            series = [],
+            line_data = [];
+          plot_data.forEach(item => {
+            selectArr.push(Object.keys(item)[0]);
+          });
+          plot_data[0][selectArr[0]].forEach(item => {
+            categories.push(item.position);
+            series.push(item.matrix);
+            line_data.push(Number(item.line));
+          });
+
+          this.setState(
+            {
+              selectArr: selectArr,
+              selectValue: selectArr[0],
+              plot_data: plot_data,
+              categories: categories,
+              series: series,
+              line_data: line_data
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   groupSelectMethod = value => {
     const plot_data = this.state.plot_data;
-    let series = [{ name: "value", data: [] }];
+    let series = [],
+      categories = [],
+      line_data = [];
     plot_data.forEach(item => {
       if (Object.keys(item)[0] === value) {
         item[value].forEach(data => {
-          series[0]["data"].push(data.matrix);
+          series.push(data.matrix);
+          categories.push(data.position);
+          line_data.push(Number(data.line));
         });
       }
     });
     this.setState(
       {
         selectValue: value,
-        series: series
+        series: series,
+        line_data: line_data,
+        categories: categories
       },
       () => {
-        this.diffStatsCharts.update({
-          series: series
-        });
+        this.drawDiffStats();
       }
     );
   };
@@ -151,7 +167,7 @@ class PerBaseQuality extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.95,
+            width: clientWidth * 0.9,
             height: clientHeight * 0.78
           },
           () => {
@@ -176,14 +192,10 @@ class PerBaseQuality extends Component {
       xAxisSet,
       yAxisSet,
       categories,
-      series
+      series,
+      line_data
     } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-boxplot", {
-      chart: {
-        type: "boxplot",
-        backgroundColor: "#ffffff"
-      },
-      colors: [chartSet.line_color],
       credits: { enabled: false },
       exporting: {
         enabled: false
@@ -237,6 +249,10 @@ class PerBaseQuality extends Component {
         gridLineColor: "#e6e6e6",
         gridLineWidth: chartSet.add_grid ? 1 : 0
       },
+
+      legend: {
+        enabled: false
+      },
       tooltip: {
         pointFormat:
           '<span style="color:{point.color}">\u25CF</span> <b> {series.name}</b><br/>' + // eslint-disable-line no-dupe-keys
@@ -246,10 +262,34 @@ class PerBaseQuality extends Component {
           "Q1\t: {point.q1}<br/>" +
           "最小值: {point.low}<br/>"
       },
-      legend: {
-        enabled: false
-      },
-      series: series
+      series: [
+        {
+          type: "line",
+          name: "line",
+          legend: false,
+          zIndex: 1,
+          lineWidth: 1,
+          data: line_data,
+          marker: {
+            enabled: false
+          },
+          states: {
+            hover: {
+              lineWidth: 0
+            }
+          },
+          color: chartSet.line_color,
+          enableMouseTracking: false
+        },
+        {
+          type: "boxplot",
+          name: "boxplot",
+          color: "black",
+          zIndex: 2,
+          legend: false,
+          data: series
+        }
+      ]
     });
   };
 
@@ -439,45 +479,53 @@ class PerBaseQuality extends Component {
           chartSet[name] = `#${hex}`;
         }
 
-        this.diffStatsCharts.update({
-          colors: [chartSet.line_color],
-          title: {
-            style: {
-              color: themeSet.main_title_color
-            }
-          },
-          xAxis: {
+        if (obj_name !== "chartSet") {
+          this.diffStatsCharts.update({
             title: {
               style: {
-                color: xAxisSet.x_title_color
+                color: themeSet.main_title_color
               }
             },
-            labels: {
-              style: {
-                color: xAxisSet.x_text_color
+            xAxis: {
+              title: {
+                style: {
+                  color: xAxisSet.x_title_color
+                }
+              },
+              labels: {
+                style: {
+                  color: xAxisSet.x_text_color
+                }
+              }
+            },
+            yAxis: {
+              title: {
+                style: {
+                  color: yAxisSet.y_title_color
+                }
+              },
+              labels: {
+                style: {
+                  color: yAxisSet.y_text_color
+                }
               }
             }
+          });
+        }
+
+        this.setState(
+          {
+            themeSet: themeSet,
+            xAxisSet: xAxisSet,
+            yAxisSet: yAxisSet,
+            chartSet: chartSet
           },
-          yAxis: {
-            title: {
-              style: {
-                color: yAxisSet.y_title_color
-              }
-            },
-            labels: {
-              style: {
-                color: yAxisSet.y_text_color
-              }
+          () => {
+            if (obj_name === "chartSet") {
+              this.drawDiffStats();
             }
           }
-        });
-
-        this.setState({
-          themeSet: themeSet,
-          xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet,
-          chartSet: chartSet
-        });
+        );
         $(el).colpickHide();
       }
     });
