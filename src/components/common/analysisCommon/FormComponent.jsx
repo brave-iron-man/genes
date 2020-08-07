@@ -7,7 +7,8 @@ import {
   Icon,
   Popover,
   Slider,
-  Tooltip
+  Tooltip,
+  Switch
 } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
@@ -2430,6 +2431,40 @@ class AlternativeScheme extends Component {
     );
   }
 }
+
+class SlideSwitch extends Component {
+  render() {
+    const {
+      labelName,
+      defaultBool,
+      checked,
+      switchChange,
+      switchContainer,
+      labelNameStyle,
+      switchStyle
+    } = this.props;
+    const value = defaultBool
+      ? { defaultChecked: checked }
+      : { checked: checked };
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          ...switchContainer
+        }}
+      >
+        <span
+          style={{ fontSize: 14, fontFamily: "PingFang", ...labelNameStyle }}
+        >
+          {labelName}
+        </span>
+        <Switch {...value} onChange={switchChange} style={{ ...switchStyle }} />
+      </div>
+    );
+  }
+}
 export {
   SelectIconComponent,
   SelectComponent,
@@ -2462,5 +2497,6 @@ export {
   SelectIconColumnStyle,
   coloArr,
   heatMapcoloArr,
-  AlternativeScheme
+  AlternativeScheme,
+  SlideSwitch
 };

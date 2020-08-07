@@ -41,7 +41,12 @@ const { Panel } = Collapse;
 
 const long_chapter = "7_structure/7.2_newTranscript";
 const chapter = "newTranscript";
-
+const fileNameArr = [
+  "新转录本注释",
+  "新转录本注释统计",
+  "新转录本序列",
+  "新转录本结构文件"
+];
 const exportArr = [
   {
     value: "下载 png",
@@ -77,8 +82,8 @@ const iconSelectedPieArr = [
     name: "3D饼图"
   },
   {
-    icon: "icon-g_circular_graph1",
-    iconActive: "icon-circular_graph1",
+    icon: "icon-3d_ring_graph",
+    iconActive: "icon-3d_g_ring_graph",
     name: "3D圆环图"
   }
 ];
@@ -213,68 +218,8 @@ class NewTranscript extends Component {
         ...legendSet
       },
 
-      pieData: [
-        {
-          name: "Chrome",
-          y: 61.41
-          // sliced: true,
-          // selected: true
-        },
-        {
-          name: "Internet Explorer",
-          y: 11.84
-        },
-        {
-          name: "Firefox",
-          y: 10.85
-        },
-        {
-          name: "Edge",
-          y: 4.67
-        },
-        {
-          name: "Safari",
-          y: 4.18
-        },
-        {
-          name: "Sogou Explorer",
-          y: 1.64
-        },
-        {
-          name: "Opera",
-          y: 1.6
-        },
-        {
-          name: "QQ",
-          y: 1.2
-        },
-        {
-          name: "Other",
-          y: 2.61
-        }
-      ],
-      barData: [
-        ["上海", 24.25],
-        ["卡拉奇", 23.5],
-        ["北京", 21.51],
-        ["德里", 16.78],
-        ["拉各斯", 16.06],
-        ["天津", 15.2],
-        ["伊斯坦布尔", 14.16],
-        ["东京", 13.51],
-        ["广州", 13.08],
-        ["孟买", 12.44],
-        ["莫斯科", 12.19],
-        ["圣保罗", 12.03],
-        ["深圳", 10.46],
-        ["雅加达", 10.07],
-        ["拉合尔", 10.05],
-        ["首尔", 9.99],
-        ["武汉", 9.78],
-        ["金沙萨", 9.73],
-        ["开罗", 9.27],
-        ["墨西哥", 8.87]
-      ],
+      pieData: [],
+      barData: [],
       activeTab: "firstTab",
       activeKey: "1",
       searchValue: "",
@@ -293,12 +238,53 @@ class NewTranscript extends Component {
   }
 
   componentDidMount() {
-    this.highchartsPieFn();
-    this.highchartsBarFn();
+    this.newTranscriptFn();
   }
   componentWillUnmount() {
     removeColPickMethod();
   }
+
+  // 新转录本分析
+  newTranscriptFn = () => {
+    handleFetchPostJson(api.newTranscript, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let table = dataReorganization(
+            data.res.Transcript_table.show_data || []
+          );
+          let downloadOptions = [];
+
+          Object.keys(data.res).forEach((item, index) => {
+            if (index <= 3)
+              downloadOptions.push({
+                down_format: fileNameArr[index],
+                down_url: data.res[item].down_link
+              });
+          });
+          this.setState(
+            {
+              downloadOptions,
+              columns: table.columns,
+              originalData: table.data,
+              dataSource: table.data,
+              columns_backend: table.columns,
+              plainOptions: table.plainOptions,
+              pieData: data.res.json_file.plot_data.pie_plot,
+              barData: data.res.json_file.plot_data.bar_plot
+            },
+            () => {
+              this.highchartsPieFn();
+              this.highchartsBarFn();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
   // 绘图方法饼图
   highchartsPieFn = () => {
     const { chartSet, themeSet, legendSet, pieData } = this.state;
@@ -1139,7 +1125,8 @@ class NewTranscript extends Component {
       loading,
       reSet,
       activeTab,
-      isFold
+      isFold,
+      downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1240,7 +1227,8 @@ class NewTranscript extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    fileName="新转录本分析"
+                    // fileName="新转录本分析"
+                    downloadOptions={downloadOptions}
                   />
                   <TableComponent
                     columns={columns}

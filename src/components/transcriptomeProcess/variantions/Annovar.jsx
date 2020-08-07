@@ -132,28 +132,28 @@ class Annovar extends Component {
         ...yAxisSet
       },
       barData: [
-        {
-          name: "downstream",
-          y: 20
-        },
-        {
-          name: "exonic",
-          y: 200
-        },
-        {
-          name: "intergenic",
-          y: 300
-        },
-        {
-          name: "splicing",
-          y: 400
-        }
+        // {
+        //   name: "downstream",
+        //   y: 20
+        // },
+        // {
+        //   name: "exonic",
+        //   y: 200
+        // },
+        // {
+        //   name: "intergenic",
+        //   y: 300
+        // },
+        // {
+        //   name: "splicing",
+        //   y: 400
+        // }
       ],
       pieData: [
-        ["downstream", 20],
-        ["exonic", 200],
-        ["intergenic", 300],
-        ["splicing", 400]
+        // ["downstream", 20],
+        // ["exonic", 200],
+        // ["intergenic", 300],
+        // ["splicing", 400]
       ],
 
       activeKey: "1",
@@ -174,11 +174,44 @@ class Annovar extends Component {
   }
 
   componentDidMount() {
-    this.highchartsFn();
+    this.annovarFn();
   }
   componentWillUnmount() {
     removeColPickMethod();
   }
+
+  // 获取数据
+  annovarFn = () => {
+    handleFetchPostJson(api.annovar, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let table = dataReorganization(data.res.table_data || []);
+          this.setState(
+            {
+              barData: data.res.plot_data.bar_plot,
+              pieData: data.res.plot_data.pie_plot,
+              columns: table.columns,
+              originalData: table.data,
+              dataSource: table.data,
+              columns_backend: table.columns,
+              plainOptions: table.plainOptions,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              this.highchartsFn();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
 
   // 绘图方法
   highchartsFn = () => {

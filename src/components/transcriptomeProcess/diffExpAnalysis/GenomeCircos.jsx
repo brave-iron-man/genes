@@ -1,25 +1,257 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
-import { IconFont } from "../../common/IconFontComponent";
+import Zmage from "react-zmage";
+import { Tabs, Icon, Collapse, message } from "antd";
+import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
+import { IconFont } from "../../common/IconFontComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-
+import {
+  ColpickComponent,
+  MultiCheckboxComponent,
+  SelectComponent,
+  IconFoldComponent,
+  valueArr,
+  RadioWordwrap,
+  SelectIconColumnComponent,
+  SelectOwnComponent,
+  AlternativeScheme,
+  InputAddonComponent
+} from "../../common/analysisCommon/FormComponent";
+import { handleFetchPostJson } from "../../../request/request";
+import api from "../../../fetch/transcriptome";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  }
+];
+const long_chapter = "5_diffExp/5.7_genomeCircos";
+const chapter = "genomeCircos";
 class GenomeCircos extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1"
+      record_list: [],
+      record: "",
+      alternativeValue: "",
+      alternativeArr: [],
+      compare_detail: [],
+      sigMethod: "",
+      sigLevel: "",
+      FC: "",
+      compare_name: "",
+      img_data: "",
+      download: {},
+
+      activeKey: "1",
+      recordValue: "origin",
+      newPlan: true,
+      treat: "",
+      resultArr: [],
+      isFold: false,
+      runBool: false
     };
+    this.project_id =
+      store.getState().transcriptome.transcriptome_data &&
+      store.getState().transcriptome.transcriptome_data.project_id;
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.statsRlist();
+    this.genomeRecord(
+      {
+        project_id: this.project_id
+      },
+      "origin"
+    );
+  }
+
+  // 获取5.2分析记录数据
+  statsRlist = () => {
+    handleFetchPostJson(api.stats_rlist, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let record_list = [];
+          data.record_list.forEach((item, index) => {
+            record_list.push({
+              ...item,
+              name: item.record,
+              value: item.record
+            });
+          });
+          this.setState({
+            record_list
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 获取数据
+  genomeRecord = (params, type) => {
+    handleFetchPostJson(api.genome_record, params)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            record: data.base_record || "origin",
+            compare_name: data.compare_name,
+            compare_detail: data.compare_detail,
+            sigMethod: data.sigMethod,
+            sigLevel: data.sigLevel,
+            FC: data.FC,
+            img_data: data.res.preview,
+            download: {
+              png: data.res.down_png,
+              pdf: data.res.down_pdf
+            }
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 运行
+  genomeFn = () => {
+    let {
+      sigLevel,
+      FC,
+      sigMethod,
+      compare_detail,
+      compare_name,
+      record,
+      runBool,
+      record_list
+    } = this.state;
+    if (!record_list.length) {
+      message.error("差异结果不存在！");
+    }
+    if (runBool) return;
+    this.setState({
+      runBool: true
+    });
+    let params =
+      record === "origin"
+        ? {}
+        : {
+            base_record: record
+          };
+    handleFetchPostJson(api.genome, {
+      project_id: this.project_id,
+      compare_name,
+      compare_detail,
+      sigMethod,
+      FC,
+      sigLevel,
+      ...params
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          if (data.is_async) {
+            message.success(
+              <span
+                style={{
+                  display: "inline-block",
+                  textAlign: "left",
+                  verticalAlign: "top"
+                }}
+              >
+                分析任务已提交，请稍后选择刷新！ <br />
+                <span style={{ marginLeft: -25 }}>
+                  记录号为：{data.rnumber}
+                </span>
+              </span>
+            );
+          } else {
+            this.genomeRecord({
+              project_id: this.project_id,
+              record: data.rnumber
+            });
+            this.setState({
+              recordValue: data.rnumber
+            });
+          }
+        } else {
+          message.error(data.message);
+        }
+        this.setState({
+          runBool: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+      });
+  };
+
+  differenceChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    const { download } = this.state;
+    if (!download[type]) {
+      message.error("暂无数据！");
+      return;
+    }
+    location.href = download[type];
+  };
+
+  // 分析记录
+  recordSelect = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.genomeRecord(params, "record");
+  };
+
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+  };
 
   render() {
+    const {
+      record_list,
+      record,
+      compare_name,
+      alternativeArr,
+      compare_detail,
+      sigMethod,
+      sigLevel,
+      FC,
+      newPlan,
+      recordValue,
+      isFold,
+      runBool,
+      img_data
+    } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -27,8 +259,12 @@ class GenomeCircos extends Component {
           secondTitle="基因组圈图"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+          <div
+            className="left-process-content"
+            id="left-process-content"
+            style={{ paddingBottom: 0 }}
+          >
+            <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={
                   <span>
@@ -41,9 +277,41 @@ class GenomeCircos extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview"></div>
+                <div
+                  className="project-overview"
+                  style={{
+                    width: "100%",
+                    height: "100%"
+                  }}
+                >
+                  <div style={{ marginBottom: 20, position: "relative" }}>
+                    <AnalysisRecordComponent
+                      {...{
+                        refresh: true,
+                        long_chapter: long_chapter,
+                        chapter: chapter,
+                        newPlan: newPlan,
+                        recordValue: recordValue,
+                        project_id: this.project_id,
+                        recordSelect: this.recordSelect,
+                        exportFile: this.exportFile,
+                        exportArr: exportArr
+                      }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      height: "calc(100% - 32px)"
+                    }}
+                  >
+                    <Zmage src={img_data} style={{ width: "80%" }} />
+                  </div>
+                </div>
               </TabPane>
-              <TabPane
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -56,10 +324,14 @@ class GenomeCircos extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview"></div>
-              </TabPane>
+              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -75,28 +347,106 @@ class GenomeCircos extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container"></div>
+                  <div className="form-container">
+                    <SelectOwnComponent
+                      labelName="差异结果"
+                      selectArr={record_list}
+                      selectValue={record}
+                      selectChange={(value, option) => {
+                        this.setState({
+                          // compare_group:
+                          //   record_list[option.props.index].compare_detail[0],
+                          FC: record_list[option.props.index].FC,
+                          record: record_list[option.props.index].record,
+                          sigLevel: record_list[option.props.index].sigLevel,
+                          sigMethod: record_list[option.props.index].sigMethod,
+                          compare_name:
+                            record_list[option.props.index].compare_name,
+                          compare_detail:
+                            record_list[option.props.index].compare_detail
+                        });
+                        this.differenceChange(value, "record");
+                      }}
+                      selectStyle={{ width: 260, marginLeft: 40 }}
+                    />
+                  </div>
+                  <AlternativeScheme
+                    labelName="比较方案"
+                    disabled={true}
+                    selectValue={compare_name}
+                    selectArr={alternativeArr}
+                    displayArr={compare_detail}
+                    // alternativeChange={value =>
+                    //   this.differenceChange(value, "compare_name")
+                    // }
+                    alternativeContainer={{
+                      marginTop: 24,
+                      marignBottom: 24,
+                      marginLeft: 10
+                    }}
+                  />
+                  <div
+                    style={{
+                      marginTop: 20,
+                      marginLeft: 10,
+                      fontSize: 14,
+                      fontFamily: "PingFang",
+                      fontWeight: "bold",
+                      lineHeight: "18px"
+                    }}
+                  >
+                    显著性
+                  </div>
+                  <InputAddonComponent
+                    labelName="检验方法"
+                    inputValue={sigMethod}
+                    disabled={true}
+                    inputStyle={{ marginLeft: 40 }}
+                    inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
+                  />
+                  <InputAddonComponent
+                    labelName="水平数值"
+                    inputValue={sigLevel}
+                    disabled={true}
+                    inputStyle={{ marginLeft: 40 }}
+                    inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
+                  />
+                  <InputAddonComponent
+                    labelName="差异倍数"
+                    inputValue={FC}
+                    disabled={true}
+                    inputStyle={{ marginLeft: 40 }}
+                    inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
+                  />
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
+                  <div className="form-content-button" onClick={this.genomeFn}>
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
-                  <Collapse
+                  <div style={{ color: "#ccc", textAlign: "center" }}>
+                    暂无图表调整
+                  </div>
+                  {/* <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
                     // onChange={this.collapseChange}
-                  >
-                    <Panel
+                  > */}
+
+                  {/* <Panel
                       header="全局设置"
                       key="chartSet"
                       style={customPanelStyle}
@@ -132,8 +482,8 @@ class GenomeCircos extends Component {
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail"></div>
-                    </Panel>
-                  </Collapse>
+                    </Panel> */}
+                  {/* </Collapse> */}
                 </div>
                 {/* <div
                   className="update-chart-container"

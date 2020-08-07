@@ -135,12 +135,12 @@ const center = {
 // 这是管理员的backendRoutes
 const backendRoutesAdmin = [...backendRoutes, center];
 const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
-backendRoutesManage[2].childRoutes.push({
-  path: "/projectManage",
-  name: "项目管理",
-  key: "projectManage",
-  selected: false
-});
+// backendRoutesManage[2].childRoutes.push({
+//   path: "/projectManage",
+//   name: "项目管理",
+//   key: "projectManage",
+//   selected: false
+// });
 
 const AnalysisRoutes = [
   // {

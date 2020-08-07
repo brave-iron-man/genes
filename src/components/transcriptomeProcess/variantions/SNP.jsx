@@ -297,10 +297,14 @@ class Transcript extends Component {
           data: [321, 348, 321, 348, 335]
         }
       ],
-      sampleList: ["S1", "S2", "S3"],
-      selectValue: "S1",
+      // sampleList: ["S1", "S2", "S3"],
+      // selectValue: "S1",
+      sampleList: [],
+      selectValue: "",
       plotDataObj,
-      ...transformData(plotDataObj["S1"]),
+      plotData: [],
+      sampleObj: {},
+      // ...transformData(plotDataObj["S1"]),
 
       activeTab: "firstTab",
       activeKey: "1",
@@ -320,13 +324,60 @@ class Transcript extends Component {
   }
 
   componentDidMount() {
-    this.highchartsMulFn();
+    // this.highchartsMulFn();
     // this.highchartsFn();
+    this.snpFn();
   }
 
   componentWillUnmount() {
     removeColPickMethod();
   }
+
+  // 获取数据
+  snpFn = () => {
+    handleFetchPostJson(api.snp, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let sampleList = [];
+          sampleList = Object.keys(data.res.json_file.distr_plot);
+          let table = dataReorganization(data.res.snp_table.show_data || []);
+          let downloadOptions = [
+            {
+              down_format: "snp.xls",
+              down_url: data.res.snp_table.down_link
+            }
+          ];
+          this.setState(
+            {
+              ...transformData(data.res.json_file.distr_plot[sampleList[0]]),
+              sampleList,
+              selectValue: sampleList[0],
+              plotDataObj: data.res.json_file.distr_plot,
+              plotDataMul: data.res.json_file.type_plot,
+              categories: data.res.json_file.categories,
+              downloadOptions,
+              columns: table.columns,
+              originalData: table.data,
+              dataSource: table.data,
+              columns_backend: table.columns,
+              plainOptions: table.plainOptions,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              this.highchartsMulFn();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
   // 绘图方法
   highchartsMulFn = () => {
     const {
@@ -1235,7 +1286,7 @@ class Transcript extends Component {
 
   // 选择样品
   selectListChange = value => {
-    const { plotDataObj, chartSet, plotData } = this.state;
+    const { plotDataObj, chartSet } = this.state;
     const obj = transformData(plotDataObj[value]);
 
     this.setState({
@@ -1341,7 +1392,8 @@ class Transcript extends Component {
       selectValue,
       isFold,
       activeTab,
-      plotData
+      plotData,
+      downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1378,7 +1430,7 @@ class Transcript extends Component {
                       icon="icon-image"
                       style={{ marginRight: "5px" }}
                     />
-                    图(Figures)
+                    SNP类型
                   </span>
                 }
                 key="firstTab"
@@ -1410,7 +1462,7 @@ class Transcript extends Component {
                       icon="icon-image"
                       style={{ marginRight: "5px" }}
                     />
-                    图(Figures)
+                    SNP分布
                   </span>
                 }
                 key="secondTab"
@@ -1465,11 +1517,11 @@ class Transcript extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
+                    downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    fileName="变异检测"
+                    // fileName="变异检测"
                   />
                   <TableComponent
                     columns={columns}

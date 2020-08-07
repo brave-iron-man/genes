@@ -10,6 +10,7 @@ import { IconFont } from "../../common/IconFontComponent";
 import SampleListSelect from "../../common/SampleListSelect";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -21,7 +22,13 @@ import {
   ColpickComponent,
   MultiCheckboxComponent,
   SelectComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  valueArr,
+  RadioWordwrap,
+  SelectIconColumnComponent,
+  SelectOwnComponent,
+  AlternativeScheme,
+  InputAddonComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -34,7 +41,28 @@ Exporting(Highcharts);
 Highcharts3D(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
+const flatArr = [
+  {
+    name: "A3SS",
+    type: "A3SSTable"
+  },
+  {
+    name: "A5SS",
+    type: "A5SSTable"
+  },
+  {
+    name: "MXE",
+    type: "MXETable"
+  },
+  {
+    name: "RI",
+    type: "RITable"
+  },
+  {
+    name: "SE",
+    type: "SETable"
+  }
+];
 const exportArr = [
   {
     value: "下载 png",
@@ -53,49 +81,27 @@ const exportArr = [
     type: "print"
   }
 ];
-const chartSet = {
-  chartBg: "#1890ff",
-  type: "v",
-  selected: [true, false],
-  checkedArr: [
-    {
-      txt: "添加网络线",
-      checked: false
-    },
-    {
-      txt: "显示数值",
-      checked: true
-    }
-  ],
-  add_grid: false,
-  numBool: true,
-  percent: false,
-  bar_padding: 0.1
-};
-const themeSet = {
-  main_title: "",
-  main_title_color: "#000000",
-  main_title_size: "12",
-  main_title_font: "Arial"
-};
-const xAxisSet = {
-  x_title: "",
-  x_title_font: "Arial",
-  x_title_size: "12",
-  x_text_size: "12",
-  x_text_font: "Arial",
-  x_text_rotate: "0",
-  x_title_color: "#000000",
-  x_text_color: "#000000"
-};
-const yAxisSet = {
-  y_title: "",
-  y_title_font: "Arial",
-  y_title_size: "12",
-  y_text_size: "12",
-  y_text_font: "Arial",
-  y_title_color: "#000000",
-  y_text_color: "#000000"
+const legendPos = {
+  right: {
+    layout: "vertical",
+    align: "right",
+    verticalAlign: "middle"
+  },
+  top: {
+    layout: "horizontal",
+    align: "center",
+    verticalAlign: "top"
+  },
+  left: {
+    layout: "vertical",
+    align: "left",
+    verticalAlign: "middle"
+  },
+  bottom: {
+    layout: "horizontal",
+    align: "center",
+    verticalAlign: "bottom"
+  }
 };
 
 const iconSelectedArr = [
@@ -111,29 +117,69 @@ const iconSelectedArr = [
   }
 ];
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
-
-// 转换数据
-const transformData = obj => {
-  if (!obj) return;
-  let plotData = [];
-  let sampleObj = {};
-  for (let key in obj) {
-    plotData.push([key, obj[key].num]);
-    sampleObj[key] = obj[key].percent;
-  }
-  return { plotData, sampleObj };
+const chartSet = {
+  color_name: "first_color",
+  option3d: false,
+  inverted: false,
+  legendEnable: true,
+  label: true,
+  bar_padding: 0.1,
+  selected: [true, false],
+  checkedArr: [
+    {
+      txt: "添加网络线",
+      checked: true
+    },
+    {
+      txt: "显示数值",
+      checked: true
+    }
+  ]
+};
+const themeSet = {
+  main_title: "",
+  main_title_font: "Arial",
+  main_title_size: "14",
+  main_title_color: "#333333"
 };
 
-const chartStyle = {
-  0: "add_grid",
-  1: "numBool",
-  2: "percent"
+const xAxisSet = {
+  x_title: "",
+  x_title_font: "Arial",
+  x_title_size: "14",
+  x_text_size: "14",
+  x_text_font: "Arial",
+  x_text_rotate: "0",
+  x_title_color: "#666666",
+  x_text_color: "#666666"
 };
-class DiffExpTf extends Component {
+
+const yAxisSet = {
+  y_title: "",
+  y_title_font: "Arial",
+  y_title_size: "14",
+  y_text_size: "14",
+  y_text_font: "Arial",
+  y_title_color: "#666666",
+  y_text_color: "#666666"
+};
+const legendSet = {
+  l_title: "",
+  l_title_font: "Arial",
+  l_title_size: "14",
+  l_text_size: "14",
+  l_text_font: "Arial",
+  l_title_color: "#666666",
+  l_text_color: "#666666",
+  position: "right"
+};
+
+const long_chapter = "9_tf/9.2_diffExpTf";
+const chapter = "diffExpTf";
+class InDel extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1",
       chartSet: {
         ...JSON.parse(JSON.stringify(chartSet))
       },
@@ -146,44 +192,34 @@ class DiffExpTf extends Component {
       yAxisSet: {
         ...yAxisSet
       },
-      sampleList: ["A1_vs_A2", "A1_vs_A3", "A2_vs_A3"],
-      plotData: [
-        ["CTFNF1", 24.25],
-        ["ForK", 23.5],
-        ["PC4", 21.51],
-        ["Nrt1", 16.78],
-        ["CP2", 16.06],
-        ["DM", 15.2]
-      ],
-      plotDataObj: {
-        A1_vs_A2: [
-          ["CTFNF1", 24.25],
-          ["ForK", 23.5],
-          ["PC4", 21.51],
-          ["Nrt1", 16.78],
-          ["CP2", 16.06],
-          ["DM", 15.2]
-        ],
-        A1_vs_A3: [
-          ["CTFNF1", 24.25],
-          ["ForK", 23.5],
-          ["PC4", 21.51],
-          ["Nrt1", 16.78],
-          ["CP2", 16.06],
-          ["DM", 15.2]
-        ],
-        A2_vs_A3: [
-          ["CTFNF1", 24.25],
-          ["ForK", 23.5],
-          ["PC4", 21.51],
-          ["Nrt1", 16.78],
-          ["CP2", 16.06],
-          ["DM", 15.2]
-        ]
+      legendSet: {
+        ...legendSet
       },
 
-      selectValue: "A1_vs_A2",
-      isFold: false,
+      categories: [],
+      plotData: [],
+      // categories: ["S1", "S2", "S3", "S4", "S5"],
+      // plotData: [
+      //   {
+      //     name: "Hete",
+      //     data: [321, 348, 321, 348, 335]
+      //   },
+      //   {
+      //     name: "Homo",
+      //     data: [321, 348, 321, 348, 335]
+      //   }
+      // ],
+      compareArr: [],
+      record_list: [],
+      record: "",
+      alternativeValue: "",
+      alternativeArr: [],
+      compare_detail: [],
+      sigMethod: "",
+      sigLevel: "",
+      FC: "",
+
+      activeKey: "1",
       columns_backend: [],
       plainOptions: [],
       originalData: [],
@@ -191,7 +227,15 @@ class DiffExpTf extends Component {
       columns: [],
       reSet: false,
       loading: false,
-      searchValue: ""
+      searchValue: "",
+      isFold: false,
+
+      recordValue: "origin",
+      newPlan: true,
+      treat: "",
+      resultArr: [],
+      isFold: false,
+      runBool: false
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -199,12 +243,189 @@ class DiffExpTf extends Component {
   }
 
   componentDidMount() {
-    this.highchartsFn();
+    this.statsRlist();
+    this.PPIGroup(
+      {
+        project_id: this.project_id
+      },
+      "origin"
+    );
   }
+
   componentWillUnmount() {
     removeColPickMethod();
   }
 
+  // 获取5.2分析记录数据
+  statsRlist = () => {
+    handleFetchPostJson(api.stats_rlist, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let record_list = [];
+          data.record_list.forEach((item, index) => {
+            record_list.push({
+              ...item,
+              name: item.record,
+              value: item.record
+            });
+          });
+          this.setState({
+            record_list
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 蛋白网络互作分析比较组方案获取
+  PPIGroup = (params, type) => {
+    handleFetchPostJson(api.PPI_group, {
+      ...params,
+      chapter
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.diffTfRecord(
+            {
+              ...params,
+              compare_group: data.compare_detail[0]
+            },
+            type
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 获取数据
+  diffTfRecord = (params, type) => {
+    handleFetchPostJson(api.diff_tf_record, params)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let table = dataReorganization(data.res.deg_file.show_data || []);
+          let downloadOptions = [
+            {
+              down_format: data.res.deg_file.file_name,
+              down_url: data.res.deg_file.down_link
+            },
+            {
+              down_format: data.res.deg_stat_file.file_name,
+              down_url: data.res.deg_stat_file.down_link
+            }
+          ];
+          this.setState(
+            {
+              categories: data.res.json_data[params.compare_group].categories,
+              plotData: data.res.json_data[params.compare_group].value,
+              compare_group: params.compare_group,
+              FC: data.FC,
+              score: data.score,
+              record: data.base_record || "origin",
+              sigLevel: data.sigLevel,
+              sigMethod: data.sigMethod,
+              compare_name: data.compare_name,
+              compare_detail: data.compare_detail,
+              compareArr: data.compare_detail,
+              downloadOptions,
+              columns: table.columns,
+              originalData: table.data,
+              dataSource: table.data,
+              columns_backend: table.columns,
+              plainOptions: table.plainOptions,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              this.highchartsFn();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 运行
+  diffTf = () => {
+    const {
+      record_list,
+      record,
+      compare_name,
+      compare_detail,
+      sigMethod,
+      FC,
+      sigLevel,
+      runBool
+    } = this.state;
+    if (!record_list.length) {
+      message.error("差异结果不存在！");
+    }
+    if (runBool) return;
+    this.setState({
+      runBool: true
+    });
+    let params = record === "origin" ? {} : { base_record: record };
+    handleFetchPostJson(api.diff_tf, {
+      project_id: this.project_id,
+      ...params,
+      compare_name,
+      compare_detail,
+      sigMethod,
+      FC,
+      sigLevel
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          if (data.is_async) {
+            message.success(
+              <span
+                style={{
+                  display: "inline-block",
+                  textAlign: "left",
+                  verticalAlign: "top"
+                }}
+              >
+                分析任务已提交，请稍后选择刷新！ <br />
+                <span style={{ marginLeft: -25 }}>
+                  记录号为：{data.rnumber}
+                </span>
+              </span>
+            );
+          } else {
+            message.success(data.rnumber);
+            this.PPIGroup(
+              {
+                project_id: this.project_id,
+                record: data.rnumber
+              },
+              "run"
+            );
+            this.setState({
+              recordValue: res.data.rnumber
+            });
+          }
+        } else {
+          message.error(data.message);
+        }
+        this.setState({
+          runBool: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+      });
+  };
   // 绘图方法
   highchartsFn = () => {
     const {
@@ -212,8 +433,9 @@ class DiffExpTf extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      plotData,
-      sampleObj
+      legendSet,
+      categories,
+      plotData
     } = this.state;
     Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
@@ -231,11 +453,12 @@ class DiffExpTf extends Component {
           verticalAlign: "middle"
         });
     };
-    this.chartInstance = Highcharts.chart("highcharts-distribution", {
+    this.chartInstance = Highcharts.chart("highcharts-bar", {
       chart: {
         type: "column",
-        inverted: chartSet.type === "v" ? false : true
+        inverted: chartSet.inverted
       },
+      colors: valueArr[chartSet.color_name],
       credits: {
         enabled: false
       },
@@ -248,13 +471,38 @@ class DiffExpTf extends Component {
         }
       },
       legend: {
-        enabled: false
+        enabled: true,
+        ...legendPos[legendSet.position],
+        title: {
+          text: legendSet.l_title,
+          style: {
+            color: legendSet.l_title_color,
+            fontSize: legendSet.l_title_size + "px",
+            fontFamily: legendSet.l_title_font
+          }
+        },
+        itemStyle: {
+          color: legendSet.l_text_color,
+          fontSize: legendSet.l_text_size + "px",
+          fontFamily: legendSet.l_text_font
+        },
+        navigation: {
+          activeColor: "#3E576F",
+          animation: true,
+          arrowSize: 12,
+          inactiveColor: "#CCC",
+          style: {
+            fontWeight: "bold",
+            color: "#333",
+            fontSize: "12px"
+          }
+        }
       },
       exporting: {
         enabled: false
       },
       xAxis: {
-        type: "category",
+        categories: categories,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -272,7 +520,7 @@ class DiffExpTf extends Component {
           }
         },
         lineWidth: 1,
-        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        gridLineWidth: chartSet.checkedArr[0].checked,
         tickWidth: 1,
         lineColor: "#666",
         tickColor: "#666"
@@ -297,43 +545,31 @@ class DiffExpTf extends Component {
           }
         },
         lineWidth: 1,
-        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        gridLineWidth: chartSet.checkedArr[0].checked,
         minorGridLineWidth: 0,
         tickWidth: 1,
         lineColor: "#666",
         tickColor: "#666"
       },
-      tooltip: {
-        formatter: function() {
-          return `<span>
-          <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
-          <br />
-          <span>Y: </span><span>${this.point.y}</span>
-        </span>`;
-        }
-      },
+      // tooltip: {
+      //   formatter: function() {
+      //     return `<span>
+      //   <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
+      //   <br />
+      //   <span>Y: </span><span>${this.point.y}</span>
+      // </span>`;
+      //   }
+      // },
       plotOptions: {
         series: {
-          color: chartSet.chartBg,
           pointPadding: chartSet.bar_padding,
           groupPadding: 0,
           dataLabels: {
-            enabled: true,
-            formatter: function() {
-              return `<span> 
-             ${chartSet.numBool ? this.y : ""}
-              <br/>
-              ${chartSet.percent ? sampleObj[this.key] : ""}
-              </span>`;
-            }
+            enabled: chartSet.checkedArr[1].checked
           }
         }
       },
-      series: [
-        {
-          data: plotData
-        }
-      ],
+      series: plotData,
       noData: {
         style: {
           fontWeight: "bold",
@@ -341,6 +577,41 @@ class DiffExpTf extends Component {
           color: "#303030"
         }
       }
+    });
+  };
+
+  selectListChange = value => {
+    const { plotDataObj, recordValue } = this.state;
+    this.setState({
+      chartSet: {
+        ...JSON.parse(JSON.stringify(chartSet))
+      },
+      themeSet: {
+        ...themeSet
+      },
+      xAxisSet: {
+        ...xAxisSet
+      },
+      yAxisSet: {
+        ...yAxisSet
+      },
+      legendSet: {
+        ...legendSet
+      }
+      // compare_group: value,
+      // plotData: plotDataObj[value].
+    });
+
+    let params =
+      recordValue === "origin"
+        ? {}
+        : {
+            record: recordValue
+          };
+    this.diffTfRecord({
+      project_id: this.project_id,
+      compare_group: value,
+      ...params
     });
   };
 
@@ -368,6 +639,12 @@ class DiffExpTf extends Component {
         this.searchChange(this.state.searchValue);
       }
     );
+  };
+
+  differenceChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
   };
   collapseChange = key => {
     if (key.includes("chartSet")) {
@@ -416,13 +693,32 @@ class DiffExpTf extends Component {
         );
       });
     }
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-legendSet-title",
+          "legendSet",
+          "l_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legendSet-text",
+          "legendSet",
+          "l_text_color"
+        );
+      });
+    }
   };
   bindColpickMethods = (type, obj_name, name) => {
-    let _this = this;
-    let colors = {};
     let params = {};
     const obj = this.state;
-    const { chartSet, themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      plotData
+    } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -468,7 +764,7 @@ class DiffExpTf extends Component {
                     }
                   }
                 };
-        } else {
+        } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
           params =
             name === "y_title_color"
@@ -490,16 +786,38 @@ class DiffExpTf extends Component {
                     }
                   }
                 };
+        } else {
+          params =
+            name === "l_title_color"
+              ? {
+                  legend: {
+                    title: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                }
+              : {
+                  legend: {
+                    itemStyle: {
+                      color: `#${hex}`
+                    }
+                  }
+                };
         }
         $(el).colpickHide();
-        if (!plotData.length) return;
         this.setState({
           chartSet,
           themeSet,
           xAxisSet,
-          yAxisSet
+          yAxisSet,
+          legendSet
         });
-        _this.chartInstance.update(params);
+
+        if (plotData.length) {
+          this.chartInstance.update(params);
+        }
       }
     });
   };
@@ -511,55 +829,49 @@ class DiffExpTf extends Component {
       chartSet.selected[i] = false;
     }
     chartSet.selected[index] = true;
-    chartSet.type = index ? "h" : "v";
+    chartSet.inverted = index ? true : false;
     this.setState({
       chartSet
     });
-    if (!plotData.length) return;
-    this.chartInstance.update({
-      chart: {
-        inverted: index ? true : false
-      }
-    });
+    if (plotData.length) {
+      this.chartInstance.update({
+        chart: {
+          inverted: chartSet.inverted
+        }
+      });
+    }
   };
 
   // 图表样式
   checkboxChartChange = (value, index) => {
     let params = {};
-    const { chartSet, plotData, sampleObj } = this.state;
-    if (!plotData.length) return;
-    chartSet[chartStyle[index]] = value;
+    const { chartSet, plotData } = this.state;
     chartSet.checkedArr[index].checked = value;
-    if (index) {
-      params = {
-        plotOptions: {
-          series: {
-            dataLabels: {
-              formatter: function() {
-                return `<tspan> 
-                  ${chartSet.numBool ? this.y : ""}
-                  <br/>
-                  ${chartSet.percent ? sampleObj[this.key] : ""}
-                </tspan>`;
+    params = index
+      ? {
+          plotOptions: {
+            series: {
+              dataLabels: {
+                enabled: value
               }
             }
           }
         }
-      };
-    } else {
-      params = {
-        xAxis: {
-          gridLineWidth: value ? 1 : 0
-        },
-        yAxis: {
-          gridLineWidth: value ? 1 : 0
-        }
-      };
-    }
+      : {
+          xAxis: {
+            gridLineWidth: value ? 1 : 0
+          },
+          yAxis: {
+            gridLineWidth: value ? 1 : 0
+          }
+        };
+
     this.setState({
       chartSet
     });
-    this.chartInstance.update(params);
+    if (plotData.length) {
+      this.chartInstance.update(params);
+    }
   };
 
   selectChartChange = (value, obj_name, name) => {
@@ -567,13 +879,19 @@ class DiffExpTf extends Component {
     const { chartSet, xAxisSet, plotData } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
-      params = {
-        plotOptions: {
-          series: {
-            pointPadding: value
+      if (name === "color_name") {
+        params = {
+          colors: valueArr[value]
+        };
+      } else {
+        params = {
+          plotOptions: {
+            series: {
+              pointPadding: value
+            }
           }
-        }
-      };
+        };
+      }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
       params = {
@@ -588,12 +906,13 @@ class DiffExpTf extends Component {
       chartSet,
       xAxisSet
     });
-    if (!plotData.length) return;
-    this.chartInstance.update(params);
+    if (plotData.length) {
+      this.chartInstance.update(params);
+    }
   };
   inputChartChange = (value, obj_name, name) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       params = {
@@ -610,10 +929,19 @@ class DiffExpTf extends Component {
           }
         }
       };
-    } else {
+    } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
       params = {
         yAxis: {
+          title: {
+            text: value
+          }
+        }
+      };
+    } else {
+      legendSet[name] = value;
+      params = {
+        legend: {
           title: {
             text: value
           }
@@ -623,15 +951,17 @@ class DiffExpTf extends Component {
     this.setState({
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      legendSet
     });
-    if (!plotData.length) return;
-    this.chartInstance.update(params);
+    if (plotData.length) {
+      this.chartInstance.update(params);
+    }
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet["main_title_font"] = value)
@@ -676,7 +1006,7 @@ class DiffExpTf extends Component {
                 }
               }
             };
-    } else {
+    } else if (obj_name === "yAxisSet") {
       style === "title"
         ? type === "font"
           ? (yAxisSet["y_title_font"] = value)
@@ -708,43 +1038,75 @@ class DiffExpTf extends Component {
                 }
               }
             };
+    } else {
+      style === "title"
+        ? type === "font"
+          ? (legendSet["l_title_font"] = value)
+          : (legendSet["l_title_size"] = value)
+        : style === "tag"
+        ? type === "font"
+          ? (legendSet["l_text_font"] = value)
+          : (legendSet["l_text_size"] = value)
+        : "";
+      params =
+        style === "title"
+          ? {
+              legend: {
+                title: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]:
+                      value + (type === "font" ? "" : "px")
+                  }
+                }
+              }
+            }
+          : {
+              legend: {
+                itemStyle: {
+                  [type === "font" ? "fontFamily" : "fontSize"]:
+                    value + (type === "font" ? "" : "px")
+                }
+              }
+            };
     }
     this.setState({
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      legendSet
     });
-    if (!plotData.length) return;
-    this.chartInstance.update(params);
+    if (plotData.length) {
+      this.chartInstance.update(params);
+    }
   };
 
-  // 选择样品
-  selectListChange = value => {
-    const { plotDataObj, chartSet } = this.state;
-
+  radioChange = params => {
+    let updateObj = {};
+    const { chartSet, legendSet, plotData } = this.state;
+    if (params.type === "legendEnable") {
+      chartSet[params.type] = params.value;
+      updateObj = {
+        legend: {
+          enabled: params.value
+        }
+      };
+    } else {
+      legendSet[params.type] = params.value;
+      updateObj = {
+        legend: {
+          ...legendPos[params.value]
+        }
+      };
+    }
     this.setState({
-      selectValue: value,
-      plotData: plotDataObj[value]
+      chartSet,
+      legendSet
     });
-    this.chartInstance.update({
-      series: [
-        {
-          data: plotDataObj[value]
-        }
-      ],
-      plotOptions: {
-        series: {
-          dataLabels: {
-            formatter: function() {
-              return `<span> 
-                ${chartSet.numBool ? this.y : ""}
-              </span>`;
-            }
-          }
-        }
-      }
-    });
+    if (plotData.length) {
+      this.chartInstance.update(updateObj);
+    }
   };
+
   // 绘图导出或打印文件
   exportFile = type => {
     if (!this.state.plotData.length) {
@@ -762,7 +1124,7 @@ class DiffExpTf extends Component {
       const height = svg.clientHeight;
       downloadImg(
         svg,
-        "表达量区间统计",
+        "SNP",
         type,
         width,
         height,
@@ -772,7 +1134,23 @@ class DiffExpTf extends Component {
     }
   };
 
+  // 分析记录
+  recordSelect = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    if (value !== "origin") {
+      params.record = value;
+    }
+    this.setState({
+      activeKey: "2",
+      recordValue: value
+    });
+    this.PPIGroup(params, "record");
+  };
+
   resizeChange = () => {
+    const { plotData } = this.state;
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
@@ -783,7 +1161,9 @@ class DiffExpTf extends Component {
             height: clientHeight * 0.8
           },
           () => {
-            this.highchartsFn();
+            if (plotData.length) {
+              this.highchartsFn();
+            }
           }
         );
       }
@@ -800,21 +1180,36 @@ class DiffExpTf extends Component {
       }
     );
   };
+
   render() {
     const {
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
+      legendSet,
       plainOptions,
       columns,
       dataSource,
       reSet,
       loading,
       activeKey,
-      sampleList,
       selectValue,
-      isFold
+      isFold,
+      downloadOptions,
+      compare_group,
+      record_list,
+      record,
+      compare_name,
+      alternativeArr,
+      compare_detail,
+      sigMethod,
+      sigLevel,
+      FC,
+      newPlan,
+      recordValue,
+      runBool,
+      compareArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -823,8 +1218,12 @@ class DiffExpTf extends Component {
           secondTitle="差异表达转录因子分布"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content" id="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
+          <div
+            className="left-process-content"
+            id="left-process-content"
+            style={{ paddingBottom: 0 }}
+          >
+            <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={
                   <span>
@@ -844,19 +1243,31 @@ class DiffExpTf extends Component {
                     overflow: "auto"
                   }}
                 >
-                  <div style={{ marginBottom: 20 }}>
-                    <SampleListSelect
+                  <div style={{ marginBottom: 20, position: "relative" }}>
+                    <AnalysisRecordComponent
                       {...{
-                        selectValue,
-                        selectList: sampleList,
-                        selectListChange: this.selectListChange,
+                        refresh: true,
+                        long_chapter: long_chapter,
+                        chapter: chapter,
+                        newPlan: newPlan,
+                        recordValue: recordValue,
+                        project_id: this.project_id,
+                        recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr
+                        exportArr: exportArr
                       }}
                     />
+                    <div style={{ position: "absolute", top: 0, left: 234 }}>
+                      <SelectOwnComponent
+                        labelName="比较组别"
+                        selectValue={compare_group}
+                        selectArr={compareArr}
+                        selectChange={this.selectListChange}
+                      />
+                    </div>
                   </div>
                   <div
-                    id="highcharts-distribution"
+                    id="highcharts-bar"
                     style={{
                       width: "auto",
                       height: "calc(100% - 52px)",
@@ -879,15 +1290,14 @@ class DiffExpTf extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="表达量区间统计"
+                    title="差异可变剪切分析"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
+                    downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    fileName="表达量区间统计"
                   />
                   <TableComponent
                     columns={columns}
@@ -918,14 +1328,88 @@ class DiffExpTf extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
-                  <div className="form-container"></div>
+                  <div className="form-container">
+                    <SelectOwnComponent
+                      labelName="差异结果"
+                      selectArr={record_list}
+                      selectValue={record}
+                      selectChange={(value, option) => {
+                        this.setState({
+                          // compare_group:
+                          //   record_list[option.props.index].compare_detail[0],
+                          FC: record_list[option.props.index].FC,
+                          record: record_list[option.props.index].record,
+                          sigLevel: record_list[option.props.index].sigLevel,
+                          sigMethod: record_list[option.props.index].sigMethod,
+                          compare_name:
+                            record_list[option.props.index].compare_name
+                          // compare_detail:
+                          //   record_list[option.props.index].compare_detail
+                        });
+                        this.differenceChange(value, "record");
+                      }}
+                      selectStyle={{ width: 260, marginLeft: 40 }}
+                    />
+                  </div>
+                  <AlternativeScheme
+                    labelName="比较方案"
+                    disabled={true}
+                    selectValue={compare_name}
+                    selectArr={alternativeArr}
+                    displayArr={compare_detail}
+                    // alternativeChange={value =>
+                    //   this.differenceChange(value, "compare_name")
+                    // }
+                    alternativeContainer={{
+                      marginTop: 24,
+                      marignBottom: 24,
+                      marginLeft: 10
+                    }}
+                  />
+                  <div
+                    style={{
+                      marginTop: 20,
+                      marginLeft: 10,
+                      fontSize: 14,
+                      fontFamily: "PingFang",
+                      fontWeight: "bold",
+                      lineHeight: "18px"
+                    }}
+                  >
+                    显著性
+                  </div>
+                  <InputAddonComponent
+                    labelName="检验方法"
+                    inputValue={sigMethod}
+                    disabled={true}
+                    inputStyle={{ marginLeft: 40 }}
+                    inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
+                  />
+                  <InputAddonComponent
+                    labelName="水平数值"
+                    inputValue={sigLevel}
+                    disabled={true}
+                    inputStyle={{ marginLeft: 40 }}
+                    inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
+                  />
+                  <InputAddonComponent
+                    labelName="差异倍数"
+                    inputValue={FC}
+                    disabled={true}
+                    inputStyle={{ marginLeft: 40 }}
+                    inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
+                  />
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
+                  <div className="form-content-button" onClick={this.diffTf}>
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>
@@ -946,18 +1430,21 @@ class DiffExpTf extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <ColpickComponent
-                            label_name="图表颜色"
-                            bg_color={chartSet.chartBg}
-                            color_button="color-button-chartSet-type"
+                          <SelectIconColumnComponent
+                            value={chartSet.color_name}
+                            labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name"
+                              )
+                            }
                           />
-                          <div
-                            className="form-details"
-                            style={{ paddingTop: 10, paddingBottom: 10 }}
-                          >
+                          <div className="form-details">
                             <span
                               className="form-label"
-                              style={{ position: "relative", top: -5 }}
+                              style={{ verticalAlign: "super" }}
                             >
                               图表类型
                             </span>
@@ -975,9 +1462,11 @@ class DiffExpTf extends Component {
                             checkboxChartChange={this.checkboxChartChange}
                             checkedContainer={{ marginTop: 8 }}
                             checkedStyle={{ marginLeft: 34 }}
-                            checkboxStyle={{ marginBottom: 8, marginRight: 5 }}
+                            checkboxStyle={{
+                              marginBottom: 8,
+                              marginRight: 5
+                            }}
                           />
-
                           <div style={{ marginTop: 5 }}>
                             <SelectComponent
                               selectOptionsArr={barPaddingArr}
@@ -1121,6 +1610,69 @@ class DiffExpTf extends Component {
                         />
                       </div>
                     </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          isValue={true}
+                          inputValue={legendSet.l_title}
+                          bg_color={legendSet.l_title_color}
+                          color_button={"color-button-legendSet-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "legendSet", "l_title")
+                          }
+                          fontsizeValue={legendSet.l_title_size}
+                          fontValue={legendSet.l_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.l_text_color}
+                          color_button={"color-button-legendSet-text"}
+                          type="tag"
+                          rotateValue={legendSet.l_text_rotate}
+                          fontsizeValue={legendSet.l_text_size}
+                          fontValue={legendSet.l_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                        <RadioWordwrap
+                          labelName="图注位置"
+                          type="position"
+                          value={legendSet.position}
+                          radioArr={[
+                            { name: "上", value: "top" },
+                            { name: "下", value: "bottom" },
+                            { name: "左", value: "left" },
+                            { name: "右", value: "right" }
+                          ]}
+                          radioChange={this.radioChange}
+                          labelNameStyle={{
+                            color: "rgba(0, 0, 0, 0.6)",
+                            fontFamily: "PingFang",
+                            marginRight: 34
+                          }}
+                        />
+                      </div>
+                    </Panel>
                   </Collapse>
                 </div>
                 {/* <div
@@ -1145,4 +1697,4 @@ class DiffExpTf extends Component {
     );
   }
 }
-export default DiffExpTf;
+export default InDel;

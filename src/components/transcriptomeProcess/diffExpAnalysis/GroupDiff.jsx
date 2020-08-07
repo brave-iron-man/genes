@@ -2889,7 +2889,27 @@ class GroupDiff extends Component {
                       marginLeft: 10
                     }}
                   />
-                  <MultiSelectComponent
+                  <div
+                    style={{
+                      marginTop: 20,
+                      marginLeft: 10,
+                      fontSize: 14,
+                      fontFamily: "PingFang",
+                      fontWeight: "bold",
+                      lineHeight: "18px"
+                    }}
+                  >
+                    显著性
+                  </div>
+                  {/* <div className="form-container">
+                    <SelectOwnComponent
+                      labelName="检验方法   "
+                    />
+                    <SelectOwnComponent
+                      labelName="差异结果"
+                    />
+                  </div>     */}
+                  {/* <MultiSelectComponent
                     labelName="显著性水平"
                     selectLeftValue={sigMethod}
                     selectLeftDisabled={true}
@@ -2899,6 +2919,20 @@ class GroupDiff extends Component {
                     selectRightArr={[]}
                     selectStyle={{ marginLeft: 26 }}
                     selectContainer={{ marginTop: 24, marginLeft: 10 }}
+                  /> */}
+                  <InputAddonComponent
+                    labelName="检验方法"
+                    inputValue={sigMethod}
+                    disabled={true}
+                    inputStyle={{ marginLeft: 40 }}
+                    inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
+                  />
+                  <InputAddonComponent
+                    labelName="水平数值"
+                    inputValue={sigLevel}
+                    disabled={true}
+                    inputStyle={{ marginLeft: 40 }}
+                    inputAddonStyle={{ marginLeft: 10, marginTop: 24 }}
                   />
                   <InputAddonComponent
                     labelName="差异倍数"

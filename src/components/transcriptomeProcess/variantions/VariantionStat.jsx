@@ -129,12 +129,12 @@ const plotDataObj = {
     percent: "20%"
   }
 };
-const plotData = [];
-const sampleObj = {};
-for (let key in plotDataObj) {
-  plotData.push([key, plotDataObj[key].num]);
-  sampleObj[key] = plotDataObj[key].percent;
-}
+// const plotData = [];
+// const sampleObj = {};
+// for (let key in plotDataObj) {
+//   plotData.push([key, plotDataObj[key].num]);
+//   sampleObj[key] = plotDataObj[key].percent;
+// }
 
 class FpkmDistribution extends Component {
   constructor(props) {
@@ -152,8 +152,10 @@ class FpkmDistribution extends Component {
       yAxisSet: {
         ...yAxisSet
       },
-      plotData,
-      sampleObj,
+      plotData: [],
+      sampleObj: {},
+      // plotData,
+      // sampleObj,
 
       activeKey: "1",
       isFold: false,
@@ -172,11 +174,51 @@ class FpkmDistribution extends Component {
   }
 
   componentDidMount() {
-    this.highchartsFn();
+    this.varStat();
   }
   componentWillUnmount() {
     removeColPickMethod();
   }
+
+  // 获取数据
+  varStat = () => {
+    handleFetchPostJson(api.var_stat, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          const plotData = [];
+          const sampleObj = {};
+          for (let key in data.res.plot_data) {
+            plotData.push([key, data.res.plot_data[key].num]);
+            sampleObj[key] = data.res.plot_data[key].percent;
+          }
+
+          let table = dataReorganization(data.res.table_data || []);
+          this.setState(
+            {
+              plotData,
+              sampleObj,
+              columns: table.columns,
+              originalData: table.data,
+              dataSource: table.data,
+              columns_backend: table.columns,
+              plainOptions: table.plainOptions,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              this.highchartsFn();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
 
   // 绘图方法
   highchartsFn = () => {

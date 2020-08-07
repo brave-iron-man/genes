@@ -1,25 +1,137 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
+import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-
+import {
+  ColpickComponent,
+  MultiCheckboxComponent,
+  SelectComponent,
+  IconFoldComponent
+} from "../../common/analysisCommon/FormComponent";
+import {
+  checkBoxChangeMethod,
+  searchMethod,
+  dataReorganization,
+  debounce,
+  removeColPickMethod
+} from "../../../utils/tableMethods";
+import { handleFetchPostJson } from "../../../request/request";
+import api from "../../../fetch/transcriptome";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
-class UTR extends Component {
+class ExonSeq extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1"
+      activeKey: "1",
+      columns_backend: [],
+      plainOptions: [],
+      originalData: [],
+      dataSource: [],
+      downloadOptions: [],
+      columns: [],
+      reSet: false,
+      loading: false,
+      searchValue: "",
+      isFold: false
     };
+    this.project_id =
+      store.getState().transcriptome.transcriptome_data &&
+      store.getState().transcriptome.transcriptome_data.project_id;
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.UTRFn();
+  }
 
+  // 获取数据
+  UTRFn = () => {
+    handleFetchPostJson(api.UTR, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let table_data = data.res.UTR_table.show_data || [];
+          let table = dataReorganization(table_data);
+          let downloadOptions = [
+            {
+              down_format: "UTR_result.xls",
+              down_url: data.res.UTR_table.down_link
+            }
+          ];
+          this.setState(
+            {
+              downloadOptions,
+              columns: table.columns,
+              originalData: table.data,
+              columns_backend: table.columns,
+              plainOptions: table.plainOptions,
+              dataSource: table.data,
+              loading: false,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    let arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+  };
   render() {
+    const {
+      plainOptions,
+      columns,
+      dataSource,
+      reSet,
+      loading,
+      activeKey,
+      isFold,
+      downloadOptions
+    } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -28,8 +140,8 @@ class UTR extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
-              <TabPane
+            <Tabs defaultActiveKey="firstTab">
+              {/* <TabPane
                 tab={
                   <span>
                     <IconFont
@@ -42,7 +154,7 @@ class UTR extends Component {
                 key="firstTab"
               >
                 <div className="project-overview"></div>
-              </TabPane>
+              </TabPane> */}
               <TabPane
                 tab={
                   <span>
@@ -55,11 +167,31 @@ class UTR extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="UTR优化分析"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    downloadOptions={downloadOptions}
+                    columns={columns}
+                    dataSource={dataSource}
+                    reSet={reSet}
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -74,7 +206,10 @@ class UTR extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview">
+                <div style={{ color: "#ccc", textAlign: "center" }}>
+                  暂无图表调整
+                </div>
+                {/* <div className="right-process-overview">
                   <div className="form-container"></div>
                 </div>
                 <div className="button-container">
@@ -84,11 +219,14 @@ class UTR extends Component {
                   >
                     运行
                   </div>
-                </div>
+                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
-                  <Collapse
+                  <div style={{ color: "#ccc", textAlign: "center" }}>
+                    暂无图表调整
+                  </div>
+                  {/* <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
                     expandIcon={({ isActive }) => (
@@ -133,7 +271,7 @@ class UTR extends Component {
                     >
                       <div className="chart-adjustment-detail"></div>
                     </Panel>
-                  </Collapse>
+                  </Collapse> */}
                 </div>
                 {/* <div
                   className="update-chart-container"
@@ -157,4 +295,4 @@ class UTR extends Component {
     );
   }
 }
-export default UTR;
+export default ExonSeq;

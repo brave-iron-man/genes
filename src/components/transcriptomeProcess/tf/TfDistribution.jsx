@@ -127,26 +127,26 @@ class TfDistribution extends Component {
         ...yAxisSet
       },
       barData: [
-        ["上海", 24.25],
-        ["卡拉奇", 23.5],
-        ["北京", 21.51],
-        ["德里", 16.78],
-        ["拉各斯", 16.06],
-        ["天津", 15.2],
-        ["伊斯坦布尔", 14.16],
-        ["东京", 13.51],
-        ["广州", 13.08],
-        ["孟买", 12.44],
-        ["莫斯科", 12.19],
-        ["圣保罗", 12.03],
-        ["深圳", 10.46],
-        ["雅加达", 10.07],
-        ["拉合尔", 10.05],
-        ["首尔", 9.99],
-        ["武汉", 9.78],
-        ["金沙萨", 9.73],
-        ["开罗", 9.27],
-        ["墨西哥", 8.87]
+        // ["上海", 24.25],
+        // ["卡拉奇", 23.5],
+        // ["北京", 21.51],
+        // ["德里", 16.78],
+        // ["拉各斯", 16.06],
+        // ["天津", 15.2],
+        // ["伊斯坦布尔", 14.16],
+        // ["东京", 13.51],
+        // ["广州", 13.08],
+        // ["孟买", 12.44],
+        // ["莫斯科", 12.19],
+        // ["圣保罗", 12.03],
+        // ["深圳", 10.46],
+        // ["雅加达", 10.07],
+        // ["拉合尔", 10.05],
+        // ["首尔", 9.99],
+        // ["武汉", 9.78],
+        // ["金沙萨", 9.73],
+        // ["开罗", 9.27],
+        // ["墨西哥", 8.87]
       ],
       activeKey: "1",
       searchValue: "",
@@ -165,11 +165,50 @@ class TfDistribution extends Component {
   }
 
   componentDidMount() {
-    this.highchartsBarFn();
+    this.tfFn();
   }
   componentWillUnmount() {
     removeColPickMethod();
   }
+
+  // 获取数据
+  tfFn = () => {
+    handleFetchPostJson(api.tf, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let table = dataReorganization(data.res.TF_table.show_data || []);
+          let downloadOptions = [
+            {
+              down_format: "all.TF.xls",
+              down_url: data.res.TF_table.down_link
+            }
+          ];
+          this.setState(
+            {
+              barData: data.res.json_file.plot_data,
+              downloadOptions,
+              columns: table.columns,
+              originalData: table.data,
+              dataSource: table.data,
+              columns_backend: table.columns,
+              plainOptions: table.plainOptions,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              this.highchartsBarFn();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
   // 绘图方法柱状图
   highchartsBarFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, barData } = this.state;
@@ -734,7 +773,8 @@ class TfDistribution extends Component {
       dataSource,
       loading,
       reSet,
-      isFold
+      isFold,
+      downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -792,9 +832,10 @@ class TfDistribution extends Component {
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     columns={columns}
+                    downloadOptions={downloadOptions}
                     dataSource={dataSource}
                     reSet={reSet}
-                    fileName="转录因子家族分布"
+                    // fileName="转录因子家族分布"
                   />
                   <TableComponent
                     columns={columns}

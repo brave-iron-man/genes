@@ -1,25 +1,147 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import { Tabs, Icon, Collapse, message, Tooltip } from "antd";
+import Zmage from "react-zmage";
+import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
+import TableComponent from "../../common/analysisCommon/TableComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-
+import {
+  checkBoxChangeMethod,
+  searchMethod,
+  dataReorganization,
+  debounce,
+  removeColPickMethod
+} from "../../../utils/tableMethods";
+import {
+  ColpickComponent,
+  MultiCheckboxComponent,
+  SelectComponent,
+  IconFoldComponent,
+  valueArr,
+  RadioWordwrap,
+  SelectIconColumnComponent,
+  SelectOwnComponent,
+  AlternativeScheme,
+  InputAddonComponent
+} from "../../common/analysisCommon/FormComponent";
+import { handleFetchPostJson } from "../../../request/request";
+import api from "../../../fetch/transcriptome";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  }
+];
 class ExonSeq extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1"
+      img_data: "",
+      activeKey: "1",
+      columns_backend: [],
+      plainOptions: [],
+      originalData: [],
+      dataSource: [],
+      columns: [],
+      reSet: false,
+      loading: false,
+      searchValue: "",
+      isFold: false
     };
+    this.project_id =
+      store.getState().transcriptome.transcriptome_data &&
+      store.getState().transcriptome.transcriptome_data.project_id;
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.exonDex();
+  }
 
+  // 获取数据
+  exonDex = () => {
+    handleFetchPostJson(api.exon_dex, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let table = dataReorganization(
+            data.res.example_table.show_data || []
+          );
+          let downloadOptions = [
+            {
+              down_format: "all.exonDEXSeq.tar.gz",
+              down_url: data.res.gz_file.down_link
+            }
+          ];
+          this.setState({
+            downloadOptions,
+            img_data: data.res.png.preview,
+            columns: table.columns,
+            originalData: table.data,
+            dataSource: table.data,
+            columns_backend: table.columns,
+            plainOptions: table.plainOptions,
+            downloadImg: data.res.png.down_link
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+  };
   render() {
+    const {
+      plainOptions,
+      columns,
+      dataSource,
+      reSet,
+      loading,
+      activeKey,
+      isFold,
+      downloadOptions,
+      img_data,
+      downloadImg
+    } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -41,7 +163,52 @@ class ExonSeq extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview"></div>
+                <div
+                  className="project-overview"
+                  style={{
+                    position: "relative",
+                    width: "100%",
+                    height: "100%"
+                  }}
+                >
+                  <Tooltip placement="bottom" title={"下载"}>
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                        display: "flex",
+                        width: 32,
+                        height: 32,
+                        justifyContent: "center",
+                        alignItems: "center",
+                        cursor: "pointer",
+                        borderRadius: 2,
+                        background: "rgb(240, 240, 240)"
+                      }}
+                      onClick={() => {
+                        if (!downloadImg) {
+                          message.error("图片不存在！");
+                          return;
+                        }
+                        location.href = downloadImg;
+                      }}
+                    >
+                      <IconFont icon="icon-download" />
+                    </div>
+                  </Tooltip>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      height: "calc(100% - 52px)",
+                      paddingTop: 52
+                    }}
+                  >
+                    <Zmage src={img_data} style={{ width: "80%" }} />
+                  </div>
+                </div>
               </TabPane>
               <TabPane
                 tab={
@@ -55,11 +222,31 @@ class ExonSeq extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview"></div>
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="外显子差异分析"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    downloadOptions={downloadOptions}
+                    columns={columns}
+                    dataSource={dataSource}
+                    reSet={reSet}
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -74,7 +261,10 @@ class ExonSeq extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview">
+                <div style={{ color: "#ccc", textAlign: "center" }}>
+                  暂无图表调整
+                </div>
+                {/* <div className="right-process-overview">
                   <div className="form-container"></div>
                 </div>
                 <div className="button-container">
@@ -84,11 +274,14 @@ class ExonSeq extends Component {
                   >
                     运行
                   </div>
-                </div>
+                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
-                  <Collapse
+                  <div style={{ color: "#ccc", textAlign: "center" }}>
+                    暂无图表调整
+                  </div>
+                  {/* <Collapse
                     bordered={false}
                     defaultActiveKey={[]}
                     expandIcon={({ isActive }) => (
@@ -133,7 +326,7 @@ class ExonSeq extends Component {
                     >
                       <div className="chart-adjustment-detail"></div>
                     </Panel>
-                  </Collapse>
+                  </Collapse> */}
                 </div>
                 {/* <div
                   className="update-chart-container"

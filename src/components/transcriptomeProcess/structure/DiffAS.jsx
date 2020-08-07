@@ -3,6 +3,7 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
+import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
 import { common_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
@@ -20,7 +21,10 @@ import {
   ColpickComponent,
   MultiCheckboxComponent,
   SelectComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  valueArr,
+  RadioWordwrap,
+  SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -30,8 +34,31 @@ import {
   removeColPickMethod
 } from "../../../utils/tableMethods";
 Exporting(Highcharts);
+Highcharts3D(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const flatArr = [
+  {
+    name: "A3SS",
+    type: "A3SSTable"
+  },
+  {
+    name: "A5SS",
+    type: "A5SSTable"
+  },
+  {
+    name: "MXE",
+    type: "MXETable"
+  },
+  {
+    name: "RI",
+    type: "RITable"
+  },
+  {
+    name: "SE",
+    type: "SETable"
+  }
+];
 const exportArr = [
   {
     value: "下载 png",
@@ -50,54 +77,29 @@ const exportArr = [
     type: "print"
   }
 ];
-const chartSet = {
-  chartBg: "#1890ff",
-  type: "v",
-  selected: [true, false],
-  checkedArr: [
-    {
-      txt: "添加网络线",
-      checked: false
-    },
-    {
-      txt: "显示数值",
-      checked: true
-    },
-    {
-      txt: "显示百分比",
-      checked: false
-    }
-  ],
-  add_grid: false,
-  numBool: true,
-  percent: false,
-  bar_padding: 0.1
+const legendPos = {
+  right: {
+    layout: "vertical",
+    align: "right",
+    verticalAlign: "middle"
+  },
+  top: {
+    layout: "horizontal",
+    align: "center",
+    verticalAlign: "top"
+  },
+  left: {
+    layout: "vertical",
+    align: "left",
+    verticalAlign: "middle"
+  },
+  bottom: {
+    layout: "horizontal",
+    align: "center",
+    verticalAlign: "bottom"
+  }
 };
-const themeSet = {
-  main_title: "",
-  main_title_color: "#000000",
-  main_title_size: "12",
-  main_title_font: "Arial"
-};
-const xAxisSet = {
-  x_title: "",
-  x_title_font: "Arial",
-  x_title_size: "12",
-  x_text_size: "12",
-  x_text_font: "Arial",
-  x_text_rotate: "0",
-  x_title_color: "#000000",
-  x_text_color: "#000000"
-};
-const yAxisSet = {
-  y_title: "",
-  y_title_font: "Arial",
-  y_title_size: "12",
-  y_text_size: "12",
-  y_text_font: "Arial",
-  y_title_color: "#000000",
-  y_text_color: "#000000"
-};
+
 const iconSelectedArr = [
   {
     icon: "icon-single_horizontal_histogram",
@@ -111,38 +113,66 @@ const iconSelectedArr = [
   }
 ];
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
-const chartStyle = {
-  0: "add_grid",
-  1: "numBool",
-  2: "percent"
+const chartSet = {
+  color_name: "first_color",
+  option3d: false,
+  inverted: false,
+  legendEnable: true,
+  label: true,
+  bar_padding: 0.1,
+  selected: [true, false],
+  checkedArr: [
+    {
+      txt: "添加网络线",
+      checked: true
+    },
+    {
+      txt: "显示数值",
+      checked: true
+    }
+  ]
 };
-const plotDataObj = {
-  "A/C": {
-    num: 15,
-    percent: "10%"
-  },
-  "A/G": {
-    num: 4428,
-    percent: "10%"
-  },
-  "A/T": {
-    num: 1558,
-    percent: "10%"
-  },
-  "A/N": {
-    num: 2055,
-    percent: "20%"
-  }
+const themeSet = {
+  main_title: "",
+  main_title_font: "Arial",
+  main_title_size: "14",
+  main_title_color: "#333333"
 };
-let plotData = [];
-for (let key in plotDataObj) {
-  plotData.push([key, plotDataObj[key].num]);
-}
-class FpkmDistribution extends Component {
+
+const xAxisSet = {
+  x_title: "",
+  x_title_font: "Arial",
+  x_title_size: "14",
+  x_text_size: "14",
+  x_text_font: "Arial",
+  x_text_rotate: "0",
+  x_title_color: "#666666",
+  x_text_color: "#666666"
+};
+
+const yAxisSet = {
+  y_title: "",
+  y_title_font: "Arial",
+  y_title_size: "14",
+  y_text_size: "14",
+  y_text_font: "Arial",
+  y_title_color: "#666666",
+  y_text_color: "#666666"
+};
+const legendSet = {
+  l_title: "",
+  l_title_font: "Arial",
+  l_title_size: "14",
+  l_text_size: "14",
+  l_text_font: "Arial",
+  l_title_color: "#666666",
+  l_text_color: "#666666",
+  position: "right"
+};
+class InDel extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1",
       chartSet: {
         ...JSON.parse(JSON.stringify(chartSet))
       },
@@ -155,8 +185,26 @@ class FpkmDistribution extends Component {
       yAxisSet: {
         ...yAxisSet
       },
-      plotData,
+      legendSet: {
+        ...legendSet
+      },
 
+      categories: [],
+      plotData: [],
+      // categories: ["S1", "S2", "S3", "S4", "S5"],
+      // plotData: [
+      //   {
+      //     name: "Hete",
+      //     data: [321, 348, 321, 348, 335]
+      //   },
+      //   {
+      //     name: "Homo",
+      //     data: [321, 348, 321, 348, 335]
+      //   }
+      // ],
+      compareGroup: [],
+
+      activeKey: "1",
       columns_backend: [],
       plainOptions: [],
       originalData: [],
@@ -173,14 +221,101 @@ class FpkmDistribution extends Component {
   }
 
   componentDidMount() {
-    this.highchartsFn();
+    this.diffASFn();
   }
+
   componentWillUnmount() {
     removeColPickMethod();
   }
+
+  // 差异可变剪切分析
+  diffASFn = () => {
+    handleFetchPostJson(api.diffAS, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let compareGroup = Object.keys(data.res.plot_data);
+          this.setState(
+            {
+              compareGroup,
+              selectValue: compareGroup[0],
+              plotDataObj: data.res.plot_data,
+              plotData: data.res.plot_data[compareGroup[0]],
+              categories: data.res.categories
+            },
+            () => {
+              this.highchartsFn();
+            }
+          );
+          this.diffASTable({
+            project_id: this.project_id,
+            compare_group: compareGroup[0]
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 差异可变剪切分析表格数据获取
+  diffASTable = params => {
+    handleFetchPostJson(api.diffAS_table, params)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let A3SSTable = dataReorganization(data.res.A3SS.show_data || []);
+          let A5SSTable = dataReorganization(data.res.A5SS.show_data || []);
+          let MXETable = dataReorganization(data.res.MXE.show_data || []);
+          let RITable = dataReorganization(data.res.RI.show_data || []);
+          let SETable = dataReorganization(data.res.SE.show_data || []);
+          let downloadOptions = [];
+          for (let key in data.res) {
+            downloadOptions.push({
+              down_format: `${key}.xls`,
+              down_url: data.res[key].down_link
+            });
+          }
+
+          this.setState(
+            {
+              A3SSTable,
+              A5SSTable,
+              MXETable,
+              RITable,
+              SETable,
+              downloadOptions,
+              columns: A3SSTable.columns,
+              originalData: A3SSTable.data,
+              dataSource: A3SSTable.data,
+              columns_backend: A3SSTable.columns,
+              plainOptions: A3SSTable.plainOptions,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
   // 绘图方法
   highchartsFn = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      categories,
+      plotData
+    } = this.state;
     Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -197,11 +332,12 @@ class FpkmDistribution extends Component {
           verticalAlign: "middle"
         });
     };
-    this.chartInstance = Highcharts.chart("highcharts-distribution", {
+    this.chartInstance = Highcharts.chart("highcharts-bar", {
       chart: {
         type: "column",
-        inverted: chartSet.type === "v" ? false : true
+        inverted: chartSet.inverted
       },
+      colors: valueArr[chartSet.color_name],
       credits: {
         enabled: false
       },
@@ -214,13 +350,38 @@ class FpkmDistribution extends Component {
         }
       },
       legend: {
-        enabled: false
+        enabled: true,
+        ...legendPos[legendSet.position],
+        title: {
+          text: legendSet.l_title,
+          style: {
+            color: legendSet.l_title_color,
+            fontSize: legendSet.l_title_size + "px",
+            fontFamily: legendSet.l_title_font
+          }
+        },
+        itemStyle: {
+          color: legendSet.l_text_color,
+          fontSize: legendSet.l_text_size + "px",
+          fontFamily: legendSet.l_text_font
+        },
+        navigation: {
+          activeColor: "#3E576F",
+          animation: true,
+          arrowSize: 12,
+          inactiveColor: "#CCC",
+          style: {
+            fontWeight: "bold",
+            color: "#333",
+            fontSize: "12px"
+          }
+        }
       },
       exporting: {
         enabled: false
       },
       xAxis: {
-        type: "category",
+        categories: categories,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -238,7 +399,7 @@ class FpkmDistribution extends Component {
           }
         },
         lineWidth: 1,
-        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        gridLineWidth: chartSet.checkedArr[0].checked,
         tickWidth: 1,
         lineColor: "#666",
         tickColor: "#666"
@@ -263,50 +424,31 @@ class FpkmDistribution extends Component {
           }
         },
         lineWidth: 1,
-        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        gridLineWidth: chartSet.checkedArr[0].checked,
         minorGridLineWidth: 0,
         tickWidth: 1,
         lineColor: "#666",
         tickColor: "#666"
       },
-      tooltip: {
-        formatter: function() {
-          return `<span>
-          <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
-          <br />
-          <span>Y: </span><span>${this.point.y}</span>
-        </span>`;
-        }
-        // headerFormat:
-        //   '<span style="font-size: 14px; font-weight: bold">{point.key}</span><br/>',
-        // pointFormat: '<b style="font-weight: normal">{point.y}</b>'
-      },
+      // tooltip: {
+      //   formatter: function() {
+      //     return `<span>
+      //   <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
+      //   <br />
+      //   <span>Y: </span><span>${this.point.y}</span>
+      // </span>`;
+      //   }
+      // },
       plotOptions: {
-        // column: {
-        //   colorByPoint: true
-        // },
         series: {
-          // pointWidth: 20,
-          color: chartSet.chartBg,
           pointPadding: chartSet.bar_padding,
           groupPadding: 0,
           dataLabels: {
-            enabled: true,
-            formatter: function() {
-              return `<span> 
-             ${chartSet.numBool ? this.y : ""}
-              <br/>
-              ${chartSet.percent ? plotDataObj[this.key].percent : ""}
-              </span>`;
-            }
+            enabled: chartSet.checkedArr[1].checked
           }
         }
       },
-      series: [
-        {
-          data: plotData
-        }
-      ],
+      series: plotData,
       noData: {
         style: {
           fontWeight: "bold",
@@ -314,6 +456,38 @@ class FpkmDistribution extends Component {
           color: "#303030"
         }
       }
+    });
+  };
+
+  selectListChange = value => {
+    const { plotDataObj } = this.state;
+    this.setState(
+      {
+        chartSet: {
+          ...JSON.parse(JSON.stringify(chartSet))
+        },
+        themeSet: {
+          ...themeSet
+        },
+        xAxisSet: {
+          ...xAxisSet
+        },
+        yAxisSet: {
+          ...yAxisSet
+        },
+        legendSet: {
+          ...legendSet
+        },
+        selectValue: value,
+        plotData: plotDataObj[value]
+      },
+      () => {
+        this.highchartsFn();
+      }
+    );
+    this.diffASTable({
+      project_id: this.project_id,
+      compare_group: value
     });
   };
 
@@ -389,13 +563,32 @@ class FpkmDistribution extends Component {
         );
       });
     }
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-legendSet-title",
+          "legendSet",
+          "l_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legendSet-text",
+          "legendSet",
+          "l_text_color"
+        );
+      });
+    }
   };
   bindColpickMethods = (type, obj_name, name) => {
-    let _this = this;
-    let colors = {};
     let params = {};
     const obj = this.state;
-    const { chartSet, themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      plotData
+    } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -441,7 +634,7 @@ class FpkmDistribution extends Component {
                     }
                   }
                 };
-        } else {
+        } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
           params =
             name === "y_title_color"
@@ -463,16 +656,38 @@ class FpkmDistribution extends Component {
                     }
                   }
                 };
+        } else {
+          params =
+            name === "l_title_color"
+              ? {
+                  legend: {
+                    title: {
+                      style: {
+                        color: `#${hex}`
+                      }
+                    }
+                  }
+                }
+              : {
+                  legend: {
+                    itemStyle: {
+                      color: `#${hex}`
+                    }
+                  }
+                };
         }
         $(el).colpickHide();
-        if (!plotData.length) return;
         this.setState({
           chartSet,
           themeSet,
           xAxisSet,
-          yAxisSet
+          yAxisSet,
+          legendSet
         });
-        _this.chartInstance.update(params);
+
+        if (plotData.length) {
+          this.chartInstance.update(params);
+        }
       }
     });
   };
@@ -484,55 +699,49 @@ class FpkmDistribution extends Component {
       chartSet.selected[i] = false;
     }
     chartSet.selected[index] = true;
-    chartSet.type = index ? "h" : "v";
+    chartSet.inverted = index ? true : false;
     this.setState({
       chartSet
     });
-    if (!plotData.length) return;
-    this.chartInstance.update({
-      chart: {
-        inverted: index ? true : false
-      }
-    });
+    if (plotData.length) {
+      this.chartInstance.update({
+        chart: {
+          inverted: chartSet.inverted
+        }
+      });
+    }
   };
 
   // 图表样式
   checkboxChartChange = (value, index) => {
     let params = {};
     const { chartSet, plotData } = this.state;
-    if (!plotData.length) return;
-    chartSet[chartStyle[index]] = value;
     chartSet.checkedArr[index].checked = value;
-    if (index) {
-      params = {
-        plotOptions: {
-          series: {
-            dataLabels: {
-              formatter: function() {
-                return `<tspan> 
-                  ${chartSet.numBool ? this.y : ""}
-                  <br/>
-                  ${chartSet.percent ? plotDataObj[this.key].percent : ""}
-                </tspan>`;
+    params = index
+      ? {
+          plotOptions: {
+            series: {
+              dataLabels: {
+                enabled: value
               }
             }
           }
         }
-      };
-    } else {
-      params = {
-        xAxis: {
-          gridLineWidth: value ? 1 : 0
-        },
-        yAxis: {
-          gridLineWidth: value ? 1 : 0
-        }
-      };
-    }
+      : {
+          xAxis: {
+            gridLineWidth: value ? 1 : 0
+          },
+          yAxis: {
+            gridLineWidth: value ? 1 : 0
+          }
+        };
+
     this.setState({
       chartSet
     });
-    this.chartInstance.update(params);
+    if (plotData.length) {
+      this.chartInstance.update(params);
+    }
   };
 
   selectChartChange = (value, obj_name, name) => {
@@ -540,13 +749,19 @@ class FpkmDistribution extends Component {
     const { chartSet, xAxisSet, plotData } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
-      params = {
-        plotOptions: {
-          series: {
-            pointPadding: value
+      if (name === "color_name") {
+        params = {
+          colors: valueArr[value]
+        };
+      } else {
+        params = {
+          plotOptions: {
+            series: {
+              pointPadding: value
+            }
           }
-        }
-      };
+        };
+      }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
       params = {
@@ -561,12 +776,13 @@ class FpkmDistribution extends Component {
       chartSet,
       xAxisSet
     });
-    if (!plotData.length) return;
-    this.chartInstance.update(params);
+    if (plotData.length) {
+      this.chartInstance.update(params);
+    }
   };
   inputChartChange = (value, obj_name, name) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       params = {
@@ -583,10 +799,19 @@ class FpkmDistribution extends Component {
           }
         }
       };
-    } else {
+    } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
       params = {
         yAxis: {
+          title: {
+            text: value
+          }
+        }
+      };
+    } else {
+      legendSet[name] = value;
+      params = {
+        legend: {
           title: {
             text: value
           }
@@ -596,15 +821,17 @@ class FpkmDistribution extends Component {
     this.setState({
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      legendSet
     });
-    if (!plotData.length) return;
-    this.chartInstance.update(params);
+    if (plotData.length) {
+      this.chartInstance.update(params);
+    }
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet, plotData } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet["main_title_font"] = value)
@@ -649,7 +876,7 @@ class FpkmDistribution extends Component {
                 }
               }
             };
-    } else {
+    } else if (obj_name === "yAxisSet") {
       style === "title"
         ? type === "font"
           ? (yAxisSet["y_title_font"] = value)
@@ -681,14 +908,73 @@ class FpkmDistribution extends Component {
                 }
               }
             };
+    } else {
+      style === "title"
+        ? type === "font"
+          ? (legendSet["l_title_font"] = value)
+          : (legendSet["l_title_size"] = value)
+        : style === "tag"
+        ? type === "font"
+          ? (legendSet["l_text_font"] = value)
+          : (legendSet["l_text_size"] = value)
+        : "";
+      params =
+        style === "title"
+          ? {
+              legend: {
+                title: {
+                  style: {
+                    [type === "font" ? "fontFamily" : "fontSize"]:
+                      value + (type === "font" ? "" : "px")
+                  }
+                }
+              }
+            }
+          : {
+              legend: {
+                itemStyle: {
+                  [type === "font" ? "fontFamily" : "fontSize"]:
+                    value + (type === "font" ? "" : "px")
+                }
+              }
+            };
     }
     this.setState({
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      legendSet
     });
-    if (!plotData.length) return;
-    this.chartInstance.update(params);
+    if (plotData.length) {
+      this.chartInstance.update(params);
+    }
+  };
+
+  radioChange = params => {
+    let updateObj = {};
+    const { chartSet, legendSet, plotData } = this.state;
+    if (params.type === "legendEnable") {
+      chartSet[params.type] = params.value;
+      updateObj = {
+        legend: {
+          enabled: params.value
+        }
+      };
+    } else {
+      legendSet[params.type] = params.value;
+      updateObj = {
+        legend: {
+          ...legendPos[params.value]
+        }
+      };
+    }
+    this.setState({
+      chartSet,
+      legendSet
+    });
+    if (plotData.length) {
+      this.chartInstance.update(updateObj);
+    }
   };
 
   // 绘图导出或打印文件
@@ -708,7 +994,7 @@ class FpkmDistribution extends Component {
       const height = svg.clientHeight;
       downloadImg(
         svg,
-        "表达量区间统计",
+        "SNP",
         type,
         width,
         height,
@@ -719,6 +1005,7 @@ class FpkmDistribution extends Component {
   };
 
   resizeChange = () => {
+    const { plotData } = this.state;
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
@@ -729,7 +1016,9 @@ class FpkmDistribution extends Component {
             height: clientHeight * 0.8
           },
           () => {
-            this.highchartsFn();
+            if (plotData.length) {
+              this.highchartsFn();
+            }
           }
         );
       }
@@ -746,21 +1035,24 @@ class FpkmDistribution extends Component {
       }
     );
   };
+
   render() {
     const {
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
+      legendSet,
       plainOptions,
       columns,
       dataSource,
       reSet,
       loading,
       activeKey,
-      sampleList,
       selectValue,
-      isFold
+      isFold,
+      downloadOptions,
+      compareGroup
     } = this.state;
     return (
       <div className="analysis-container">
@@ -794,11 +1086,22 @@ class FpkmDistribution extends Component {
                     overflow: "auto"
                   }}
                 >
+                  <div style={{ marginBottom: 20 }}>
+                    <SampleListSelect
+                      {...{
+                        selectValue,
+                        selectList: compareGroup,
+                        selectListChange: this.selectListChange,
+                        exportFile: this.exportFile,
+                        exportArr
+                      }}
+                    />
+                  </div>
                   <div
-                    id="highcharts-distribution"
+                    id="highcharts-bar"
                     style={{
                       width: "auto",
-                      // height: "calc(100% - 52px)",
+                      height: "calc(100% - 52px)",
                       paddingBottom: 20
                     }}
                   ></div>
@@ -822,11 +1125,10 @@ class FpkmDistribution extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
+                    downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    fileName="差异可变剪切分析"
                   />
                   <TableComponent
                     columns={columns}
@@ -862,11 +1164,8 @@ class FpkmDistribution extends Component {
                 {/* <div className="right-process-overview">
                   <div className="form-container"></div>
                 </div>
-                <div
-                  className="button-container"
-                >
-
-                <div
+                <div className="button-container">
+                  <div
                     className="form-content-button"
                     // onClick={this.submitClick}
                   >
@@ -891,18 +1190,21 @@ class FpkmDistribution extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <ColpickComponent
-                            label_name="图表颜色"
-                            bg_color={chartSet.chartBg}
-                            color_button="color-button-chartSet-type"
+                          <SelectIconColumnComponent
+                            value={chartSet.color_name}
+                            labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name"
+                              )
+                            }
                           />
-                          <div
-                            className="form-details"
-                            style={{ paddingTop: 10, paddingBottom: 10 }}
-                          >
+                          <div className="form-details">
                             <span
                               className="form-label"
-                              style={{ position: "relative", top: -5 }}
+                              style={{ verticalAlign: "super" }}
                             >
                               图表类型
                             </span>
@@ -920,9 +1222,11 @@ class FpkmDistribution extends Component {
                             checkboxChartChange={this.checkboxChartChange}
                             checkedContainer={{ marginTop: 8 }}
                             checkedStyle={{ marginLeft: 34 }}
-                            checkboxStyle={{ marginBottom: 8, marginRight: 5 }}
+                            checkboxStyle={{
+                              marginBottom: 8,
+                              marginRight: 5
+                            }}
                           />
-
                           <div style={{ marginTop: 5 }}>
                             <SelectComponent
                               selectOptionsArr={barPaddingArr}
@@ -1066,8 +1370,85 @@ class FpkmDistribution extends Component {
                         />
                       </div>
                     </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          isValue={true}
+                          inputValue={legendSet.l_title}
+                          bg_color={legendSet.l_title_color}
+                          color_button={"color-button-legendSet-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "legendSet", "l_title")
+                          }
+                          fontsizeValue={legendSet.l_title_size}
+                          fontValue={legendSet.l_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.l_text_color}
+                          color_button={"color-button-legendSet-text"}
+                          type="tag"
+                          rotateValue={legendSet.l_text_rotate}
+                          fontsizeValue={legendSet.l_text_size}
+                          fontValue={legendSet.l_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                        <RadioWordwrap
+                          labelName="图注位置"
+                          type="position"
+                          value={legendSet.position}
+                          radioArr={[
+                            { name: "上", value: "top" },
+                            { name: "下", value: "bottom" },
+                            { name: "左", value: "left" },
+                            { name: "右", value: "right" }
+                          ]}
+                          radioChange={this.radioChange}
+                          labelNameStyle={{
+                            color: "rgba(0, 0, 0, 0.6)",
+                            fontFamily: "PingFang",
+                            marginRight: 34
+                          }}
+                        />
+                      </div>
+                    </Panel>
                   </Collapse>
                 </div>
+                {/* <div
+                  className="update-chart-container"
+                  style={{ paddingBottom: "10px" }}
+                >
+                  {drawing ? (
+                    <div className="button-element">
+                      <Icon type="loading" /> 更新中
+                    </div>
+                  ) : (
+                    <div className="button-element" onClick={this.updateChart}>
+                      更新绘图
+                    </div>
+                  )}
+                </div> */}
               </TabPane>
             </Tabs>
           </div>
@@ -1076,4 +1457,4 @@ class FpkmDistribution extends Component {
     );
   }
 }
-export default FpkmDistribution;
+export default InDel;

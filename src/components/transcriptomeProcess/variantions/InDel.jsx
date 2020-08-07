@@ -167,16 +167,17 @@ class InDel extends Component {
         ...legendSet
       },
 
-      categories: ["S1", "S2", "S3", "S4", "S5"],
+      categories: [],
+      // categories: ["S1", "S2", "S3", "S4", "S5"],
       plotData: [
-        {
-          name: "Hete",
-          data: [321, 348, 321, 348, 335]
-        },
-        {
-          name: "Homo",
-          data: [321, 348, 321, 348, 335]
-        }
+        // {
+        //   name: "Hete",
+        //   data: [321, 348, 321, 348, 335]
+        // },
+        // {
+        //   name: "Homo",
+        //   data: [321, 348, 321, 348, 335]
+        // }
       ],
 
       activeKey: "1",
@@ -196,13 +197,52 @@ class InDel extends Component {
   }
 
   componentDidMount() {
-    this.highchartsFn();
+    this.indelFn();
   }
 
   componentWillUnmount() {
     removeColPickMethod();
   }
 
+  // 获取数据
+  indelFn = () => {
+    handleFetchPostJson(api.indel, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let table = dataReorganization(data.res.indel_table.show_data || []);
+          let downloadOptions = [
+            {
+              down_format: "indel.xls",
+              down_url: data.res.indel_table.down_link
+            }
+          ];
+          this.setState(
+            {
+              plotData: data.res.json_file.plot_data.type_plot,
+              categories: data.res.json_file.plot_data.categories,
+              downloadOptions,
+              columns: table.columns,
+              originalData: table.data,
+              dataSource: table.data,
+              columns_backend: table.columns,
+              plainOptions: table.plainOptions,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              this.highchartsFn();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
   // 绘图方法
   highchartsFn = () => {
     const {
@@ -918,7 +958,8 @@ class InDel extends Component {
       selectValue,
       isFold,
       activeTab,
-      plotData
+      plotData,
+      downloadOptions
     } = this.state;
     return (
       <div className="analysis-container">
@@ -981,11 +1022,11 @@ class InDel extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
+                    downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    fileName="变异检测"
+                    // fileName="变异检测"
                   />
                   <TableComponent
                     columns={columns}
