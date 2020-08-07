@@ -936,7 +936,10 @@ class KeggEnrichment extends Component {
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
-        gridLineWidth: chartSet.add_grid ? 1 : 0
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
       },
       yAxis: {
         min: 0,
@@ -957,7 +960,10 @@ class KeggEnrichment extends Component {
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
-        gridLineWidth: chartSet.add_grid ? 1 : 0
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
       },
       plotOptions: {
         column: {
