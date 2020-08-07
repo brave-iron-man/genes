@@ -13,27 +13,11 @@ import {
 } from "../../../utils/tableMethods";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import { handleFetchPostJson } from "../../../request/request";
 import store from "../../../redux/config/Store";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const long_chapter = "1_rawDataQC/1.2_cleanSummary";
-const chapter = "cleanSummary";
-const exportArr = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 pdf",
-    type: "pdf"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
-  }
-];
 
 class MapSummary extends Component {
   constructor(props) {
@@ -43,9 +27,6 @@ class MapSummary extends Component {
       project_id:
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
-      recordValue: "origin",
-      newPlan: true,
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -58,7 +39,42 @@ class MapSummary extends Component {
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.getPlotData();
+  }
+
+  getPlotData = () => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson("trans/map_summary/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const table_data = res.data.res.show_data || [];
+        const originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            xls_url: res.data.res.down_link || "",
+            loading: false,
+            reSet: true,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   searchChangeDebounce = debounce(value => {
     this.searchChange(value);
@@ -88,14 +104,7 @@ class MapSummary extends Component {
   };
 
   render() {
-    const {
-      newPlan,
-      recordValue,
-      plainOptions,
-      dataSource,
-      columns,
-      loading
-    } = this.state;
+    const { plainOptions, dataSource, columns, loading } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -117,26 +126,6 @@ class MapSummary extends Component {
                 }
                 key="secondTab"
               >
-                <div style={{ marginBottom: "15px" }} className="picrust2">
-                  <AnalysisRecordComponent
-                    {...{
-                      refresh: false,
-                      spinTime: 1000,
-                      long_chapter: long_chapter,
-                      chapter: chapter,
-                      newPlan: newPlan,
-                      recordValue: recordValue,
-                      project_id: this.state.project_id,
-                      recordSelect: this.recordSelect,
-                      exportFile: this.exportFile,
-                      exportArr: exportArr,
-                      rename: false,
-                      qzv: false,
-                      isDelete: true
-                    }}
-                  />
-                </div>
-
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="对比结果统计表"

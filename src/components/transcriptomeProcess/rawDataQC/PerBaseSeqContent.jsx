@@ -1,38 +1,23 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin, Select } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import Highcharts from "highcharts";
-import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { common_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import {
-  removeColPickMethod,
-  checkBoxChangeMethod,
-  searchMethod,
-  debounce,
-  dataReorganization,
-  renderOptionMethod
-} from "../../../utils/tableMethods";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
+import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
-  InputAnalysisComponent,
-  ColpickComponent,
-  RadioAnalysisComponent,
-  SelectAnalysisComponent,
   IconFoldComponent,
   SelectComponent,
-  valueArr
+  valueArr,
+  SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import { handleFetchPostJson } from "../../../request/request";
-import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
 import $ from "jquery";
-Exporting(Highcharts);
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -97,9 +82,6 @@ const lineShapeArr = [
   }
 ];
 
-const long_chapter = "1_rawDataQC/1.4_perBaseSeqContent";
-const chapter = "perBaseSeqContent";
-
 class PerBaseSeqContent extends Component {
   constructor(props) {
     super(props);
@@ -110,6 +92,7 @@ class PerBaseSeqContent extends Component {
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
       chartSet: {
+        color_name: "first_color",
         add_grid: true,
         number: false,
         line_width: 2.0,
@@ -141,22 +124,73 @@ class PerBaseSeqContent extends Component {
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
-
+      legendSet: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: "12",
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: "12",
+        legend_text_color: "#000000"
+      },
       width: 0,
       height: 0,
       isFold: false,
-
-      updateing: false,
-      recordValue: "origin",
-      newPlan: true,
-      treat: "",
-      refresh: true
+      selectValue: "",
+      selectArr: [],
+      line_arr: {},
+      series: [],
+      categories: [],
+      plot_data: []
     };
   }
 
   componentDidMount() {
-    this.resizeChange();
+    window.addEventListener("resize", this.resizeChange);
+    this.getPlotData();
   }
+
+  getPlotData = () => {
+    handleFetchPostJson("trans/base_content/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const plot_data = res.data.res.plot_data,
+          categories = res.data.res.plot_data.categories,
+          line_arr = res.data.res.plot_data.line;
+        this.setState(
+          {
+            line_arr: line_arr,
+            selectArr: Object.keys(line_arr),
+            selectValue: Object.keys(line_arr)[0],
+            series: line_arr[Object.keys(line_arr)[0]],
+            categories: categories,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  groupSelectMethod = value => {
+    const line_arr = this.state.line_arr;
+    this.setState(
+      {
+        selectValue: value,
+        series: line_arr[value]
+      },
+      () => {
+        this.diffStatsCharts.update({
+          series: line_arr[value]
+        });
+      }
+    );
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content-trend");
@@ -165,7 +199,7 @@ class PerBaseSeqContent extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
+            width: clientWidth * 0.95,
             height: clientHeight * 0.78
           },
           () => {
@@ -184,13 +218,21 @@ class PerBaseSeqContent extends Component {
   };
 
   drawTrend = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      categories,
+      series
+    } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"
       },
-      colors: [chartSet.line_color],
       credits: { enabled: false },
+      colors: valueArr[chartSet.color_name],
       exporting: {
         enabled: false
       },
@@ -203,20 +245,7 @@ class PerBaseSeqContent extends Component {
         }
       },
       xAxis: {
-        categories: [
-          "Col_0AB_1",
-          "Col_0AB_2",
-          "Col_0AB_3",
-          "Col_0Mock_1",
-          "Col_0Mock_2",
-          "Col_0Mock_3",
-          "wrky33AB_1",
-          "wrky33AB_2",
-          "wrky33AB_3",
-          "wrky33Mock_1",
-          "wrky33Mock_2",
-          "wrky33Mock_3"
-        ],
+        categories: categories,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -235,7 +264,10 @@ class PerBaseSeqContent extends Component {
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
-        gridLineWidth: chartSet.add_grid ? 1 : 0
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
       },
       yAxis: {
         title: {
@@ -255,7 +287,10 @@ class PerBaseSeqContent extends Component {
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
-        gridLineWidth: chartSet.add_grid ? 1 : 0
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
       },
       plotOptions: {
         line: {
@@ -275,27 +310,30 @@ class PerBaseSeqContent extends Component {
         }
       },
       legend: {
-        enabled: false
-      },
-      series: [
-        {
-          name: "clust1",
-          data: [
-            -0.5647842390092067,
-            -0.9415309012059658,
-            -0.7656711466017336,
-            0.8389681239269722,
-            0.7467178772334412,
-            0.757210938345504,
-            -0.516522587839458,
-            -0.692343234765336,
-            -0.628314178802859,
-            0.7051969653401727,
-            0.5250893537101535,
-            0.5359830296683007
-          ]
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "top",
+        x: -40,
+        y: 50,
+        symbolHeight: 10,
+        symbolRadius: 0,
+        itemMarginBottom: 3,
+        floating: false,
+        title: {
+          text: legendSet.legend_title,
+          style: {
+            color: legendSet.legend_title_color,
+            fontSize: legendSet.legend_title_size,
+            fontFamily: legendSet.legend_title_font
+          }
+        },
+        itemStyle: {
+          color: legendSet.legend_text_color,
+          fontSize: legendSet.legend_text_size,
+          fontFamily: legendSet.legend_text_font
         }
-      ]
+      },
+      series: series
     });
   };
 
@@ -337,13 +375,15 @@ class PerBaseSeqContent extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-    } else {
+    } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
+    } else {
+      legendSet[name] = value;
     }
     this.diffStatsCharts.update({
       title: {
@@ -358,12 +398,17 @@ class PerBaseSeqContent extends Component {
         title: {
           text: yAxisSet.y_title
         }
+      },
+      legend: {
+        title: {
+          text: legendSet.legend_title
+        }
       }
     });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       if (style === "title") {
         if (type === "font") {
@@ -392,7 +437,7 @@ class PerBaseSeqContent extends Component {
           xAxisSet["x_text_size"] = value;
         }
       }
-    } else {
+    } else if (obj_name === "yAxisSet") {
       if (style === "title") {
         if (type === "font") {
           yAxisSet["y_title_font"] = value;
@@ -404,6 +449,20 @@ class PerBaseSeqContent extends Component {
           yAxisSet["y_text_font"] = value;
         } else {
           yAxisSet["y_text_size"] = value;
+        }
+      }
+    } else {
+      if (style === "title") {
+        if (type === "font") {
+          legendSet["legend_title_font"] = value;
+        } else {
+          legendSet["legend_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          legendSet["legend_text_font"] = value;
+        } else {
+          legendSet["legend_text_size"] = value;
         }
       }
     }
@@ -442,30 +501,41 @@ class PerBaseSeqContent extends Component {
             fontFamily: yAxisSet.y_text_font
           }
         }
+      },
+      legend: {
+        title: {
+          style: {
+            fontSize: legendSet.legend_title_size,
+            fontFamily: legendSet.legend_title_font
+          }
+        },
+        itemStyle: {
+          fontSize: legendSet.legend_text_size,
+          fontFamily: legendSet.legend_text_font
+        }
       }
     });
   };
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
-        if (obj_name === "chartSet") {
-          chartSet[name] = `#${hex}`;
-        } else if (obj_name === "themeSet") {
+        if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
         } else if (obj_name === "xAxisSet") {
           xAxisSet[name] = `#${hex}`;
-        } else {
+        } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
+        } else {
+          legendSet[name] = `#${hex}`;
         }
 
         this.diffStatsCharts.update({
-          colors: [chartSet.line_color],
           title: {
             style: {
               color: themeSet.main_title_color
@@ -494,14 +564,24 @@ class PerBaseSeqContent extends Component {
                 color: yAxisSet.y_text_color
               }
             }
+          },
+          legend: {
+            title: {
+              style: {
+                color: legendSet.legend_title_color
+              }
+            },
+            itemStyle: {
+              color: legendSet.legend_text_color
+            }
           }
         });
 
         this.setState({
-          cahrtSet: chartSet,
           themeSet: themeSet,
           xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet
+          yAxisSet: yAxisSet,
+          legendSet: legendSet
         });
         $(el).colpickHide();
       }
@@ -546,12 +626,17 @@ class PerBaseSeqContent extends Component {
         );
       });
     }
-    if (key.includes("chartSet")) {
+    if (key.includes("legendSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-chartSet",
-          "chartSet",
-          "line_color"
+          "#color-button-legend-title",
+          "legendSet",
+          "legend_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "legend_text_color"
         );
       });
     }
@@ -574,7 +659,7 @@ class PerBaseSeqContent extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "趋势分析",
+      prefix: "碱基含量分布",
       type: type,
       size: [width, height]
     })
@@ -593,15 +678,14 @@ class PerBaseSeqContent extends Component {
     const {
       width,
       height,
-      newPlan,
-      recordValue,
-      refresh,
       isSpin,
-
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      legendSet,
+      selectValue,
+      selectArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -624,31 +708,14 @@ class PerBaseSeqContent extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px", position: "relative" }}>
-                  <AnalysisRecordComponent
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponentNot
                     {...{
-                      refresh: refresh,
-                      spinTime: 1000,
-                      long_chapter: long_chapter,
-                      chapter: chapter,
-                      newPlan: newPlan,
-                      recordValue: recordValue,
-                      project_id: this.state.project_id,
-                      recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
                       exportArr: exportArr,
-                      rename: false,
-                      qzv: false,
-                      reload: () => {
-                        // this.sequence(
-                        //   {
-                        //     project_id: this.state.project_id,
-                        //     record:
-                        //       recordValue === "origin" ? null : recordValue
-                        //   },
-                        //   "reload"
-                        // );
-                      }
+                      selectValue: selectValue,
+                      groupSelectMethod: this.groupSelectMethod,
+                      selectArr: selectArr
                     }}
                   />
                 </div>
@@ -713,10 +780,16 @@ class PerBaseSeqContent extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <ColpickComponent
-                            bg_color={chartSet.line_color}
-                            color_button={"color-button-chartSet"}
-                            label_name="图表颜色"
+                          <SelectIconColumnComponent
+                            value={chartSet.color_name}
+                            labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name"
+                              )
+                            }
                           />
 
                           <div className="form-details">
@@ -882,6 +955,53 @@ class PerBaseSeqContent extends Component {
                               value,
                               type,
                               "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={legendSet.legend_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title"
+                            )
+                          }
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.legend_text_color}
+                          color_button={"color-button-legend-text"}
+                          type="tag"
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
                               "tag"
                             );
                           }}

@@ -1,12 +1,10 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import Highcharts from "highcharts";
-import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectIconColumnComponent,
-  SelectComponent,
   IconFoldComponent,
   valueArr,
   SelectAnalysisComponent,
@@ -31,7 +29,6 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import store from "../../../redux/config/Store";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
 import $ from "jquery";
-Exporting(Highcharts);
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -274,7 +271,10 @@ class DiffStats extends Component {
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
-        gridLineWidth: chartSet.add_grid ? 1 : 0
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
       },
       yAxis: {
         min: 0,
@@ -295,21 +295,13 @@ class DiffStats extends Component {
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
-        gridLineWidth: chartSet.add_grid ? 1 : 0
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
       },
       plotOptions: {
         column: {
-          dataLabels: {
-            enabled: chartSet.number,
-            style: {
-              fontWeight: 0,
-              fontSize: "12px",
-              color: "#000000"
-            }
-          },
-          pointPadding: 0
-        },
-        bar: {
           dataLabels: {
             enabled: chartSet.number,
             style: {
@@ -452,13 +444,15 @@ class DiffStats extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-    } else {
+    } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
+    } else {
+      legendSet[name] = value;
     }
     this.diffStatsCharts.update({
       title: {
@@ -472,6 +466,11 @@ class DiffStats extends Component {
       yAxis: {
         title: {
           text: yAxisSet.y_title
+        }
+      },
+      legend: {
+        title: {
+          text: legendSet.legend_title
         }
       }
     });

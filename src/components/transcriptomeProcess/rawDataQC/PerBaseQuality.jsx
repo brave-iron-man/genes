@@ -1,25 +1,606 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
+import Highcharts from "highcharts";
+import highchartsMore from "highcharts/highcharts-more";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import {
+  IconFoldComponent,
+  ColpickComponent
+} from "../../common/analysisCommon/FormComponent";
+import { removeColPickMethod } from "../../../utils/tableMethods";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { common_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import { handleFetchPostJson } from "../../../request/request";
+import store from "../../../redux/config/Store";
+import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
+import $ from "jquery";
+highchartsMore(Highcharts);
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  }
+];
 
 class PerBaseQuality extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeKey: "1"
+      project_id:
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id,
+      activeKey: "1",
+      selectValue: "",
+      selectArr: [],
+      chartSet: {
+        color_name: "first_color",
+        add_grid: true,
+        bar_width: "0.4",
+        line_color: "#000000"
+      },
+      themeSet: {
+        main_title: "",
+        main_title_font: "Arial",
+        main_title_size: "12",
+        main_title_color: "#000000"
+      },
+      xAxisSet: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_size: "12",
+        x_title_color: "#000000",
+        x_text_size: "12",
+        x_text_font: "Arial",
+        x_text_rotate: "0",
+        x_text_color: "#000000"
+      },
+      yAxisSet: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: "12",
+        y_title_color: "#000000",
+        y_text_size: "12",
+        y_text_font: "Arial",
+        y_text_color: "#000000"
+      },
+      width: 0,
+      height: 0,
+      isFold: false,
+      plot_data: [],
+      categories: [],
+      series: [],
+      line_data: []
     };
   }
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.getPlotData();
+    window.addEventListener("resize", this.resizeChange);
+  }
+
+  getPlotData = () => {
+    handleFetchPostJson("trans/base_quality/", {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const plot_data = res.data.res.plot_data;
+        if (plot_data) {
+          let selectArr = [],
+            categories = [],
+            series = [],
+            line_data = [];
+          plot_data.forEach(item => {
+            selectArr.push(Object.keys(item)[0]);
+          });
+          plot_data[0][selectArr[0]].forEach(item => {
+            categories.push(item.position);
+            series.push(item.matrix);
+            line_data.push(Number(item.line));
+          });
+
+          this.setState(
+            {
+              selectArr: selectArr,
+              selectValue: selectArr[0],
+              plot_data: plot_data,
+              categories: categories,
+              series: series,
+              line_data: line_data
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  groupSelectMethod = value => {
+    const plot_data = this.state.plot_data;
+    let series = [],
+      categories = [],
+      line_data = [];
+    plot_data.forEach(item => {
+      if (Object.keys(item)[0] === value) {
+        item[value].forEach(data => {
+          series.push(data.matrix);
+          categories.push(data.position);
+          line_data.push(Number(data.line));
+        });
+      }
+    });
+    this.setState(
+      {
+        selectValue: value,
+        series: series,
+        line_data: line_data,
+        categories: categories
+      },
+      () => {
+        this.drawDiffStats();
+      }
+    );
+  };
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("left-process-content-stats");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 0.9,
+            height: clientHeight * 0.78
+          },
+          () => {
+            this.drawDiffStats();
+          }
+        );
+      }
+    }
+  };
+
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+    this.resizeChange();
+  };
+
+  drawDiffStats = () => {
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      categories,
+      series,
+      line_data
+    } = this.state;
+    this.diffStatsCharts = Highcharts.chart("highcharts-boxplot", {
+      credits: { enabled: false },
+      exporting: {
+        enabled: false
+      },
+      title: {
+        text: themeSet.main_title,
+        style: {
+          color: themeSet.main_title_color,
+          fontSize: themeSet.main_title_size,
+          fontFamily: themeSet.main_title_font
+        }
+      },
+      xAxis: {
+        categories: categories,
+        title: {
+          text: xAxisSet.x_title,
+          style: {
+            color: xAxisSet.x_title_color,
+            fontSize: xAxisSet.x_title_size,
+            fontFamily: xAxisSet.x_title_font
+          }
+        },
+        labels: {
+          style: {
+            color: xAxisSet.x_text_color,
+            fontSize: xAxisSet.x_text_size,
+            fontFamily: xAxisSet.x_text_font
+          }
+        },
+        lineWidth: 1,
+        gridLineColor: "#e6e6e6",
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
+      },
+      yAxis: {
+        title: {
+          text: yAxisSet.y_title,
+          style: {
+            color: yAxisSet.y_title_color,
+            fontSize: yAxisSet.y_title_size,
+            fontFamily: yAxisSet.y_text_font
+          }
+        },
+        labels: {
+          style: {
+            color: yAxisSet.y_text_color,
+            fontSize: yAxisSet.y_text_size,
+            fontFamily: yAxisSet.y_text_font
+          }
+        },
+        lineWidth: 1,
+        gridLineColor: "#e6e6e6",
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
+      },
+
+      legend: {
+        enabled: false
+      },
+      tooltip: {
+        pointFormat:
+          '<span style="color:{point.color}">\u25CF</span> <b> {series.name}</b><br/>' + // eslint-disable-line no-dupe-keys
+          "最大值: {point.high}<br/>" +
+          "Q2\t: {point.q3}<br/>" +
+          "中位数: {point.median}<br/>" +
+          "Q1\t: {point.q1}<br/>" +
+          "最小值: {point.low}<br/>"
+      },
+      series: [
+        {
+          type: "line",
+          name: "line",
+          legend: false,
+          zIndex: 1,
+          lineWidth: 1,
+          data: line_data,
+          marker: {
+            enabled: false
+          },
+          states: {
+            hover: {
+              lineWidth: 0
+            }
+          },
+          color: chartSet.line_color,
+          enableMouseTracking: false
+        },
+        {
+          type: "boxplot",
+          name: "boxplot",
+          color: "black",
+          zIndex: 2,
+          legend: false,
+          data: series
+        }
+      ]
+    });
+  };
+
+  exportFile = type => {
+    const svg = document.querySelector(".highcharts-root");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "碱基质量分布",
+      type: type,
+      size: [width, height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
+  };
+
+  selectChartChange = (value, obj_name, name) => {
+    this.state[obj_name][name] = value;
+    if (obj_name == "xAxisSet") {
+      this.diffStatsCharts.update({
+        xAxis: {
+          labels: {
+            rotation: Number(value)
+          }
+        }
+      });
+    }
+  };
+
+  onChangeCheck = (value, name) => {
+    let { chartSet } = this.state;
+    chartSet[name] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+    this.diffStatsCharts.update({
+      yAxis: {
+        gridLineWidth: value ? 1 : 0
+      },
+      xAxis: {
+        gridLineWidth: value ? 1 : 0
+      }
+    });
+  };
+
+  inputChartChange = (value, obj_name, name) => {
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    if (obj_name === "themeSet") {
+      themeSet[name] = value;
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+    } else {
+      yAxisSet[name] = value;
+    }
+    this.diffStatsCharts.update({
+      title: {
+        text: themeSet.main_title
+      },
+      xAxis: {
+        title: {
+          text: xAxisSet.x_title
+        }
+      },
+      yAxis: {
+        title: {
+          text: yAxisSet.y_title
+        }
+      }
+    });
+  };
+
+  selecteOtherChange = (value, type, obj_name, style) => {
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    if (obj_name === "themeSet") {
+      if (style === "title") {
+        if (type === "font") {
+          themeSet["main_title_font"] = value;
+        } else {
+          themeSet["main_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          themeSet["subtitle_font"] = value;
+        } else {
+          themeSet["subtitle_size"] = value;
+        }
+      }
+    } else if (obj_name === "xAxisSet") {
+      if (style === "title") {
+        if (type === "font") {
+          xAxisSet["x_title_font"] = value;
+        } else {
+          xAxisSet["x_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          xAxisSet["x_text_font"] = value;
+        } else {
+          xAxisSet["x_text_size"] = value;
+        }
+      }
+    } else if (obj_name === "yAxisSet") {
+      if (style === "title") {
+        if (type === "font") {
+          yAxisSet["y_title_font"] = value;
+        } else {
+          yAxisSet["y_title_size"] = value;
+        }
+      } else {
+        if (type === "font") {
+          yAxisSet["y_text_font"] = value;
+        } else {
+          yAxisSet["y_text_size"] = value;
+        }
+      }
+    }
+
+    this.diffStatsCharts.update({
+      title: {
+        style: {
+          fontSize: themeSet.main_title_size,
+          fontFamily: themeSet.main_title_font
+        }
+      },
+      xAxis: {
+        title: {
+          style: {
+            fontSize: xAxisSet.x_title_size,
+            fontFamily: xAxisSet.x_title_font
+          }
+        },
+        labels: {
+          style: {
+            fontSize: xAxisSet.x_text_size,
+            fontFamily: xAxisSet.x_text_font
+          }
+        }
+      },
+      yAxis: {
+        title: {
+          style: {
+            fontSize: yAxisSet.y_title_size,
+            fontFamily: yAxisSet.y_text_font
+          }
+        },
+        labels: {
+          style: {
+            fontSize: yAxisSet.y_text_size,
+            fontFamily: yAxisSet.y_text_font
+          }
+        }
+      }
+    });
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    const { themeSet, xAxisSet, yAxisSet, chartSet } = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[obj_name][name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          themeSet[name] = `#${hex}`;
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
+        } else if (obj_name === "yAxisSet") {
+          yAxisSet[name] = `#${hex}`;
+        } else {
+          chartSet[name] = `#${hex}`;
+        }
+
+        if (obj_name !== "chartSet") {
+          this.diffStatsCharts.update({
+            title: {
+              style: {
+                color: themeSet.main_title_color
+              }
+            },
+            xAxis: {
+              title: {
+                style: {
+                  color: xAxisSet.x_title_color
+                }
+              },
+              labels: {
+                style: {
+                  color: xAxisSet.x_text_color
+                }
+              }
+            },
+            yAxis: {
+              title: {
+                style: {
+                  color: yAxisSet.y_title_color
+                }
+              },
+              labels: {
+                style: {
+                  color: yAxisSet.y_text_color
+                }
+              }
+            }
+          });
+        }
+
+        this.setState(
+          {
+            themeSet: themeSet,
+            xAxisSet: xAxisSet,
+            yAxisSet: yAxisSet,
+            chartSet: chartSet
+          },
+          () => {
+            if (obj_name === "chartSet") {
+              this.drawDiffStats();
+            }
+          }
+        );
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxis-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxis-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxis-text",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet",
+          "chartSet",
+          "line_color"
+        );
+      });
+    }
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
 
   render() {
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      width,
+      height,
+      selectValue,
+      selectArr
+    } = this.state;
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
@@ -27,7 +608,7 @@ class PerBaseQuality extends Component {
           secondTitle="碱基质量分布"
         />
         <div className="analysis-process-content">
-          <div className="left-process-content">
+          <div className="left-process-content" id="left-process-content-stats">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
@@ -41,11 +622,32 @@ class PerBaseQuality extends Component {
                 }
                 key="firstTab"
               >
-                <div className="project-overview"></div>
+                <div style={{ marginBottom: "15px" }}>
+                  <AnalysisRecordComponentNot
+                    {...{
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      selectValue: selectValue,
+                      groupSelectMethod: this.groupSelectMethod,
+                      selectArr: selectArr
+                    }}
+                  />
+                </div>
+                <div className="project-overview-other chart-container">
+                  <div
+                    className="charts"
+                    id="highcharts-boxplot"
+                    style={{ width: width, height: height }}
+                  ></div>
+                </div>
               </TabPane>
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -80,7 +682,30 @@ class PerBaseQuality extends Component {
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
-                        <div className="adjustment-form-container"></div>
+                        <div className="adjustment-form-container">
+                          <ColpickComponent
+                            bg_color={chartSet.line_color}
+                            color_button={"color-button-chartSet"}
+                            label_name="图表颜色"
+                          />
+
+                          <div className="form-details">
+                            <span className="form-label">图表样式</span>
+                            <div className="form-element">
+                              <Checkbox
+                                onChange={e =>
+                                  this.onChangeCheck(
+                                    e.target.checked,
+                                    "add_grid"
+                                  )
+                                }
+                                checked={chartSet.add_grid}
+                              >
+                                添加网格线
+                              </Checkbox>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </Panel>
                     <Panel
@@ -88,45 +713,127 @@ class PerBaseQuality extends Component {
                       key="themeSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="主标题样式"
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "themeSet",
+                              "main_title"
+                            )
+                          }
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "themeSet",
+                              "title"
+                            );
+                          }}
+                        />
+                      </div>
                     </Panel>
                     <Panel
                       header="X轴设置"
                       key="xAxisSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          }
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxis-text"}
+                          type="tag"
+                          isRotate={true}
+                          rotateValue={xAxisSet.x_text_rotate}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "tag"
+                            );
+                          }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "xAxisSet",
+                              "x_text_rotate"
+                            )
+                          }
+                        />
+                      </div>
                     </Panel>
                     <Panel
                       header="Y轴设置"
                       key="yAxisSet"
                       style={customPanelStyle}
                     >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
-                    <Panel
-                      header="图例设置"
-                      key="legendSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          }
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={yAxisSet.y_text_color}
+                          color_button={"color-button-yAxis-text"}
+                          type="tag"
+                          rotateValue={yAxisSet.y_text_rotate}
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>
