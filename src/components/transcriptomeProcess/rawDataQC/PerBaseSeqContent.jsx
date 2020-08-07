@@ -18,7 +18,6 @@ import store from "../../../redux/config/Store";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import { handleFetchPostJson } from "../../../request/request";
 import $ from "jquery";
-import perBaseSeqContentData from "./1.4_perBaseSeqContent.json";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -134,7 +133,6 @@ class PerBaseSeqContent extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000"
       },
-
       width: 0,
       height: 0,
       isFold: false,
@@ -150,22 +148,6 @@ class PerBaseSeqContent extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     this.getPlotData();
-    const plot_data = perBaseSeqContentData.plot_data,
-      categories = perBaseSeqContentData.plot_data.categories,
-      line_arr = perBaseSeqContentData.plot_data.line;
-    this.setState(
-      {
-        line_arr: line_arr,
-        selectArr: Object.keys(line_arr),
-        selectValue: Object.keys(line_arr)[0],
-        series: line_arr[Object.keys(line_arr)[0]],
-        categories: categories,
-        plot_data: plot_data
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
   }
 
   getPlotData = () => {
@@ -173,7 +155,22 @@ class PerBaseSeqContent extends Component {
       project_id: this.state.project_id
     }).then(res => {
       if (res.data && res.data.code === 2000) {
-        console.log(res.data.res);
+        const plot_data = res.data.res.plot_data,
+          categories = res.data.res.plot_data.categories,
+          line_arr = res.data.res.plot_data.line;
+        this.setState(
+          {
+            line_arr: line_arr,
+            selectArr: Object.keys(line_arr),
+            selectValue: Object.keys(line_arr)[0],
+            series: line_arr[Object.keys(line_arr)[0]],
+            categories: categories,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
