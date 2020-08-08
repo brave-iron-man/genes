@@ -112,7 +112,7 @@ class PerSeqQuality extends Component {
         x_text_size: "12",
         x_text_font: "Arial",
         x_text_color: "#000000",
-        x_text_rotate: "0"
+        x_text_rotate: "90"
       },
       yAxisSet: {
         y_title: "",
@@ -334,7 +334,7 @@ class PerSeqQuality extends Component {
         this.resizeChange();
       }
     }
-    if (obj_name == "xAxisSet") {
+    if (obj_name === "xAxisSet") {
       this.diffStatsCharts.update({
         xAxis: {
           labels: {

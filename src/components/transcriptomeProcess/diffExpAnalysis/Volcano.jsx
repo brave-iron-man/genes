@@ -1095,9 +1095,10 @@ class Volcano extends Component {
                   <div className="compare-select">
                     <span>比较方案：</span>
                     <Select
-                      style={{ width: "208px" }}
+                      style={{ width: "150px" }}
                       value={this.state.compare_group}
                       onChange={this.compareChange}
+                      dropdownMatchSelectWidth={false}
                     >
                       {renderOptionMethod(this.state.compare_group_arr)}
                     </Select>

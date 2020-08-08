@@ -11,7 +11,9 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import {
   ColpickComponent,
   IconFoldComponent,
-  SelectComponent
+  SelectComponent,
+  SelectIconColumnComponent,
+  valueArr
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
@@ -95,7 +97,8 @@ class GeneBodyCoverage extends Component {
         number: false,
         line_width: 2.0,
         line_color: "#1759e8",
-        lineShape: "Solid"
+        lineShape: "Solid",
+        color_name: "first_color"
       },
       themeSet: {
         main_title: "",
@@ -122,13 +125,12 @@ class GeneBodyCoverage extends Component {
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
-
       width: 0,
       height: 0,
       isFold: false,
       plot_data: [],
       categories: [],
-      series: [],
+      dataSource: [],
       selectArr: [],
       selectValue: "",
       max_x: 0
@@ -146,14 +148,24 @@ class GeneBodyCoverage extends Component {
     }).then(res => {
       if (res.data && res.data.code === 2000) {
         const plot_data = res.data.res;
+        let selectArr = [];
         if (plot_data) {
+          selectArr = ["All"].concat(Object.keys(plot_data));
+          let dataSource = [];
+          for (let key in plot_data) {
+            let obj = {};
+            obj["name"] = key;
+            obj["data"] = plot_data[key];
+            dataSource.push(obj);
+          }
+
           this.setState(
             {
-              selectArr: Object.keys(plot_data),
-              selectValue: Object.keys(plot_data)[0],
-              series: plot_data[Object.keys(plot_data)[0]],
+              selectArr: selectArr,
+              selectValue: "All",
               plot_data: plot_data,
-              max_x: plot_data[Object.keys(plot_data)[0]].length
+              max_x: plot_data[Object.keys(plot_data)[0]].length,
+              dataSource: dataSource
             },
             () => {
               this.resizeChange();
@@ -168,13 +180,34 @@ class GeneBodyCoverage extends Component {
 
   groupSelectMethod = value => {
     const plot_data = this.state.plot_data;
+    let dataSource = [];
+    if (value === "All") {
+      for (let key in plot_data) {
+        let obj = {};
+        obj["name"] = key;
+        obj["data"] = plot_data[key];
+        dataSource.push(obj);
+      }
+    } else {
+      let data = plot_data[value];
+      let obj = {};
+      obj["name"] = "value";
+      obj["data"] = data;
+      dataSource.push(obj);
+    }
     this.setState(
       {
         selectValue: value,
-        series: plot_data[value],
-        max_x: plot_data[value].length
+        dataSource: dataSource
       },
       () => {
+        if (value !== "All") {
+          this.bindColpickMethods(
+            "#color-button-chartSet",
+            "chartSet",
+            "line_color"
+          );
+        }
         this.drawTrend();
       }
     );
@@ -211,14 +244,18 @@ class GeneBodyCoverage extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      series,
-      max_x
+      dataSource,
+      max_x,
+      selectValue
     } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"
       },
-      colors: [chartSet.line_color],
+      colors:
+        selectValue === "All"
+          ? valueArr[chartSet.color_name]
+          : [chartSet.line_color],
       credits: { enabled: false },
       exporting: {
         enabled: false
@@ -297,14 +334,17 @@ class GeneBodyCoverage extends Component {
         }
       },
       legend: {
-        enabled: false
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "top",
+        x: -40,
+        y: 50,
+        symbolHeight: 10,
+        symbolRadius: 0,
+        itemMarginBottom: 3,
+        enabled: selectValue === "All" ? true : false
       },
-      series: [
-        {
-          name: "value",
-          data: series
-        }
-      ]
+      series: dataSource
     });
   };
 
@@ -329,6 +369,10 @@ class GeneBodyCoverage extends Component {
     if (obj_name == "chartSet") {
       if (name == "line_width" || name == "lineShape") {
         this.resizeChange();
+      } else {
+        this.diffStatsCharts.update({
+          colors: valueArr[value]
+        });
       }
     }
     if (obj_name == "xAxisSet") {
@@ -704,11 +748,25 @@ class GeneBodyCoverage extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <ColpickComponent
-                            bg_color={chartSet.line_color}
-                            color_button={"color-button-chartSet"}
-                            label_name="图表颜色"
-                          />
+                          {selectValue === "All" ? (
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                          ) : (
+                            <ColpickComponent
+                              bg_color={chartSet.line_color}
+                              color_button={"color-button-chartSet"}
+                              label_name="图表颜色"
+                            />
+                          )}
 
                           <div className="form-details">
                             <span className="form-label">图表样式</span>
