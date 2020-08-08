@@ -51,7 +51,8 @@ class PerBaseQuality extends Component {
         color_name: "first_color",
         add_grid: true,
         bar_width: "0.4",
-        line_color: "#000000"
+        line_color: "#000000",
+        box_color: "#000000"
       },
       themeSet: {
         main_title: "",
@@ -66,7 +67,7 @@ class PerBaseQuality extends Component {
         x_title_color: "#000000",
         x_text_size: "12",
         x_text_font: "Arial",
-        x_text_rotate: "0",
+        x_text_rotate: "90",
         x_text_color: "#000000"
       },
       yAxisSet: {
@@ -109,7 +110,11 @@ class PerBaseQuality extends Component {
           });
           plot_data[0][selectArr[0]].forEach(item => {
             categories.push(item.position);
-            series.push(item.matrix);
+            let arr = [];
+            item.matrix.forEach(data => {
+              arr.push(Number(data));
+            });
+            series.push(arr);
             line_data.push(Number(item.line));
           });
 
@@ -223,7 +228,8 @@ class PerBaseQuality extends Component {
             color: xAxisSet.x_text_color,
             fontSize: xAxisSet.x_text_size,
             fontFamily: xAxisSet.x_text_font
-          }
+          },
+          rotation: xAxisSet.x_text_rotate
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
@@ -233,6 +239,7 @@ class PerBaseQuality extends Component {
         tickColor: "#666"
       },
       yAxis: {
+        min: 0,
         title: {
           text: yAxisSet.y_title,
           style: {
@@ -255,18 +262,8 @@ class PerBaseQuality extends Component {
         lineColor: "#666",
         tickColor: "#666"
       },
-
       legend: {
         enabled: false
-      },
-      tooltip: {
-        pointFormat:
-          '<span style="color:{point.color}">\u25CF</span> <b> {series.name}</b><br/>' + // eslint-disable-line no-dupe-keys
-          "最大值: {point.high}<br/>" +
-          "Q2\t: {point.q3}<br/>" +
-          "中位数: {point.median}<br/>" +
-          "Q1\t: {point.q1}<br/>" +
-          "最小值: {point.low}<br/>"
       },
       series: [
         {
@@ -289,11 +286,20 @@ class PerBaseQuality extends Component {
         },
         {
           type: "boxplot",
-          name: "boxplot",
-          color: "black",
+          name: "value",
+          color: chartSet.box_color,
           zIndex: 2,
           legend: false,
-          data: series
+          data: series,
+          tooltip: {
+            pointFormat:
+              '<span style="color:{point.color}">\u25CF</span> <b> {series.name}</b><br/>' +
+              "最大值: {point.high}<br/>" +
+              "Q2\t: {point.q3}<br/>" +
+              "中位数: {point.median}<br/>" +
+              "Q1\t: {point.q1}<br/>" +
+              "最小值: {point.low}<br/>"
+          }
         }
       ]
     });
@@ -334,7 +340,7 @@ class PerBaseQuality extends Component {
       this.diffStatsCharts.update({
         xAxis: {
           labels: {
-            rotation: Number(value)
+            rotation: value
           }
         }
       });
@@ -582,6 +588,11 @@ class PerBaseQuality extends Component {
           "chartSet",
           "line_color"
         );
+        this.bindColpickMethods(
+          "#color-button-chartSet2",
+          "chartSet",
+          "box_color"
+        );
       });
     }
   };
@@ -686,7 +697,13 @@ class PerBaseQuality extends Component {
                           <ColpickComponent
                             bg_color={chartSet.line_color}
                             color_button={"color-button-chartSet"}
-                            label_name="图表颜色"
+                            label_name="线条颜色"
+                          />
+
+                          <ColpickComponent
+                            bg_color={chartSet.box_color}
+                            color_button={"color-button-chartSet2"}
+                            label_name="盒子颜色"
                           />
 
                           <div className="form-details">

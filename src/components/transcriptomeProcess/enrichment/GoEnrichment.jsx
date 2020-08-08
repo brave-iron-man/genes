@@ -438,7 +438,7 @@ class GoEnrichment extends Component {
         this.state.margin.left = second_y_max_length * 6;
         this.setState(
           {
-            width: clientWidth * 0.95,
+            width: clientWidth * 1.1,
             widthSecond: clientWidth * 0.95 + second_y_max_length * 2,
             height: clientHeight * 0.75
           },
@@ -1721,9 +1721,10 @@ class GoEnrichment extends Component {
                   <div className="compare-select">
                     <span>比较方案：</span>
                     <Select
-                      style={{ width: "208px" }}
+                      style={{ width: "150px" }}
                       value={this.state.compare_group}
                       onChange={this.compareChange}
+                      dropdownMatchSelectWidth={false}
                     >
                       {renderOptionMethod(this.state.compare_group_arr)}
                     </Select>

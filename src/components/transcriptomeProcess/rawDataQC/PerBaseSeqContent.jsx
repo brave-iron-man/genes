@@ -113,7 +113,7 @@ class PerBaseSeqContent extends Component {
         x_text_size: "12",
         x_text_font: "Arial",
         x_text_color: "#000000",
-        x_text_rotate: "0"
+        x_text_rotate: "90"
       },
       yAxisSet: {
         y_title: "",
@@ -255,7 +255,7 @@ class PerBaseSeqContent extends Component {
           }
         },
         labels: {
-          rotation: Number(xAxisSet.x_text_rotate),
+          rotation: xAxisSet.x_text_rotate,
           style: {
             color: xAxisSet.x_text_color,
             fontSize: xAxisSet.x_text_size,
@@ -367,7 +367,7 @@ class PerBaseSeqContent extends Component {
       this.diffStatsCharts.update({
         xAxis: {
           labels: {
-            rotation: Number(value)
+            rotation: value
           }
         }
       });
