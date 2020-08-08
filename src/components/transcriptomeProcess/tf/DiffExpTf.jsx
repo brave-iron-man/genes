@@ -311,10 +311,12 @@ class InDel extends Component {
           let table = dataReorganization(data.res.deg_file.show_data || []);
           let downloadOptions = [
             {
+              down_txt: "下载全部数据（.xls）",
               down_format: data.res.deg_file.file_name,
               down_url: data.res.deg_file.down_link
             },
             {
+              down_txt: "下载全部数据（.xls）",
               down_format: data.res.deg_stat_file.file_name,
               down_url: data.res.deg_stat_file.down_link
             }
@@ -1290,7 +1292,7 @@ class InDel extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="差异可变剪切分析"
+                    title="差异可变剪切分析(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

@@ -2,8 +2,8 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import $ from "jquery";
 import Highcharts from "highcharts";
-import Exporting from "highcharts/modules/exporting";
 import Highcharts3D from "highcharts/highcharts-3d";
+import Exporting from "highcharts/modules/exporting";
 import store from "../../../redux/config/Store";
 import { common_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
@@ -34,8 +34,8 @@ import {
 } from "../../../utils/tableMethods";
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
-Exporting(Highcharts);
 Highcharts3D(Highcharts);
+Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
@@ -181,6 +181,7 @@ class TfDistribution extends Component {
           let table = dataReorganization(data.res.TF_table.show_data || []);
           let downloadOptions = [
             {
+              down_txt: "下载全部数据（.xls）",
               down_format: "all.TF.xls",
               down_url: data.res.TF_table.down_link
             }
@@ -316,14 +317,15 @@ class TfDistribution extends Component {
         }
       },
       plotOptions: {
+        column: {
+          depth: 25
+        },
         series: {
           color: chartSet.chartBg,
           pointPadding: chartSet.bar_padding,
           // groupPadding: 0,
-          depth: 25,
           dataLabels: {
             enabled: chartSet.labelEnable
-            // format: "{y}"
           }
         }
       },
@@ -827,7 +829,7 @@ class TfDistribution extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="转录因子家族分布"
+                    title="转录因子家族分布(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

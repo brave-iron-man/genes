@@ -156,7 +156,9 @@ class TableTitleComponent extends Component {
           return (
             <Menu.Item key={item.down_format}>
               <a onClick={() => this.downloadButton1(item.down_url)}>
-                下载 {item.down_format} 文件
+                {item.down_txt
+                  ? item.down_txt
+                  : `下载 ${item.down_format} 文件`}
               </a>
             </Menu.Item>
           );

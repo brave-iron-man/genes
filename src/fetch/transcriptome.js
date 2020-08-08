@@ -27,5 +27,6 @@ export default {
   UTR: "trans/UTR/", // UTR优化分析
   genome: "trans/genome/", // 基因组圈图
   genome_record: "trans/genome_record/", // 基因组圈图分析数据获取
-  exon_dex: "trans/exon_dex/" // 外显子差异分析
+  exon_dex: "trans/exon_dex/", // 外显子差异分析
+  project_info: "trans/project_info/" // 项目信息总览
 };

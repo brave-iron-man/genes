@@ -345,6 +345,7 @@ class Transcript extends Component {
           let table = dataReorganization(data.res.snp_table.show_data || []);
           let downloadOptions = [
             {
+              down_txt: "下载全部数据（.xls）",
               down_format: "snp.xls",
               down_url: data.res.snp_table.down_link
             }

@@ -62,6 +62,7 @@ class ExonSeq extends Component {
           let table = dataReorganization(table_data);
           let downloadOptions = [
             {
+              down_txt: "下载全部数据（.xls）",
               down_format: "UTR_result.xls",
               down_url: data.res.UTR_table.down_link
             }

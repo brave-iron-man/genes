@@ -214,6 +214,7 @@ class InDel extends Component {
           let table = dataReorganization(data.res.indel_table.show_data || []);
           let downloadOptions = [
             {
+              down_txt: "下载全部数据（.xls）",
               down_format: "indel.xls",
               down_url: data.res.indel_table.down_link
             }

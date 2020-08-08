@@ -2,6 +2,7 @@ import $ from "jquery";
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
+import Highcharts3D from "highcharts/highcharts-3d";
 import Exporting from "highcharts/modules/exporting";
 import store from "../../../redux/config/Store";
 import { common_data } from "../../../utils/collapseData";
@@ -29,6 +30,7 @@ import {
   debounce,
   removeColPickMethod
 } from "../../../utils/tableMethods";
+Highcharts3D(Highcharts);
 Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
