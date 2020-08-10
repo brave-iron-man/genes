@@ -146,7 +146,11 @@ class PerBaseQuality extends Component {
     plot_data.forEach(item => {
       if (Object.keys(item)[0] === value) {
         item[value].forEach(data => {
-          series.push(data.matrix);
+          let arr = [];
+          data.matrix.forEach(datas => {
+            arr.push(Number(datas));
+          });
+          series.push(arr);
           categories.push(data.position);
           line_data.push(Number(data.line));
         });
