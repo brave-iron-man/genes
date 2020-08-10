@@ -115,15 +115,13 @@ class TranscriptomeOverview extends Component {
       // this.props.storageTranscriptomeAction(this.state.transcriptome_data);
       param = transcriptome_data;
     }
-    this.projectInfo();
+    this.projectInfo(param);
   }
 
   // 获取数据
-  projectInfo = () => {
+  projectInfo = param => {
     const { first_data } = this.state;
-    handleFetchPostJson(api.project_info, {
-      project_id: this.project_id
-    })
+    handleFetchPostJson(api.project_info, param)
       .then(({ data }) => {
         if (data.code === 2000) {
           first_data[0]["detail"] = data.project_info.project_id;
