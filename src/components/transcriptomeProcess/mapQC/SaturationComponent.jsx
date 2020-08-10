@@ -86,7 +86,7 @@ class SaturationComponent extends Component {
     this.setState({
       png_downlink: png_downlink,
       pdf_downlink: pdf_downlink,
-      png_preview: png_preview,
+      img_data: png_preview,
       selectValue: value
     });
   };
