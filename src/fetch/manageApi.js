@@ -16,5 +16,8 @@ export default {
   user_inner: "manager/user_inner/", // 释放成功之后用户预览自己内部项目参数获取接口
   op_search: "manager/op_search/", // 运营项目搜索
   sup_search: "manager/sup_search/", // 技术支持项目搜索
-  sup_project: "manager/sup_project/" // 技术支持获取单个项目信息
+  sup_project: "manager/sup_project/", // 技术支持获取单个项目信息
+  trans_file: "manager/trans_file/", // 转录组技术支持选择文件
+  trans_inner: "manager/trans_inner/", // （转录组）释放成功之后用户预览自己内部项目参数获取接口
+  shared_trans: "imdiv/shared_trans/" // （转录组）被分享用户查看分享项目详情
 };

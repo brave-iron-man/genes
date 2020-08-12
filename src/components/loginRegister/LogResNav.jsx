@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { history } from "../../App";
+import { IconFont } from "../common/IconFontComponent";
 import "../../style/logResNav";
 
 class LogResNav extends React.Component {
@@ -27,13 +28,32 @@ class LogResNav extends React.Component {
     return (
       <div className="lr-nav">
         <div className="nav">
-          <img
+          <Link to="/">
+            <IconFont
+              icon="icon-logo_white"
+              style={{
+                position: "relative",
+                top: 4,
+                color: "#fff",
+                fontSize: 31
+              }}
+            />
+            {/* <img
+                src={require("../../logo_2.svg")}
+                style={{ height: 32 }}
+                src={require("../../image/logo.png")}
+                alt=""
+                onClick={this.goHome}
+                className="bn-logo"
+              /> */}
+          </Link>
+          {/* <img
             src={require("./../../logo_2.svg")}
             alt=""
             onClick={this.goHome}
             className="nav-item1"
             style={{ height: "32px" }}
-          />
+          /> */}
           <div className="nav-item2">
             <div className={this.state.login === "login" ? "show" : "hide"}>
               已有帐号？

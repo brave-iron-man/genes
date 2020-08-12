@@ -157,13 +157,14 @@ class HomePage extends Component {
                   </div>
                 </div>
                 <div
-                  className="hc-one-interactive"
-                  style={{ display: "flex", justifyContent: "flex-end" }}
+                  style={{ position: "relative", textAlign: "right" }}
+                  // className="hc-one-interactive"
+                  // style={{ display: "flex", justifyContent: "flex-end" }}
                 >
                   <img
                     src={require("../image/cloud_school.png")}
                     alt="cloud_school.png"
-                    style={{ width: "70%" }}
+                    style={{ width: "70%", display: "inline-block" }}
                   />
                   {/* <img
                     src={require("../image/banner_two.gif")}

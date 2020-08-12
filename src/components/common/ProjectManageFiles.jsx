@@ -141,6 +141,11 @@ export default class AddNotes extends Component {
   };
   // 获取列别
   getFile = path => {
+    const { product_class } = this.props;
+    let url =
+      product_class === "微生物群落多样性组成谱分析"
+        ? api.file_info
+        : api.trans_file;
     this.setState({
       loading: true
     });
@@ -156,7 +161,7 @@ export default class AddNotes extends Component {
     this.setState({
       bread: arr
     });
-    handleFetchPost(api.file_info, { ...params })
+    handleFetchPost(url, { ...params })
       .then(res => {
         this.dataFn(res.data.result_list);
       })

@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-07-14 18:47:38
+ * @Last Modified time: 2020-08-12 18:27:13
  */
 
 import React, { Component } from "react";
@@ -25,16 +25,27 @@ import {
 import { fileType, interacteRouter, forbidFile } from "../../utils/utils";
 import "../../style/projectDetail";
 
+const typeApi = {
+  inner: manageApi.user_inner,
+  common: processApi.shared_project
+};
 // 面包屑内容
 const breadcrumbType = {
   plot: ["项目概况", "云图汇", "项目详情"],
   analysis: ["项目概况", "云分析", "分析详情"],
   inner: ["项目概况", "云分析", "分析详情"],
   technique: ["项目概况", "云分析", "分析详情"],
+  tec_transcriptome: ["项目概况", "云分析", "分析详情"],
   common: ["项目概况", "云分析", "分析详情"]
 };
 
-const typeArr = ["analysis", "technique", "inner"];
+const typeArr = [
+  "analysis",
+  "technique",
+  "inner",
+  "tec_transcriptome",
+  "common"
+];
 // 绘图、云分析回退
 const goObj = {
   plot: () => {
@@ -50,6 +61,13 @@ const goObj = {
     history.push("/project/projectList/listAnalysis");
   },
   technique: () => {
+    history.push(
+      `/project/projectManage/${
+        sessionStorage.getItem("role") === "support" ? "technique" : "operate"
+      }`
+    );
+  },
+  tec_transcriptome: () => {
     history.push(
       `/project/projectManage/${
         sessionStorage.getItem("role") === "support" ? "technique" : "operate"
@@ -216,7 +234,10 @@ export default class ProjectDetail extends Component {
     if (this.blankType && this.blankProjectId) {
       if (this.blankType !== "technique") {
         this.innerProject(this.blankProjectId);
-      } else if (this.blankType === "technique") {
+      } else if (
+        this.blankType === "technique" ||
+        this.blankType === "tec_transcriptome"
+      ) {
         this.supProject(this.blankProjectId);
       }
     }
@@ -229,7 +250,9 @@ export default class ProjectDetail extends Component {
       this.getSampleinfo();
     } else if (
       this.blankType === "technique" ||
-      (state && state.type === "technique")
+      this.blankType === "tec_transcriptome" ||
+      (state &&
+        (state.type === "technique" || state.type === "tec_transcriptome"))
     ) {
       this.projectInfoTec();
       this.projectAnalysisFile();
@@ -279,7 +302,7 @@ export default class ProjectDetail extends Component {
   // 内部用户获取参数
   userInner = () => {
     const { state } = this.props.location;
-    handleFetchPost(manageApi.user_inner, {
+    handleFetchPost(typeApi[state.type], {
       project_id: (state && state.project_id) || this.blankProjectId
     })
       .then(res => {
@@ -940,7 +963,10 @@ export default class ProjectDetail extends Component {
             return;
           }
           history.push({
-            pathname: "/analysisProcess/projectOverview",
+            pathname:
+              state.type === "tec_technique"
+                ? "/transcriptomeProcess/transcriptomeOverview"
+                : "/analysisProcess/projectOverview",
             state: {
               type: this.blankType || (state && state.type),
               project_id: this.blankProjectId || (state && state.project_id),
@@ -965,7 +991,10 @@ export default class ProjectDetail extends Component {
     )
       return;
     history.push({
-      pathname: "/analysisProcess/projectOverview",
+      pathname:
+        state.type === "tec_technique"
+          ? "/transcriptomeProcess/transcriptomeOverview"
+          : "/analysisProcess/projectOverview",
       state: {
         type: this.blankType || (state && state.type),
         project_id: this.blankProjectId || (state && state.project_id)
@@ -1131,6 +1160,15 @@ export default class ProjectDetail extends Component {
                 : " hide"
             }`}
           />
+          <img
+            src={require("../../image/Trans.png")}
+            className={`center-img${
+              this.blankType ||
+              (state && !state.img && state.type === "tec_transcriptome")
+                ? " show"
+                : " hide"
+            }`}
+          />
           <div className="center-item2">
             <div className="id">
               {this.blankProjectId || (state && state.project_id)}
@@ -1138,7 +1176,10 @@ export default class ProjectDetail extends Component {
             <div className="status">
               <span className="status-item1">状态:</span>
               {this.blankType === "technique" ||
-              (state && state.type === "technique") ? (
+              this.blankType === "tec_transcriptome" ||
+              (state &&
+                (state.type === "technique" ||
+                  state.type === "tec_transcriptome")) ? (
                 <span className={`status-item2${status[project_state].class}`}>
                   {getStatus || (state && state.status)}
                 </span>
@@ -1153,10 +1194,12 @@ export default class ProjectDetail extends Component {
           </div>
           {this.blankType === "inner" ||
           this.blankType === "technique" ||
-          this.blankType === "commone" ||
+          this.blankType === "tec_transcriptome" ||
+          this.blankType === "common" ||
           (state &&
             (state.type === "common" ||
               state.type === "technique" ||
+              state.type === "tec_transcriptome" ||
               state.type === "inner")) ? (
             <div
               onClick={this.resultPreviewTec}
@@ -1242,7 +1285,10 @@ export default class ProjectDetail extends Component {
             <div
               className={`btn-item3${
                 this.blankType === "technique" ||
-                (state && state.type === "technique")
+                this.blankType === "tec_transcriptome" ||
+                (state &&
+                  (state.type === "technique" ||
+                    state.type === "tec_transcriptome"))
                   ? " btn-upload"
                   : " hide"
               }`}

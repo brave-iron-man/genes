@@ -851,6 +851,7 @@ export default class AnalyseProject extends Component {
 
   // 单元格事件
   rowCell = (val, index, type) => {
+    console.log(type);
     if (type === "common" && val.share_state !== "分享成功") {
       message.error(`${val.share_state}不能进入！`);
       return;
@@ -960,7 +961,6 @@ export default class AnalyseProject extends Component {
     });
     handleFetchGet(api.share_list)
       .then(({ data }) => {
-        console.log(data);
         this.processShareData(data);
       })
       .catch(err => {

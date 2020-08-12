@@ -268,6 +268,7 @@ export default class TecMange extends Component {
     tablevisible: false,
     contract_id: "",
     iproject_id: "",
+    product_class: "",
     // tableAlert: false,
     textarea: "",
     audit_id: "",
@@ -373,6 +374,7 @@ export default class TecMange extends Component {
                     if (item.release_state === "释放成功") return;
                     this.setState({
                       tablevisible: true,
+                      product_class: item.product_class,
                       contract_id: item.contract_id,
                       iproject_id: item.iproject_id,
                       select_id: item.project_id
@@ -799,7 +801,10 @@ export default class TecMange extends Component {
     history.push({
       pathname: "/project/projectList/detail",
       state: {
-        type: "technique",
+        type:
+          val.product_class === "微生物群落多样性组成谱分析"
+            ? "technique"
+            : "tec_transcriptome",
         status: val.data_state,
         project_id: val.project_id,
         project_state: status(val.data_state).alias
@@ -813,6 +818,7 @@ export default class TecMange extends Component {
       onChange: this.onSelectChange,
       selectedRowKeys: this.state.selectedRowKeys
     };
+    let { contract_id, iproject_id, product_class } = this.state;
     return (
       <div className="analyse-project item-wrap-common" style={{ padding: 0 }}>
         <div
@@ -949,8 +955,9 @@ export default class TecMange extends Component {
           {this.state.tablevisible ? (
             <ProjectManageFiles
               {...{
-                contract_id: this.state.contract_id,
-                iproject_id: this.state.iproject_id,
+                contract_id: contract_id,
+                iproject_id: iproject_id,
+                product_class: product_class,
                 // visible: this.state.tablevisible,
                 hideModal: this.tableModal
               }}

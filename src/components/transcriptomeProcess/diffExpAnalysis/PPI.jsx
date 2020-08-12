@@ -997,10 +997,19 @@ class PPI extends Component {
         "link",
         d3.forceLink().id(d => d.id)
       )
-      .force("charge", d3.forceManyBody())
-      .force("center", d3.forceCenter(0, 0))
-      // .force("center", d3.forceCenter(width / 2, (height - tHeight) / 2))
-      .on("tick", ticked);
+      // .force(
+      //   "charge",
+      //   d3
+      //     .forceManyBody()
+      //     .strength(0)
+      //     .distanceMax(0)
+      // )
+      .force("charge", null)
+      .force("center", d3.forceCenter(width / 2, (height - tHeight) / 2))
+      .on("tick", ticked)
+      .on("end", function() {
+        console.log(2222);
+      });
 
     simulation.force("link").links(linksArr);
 
@@ -1118,16 +1127,58 @@ class PPI extends Component {
       .attr("visibility", chartSet.labelBool ? "visible" : "hidden");
 
     function ticked() {
+      console.log(111);
       link
-        .attr("x1", d => d.source.x)
-        .attr("y1", d => d.source.y + tHeight)
-        .attr("x2", d => d.target.x)
-        .attr("y2", d => d.target.y + tHeight);
+        .attr("x1", d => {
+          // return d.source.x;
+          return d.source.x >= width - R - 1
+            ? width - R - 1
+            : d.source.x <= R + 1
+            ? R + 1
+            : d.source.x;
+        })
+        .attr("y1", d => {
+          // return d.source.y + tHeight;
+          return d.source.y >= height - R - 1 - tHeight
+            ? height - R - 1 - tHeight
+            : d.source.y <= R + 1
+            ? R + 1
+            : d.source.y;
+        })
+        .attr("x2", d => {
+          // return d.target.x;
+          return d.target.x >= width - R - 1
+            ? width - R - 1
+            : d.target.x <= R + 1
+            ? R + 1
+            : d.target.x;
+        })
+        .attr("y2", d => {
+          // return d.target.y + tHeight;
+          return d.target.y >= height - R - 1 - tHeight
+            ? height - R - 1 - tHeight
+            : d.target.y <= R + 1
+            ? R + 1
+            : d.target.y;
+        });
 
-      node.attr("transform", d => `translate(${d.x},${d.y + tHeight})`);
+      node.attr("transform", d => {
+        return `translate(${
+          // d.x
+          d.x >= width - R - 1 ? width - R - 1 : d.x <= R + 1 ? R + 1 : d.x
+        },${
+          // d.y + tHeight
+          d.y >= height - R - 1 - tHeight
+            ? height - R - 1 - tHeight
+            : d.y <= R + 1
+            ? R + 1
+            : d.y
+        })`;
+      });
     }
 
     function dragstarted(d) {
+      // simulation.force("charge", d3.forceManyBody());
       if (!d3.event.active) simulation.alphaTarget(0.3).restart();
       d.fx = d.x;
       d.fy = d.y;

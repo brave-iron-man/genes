@@ -16,8 +16,15 @@ import {
 } from "../../utils/tableMethods";
 import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/transcriptome";
+import manageApi from "../../fetch/manageApi";
 
 const { TabPane } = Tabs;
+
+const apiType = {
+  tec_transcriptome: manageApi.trans_inner,
+  transcriptome: api.project_info,
+  com_transcriptome: manageApi.shared_trans
+};
 class TranscriptomeOverview extends Component {
   constructor(props) {
     super(props);
@@ -96,9 +103,9 @@ class TranscriptomeOverview extends Component {
       fourthColumns: [],
       fourth_data: []
     };
-    this.project_id =
-      store.getState().transcriptome.transcriptome_data &&
-      store.getState().transcriptome.transcriptome_data.project_id;
+    // this.project_id =
+    //   store.getState().transcriptome.transcriptome_data &&
+    //   store.getState().transcriptome.transcriptome_data.project_id;
   }
 
   componentDidMount() {
@@ -115,15 +122,13 @@ class TranscriptomeOverview extends Component {
       // this.props.storageTranscriptomeAction(this.state.transcriptome_data);
       param = transcriptome_data;
     }
-    this.projectInfo();
+    this.projectInfo(param);
   }
 
   // 获取数据
-  projectInfo = () => {
+  projectInfo = params => {
     const { first_data } = this.state;
-    handleFetchPostJson(api.project_info, {
-      project_id: this.project_id
-    })
+    handleFetchPostJson(apiType[params.type], params)
       .then(({ data }) => {
         if (data.code === 2000) {
           first_data[0]["detail"] = data.project_info.project_id;
@@ -146,9 +151,26 @@ class TranscriptomeOverview extends Component {
               down_url: data.sample_data.return_url
             }
           ];
-
-          let thirdTable = dataReorganization(data.para_info || []);
+          let thirdColumns = [];
+          let third_data = [];
+          if (data.para_info && data.para_info.length) {
+            data.para_info.forEach((item, index) => {
+              let obj = {};
+              item.forEach((val, i) => {
+                if (thirdColumns.length !== item.length) {
+                  thirdColumns.push({
+                    title: i.toString(),
+                    dataIndex: i.toString(),
+                    align: "center"
+                  });
+                }
+                obj[i] = val;
+              });
+              third_data.push(obj);
+            });
+          }
           let fourtTable = dataReorganization(data.genome_info || []);
+
           this.setState({
             first_data,
             downloadOptions,
@@ -157,8 +179,8 @@ class TranscriptomeOverview extends Component {
             second_data: table.data,
             columns_backend: table.columns,
             plainOptions: table.plainOptions,
-            thirdColumns: thirdTable.columns,
-            third_data: thirdTable.data,
+            thirdColumns,
+            third_data,
             fourthColumns: fourtTable.columns,
             fourth_data: fourtTable.data
           });
@@ -247,12 +269,22 @@ class TranscriptomeOverview extends Component {
               </div>
             </TabPane>
             <TabPane tab="分析参数" key="3">
-              <div className="other-table-container" style={{ marginTop: -50 }}>
+              <div className="project-overview other-table-container">
+                <Table
+                  columns={thirdColumns}
+                  dataSource={third_data}
+                  bordered
+                  pagination={false}
+                  showHeader={false}
+                  rowKey={(record, index) => `tableKey${index}`}
+                />
+              </div>
+              {/* <div className="other-table-container" style={{ marginTop: -50 }}>
                 <TableComponent
                   columns={thirdColumns}
                   dataSource={third_data}
                 />
-              </div>
+              </div> */}
             </TabPane>
             <TabPane tab="参考基因组" key="4">
               <div className="other-table-container" style={{ marginTop: -50 }}>
