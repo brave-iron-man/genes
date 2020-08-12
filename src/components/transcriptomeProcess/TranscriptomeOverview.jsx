@@ -126,9 +126,9 @@ class TranscriptomeOverview extends Component {
   }
 
   // 获取数据
-  projectInfo = params => {
+  projectInfo = param => {
     const { first_data } = this.state;
-    handleFetchPostJson(apiType[params.type], params)
+    handleFetchPostJson(apiType[param.type], param)
       .then(({ data }) => {
         if (data.code === 2000) {
           first_data[0]["detail"] = data.project_info.project_id;

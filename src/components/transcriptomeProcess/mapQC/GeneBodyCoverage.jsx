@@ -318,19 +318,14 @@ class GeneBodyCoverage extends Component {
       },
       plotOptions: {
         line: {
-          dataLabels: {
-            enabled: chartSet.number,
-            style: {
-              fontWeight: 0,
-              fontSize: "12px",
-              color: "#000000"
-            }
-          },
           dashStyle: chartSet.lineShape,
           enableMouseTracking: true
         },
         series: {
-          lineWidth: chartSet.line_width
+          lineWidth: chartSet.line_width,
+          marker: {
+            enabled: false
+          }
         }
       },
       legend: {
@@ -548,7 +543,7 @@ class GeneBodyCoverage extends Component {
         });
 
         this.setState({
-          cahrtSet: chartSet,
+          chartSet: chartSet,
           themeSet: themeSet,
           xAxisSet: xAxisSet,
           yAxisSet: yAxisSet

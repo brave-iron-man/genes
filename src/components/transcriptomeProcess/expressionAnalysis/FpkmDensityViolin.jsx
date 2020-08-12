@@ -593,17 +593,21 @@ class FpkmDensityViolin extends Component {
                   />
                 </div>
                 {isSpin ? (
-                  <div className="project-overview-other chart-container">
-                    <div
-                      className="charts"
-                      style={{ paddingTop: "25%" }}
-                      key="chart1"
-                    >
+                  <div
+                    className="project-overview-other chart-container"
+                    key="chart1"
+                  >
+                    <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />
                     </div>
                   </div>
                 ) : (
-                  <div className="chart-wrapper" id="chart-distro1"></div>
+                  <div
+                    className="project-overview-other chart-container"
+                    key="chart2"
+                  >
+                    <div className="chart-wrapper" id="chart-distro1"></div>
+                  </div>
                 )}
               </TabPane>
             </Tabs>

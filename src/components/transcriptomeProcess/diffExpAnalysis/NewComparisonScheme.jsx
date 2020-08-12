@@ -217,6 +217,7 @@ class NewComparisonScheme extends Component {
           </div>
 
           <div className="bottom-container">
+            <div className="other-label">比较组设置</div>
             <div className="top-select">
               <span className="left-label">对照组</span>
               <Select

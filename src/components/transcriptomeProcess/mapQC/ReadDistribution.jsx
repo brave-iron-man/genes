@@ -80,7 +80,7 @@ class ReadDistribution extends Component {
         x_title_color: "#000000",
         x_text_size: "12",
         x_text_font: "Arial",
-        x_text_rotate: "0",
+        x_text_rotate: "90",
         x_text_color: "#000000"
       },
       yAxisSet: {
