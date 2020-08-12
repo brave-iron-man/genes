@@ -144,19 +144,22 @@ class PerSeqQuality extends Component {
     }).then(res => {
       if (res.data && res.data.code === 2000) {
         const plot_data = res.data.res.plot_data;
-        let selectArr = Object.keys(plot_data);
-        this.setState(
-          {
-            plot_data: plot_data,
-            categories: plot_data[selectArr[0]].categories,
-            selectArr: selectArr,
-            selectValue: selectArr[0],
-            series: plot_data[selectArr[0]].data
-          },
-          () => {
-            this.resizeChange();
-          }
-        );
+        let selectArr = [];
+        if (plot_data) {
+          selectArr = Object.keys(plot_data);
+          this.setState(
+            {
+              plot_data: plot_data,
+              categories: plot_data[selectArr[0]].categories,
+              selectArr: selectArr,
+              selectValue: selectArr[0],
+              series: plot_data[selectArr[0]].data
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        }
       } else {
         message.error(res.data.message);
       }

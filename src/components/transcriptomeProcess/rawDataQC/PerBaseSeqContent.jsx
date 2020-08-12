@@ -306,7 +306,10 @@ class PerBaseSeqContent extends Component {
           enableMouseTracking: true
         },
         series: {
-          lineWidth: chartSet.line_width
+          lineWidth: chartSet.line_width,
+          marker: {
+            enabled: false
+          }
         }
       },
       legend: {

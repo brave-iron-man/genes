@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import * as d3 from "d3";
+import Highcharts from "highcharts";
 import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -85,19 +85,8 @@ class FpkmDensity extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000"
       },
-
-      margin: {
-        top: 40,
-        right: 120,
-        bottom: 50,
-        left: 80
-      },
       width: 0,
       height: 0,
-      max_y: 0,
-      min_y: 0,
-      max_x: 0,
-      min_x: 0,
       chartData: [],
       isSpin: false
     };
@@ -114,47 +103,32 @@ class FpkmDensity extends Component {
     handleFetchPostJson("trans/density/", param).then(res => {
       if (res && res.data.code === 2000) {
         let dataSource = res.data.res.fpkm_density;
-        let chartData = [],
-          xAxisData = [],
-          yAxisData = [];
+        let chartData = [];
         for (let key in dataSource) {
           let obj = {};
           obj.name = key;
           obj.x = dataSource[key].x;
           obj.y = dataSource[key].y;
           chartData.push(obj);
-          xAxisData.push(...dataSource[key].x);
-          yAxisData.push(...dataSource[key].y);
         }
-        let max_y = d3.max(yAxisData, item => {
-          return item;
-        });
-        let min_y = d3.min(yAxisData, item => {
-          return item;
-        });
-        let max_x = d3.max(xAxisData, item => {
-          return item;
-        });
-        let min_x = d3.min(xAxisData, item => {
-          return item;
-        });
 
         chartData.forEach(item => {
           item.data = [];
           item.x.forEach((items, index) => {
-            let obj = {};
-            obj.x = items;
-            obj.y = item.y[index];
+            let obj = [];
+            obj[0] = items;
+            obj.push(item.y[index]);
             item.data.push(obj);
           });
         });
 
+        chartData.forEach(item => {
+          delete item.x;
+          delete item.y;
+        });
+
         this.setState(
           {
-            max_y: max_y,
-            min_y: min_y,
-            max_x: max_x,
-            min_x: min_x,
             chartData: chartData,
             isSpin: false
           },
@@ -173,11 +147,17 @@ class FpkmDensity extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.width = clientWidth * 0.95;
-        this.state.height = clientHeight * 0.78;
-        if (!this.state.Spin) {
-          this.createFpkm();
-        }
+        this.setState(
+          {
+            width: clientWidth * 0.9,
+            height: clientHeight * 0.78
+          },
+          () => {
+            if (!this.state.Spin) {
+              this.createFpkm();
+            }
+          }
+        );
       }
     }
   };
@@ -189,275 +169,12 @@ class FpkmDensity extends Component {
     this.resizeChange();
   };
 
-  createFpkm = () => {
-    const {
-      margin,
-      width,
-      height,
-      max_y,
-      min_y,
-      max_x,
-      min_x,
-      chartData,
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      legendSet
-    } = this.state;
-
-    let colorArr = valueArr[chartSet.color_name];
-
-    d3.selectAll(".charts").select("svg").remove();
-    const svg = d3
-      .select(".charts")
-      .append("svg")
-      .attr("id", "fpkm-plot")
-      .attr("width", width)
-      .attr("height", height);
-
-    const xScale = d3
-      .scaleLinear()
-      .range([margin.left, width - margin.right])
-      .domain([
-        (min_x - max_x * 0.1).toFixed(2),
-        (max_x + max_x * 0.1).toFixed(2)
-      ]);
-
-    const yScale = d3
-      .scaleLinear()
-      .range([height - margin.bottom, margin.top])
-      .domain([-(max_y * 0.05), max_y + max_y * 0.1]);
-
-    const xAxis = d3
-      .axisBottom(xScale)
-      .ticks(6)
-      .tickSizeInner(7)
-      .tickSize(chartSet.add_grid ? -height + margin.top + margin.bottom : 5);
-
-    const yAxis = d3
-      .axisLeft(yScale)
-      .ticks(6)
-      .tickSize(chartSet.add_grid ? -width + margin.left + margin.right : 5);
-    svg
-      .append("g")
-      .attr("transform", `translate(0,${height - margin.bottom})`)
-      .attr("class", "xAxis-container")
-      .call(xAxis)
-      .call(g => {
-        g.selectAll("text")
-          .attr("class", "xAxis-text")
-          .attr("fill", xAxisSet.x_text_color)
-          .attr("font-size", xAxisSet.x_text_size)
-          .attr("font-family", xAxisSet.x_title_font);
-      });
-    svg
-      .append("g")
-      .attr("transform", `translate(${margin.left},0)`)
-      .attr("class", "yAxis-container")
-      .call(yAxis)
-      .call(g => {
-        g.selectAll("text")
-          .attr("class", "yAxis-text")
-          .attr("fill", yAxisSet.y_text_color)
-          .attr("font-size", yAxisSet.y_text_size)
-          .attr("font-family", yAxisSet.y_text_font);
-      });
-
-    svg
-      .append("g")
-      .attr("class", "main-title-container")
-      .attr(
-        "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
-      )
-      .append("text")
-      .text(themeSet.main_title)
-      .attr("class", "main-title-text")
-      .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
-
-    svg
-      .append("g")
-      .attr("class", "xAxis-title-container")
-      .attr(
-        "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
-      )
-      .append("text")
-      .text(xAxisSet.x_title)
-      .attr("class", "xAxis-title-text")
-      .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
-
-    svg
-      .append("g")
-      .attr("class", "yAxis-title-container")
-      .attr(
-        "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
-      )
-      .append("text")
-      .text(yAxisSet.y_title)
-      .attr("class", "yAxis-title-text")
-      .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
-
-    let lineGen = d3
-      .line()
-      .x(function (d) {
-        return xScale(d.x);
-      })
-      .y(function (d) {
-        return yScale(d.y);
-      })
-      .curve(d3.curveMonotoneX);
-
-    let area_generator = d3
-      .area()
-      .x(function (d) {
-        return xScale(d.x);
-      })
-      .y0(yScale(min_y))
-      .y1(function (d) {
-        return yScale(d.y);
-      })
-      .curve(d3.curveMonotoneX);
-
-    let line_container = svg.append("g").attr("class", "line-container");
-    let area_container = svg.append("g").attr("class", "area-container");
-
-    chartData.forEach((item, index) => {
-      line_container
-        .append("g")
-        .attr("class", `line-detail${item.name}`)
-        .append("path")
-        .attr("stroke", () => {
-          return colorArr[index];
-        })
-        .attr("stroke-width", 2)
-        .attr("fill", "none")
-        .attr("stroke-opacity", 1)
-        .attr("d", lineGen(item.data));
-
-      area_container
-        .append("g")
-        .attr("class", `area-detail${item.name} area-common`)
-        .append("path")
-        .style("fill", () => {
-          return chartSet.is_color ? colorArr[index] : "none"; //colorArr[index];
-        })
-        .attr("fill-opacity", 0.4)
-        .attr("d", area_generator(item.data));
-    });
-
-    let legend_container = svg
-      .append("g")
-      .attr("class", "legend-container")
-      .attr(
-        "transform",
-        `translate(${width - margin.right + 10},${margin.top + 50})`
-      );
-
-    legend_container
-      .selectAll(".legend-rect")
-      .data(chartData)
-      .enter()
-      .append("rect")
-      .attr("class", (d, i) => {
-        return `line-legend${i}`;
-      })
-      .attr("x", 0)
-      .attr("y", (d, i) => {
-        return 20 * i;
-      })
-      .style("cursor", "pointer")
-      .attr("width", 20)
-      .attr("height", 20)
-      .attr("index", (d, i) => {
-        return i;
-      })
-      .attr("fill", (d, i) => {
-        return colorArr[i];
-      })
-      // .attr("opacity", 0.5)
-      .attr("stroke", (d, i) => {
-        return colorArr[i];
-      })
-      .on("mouseover", function (e) {
-        let target_line = d3.selectAll(`.line-detail${e.name}`),
-          target_area = d3.selectAll(`.area-detail${e.name}`);
-        chartData.forEach(item => {
-          if (item.name === e.name) {
-            target_line.selectAll("path").attr("stroke-opacity", 1);
-            target_area.selectAll("path").attr("fill-opacity", 0.5);
-          } else {
-            d3.selectAll(`.line-detail${item.name}`)
-              .selectAll("path")
-              .attr("stroke-opacity", 0);
-            d3.selectAll(`.area-detail${item.name}`)
-              .selectAll("path")
-              .attr("fill-opacity", 0);
-          }
-        });
-      })
-      .on("mouseout", function () {
-        chartData.forEach(item => {
-          d3.selectAll(`.line-detail${item.name}`)
-            .selectAll("path")
-            .attr("stroke-opacity", 1);
-          d3.selectAll(`.area-detail${item.name}`)
-            .selectAll("path")
-            .attr("fill-opacity", 0.5);
-        });
-      });
-
-    legend_container
-      .append("text")
-      .attr("class", "legend-title")
-      .text(legendSet.legend_title)
-      .attr("x", 0)
-      .attr("y", -10)
-      .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_title_color)
-      .attr("font-family", legendSet.legend_title_font)
-      .attr("font-size", legendSet.legend_title_size);
-
-    legend_container
-      .selectAll(".legend-text")
-      .data(chartData)
-      .enter()
-      .append("text")
-      .attr("class", "legend-text")
-      .text(d => {
-        return d.name;
-      })
-      .attr("x", 25)
-      .attr("y", (d, i) => {
-        return 20 * i + 15;
-      })
-      .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color)
-      .attr("font-family", legendSet.legend_text_font)
-      .attr("font-size", legendSet.legend_text_size);
-  };
-
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
     if (obj_name == "chartSet") {
-      this.createFpkm();
+      this.diffStatsCharts.update({
+        colors: valueArr[value]
+      });
     }
   };
 
@@ -480,109 +197,219 @@ class FpkmDensity extends Component {
     this.setState({
       chartSet: chartSet
     });
-    this.createFpkm();
+    this.diffStatsCharts.update({
+      yAxis: {
+        gridLineWidth: value ? 1 : 0
+      },
+      xAxis: {
+        gridLineWidth: value ? 1 : 0
+      }
+    });
+  };
+
+  createFpkm = () => {
+    const { chartSet, themeSet, xAxisSet, yAxisSet, chartData } = this.state;
+    this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
+      chart: {
+        type: chartSet.is_color ? "area" : "line"
+      },
+      colors: valueArr[chartSet.color_name],
+      credits: { enabled: false },
+      exporting: {
+        enabled: false
+      },
+      title: {
+        text: themeSet.main_title,
+        style: {
+          color: themeSet.main_title_color,
+          fontSize: themeSet.main_title_size,
+          fontFamily: themeSet.main_title_font
+        }
+      },
+      xAxis: {
+        title: {
+          text: xAxisSet.x_title,
+          style: {
+            color: xAxisSet.x_title_color,
+            fontSize: xAxisSet.x_title_size,
+            fontFamily: xAxisSet.x_title_font
+          }
+        },
+        labels: {
+          style: {
+            color: xAxisSet.x_text_color,
+            fontSize: xAxisSet.x_text_size,
+            fontFamily: xAxisSet.x_text_font
+          }
+        },
+        lineWidth: 1,
+        gridLineColor: "#e6e6e6",
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
+      },
+      yAxis: {
+        title: {
+          text: yAxisSet.y_title,
+          style: {
+            color: yAxisSet.y_title_color,
+            fontSize: yAxisSet.y_title_size,
+            fontFamily: yAxisSet.y_text_font
+          }
+        },
+        labels: {
+          style: {
+            color: yAxisSet.y_text_color,
+            fontSize: yAxisSet.y_text_size,
+            fontFamily: yAxisSet.y_text_font
+          }
+        },
+        lineWidth: 1,
+        gridLineColor: "#e6e6e6",
+        gridLineWidth: chartSet.add_grid ? 1 : 0,
+        tickWidth: 1,
+        lineColor: "#666",
+        tickColor: "#666"
+      },
+      plotOptions: {
+        line: {
+          enableMouseTracking: true
+        },
+        series: {
+          marker: {
+            enabled: false
+          }
+        }
+      },
+      legend: {
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "top",
+        x: -40,
+        y: 50,
+        symbolHeight: 10,
+        symbolRadius: 0,
+        itemMarginBottom: 3,
+        enabled: true
+      },
+      series: chartData
+    });
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
-      d3.select(".main-title-text").text(value);
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
-      d3.select(".xAxis-title-text").text(value);
-    } else if (obj_name === "yAxisSet") {
-      yAxisSet[name] = value;
-      d3.select(".yAxis-title-text").text(value);
     } else {
-      legendSet[name] = value;
-      d3.select(".legend-title").text(value);
+      yAxisSet[name] = value;
     }
-    this.setState({
-      themeSet: themeSet,
-      xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet,
-      legendSet: legendSet
+    this.diffStatsCharts.update({
+      title: {
+        text: themeSet.main_title
+      },
+      xAxis: {
+        title: {
+          text: xAxisSet.x_title
+        }
+      },
+      yAxis: {
+        title: {
+          text: yAxisSet.y_title
+        }
+      }
     });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
-      let main_title_text = d3.select(".main-title-text");
       if (style === "title") {
         if (type === "font") {
           themeSet["main_title_font"] = value;
-          main_title_text.attr("font-family", value);
         } else {
           themeSet["main_title_size"] = value;
-          main_title_text.attr("font-size", value);
+        }
+      } else {
+        if (type === "font") {
+          themeSet["subtitle_font"] = value;
+        } else {
+          themeSet["subtitle_size"] = value;
         }
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
-        let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
           xAxisSet["x_title_font"] = value;
-          xAxis_title_text.attr("font-family", value);
         } else {
           xAxisSet["x_title_size"] = value;
-          xAxis_title_text.attr("font-size", value);
         }
       } else {
-        let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
           xAxisSet["x_text_font"] = value;
-          xAxis_text.attr("font-family", value);
         } else {
           xAxisSet["x_text_size"] = value;
-          xAxis_text.attr("font-size", value);
-        }
-      }
-    } else if (obj_name === "yAxisSet") {
-      if (style === "title") {
-        let yAxis_title_text = d3.select(".yAxis-title-text");
-        if (type === "font") {
-          yAxisSet["y_title_font"] = value;
-          yAxis_title_text.attr("font-family", value);
-        } else {
-          yAxisSet["y_title_size"] = value;
-          yAxis_title_text.attr("font-size", value);
-        }
-      } else {
-        let yAxis_text = d3.selectAll(".yAxis-text");
-        if (type === "font") {
-          yAxisSet["y_text_font"] = value;
-          yAxis_text.attr("font-family", value);
-        } else {
-          yAxisSet["y_text_size"] = value;
-          yAxis_text.attr("font-size", value);
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
-          d3.select(".legend-title").attr("font-family", value);
+          yAxisSet["y_title_font"] = value;
         } else {
-          legendSet["legend_title_size"] = value;
-          d3.select(".legend-title").attr("font-size", value);
+          yAxisSet["y_title_size"] = value;
         }
       } else {
         if (type === "font") {
-          legendSet["legend_text_font"] = value;
-          d3.selectAll(".legend-text").attr("font-family", value);
+          yAxisSet["y_text_font"] = value;
         } else {
-          legendSet["legend_text_size"] = value;
-          d3.selectAll(".legend-text").attr("font-size", value);
+          yAxisSet["y_text_size"] = value;
         }
       }
     }
+
+    this.diffStatsCharts.update({
+      title: {
+        style: {
+          fontSize: themeSet.main_title_size,
+          fontFamily: themeSet.main_title_font
+        }
+      },
+      xAxis: {
+        title: {
+          style: {
+            fontSize: xAxisSet.x_title_size,
+            fontFamily: xAxisSet.x_title_font
+          }
+        },
+        labels: {
+          style: {
+            fontSize: xAxisSet.x_text_size,
+            fontFamily: xAxisSet.x_text_font
+          }
+        }
+      },
+      yAxis: {
+        title: {
+          style: {
+            fontSize: yAxisSet.y_title_size,
+            fontFamily: yAxisSet.y_text_font
+          }
+        },
+        labels: {
+          style: {
+            fontSize: yAxisSet.y_text_size,
+            fontFamily: yAxisSet.y_text_font
+          }
+        }
+      }
+    });
   };
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -590,34 +417,48 @@ class FpkmDensity extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
-          d3.select(".main-title-text").attr("fill", `#${hex}`);
         } else if (obj_name === "xAxisSet") {
           xAxisSet[name] = `#${hex}`;
-          if (name === "x_title_color") {
-            d3.select(".xAxis-title-text").attr("fill", `#${hex}`);
-          } else {
-            d3.selectAll(".xAxis-text").attr("fill", `#${hex}`);
-          }
-        } else if (obj_name === "yAxisSet") {
-          yAxisSet[name] = `#${hex}`;
-          if (name === "y_title_color") {
-            d3.select(".yAxis-title-text").attr("fill", `#${hex}`);
-          } else {
-            d3.selectAll(".yAxis-text").attr("fill", `#${hex}`);
-          }
         } else {
-          legendSet[name] = `#${hex}`;
-          if (name === "legend_title_color") {
-            d3.select(".legend-title").attr("fill", `#${hex}`);
-          } else {
-            d3.selectAll(".legend-text").attr("fill", `#${hex}`);
-          }
+          yAxisSet[name] = `#${hex}`;
         }
+
+        this.diffStatsCharts.update({
+          title: {
+            style: {
+              color: themeSet.main_title_color
+            }
+          },
+          xAxis: {
+            title: {
+              style: {
+                color: xAxisSet.x_title_color
+              }
+            },
+            labels: {
+              style: {
+                color: xAxisSet.x_text_color
+              }
+            }
+          },
+          yAxis: {
+            title: {
+              style: {
+                color: yAxisSet.y_title_color
+              }
+            },
+            labels: {
+              style: {
+                color: yAxisSet.y_text_color
+              }
+            }
+          }
+        });
+
         this.setState({
           themeSet: themeSet,
           xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet,
-          legendSet: legendSet
+          yAxisSet: yAxisSet
         });
         $(el).colpickHide();
       }
@@ -631,11 +472,6 @@ class FpkmDensity extends Component {
           "#color-button",
           "themeSet",
           "main_title_color"
-        );
-        this.bindColpickMethods(
-          "#color-sub-button",
-          "themeSet",
-          "subtitle_color"
         );
       });
     }
@@ -667,24 +503,18 @@ class FpkmDensity extends Component {
         );
       });
     }
-    if (key.includes("legendSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#color-button-legend-title",
-          "legendSet",
-          "legend_title_color"
-        );
-        this.bindColpickMethods(
-          "#color-button-legend-text",
-          "legendSet",
-          "legend_text_color"
-        );
-      });
-    }
   };
 
+  componentWillUnmount() {
+    removeColPickMethod();
+  }
+
   exportFile = type => {
-    const svg = document.querySelector("#fpkm-plot");
+    const svg = document.querySelector(".highcharts-root");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
       return;
@@ -692,9 +522,9 @@ class FpkmDensity extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "密度图",
+      prefix: "基因覆盖均一度",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -708,18 +538,15 @@ class FpkmDensity extends Component {
       });
   };
 
-  componentWillUnmount() {
-    removeColPickMethod();
-  }
-
   render() {
     const {
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet,
-      isSpin
+      isSpin,
+      width,
+      height
     } = this.state;
     return (
       <div className="analysis-container">
@@ -763,7 +590,12 @@ class FpkmDensity extends Component {
                       <Spin size="large" tip="loading" />
                     </div>
                   ) : (
-                    <div className="charts" key="chart2"></div>
+                    <div
+                      className="charts"
+                      id="highcharts-trend"
+                      key="chart2"
+                      style={{ width: width, height: height }}
+                    ></div>
                   )}
                 </div>
               </TabPane>
@@ -867,8 +699,6 @@ class FpkmDensity extends Component {
                               "main_title"
                             )
                           }
-                          isValue={true}
-                          inputValue={themeSet.main_title}
                           fontsizeValue={themeSet.main_title_size}
                           fontValue={themeSet.main_title_font}
                           selecteOtherChange={(value, type) => {
@@ -895,8 +725,6 @@ class FpkmDensity extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "xAxisSet", "x_title")
                           }
-                          isValue={true}
-                          inputValue={xAxisSet.x_title}
                           fontsizeValue={xAxisSet.x_title_size}
                           fontValue={xAxisSet.x_title_font}
                           selecteOtherChange={(value, type) => {
@@ -939,8 +767,6 @@ class FpkmDensity extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
-                          isValue={true}
-                          inputValue={yAxisSet.y_title}
                           fontsizeValue={yAxisSet.y_title_size}
                           fontValue={yAxisSet.y_title_font}
                           selecteOtherChange={(value, type) => {
@@ -965,55 +791,6 @@ class FpkmDensity extends Component {
                               value,
                               type,
                               "yAxisSet",
-                              "tag"
-                            );
-                          }}
-                        />
-                      </div>
-                    </Panel>
-                    <Panel
-                      header="图例设置"
-                      key="legendSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail">
-                        <TitleModalComponent
-                          modalTitle="标题样式"
-                          bg_color={legendSet.legend_title_color}
-                          color_button={"color-button-legend-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(
-                              value,
-                              "legendSet",
-                              "legend_title"
-                            )
-                          }
-                          isValue={true}
-                          inputValue={legendSet.legend_title}
-                          fontsizeValue={legendSet.legend_title_size}
-                          fontValue={legendSet.legend_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "legendSet",
-                              "title"
-                            );
-                          }}
-                        />
-
-                        <TitleModalComponent
-                          modalTitle="标签样式"
-                          bg_color={legendSet.legend_text_color}
-                          color_button={"color-button-legend-text"}
-                          type="tag"
-                          fontsizeValue={legendSet.legend_text_size}
-                          fontValue={legendSet.legend_text_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "legendSet",
                               "tag"
                             );
                           }}

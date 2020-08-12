@@ -23,7 +23,8 @@ import {
   SelectIconComponent,
   SelectComponent,
   heatMapColor,
-  valueArr
+  valueArr,
+  SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { common_data } from "../../../utils/collapseData";
@@ -208,18 +209,43 @@ class Correlation extends Component {
     let { chartSet } = this.state;
     if (name === "type") {
       chartSet[name] = value ? "1" : "0";
+    } else if (name === "show_group") {
+      chartSet[name] = value ? "1" : "0";
     } else {
       chartSet[name] = value;
     }
-    this.setState({
-      chartSet: chartSet
-    });
-    if (name === "type") {
-      this.drawChart();
+    if (name === "show_group") {
+      this.setState(
+        {
+          chartSet: chartSet,
+          groupHeight: value ? 20 : -2
+        },
+        () => {
+          if (name === "type" || name === "show_group") {
+            this.drawChart();
+          } else {
+            d3.selectAll(".chartSet-text").attr(
+              "visibility",
+              value ? "visible" : "hidden"
+            );
+          }
+        }
+      );
     } else {
-      d3.selectAll(".chartSet-text").attr(
-        "visibility",
-        value ? "visible" : "hidden"
+      this.setState(
+        {
+          chartSet: chartSet
+        },
+        () => {
+          if (name === "type" || name === "show_group") {
+            this.drawChart();
+          } else {
+            d3.selectAll(".chartSet-text").attr(
+              "visibility",
+              value ? "visible" : "hidden"
+            );
+          }
+        }
       );
     }
   };
@@ -965,10 +991,7 @@ class Correlation extends Component {
       .append("g")
       .attr("class", "group-container")
       .attr("transform", `translate(${margin.left},${margin.top})`)
-      .style(
-        "display",
-        this.state.chartSet.show_group === "1" ? "block" : "none"
-      );
+      .style("display", chartSet.show_group === "1" ? "block" : "none");
 
     group_container
       .selectAll(".group-rect")
@@ -984,7 +1007,7 @@ class Correlation extends Component {
       })
       .attr(
         "height",
-        this.state.chartSet.show_group === "1" ? this.state.groupHeight - 3 : 0
+        chartSet.show_group === "1" ? this.state.groupHeight - 3 : 0
       )
       .style("fill", d => {
         return valueArr[chartSet.group_color][d.group];
@@ -1003,10 +1026,7 @@ class Correlation extends Component {
           this.state.max_length * 10
         },${margin.top + toBottom})`
       )
-      .style(
-        "display",
-        this.state.chartSet.show_group === "1" ? "block" : "none"
-      );
+      .style("display", chartSet.show_group === "1" ? "block" : "none");
 
     group_legend_container
       .selectAll(".rect-group")
@@ -2130,6 +2150,17 @@ class Correlation extends Component {
                               )
                             }
                           />
+                          <SelectIconColumnComponent
+                            value={chartSet.group_color}
+                            labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "group_color"
+                              )
+                            }
+                          />
                           <ColpickComponent
                             bg_color={chartSet.text_color}
                             color_button={"color-button-chartSet"}
@@ -2153,6 +2184,25 @@ class Correlation extends Component {
                                 checked={chartSet.number}
                               >
                                 显示数值
+                              </Checkbox>
+                            </div>
+                          </div>
+
+                          <div className="form-details">
+                            <span className="form-label"></span>
+                            <div className="form-element">
+                              <Checkbox
+                                onChange={e =>
+                                  this.onChangeCheck(
+                                    e.target.checked,
+                                    "show_group"
+                                  )
+                                }
+                                checked={
+                                  chartSet.show_group === "1" ? true : false
+                                }
+                              >
+                                显示分组
                               </Checkbox>
                             </div>
                           </div>

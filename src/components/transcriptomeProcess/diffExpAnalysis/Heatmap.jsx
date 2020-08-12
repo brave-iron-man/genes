@@ -54,7 +54,6 @@ const exportArr = [
 ];
 
 const long_chapter = "5_diffExp/5.4_heatmap";
-const chapter = "heatmap";
 
 class Heatmap extends Component {
   constructor(props) {
@@ -68,7 +67,7 @@ class Heatmap extends Component {
       chartSet: {
         color_name: "first_color",
         group_color: "first_color",
-        type: "1",
+        type: "0",
         clustering: "cols_rows",
         show_group: "0",
         latin_italics: false,
@@ -254,18 +253,43 @@ class Heatmap extends Component {
     let { chartSet } = this.state;
     if (name === "type") {
       chartSet[name] = value ? "1" : "0";
+    } else if (name === "show_group") {
+      chartSet[name] = value ? "1" : "0";
     } else {
       chartSet[name] = value;
     }
-    this.setState({
-      chartSet: chartSet
-    });
-    if (name === "type") {
-      this.drawChart();
+    if (name === "show_group") {
+      this.setState(
+        {
+          chartSet: chartSet,
+          groupHeight: value ? 20 : -2
+        },
+        () => {
+          if (name === "type" || name === "show_group") {
+            this.drawChart();
+          } else {
+            d3.selectAll(".chartSet-text").attr(
+              "visibility",
+              value ? "visible" : "hidden"
+            );
+          }
+        }
+      );
     } else {
-      d3.selectAll(".chartSet-text").attr(
-        "visibility",
-        value ? "visible" : "hidden"
+      this.setState(
+        {
+          chartSet: chartSet
+        },
+        () => {
+          if (name === "type" || name === "show_group") {
+            this.drawChart();
+          } else {
+            d3.selectAll(".chartSet-text").attr(
+              "visibility",
+              value ? "visible" : "hidden"
+            );
+          }
+        }
       );
     }
   };
@@ -2296,6 +2320,25 @@ class Heatmap extends Component {
                                 disabled
                               >
                                 显示数值
+                              </Checkbox>
+                            </div>
+                          </div>
+
+                          <div className="form-details">
+                            <span className="form-label"></span>
+                            <div className="form-element">
+                              <Checkbox
+                                onChange={e =>
+                                  this.onChangeCheck(
+                                    e.target.checked,
+                                    "show_group"
+                                  )
+                                }
+                                checked={
+                                  chartSet.show_group === "1" ? true : false
+                                }
+                              >
+                                显示分组
                               </Checkbox>
                             </div>
                           </div>

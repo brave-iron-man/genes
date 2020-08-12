@@ -202,7 +202,6 @@ class DiffExp extends Component {
         });
       }
     });
-
     this.setState({
       path_list: newArr,
       method_type: newArr[0] ? newArr[0].value : "",
@@ -368,6 +367,12 @@ class DiffExp extends Component {
       refresh,
       updateing
     } = this.state;
+
+    let new_path_list = [];
+    new_path_list.push({ name: "请选择", value: "none", data: [] });
+    path_list.forEach(item => {
+      new_path_list.push(item);
+    });
     return (
       <div className="analysis-container">
         <NewComparisonScheme
@@ -377,7 +382,7 @@ class DiffExp extends Component {
             treat: treat,
             resultArr: this.state.resultArr,
             createComparison: this.createComparison,
-            methodArr: path_list,
+            methodArr: new_path_list,
             isUpdateModal: isUpdateModal,
             project_id: this.state.project_id
           }}
