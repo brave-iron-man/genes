@@ -111,6 +111,7 @@ export default class ShareProject extends Component {
         <Modal
           visible={visible}
           title="项目分享"
+          centered={true}
           wrapClassName="share-user"
           onCancel={() => sureCancel()}
           onOk={() => {

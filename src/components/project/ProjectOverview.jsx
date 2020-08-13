@@ -164,7 +164,7 @@ const Process = props => {
               >
                 <div
                   className={`pp-li-number ${
-                    props.type === "analysis" ? " pp-li-number-analysis" : ""
+                    props.type === "inner" ? " pp-li-number-analysis" : ""
                   }`}
                 >
                   编号：
@@ -345,12 +345,11 @@ export default class ProjectOverview extends Component {
             ? supportState(val.analysis_project_state).status
             : "",
         type:
-          type === "plot" ? type : val.datasource === "未知" ? "inner" : type,
-        // type === "plot"
-        //   ? type
-        //   : val.datasource === "未知"
-        //   ? "technique"
-        //   : type,
+          type === "plot"
+            ? type
+            : val.analysis_project_id.substr(0, 2) === "TR"
+            ? "transcriptome"
+            : type,
         project_id: type === "plot" ? val.project_id : val.analysis_project_id,
         project_state:
           type === "plot"
@@ -453,7 +452,7 @@ export default class ProjectOverview extends Component {
                 <div className={`${analysisProcess.length ? "" : " hide"}`}>
                   <Process
                     {...{
-                      type: "analysis",
+                      type: "inner",
                       txt: "云分析项目进展",
                       fn: this.goProjectDetail,
                       arr: analysisProcess

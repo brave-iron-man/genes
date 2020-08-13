@@ -4,7 +4,6 @@ import TranscriptomeHeaderComponent from "../common/analysisCommon/Transcriptome
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { storageTranscriptome } from "../../redux/actions/storageTranscriptome";
-import store from "../../redux/config/Store";
 import TableComponent from "../common/analysisCommon/TableComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
@@ -14,6 +13,7 @@ import {
   formatDate,
   debounce
 } from "../../utils/tableMethods";
+import { columnsDataIndex } from "../../utils/utils";
 import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/transcriptome";
 import manageApi from "../../fetch/manageApi";
@@ -151,26 +151,8 @@ class TranscriptomeOverview extends Component {
               down_url: data.sample_data.return_url
             }
           ];
-          let thirdColumns = [];
-          let third_data = [];
-          if (data.para_info && data.para_info.length) {
-            data.para_info.forEach((item, index) => {
-              let obj = {};
-              item.forEach((val, i) => {
-                if (thirdColumns.length !== item.length) {
-                  thirdColumns.push({
-                    title: i.toString(),
-                    dataIndex: i.toString(),
-                    align: "center"
-                  });
-                }
-                obj[i] = val;
-              });
-              third_data.push(obj);
-            });
-          }
-          let fourtTable = dataReorganization(data.genome_info || []);
-
+          let thirdTable = columnsDataIndex(data.para_info);
+          let fourthTable = columnsDataIndex(data.genome_info);
           this.setState({
             first_data,
             downloadOptions,
@@ -179,10 +161,10 @@ class TranscriptomeOverview extends Component {
             second_data: table.data,
             columns_backend: table.columns,
             plainOptions: table.plainOptions,
-            thirdColumns,
-            third_data,
-            fourthColumns: fourtTable.columns,
-            fourth_data: fourtTable.data
+            thirdColumns: thirdTable.columns,
+            third_data: thirdTable.dataSource,
+            fourthColumns: fourthTable.columns,
+            fourth_data: fourthTable.dataSource
           });
         } else {
           message.error(data.message);
@@ -287,12 +269,22 @@ class TranscriptomeOverview extends Component {
               </div> */}
             </TabPane>
             <TabPane tab="参考基因组" key="4">
-              <div className="other-table-container" style={{ marginTop: -50 }}>
+              <div className="project-overview other-table-container">
+                <Table
+                  columns={fourthColumns}
+                  dataSource={fourth_data}
+                  bordered
+                  pagination={false}
+                  showHeader={false}
+                  rowKey={(record, index) => `tableKey${index}`}
+                />
+              </div>
+              {/* <div className="other-table-container" style={{ marginTop: -50 }}>
                 <TableComponent
                   columns={fourthColumns}
                   dataSource={fourth_data}
                 />
-              </div>
+              </div> */}
             </TabPane>
           </Tabs>
         </div>

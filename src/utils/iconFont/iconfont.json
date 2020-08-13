@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "16522972",
+      "name": "tag",
+      "font_class": "tag",
+      "unicode": "e743",
+      "unicode_decimal": 59203
+    },
+    {
       "icon_id": "16364252",
       "name": "3d_g_rging_graph",
       "font_class": "3d_g_rging_graph",

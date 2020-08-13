@@ -136,7 +136,7 @@ export const colorPrefix = str => {
 };
 
 //localStorage保存和获取
-export const storageFn = function (key, value) {
+export const storageFn = function(key, value) {
   if (key && value) {
     if (typeof key != "string") {
       key = key.toString();
@@ -154,7 +154,7 @@ export const storageFn = function (key, value) {
 };
 
 //localStorage移除
-export const storageDel = function (key) {
+export const storageDel = function(key) {
   if (!key) return;
   if (typeof key != "string") {
     key = key.toString();
@@ -191,6 +191,32 @@ export const columnsData = arg => {
   return {
     columns: columns,
     data: data
+  };
+};
+
+// 表格数据(以索引为标识)
+export const columnsDataIndex = data => {
+  let columns = [];
+  let dataSource = [];
+  if (data && data.length) {
+    data.forEach((item, index) => {
+      let obj = {};
+      item.forEach((val, i) => {
+        if (columns.length !== item.length) {
+          columns.push({
+            title: i.toString(),
+            dataIndex: i.toString(),
+            align: "center"
+          });
+        }
+        obj[i] = val;
+      });
+      dataSource.push(obj);
+    });
+  }
+  return {
+    columns,
+    dataSource
   };
 };
 

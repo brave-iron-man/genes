@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-08-12 18:27:13
+ * @Last Modified time: 2020-08-13 15:55:49
  */
 
 import React, { Component } from "react";
@@ -13,6 +13,7 @@ import { history } from "../../App";
 import api from "../../fetch/fetch";
 import manageApi from "../../fetch/manageApi";
 import processApi from "../../fetch/processApi";
+import traApi from "../../fetch/transcriptome";
 import {
   handleFetchGet,
   handleFetchPostJson,
@@ -22,12 +23,26 @@ import {
   IconFont,
   IconFontSymbol
 } from "../../components/common/IconFontComponent";
-import { fileType, interacteRouter, forbidFile } from "../../utils/utils";
+import {
+  fileType,
+  interacteRouter,
+  forbidFile,
+  columnsDataIndex
+} from "../../utils/utils";
 import "../../style/projectDetail";
 
+const analysisType = ["inner", "common", "technique"];
+const transcriptomeType = [
+  "transcriptome",
+  "com_transcriptome",
+  "tec_transcriptome"
+];
 const typeApi = {
   inner: manageApi.user_inner,
-  common: processApi.shared_project
+  common: processApi.shared_project,
+  transcriptome: traApi.project_info,
+  tec_transcriptome: manageApi.trans_inner,
+  com_transcriptome: manageApi.shared_trans
 };
 // 面包屑内容
 const breadcrumbType = {
@@ -35,6 +50,8 @@ const breadcrumbType = {
   analysis: ["项目概况", "云分析", "分析详情"],
   inner: ["项目概况", "云分析", "分析详情"],
   technique: ["项目概况", "云分析", "分析详情"],
+  transcriptome: ["项目概况", "云分析", "分析详情"],
+  com_transcriptome: ["项目概况", "云分析", "分析详情"],
   tec_transcriptome: ["项目概况", "云分析", "分析详情"],
   common: ["项目概况", "云分析", "分析详情"]
 };
@@ -43,9 +60,12 @@ const typeArr = [
   "analysis",
   "technique",
   "inner",
-  "tec_transcriptome",
-  "common"
+  "common",
+  "transcriptome",
+  "com_transcriptome",
+  "tec_transcriptome"
 ];
+const routeType = ["transcriptome", "com_transcriptome", "tec_transcriptome"];
 // 绘图、云分析回退
 const goObj = {
   plot: () => {
@@ -66,6 +86,12 @@ const goObj = {
         sessionStorage.getItem("role") === "support" ? "technique" : "operate"
       }`
     );
+  },
+  transcriptome: () => {
+    history.push("/project/projectList/listAnalysis");
+  },
+  com_transcriptome: () => {
+    history.push("/project/projectList/listAnalysis");
   },
   tec_transcriptome: () => {
     history.push(
@@ -219,7 +245,9 @@ export default class ProjectDetail extends Component {
     analysisData: [], // 云分析表格data
     project_state: "failed", // 绘图、云分析状态
     image: "",
-    getStatus: ""
+    getStatus: "",
+    traColumns: [],
+    traData: []
   };
   blankType = this.props.match.params.type;
   blankProjectId = this.props.match.params.project_id;
@@ -232,7 +260,10 @@ export default class ProjectDetail extends Component {
       });
     }
     if (this.blankType && this.blankProjectId) {
-      if (this.blankType !== "technique") {
+      if (
+        this.blankType !== "technique" &&
+        this.blankType !== "tec_transcriptome"
+      ) {
         this.innerProject(this.blankProjectId);
       } else if (
         this.blankType === "technique" ||
@@ -250,18 +281,29 @@ export default class ProjectDetail extends Component {
       this.getSampleinfo();
     } else if (
       this.blankType === "technique" ||
-      this.blankType === "tec_transcriptome" ||
-      (state &&
-        (state.type === "technique" || state.type === "tec_transcriptome"))
+      (state && state.type === "technique")
     ) {
       this.projectInfoTec();
       this.projectAnalysisFile();
     } else if (
-      this.blankType !== "technique" ||
+      (this.blankType && this.blankType !== "technique") ||
       (state && (state.type === "inner" || state.type === "common"))
     ) {
       this.commonDatafile();
       this.userInner();
+    } else if (
+      this.blankType === "tec_transcriptome" ||
+      (state && state.type === "tec_transcriptome")
+    ) {
+      this.projectAnalysisFile();
+      this.transcriptomeFn();
+    } else if (
+      (this.blankType && this.blankType !== "tec_transcriptome") ||
+      (state &&
+        (state.type === "transcriptome" || state.type === "com_transcriptome"))
+    ) {
+      this.commonDatafile();
+      this.transcriptomeFn();
     }
   }
 
@@ -299,10 +341,28 @@ export default class ProjectDetail extends Component {
       .catch(err => {});
   };
 
+  // 转录组参数
+  transcriptomeFn = () => {
+    const { state } = this.props.location;
+    handleFetchPostJson(typeApi[this.blankType || state.type], {
+      project_id: (state && state.project_id) || this.blankProjectId
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let table = columnsDataIndex(data.para_info);
+          this.setState({
+            traColumns: table.columns,
+            traData: table.dataSource
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
   // 内部用户获取参数
   userInner = () => {
     const { state } = this.props.location;
-    handleFetchPost(typeApi[state.type], {
+    handleFetchPost(typeApi[this.blankType || state.type], {
       project_id: (state && state.project_id) || this.blankProjectId
     })
       .then(res => {
@@ -964,7 +1024,7 @@ export default class ProjectDetail extends Component {
           }
           history.push({
             pathname:
-              state.type === "tec_technique"
+              routeType.indexOf(state.type || this.blankType) !== -1
                 ? "/transcriptomeProcess/transcriptomeOverview"
                 : "/analysisProcess/projectOverview",
             state: {
@@ -984,6 +1044,8 @@ export default class ProjectDetail extends Component {
   // 技术结果预览、内部项目结果预览
   resultPreviewTec = () => {
     const { state } = this.props.location;
+    console.log(state.type);
+    console.log(this.blankType);
     if (
       (!this.blankType ||
         (this.blankType && this.state.project_state !== "successed")) &&
@@ -992,7 +1054,7 @@ export default class ProjectDetail extends Component {
       return;
     history.push({
       pathname:
-        state.type === "tec_technique"
+        routeType.indexOf(state.type || this.blankType) !== -1
           ? "/transcriptomeProcess/transcriptomeOverview"
           : "/analysisProcess/projectOverview",
       state: {
@@ -1099,7 +1161,9 @@ export default class ProjectDetail extends Component {
       uploadBool,
       image,
       getStatus,
-      project_state
+      project_state,
+      traColumns,
+      traData
     } = this.state;
     let { state } = this.props.location;
     // 监听checkbox变化
@@ -1154,7 +1218,9 @@ export default class ProjectDetail extends Component {
           <img
             src={require("../../image/analysis_img.png")}
             className={`center-img${
-              this.blankType ||
+              this.blankType === "technique" ||
+              this.blankType === "inner" ||
+              this.blankType === "common" ||
               (state && !state.img && state.type === "technique")
                 ? " show"
                 : " hide"
@@ -1163,7 +1229,9 @@ export default class ProjectDetail extends Component {
           <img
             src={require("../../image/Trans.png")}
             className={`center-img${
-              this.blankType ||
+              this.blankType === "tec_transcriptome" ||
+              this.blankType === "com_transcriptome" ||
+              this.blankType === "transcriptome" ||
               (state && !state.img && state.type === "tec_transcriptome")
                 ? " show"
                 : " hide"
@@ -1176,6 +1244,10 @@ export default class ProjectDetail extends Component {
             <div className="status">
               <span className="status-item1">状态:</span>
               {this.blankType === "technique" ||
+              this.blankType === "inner" ||
+              this.blankType === "common" ||
+              this.blankType === "transcriptome" ||
+              this.blankType === "com_transcriptome" ||
               this.blankType === "tec_transcriptome" ||
               (state &&
                 (state.type === "technique" ||
@@ -1194,13 +1266,17 @@ export default class ProjectDetail extends Component {
           </div>
           {this.blankType === "inner" ||
           this.blankType === "technique" ||
-          this.blankType === "tec_transcriptome" ||
           this.blankType === "common" ||
+          this.blankType === "transcriptome" ||
+          this.blankType === "com_transcriptome" ||
+          this.blankType === "tec_transcriptome" ||
           (state &&
             (state.type === "common" ||
+              state.type === "inner" ||
               state.type === "technique" ||
-              state.type === "tec_transcriptome" ||
-              state.type === "inner")) ? (
+              state.type === "transcriptome" ||
+              state.type === "com_transcriptome" ||
+              state.type === "tec_transcriptome")) ? (
             <div
               onClick={this.resultPreviewTec}
               className={`center-item3${
@@ -1415,8 +1491,8 @@ export default class ProjectDetail extends Component {
           </div>
           <div
             className={`set-item${
-              (this.blankType && typeArr.indexOf(this.blankType) !== -1) ||
-              (state && typeArr.indexOf(state.type) !== -1)
+              (this.blankType && analysisType.indexOf(this.blankType) !== -1) ||
+              (state && analysisType.indexOf(state.type) !== -1)
                 ? " show"
                 : " hide"
             }`}
@@ -1427,6 +1503,28 @@ export default class ProjectDetail extends Component {
                 pagination={false}
                 columns={analysisColumns}
                 dataSource={analysisData}
+              />
+            ) : (
+              "暂无数据"
+            )}
+          </div>
+          <div
+            className={`set-item${
+              (this.blankType &&
+                transcriptomeType.indexOf(this.blankType) !== -1) ||
+              (state && transcriptomeType.indexOf(state.type) !== -1)
+                ? " show"
+                : " hide"
+            }`}
+          >
+            {traData.length ? (
+              <Table
+                columns={traColumns}
+                dataSource={traData}
+                bordered
+                pagination={false}
+                showHeader={false}
+                rowKey={(record, index) => `tableKey${index}`}
               />
             ) : (
               "暂无数据"

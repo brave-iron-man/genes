@@ -15,6 +15,7 @@ import "moment/locale/zh-cn";
 import ShareProject from "../common/ShareProject";
 import ExportJsonExcel from "js-export-excel";
 import FilterComponent from "../common/FilterComponent";
+import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import { handleFetchGet, handleFetchPatch } from "../../request/request";
 // import { userLenRe, reD } from "../../utils/utils";
 import { history } from "../../App";
@@ -26,6 +27,8 @@ const shareStatus = {
   fail: "分享失败",
   sharing: "分享中"
 };
+
+const contractId = ["TRDEMO20200", "MbDEMO20200"];
 
 const shareColor = {
   分享成功: "success-color",
@@ -507,10 +510,28 @@ export default class AnalyseProject extends Component {
         key: val.analysis_project_id,
         analysis_project_id: (
           <span
-            onClick={() => this.rowCell(val, index, "inner")}
+            onClick={() =>
+              this.rowCell(
+                val,
+                index,
+                val.analysis_project_class.analysis_apply_name ===
+                  "真核有参转录组分析"
+                  ? "transcriptome"
+                  : "inner"
+              )
+            }
             className="plot-project-id"
+            style={{ lineHeight: 1 }}
           >
             {val.analysis_project_id}
+            {contractId.indexOf(val.contract_id) !== -1 ? (
+              <IconFont
+                icon="icon-tag"
+                style={{ fontSize: 16, marginLeft: 5, color: "#64B1FF" }}
+              />
+            ) : (
+              ""
+            )}
           </span>
         ),
         analysis_project_name: (
@@ -851,8 +872,10 @@ export default class AnalyseProject extends Component {
 
   // 单元格事件
   rowCell = (val, index, type) => {
-    console.log(type);
-    if (type === "common" && val.share_state !== "分享成功") {
+    if (
+      (type === "common" || type === "com_transcriptome") &&
+      val.share_state !== "分享成功"
+    ) {
       message.error(`${val.share_state}不能进入！`);
       return;
     }
@@ -860,12 +883,10 @@ export default class AnalyseProject extends Component {
       pathname: "/project/projectList/detail",
       state: {
         type,
-        // type: type === "common" ? "inner" : type,
-        // type: this.state.tab ? "inner" : "analysis",
         project_id: val.analysis_project_id,
         dataSource: val.analysis_project_datasource,
         project_state:
-          type === "common"
+          type === "common" || type === "com_transcriptome"
             ? "successed"
             : status(val.analysis_project_state).alias,
         img: val.analysis_project_class.applysis_apply_pngpath
@@ -917,7 +938,16 @@ export default class AnalyseProject extends Component {
         analysis_project_id: (
           <span
             className="plot-project-id"
-            onClick={() => this.rowCell(item, index, "common")}
+            onClick={() =>
+              this.rowCell(
+                item,
+                index,
+                item.analysis_project_class.analysis_apply_name ===
+                  "微生物群落多样性组成谱分析"
+                  ? "common"
+                  : "com_transcriptome"
+              )
+            }
           >
             {item.analysis_project_id}
           </span>
@@ -1039,7 +1069,8 @@ export default class AnalyseProject extends Component {
             style={{
               display: "flex",
               justifyContent: "flex-start",
-              margin: 20
+              margin: 20,
+              paddingLeft: 12
             }}
           >
             <div className={`${this.state.tab ? "" : "hide"}`}>
