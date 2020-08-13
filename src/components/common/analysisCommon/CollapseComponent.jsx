@@ -79,11 +79,25 @@ const CollapseComponent = props => {
                     表注：
                     {items.content.table_notes.constructor === Array &&
                       items.content.table_notes.map(data2 => {
-                        return (
-                          <div style={{ marginBottom: "5px" }} key={data2}>
-                            {data2}
-                          </div>
-                        );
+                        if (props.isTrans) {
+                          return (
+                            <div
+                              style={{
+                                marginBottom: "5px",
+                                paddingLeft: "0px"
+                              }}
+                              key={data2}
+                            >
+                              {data2}
+                            </div>
+                          );
+                        } else {
+                          return (
+                            <div style={{ marginBottom: "5px" }} key={data2}>
+                              {data2}
+                            </div>
+                          );
+                        }
                       })}
                     {items.content.table_notes.constructor === String &&
                       (items.content.table_notes === "无" ? (

@@ -5,7 +5,7 @@ import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
-import { common_data } from "../../../utils/collapseData";
+import { variantionStat_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
 import SampleListSelect from "../../common/SampleListSelect";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
@@ -230,7 +230,7 @@ class FpkmDistribution extends Component {
       plotData,
       sampleObj
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -307,7 +307,7 @@ class FpkmDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -319,7 +319,7 @@ class FpkmDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function() {
+        formatter: function () {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -334,7 +334,7 @@ class FpkmDistribution extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
-            formatter: function() {
+            formatter: function () {
               return `<span> 
              ${chartSet.checkedArr[1].checked ? this.y : ""}
               <br/>
@@ -546,7 +546,7 @@ class FpkmDistribution extends Component {
         plotOptions: {
           series: {
             dataLabels: {
-              formatter: function() {
+              formatter: function () {
                 return `<tspan> 
                   ${chartSet.checkedArr[1].checked ? this.y : ""}
                   <br/>
@@ -892,7 +892,10 @@ class FpkmDistribution extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent
+                    collapseData={variantionStat_data}
+                    isTrans={true}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

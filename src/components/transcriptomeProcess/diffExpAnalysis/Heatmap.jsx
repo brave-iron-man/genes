@@ -12,7 +12,7 @@ import {
   debounce,
   dataReorganization
 } from "../../../utils/tableMethods";
-import { common_data } from "../../../utils/collapseData";
+import { heatmap_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -27,7 +27,8 @@ import {
   SelectComponent,
   heatMapColor,
   valueArr,
-  InputAnalysisComponent
+  InputAnalysisComponent,
+  SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -2141,7 +2142,10 @@ class Heatmap extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent
+                    collapseData={heatmap_data}
+                    isTrans={true}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -2292,6 +2296,18 @@ class Heatmap extends Component {
                                 value,
                                 "chartSet",
                                 "color_name"
+                              )
+                            }
+                          />
+
+                          <SelectIconColumnComponent
+                            value={chartSet.group_color}
+                            labelName="分组颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "group_color"
                               )
                             }
                           />

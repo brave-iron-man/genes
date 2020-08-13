@@ -14,7 +14,7 @@ import $ from "jquery";
 import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
-import { common_data } from "../../../utils/collapseData";
+import { PCATrans_data } from "../../../utils/collapseData";
 import { PCAComponent_data } from "../../../utils/collapseData";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -3126,7 +3126,7 @@ class PCA extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent collapseData={PCATrans_data} isTrans={true}/>
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

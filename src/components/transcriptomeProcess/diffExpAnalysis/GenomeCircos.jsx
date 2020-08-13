@@ -3,7 +3,7 @@ import Zmage from "react-zmage";
 import { Tabs, Icon, Collapse, message } from "antd";
 import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
-import { common_data } from "../../../utils/collapseData";
+import { genomeCircos_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -342,7 +342,10 @@ class GenomeCircos extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent
+                    collapseData={genomeCircos_data}
+                    isTrans={true}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

@@ -27,7 +27,7 @@ import {
   SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
-import { common_data } from "../../../utils/collapseData";
+import { correlation_data } from "../../../utils/collapseData";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -2043,7 +2043,10 @@ class Correlation extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent
+                    collapseData={correlation_data}
+                    isTrans={true}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -2152,7 +2155,7 @@ class Correlation extends Component {
                           />
                           <SelectIconColumnComponent
                             value={chartSet.group_color}
-                            labelName="图表颜色"
+                            labelName="分组颜色"
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,

@@ -5,7 +5,7 @@ import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
-import { common_data } from "../../../utils/collapseData";
+import { annovar_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
 import SampleListSelect from "../../common/SampleListSelect";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
@@ -223,7 +223,7 @@ class Annovar extends Component {
       barData,
       pieData
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -300,7 +300,7 @@ class Annovar extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -880,7 +880,10 @@ class Annovar extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent
+                    collapseData={annovar_data}
+                    isTrans={true}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

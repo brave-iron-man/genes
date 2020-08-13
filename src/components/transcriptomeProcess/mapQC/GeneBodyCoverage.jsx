@@ -3,7 +3,7 @@ import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import Highcharts from "highcharts";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { common_data } from "../../../utils/collapseData";
+import { geneBodyCoverage_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -718,7 +718,7 @@ class GeneBodyCoverage extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent collapseData={geneBodyCoverage_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

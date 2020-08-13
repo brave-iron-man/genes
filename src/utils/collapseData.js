@@ -595,10 +595,629 @@ export const differentialPathway_data = [
 export const common_data = [
   {
     title: "分析要求",
-    content: ""
+    content: "无"
   },
   {
     title: "图表注解",
     content: ""
+  }
+];
+
+export const rawSummary_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Sample：样品名",
+        "Reads No.：Reads总数",
+        "Bases(bp)： 碱基总数",
+        "Q30 (bp)：碱基识别准确率在99.9%以上的碱基总数",
+        "N(%)：模糊碱基所占百分比",
+        "Q20(%)：碱基识别准确率在99%以上的碱基所占百分比",
+        "Q30(%)：碱基识别准确率在99.9%以上的碱基所占百分比"
+      ]
+    }
+  }
+];
+
+export const cleanSummary_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Sample：样品名",
+        "Clean Reads No：高质量序列read数",
+        "Clean Data (bp)：高质量序列碱基数",
+        "Clean Reads %： 高质量序列 reads 占测序 reads 的百分比",
+        "Clean Data %： 高质量序列碱基占测序碱基的百分比"
+      ]
+    }
+  }
+];
+
+export const perBaseQuality_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标是 Reads 中碱基位置（5’->3’），纵坐标是对应位点碱基 Q 值。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const perBaseSeqContent_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标是 Reads 中碱基位置(5’->3’)，纵坐标是该位点某碱基所占的比例统计。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const perSeqQuality_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "Reads质量分布图，横坐标表示 Reads 的平均质量，纵坐标为对应平均质量值的 Reads 数目。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const mapSummary_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Sample：样品",
+        "Clean Reads：用于比对的序列总数",
+        "Total Mapped：比对上参考基因组的序列总数，百分比为 Total Mapped / Clean Reads",
+        "Multiple Mapped：比对到多个位置的序列总数，百分比为 Multiple Mapped / Total Mapped",
+        "Uniquely Mapped：只比对到一个位置的序列总数，百分比为 Uniquely Mapped / Total Mapped"
+      ]
+    }
+  }
+];
+
+export const geneBodyCoverage_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标为单个基因的碱基长度占总碱基长度的百分比，0表示基因的5'端,100表示基因的3'端；纵坐标为比对到所有基因的横轴位置上相应区间内的序列条数的总和。图中体现了所有基因覆盖情况的叠加结果，曲线中每个点的纵坐标表示所有基因在该相对比例位置上所有序列的数量；曲线反映了测序所得序列是否在基因上均匀分布。若无明显偏向锋，则说明测序无偏向性。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const saturation_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标是重采样的比率，纵坐标为该比率下基因的表达量与实际表达量的相对误差。基因按表达量水平被划入四个组中，Q1：表达量水平居于倒数25%的基因；Q2：表达量水平居于倒数25%-50%的基因；Q3：表达量水平居于前25%-50%的基因；Q4：表达量水平居于前25%的基因。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const readDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const expression_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const fpkmDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const geneBiotypeStat_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const fpkmDensity_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "密度图：横坐标为基因的log10( FPKM )值，纵坐标为对应表达量的基因分布密度；",
+      table_notes: "无"
+    }
+  }
+];
+
+export const fpkmDensityViolin_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "小提琴图：盒型中间的横线是中位数，盒型的上下边缘为75%，上下限为90%。外部形状为核密度估计。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const correlation_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const PCATrans_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标为第一主成分，纵坐标为第二主成分。在图中的不同形状表示不同的样品，不同的颜色表示不同的分组。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const diffExp_data = [
+  {
+    title: "分析要求",
+    content: "样品分组需大于等于2，DESeq2分析各组样本需大于等于2"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "id：基因编号",
+        "baseMean：表示进行差异比较的两组全部样品该基因read count的均一化结果",
+        "baseMean(sample)：表示该组全部样品该基因read count的均一化结果",
+        "foldChange(Case/Control)：表达差异倍数",
+        "log2FoldChange：表达差异倍数对2取对数的值",
+        "pval：显著性 p-value",
+        "padj：校正后的显著性 p-value"
+      ]
+    }
+  }
+];
+
+export const diffStats_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标表示进行差异分析的比较组，纵坐标表示差异基因的个数，颜色表示上调或下调。",
+      table_notes: [
+        "Control：对照组样本",
+        "Treat：实验组样本",
+        "Up-regulated：Treat 相比于Control 上调表达基因的数目",
+        "Down-regulated：Treat 相比于Control 下调表达的基因数目",
+        "Total：Treat 相比于Control 差异表达基因的总数"
+      ]
+    }
+  }
+];
+
+export const volcano_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "1. 火山图：横坐标为 log2FoldChange，纵坐标为显著性水平对10取负对数的值。图中两条竖虚线为表达差异倍数的阈值；横虚线为显著性水平阈值。颜色表示基因是上调、下调或非显著差异表达。",
+        "2. MA图：横坐标为两样品基因表达量之积对2取对数的值，即log2(A*B)，A和B分别表示基因在两样本的表达量，纵坐标为表达量之商对2取对数的值，即 log2(A/B)。颜色表示基因是上调、下调或非显著差异表达。"
+      ],
+      table_notes: "无"
+    }
+  }
+];
+
+export const heatmap_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const trend_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const groupDiffVeen_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "1. Upset图：number in each set 表示每个比较组鉴定到的全部差异基因的数目，number of each intersection表示多个比较组鉴定到的共有差异基因的数目，横坐标一个点表示该比较组鉴定到的特有差异基因的数目，横坐标多个点连线表示连线的多个比较组鉴定到的共有差异基因的数目；",
+        "2. 维恩图：各个圈中的数字之和代表该比较组合的差异基因总个数，圆圈交叠的部分表示两个比较组之间共有的差异基因。"
+      ],
+      table_notes: "无"
+    }
+  }
+];
+
+export const genomeCircos_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "最外圈是染色体条带，从外向内为不同差异分析的差异表达分析结果。红色和绿色分别为上调和下调基因的 log2FoldChange 值的柱状图，灰色为无差异表达基因的 log2FoldChange 值的散点图。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const PPI_data = [
+  {
+    title: "分析要求",
+    content: "score范围为大于等0，小于1的两位小数。"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "图为蛋白质互作网络与表达量结合的网络图，图中的点为基因（对应的蛋白质），其中up表示上调基因，down表示下调基因",
+      table_notes: [
+        "Node：网络中基因节点名称",
+        "Regulation：对应基因的上下调类型",
+        "Type：基因类型为mRNA"
+      ]
+    }
+  }
+];
+
+export const exonDEXSeq_data = [
+  {
+    title: "分析要求",
+    content: "各组样本数需>=2"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const goEnrichment_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const keggEnrichment_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const transcript_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Chr：序列名称",
+        "Source: 注释的软件",
+        "Type: 注释信息的类型，比如transcript、exon",
+        "Start:转录本在参考序列上的起始位置",
+        "End: 转录本在参考序列上的终止位置",
+        "Score: 得分，数字，默认为1000",
+        "Strand: 转录本位于参考序列的正链(+)或负链(-)上",
+        "Frame: 仅对注释类型为“CDS”有效，表示起始编码的位置，有效值为0、1、2",
+        "attributes:内容包括gene_id和transcript_id等"
+      ]
+    }
+  }
+];
+
+export const newTranscript_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "1. 饼图：图中每块区域为Class_code所占比例；",
+        "2. 柱状图：横坐标为各个数据库，纵坐标为注释到的新转录本个数。"
+      ],
+      table_notes: [
+        "Transcript_id：新转录本",
+        "Position：染色体[正负链]起始位置",
+        "Reference_transcript_id：与新转录本在同一位点的已知转录本",
+        "Class_code：新转录本与已知转录本的关系"
+      ]
+    }
+  }
+];
+
+export const UTR_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Gene_ID：基因编号",
+        "Gene_Name：基因名",
+        "Position：基因所在的位置",
+        "3'UTR：候选的3’端 UTR 区域",
+        "5'UTR：候选的5’端 UTR 区域"
+      ]
+    }
+  }
+];
+
+export const diffAS_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "KnownEventDiff是已知转录本发生可变剪切",
+        "KnownEventNoDiff是已知转录本未发生可变剪切",
+        "NovelEventDiff是新转录本发生可变剪切",
+        "NovelEventNoDiff是新转录本未发生可变剪切",
+        "横坐标展示rMATS识别的5种可变剪切形式，纵坐标为转录本数量"
+      ],
+      table_notes: [
+        "EventID：差异可变剪切事件编号",
+        "GeneID/GeneName：发生差异可变剪切事件的基因ID/基因名称",
+        "Chr：染色体编号",
+        "Strand：正负链信息",
+        "Novel：该事件是在结构注释文件中已存在的事件还是由测序数据预测到的事件",
+        "LongES/LongEE：该事件中较长的外显子起始位点/终止位点",
+        "ShortES/ShortEE：该事件中较短的外显子起始位点/终止位点",
+        "FlankingES/FlankingEE：可变剪切位点下游的外显子的起始位点/终止位点",
+        "IJC1/IJC2：分组 1/2 中属于包含可变剪切区域的转录本的 reads 数目",
+        "SJC1/SJC2：分组 1/2 中属于跳过可变剪切区域的转录本的 reads 数目",
+        "IncFormLen/SkipFormLen：表示包含/跳过可变剪切区域的转录本的有效长度，即该转录本特有的 reads 的无重复的碱基数目",
+        "PValue：P 值",
+        "FDR：FDR 值",
+        "IncLevel1/IncLevel2：分组 1/2 通过计算得到的可变剪切事件表达水平",
+        "IncLevelDiff：两组的可变剪切事件表达水平的差异"
+      ]
+    }
+  }
+];
+
+export const SNP_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const InDel_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const annovar_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const variantionStat_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const tfDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
+  }
+];
+
+export const diffExpTf_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: "无"
+    }
   }
 ];

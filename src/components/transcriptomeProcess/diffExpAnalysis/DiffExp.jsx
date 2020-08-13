@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Select, Tooltip, message } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { common_data } from "../../../utils/collapseData";
+import { diffExp_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
@@ -499,7 +499,10 @@ class DiffExp extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent
+                    collapseData={diffExp_data}
+                    isTrans={true}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
