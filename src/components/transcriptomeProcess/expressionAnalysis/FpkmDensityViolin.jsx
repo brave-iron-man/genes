@@ -9,7 +9,7 @@ import {
   valueArr
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-import { common_data } from "../../../utils/collapseData";
+import { fpkmDensityViolin_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
@@ -20,6 +20,9 @@ import $ from "jquery";
 import "../../../utils/d3.v3.min.js";
 import "../../../style/distrochart";
 import { makeDistroChart } from "../../../utils/distrochart.js";
+import Zmage from "react-zmage";
+
+const violin = require("./violin.svg");
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -187,7 +190,7 @@ class FpkmDensityViolin extends Component {
         this.state.width = clientWidth * 0.95;
         this.state.height = clientHeight * 0.76;
         if (!this.state.Spin) {
-          this.createfpkmDensityViolinChart();
+          // this.createfpkmDensityViolinChart();
         }
       }
     }
@@ -602,11 +605,16 @@ class FpkmDensityViolin extends Component {
                     </div>
                   </div>
                 ) : (
-                  <div
-                    className="project-overview-other chart-container"
-                    key="chart2"
-                  >
-                    <div className="chart-wrapper" id="chart-distro1"></div>
+                  // <div
+                  //   className="project-overview-other chart-container"
+                  //   key="chart2"
+                  //   >
+                  <div className="project-overview image-chart-container">
+                    <Zmage
+                      src={violin + `?key=${new Date().getTime()}`}
+                      style={{ width: "90%" }}
+                    />
+                    {/* <div className="chart-wrapper" id="chart-distro1"></div> */}
                   </div>
                 )}
               </TabPane>
@@ -627,7 +635,7 @@ class FpkmDensityViolin extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent collapseData={fpkmDensityViolin_data} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

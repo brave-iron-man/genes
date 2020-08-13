@@ -3,7 +3,7 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { common_data } from "../../../utils/collapseData";
+import { UTR_data } from "../../../utils/collapseData";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -203,7 +203,7 @@ class ExonSeq extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent collapseData={UTR_data} isTrans={true} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

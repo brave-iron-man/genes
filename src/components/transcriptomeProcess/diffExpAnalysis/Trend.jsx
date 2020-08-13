@@ -4,7 +4,7 @@ import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { common_data } from "../../../utils/collapseData";
+import { trend_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import {
@@ -1067,7 +1067,7 @@ class Trend extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent collapseData={trend_data} isTrans={true} />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

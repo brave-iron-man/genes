@@ -19,7 +19,7 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
-import { common_data, veenComponent_data } from "../../../utils/collapseData";
+import { groupDiffVeen_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -2848,7 +2848,7 @@ class GroupDiff extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={common_data} />
+                  <CollapseComponent collapseData={groupDiffVeen_data} isTrans={true}/>
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

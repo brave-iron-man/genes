@@ -1267,7 +1267,7 @@ class LEfSe extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="LEfse分析表"
+                    title="LEfSe分析表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
