@@ -3,6 +3,11 @@ import { Icon, Select, Tooltip, Modal, Input, message } from "antd";
 import { renderOptionMethod } from "../../../utils/tableMethods";
 import { IconFont } from "../../common/IconFontComponent";
 
+const pattern = new RegExp(
+  "[`~!@#$^&*()=|{}':;',\\[\\].<>/?~！@#￥……&*（）——|{}【】‘；：”“'。，、？]"
+);
+const reg = /^(?!_)(?!.*_$)/i;
+
 class NewComparisonScheme extends Component {
   constructor(props) {
     super(props);
@@ -111,7 +116,7 @@ class NewComparisonScheme extends Component {
   };
 
   createComparison = () => {
-    if (this.state.method_title == "") {
+    if (this.state.method_title.trim() == "") {
       message.warning("请填写比较组方案名称");
       return false;
     }
@@ -119,6 +124,24 @@ class NewComparisonScheme extends Component {
       message.warning("比较方案列表不能为空");
       return false;
     }
+    if (
+      pattern.test(this.state.method_title) == true ||
+      reg.test(this.state.method_title) == false
+    ) {
+      message.warning("请输入符合要求的比较组方案名称！");
+      return false;
+    }
+
+    let methodArr = this.props.methodArr;
+    for (let item of methodArr) {
+      if (item.value !== "none") {
+        if (this.state.method_title === item.value) {
+          message.warning("比较方案中已有此比较方案名称，请重新输入！");
+          return false;
+        }
+      }
+    }
+
     let list = [];
     this.props.resultArr.forEach(item => {
       let obj = {};
@@ -126,6 +149,7 @@ class NewComparisonScheme extends Component {
       obj["value"] = item.group;
       list.push(item.group);
     });
+
     let params = {
       map_name: this.props.treat,
       project_id: this.props.project_id,
@@ -188,7 +212,15 @@ class NewComparisonScheme extends Component {
                   placeholder=""
                   style={{ width: "180px" }}
                 />
-                <Tooltip title={"暂无"} placement="top">
+                <Tooltip
+                  title={
+                    <div>
+                      <div>·不能包含空格特殊字符；</div>
+                      <div>·最后一个字符不能为下划线；</div>
+                    </div>
+                  }
+                  placement="top"
+                >
                   <span
                     style={{
                       marginLeft: "10px",

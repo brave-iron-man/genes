@@ -204,7 +204,7 @@ class DiffExp extends Component {
     });
     this.setState({
       path_list: newArr,
-      method_type: newArr[0] ? newArr[0].value : "",
+      method_type: newArr[0] ? newArr[0].value : "请创建比较方案",
       method_detail: newArr[0] ? newArr[0].data : []
     });
   };
@@ -530,9 +530,7 @@ class DiffExp extends Component {
                     />
 
                     <div className="element-detail">
-                      <span className="form-content-label input-label">
-                        比较方案
-                      </span>
+                      <span className="form-content-label">比较方案</span>
                       <Select
                         showSearch
                         onChange={this.onSelectChange}

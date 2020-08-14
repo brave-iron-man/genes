@@ -190,7 +190,7 @@ class FpkmDensityViolin extends Component {
         this.state.width = clientWidth * 0.95;
         this.state.height = clientHeight * 0.76;
         if (!this.state.Spin) {
-          // this.createfpkmDensityViolinChart();
+          this.createfpkmDensityViolinChart();
         }
       }
     }
@@ -605,16 +605,16 @@ class FpkmDensityViolin extends Component {
                     </div>
                   </div>
                 ) : (
-                  // <div
-                  //   className="project-overview-other chart-container"
-                  //   key="chart2"
-                  //   >
-                  <div className="project-overview image-chart-container">
-                    <Zmage
+                  <div
+                    className="project-overview-other chart-container"
+                    key="chart2"
+                  >
+                    {/* <div className="project-overview image-chart-container">
+                     <Zmage
                       src={violin + `?key=${new Date().getTime()}`}
                       style={{ width: "90%" }}
-                    />
-                    {/* <div className="chart-wrapper" id="chart-distro1"></div> */}
+                    /> */}
+                    <div className="chart-wrapper" id="chart-distro1"></div>
                   </div>
                 )}
               </TabPane>

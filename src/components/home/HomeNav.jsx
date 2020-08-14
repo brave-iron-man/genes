@@ -105,6 +105,43 @@ class HomeNav extends React.Component {
               className="h-logo"
             /> */}
           </Link>
+          {!this.props.isClassroom ? (
+            <div
+              style={{
+                width: "430px",
+                position: "relative",
+                left: "-210px",
+                display: "flex",
+                alignItems: "center"
+              }}
+            >
+              <div
+                style={{
+                  color: "#fff",
+                  marginRight: "10px",
+                  fontSize: "14px",
+                  position: "relative",
+                  top: "-2px"
+                }}
+              >
+                <Icon type="sound" />
+              </div>
+              <div>
+                <marquee>
+                  <span
+                    style={{
+                      fontSize: "12px",
+                      fontFamily: "PingFang-SC-Medium,PingFang-SC",
+                      fontWeight: "500",
+                      color: "rgba(255,255,255,1)"
+                    }}
+                  >
+                    云学院隆重上线，欢迎前往使用体验，使用网页建议您使用谷歌chrome浏览器
+                  </span>
+                </marquee>
+              </div>
+            </div>
+          ) : null}
           {this.props.isClassroom ? (
             <div className="classroom-button-list">
               <Link
