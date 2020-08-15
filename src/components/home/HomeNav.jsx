@@ -108,9 +108,8 @@ class HomeNav extends React.Component {
           {!this.props.isClassroom ? (
             <div
               style={{
-                width: "430px",
-                position: "relative",
-                left: "-210px",
+                paddingLeft: "20px",
+                flexGrow: 1,
                 display: "flex",
                 alignItems: "center"
               }}
@@ -119,26 +118,22 @@ class HomeNav extends React.Component {
                 style={{
                   color: "#fff",
                   marginRight: "10px",
-                  fontSize: "14px",
-                  position: "relative",
-                  top: "-2px"
+                  fontSize: "14px"
                 }}
               >
                 <Icon type="sound" />
               </div>
-              <div>
-                <marquee>
-                  <span
-                    style={{
-                      fontSize: "12px",
-                      fontFamily: "PingFang-SC-Medium,PingFang-SC",
-                      fontWeight: "500",
-                      color: "rgba(255,255,255,1)"
-                    }}
-                  >
-                    云学院隆重上线，欢迎前往使用体验，使用网页建议您使用谷歌chrome浏览器
-                  </span>
-                </marquee>
+              <div style={{ width: "500px" }}>
+                <div className="home-marquee-top">
+                  <p>
+                    <span className="home-marquee-tips">
+                      云学院隆重上线，欢迎前往使用体验！建议您使用谷歌chrome浏览器，体验更佳！
+                    </span>
+                    <span className="home-marquee-tips">
+                      云学院隆重上线，欢迎前往使用体验！建议您使用谷歌chrome浏览器，体验更佳！
+                    </span>
+                  </p>
+                </div>
               </div>
             </div>
           ) : null}

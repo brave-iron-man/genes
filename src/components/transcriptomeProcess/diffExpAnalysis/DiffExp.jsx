@@ -82,7 +82,12 @@ class DiffExp extends Component {
     handleFetchPostJson("trans/new_compare/", obj).then(res => {
       if (res && res.data.code === 2000) {
         message.success(res.data.message);
-        this.getMethod({ treat: this.state.treat });
+        this.getMethod(
+          {
+            treat: this.state.treat
+          },
+          obj.compare_name
+        );
       } else {
         message.error(res.data.message);
       }
@@ -169,7 +174,7 @@ class DiffExp extends Component {
     }
   };
 
-  getMethod = other => {
+  getMethod = (other, method_type) => {
     handleFetchPostJson("trans/compare_detail/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -179,7 +184,7 @@ class DiffExp extends Component {
             all_method_arr: res.data.res || []
           },
           () => {
-            this.getMethodDetail(other.treat);
+            this.getMethodDetail(other.treat, method_type);
           }
         );
       } else {
@@ -188,7 +193,7 @@ class DiffExp extends Component {
     });
   };
 
-  getMethodDetail = treat => {
+  getMethodDetail = (treat, method_type) => {
     const { all_method_arr } = this.state;
     let newArr = [];
     all_method_arr.forEach(item => {
@@ -202,10 +207,24 @@ class DiffExp extends Component {
         });
       }
     });
+    let arr_list = [];
+    if (method_type !== undefined) {
+      newArr.forEach(item => {
+        if (method_type === item.name) {
+          arr_list = item.data;
+        }
+      });
+    }
     this.setState({
       path_list: newArr,
-      method_type: newArr[0] ? newArr[0].value : "请创建比较方案",
-      method_detail: newArr[0] ? newArr[0].data : []
+      method_type:
+        method_type === undefined
+          ? newArr[0]
+            ? newArr[0].value
+            : "请创建比较方案"
+          : method_type,
+      method_detail:
+        method_type === undefined ? (newArr[0] ? newArr[0].data : []) : arr_list
     });
   };
 
