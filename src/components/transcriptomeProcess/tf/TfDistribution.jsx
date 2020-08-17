@@ -23,7 +23,8 @@ import {
   InputAnalysisComponent,
   RadioWordwrap,
   ColpickComponent,
-  MultiCheckboxComponent
+  MultiCheckboxComponent,
+  DownloadBtn
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -38,9 +39,25 @@ Highcharts3D(Highcharts);
 Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const exportArr = [
+  {
+    value: "下载 png",
+    type: "png"
+  },
+  {
+    value: "下载 pdf",
+    type: "pdf"
+  },
+  {
+    value: "下载 svg",
+    type: "svg"
+  },
+  {
+    value: "打印图表",
+    type: "print"
+  }
+];
 
-const long_chapter = "9_tf/7.9.1_tfDistribution";
-const chapter = "tfDistribution";
 const iconSelectedBarArr = [
   {
     icon: "icon-single_horizontal_histogram",
@@ -110,6 +127,9 @@ const yAxisSet = {
   y_title_color: "#666666",
   y_text_color: "#666666"
 };
+
+const long_chapter = "9_tf/7.9.1_tfDistribution";
+const chapter = "tfDistribution";
 class TfDistribution extends Component {
   constructor(props) {
     super(props);
@@ -213,7 +233,7 @@ class TfDistribution extends Component {
   // 绘图方法柱状图
   highchartsBarFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, barData } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -296,7 +316,7 @@ class TfDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -308,7 +328,7 @@ class TfDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -731,6 +751,33 @@ class TfDistribution extends Component {
       this.chartInstanceBar.update(params);
     }
   };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    if (!this.state.barData.length) {
+      message.error("暂无数据！");
+      return;
+    }
+    if (type === "print") {
+      this.chartInstanceBar.print();
+    } else {
+      const svg = document.querySelector(".highcharts-root");
+      if (!svg) return;
+      svg.removeAttribute("style");
+      svg.removeAttribute("viewBox");
+      const width = svg.clientWidth;
+      const height = svg.clientHeight;
+      downloadImg(
+        svg,
+        "转录因子家族分布",
+        type,
+        width,
+        height,
+        handleFetchPostJson,
+        message
+      );
+    }
+  };
   resizeChange = () => {
     const { barData } = this.state;
     const resize_node = document.getElementById("left-process-content");
@@ -802,15 +849,30 @@ class TfDistribution extends Component {
                 <div
                   className="project-overview"
                   style={{
+                    position: "relative",
                     minHeight: 480,
                     overflow: "auto"
                   }}
                 >
                   <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      zIndex: 1
+                    }}
+                  >
+                    <DownloadBtn
+                      downloadArr={exportArr}
+                      exportFile={this.exportFile}
+                    />
+                  </div>
+                  <div
                     id="highcharts-bar"
                     style={{
                       width: "auto",
-                      height: "100%"
+                      height: "calc(100% - 35px)",
+                      marginTop: 35
                     }}
                   ></div>
                 </div>
@@ -829,7 +891,7 @@ class TfDistribution extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="转录因子家族分布(部分)"
+                    title="转录因子家族分布表(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -875,7 +937,7 @@ class TfDistribution extends Component {
                     className="form-container"
                     style={{ textAlign: "center", color: "#ccc" }}
                   >
-                    暂无分析设置
+                    暂无设置
                   </div>
                 </div>
                 {/* <div className="button-container">

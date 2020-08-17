@@ -79,7 +79,8 @@ class ExonSeq extends Component {
           );
           let downloadOptions = [
             {
-              down_format: "all.exonDEXSeq.tar.gz",
+              down_txt: "下载全部数据文件",
+              down_format: "下载全部数据文件",
               down_url: data.res.gz_file.down_link
             }
           ];
@@ -91,7 +92,7 @@ class ExonSeq extends Component {
             dataSource: table.data,
             columns_backend: table.columns,
             plainOptions: table.plainOptions,
-            downloadImg: data.res.png.down_link
+            downloadImg: data.res.gz_file.down_link
           });
         } else {
           message.error(data.message);
@@ -224,7 +225,7 @@ class ExonSeq extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="外显子差异分析"
+                    title="外显子差异分析表(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -265,7 +266,7 @@ class ExonSeq extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div style={{ color: "#ccc", textAlign: "center" }}>
-                  暂无图表调整
+                  暂无设置
                 </div>
                 {/* <div className="right-process-overview">
                   <div className="form-container"></div>

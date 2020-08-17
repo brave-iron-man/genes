@@ -24,7 +24,8 @@ import {
   IconFoldComponent,
   valueArr,
   RadioWordwrap,
-  SelectIconColumnComponent
+  SelectIconColumnComponent,
+  DownloadBtn
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -255,7 +256,7 @@ class InDel extends Component {
       categories,
       plotData
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -358,7 +359,7 @@ class InDel extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -901,7 +902,7 @@ class InDel extends Component {
       const height = svg.clientHeight;
       downloadImg(
         svg,
-        "SNP",
+        "InDel信息表",
         type,
         width,
         height,
@@ -990,17 +991,30 @@ class InDel extends Component {
                 <div
                   className="project-overview"
                   style={{
+                    position: "relative",
                     minHeight: 480,
                     overflow: "auto"
                   }}
                 >
                   <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      zIndex: 1
+                    }}
+                  >
+                    <DownloadBtn
+                      downloadArr={exportArr}
+                      exportFile={this.exportFile}
+                    />
+                  </div>
+                  <div
                     id="highcharts-bar"
                     style={{
                       width: "auto",
-                      height: "100%"
-                      // height: "calc(100% - 52px)",
-                      // paddingBottom: 20
+                      height: "calc(100% - 35px)",
+                      marginTop: 35
                     }}
                   ></div>
                 </div>
@@ -1019,7 +1033,7 @@ class InDel extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="变异检测"
+                    title="InDel信息表(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

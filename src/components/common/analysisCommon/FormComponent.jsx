@@ -8,7 +8,9 @@ import {
   Popover,
   Slider,
   Tooltip,
-  Switch
+  Switch,
+  Dropdown,
+  Menu
 } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
@@ -2465,6 +2467,181 @@ class SlideSwitch extends Component {
     );
   }
 }
+
+// 可扩展
+class DownloadBtn extends Component {
+  render() {
+    const {
+      downloadHide,
+      downloadArr,
+      exportFile,
+      downloadContainer,
+      downloadWrapStyle,
+      downloadIconStyle
+    } = this.props;
+    const downloadMenu = (
+      <Menu>
+        {downloadArr.map((item, index) => (
+          <Menu.Item
+            key={typeof item === "object" ? item.value : item}
+            onClick={() =>
+              exportFile(typeof item === "object" ? item.type : item)
+            }
+          >
+            {typeof item === "object" ? item.value : item}
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
+
+    return (
+      <div
+        style={{ display: "flex", alignItems: "center", ...downloadContainer }}
+      >
+        <Dropdown overlay={downloadMenu} placement="bottomCenter">
+          <div
+            className={`${downloadHide ? " hide" : ""}`}
+            style={{
+              display: "flex",
+              width: 32,
+              height: 32,
+              justifyContent: "center",
+              alignItems: "center",
+              cursor: "pointer",
+              borderRadius: 2,
+              background: "rgb(240, 240, 240)",
+              ...downloadWrapStyle
+            }}
+          >
+            <IconFont icon="icon-download" style={{ ...downloadIconStyle }} />
+          </div>
+        </Dropdown>
+      </div>
+    );
+  }
+}
+
+class ShowGroupName extends Component {
+  render() {
+    const {
+      groupNameContainer,
+      labelNameStyle,
+      labelName,
+      selectContainer,
+      leftArr,
+      leftValue,
+      rightValue,
+      leftDefaultBool,
+      rightDefaultBool,
+      leftChange,
+      rightChange,
+      leftDisabled,
+      rightDisabled,
+      selectLeftStyle,
+      inputRightStyle,
+      placeholder
+    } = this.props;
+    let leftVal = leftDefaultBool
+      ? { defaultValue: leftValue }
+      : { value: leftValue };
+    let rightVal = rightDefaultBool
+      ? { defaultValue: rightValue }
+      : { value: rightValue };
+    return (
+      <div
+        style={{ display: "flex", alignItems: "center", ...groupNameContainer }}
+      >
+        <span
+          style={{
+            whiteSpace: "nowrap",
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            fontFamily: "PingFang",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            marginLeft: 32,
+            ...selectContainer
+          }}
+        >
+          <Select
+            style={{ width: 136, ...selectLeftStyle }}
+            {...leftVal}
+            onChange={leftChange}
+            disabled={leftDisabled}
+          >
+            {leftArr.map((item, index) => (
+              <Select.Option
+                value={typeof item === "object" ? item.value : item}
+                key={typeof item === "object" ? item.value : item}
+              >
+                {typeof item === "object" ? item.name : item}
+              </Select.Option>
+            ))}
+          </Select>
+          <Input
+            style={{ width: 72, marginLeft: 10, ...inputRightStyle }}
+            placeholder={placeholder}
+            disabled={rightDisabled}
+            {...rightVal}
+            onChange={rightChange}
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
+class SelectGroup extends Component {
+  render() {
+    const {
+      checkedGroupStyle,
+      labelNameStyle,
+      labelName,
+      checkedWrapStyle,
+      checkedAllStyle,
+      checkedAll,
+      checkedArr
+    } = this.props;
+    return (
+      <div style={{ display: "flex", ...checkedGroupStyle }}>
+        <span style={{ ...labelNameStyle }}>{labelName}</span>
+        <div style={{ ...checkedWrapStyle }}>
+          <div style={{ display: "flex", ...checkedAllStyle }}>
+            <Checkbox
+            // indeterminate={this.state.indeterminate}
+            // onChange={this.onCheckAllChange}
+            // checked={this.state.checkAll}
+            >
+              {checkedAll ? checkedAll : "全部分组"}
+            </Checkbox>
+          </div>
+          <ul
+            style={{
+              width: 242,
+              height: 124,
+              overflow: "auto",
+              borderRadius: 2,
+              border: "1px solid rgba(204,204,204,1)"
+            }}
+          >
+            {checkedArr.map((item, index) => (
+              <li>
+                <Checkbox></Checkbox>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  }
+}
 export {
   SelectIconComponent,
   SelectComponent,
@@ -2498,5 +2675,7 @@ export {
   coloArr,
   heatMapcoloArr,
   AlternativeScheme,
-  SlideSwitch
+  SlideSwitch,
+  DownloadBtn,
+  ShowGroupName
 };

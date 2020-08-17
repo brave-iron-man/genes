@@ -2694,10 +2694,12 @@ class FunctionalUnit extends Component {
                               selectLeftChange: this.selectLeftChange,
                               selectRightChange: this.selectRightChange,
                               selectLeftStyle: {
-                                fontWeight: "normal"
+                                fontWeight: "normal",
+                                width: 140
                               },
                               selectRightStyle: {
-                                fontWeight: "normal"
+                                fontWeight: "normal",
+                                width: 68
                               }
                             }}
                           />

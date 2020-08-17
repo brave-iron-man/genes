@@ -24,7 +24,8 @@ import {
   IconFoldComponent,
   valueArr,
   RadioWordwrap,
-  SelectIconColumnComponent
+  SelectIconColumnComponent,
+  DownloadBtn
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -390,7 +391,7 @@ class Transcript extends Component {
       categories,
       plotDataMul
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -493,7 +494,7 @@ class Transcript extends Component {
             fontSize: yAxisSet.y_mul_text_size + "px",
             fontFamily: yAxisSet.y_mul_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -542,7 +543,7 @@ class Transcript extends Component {
       plotData,
       sampleObj
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -619,7 +620,7 @@ class Transcript extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -631,7 +632,7 @@ class Transcript extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
         <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
         <br />
@@ -646,7 +647,7 @@ class Transcript extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
-            formatter: function () {
+            formatter: function() {
               return `<span> 
            ${chartSet.checkedArr[1].checked ? this.y : ""}
             <br/>
@@ -972,7 +973,7 @@ class Transcript extends Component {
             plotOptions: {
               series: {
                 dataLabels: {
-                  formatter: function () {
+                  formatter: function() {
                     return `<tspan>
                   ${chartSet.checkedArr[1].checked ? this.y : ""}
                   <br/>
@@ -1303,7 +1304,7 @@ class Transcript extends Component {
       plotOptions: {
         series: {
           dataLabels: {
-            formatter: function () {
+            formatter: function() {
               return `<span> 
              ${chartSet.checkedArr[1].checked ? this.y : ""}
               <br/>
@@ -1317,29 +1318,43 @@ class Transcript extends Component {
   };
   // 绘图导出或打印文件
   exportFile = type => {
-    if (!this.state.plotData.length) {
-      message.error("暂无数据！");
-      return;
+    let svg;
+    const { plotDataMul, plotData, activeTab } = this.state;
+
+    if (activeTab === "firstTab") {
+      if (!plotDataMul.length) {
+        message.error("暂无数据！");
+        return;
+      }
+      if (type === "print") {
+        this.chartInstanceMul.print();
+      }
+      svg = document.querySelector("#highcharts-mulBar .highcharts-root");
+    } else if (activeTab === "secondTab") {
+      if (!plotData.length) {
+        message.error("暂无数据！");
+        return;
+      }
+      if (type === "print") {
+        this.chartInstance.print();
+      }
+      svg = document.querySelector("#highcharts-bar .highcharts-root");
     }
-    if (type === "print") {
-      this.chartInstance.print();
-    } else {
-      const svg = document.querySelector(".highcharts-root");
-      if (!svg) return;
-      svg.removeAttribute("style");
-      svg.removeAttribute("viewBox");
-      const width = svg.clientWidth;
-      const height = svg.clientHeight;
-      downloadImg(
-        svg,
-        "表达量区间统计",
-        type,
-        width,
-        height,
-        handleFetchPostJson,
-        message
-      );
-    }
+
+    if (!svg) return;
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    downloadImg(
+      svg,
+      "SNP信息表",
+      type,
+      width,
+      height,
+      handleFetchPostJson,
+      message
+    );
   };
 
   resizeChange = () => {
@@ -1441,17 +1456,30 @@ class Transcript extends Component {
                     activeTab === "firstTab" ? "" : " hide"
                   }`}
                   style={{
+                    position: "relative",
                     minHeight: 480,
                     overflow: "auto"
                   }}
                 >
                   <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      zIndex: 1
+                    }}
+                  >
+                    <DownloadBtn
+                      downloadArr={exportArr}
+                      exportFile={this.exportFile}
+                    />
+                  </div>
+                  <div
                     id="highcharts-mulBar"
                     style={{
                       width: "auto",
-                      height: "100%"
-                      // height: "calc(100% - 52px)",
-                      // paddingBottom: 20
+                      height: "calc(100% - 35px)",
+                      marginTop: 35
                     }}
                   ></div>
                 </div>
@@ -1514,7 +1542,7 @@ class Transcript extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="变异检测"
+                    title="SNP信息表(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

@@ -41,7 +41,8 @@ import {
   SelectAnalysisComponent,
   ColpickComponent,
   InputAddonComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  ShowGroupName
 } from "../../common/analysisCommon/FormComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
@@ -308,6 +309,7 @@ class PCA extends Component {
       refresh: false,
 
       symbolObj: {},
+      nameObj: {},
       chartSet: {
         ...chartSetObj
       },
@@ -1648,15 +1650,18 @@ class PCA extends Component {
       initialData,
       width,
       symbolObj,
+      nameObj,
       chartSet,
       startIndex,
       endIndex
       // symbolRadius
     } = this.state;
+    console.log(initialData);
     let sUpdate = d3
       .select(".symbol-pca")
       .selectAll(".subsymbol-g-pca")
       .data(initialData);
+
     let sEnter = sUpdate.enter();
     let sExit = sUpdate.exit();
     let sUpdateChild = sUpdate
@@ -1664,6 +1669,7 @@ class PCA extends Component {
       .data((d, i) => this.symbolData(d.data, d.group));
     let sEnterChild = sUpdateChild.enter();
     let sExitChild = sUpdateChild.exit();
+
     sUpdateChild
       .attr(
         "d",
@@ -1707,7 +1713,7 @@ class PCA extends Component {
       .attr("color", (d, i) => {
         return valueArr[chartSet.color_name][groupIndex[d.group]];
       })
-      .attr("group", d => d[0])
+      .attr("group", d => d.data[0])
       .attr("fill", (d, i) => {
         return valueArr[chartSet.color_name][groupIndex[d.group]];
       })
@@ -1728,11 +1734,67 @@ class PCA extends Component {
         );
       });
 
-    sEnter
-      .append("g")
-      .attr("class", (d, i) => {
-        return `subsymbol-g-pca${i} subsymbol-g-pca`;
+    let sTextUpdate = sUpdate
+      .selectAll(".subsymbol-pca-txt")
+      .data((d, i) => this.symbolData(d.data, d.group));
+
+    let sTextEnter = sTextUpdate.enter();
+    let sTextEixt = sTextUpdate.exit();
+
+    sTextUpdate
+      .text(d => d.data[0])
+      .attr("visibility", (d, i) => {
+        return i < nameObj[d.group].len && nameObj[d.group].checked
+          ? "visible"
+          : "hidden";
       })
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("transform", (d, i) => {
+        return (
+          "translate(" +
+          (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
+          ", " +
+          (this.yScale(Number(d.data[endIndex + 1])) +
+            padding.top -
+            Number(chartSet.dotSize) -
+            5) +
+          ")"
+        );
+      });
+    sTextEnter
+      .append("text")
+      .attr("class", "subsymbol-pca-txt")
+      .text(d => d.data[0])
+      .attr("visibility", (d, i) => {
+        return i < nameObj[d.group].len && nameObj[d.group].checked
+          ? "visible"
+          : "hidden";
+      })
+      .attr("font-size", 10)
+      .attr("text-anchor", "middle")
+      .attr("domain-baseline", "text-after-edge")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("transform", (d, i) => {
+        return (
+          "translate(" +
+          (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
+          ", " +
+          (this.yScale(Number(d.data[endIndex + 1])) +
+            padding.top -
+            Number(chartSet.dotSize) -
+            5) +
+          ")"
+        );
+      });
+
+    let sEnterUpdate = sEnter.append("g").attr("class", (d, i) => {
+      return `subsymbol-g-pca${i} subsymbol-g-pca`;
+    });
+    sEnterUpdate
       .selectAll("path")
       .data((d, i) => this.symbolData(d.data, d.group))
       .enter()
@@ -1744,13 +1806,12 @@ class PCA extends Component {
           .type((d, i) => {
             return symbolObj[d.group];
           })
-          // .size(50)
           .size(realR[chartSet.dotSize])
       )
       .attr("color", (d, i) => {
         return valueArr[chartSet.color_name][groupIndex[d.group]];
       })
-      .attr("group", d => d[0])
+      .attr("group", d => d.data[0])
       .attr("fill", (d, i) => {
         return valueArr[chartSet.color_name][groupIndex[d.group]];
       })
@@ -1760,7 +1821,6 @@ class PCA extends Component {
       .attr("class", (d, i) => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      // .attr("radius", d => symbolRadius[d.group])
       .attr("transform", (d, i) => {
         return (
           "translate(" +
@@ -1770,9 +1830,41 @@ class PCA extends Component {
           ")"
         );
       });
+
+    sEnterUpdate
+      .selectAll("text")
+      .data((d, i) => this.symbolData(d.data, d.group))
+      .enter()
+      .append("text")
+      .attr("class", "subsymbol-pca-txt")
+      .text(d => d.data[0])
+      .attr("visibility", (d, i) => {
+        return i < nameObj[d.group].len && nameObj[d.group].checked
+          ? "visible"
+          : "hidden";
+      })
+      .attr("font-size", 10)
+      .attr("text-anchor", "middle")
+      .attr("domain-baseline", "text-after-edge")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("transform", (d, i) => {
+        return (
+          "translate(" +
+          (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
+          ", " +
+          (this.yScale(Number(d.data[endIndex + 1])) +
+            padding.top -
+            Number(chartSet.dotSize) -
+            5) +
+          ")"
+        );
+      });
+
     sExit.remove();
     sExitChild.remove();
-    // sUpdateChild.exit().remove();
+    sTextEixt.remove();
   };
   opacityChagne = i => {
     d3.selectAll(".polygon-pca").attr("opacity", 0.3);
@@ -2068,11 +2160,13 @@ class PCA extends Component {
       });
 
     d3.selectAll(".legend-pca text").on("click", function(d, i) {
+      console.log(d);
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
     });
     d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
+      console.log(d);
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
@@ -2643,6 +2737,7 @@ class PCA extends Component {
 
   pcaPlot = (params, type) => {
     let symbolObj = {};
+    let nameObj = {};
     // let symbolRadius = {};
     let selectLeftArr = [];
     // let selectLeftSizeArr = [];
@@ -2667,6 +2762,11 @@ class PCA extends Component {
           data.res.list.forEach((item, index) => {
             legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
             symbolObj[item.group] = d3.symbolCircle;
+            nameObj[item.group] = {
+              len: 0,
+              placeholder: `[0 - ${item.data.length}]`,
+              checked: true
+            };
             selectLeftArr.push({
               name: item.group,
               type: "circle",
@@ -2688,6 +2788,7 @@ class PCA extends Component {
               taxaScore,
               selected,
               symbolObj,
+              nameObj,
               selectLeftArr,
               loading: false,
               reSet: true,
@@ -3126,7 +3227,10 @@ class PCA extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={PCATrans_data} isTrans={true}/>
+                  <CollapseComponent
+                    collapseData={PCATrans_data}
+                    isTrans={true}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
@@ -3232,6 +3336,8 @@ class PCA extends Component {
                                 : {}
                             }
                           >
+                            <ShowGroupName groupNameContainer={{marginBottom: 30}}labelName="显示名称" leftArr={["A", "B", "C"]} leftValue="A" rightValue="11" placeholder={[0-3]
+                            }/>
                             <span
                               className="form-label"
                               style={{ verticalAlign: "super" }}
@@ -3245,6 +3351,7 @@ class PCA extends Component {
                                 iconSelectedArr={iconSelectedArr}
                               />
                             </div>
+                            
                           </div>
                           <div
                             style={
@@ -3308,10 +3415,12 @@ class PCA extends Component {
                                   marginLeft: 34
                                 },
                                 selectLeftStyle: {
-                                  fontWeight: "normal"
+                                  fontWeight: "normal",
+                                  width: 140
                                 },
                                 selectRightStyle: {
-                                  fontWeight: "normal"
+                                  fontWeight: "normal",
+                                  width: 68
                                 }
                               }}
                             />

@@ -3356,10 +3356,12 @@ class PcoaAnalysis extends Component {
                                 selectRightChange: this.selectRightChange,
                                 selectStyle: { marginLeft: 34 },
                                 selectLeftStyle: {
-                                  fontWeight: "normal"
+                                  fontWeight: "normal",
+                                  width: 140
                                 },
                                 selectRightStyle: {
-                                  fontWeight: "normal"
+                                  fontWeight: "normal",
+                                  width: 68
                                 }
                               }}
                             />

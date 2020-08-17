@@ -170,7 +170,7 @@ class ExonSeq extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="UTR优化分析"
+                    title="UTR分析结果表(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -208,7 +208,7 @@ class ExonSeq extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div style={{ color: "#ccc", textAlign: "center" }}>
-                  暂无图表调整
+                  暂无设置
                 </div>
                 {/* <div className="right-process-overview">
                   <div className="form-container"></div>
