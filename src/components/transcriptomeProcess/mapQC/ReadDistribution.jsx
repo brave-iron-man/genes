@@ -391,16 +391,19 @@ class ReadDistribution extends Component {
   };
 
   selectClick = index => {
-    let { selected, selectedValue, chartSet } = this.state;
+    let { selected, selectedValue, chartSet, xAxisSet } = this.state;
     for (let i = 0; i < selected.length; i++) {
       selected[i] = false;
     }
     selected[index] = true;
     chartSet["type"] = selectedValue[selected.indexOf(true)];
+    xAxisSet["x_text_rotate"] = index === 1 ? "0" : "90";
+
     this.setState(
       {
         selected,
         chartSet,
+        xAxisSet,
         chart_type: index === 0 || index === 1 ? true : false
       },
       () => {

@@ -815,11 +815,11 @@ class Heatmap extends Component {
         .style("cursor", "pointer")
         .style("fill", colorScale(heatMapData[i].value))
         .style("stroke", "#fefefe")
-        .style("stroke-width", chartSet.type === "1" ? "0.7px" : "0px")
-        // .style("opacity", 0.2)
-        // .transition()
-        // .duration(1500)
-        .style("opacity", 1);
+        .style("stroke-width", chartSet.type === "1" ? "0.7px" : "0px");
+      // .style("opacity", 0.2)
+      // .transition()
+      // .duration(1500)
+      // .style("opacity", 1);
 
       rect_details
         .append("text")
@@ -1445,7 +1445,7 @@ class Heatmap extends Component {
     }
 
     if (chartSet.clustering === "rows" || chartSet.clustering === "cols_rows") {
-      _transverseFunLine.attr("d", this.transverseFunLine);
+      // _transverseFunLine.attr("d", this.transverseFunLine);
     }
   };
 
