@@ -20,9 +20,6 @@ import $ from "jquery";
 import "../../../utils/d3.v3.min.js";
 import "../../../style/distrochart";
 import { makeDistroChart } from "../../../utils/distrochart.js";
-import Zmage from "react-zmage";
-
-const violin = require("./violin.svg");
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -187,7 +184,7 @@ class FpkmDensityViolin extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.width = clientWidth * 0.95;
+        this.state.width = clientWidth * 0.9;
         this.state.height = clientHeight * 0.76;
         if (!this.state.Spin) {
           this.createfpkmDensityViolinChart();
@@ -609,11 +606,6 @@ class FpkmDensityViolin extends Component {
                     className="project-overview-other chart-container"
                     key="chart2"
                   >
-                    {/* <div className="project-overview image-chart-container">
-                     <Zmage
-                      src={violin + `?key=${new Date().getTime()}`}
-                      style={{ width: "90%" }}
-                    /> */}
                     <div className="chart-wrapper" id="chart-distro1"></div>
                   </div>
                 )}
@@ -621,10 +613,10 @@ class FpkmDensityViolin extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <IconFoldComponent
+            {/* <IconFoldComponent
               isFold={this.state.isFold}
               foldCallBack={this.foldCallBack}
-            />
+            /> */}
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {

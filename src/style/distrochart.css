@@ -19,11 +19,12 @@
 .chart-wrapper div.tooltip {
   position: absolute;
   text-align: left;
-  padding: 3px;
+  padding: 10px;
   font: 12px sans-serif;
-  background: lightcyan;
+  background: rgba(0, 0, 0, 0.6);
   border: 0px;
-  border-radius: 1px;
+  border-radius: 10px;
   pointer-events: none;
-  opacity: 0.7;
+  color: #ffffff;
+  line-height: 22px;
 }

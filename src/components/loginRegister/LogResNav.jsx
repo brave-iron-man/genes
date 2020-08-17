@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { history } from "../../App";
+import { Icon } from "antd";
 import { IconFont } from "../common/IconFontComponent";
 import "../../style/logResNav";
 
@@ -38,6 +39,7 @@ class LogResNav extends React.Component {
                 fontSize: 31
               }}
             />
+
             {/* <img
                 src={require("../../logo_2.svg")}
                 style={{ height: 32 }}
@@ -47,6 +49,36 @@ class LogResNav extends React.Component {
                 className="bn-logo"
               /> */}
           </Link>
+          <div
+            style={{
+              paddingLeft: "20px",
+              flexGrow: 1,
+              display: "flex",
+              alignItems: "center"
+            }}
+          >
+            <div
+              style={{
+                color: "#fff",
+                marginRight: "10px",
+                fontSize: "14px"
+              }}
+            >
+              <Icon type="sound" />
+            </div>
+            <div style={{ width: "500px" }}>
+              <div className="home-marquee-top">
+                <p>
+                  <span className="home-marquee-tips">
+                    云学院隆重上线，欢迎前往使用体验！建议您使用谷歌chrome浏览器，体验更佳！
+                  </span>
+                  <span className="home-marquee-tips">
+                    云学院隆重上线，欢迎前往使用体验！建议您使用谷歌chrome浏览器，体验更佳！
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
           {/* <img
             src={require("./../../logo_2.svg")}
             alt=""
