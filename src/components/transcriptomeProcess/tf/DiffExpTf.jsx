@@ -439,7 +439,7 @@ class InDel extends Component {
       categories,
       plotData
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -542,7 +542,7 @@ class InDel extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -1126,7 +1126,7 @@ class InDel extends Component {
       const height = svg.clientHeight;
       downloadImg(
         svg,
-        "SNP",
+        "差异表达转录因子分布",
         type,
         width,
         height,
@@ -1292,7 +1292,7 @@ class InDel extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="差异可变剪切分析(部分)"
+                    title="差异表达转录因子分布表(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

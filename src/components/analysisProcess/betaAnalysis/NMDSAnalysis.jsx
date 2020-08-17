@@ -2727,10 +2727,12 @@ class PcoaAnalysis extends Component {
                                 marginLeft: 34
                               },
                               selectLeftStyle: {
-                                fontWeight: "normal"
+                                fontWeight: "normal",
+                                width: 140
                               },
                               selectRightStyle: {
-                                fontWeight: "normal"
+                                fontWeight: "normal",
+                                width: 68
                               }
                             }}
                           />

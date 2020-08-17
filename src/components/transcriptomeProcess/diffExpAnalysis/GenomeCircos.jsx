@@ -139,6 +139,10 @@ class GenomeCircos extends Component {
     } = this.state;
     if (!record_list.length) {
       message.error("差异结果不存在！");
+      return;
+    } else if (compare_detail.length > 13) {
+      message.error("比较组不能大于13！");
+      return;
     }
     if (runBool) return;
     this.setState({

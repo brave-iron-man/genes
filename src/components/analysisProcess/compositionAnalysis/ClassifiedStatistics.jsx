@@ -415,7 +415,7 @@ class ClassifiedStatistics extends Component {
       isSpin: true
     });
     handleFetchPostJson(processApi.downTaxa, {
-      project_id: this.state.project_id
+      project_id: this.project_id
     })
       .then(res => {
         if (res.data && res.data.code === 2000) {
@@ -1245,7 +1245,7 @@ class ClassifiedStatistics extends Component {
                     fileName="各水平微生物分类单元数统计表"
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
-                  <div style={{ position: "relative", top: "-100px" }}>
+                  {/* <div style={{ position: "relative", top: "-100px" }}>
                     {!isSpin ? (
                       <a onClick={this.downloadMoreFile}>点击下载更多表格</a>
                     ) : (
@@ -1262,7 +1262,7 @@ class ClassifiedStatistics extends Component {
                         </span>
                       </div>
                     )}
-                  </div>
+                  </div> */}
                 </div>
               </TabPane>
             </Tabs>

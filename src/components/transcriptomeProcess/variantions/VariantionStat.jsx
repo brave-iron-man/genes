@@ -21,7 +21,8 @@ import {
   ColpickComponent,
   MultiCheckboxComponent,
   SelectComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  DownloadBtn
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -230,7 +231,7 @@ class FpkmDistribution extends Component {
       plotData,
       sampleObj
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -307,7 +308,7 @@ class FpkmDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -319,7 +320,7 @@ class FpkmDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -334,7 +335,7 @@ class FpkmDistribution extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
-            formatter: function () {
+            formatter: function() {
               return `<span> 
              ${chartSet.checkedArr[1].checked ? this.y : ""}
               <br/>
@@ -546,7 +547,7 @@ class FpkmDistribution extends Component {
         plotOptions: {
           series: {
             dataLabels: {
-              formatter: function () {
+              formatter: function() {
                 return `<tspan> 
                   ${chartSet.checkedArr[1].checked ? this.y : ""}
                   <br/>
@@ -747,7 +748,7 @@ class FpkmDistribution extends Component {
       const height = svg.clientHeight;
       downloadImg(
         svg,
-        "表达量区间统计",
+        "突变类型统计表",
         type,
         width,
         height,
@@ -829,15 +830,30 @@ class FpkmDistribution extends Component {
                 <div
                   className="project-overview"
                   style={{
+                    position: "relative",
                     minHeight: 480,
                     overflow: "auto"
                   }}
                 >
                   <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      zIndex: 1
+                    }}
+                  >
+                    <DownloadBtn
+                      downloadArr={exportArr}
+                      exportFile={this.exportFile}
+                    />
+                  </div>
+                  <div
                     id="highcharts-distribution"
                     style={{
                       width: "auto",
-                      height: "100%"
+                      height: "calc(100% - 35px)",
+                      marginTop: 35
                       // height: "calc(100% - 52px)",
                       // paddingBottom: 20
                     }}
@@ -858,7 +874,7 @@ class FpkmDistribution extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="突变类型统计"
+                    title="突变类型统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -866,7 +882,7 @@ class FpkmDistribution extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    fileName="突变类型统计"
+                    fileName="突变类型统计表"
                   />
                   <TableComponent
                     columns={columns}

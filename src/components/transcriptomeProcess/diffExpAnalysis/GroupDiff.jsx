@@ -464,11 +464,13 @@ class GroupDiff extends Component {
           );
           let downloadOptions = [
             {
-              down_format: "差异基因统计表",
+              down_txt: "下载差异基因统计表文件",
+              down_format: "下载差异基因统计表文件",
               down_url: data.res.diff_file.down_link
             },
             {
-              down_format: "基因集列表",
+              down_txt: "下载基因集列表文件",
+              down_format: "下载基因集列表文件",
               down_url: data.res.data_file.down_link
             }
           ];
@@ -2818,7 +2820,7 @@ class GroupDiff extends Component {
               >
                 <div className="project-overview left-process-overview asvOtu-project-overview">
                   <TableTitleComponent
-                    title="差异基因韦恩图"
+                    title="差异基因表(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -2848,7 +2850,10 @@ class GroupDiff extends Component {
             >
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
-                  <CollapseComponent collapseData={groupDiffVeen_data} isTrans={true}/>
+                  <CollapseComponent
+                    collapseData={groupDiffVeen_data}
+                    isTrans={true}
+                  />
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">

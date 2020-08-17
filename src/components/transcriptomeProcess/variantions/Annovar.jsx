@@ -23,7 +23,8 @@ import {
   SelectComponent,
   IconFoldComponent,
   valueArr,
-  SelectIconColumnComponent
+  SelectIconColumnComponent,
+  DownloadBtn
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -223,7 +224,7 @@ class Annovar extends Component {
       barData,
       pieData
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -300,7 +301,7 @@ class Annovar extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -737,7 +738,7 @@ class Annovar extends Component {
       const height = svg.clientHeight;
       downloadImg(
         svg,
-        "表达量区间统计",
+        "注释信息表",
         type,
         width,
         height,
@@ -818,16 +819,30 @@ class Annovar extends Component {
                 <div
                   className="project-overview"
                   style={{
+                    position: "relative",
                     minHeight: 480,
                     overflow: "auto"
                   }}
                 >
                   <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      zIndex: 1
+                    }}
+                  >
+                    <DownloadBtn
+                      downloadArr={exportArr}
+                      exportFile={this.exportFile}
+                    />
+                  </div>
+                  <div
                     id="highcharts-mixture"
                     style={{
                       width: "auto",
-                      height: "100%"
-                      // paddingBottom: 20
+                      height: "calc(100% - 35px)",
+                      marginTop: 35
                     }}
                   ></div>
                 </div>
@@ -846,7 +861,7 @@ class Annovar extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="Annovar注释"
+                    title="注释信息表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -854,7 +869,7 @@ class Annovar extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    fileName="Annovar注释"
+                    fileName="注释信息表"
                   />
                   <TableComponent
                     columns={columns}

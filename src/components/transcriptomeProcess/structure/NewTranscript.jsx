@@ -23,7 +23,8 @@ import {
   InputAnalysisComponent,
   RadioWordwrap,
   ColpickComponent,
-  MultiCheckboxComponent
+  MultiCheckboxComponent,
+  DownloadBtn
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -45,7 +46,7 @@ const fileNameArr = [
   "新转录本注释",
   "新转录本注释统计",
   "新转录本序列",
-  "新转录本结构文件"
+  "新转录本结构"
 ];
 const exportArr = [
   {
@@ -259,6 +260,7 @@ class NewTranscript extends Component {
           Object.keys(data.res).forEach((item, index) => {
             if (index <= 3)
               downloadOptions.push({
+                down_txt: `下载${fileNameArr[index]}文件`,
                 down_format: fileNameArr[index],
                 down_url: data.res[item].down_link
               });
@@ -288,7 +290,7 @@ class NewTranscript extends Component {
   // 绘图方法饼图
   highchartsPieFn = () => {
     const { chartSet, themeSet, legendSet, pieData } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -391,7 +393,7 @@ class NewTranscript extends Component {
   // 绘图方法柱状图
   highchartsBarFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, barData } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -474,7 +476,7 @@ class NewTranscript extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -486,7 +488,7 @@ class NewTranscript extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -1076,6 +1078,47 @@ class NewTranscript extends Component {
       this.chartInstanceBar.update(params);
     }
   };
+
+  // 绘图导出或打印文件
+  exportFile = type => {
+    let svg;
+    const { barData, pieData, activeTab } = this.state;
+
+    if (activeTab === "firstTab") {
+      if (!pieData.length) {
+        message.error("暂无数据！");
+        return;
+      }
+      if (type === "print") {
+        this.chartInstancePie.print();
+      }
+      svg = document.querySelector("#highcharts-pie .highcharts-root");
+    } else if (activeTab === "secondTab") {
+      if (!barData.length) {
+        message.error("暂无数据！");
+        return;
+      }
+      if (type === "print") {
+        this.chartInstanceBar.print();
+      }
+      svg = document.querySelector("#highcharts-bar .highcharts-root");
+    }
+
+    if (!svg) return;
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    downloadImg(
+      svg,
+      "新转录本分析",
+      type,
+      width,
+      height,
+      handleFetchPostJson,
+      message
+    );
+  };
   resizeChange = () => {
     const { pieData, barData } = this.state;
     const resize_node = document.getElementById("left-process-content");
@@ -1161,16 +1204,30 @@ class NewTranscript extends Component {
                     activeTab === "firstTab" ? "" : " hide"
                   }`}
                   style={{
+                    position: "relative",
                     minHeight: 480,
                     overflow: "auto"
                   }}
                 >
                   <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      zIndex: 1
+                    }}
+                  >
+                    <DownloadBtn
+                      downloadArr={exportArr}
+                      exportFile={this.exportFile}
+                    />
+                  </div>
+                  <div
                     id="highcharts-pie"
                     style={{
                       width: "auto",
-                      height: "100%"
-                      // paddingBottom: 20
+                      height: "calc(100% - 35px)",
+                      marginTop: 35
                     }}
                   ></div>
                 </div>
@@ -1193,15 +1250,30 @@ class NewTranscript extends Component {
                     activeTab === "secondTab" ? "" : " hide"
                   }`}
                   style={{
+                    position: "relative",
                     minHeight: 480,
                     overflow: "auto"
                   }}
                 >
                   <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      zIndex: 1
+                    }}
+                  >
+                    <DownloadBtn
+                      downloadArr={exportArr}
+                      exportFile={this.exportFile}
+                    />
+                  </div>
+                  <div
                     id="highcharts-bar"
                     style={{
                       width: "auto",
-                      height: "100%"
+                      height: "calc(100% - 35px)",
+                      marginTop: 35
                     }}
                   ></div>
                 </div>
@@ -1220,7 +1292,7 @@ class NewTranscript extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="新转录本分析"
+                    title="新转录本分析表(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -1266,7 +1338,7 @@ class NewTranscript extends Component {
                     className="form-container"
                     style={{ textAlign: "center", color: "#ccc" }}
                   >
-                    暂无分析设置
+                    暂无设置
                   </div>
                 </div>
                 {/* <div className="button-container">

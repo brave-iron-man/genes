@@ -62,6 +62,7 @@ class ExonSeq extends Component {
           let table = dataReorganization(table_data);
           let downloadOptions = [
             {
+              down_txt: "下载全部数据（.xls）",
               down_format: "all.gtf.gz",
               down_url: data.res.all_gz.down_link
             }
@@ -168,7 +169,7 @@ class ExonSeq extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="转录本拼接"
+                    title="转录本拼接(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -213,7 +214,7 @@ class ExonSeq extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div style={{ color: "#ccc", textAlign: "center" }}>
-                  暂无图表调整
+                  暂无设置
                 </div>
                 {/* <div className="right-process-overview">
                   <div className="form-container"></div>

@@ -8,6 +8,7 @@ import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/processApi";
 import "../../style/newGroup";
 const planRe = /^(?![0-9_])(?!.*_$)[a-zA-Z0-9_]{1,8}$/i;
+// /^(?![0-9-_\u4e00-\u9fa5])(?!.*[-_]$)[a-zA-Z0-9-_\u4e00-\u9fa5]{1,8}$/i;（支持中文）
 const groupRe = /^(?![0-9_])(?!.*[-_]$)[a-zA-Z0-9_-]{1,8}$/i;
 const forbidArr = ["NA", "na"];
 const { Search } = Input;
@@ -782,7 +783,7 @@ export default class NewGroup extends PureComponent {
                   <div>
                     <div>·必须以字母开头，支持字母，数字，中、下划线；</div>
                     <div>·不能包含空格特殊字符；</div>
-                    <div>·最后一个字符不能为下划线；</div>
+                    <div>·最后一个字符不能为下划线或中划线；</div>
                     <div>·长度为1-8个字符；</div>
                   </div>
                 }
