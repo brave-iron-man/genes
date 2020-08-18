@@ -2528,28 +2528,35 @@ class ShowGroupName extends Component {
       labelNameStyle,
       labelName,
       selectContainer,
-      leftArr,
-      leftValue,
-      rightValue,
-      leftDefaultBool,
-      rightDefaultBool,
-      leftChange,
-      rightChange,
-      leftDisabled,
-      rightDisabled,
-      selectLeftStyle,
-      inputRightStyle,
-      placeholder
+      topArr,
+      topValue,
+      bottomValue,
+      topDefaultBool,
+      bottomDefaultBool,
+      topChange,
+      bottomChange,
+      topDisabled,
+      bottomDisabled,
+      selectTopStyle,
+      inputBottomStyle,
+      placeholder,
+      selectTopWrapStyle,
+      inputBottomWrapStyle,
+      addonBefore
     } = this.props;
-    let leftVal = leftDefaultBool
-      ? { defaultValue: leftValue }
-      : { value: leftValue };
-    let rightVal = rightDefaultBool
-      ? { defaultValue: rightValue }
-      : { value: rightValue };
+    let topVal = topDefaultBool
+      ? { defaultValue: topValue }
+      : { value: topValue };
+    let bottomVal = bottomDefaultBool
+      ? { defaultValue: bottomValue }
+      : { value: bottomValue };
     return (
       <div
-        style={{ display: "flex", alignItems: "center", ...groupNameContainer }}
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          ...groupNameContainer
+        }}
       >
         <span
           style={{
@@ -2564,41 +2571,44 @@ class ShowGroupName extends Component {
         </span>
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
             marginLeft: 32,
             ...selectContainer
           }}
         >
-          <Select
-            style={{ width: 136, ...selectLeftStyle }}
-            {...leftVal}
-            onChange={leftChange}
-            disabled={leftDisabled}
-          >
-            {leftArr.map((item, index) => (
-              <Select.Option
-                value={typeof item === "object" ? item.value : item}
-                key={typeof item === "object" ? item.value : item}
-              >
-                {typeof item === "object" ? item.name : item}
-              </Select.Option>
-            ))}
-          </Select>
-          <Input
-            style={{ width: 72, marginLeft: 10, ...inputRightStyle }}
-            placeholder={placeholder}
-            disabled={rightDisabled}
-            {...rightVal}
-            onChange={rightChange}
-          />
+          <div style={{ ...selectTopWrapStyle }}>
+            <Select
+              style={{ width: 242, ...selectTopStyle }}
+              {...topVal}
+              onChange={topChange}
+              disabled={topDisabled}
+            >
+              {topArr.map((item, index) => (
+                <Select.Option
+                  value={typeof item === "object" ? item.value : item}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  {typeof item === "object" ? item.name : item}
+                </Select.Option>
+              ))}
+            </Select>
+          </div>
+          <div style={{ marginTop: 20, ...inputBottomWrapStyle }}>
+            <Input
+              style={{ width: 242, ...inputBottomStyle }}
+              addonBefore={addonBefore ? addonBefore : "TOP"}
+              placeholder={placeholder}
+              disabled={bottomDisabled}
+              {...bottomVal}
+              onChange={bottomChange}
+            />
+          </div>
         </div>
       </div>
     );
   }
 }
 
-class SelectGroup extends Component {
+class CheckedGroup extends Component {
   render() {
     const {
       checkedGroupStyle,
@@ -2606,34 +2616,92 @@ class SelectGroup extends Component {
       labelName,
       checkedWrapStyle,
       checkedAllStyle,
+      checkedArr,
+      indeterminate,
+      checkedAllChange,
       checkedAll,
-      checkedArr
+      checkedAllName,
+      checkedChange
     } = this.props;
     return (
       <div style={{ display: "flex", ...checkedGroupStyle }}>
-        <span style={{ ...labelNameStyle }}>{labelName}</span>
-        <div style={{ ...checkedWrapStyle }}>
-          <div style={{ display: "flex", ...checkedAllStyle }}>
+        <span
+          style={{
+            whiteSpace: "nowrap",
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            fontFamily: "PingFang",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div style={{ marginLeft: 32, ...checkedWrapStyle }}>
+          <div
+            style={{
+              display: "flex",
+              fontWeight: "normal",
+              ...checkedAllStyle
+            }}
+          >
             <Checkbox
-            // indeterminate={this.state.indeterminate}
-            // onChange={this.onCheckAllChange}
-            // checked={this.state.checkAll}
+              indeterminate={indeterminate}
+              onChange={checkedAllChange}
+              disabled={!checkedArr.length}
+              checked={checkedAll}
             >
-              {checkedAll ? checkedAll : "全部分组"}
+              {checkedAllName ? checkedAllName : "全部分组"}
             </Checkbox>
           </div>
           <ul
             style={{
+              position: "relative",
               width: 242,
               height: 124,
+              marginTop: 12,
+              // padding: "0 15px",
               overflow: "auto",
               borderRadius: 2,
               border: "1px solid rgba(204,204,204,1)"
             }}
           >
             {checkedArr.map((item, index) => (
-              <li>
-                <Checkbox></Checkbox>
+              <li
+                key={item.name}
+                style={{
+                  // paddingLeft: 15,
+                  // marginRight: 15,
+                  // marginTop: 10,
+                  // marginBottom: 10
+                  position: "absolute",
+                  width: "100%",
+                  top: 10 + index * 29,
+                  paddingLeft: 15,
+                  marginRight: 15
+                }}
+              >
+                <Checkbox
+                  style={{ fontWeight: "normal" }}
+                  checked={item.checked}
+                  disabled={item.disabled}
+                  onChange={e =>
+                    checkedChange(e.target.checked, item.name, index)
+                  }
+                >
+                  <span
+                    style={{
+                      display: "inline-block",
+                      width: 176,
+                      lineHeight: 1,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      verticalAlign: "middle"
+                    }}
+                  >
+                    {item.name}
+                  </span>
+                </Checkbox>
               </li>
             ))}
           </ul>
@@ -2677,5 +2745,6 @@ export {
   AlternativeScheme,
   SlideSwitch,
   DownloadBtn,
-  ShowGroupName
+  ShowGroupName,
+  CheckedGroup
 };
