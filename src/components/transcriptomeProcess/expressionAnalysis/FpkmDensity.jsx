@@ -602,10 +602,10 @@ class FpkmDensity extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            <IconFoldComponent
+            {/* <IconFoldComponent
               isFold={this.state.isFold}
               foldCallBack={this.foldCallBack}
-            />
+            /> */}
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {

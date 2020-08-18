@@ -143,7 +143,7 @@ function makeDistroChart(settings) {
    * @returns {Function} A function that provides the values for the tooltip
    */
   function tooltipHover(groupName, metrics) {
-    var tooltipString = "Group: " + groupName;
+    var tooltipString = "Name: " + groupName;
     tooltipString += "<br>Max: " + formatAsFloat(metrics.max, 0.1);
     tooltipString += "<br>Q3: " + formatAsFloat(metrics.quartile3);
     tooltipString += "<br>Median: " + formatAsFloat(metrics.median);
@@ -468,7 +468,8 @@ function makeDistroChart(settings) {
     // Create tooltip div
     chart.objs.tooltip = chart.objs.mainDiv
       .append("div")
-      .attr("class", "tooltip");
+      .attr("class", "tooltip")
+      .style("display", "none");
     for (var cName in chart.groupObjs) {
       chart.groupObjs[cName].g = chart.objs.g
         .append("g")
@@ -478,7 +479,7 @@ function makeDistroChart(settings) {
           chart.objs.tooltip
             .style("display", null)
             .style("left", d3.event.pageX - 240 + "px")
-            .style("top", d3.event.pageY - 160 + "px");
+            .style("top", d3.event.pageY - 350 + "px");
         })
         .on("mouseout", function () {
           chart.objs.tooltip.style("display", "none");
