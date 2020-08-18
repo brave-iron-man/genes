@@ -42,7 +42,8 @@ import {
   ColpickComponent,
   InputAddonComponent,
   IconFoldComponent,
-  ShowGroupName
+  ShowGroupName,
+  CheckedGroup
 } from "../../common/analysisCommon/FormComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
@@ -3336,8 +3337,22 @@ class PCA extends Component {
                                 : {}
                             }
                           >
-                            <ShowGroupName groupNameContainer={{marginBottom: 30}}labelName="显示名称" leftArr={["A", "B", "C"]} leftValue="A" rightValue="11" placeholder={[0-3]
-                            }/>
+                            <CheckedGroup
+                              labelName="显示分组"
+                              indeterminate={false}
+                              checkedAll={true}
+                              checkedArr={[{ name: "A", checked: true }]}
+                              checkedGroupStyle={{ marginBottom: 30 }}
+                            />
+                            <ShowGroupName
+                              groupNameContainer={{ marginBottom: 30 }}
+                              labelName="显示名称"
+                              topArr={["A", "B", "C"]}
+                              topValue="A"
+                              bottomValue="11"
+                              placeholder={[0 - 3]}
+                            />
+
                             <span
                               className="form-label"
                               style={{ verticalAlign: "super" }}
@@ -3351,7 +3366,6 @@ class PCA extends Component {
                                 iconSelectedArr={iconSelectedArr}
                               />
                             </div>
-                            
                           </div>
                           <div
                             style={
