@@ -748,7 +748,8 @@ export const readDistribution_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
+      graphic_annotation:
+        "横坐标是基因的不同注释区域，纵坐标是比对到不同区域的reads数目。",
       table_notes: "无"
     }
   }
@@ -762,7 +763,8 @@ export const expression_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
+      graphic_annotation:
+        "number in each set 表示每个样本鉴定到的全部基因的数目；number of each intersection表示多个样本鉴定到的基因的数目；横坐标所有点的连线表示所有样本鉴定到的共有基因的数目，其余的单点或者多个点连线，均表示相关样本中鉴定到的特有基因的数目。",
       table_notes: "无"
     }
   }
@@ -776,7 +778,8 @@ export const fpkmDistribution_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
+      graphic_annotation:
+        "横坐标表示表达量值范围，纵坐标表示该表达量区间基因的个数。",
       table_notes: "无"
     }
   }
@@ -791,7 +794,8 @@ export const geneBiotypeStat_data = [
     title: "图表注解",
     content: {
       graphic_annotation: "无",
-      table_notes: "无"
+      table_notes:
+        "第一行为样品名称，第一列为不同的基因类型，类型来源于基因组的注释文件。"
     }
   }
 ];
@@ -834,8 +838,9 @@ export const correlation_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation:
+        "左侧和上侧为样本聚类情况，图中右侧和下侧为样本名称，不同颜色的方块代表两个样本的相关性高低情况。",
+      table_notes: "图中数值详情。"
     }
   }
 ];
@@ -923,8 +928,9 @@ export const heatmap_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation:
+        "横向表示基因，每一列为一个样本，红色表示高表达基因，绿色表示低表达基因。",
+      table_notes: "图中数值详情。"
     }
   }
 ];
@@ -937,8 +943,9 @@ export const trend_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation:
+        "图中灰色线展示每个Cluster中基因的表达模式，蓝色的线表示Cluster中的所有基因在样品中表达量的平均值。",
+      table_notes: "图中数值详情。"
     }
   }
 ];
@@ -963,7 +970,7 @@ export const groupDiffVeen_data = [
 export const genomeCircos_data = [
   {
     title: "分析要求",
-    content: "无"
+    content: "染色体或比较组数目（<=13）过多无法画此图"
   },
   {
     title: "图表注解",
@@ -997,13 +1004,24 @@ export const PPI_data = [
 export const exonDEXSeq_data = [
   {
     title: "分析要求",
-    content: "各组样本数需>=2"
+    content: "各分组中的样本数目需>=2"
   },
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation:
+        "横坐标为平均表达量，纵坐标为log2FoldChange，红色为显著差异（padj<0.05）结果",
+      table_notes: [
+        "GeneID: 基因ID",
+        "featureID：外显子位数",
+        "exonBaseMean：平均表达量",
+        "dispersion：离差",
+        "stat：统计量",
+        "pvalue：显著性p值",
+        "padj：BH矫正p值",
+        "log2fold_*_*：组间差异倍数取log值",
+        "genomicData.seqnames：在基因组上的位置"
+      ]
     }
   }
 ];
@@ -1011,13 +1029,24 @@ export const exonDEXSeq_data = [
 export const goEnrichment_data = [
   {
     title: "分析要求",
-    content: "无"
+    content: "选择的差异分析结果中，所选择的基因集中的基因数目大于0"
   },
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation: [
+        "柱状图：横坐标为GO Term，纵坐标为GO Term富集的-log10（p-value）",
+        "因子图：横坐标为rich factor（注释到GO Term的差异基因个数/注释到该GO Term的总基因数），纵坐标为GO Term，图中点的大小表示相应term中注释到的差异（上调或者下调，与分析时选择的基因集有关）基因数目，颜色的深浅表示显著性水平高低"
+      ],
+      table_notes: [
+        "GO.ID: GO编号",
+        "Catergory：GO Term所处的分类",
+        "GO_Term：GO条目",
+        "Up/Down：富集到该GO条目的上/下调基因",
+        "Total：富集到改GO条目的总基因数",
+        "Pvalue：富集显著性P值",
+        "adjustPvalue：P值校正值"
+      ]
     }
   }
 ];
@@ -1025,13 +1054,24 @@ export const goEnrichment_data = [
 export const keggEnrichment_data = [
   {
     title: "分析要求",
-    content: "无"
+    content: "选择的差异分析结果中，所选择的基因集中的基因数目大于0"
   },
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation: [
+        "柱状图：横坐标为Pathway，纵坐标为Pathway富集的-log10（p-value）",
+        "因子图：横坐标为rich factor（注释到Pathway的差异基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的差异（上调或者下调，与分析时选择的基因集有关）基因数目，颜色的深浅表示显著性水平高低"
+      ],
+      table_notes: [
+        "PathwayID: KEGG Pathway编号",
+        "Pathway：Pathway描述",
+        "level1/level2：Pathway在level1或level2水平的分类",
+        "Up/Down：富集到该Pathway条目的上/下调基因",
+        "Total：富集到改Pathway条目的总基因数",
+        "Pvalue：富集显著性P值",
+        "adjustPvalue：P值校正值"
+      ]
     }
   }
 ];
@@ -1146,8 +1186,16 @@ export const SNP_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation: [
+        "Homo（homozygous - variant） 表示纯合子变异体，即这一位点的等位基因都突变了，并且突变相同，Hete（heterozygous - variant）表示杂合子变异体，即这一位点的等位基因至少有一个突变了，且突变后等位基因不同。",
+        "frameshift substitution：移码替换；nonframeshift substitution：非移码替换；nonsynonymous SNV：非同义单核苷酸突变；stopgain：终止密码子增加；stoploss：终止密码子减少；synonymous SNV：同义单核苷酸突变；unknown：未知类型。"
+      ],
+      table_notes: [
+        "CHROM：SNP位点所在染色体",
+        "POS：SNP位点在染色体上的位置",
+        "REF/ALT：参考序列在该位点的基因型/突变基因型",
+        "样品名下的列：支持各基因型的 Reads 数目"
+      ]
     }
   }
 ];
@@ -1160,8 +1208,14 @@ export const InDel_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation:
+        "Homo（homozygous-variant） 表示纯合子变异体，即这一位点的等位基因都突变了，并且突变相同，Hete（heterozygous-variant）表示杂合子变异体，即这一位点的等位基因至少有一个突变了，且突变后等位基因不同。",
+      table_notes: [
+        "CHROM：SNP位点所在染色体",
+        "POS：SNP位点在染色体上的位置",
+        "REF/ALT：参考序列在该位点的基因型/突变基因型",
+        "样品名下的列：支持各基因型的 Reads 数目"
+      ]
     }
   }
 ];
@@ -1174,7 +1228,8 @@ export const annovar_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
+      graphic_annotation:
+        "横坐标为 SNP/InDel 注释的区域，纵坐标为注释到不同区域的 SNP/InDel 数目",
       table_notes: "无"
     }
   }
@@ -1188,7 +1243,7 @@ export const variantionStat_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
+      graphic_annotation: "横坐标为突变类型，纵坐标为突变类型数目。",
       table_notes: "无"
     }
   }
@@ -1202,8 +1257,14 @@ export const tfDistribution_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation:
+        "横坐标为不同转录因子家族，纵坐标为落到该转录因子家族的基因数目。",
+      table_notes: [
+        "GeneID：基因ID",
+        "Symbol：基因名称",
+        "Family：基因所属的转录因子家族",
+        "Description：基因描述"
+      ]
     }
   }
 ];
@@ -1216,8 +1277,15 @@ export const diffExpTf_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
-      table_notes: "无"
+      graphic_annotation:
+        "横坐标为不同转录因子家族，纵坐标为落到该转录因子家族的差异基因数目。",
+      table_notes: [
+        "GeneID：基因ID",
+        "Symbol：基因名称",
+        "Family：基因所属的转录因子家族",
+        "Description：基因描述",
+        "Regulation：上下调信息"
+      ]
     }
   }
 ];

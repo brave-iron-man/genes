@@ -177,7 +177,11 @@ class TitleModalComponent extends Component {
           {isRotate === true && (
             <SelectComponent
               labelName="旋转角度"
-              selectOptionsArr={["0", "30", "45", "60", "90"]}
+              selectOptionsArr={
+                this.props.isOtherRotate
+                  ? this.props.isOtherRotate
+                  : ["0", "30", "45", "60", "90"]
+              }
               value={this.props.rotateValue}
               selectChartChange={this.props.selectChartChange}
             />
