@@ -98,7 +98,7 @@ const themeSet = {
   main_title_font: "Arial"
 };
 const xAxisSet = {
-  x_title: "",
+  x_title: "number",
   x_title_font: "Arial",
   x_title_size: "12",
   x_text_size: "12",
@@ -108,7 +108,7 @@ const xAxisSet = {
   x_text_color: "#000000"
 };
 const yAxisSet = {
-  y_title: "",
+  y_title: "Genetype",
   y_title_font: "Arial",
   y_title_size: "12",
   y_text_size: "12",
@@ -340,7 +340,16 @@ class FpkmDistribution extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
+<<<<<<< HEAD
             formatter: function () {
+=======
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal",
+              color: "#666666"
+            },
+            formatter: function() {
+>>>>>>> 5b1ec0a74e10a786a2534b433ad1fba5c649e16e
               return `<span> 
              ${chartSet.checkedArr[1].checked ? this.y : ""}
               <br/>

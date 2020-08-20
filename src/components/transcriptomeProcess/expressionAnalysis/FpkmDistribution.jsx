@@ -87,7 +87,7 @@ const themeSet = {
   main_title_font: "Arial"
 };
 const xAxisSet = {
-  x_title: "",
+  x_title: "Expression level",
   x_title_font: "Arial",
   x_title_size: "12",
   x_text_size: "12",
@@ -97,7 +97,7 @@ const xAxisSet = {
   x_text_color: "#000000"
 };
 const yAxisSet = {
-  y_title: "",
+  y_title: "Number",
   y_title_font: "Arial",
   y_title_size: "12",
   y_text_size: "12",
@@ -225,7 +225,7 @@ class FpkmDistribution extends Component {
       plotData,
       sampleObj
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -302,7 +302,7 @@ class FpkmDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -314,7 +314,7 @@ class FpkmDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -336,7 +336,12 @@ class FpkmDistribution extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
-            formatter: function () {
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal",
+              color: "#666666"
+            },
+            formatter: function() {
               return `<span> 
              ${chartSet.numBool ? this.y : ""}
               <br/>
@@ -552,7 +557,7 @@ class FpkmDistribution extends Component {
         plotOptions: {
           series: {
             dataLabels: {
-              formatter: function () {
+              formatter: function() {
                 return `<tspan> 
                   ${chartSet.numBool ? this.y : ""}
                   <br/>
@@ -753,7 +758,7 @@ class FpkmDistribution extends Component {
       plotOptions: {
         series: {
           dataLabels: {
-            formatter: function () {
+            formatter: function() {
               return `<span> 
              ${chartSet.numBool ? this.y : ""}
               <br/>

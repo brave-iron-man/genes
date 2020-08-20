@@ -63,7 +63,7 @@ const themeSet = {
   main_title_font: "Arial"
 };
 const xAxisSet = {
-  x_title: "",
+  x_title: "number in each set",
   x_title_font: "Arial",
   x_title_size: "12",
   x_text_size: "12",
@@ -73,7 +73,7 @@ const xAxisSet = {
   x_text_color: "#000000"
 };
 const yAxisSet = {
-  y_title: "",
+  y_title: "number of each intersection",
   y_title_font: "Arial",
   y_title_size: "12",
   y_text_size: "12",
@@ -147,7 +147,6 @@ class ExpressionComponent extends Component {
       searchValue: "",
       downloadOptions: [],
 
-      refresh: false,
       isFold: false,
       filter_matrix: "",
       barCircle: [],
@@ -231,87 +230,13 @@ class ExpressionComponent extends Component {
             }
           ];
           let barCircle = [];
-          // let dataTop = [
-          //   {
-          //     value: 50,
-          //     circle: [1, 0, 1, 0, 1, 0, 1]
-          //   },
-          //   {
-          //     value: 100,
-          //     circle: [1, 0, 0, 0, 1, 1, 0]
-          //   },
-          //   {
-          //     value: 60,
-          //     circle: [1, 0, 0, 0, 1, 0, 0]
-          //   },
-          //   {
-          //     value: 90,
-          //     circle: [1, 1, 0, 0, 1, 1, 1]
-          //   },
-          //   {
-          //     value: 80,
-          //     circle: [1, 0, 0, 0, 1, 0, 1]
-          //   },
-          //   {
-          //     value: 70,
-          //     circle: [1, 0, 0, 0, 1, 1, 0]
-          //   },
-          //   {
-          //     value: 60,
-          //     circle: [1, 0, 0, 0, 1, 0, 1]
-          //   },
-          //   {
-          //     value: 20,
-          //     circle: [1, 0, 0, 0, 1, 1, 0]
-          //   },
-          //   {
-          //     value: 10,
-          //     circle: [1, 0, 0, 0, 1, 0, 0]
-          //   },
-          //   {
-          //     value: 8,
-          //     circle: [1, 0, 0, 0, 1, 0, 0]
-          //   },
-          //   {
-          //     value: 20,
-          //     circle: [1, 0, 0, 0, 1, 1, 1]
-          //   },
-          //   {
-          //     value: 85,
-          //     circle: [1, 0, 0, 0, 1, 1, 1]
-          //   },
-          //   {
-          //     value: 95,
-          //     circle: [1, 0, 0, 0, 1, 0, 1]
-          //   },
-          //   {
-          //     value: 85,
-          //     circle: [1, 0, 0, 0, 1, 1, 0]
-          //   },
-          //   {
-          //     value: 65,
-          //     circle: [1, 0, 0, 0, 1, 0, 1]
-          //   }
-          // ];
-          // dataTop.forEach((item, index) => {
-          //   barCircle.push({
-          //     value: item.value,
-          //     circle: []
-          //   });
-          //   item.circle.forEach((val, i) => {
-          //     barCircle[index].circle[i] = {
-          //       childrenIndex: i,
-          //       index,
-          //       subValue: val
-          //     };
-          //   });
-          // });
           data.res.json_data.barCircle.forEach((item, index) => {
+            data.res.json_data.barCircle[index].circle.reverse();
             barCircle.push({
               value: item.value,
               circle: []
             });
-            item.circle.forEach((val, i) => {
+            data.res.json_data.barCircle[index].circle.forEach((val, i) => {
               barCircle[index].circle[i] = {
                 childrenIndex: i,
                 index,
@@ -323,41 +248,7 @@ class ExpressionComponent extends Component {
             {
               ...obj,
               barCircle,
-              // barSample: [
-              //   {
-              //     value: 20,
-              //     name: "AAAAA"
-              //   },
-              //   {
-              //     value: 50,
-              //     name: "BBBBBBBB"
-              //   },
-              //   {
-              //     value: 80,
-              //     name: "CCC"
-              //   },
-              //   {
-              //     value: 100,
-              //     name: "DDD"
-              //   },
-              //   {
-              //     value: 60,
-              //     name: "EEE"
-              //   },
-              //   {
-              //     value: 40,
-              //     name: "FFF"
-              //   },
-              //   {
-              //     value: 30,
-              //     name: "GGGG"
-              //   },
-              //   {
-              //     value: 70,
-              //     name: "HHH"
-              //   }
-              // ],
-              barSample: data.res.json_data.barSample,
+              barSample: data.res.json_data.barSample.reverse(),
               downloadOptions,
               filter_matrix: data.res.filter_file.down_link,
               columns: originalResponse.columns,
@@ -451,9 +342,6 @@ class ExpressionComponent extends Component {
             });
             message.success(`分析成功！记录号为：${data.rnumber}`);
           }
-          this.setState({
-            refresh: data.is_async ? false : true
-          });
         } else {
           message.error(data.message);
         }
@@ -487,6 +375,11 @@ class ExpressionComponent extends Component {
     // X轴标题
     let xTitle = svg.append("g").append("text").attr("class", "x-title");
 
+    // 上部柱状图X轴
+    let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
+    // 上部柱状图Y轴
+    let yAxisCall = svg.append("g").attr("class", "bar-yaxis");
+
     // 上部柱状图
     let barRectBox = svg.append("g").attr("class", "bar-rect-box");
     // 底部左侧条形图
@@ -500,11 +393,19 @@ class ExpressionComponent extends Component {
     // 高亮圆圈
     let circleLightBox = svg.append("g").attr("class", "circle-highlight-box");
     // 样品名
+<<<<<<< HEAD
     let sample = svg.append("g").attr("class", "sample-box").attr("opacity", 0);
     // 上部柱状图X轴
     let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
     // 上部柱状图Y轴
     let yAxisCall = svg.append("g").attr("class", "bar-yaxis");
+=======
+    let sample = svg
+      .append("g")
+      .attr("class", "sample-box")
+      .attr("opacity", 0);
+
+>>>>>>> 5b1ec0a74e10a786a2534b433ad1fba5c649e16e
     // 底部左侧条形图X轴
     let vxAxisCall = svg.append("g").attr("class", "v-xaxis");
 
@@ -562,12 +463,16 @@ class ExpressionComponent extends Component {
 
     let lMinX = d3.min(barSample, d => d.value);
     let lMaxX = d3.max(barSample, d => d.value);
+    let lMedian = d3.median([0, lMaxX], d => d);
     this.vxScale = d3
       .scaleLinear()
-      .domain([lMaxX, lMinX])
+      .domain([lMaxX, 0])
       .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
 
-    let vxAxis = d3.axisBottom(this.vxScale).ticks(3);
+    let vxAxis = d3
+      .axisBottom(this.vxScale)
+      .ticks(3)
+      .tickValues([0, lMedian, lMaxX]);
 
     d3.select(".v-xaxis")
       .attr(
@@ -593,7 +498,7 @@ class ExpressionComponent extends Component {
 
     let topMinY = d3.min(barCircle, d => d.value);
     let topMaxY = d3.max(barCircle, d => d.value);
-    let yDomain = [topMinY, topMaxY + topMaxY * 0.1];
+    let yDomain = [0, topMaxY + topMaxY * 0.1];
 
     this.xScale = d3
       .scaleLinear()
@@ -766,6 +671,7 @@ class ExpressionComponent extends Component {
       .text(yAxisSet.y_title)
       .attr("opaction", 0)
       .attr("dominant-baseline", "middle")
+      .attr("text-anchor", "middle")
       .attr("font-size", yAxisSet.y_title_size)
       .attr("font-family", yAxisSet.y_title_font)
       .attr("fill", yAxisSet.y_title_color);
@@ -785,7 +691,15 @@ class ExpressionComponent extends Component {
       .attr("font-family", xAxisSet.x_title_font)
       .attr("fill", xAxisSet.x_title_color);
 
+<<<<<<< HEAD
     this.xTitleHeight = d3.select(".x-title").node().getBBox().height;
+=======
+    this.xTitleHeight =
+      d3
+        .select(".x-title")
+        .node()
+        .getBBox().height + 10;
+>>>>>>> 5b1ec0a74e10a786a2534b433ad1fba5c649e16e
   };
   // 样品名称
   sampleFn = () => {
@@ -850,6 +764,9 @@ class ExpressionComponent extends Component {
     let barRectExit = barRectUpdate.exit();
     barRectUpdate
       .select(".bar-rect")
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("width", this.rightWidth / (barCircle.length * 2))
       .attr("height", d => {
         return this.topHeight - this.yScale(d.value);
@@ -862,6 +779,9 @@ class ExpressionComponent extends Component {
     barRectUpdate
       .select(".bar-text")
       .text(d => d.value)
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
       .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
@@ -889,6 +809,9 @@ class ExpressionComponent extends Component {
       .attr("class", (d, i) => {
         return `bar-rect bar-rect${i}`;
       })
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("width", this.rightWidth / (barCircle.length * 2))
       .attr("height", d => {
         return this.topHeight - this.yScale(d.value);
@@ -903,6 +826,9 @@ class ExpressionComponent extends Component {
         return `bar-text bar-text${i}`;
       })
       .text(d => d.value)
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
       .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
@@ -961,6 +887,9 @@ class ExpressionComponent extends Component {
     vEnter
       .append("rect")
       .attr("class", (d, i) => `v-rect v-rect${i}`)
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("width", d => {
         return (
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
@@ -1020,6 +949,9 @@ class ExpressionComponent extends Component {
     bottomRectEnter
       .append("rect")
       .attr("class", "rect")
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("x", padding.left + this.leftWidth + this.sampleWidth)
       .attr("y", (d, i) => {
         return (
@@ -1086,6 +1018,9 @@ class ExpressionComponent extends Component {
     circleEnter
       .append("circle")
       .attr("class", "circle")
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
       .attr("cx", d => {
@@ -1118,6 +1053,9 @@ class ExpressionComponent extends Component {
       .enter()
       .append("circle")
       .attr("class", "circle")
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
       .attr("cx", d => {
@@ -1245,6 +1183,9 @@ class ExpressionComponent extends Component {
     lineChildEnter
       .append("line")
       .attr("class", d => `line line-top${d.a1.index}`)
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("stroke", chartSet.dotBg)
       .attr("x1", d => d.a1.x)
       .attr("y1", d => d.a1.y)
@@ -1331,6 +1272,9 @@ class ExpressionComponent extends Component {
       .enter()
       .append("line")
       .attr("class", d => `line line-top${d.a1.index}`)
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("stroke", chartSet.dotBg)
       .attr("x1", d => d.a1.x)
       .attr("y1", d => d.a1.y)
@@ -1397,6 +1341,9 @@ class ExpressionComponent extends Component {
         "class",
         d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("fill", chartSet.dotBg)
       .attr("r", this.r)
       .attr("cx", d => {
@@ -1431,6 +1378,9 @@ class ExpressionComponent extends Component {
         "class",
         (d, i) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
       .attr("fill", chartSet.dotBg)
       .attr("r", this.r)
       .attr("cx", d => {
@@ -1502,14 +1452,14 @@ class ExpressionComponent extends Component {
       .on("mouseover", function (d, i) {
         d3.select(this).attr("fill-opacity", 0.7);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 0.7);
-        d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 0.7);
-        d3.select(`.bar-rect .bar-text${d.index}`).attr("fill-opacity", 0.7);
+        d3.select(`.bar-rect-g .bar-rect${d.index}`).attr("fill-opacity", 0.7);
+        d3.select(`.bar-rect-g .bar-text${d.index}`).attr("fill-opacity", 0.7);
       })
       .on("mouseout", function (d, i) {
         d3.select(this).attr("fill-opacity", 1);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 1);
-        d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 1);
-        d3.select(`.bar-rect .bar-text${d.index}`).attr("fill-opacity", 1);
+        d3.select(`.bar-rect-g .bar-rect${d.index}`).attr("fill-opacity", 1);
+        d3.select(`.bar-rect-g .bar-text${d.index}`).attr("fill-opacity", 1);
       });
   };
 
@@ -1867,7 +1817,6 @@ class ExpressionComponent extends Component {
       newPlan,
       filter_matrix,
       runBool,
-      refresh,
       isFold
     } = this.state;
     return (
@@ -1915,14 +1864,10 @@ class ExpressionComponent extends Component {
                         newPlan,
                         recordValue,
                         exportArr,
-                        refresh,
+                        refresh: true,
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile
-                        // rename: true,
-                        // renameArr,
-                        // renameVisible,
-                        // showHideRename: this.showRename
                       }}
                     />
                   </div>

@@ -148,18 +148,18 @@ const themeSet = {
 };
 
 const xAxisSet = {
-  x_title: "",
+  x_title: "TF family",
   x_title_font: "Arial",
   x_title_size: "14",
   x_text_size: "14",
   x_text_font: "Arial",
-  x_text_rotate: "0",
+  x_text_rotate: "90",
   x_title_color: "#666666",
   x_text_color: "#666666"
 };
 
 const yAxisSet = {
-  y_title: "",
+  y_title: "Number of Gene",
   y_title_font: "Arial",
   y_title_size: "14",
   y_text_size: "14",
@@ -571,6 +571,12 @@ class InDel extends Component {
           pointPadding: chartSet.bar_padding,
           groupPadding: 0,
           dataLabels: {
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal",
+              color: "#666666"
+            },
+            format: "{y}",
             enabled: chartSet.checkedArr[1].checked
           }
         }

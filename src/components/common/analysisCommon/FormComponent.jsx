@@ -2286,7 +2286,8 @@ class SelectOwnComponent extends Component {
       selectStyle,
       defaultBool,
       selectValue,
-      selectChange
+      selectChange,
+      dropdownMatchSelectWidth
     } = this.props;
     let value = defaultBool
       ? { defaultValue: selectValue }
@@ -2297,6 +2298,7 @@ class SelectOwnComponent extends Component {
         <Select
           style={{ width: 210, marginLeft: 14, ...selectStyle }}
           {...value}
+          dropdownMatchSelectWidth={!!dropdownMatchSelectWidth}
           onChange={selectChange}
         >
           {selectArr.map((item, index) => (
@@ -2544,6 +2546,11 @@ class ShowGroupName extends Component {
       inputBottomWrapStyle,
       addonBefore
     } = this.props;
+    let placeholderObj = placeholder
+      ? {
+          placeholder: placeholder
+        }
+      : {};
     let topVal = topDefaultBool
       ? { defaultValue: topValue }
       : { value: topValue };
@@ -2580,7 +2587,7 @@ class ShowGroupName extends Component {
               style={{ width: 242, ...selectTopStyle }}
               {...topVal}
               onChange={topChange}
-              disabled={topDisabled}
+              disabled={!topArr.length || topDisabled}
             >
               {topArr.map((item, index) => (
                 <Select.Option
@@ -2596,9 +2603,9 @@ class ShowGroupName extends Component {
             <Input
               style={{ width: 242, ...inputBottomStyle }}
               addonBefore={addonBefore ? addonBefore : "TOP"}
-              placeholder={placeholder}
-              disabled={bottomDisabled}
+              disabled={!topArr.length || bottomDisabled}
               {...bottomVal}
+              {...placeholderObj}
               onChange={bottomChange}
             />
           </div>
@@ -2617,11 +2624,11 @@ class CheckedGroup extends Component {
       checkedWrapStyle,
       checkedAllStyle,
       checkedArr,
-      indeterminate,
       checkedAllChange,
       checkedAll,
       checkedAllName,
-      checkedChange
+      checkedChange,
+      indeterminate
     } = this.props;
     return (
       <div style={{ display: "flex", ...checkedGroupStyle }}>
@@ -2659,7 +2666,7 @@ class CheckedGroup extends Component {
               width: 242,
               height: 124,
               marginTop: 12,
-              // padding: "0 15px",
+              paddingLeft: 15,
               overflow: "auto",
               borderRadius: 2,
               border: "1px solid rgba(204,204,204,1)"
@@ -2669,24 +2676,14 @@ class CheckedGroup extends Component {
               <li
                 key={item.name}
                 style={{
-                  // paddingLeft: 15,
-                  // marginRight: 15,
-                  // marginTop: 10,
-                  // marginBottom: 10
-                  position: "absolute",
-                  width: "100%",
-                  top: 10 + index * 29,
-                  paddingLeft: 15,
-                  marginRight: 15
+                  margin: "10px 0"
                 }}
               >
                 <Checkbox
                   style={{ fontWeight: "normal" }}
                   checked={item.checked}
                   disabled={item.disabled}
-                  onChange={e =>
-                    checkedChange(e.target.checked, item.name, index)
-                  }
+                  onChange={e => checkedChange(e, item.name, index)}
                 >
                   <span
                     style={{
@@ -2704,6 +2701,18 @@ class CheckedGroup extends Component {
                 </Checkbox>
               </li>
             ))}
+            <li
+              className={`${!checkedArr.length ? " " : " hide"}`}
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                color: "#ccc",
+                transform: "translate(-50%, -50%)"
+              }}
+            >
+              暂无数据
+            </li>
           </ul>
         </div>
       </div>

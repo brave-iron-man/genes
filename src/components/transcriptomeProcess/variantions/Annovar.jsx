@@ -89,7 +89,7 @@ const themeSet = {
   main_title_font: "Arial"
 };
 const xAxisSet = {
-  x_title: "",
+  x_title: "Genome Region",
   x_title_font: "Arial",
   x_title_size: "12",
   x_text_size: "12",
@@ -99,7 +99,7 @@ const xAxisSet = {
   x_text_color: "#000000"
 };
 const yAxisSet = {
-  y_title: "",
+  y_title: "Variants Counts",
   y_title_font: "Arial",
   y_title_size: "12",
   y_text_size: "12",
@@ -331,7 +331,22 @@ class Annovar extends Component {
           pointPadding: chartSet.bar_padding,
           groupPadding: 0,
           dataLabels: {
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal",
+              color: "#666666"
+            },
             enabled: chartSet.checkedArr[1].checked
+          }
+        },
+        bar: {
+          dataLabels: {
+            format: "{y}"
+          }
+        },
+        pie: {
+          dataLabels: {
+            format: "<b>{point.name}</b>: {point.percentage:.1f} %"
           }
         }
       },
