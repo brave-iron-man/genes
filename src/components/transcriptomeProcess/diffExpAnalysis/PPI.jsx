@@ -3,11 +3,11 @@ import * as d3 from "d3";
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Tooltip, message, Dropdown, Menu } from "antd";
 import store from "../../../redux/config/Store";
+import { PPI_data } from "../../../utils/collapseData";
+import { IconFont } from "../../common/IconFontComponent";
+import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import { IconFont } from "../../common/IconFontComponent";
-import { customPanelStyle } from "../../../utils/utils";
-import { PPI_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -245,7 +245,7 @@ const transArrayByName = (array, name) => {
       value: item.group,
       size: 1,
       symbol: "circle",
-      color: "#3A4892"
+      color: index ? "#ED0000" : "#3A4892"
     });
   });
   return arr;
@@ -278,341 +278,6 @@ const labelSet = {
 
 const long_chapter = "5_diffExp/5.8_PPI";
 const chapter = "PPI";
-var nodesArr = [
-  { id: "Myriel", group: "up" },
-  { id: "Napoleon", group: "up" },
-  { id: "Mlle.Baptistine", group: "up" },
-  { id: "Mme.Magloire", group: "up" },
-  { id: "CountessdeLo", group: "up" },
-  { id: "Geborand", group: "up" },
-  { id: "Champtercier", group: "up" },
-  { id: "Cravatte", group: "up" },
-  { id: "Count", group: "up" },
-  { id: "OldMan", group: "up" },
-  { id: "Labarre", group: "up" },
-  { id: "Valjean", group: "up" },
-  { id: "Marguerite", group: "up" },
-  { id: "Mme.deR", group: "up" },
-  { id: "Isabeau", group: "up" },
-  { id: "Gervais", group: "up" },
-  { id: "Tholomyes", group: "up" },
-  { id: "Listolier", group: "up" },
-  { id: "Fameuil", group: "up" },
-  { id: "Blacheville", group: "up" },
-  { id: "Favourite", group: "up" },
-  { id: "Dahlia", group: "up" },
-  { id: "Zephine", group: "up" },
-  { id: "Fantine", group: "up" },
-  { id: "Mme.Thenardier", group: "up" },
-  { id: "Thenardier", group: "up" },
-  { id: "Cosette", group: "down" },
-  { id: "Javert", group: "down" },
-  { id: "Fauchelevent", group: "down" },
-  { id: "Bamatabois", group: "down" },
-  { id: "Perpetue", group: "down" },
-  { id: "Simplice", group: "down" },
-  { id: "Scaufflaire", group: "down" },
-  { id: "Woman1", group: "down" },
-  { id: "Judge", group: "down" },
-  { id: "Champmathieu", group: "down" },
-  { id: "Brevet", group: "down" },
-  { id: "Chenildieu", group: "down" },
-  { id: "Cochepaille", group: "down" },
-  { id: "Pontmercy", group: "down" },
-  { id: "Boulatruelle", group: "down" },
-  { id: "Eponine", group: "down" },
-  { id: "Anzelma", group: "down" },
-  { id: "Woman2", group: "down" },
-  { id: "MotherInnocent", group: "down" },
-  { id: "Gribier", group: "down" },
-  { id: "Jondrette", group: "down" },
-  { id: "Mme.Burgon", group: "down" },
-  { id: "Gavroche", group: "down" },
-  { id: "Gillenormand", group: "down" },
-  { id: "Magnon", group: "down" },
-  { id: "Mlle.Gillenormand", group: "down" },
-  { id: "Mme.Pontmercy", group: "down" },
-  { id: "Mlle.Vaubois", group: "down" },
-  { id: "Lt.Gillenormand", group: "down" },
-  { id: "Marius", group: "down" },
-  { id: "BaronessT", group: "down" },
-  { id: "Mabeuf", group: "down" },
-  { id: "Enjolras", group: "down" },
-  { id: "Combeferre", group: "down" },
-  { id: "Prouvaire", group: "down" },
-  { id: "Feuilly", group: "down" },
-  { id: "Courfeyrac", group: "down" },
-  { id: "Bahorel", group: "down" },
-  { id: "Bossuet", group: "down" },
-  { id: "Joly", group: "down" },
-  { id: "Grantaire", group: "down" },
-  { id: "MotherPlutarch", group: "down" },
-  { id: "Gueulemer", group: "down" },
-  { id: "Babet", group: "down" },
-  { id: "Claquesous", group: "down" },
-  { id: "Montparnasse", group: "down" },
-  { id: "Toussaint", group: "down" },
-  { id: "Child1", group: "down" },
-  { id: "Child2", group: "down" },
-  { id: "Brujon", group: "down" },
-  { id: "Mme.Hucheloup", group: "down" }
-];
-var linksArr = [
-  { source: "Napoleon", target: "Myriel", value: "1" },
-  { source: "Mlle.Baptistine", target: "Myriel", value: "8" },
-  { source: "Mme.Magloire", target: "Myriel", value: "10" },
-  { source: "Mme.Magloire", target: "Mlle.Baptistine", value: "6" },
-  { source: "CountessdeLo", target: "Myriel", value: "1" },
-  { source: "Geborand", target: "Myriel", value: "1" },
-  { source: "Champtercier", target: "Myriel", value: "1" },
-  { source: "Cravatte", target: "Myriel", value: "1" },
-  { source: "Count", target: "Myriel", value: "2" },
-  { source: "OldMan", target: "Myriel", value: "1" },
-  { source: "Valjean", target: "Labarre", value: "1" },
-  { source: "Valjean", target: "Mme.Magloire", value: "3" },
-  { source: "Valjean", target: "Mlle.Baptistine", value: "3" },
-  { source: "Valjean", target: "Myriel", value: "5" },
-  { source: "Marguerite", target: "Valjean", value: "1" },
-  { source: "Mme.deR", target: "Valjean", value: "1" },
-  { source: "Isabeau", target: "Valjean", value: "1" },
-  { source: "Gervais", target: "Valjean", value: "1" },
-  { source: "Listolier", target: "Tholomyes", value: "4" },
-  { source: "Fameuil", target: "Tholomyes", value: "4" },
-  { source: "Fameuil", target: "Listolier", value: "4" },
-  { source: "Blacheville", target: "Tholomyes", value: "4" },
-  { source: "Blacheville", target: "Listolier", value: "4" },
-  { source: "Blacheville", target: "Fameuil", value: "4" },
-  { source: "Favourite", target: "Tholomyes", value: "3" },
-  { source: "Favourite", target: "Listolier", value: "3" },
-  { source: "Favourite", target: "Fameuil", value: "3" },
-  { source: "Favourite", target: "Blacheville", value: "4" },
-  { source: "Dahlia", target: "Tholomyes", value: "3" },
-  { source: "Dahlia", target: "Listolier", value: "3" },
-  { source: "Dahlia", target: "Fameuil", value: "3" },
-  { source: "Dahlia", target: "Blacheville", value: "3" },
-  { source: "Dahlia", target: "Favourite", value: "5" },
-  { source: "Zephine", target: "Tholomyes", value: "3" },
-  { source: "Zephine", target: "Listolier", value: "3" },
-  { source: "Zephine", target: "Fameuil", value: "3" },
-  { source: "Zephine", target: "Blacheville", value: "3" },
-  { source: "Zephine", target: "Favourite", value: "4" },
-  { source: "Zephine", target: "Dahlia", value: "4" },
-  { source: "Fantine", target: "Tholomyes", value: "3" },
-  { source: "Fantine", target: "Listolier", value: "3" },
-  { source: "Fantine", target: "Fameuil", value: "3" },
-  { source: "Fantine", target: "Blacheville", value: "3" },
-  { source: "Fantine", target: "Favourite", value: "4" },
-  { source: "Fantine", target: "Dahlia", value: "4" },
-  { source: "Fantine", target: "Zephine", value: "4" },
-  { source: "Fantine", target: "Marguerite", value: "2" },
-  { source: "Fantine", target: "Valjean", value: "9" },
-  { source: "Mme.Thenardier", target: "Fantine", value: "2" },
-  { source: "Mme.Thenardier", target: "Valjean", value: "7" },
-  { source: "Thenardier", target: "Mme.Thenardier", value: "13" },
-  { source: "Thenardier", target: "Fantine", value: "1" },
-  { source: "Thenardier", target: "Valjean", value: "12" },
-  { source: "Cosette", target: "Mme.Thenardier", value: "4" },
-  { source: "Cosette", target: "Valjean", value: "31" },
-  { source: "Cosette", target: "Tholomyes", value: "1" },
-  { source: "Cosette", target: "Thenardier", value: "1" },
-  { source: "Javert", target: "Valjean", value: "17" },
-  { source: "Javert", target: "Fantine", value: "5" },
-  { source: "Javert", target: "Thenardier", value: "5" },
-  { source: "Javert", target: "Mme.Thenardier", value: "1" },
-  { source: "Javert", target: "Cosette", value: "1" },
-  { source: "Fauchelevent", target: "Valjean", value: "8" },
-  { source: "Fauchelevent", target: "Javert", value: "1" },
-  { source: "Bamatabois", target: "Fantine", value: "1" },
-  { source: "Bamatabois", target: "Javert", value: "1" },
-  { source: "Bamatabois", target: "Valjean", value: "2" },
-  { source: "Perpetue", target: "Fantine", value: "1" },
-  { source: "Simplice", target: "Perpetue", value: "2" },
-  { source: "Simplice", target: "Valjean", value: "3" },
-  { source: "Simplice", target: "Fantine", value: "2" },
-  { source: "Simplice", target: "Javert", value: "1" },
-  { source: "Scaufflaire", target: "Valjean", value: "1" },
-  { source: "Woman1", target: "Valjean", value: "2" },
-  { source: "Woman1", target: "Javert", value: "1" },
-  { source: "Judge", target: "Valjean", value: "3" },
-  { source: "Judge", target: "Bamatabois", value: "2" },
-  { source: "Champmathieu", target: "Valjean", value: "3" },
-  { source: "Champmathieu", target: "Judge", value: "3" },
-  { source: "Champmathieu", target: "Bamatabois", value: "2" },
-  { source: "Brevet", target: "Judge", value: "2" },
-  { source: "Brevet", target: "Champmathieu", value: "2" },
-  { source: "Brevet", target: "Valjean", value: "2" },
-  { source: "Brevet", target: "Bamatabois", value: "1" },
-  { source: "Chenildieu", target: "Judge", value: "2" },
-  { source: "Chenildieu", target: "Champmathieu", value: "2" },
-  { source: "Chenildieu", target: "Brevet", value: "2" },
-  { source: "Chenildieu", target: "Valjean", value: "2" },
-  { source: "Chenildieu", target: "Bamatabois", value: "1" },
-  { source: "Cochepaille", target: "Judge", value: "2" },
-  { source: "Cochepaille", target: "Champmathieu", value: "2" },
-  { source: "Cochepaille", target: "Brevet", value: "2" },
-  { source: "Cochepaille", target: "Chenildieu", value: "2" },
-  { source: "Cochepaille", target: "Valjean", value: "2" },
-  { source: "Cochepaille", target: "Bamatabois", value: "1" },
-  { source: "Pontmercy", target: "Thenardier", value: "1" },
-  { source: "Boulatruelle", target: "Thenardier", value: "1" },
-  { source: "Eponine", target: "Mme.Thenardier", value: "2" },
-  { source: "Eponine", target: "Thenardier", value: "3" },
-  { source: "Anzelma", target: "Eponine", value: "2" },
-  { source: "Anzelma", target: "Thenardier", value: "2" },
-  { source: "Anzelma", target: "Mme.Thenardier", value: "1" },
-  { source: "Woman2", target: "Valjean", value: "3" },
-  { source: "Woman2", target: "Cosette", value: "1" },
-  { source: "Woman2", target: "Javert", value: "1" },
-  { source: "MotherInnocent", target: "Fauchelevent", value: "3" },
-  { source: "MotherInnocent", target: "Valjean", value: "1" },
-  { source: "Gribier", target: "Fauchelevent", value: "2" },
-  { source: "Mme.Burgon", target: "Jondrette", value: "1" },
-  { source: "Gavroche", target: "Mme.Burgon", value: "2" },
-  { source: "Gavroche", target: "Thenardier", value: "1" },
-  { source: "Gavroche", target: "Javert", value: "1" },
-  { source: "Gavroche", target: "Valjean", value: "1" },
-  { source: "Gillenormand", target: "Cosette", value: "3" },
-  { source: "Gillenormand", target: "Valjean", value: "2" },
-  { source: "Magnon", target: "Gillenormand", value: "1" },
-  { source: "Magnon", target: "Mme.Thenardier", value: "1" },
-  { source: "Mlle.Gillenormand", target: "Gillenormand", value: "9" },
-  { source: "Mlle.Gillenormand", target: "Cosette", value: "2" },
-  { source: "Mlle.Gillenormand", target: "Valjean", value: "2" },
-  { source: "Mme.Pontmercy", target: "Mlle.Gillenormand", value: "1" },
-  { source: "Mme.Pontmercy", target: "Pontmercy", value: "1" },
-  { source: "Mlle.Vaubois", target: "Mlle.Gillenormand", value: "1" },
-  { source: "Lt.Gillenormand", target: "Mlle.Gillenormand", value: "2" },
-  { source: "Lt.Gillenormand", target: "Gillenormand", value: "1" },
-  { source: "Lt.Gillenormand", target: "Cosette", value: "1" },
-  { source: "Marius", target: "Mlle.Gillenormand", value: "6" },
-  { source: "Marius", target: "Gillenormand", value: "12" },
-  { source: "Marius", target: "Pontmercy", value: "1" },
-  { source: "Marius", target: "Lt.Gillenormand", value: "1" },
-  { source: "Marius", target: "Cosette", value: "21" },
-  { source: "Marius", target: "Valjean", value: "19" },
-  { source: "Marius", target: "Tholomyes", value: "1" },
-  { source: "Marius", target: "Thenardier", value: "2" },
-  { source: "Marius", target: "Eponine", value: "5" },
-  { source: "Marius", target: "Gavroche", value: "4" },
-  { source: "BaronessT", target: "Gillenormand", value: "1" },
-  { source: "BaronessT", target: "Marius", value: "1" },
-  { source: "Mabeuf", target: "Marius", value: "1" },
-  { source: "Mabeuf", target: "Eponine", value: "1" },
-  { source: "Mabeuf", target: "Gavroche", value: "1" },
-  { source: "Enjolras", target: "Marius", value: "7" },
-  { source: "Enjolras", target: "Gavroche", value: "7" },
-  { source: "Enjolras", target: "Javert", value: "6" },
-  { source: "Enjolras", target: "Mabeuf", value: "1" },
-  { source: "Enjolras", target: "Valjean", value: "4" },
-  { source: "Combeferre", target: "Enjolras", value: "15" },
-  { source: "Combeferre", target: "Marius", value: "5" },
-  { source: "Combeferre", target: "Gavroche", value: "6" },
-  { source: "Combeferre", target: "Mabeuf", value: "2" },
-  { source: "Prouvaire", target: "Gavroche", value: "1" },
-  { source: "Prouvaire", target: "Enjolras", value: "4" },
-  { source: "Prouvaire", target: "Combeferre", value: "2" },
-  { source: "Feuilly", target: "Gavroche", value: "2" },
-  { source: "Feuilly", target: "Enjolras", value: "6" },
-  { source: "Feuilly", target: "Prouvaire", value: "2" },
-  { source: "Feuilly", target: "Combeferre", value: "5" },
-  { source: "Feuilly", target: "Mabeuf", value: "1" },
-  { source: "Feuilly", target: "Marius", value: "1" },
-  { source: "Courfeyrac", target: "Marius", value: "9" },
-  { source: "Courfeyrac", target: "Enjolras", value: "17" },
-  { source: "Courfeyrac", target: "Combeferre", value: "13" },
-  { source: "Courfeyrac", target: "Gavroche", value: "7" },
-  { source: "Courfeyrac", target: "Mabeuf", value: "2" },
-  { source: "Courfeyrac", target: "Eponine", value: "1" },
-  { source: "Courfeyrac", target: "Feuilly", value: "6" },
-  { source: "Courfeyrac", target: "Prouvaire", value: "3" },
-  { source: "Bahorel", target: "Combeferre", value: "5" },
-  { source: "Bahorel", target: "Gavroche", value: "5" },
-  { source: "Bahorel", target: "Courfeyrac", value: "6" },
-  { source: "Bahorel", target: "Mabeuf", value: "2" },
-  { source: "Bahorel", target: "Enjolras", value: "4" },
-  { source: "Bahorel", target: "Feuilly", value: "3" },
-  { source: "Bahorel", target: "Prouvaire", value: "2" },
-  { source: "Bahorel", target: "Marius", value: "1" },
-  { source: "Bossuet", target: "Marius", value: "5" },
-  { source: "Bossuet", target: "Courfeyrac", value: "12" },
-  { source: "Bossuet", target: "Gavroche", value: "5" },
-  { source: "Bossuet", target: "Bahorel", value: "4" },
-  { source: "Bossuet", target: "Enjolras", value: "10" },
-  { source: "Bossuet", target: "Feuilly", value: "6" },
-  { source: "Bossuet", target: "Prouvaire", value: "2" },
-  { source: "Bossuet", target: "Combeferre", value: "9" },
-  { source: "Bossuet", target: "Mabeuf", value: "1" },
-  { source: "Bossuet", target: "Valjean", value: "1" },
-  { source: "Joly", target: "Bahorel", value: "5" },
-  { source: "Joly", target: "Bossuet", value: "7" },
-  { source: "Joly", target: "Gavroche", value: "3" },
-  { source: "Joly", target: "Courfeyrac", value: "5" },
-  { source: "Joly", target: "Enjolras", value: "5" },
-  { source: "Joly", target: "Feuilly", value: "5" },
-  { source: "Joly", target: "Prouvaire", value: "2" },
-  { source: "Joly", target: "Combeferre", value: "5" },
-  { source: "Joly", target: "Mabeuf", value: "1" },
-  { source: "Joly", target: "Marius", value: "2" },
-  { source: "Grantaire", target: "Bossuet", value: "3" },
-  { source: "Grantaire", target: "Enjolras", value: "3" },
-  { source: "Grantaire", target: "Combeferre", value: "1" },
-  { source: "Grantaire", target: "Courfeyrac", value: "2" },
-  { source: "Grantaire", target: "Joly", value: "2" },
-  { source: "Grantaire", target: "Gavroche", value: "1" },
-  { source: "Grantaire", target: "Bahorel", value: "1" },
-  { source: "Grantaire", target: "Feuilly", value: "1" },
-  { source: "Grantaire", target: "Prouvaire", value: "1" },
-  { source: "MotherPlutarch", target: "Mabeuf", value: "3" },
-  { source: "Gueulemer", target: "Thenardier", value: "5" },
-  { source: "Gueulemer", target: "Valjean", value: "1" },
-  { source: "Gueulemer", target: "Mme.Thenardier", value: "1" },
-  { source: "Gueulemer", target: "Javert", value: "1" },
-  { source: "Gueulemer", target: "Gavroche", value: "1" },
-  { source: "Gueulemer", target: "Eponine", value: "1" },
-  { source: "Babet", target: "Thenardier", value: "6" },
-  { source: "Babet", target: "Gueulemer", value: "6" },
-  { source: "Babet", target: "Valjean", value: "1" },
-  { source: "Babet", target: "Mme.Thenardier", value: "1" },
-  { source: "Babet", target: "Javert", value: "2" },
-  { source: "Babet", target: "Gavroche", value: "1" },
-  { source: "Babet", target: "Eponine", value: "1" },
-  { source: "Claquesous", target: "Thenardier", value: "4" },
-  { source: "Claquesous", target: "Babet", value: "4" },
-  { source: "Claquesous", target: "Gueulemer", value: "4" },
-  { source: "Claquesous", target: "Valjean", value: "1" },
-  { source: "Claquesous", target: "Mme.Thenardier", value: "1" },
-  { source: "Claquesous", target: "Javert", value: "1" },
-  { source: "Claquesous", target: "Eponine", value: "1" },
-  { source: "Claquesous", target: "Enjolras", value: "1" },
-  { source: "Montparnasse", target: "Javert", value: "1" },
-  { source: "Montparnasse", target: "Babet", value: "2" },
-  { source: "Montparnasse", target: "Gueulemer", value: "2" },
-  { source: "Montparnasse", target: "Claquesous", value: "2" },
-  { source: "Montparnasse", target: "Valjean", value: "1" },
-  { source: "Montparnasse", target: "Gavroche", value: "1" },
-  { source: "Montparnasse", target: "Eponine", value: "1" },
-  { source: "Montparnasse", target: "Thenardier", value: "1" },
-  { source: "Toussaint", target: "Cosette", value: "2" },
-  { source: "Toussaint", target: "Javert", value: "1" },
-  { source: "Toussaint", target: "Valjean", value: "1" },
-  { source: "Child1", target: "Gavroche", value: "2" },
-  { source: "Child2", target: "Gavroche", value: "2" },
-  { source: "Child2", target: "Child1", value: "3" },
-  { source: "Brujon", target: "Babet", value: "3" },
-  { source: "Brujon", target: "Gueulemer", value: "3" },
-  { source: "Brujon", target: "Thenardier", value: "3" },
-  { source: "Brujon", target: "Gavroche", value: "1" },
-  { source: "Brujon", target: "Eponine", value: "1" },
-  { source: "Brujon", target: "Claquesous", value: "1" },
-  { source: "Brujon", target: "Montparnasse", value: "1" },
-  { source: "Mme.Hucheloup", target: "Bossuet", value: "1" },
-  { source: "Mme.Hucheloup", target: "Joly", value: "1" },
-  { source: "Mme.Hucheloup", target: "Grantaire", value: "1" },
-  { source: "Mme.Hucheloup", target: "Bahorel", value: "1" },
-  { source: "Mme.Hucheloup", target: "Courfeyrac", value: "1" },
-  { source: "Mme.Hucheloup", target: "Gavroche", value: "1" },
-  { source: "Mme.Hucheloup", target: "Enjolras", value: "1" }
-];
 
 class PPI extends Component {
   constructor(props) {
@@ -641,20 +306,20 @@ class PPI extends Component {
       nodesArr: [],
       linksArr: [],
       colorsArr: [
-        {
-          name: "up",
-          value: "up",
-          size: 1,
-          symbol: "circle",
-          color: "#3A4892"
-        },
-        {
-          name: "down",
-          value: "down",
-          size: 1,
-          symbol: "circle",
-          color: "#ED0000"
-        }
+        // {
+        //   name: "up",
+        //   value: "up",
+        //   size: 1,
+        //   symbol: "circle",
+        //   color: "#3A4892"
+        // },
+        // {
+        //   name: "Down",
+        //   value: "Down",
+        //   size: 1,
+        //   symbol: "circle",
+        //   color: "#ED0000"
+        // }
       ],
 
       record_list: [],
@@ -684,24 +349,17 @@ class PPI extends Component {
 
   componentDidMount() {
     this.container = document.querySelector("#container-network");
-    // this.setState(
-    //   {
-    //     width: this.container.clientWidth,
-    //     height: this.container.clientHeight
-    //   },
-    //   () => {
-    //     this.drawFn();
-    //   }
-    // );
+    this.minWidth = this.container.clientWidth;
     this.PPIGroup({
       project_id: this.project_id
     });
     this.statsRlist();
-    // $(window).bind("resize", this.resizeFn);
+    $(window).bind("resize", this.resizeFn);
   }
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
+    clearTimeout(this.timerTitle);
     removeColPickMethod();
   }
 
@@ -773,12 +431,6 @@ class PPI extends Component {
               down_url: data.res.network_file.down_link
             }
           ];
-          // console.log(
-          //   transArrayByName(
-          //     data.res.json_data.plot_data[params.compare_group].nodes,
-          //     "group"
-          //   )
-          // );
           this.setState(
             {
               nodeTable,
@@ -789,6 +441,10 @@ class PPI extends Component {
               dataSource: nodeTable.data,
               columns_backend: nodeTable.columns,
               plainOptions: nodeTable.plainOptions,
+              colorsArr: transArrayByName(
+                data.res.json_data.plot_data[params.compare_group].nodes,
+                "group"
+              ),
               nodesArr:
                 data.res.json_data.plot_data[params.compare_group].nodes,
               linksArr:
@@ -885,19 +541,42 @@ class PPI extends Component {
       });
   };
 
+  resizeFn = () => {
+    this.setState({
+      update: true,
+      width: this.container.clientWidth,
+      height: this.container.clientHeight
+    });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+      if (this.state.update) {
+        if (this.state.nodesArr.length) {
+          this.drawFn();
+        }
+      }
+      this.setState({
+        update: false
+      });
+    }, 1000);
+  };
+
   // 画图
   drawFn = () => {
     d3.select("#svg-network").remove();
+    d3.select(".tooltip-network-ppi").remove();
     const {
       width,
       height,
       chartSet,
       themeSet,
       labelSet,
-      colorsArr
-      // nodesArr,
-      // linksArr
+      colorsArr,
+      nodesArr,
+      linksArr
     } = this.state;
+    let nodes = JSON.parse(JSON.stringify(nodesArr));
+    let links = JSON.parse(JSON.stringify(linksArr));
     var tooltip = d3
       .select("body")
       .append("div")
@@ -910,6 +589,8 @@ class PPI extends Component {
       .attr("height", "100%")
       .attr("class", "svg-network")
       .attr("id", "svg-network");
+
+    const g = svg.append("g").attr("class", "everything");
 
     const legend = svg
       .append("g")
@@ -970,13 +651,13 @@ class PPI extends Component {
       .select(".legend-network-ppi")
       .node()
       .getBBox().width;
+
     d3.select(".legend-network-ppi")
       .attr("transform", `translate(${width - lWidth}, 20)`)
       .attr("visibility", "visible");
 
     // 主标题
-    svg
-      .append("text")
+    g.append("text")
       .text(themeSet.main_title)
       .attr("fill", themeSet.main_title_color)
       .attr("font-size", themeSet.main_title_size)
@@ -992,17 +673,15 @@ class PPI extends Component {
 
     const simulation = d3
       .forceSimulation()
-      .nodes(nodesArr)
+      .nodes(nodes)
       .force(
         "link",
         d3.forceLink().id(d => d.id)
       )
       .force(
         "charge",
-        d3
-          .forceManyBody()
-          .strength(-30)
-          .distanceMax(0)
+        d3.forceManyBody().strength(-0.5)
+        // .distanceMax(15)
       )
       .force("collide", d3.forceCollide())
       .force("center", d3.forceCenter(width / 2, (height - tHeight) / 2))
@@ -1010,13 +689,11 @@ class PPI extends Component {
       .on("tick", ticked);
 
     simulation.force("collide").strength(1);
-    simulation.force("link").links(linksArr);
+    simulation.force("link").links(links);
 
-    const R = 6;
-
-    let link = svg
+    let link = g
       .selectAll("line")
-      .data(linksArr)
+      .data(links)
       .enter()
       .append("line")
       .attr("class", "link-network-ppi")
@@ -1050,9 +727,9 @@ class PPI extends Component {
           .style("top", d3.event.pageY + 10 + "px");
       });
 
-    let node = svg
+    let node = g
       .selectAll(".node-network-ppi")
-      .data(nodesArr)
+      .data(nodes)
       .enter()
       .append("g")
       .attr("class", "node-network-ppi")
@@ -1093,7 +770,7 @@ class PPI extends Component {
           .duration(300)
           .style("opacity", 0.8);
         tooltip
-          .html("Name:" + d.id + "<p/>group:" + d.group)
+          .html("Name: " + d.id + "<p/>group: " + d.group)
           .style("left", d3.event.pageX + "px")
           .style("top", d3.event.pageY + 10 + "px");
       })
@@ -1105,7 +782,7 @@ class PPI extends Component {
           .style("opacity", 0);
       })
       .on("mouseout.fade", fade(1))
-      .on("mouseout.fade2", console.log("linkedByIndex"))
+      // .on("mouseout.fade2", console.log("linkedByIndex"))
       .on("mousemove", function() {
         tooltip
           .style("left", d3.event.pageX + "px")
@@ -1123,90 +800,124 @@ class PPI extends Component {
       .attr("fill", labelSet.label_font_color)
       .attr("font-size", labelSet.label_font_size)
       .attr("font-family", labelSet.label_font)
-      .attr("visibility", chartSet.labelBool ? "visible" : "hidden");
+      .attr("visibility", labelSet.labelBool ? "visible" : "hidden");
 
+    var zoom_handler = d3.zoom().on("zoom", zoom_actions);
+
+    zoom_handler(svg);
+
+    const R = 6;
     function ticked() {
-      console.log(111);
       link
         .attr("x1", d => {
           // return d.source.x;
-          return d.source.x >= width - R - 1
-            ? width - R - 1
-            : d.source.x <= R + 1
-            ? R + 1
+          // let R = Math.ceil(
+          //   d3
+          //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
+          //     .node()
+          //     .getBBox().width / 2
+          // );
+          return d.source.x >= width - R
+            ? width - R
+            : d.source.x <= R
+            ? R
             : d.source.x;
         })
         .attr("y1", d => {
           // return d.source.y + tHeight;
-          return d.source.y >= height - R - 1 - tHeight
-            ? height - R - 1 - tHeight
-            : d.source.y <= R + 1
-            ? R + 1
+          // let R = Math.ceil(
+          //   d3
+          //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
+          //     .node()
+          //     .getBBox().width / 2
+          // );
+          return d.source.y >= height - R - tHeight
+            ? height - R - tHeight
+            : d.source.y <= R
+            ? R
             : d.source.y;
         })
         .attr("x2", d => {
           // return d.target.x;
-          return d.target.x >= width - R - 1
-            ? width - R - 1
-            : d.target.x <= R + 1
-            ? R + 1
+          // let R = Math.ceil(
+          //   d3
+          //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
+          //     .node()
+          //     .getBBox().width / 2
+          // );
+          return d.target.x >= width - R
+            ? width - R
+            : d.target.x <= R
+            ? R
             : d.target.x;
         })
         .attr("y2", d => {
           // return d.target.y + tHeight;
-          return d.target.y >= height - R - 1 - tHeight
-            ? height - R - 1 - tHeight
-            : d.target.y <= R + 1
-            ? R + 1
+          // let R = Math.ceil(
+          //   d3
+          //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
+          //     .node()
+          //     .getBBox().width / 2
+          // );
+          return d.target.y >= height - R - tHeight
+            ? height - R - tHeight
+            : d.target.y <= R
+            ? R
             : d.target.y;
         });
 
       node.attr("transform", d => {
+        let R = Math.ceil(
+          d3
+            .selectAll(`.symbol-network-ppi-${d.group}`)
+            .node()
+            .getBBox().width / 2
+        );
         return `translate(${
           // d.x
-          d.x >= width - R - 1 ? width - R - 1 : d.x <= R + 1 ? R + 1 : d.x
+          d.x >= width - R ? width - R : d.x <= R ? R : d.x
         },${
           // d.y + tHeight
-          d.y >= height - R - 1 - tHeight
-            ? height - R - 1 - tHeight
-            : d.y <= R + 1
-            ? R + 1
+          d.y >= height - R - tHeight
+            ? height - R - tHeight
+            : d.y <= R
+            ? R
             : d.y
         })`;
       });
     }
 
     function dragstarted(d) {
-      // if (!d3.event.active) simulation.alpha(-10).restart();
+      // if (!d3.event.active) simulation.alpha(0.3).restart();
       if (!d3.event.active) simulation.alphaTarget(0.0015).restart();
       d.fx = d.x;
       d.fy = d.y;
     }
 
     function dragged(d) {
-      // console.log(
-      //   d3
-      //     .select(`.symbol-network-ppi-${d.group}`)
-      //     .node()
-      //     .getBBox()
-      // );
+      let R = Math.ceil(
+        d3
+          .selectAll(`.symbol-network-ppi-${d.group}`)
+          .node()
+          .getBBox().width / 2
+      );
       d.fx =
-        d3.event.x >= width - R - 1
-          ? width - R - 1
-          : d3.event.x <= R + 1
-          ? R + 1
-          : d3.event.x;
+        d3.event.x >= width - R ? width - R : d3.event.x <= R ? R : d3.event.x;
 
       d.fy =
-        d3.event.y >= height - R - 1 - tHeight
-          ? height - R - 1 - tHeight
-          : d3.event.y <= R + 1
-          ? R + 1
+        d3.event.y >= height - R - tHeight
+          ? height - R - tHeight
+          : d3.event.y <= R
+          ? R
           : d3.event.y;
     }
 
     function dragended(d) {
       if (!d3.event.active) simulation.alphaTarget(0);
+    }
+
+    function zoom_actions() {
+      g.attr("transform", d3.event.transform);
     }
     function releasenode(d) {
       d.fx = null;
@@ -1214,7 +925,7 @@ class PPI extends Component {
     }
 
     const linkedByIndex = {};
-    linksArr.forEach(d => {
+    links.forEach(d => {
       linkedByIndex[`${d.source.index},${d.target.index}`] = 1;
     });
 
@@ -1439,7 +1150,12 @@ class PPI extends Component {
       },
       () => {
         if (nodesArr.length) {
-          this.drawFn();
+          // this.drawFn();
+          if (type === "font") {
+            d3.select(".theme-network-ppi").attr("font-family", value);
+          } else {
+            d3.select(".theme-network-ppi").attr("font-size", value);
+          }
         }
       }
     );
@@ -1454,11 +1170,30 @@ class PPI extends Component {
     } else if (type === "labelSet") {
       labelSet[name] = value;
     }
-    this.setState({
-      chartSet,
-      themeSet,
-      labelSet
-    });
+    this.setState(
+      {
+        chartSet,
+        themeSet,
+        labelSet
+      },
+      () => {
+        if (nodesArr.length && name === "main_title") {
+          this.setState({
+            updateTitle: true
+          });
+          clearTimeout(this.timerTitle);
+          this.timerTitle = setTimeout(() => {
+            clearTimeout(this.timerTitle);
+            if (this.state.updateTitle) {
+              this.drawFn();
+            }
+            this.setState({
+              updateTitle: false
+            });
+          }, 500);
+        }
+      }
+    );
     if (nodesArr.length) {
       if (name === "lineShape") {
         d3.selectAll(".link-network-ppi").attr("stroke-dasharray", value);
@@ -1473,8 +1208,6 @@ class PPI extends Component {
         d3.selectAll(".symbol-network-ppi-text").attr("font-family", value);
       } else if (name === "label_font_size") {
         d3.selectAll(".symbol-network-ppi-text").attr("font-size", value);
-      } else if (name === "main_title") {
-        this.drawFn();
       }
     }
   };
@@ -1503,57 +1236,30 @@ class PPI extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    // const {
-    //   width,
-    //   height,
-    //   barCircle,
-    //   venn_data,
-    //   flower_data,
-    //   chartSet
-    // } = this.state;
-    // if (
-    //   (chartSet.plot_mode === "venn" && !venn_data.length) ||
-    //   (chartSet.plot_mode === "flower" && !flower_data.length) ||
-    //   (chartSet.plot_mode === "difference" && !barCircle.length)
-    // ) {
-    //   message.error("暂无数据！");
-    //   return;
-    // }
-    // if (chartSet.plot_mode === "venn") {
-    //   if (type === "png") {
-    //     $("#venn-container-format-png").click();
-    //   } else {
-    //     $("#venn-container-format-svg").click();
-    //   }
-    // } else {
-    //   let svg = document.querySelector(
-    //     `#${chartSet.plot_mode === "flower" ? "svg" : "svg-express"}`
-    //   );
-    //   let xml = new XMLSerializer().serializeToString(svg);
-    //   handleFetchPostJson("transformer/svg", {
-    //     source: xml,
-    //     prefix: chartSet.plot_mode === "flower" ? "花瓣图" : "upset",
-    //     type: type,
-    //     size: [width, height]
-    //   })
-    //     .then(res => {
-    //       if (res.data.errMsg === "ok") {
-    //         window.location.href = res.data.file_url;
-    //       } else {
-    //         message.error("下载失败！");
-    //       }
-    //     })
-    //     .catch(err => {
-    //       message.error("下载失败！");
-    //     });
-    // }
+    if (!this.state.nodesArr.length) {
+      message.error("暂无数据！");
+      return;
+    }
+    const svg = document.querySelector(".svg-network");
+    if (!svg) return;
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    downloadImg(
+      svg,
+      "蛋白网络互作分析",
+      type,
+      width,
+      height,
+      handleFetchPostJson,
+      message
+    );
   };
 
-  resizeChange = () => {
+  resizeChange = bool => {
     const { nodesArr } = this.state;
     this.setState(
       {
-        width: this.container.clientWidth,
+        width: bool ? this.container.clientWidth : this.minWidth,
         height: this.container.clientHeight
       },
       () => {
@@ -1570,7 +1276,7 @@ class PPI extends Component {
         isFold: value
       },
       () => {
-        this.resizeChange();
+        this.resizeChange(value);
       }
     );
   };
@@ -1610,47 +1316,6 @@ class PPI extends Component {
                   },
                   "compare"
                 );
-                // this.setState(
-                //   {
-                //     plot_mode: item.name,
-                //     chartSet: {
-                //       ...JSON.parse(JSON.stringify(chartSet))
-                //     },
-                //     xAxisSet: {
-                //       ...xAxisSet
-                //     },
-                //     yAxisSet: {
-                //       ...yAxisSet
-                //     },
-                //     classSet: {
-                //       ...classSet
-                //     },
-                //     themeSet: {
-                //       ...themeSet
-                //     },
-                //     labelSet: {
-                //       ...JSON.parse(JSON.stringify(labelSet))
-                //     },
-                //     exportArr: item.name === "venn" ? vennExport : flowerExport
-                //   },
-                //   () => {
-                //     if (item.name === "venn" && venn_data.length) {
-                //       this.vennFn();
-                //     } else if (item.name === "flower" && flower_data.length) {
-                //       if (d3.select("#svg").empty()) {
-                //         this.drawFlower();
-                //       } else {
-                //         this.flowerUpdate();
-                //       }
-                //     } else if (item.name === "difference" && barCircle.length) {
-                //       if (d3.select("#svg-express").empty()) {
-                //         this.originDraw();
-                //       } else {
-                //         this.updateDraw();
-                //       }
-                //     }
-                //   }
-                // );
               }}
             >
               {item}
@@ -1802,10 +1467,6 @@ class PPI extends Component {
                   <div
                     id="container-network"
                     style={{
-                      // position: "relative",
-                      // left: "50%",
-                      // top: "50%",
-                      // transform: "translate(-50%, -50%)",
                       width: "100%",
                       height: "calc(100% - 58px)"
                     }}

@@ -50,6 +50,7 @@ import api from "../../../fetch/transcriptome";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 let rangeRe = /^[1-9]\d*$/;
+const numRe = /^(0?|[1-9][0-9]*)$/;
 const xyArr = ["PC1", "PC2", "PC3"];
 const exportArr = [
   {
@@ -361,6 +362,13 @@ class PCA extends Component {
           disabled: false
         }
       ],
+      groupcheckedArr: [],
+      checkedAll: false,
+      indeterminate: false,
+      topArr: [],
+      topValue: "",
+      bottomValue: "",
+      placeholder: "",
       selected: [true, false, false],
 
       selectLeftArr: [],
@@ -374,6 +382,7 @@ class PCA extends Component {
       endIndex: 1,
       title: [],
       initialData: [],
+      immutableData: [],
       tab: "matrixTable",
       matrixTable: {},
       // sampleTable: {},
@@ -550,6 +559,8 @@ class PCA extends Component {
       initialData
     } = this.state;
     if (!initialData.length) return;
+    d3.select(".symbol-pca").attr("opacity", 1);
+    d3.select(".legend-pca").attr("opacity", 1);
     this.processData();
     // 画X轴
     d3.select(".xAxis-pca")
@@ -1649,7 +1660,6 @@ class PCA extends Component {
   symbolFn = () => {
     const {
       initialData,
-      width,
       symbolObj,
       nameObj,
       chartSet,
@@ -1657,7 +1667,6 @@ class PCA extends Component {
       endIndex
       // symbolRadius
     } = this.state;
-    console.log(initialData);
     let sUpdate = d3
       .select(".symbol-pca")
       .selectAll(".subsymbol-g-pca")
@@ -1749,6 +1758,11 @@ class PCA extends Component {
           ? "visible"
           : "hidden";
       })
+      .attr("class", (d, i) => {
+        return i < nameObj[d.group].len
+          ? `subsymbol-pca-txt subsymbol-pca-txt-${d.group}`
+          : " subsymbol-pca-txt";
+      })
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -1766,7 +1780,11 @@ class PCA extends Component {
       });
     sTextEnter
       .append("text")
-      .attr("class", "subsymbol-pca-txt")
+      .attr("class", (d, i) => {
+        return i < nameObj[d.group].len
+          ? `subsymbol-pca-txt subsymbol-pca-txt-${d.group}`
+          : " subsymbol-pca-txt";
+      })
       .text(d => d.data[0])
       .attr("visibility", (d, i) => {
         return i < nameObj[d.group].len && nameObj[d.group].checked
@@ -1837,7 +1855,11 @@ class PCA extends Component {
       .data((d, i) => this.symbolData(d.data, d.group))
       .enter()
       .append("text")
-      .attr("class", "subsymbol-pca-txt")
+      .attr("class", (d, i) => {
+        return i < nameObj[d.group].len
+          ? `subsymbol-pca-txt subsymbol-pca-txt-${d.group}`
+          : " subsymbol-pca-txt";
+      })
       .text(d => d.data[0])
       .attr("visibility", (d, i) => {
         return i < nameObj[d.group].len && nameObj[d.group].checked
@@ -1884,8 +1906,8 @@ class PCA extends Component {
     d3.selectAll(".subhull-pca").attr("opacity", 1);
   };
 
-  visibilityFn = (i, bool) => {
-    const { chartSet, initialData, checkedArr } = this.state;
+  visibilityFn = (i, bool, d) => {
+    const { chartSet, initialData, checkedArr, nameObj } = this.state;
     let ellipse =
       d3.select(".ellipse-pca").attr("visible") === "true" ? true : false;
     let hull = d3.select(".hull-pca").attr("visible") === "true" ? true : false;
@@ -1921,6 +1943,15 @@ class PCA extends Component {
       "visibility",
       `${bool ? "hidden" : "visible"}`
     );
+
+    d3.selectAll(`.subsymbol-pca-txt-${d.group}`).attr(
+      "visibility",
+      bool ? "hidden" : "visible"
+    );
+    nameObj[d.group].checked = !bool;
+    this.setState({
+      nameObj
+    });
   };
   // 网格线X轴、网格线Y轴
   gridXY = () => {
@@ -2110,7 +2141,7 @@ class PCA extends Component {
 
   // symbol、legend的mouse、click
   mouseClick = () => {
-    const { startIndex, endIndex, chartSet } = this.state;
+    const { startIndex, endIndex, chartSet, nameObj } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
       .on("mouseover", function(d, i) {
@@ -2161,16 +2192,14 @@ class PCA extends Component {
       });
 
     d3.selectAll(".legend-pca text").on("click", function(d, i) {
-      console.log(d);
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
-      _this.visibilityFn(i, bool);
+      _this.visibilityFn(i, bool, d);
     });
     d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
-      console.log(d);
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
-      _this.visibilityFn(i, bool);
+      _this.visibilityFn(i, bool, d);
     });
   };
   // 画图
@@ -2739,6 +2768,8 @@ class PCA extends Component {
   pcaPlot = (params, type) => {
     let symbolObj = {};
     let nameObj = {};
+    let topArr = [];
+    let groupcheckedArr = [];
     // let symbolRadius = {};
     let selectLeftArr = [];
     // let selectLeftSizeArr = [];
@@ -2763,9 +2794,18 @@ class PCA extends Component {
           data.res.list.forEach((item, index) => {
             legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
             symbolObj[item.group] = d3.symbolCircle;
+            topArr.push({
+              input: 0,
+              value: item.group,
+              name: item.group,
+              placeholder: `[0 - ${item.data.length}]`
+            });
+            groupcheckedArr.push({
+              name: item.group,
+              checked: true
+            });
             nameObj[item.group] = {
               len: 0,
-              placeholder: `[0 - ${item.data.length}]`,
               checked: true
             };
             selectLeftArr.push({
@@ -2783,8 +2823,13 @@ class PCA extends Component {
           iconSelectedArr[1].disabled = data.res.type === "one" ? true : false;
           iconSelectedArr[2].disabled =
             data.res.type !== "three" ? true : false;
+
           this.setState(
             {
+              topArr,
+              topValue: topArr.length ? topArr[0].name : "",
+              bottomValue: topArr.length ? topArr[0].input : "",
+              placeholder: topArr.length ? topArr[0].placeholder : "暂无数据",
               taxaTable,
               taxaScore,
               selected,
@@ -2794,6 +2839,9 @@ class PCA extends Component {
               loading: false,
               reSet: true,
               checkedArr,
+              groupcheckedArr,
+              checkedAll: !!data.res.list.length,
+              indeterminate: false,
               axisType: "PC1_PC2",
               selectLeftValue: "A",
               selectRightValue: "circle",
@@ -2816,6 +2864,7 @@ class PCA extends Component {
               height: this.container.clientHeight - 20,
               selectLeftValue: data.res.list[0].group,
               initialData: this.dataTransform(data.res.list),
+              immutableData: this.dataTransform(data.res.list),
               columns: originalMatrix.columns,
               originalData: originalMatrix.data,
               dataSource: originalMatrix.data,
@@ -2980,6 +3029,82 @@ class PCA extends Component {
     storageRequest(params);
   };
 
+  checkedAllChange = e => {
+    let { groupcheckedArr, initialData, immutableData } = this.state;
+    if (e.target.checked) {
+      initialData = JSON.parse(JSON.stringify(immutableData));
+      d3.select(".symbol-pca").attr("opacity", "1");
+      d3.select(".legend-pca").attr("opacity", 1);
+    } else {
+      initialData = [];
+      d3.select(".symbol-pca").attr("opacity", "0");
+      d3.select(".legend-pca").attr("opacity", 0);
+    }
+    groupcheckedArr.forEach((item, index) => {
+      groupcheckedArr[index].checked = e.target.checked;
+    });
+    this.setState({
+      initialData,
+      checkedAll: e.target.checked,
+      indeterminate: false,
+      groupcheckedArr
+    });
+  };
+
+  checkedChange = (e, name, index) => {
+    let initialData = [];
+    const { groupcheckedArr, immutableData } = this.state;
+    groupcheckedArr[index].checked = e.target.checked;
+    let arr = groupcheckedArr.filter((item, index) => item.checked === true);
+    groupcheckedArr.forEach((item, i) => {
+      if (groupcheckedArr[i].checked) {
+        initialData.push(immutableData[i]);
+      }
+    });
+
+    this.setState(
+      {
+        initialData,
+        checkedAll: arr.length === groupcheckedArr.length,
+        indeterminate: !(arr.length === groupcheckedArr.length || !arr.length)
+      },
+      () => {
+        if (!arr.length) {
+          d3.select(".symbol-pca").attr("opacity", "0");
+          d3.select(".legend-pca").attr("opacity", 0);
+        } else {
+          this.chartUpdate();
+        }
+      }
+    );
+  };
+
+  topChange = value => {
+    const { topArr } = this.state;
+    let index = topArr.findIndex((item, i) => item.name === value);
+    this.setState({
+      topValue: value,
+      bottomValue: topArr[index].input,
+      placeholder: topArr[index].placeholder
+    });
+  };
+  bottomChange = e => {
+    const { topArr, topValue, nameObj } = this.state;
+    if (!numRe.test(e.target.value)) return;
+    let index = topArr.findIndex((item, i) => item.name === topValue);
+    topArr[index].input = e.target.value;
+    nameObj[topValue].len = e.target.value;
+    this.setState(
+      {
+        topArr,
+        nameObj,
+        bottomValue: e.target.value
+      },
+      () => {
+        this.chartUpdate();
+      }
+    );
+  };
   render() {
     const {
       chartSet,
@@ -3006,7 +3131,14 @@ class PCA extends Component {
       runBool,
       isFold,
       topN,
-      refresh
+      refresh,
+      groupcheckedArr,
+      indeterminate,
+      checkedAll,
+      topArr,
+      topValue,
+      bottomValue,
+      placeholder
     } = this.state;
     const menu = (
       <Menu>
@@ -3339,18 +3471,22 @@ class PCA extends Component {
                           >
                             <CheckedGroup
                               labelName="显示分组"
-                              indeterminate={false}
-                              checkedAll={true}
-                              checkedArr={[{ name: "A", checked: true }]}
+                              indeterminate={indeterminate}
+                              checkedAll={checkedAll}
+                              checkedArr={groupcheckedArr}
+                              checkedAllChange={this.checkedAllChange}
+                              checkedChange={this.checkedChange}
                               checkedGroupStyle={{ marginBottom: 30 }}
                             />
                             <ShowGroupName
                               groupNameContainer={{ marginBottom: 30 }}
                               labelName="显示名称"
-                              topArr={["A", "B", "C"]}
-                              topValue="A"
-                              bottomValue="11"
-                              placeholder={[0 - 3]}
+                              topArr={topArr}
+                              topValue={topValue}
+                              bottomValue={bottomValue}
+                              placeholder={placeholder}
+                              topChange={this.topChange}
+                              bottomChange={this.bottomChange}
                             />
 
                             <span
