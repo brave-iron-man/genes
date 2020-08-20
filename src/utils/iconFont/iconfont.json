@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "16667423",
+      "name": "G_vertical_column_chart",
+      "font_class": "G_vertical_column_chart",
+      "unicode": "e744",
+      "unicode_decimal": 59204
+    },
+    {
+      "icon_id": "16667424",
+      "name": "Vertical_column_chart",
+      "font_class": "Vertical_column_chart",
+      "unicode": "e745",
+      "unicode_decimal": 59205
+    },
+    {
       "icon_id": "16522972",
       "name": "tag",
       "font_class": "tag",

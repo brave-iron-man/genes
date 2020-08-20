@@ -158,7 +158,7 @@ const chartSet = {
   ]
 };
 const themeSet = {
-  main_title: "",
+  main_title: "New Transcript Class Code Distribution",
   main_title_font: "Arial",
   main_title_size: "14",
   main_title_color: "#333333",
@@ -169,7 +169,7 @@ const themeSet = {
 };
 
 const xAxisSet = {
-  x_title: "",
+  x_title: "Database",
   x_title_font: "Arial",
   x_title_size: "14",
   x_text_size: "14",
@@ -180,7 +180,7 @@ const xAxisSet = {
 };
 
 const yAxisSet = {
-  y_title: "",
+  y_title: "Sequence number",
   y_title_font: "Arial",
   y_title_size: "14",
   y_text_size: "14",
@@ -189,7 +189,7 @@ const yAxisSet = {
   y_text_color: "#666666"
 };
 const legendSet = {
-  l_title: "",
+  l_title: "Class code",
   l_title_font: "Arial",
   l_title_size: "14",
   l_text_size: "14",
@@ -370,6 +370,11 @@ class NewTranscript extends Component {
           depth: 35,
           dataLabels: {
             enabled: true,
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal",
+              color: "#666666"
+            },
             format: "<b>{point.name}</b>: {point.percentage:.1f} %"
           }
         }
@@ -503,8 +508,13 @@ class NewTranscript extends Component {
           // groupPadding: 0,
           depth: 25,
           dataLabels: {
-            enabled: chartSet.labelEnable
-            // format: "{y}"
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal",
+              color: "#666666"
+            },
+            enabled: chartSet.labelEnable,
+            format: "{y}"
           }
         }
       },

@@ -867,12 +867,14 @@ class PPI extends Component {
         });
 
       node.attr("transform", d => {
-        let R = Math.ceil(
-          d3
-            .selectAll(`.symbol-network-ppi-${d.group}`)
-            .node()
-            .getBBox().width / 2
-        );
+        let R = d3.selectAll(`.symbol-network-ppi-${d.group}`).node()
+          ? Math.ceil(
+              d3
+                .selectAll(`.symbol-network-ppi-${d.group}`)
+                .node()
+                .getBBox().width / 2
+            )
+          : 4;
         return `translate(${
           // d.x
           d.x >= width - R ? width - R : d.x <= R ? R : d.x

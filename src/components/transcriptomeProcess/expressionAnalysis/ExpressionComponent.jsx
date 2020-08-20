@@ -59,7 +59,7 @@ const themeSet = {
   main_title_font: "Arial"
 };
 const xAxisSet = {
-  x_title: "",
+  x_title: "number in each set",
   x_title_font: "Arial",
   x_title_size: "12",
   x_text_size: "12",
@@ -69,7 +69,7 @@ const xAxisSet = {
   x_text_color: "#000000"
 };
 const yAxisSet = {
-  y_title: "",
+  y_title: "number of each intersection",
   y_title_font: "Arial",
   y_title_size: "12",
   y_text_size: "12",
@@ -679,6 +679,7 @@ class ExpressionComponent extends Component {
       .text(yAxisSet.y_title)
       .attr("opaction", 0)
       .attr("dominant-baseline", "middle")
+      .attr("text-anchor", "middle")
       .attr("font-size", yAxisSet.y_title_size)
       .attr("font-family", yAxisSet.y_title_font)
       .attr("fill", yAxisSet.y_title_color);

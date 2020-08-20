@@ -140,7 +140,7 @@ const themeSet = {
 };
 
 const xAxisSet = {
-  x_title: "",
+  x_title: "Event type",
   x_title_font: "Arial",
   x_title_size: "14",
   x_text_size: "14",
@@ -151,7 +151,7 @@ const xAxisSet = {
 };
 
 const yAxisSet = {
-  y_title: "",
+  y_title: "Number",
   y_title_font: "Arial",
   y_title_size: "14",
   y_text_size: "14",
@@ -160,7 +160,7 @@ const yAxisSet = {
   y_text_color: "#666666"
 };
 const legendSet = {
-  l_title: "",
+  l_title: "Type",
   l_title_font: "Arial",
   l_title_size: "14",
   l_text_size: "14",
@@ -444,6 +444,12 @@ class InDel extends Component {
           pointPadding: chartSet.bar_padding,
           groupPadding: 0,
           dataLabels: {
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal",
+              color: "#666666"
+            },
+            format: "{y}",
             enabled: chartSet.checkedArr[1].checked
           }
         }

@@ -2286,7 +2286,8 @@ class SelectOwnComponent extends Component {
       selectStyle,
       defaultBool,
       selectValue,
-      selectChange
+      selectChange,
+      dropdownMatchSelectWidth
     } = this.props;
     let value = defaultBool
       ? { defaultValue: selectValue }
@@ -2297,6 +2298,7 @@ class SelectOwnComponent extends Component {
         <Select
           style={{ width: 210, marginLeft: 14, ...selectStyle }}
           {...value}
+          dropdownMatchSelectWidth={!!dropdownMatchSelectWidth}
           onChange={selectChange}
         >
           {selectArr.map((item, index) => (

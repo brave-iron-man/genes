@@ -223,7 +223,7 @@ const themeSet = {
 };
 
 const xAxisSet = {
-  x_title: "",
+  x_title: "Mutation Type",
   x_title_font: "Arial",
   x_title_size: "14",
   x_text_size: "14",
@@ -231,7 +231,7 @@ const xAxisSet = {
   x_text_rotate: "0",
   x_title_color: "#666666",
   x_text_color: "#666666",
-  x_mul_title: "",
+  x_mul_title: "Sample",
   x_mul_title_font: "Arial",
   x_mul_title_size: "14",
   x_mul_text_size: "14",
@@ -242,14 +242,14 @@ const xAxisSet = {
 };
 
 const yAxisSet = {
-  y_title: "",
+  y_title: "Variants Counts",
   y_title_font: "Arial",
   y_title_size: "14",
   y_text_size: "14",
   y_text_font: "Arial",
   y_title_color: "#666666",
   y_text_color: "#666666",
-  y_mul_title: "",
+  y_mul_title: "Number",
   y_mul_title_font: "Arial",
   y_mul_title_size: "14",
   y_mul_text_size: "14",
@@ -372,6 +372,7 @@ class Transcript extends Component {
                 reSet: false
               });
               this.highchartsMulFn();
+              // this.highchartsFn();
             }
           );
         } else {
@@ -519,6 +520,12 @@ class Transcript extends Component {
           pointPadding: chartSet.bar_paddingMul,
           groupPadding: 0,
           dataLabels: {
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal",
+              color: "#666666"
+            },
+            format: "{y}",
             enabled: chartSet.checkedArrMul[1].checked
           }
         }
@@ -647,6 +654,10 @@ class Transcript extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal"
+            },
             formatter: function() {
               return `<span> 
            ${chartSet.checkedArr[1].checked ? this.y : ""}
@@ -1477,7 +1488,8 @@ class Transcript extends Component {
                   <div
                     id="highcharts-mulBar"
                     style={{
-                      width: "auto",
+                      position: "absolute",
+                      width: "100%",
                       height: "calc(100% - 35px)",
                       marginTop: 35
                     }}
@@ -1495,7 +1507,7 @@ class Transcript extends Component {
                   </span>
                 }
                 key="secondTab"
-                // forceRender={true}
+                forceRender={true}
               >
                 <div
                   className={`project-overview${
@@ -1521,7 +1533,8 @@ class Transcript extends Component {
                   <div
                     id="highcharts-bar"
                     style={{
-                      width: "auto",
+                      position: "absolute",
+                      width: "100%",
                       height: "calc(100% - 52px)",
                       paddingBottom: 20
                     }}

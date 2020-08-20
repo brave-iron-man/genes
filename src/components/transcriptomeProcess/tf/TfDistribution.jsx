@@ -70,13 +70,13 @@ const iconSelectedBarArr = [
     name: "水平柱状图"
   },
   {
-    icon: "icon-g_single_horizontal_histogram",
-    iconActive: "icon-g_single_histogram",
+    icon: "icon-g_s_histogram",
+    iconActive: "icon-s_histogram",
     name: "3D垂直柱状图"
   },
   {
-    icon: "icon-g_single_horizontal_histogram",
-    iconActive: "icon-g_single_histogram",
+    icon: "icon-G_vertical_column_chart",
+    iconActive: "icon-Vertical_column_chart",
     name: "3D垂水平柱状图"
   }
 ];
@@ -108,7 +108,7 @@ const themeSet = {
 };
 
 const xAxisSet = {
-  x_title: "",
+  x_title: "TF family",
   x_title_font: "Arial",
   x_title_size: "14",
   x_text_size: "14",
@@ -119,7 +119,7 @@ const xAxisSet = {
 };
 
 const yAxisSet = {
-  y_title: "",
+  y_title: "Number of Gene",
   y_title_font: "Arial",
   y_title_size: "14",
   y_text_size: "14",
@@ -345,6 +345,12 @@ class TfDistribution extends Component {
           pointPadding: chartSet.bar_padding,
           // groupPadding: 0,
           dataLabels: {
+            style: {
+              fontSize: "12px",
+              fontWeight: "normal",
+              color: "#666666"
+            },
+            format: "{y}",
             enabled: chartSet.labelEnable
           }
         }
@@ -1023,18 +1029,18 @@ class TfDistribution extends Component {
                         <TitleModalComponent
                           modalTitle="文本样式"
                           isValue={true}
-                          inputValue={themeSet.main_bar_title}
-                          bg_color={themeSet.main_bar_title_color}
-                          color_button={"color-button-themeSet-bar"}
+                          inputValue={themeSet.main_title}
+                          bg_color={themeSet.main_title_color}
+                          color_button={"color-button-themeSet"}
                           inputChartChange={value =>
                             this.inputChartChange(
                               value,
                               "themeSet",
-                              "main_bar_title"
+                              "main_title"
                             )
                           }
-                          fontsizeValue={themeSet.main_bar_title_size}
-                          fontValue={themeSet.main_bar_title_font}
+                          fontsizeValue={themeSet.main_title_size}
+                          fontValue={themeSet.main_title_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type, "themeSet");
                           }}
