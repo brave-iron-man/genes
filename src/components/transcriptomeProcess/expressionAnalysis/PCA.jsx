@@ -2191,22 +2191,12 @@ class PCA extends Component {
         _this.opacityFn();
       });
 
-<<<<<<< HEAD
     d3.selectAll(".legend-pca text").on("click", function (d, i) {
-      console.log(d);
-=======
-    d3.selectAll(".legend-pca text").on("click", function(d, i) {
->>>>>>> 5b1ec0a74e10a786a2534b433ad1fba5c649e16e
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool, d);
     });
-<<<<<<< HEAD
     d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
-      console.log(d);
-=======
-    d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
->>>>>>> 5b1ec0a74e10a786a2534b433ad1fba5c649e16e
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool, d);

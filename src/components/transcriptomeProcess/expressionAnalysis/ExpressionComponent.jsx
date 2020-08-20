@@ -393,19 +393,8 @@ class ExpressionComponent extends Component {
     // 高亮圆圈
     let circleLightBox = svg.append("g").attr("class", "circle-highlight-box");
     // 样品名
-<<<<<<< HEAD
     let sample = svg.append("g").attr("class", "sample-box").attr("opacity", 0);
-    // 上部柱状图X轴
-    let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
-    // 上部柱状图Y轴
-    let yAxisCall = svg.append("g").attr("class", "bar-yaxis");
-=======
-    let sample = svg
-      .append("g")
-      .attr("class", "sample-box")
-      .attr("opacity", 0);
 
->>>>>>> 5b1ec0a74e10a786a2534b433ad1fba5c649e16e
     // 底部左侧条形图X轴
     let vxAxisCall = svg.append("g").attr("class", "v-xaxis");
 
@@ -691,15 +680,7 @@ class ExpressionComponent extends Component {
       .attr("font-family", xAxisSet.x_title_font)
       .attr("fill", xAxisSet.x_title_color);
 
-<<<<<<< HEAD
-    this.xTitleHeight = d3.select(".x-title").node().getBBox().height;
-=======
-    this.xTitleHeight =
-      d3
-        .select(".x-title")
-        .node()
-        .getBBox().height + 10;
->>>>>>> 5b1ec0a74e10a786a2534b433ad1fba5c649e16e
+    this.xTitleHeight = d3.select(".x-title").node().getBBox().height + 10;
   };
   // 样品名称
   sampleFn = () => {

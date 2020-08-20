@@ -659,15 +659,11 @@ class Transcript extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
-<<<<<<< HEAD
-            formatter: function () {
-=======
             style: {
               fontSize: "12px",
               fontWeight: "normal"
             },
-            formatter: function() {
->>>>>>> 5b1ec0a74e10a786a2534b433ad1fba5c649e16e
+            formatter: function () {
               return `<span> 
            ${chartSet.checkedArr[1].checked ? this.y : ""}
             <br/>
