@@ -35,6 +35,10 @@ import {
 } from "../../../utils/tableMethods";
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 Exporting(Highcharts);
 Highcharts3D(Highcharts);
 const { TabPane } = Tabs;
@@ -290,7 +294,7 @@ class NewTranscript extends Component {
   // 绘图方法饼图
   highchartsPieFn = () => {
     const { chartSet, themeSet, legendSet, pieData } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -393,7 +397,7 @@ class NewTranscript extends Component {
   // 绘图方法柱状图
   highchartsBarFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, barData } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -476,7 +480,7 @@ class NewTranscript extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -488,7 +492,7 @@ class NewTranscript extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function() {
+        formatter: function () {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -1154,6 +1158,41 @@ class NewTranscript extends Component {
     );
   };
 
+  storageButton = () => {
+    const { activeTab } = this.state;
+    let svg;
+    if (activeTab === "firstTab") {
+      svg = document.querySelector("#highcharts-pie .highcharts-root");
+    } else if (activeTab === "secondTab") {
+      svg = document.querySelector("#highcharts-bar .highcharts-root");
+    }
+
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    let width = svg.clientWidth;
+    let height = svg.clientHeight;
+
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: "origin",
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: activeTab,
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     let {
       chartSet,
@@ -1179,6 +1218,11 @@ class NewTranscript extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs
               defaultActiveKey="firstTab"
               onChange={key => {

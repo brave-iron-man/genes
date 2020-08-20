@@ -17,11 +17,15 @@ import {
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
+const long_chapter = "1_rawDataQC/1.5_perSeqQuality";
 const exportArr = [
   {
     value: "下载 png",
@@ -602,6 +606,34 @@ class PerSeqQuality extends Component {
       });
   };
 
+  storageButton = () => {
+    const { project_id } = this.state;
+    const svg = document.querySelector(".highcharts-root");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: "origin",
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "perSeqQuality",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       width,
@@ -622,6 +654,11 @@ class PerSeqQuality extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

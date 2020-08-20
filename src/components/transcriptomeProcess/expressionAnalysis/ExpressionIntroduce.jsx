@@ -65,7 +65,7 @@ const ExpressionIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>已知基因类型分布</span>
+            <span>样本已知基因类型分布</span>
           </div>
           <div className="introduce-content">
             <div>

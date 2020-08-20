@@ -33,6 +33,10 @@ import { handleFetchPostJson } from "../../../request/request";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -1899,6 +1903,37 @@ class Correlation extends Component {
     });
   };
 
+  storageButton = () => {
+    const {
+      project_id,
+      recordValue,
+      height,
+      width,
+      toBottom,
+      toRight
+    } = this.state;
+    const svg = document.querySelector("#heatmap_chart");
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "correlation",
+        size: [width + toRight, height + toBottom]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       plainOptions,
@@ -1935,6 +1970,11 @@ class Correlation extends Component {
             className="left-process-content"
             id="left-process-content-heatmap"
           >
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

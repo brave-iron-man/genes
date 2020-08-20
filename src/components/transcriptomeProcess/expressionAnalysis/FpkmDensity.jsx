@@ -17,11 +17,15 @@ import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import store from "../../../redux/config/Store";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
+const long_chapter = "4_expression/4.4_fpkmDensity";
 const exportArr = [
   {
     value: "下载 png",
@@ -538,6 +542,33 @@ class FpkmDensity extends Component {
       });
   };
 
+  storageButton = () => {
+    const svg = document.querySelector(".highcharts-root");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: this.state.project_id,
+        record_id: "origin",
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "fpkmDensity",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -559,6 +590,11 @@ class FpkmDensity extends Component {
             className="left-process-content"
             id="left-process-content-density"
           >
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

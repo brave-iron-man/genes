@@ -8,11 +8,15 @@ import TranscriptomeHeaderComponent from "../../common/analysisCommon/Transcript
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import Zmage from "react-zmage";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
+const long_chapter = "3_mapQC/3.2_saturation";
 const exportArr = [
   {
     value: "下载 png",
@@ -99,6 +103,20 @@ class SaturationComponent extends Component {
     }
   };
 
+  storageButton = () => {
+    const { project_id, img_data } = this.state;
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: "origin",
+        chapter: long_chapter
+      },
+      args_info: img_data,
+      method: "add_img"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const { selectArr, selectValue, img_data } = this.state;
     return (
@@ -109,6 +127,11 @@ class SaturationComponent extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

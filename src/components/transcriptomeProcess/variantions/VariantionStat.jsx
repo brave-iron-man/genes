@@ -31,10 +31,15 @@ import {
   debounce,
   removeColPickMethod
 } from "../../../utils/tableMethods";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 Exporting(Highcharts);
 Highcharts3D(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const long_chapter = "8_variantions/8.4_variantionStat";
 const exportArr = [
   {
     value: "下载 png",
@@ -231,7 +236,7 @@ class FpkmDistribution extends Component {
       plotData,
       sampleObj
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -308,7 +313,7 @@ class FpkmDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -320,7 +325,7 @@ class FpkmDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function() {
+        formatter: function () {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -335,7 +340,7 @@ class FpkmDistribution extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
-            formatter: function() {
+            formatter: function () {
               return `<span> 
              ${chartSet.checkedArr[1].checked ? this.y : ""}
               <br/>
@@ -547,7 +552,7 @@ class FpkmDistribution extends Component {
         plotOptions: {
           series: {
             dataLabels: {
-              formatter: function() {
+              formatter: function () {
                 return `<tspan> 
                   ${chartSet.checkedArr[1].checked ? this.y : ""}
                   <br/>
@@ -786,6 +791,33 @@ class FpkmDistribution extends Component {
       }
     );
   };
+
+  storageButton = () => {
+    let svg = document.querySelector(".highcharts-root");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    let width = svg.clientWidth;
+    let height = svg.clientHeight;
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: "origin",
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "variantionStat",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
   render() {
     const {
       chartSet,
@@ -814,6 +846,11 @@ class FpkmDistribution extends Component {
             id="left-process-content"
             style={{ paddingBottom: 0 }}
           >
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={

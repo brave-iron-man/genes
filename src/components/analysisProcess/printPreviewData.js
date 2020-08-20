@@ -1003,6 +1003,309 @@ const router_obj = {
   }
 };
 
+const titleDataTrans = [
+  {
+    title: "2.1 原始数据处理与质控",
+    key: "first_node",
+    children: [
+      {
+        title: "数据整理",
+        key: "first_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "数据过滤",
+        key: "first_node_one_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "碱基质量分布",
+        key: "first_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "碱基含量分布",
+        key: "first_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "Reads平均质量分布",
+        key: "first_node_six",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.2 物种组成分析",
+    key: "second_node",
+    children: [
+      {
+        title: "比对结果统计",
+        key: "second_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.3 比对结果质控",
+    key: "third_node",
+    children: [
+      {
+        title: "基因覆盖均一度",
+        key: "third_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "饱和度分析",
+        key: "third_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "比对区域分布统计",
+        key: "third_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.4 表达量分析",
+    key: "fourth_node",
+    children: [
+      {
+        title: "表达量分析",
+        key: "fourth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "表达量区间统计",
+        key: "fourth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "样本已知基因类型分布",
+        key: "fourth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "FPKM密度分布",
+        key: "fourth_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "相关性分析",
+        key: "fourth_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "PCA分析",
+        key: "fourth_node_six",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.5 表达差异分析",
+    key: "fifth_node",
+    children: [
+      {
+        title: "差异表达分析",
+        key: "fifth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "差异表达结果统计",
+        key: "fifth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "火山图",
+        key: "fifth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "聚类分析",
+        key: "fifth_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "趋势分析",
+        key: "fifth_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "差异基因韦恩图",
+        key: "fifth_node_six",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: " 基因组圈图",
+        key: "fifth_node_seven",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: " 蛋白网络互作分析",
+        key: "fifth_node_eight",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: " 外显子差异分析",
+        key: "fifth_node_ninth",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.6 富集分析",
+    key: "sixth_node",
+    children: [
+      {
+        title: "GO富集分析",
+        key: "sixth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "KEGG富集分析",
+        key: "sixth_node_one_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.7 功能潜能预测",
+    key: "seventh_node",
+    children: [
+      {
+        title: "转录本拼接",
+        key: "seventh_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "新转录本分析",
+        key: "seventh_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "UTR优化分析",
+        key: "seventh_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "差异可变剪切分析",
+        key: "seventh_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.8 变异检测",
+    key: "eighth_node",
+    children: [
+      {
+        title: "SNP",
+        key: "eighth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "InDel",
+        key: "eighth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "Annovar注释",
+        key: "eighth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "突变类型统计",
+        key: "eighth_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.9 转录因子分析",
+    key: "ninth_node",
+    children: [
+      {
+        title: "转录因子家族分布",
+        key: "ninth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "差异表达转录因子分布",
+        key: "ninth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  }
+];
+
+const router_obj_trans = {
+  rawDataQC: {
+    parent: "rawDataQC",
+    child_first: "rawSummary",
+    child_second: "cleanSummary",
+    child_third: "perBaseQuality",
+    child_fourth: "perBaseSeqContent",
+    child_fifth: "perSeqQuality"
+  },
+  mapStat: {
+    parent: "mapStat",
+    child_first: "mapSummary"
+  },
+  mapQC: {
+    parent: "mapQC",
+    child_first: "geneBodyCoverage",
+    child_second: "saturation",
+    child_third: "readDistribution"
+  },
+  expressionAnalysis: {
+    parent: "expressionAnalysis",
+    child_first: "expression",
+    child_second: "fpkmDistribution",
+    child_third: "geneBiotypeStat",
+    child_fourth: "fpkmDensity",
+    child_fifth: "correlation",
+    child_sixth: "PCA"
+  },
+  diffExpAnalysis: {
+    parent: "diffExpAnalysis",
+    child_first: "diffExp",
+    child_second: "diffStats",
+    child_third: "volcano",
+    child_fourth: "heatmap",
+    child_fifth: "trend",
+    child_sixth: "groupDiffVeen",
+    child_seventh: "genomeCircos",
+    child_eighth: "PPI",
+    child_ninth: "exonDEXSeq"
+  },
+  enrichment: {
+    parent: "enrichment",
+    child_first: "goEnrichment",
+    child_second: "keggEnrichment"
+  },
+  structure: {
+    parent: "structure",
+    child_first: "transcript",
+    child_second: "newTranscript",
+    child_third: "UTR",
+    child_fourth: "diffAS"
+  },
+  variantions: {
+    parent: "variantions",
+    child_first: "SNP",
+    child_second: "InDel",
+    child_third: "annovar",
+    child_fourth: "variantionStat"
+  },
+  tf: {
+    parent: "tf",
+    child_first: "tfDistribution",
+    child_second: "diffExpTf"
+  }
+};
+
 export {
   columns1,
   columns2,
@@ -1017,5 +1320,7 @@ export {
   customPanelStyle,
   icon_style,
   icon_style_title,
-  router_obj
+  router_obj,
+  titleDataTrans,
+  router_obj_trans
 };

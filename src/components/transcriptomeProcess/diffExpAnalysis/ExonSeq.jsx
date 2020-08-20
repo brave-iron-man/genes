@@ -30,8 +30,13 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const long_chapter = "5_diffExp/5.9_exonDEXSeq";
 const exportArr = [
   {
     value: "下载 png",
@@ -130,6 +135,19 @@ class ExonSeq extends Component {
       isFold: value
     });
   };
+  storageButton = () => {
+    const { img_data } = this.state;
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: "origin",
+        chapter: long_chapter
+      },
+      args_info: img_data,
+      method: "add_img"
+    };
+    storageRequest(params);
+  };
   render() {
     const {
       plainOptions,
@@ -151,6 +169,11 @@ class ExonSeq extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

@@ -33,10 +33,15 @@ import {
   debounce,
   removeColPickMethod
 } from "../../../utils/tableMethods";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 Exporting(Highcharts);
 Highcharts3D(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const long_chapter = "7_structure/7.4_diffAS";
 const flatArr = [
   {
     name: "A3SS",
@@ -316,7 +321,7 @@ class InDel extends Component {
       categories,
       plotData
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -419,7 +424,7 @@ class InDel extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -1036,6 +1041,34 @@ class InDel extends Component {
     );
   };
 
+  storageButton = () => {
+    let svg = document.querySelector(".highcharts-root");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    let width = svg.clientWidth;
+    let height = svg.clientHeight;
+
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: "origin",
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "diffAS",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -1066,6 +1099,11 @@ class InDel extends Component {
             id="left-process-content"
             style={{ paddingBottom: 0 }}
           >
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={

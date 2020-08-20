@@ -21,6 +21,10 @@ import {
   InputAddonComponent
 } from "../../common/analysisCommon/FormComponent";
 import { handleFetchPostJson } from "../../../request/request";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/transcriptome";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -240,6 +244,20 @@ class GenomeCircos extends Component {
     });
   };
 
+  storageButton = () => {
+    const { recordValue, img_data } = this.state;
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: img_data,
+      method: "add_img"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       record_list,
@@ -268,6 +286,11 @@ class GenomeCircos extends Component {
             id="left-process-content"
             style={{ paddingBottom: 0 }}
           >
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={

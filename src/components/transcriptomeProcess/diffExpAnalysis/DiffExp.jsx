@@ -20,6 +20,10 @@ import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import NewComparisonScheme from "./NewComparisonScheme";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -367,6 +371,20 @@ class DiffExp extends Component {
     window.location.href = url;
   };
 
+  storageButton = () => {
+    const { recordValue, project_id } = this.state;
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: null,
+      comparison: this.state.file_list[0].file_name
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       method,
@@ -412,6 +430,11 @@ class DiffExp extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               {/* <TabPane
                 tab={

@@ -19,11 +19,15 @@ import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import $ from "jquery";
 import "../../../utils/d3.v3.min.js";
 import "../../../style/distrochart";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import { makeDistroChart } from "../../../utils/distrochart.js";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-
+const long_chapter = "4_expression/4.4_fpkmDensity";
 const exportArr = [
   {
     value: "下载 png",
@@ -547,6 +551,29 @@ class FpkmDensityViolin extends Component {
       });
   };
 
+  storageButton = () => {
+    const svg = document.querySelector(".chart-area");
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: this.state.project_id,
+        record_id: "origin",
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: "fpkmDensityViolin",
+        size: [this.state.width + 50, this.state.height + 50]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   componentWillUnmount() {
     removeColPickMethod();
   }
@@ -571,6 +598,11 @@ class FpkmDensityViolin extends Component {
             className="left-process-content"
             id="left-process-content-violin"
           >
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

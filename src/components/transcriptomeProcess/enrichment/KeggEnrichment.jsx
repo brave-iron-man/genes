@@ -41,6 +41,10 @@ import { handleFetchPostJson } from "../../../request/request";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import store from "../../../redux/config/Store";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
 import $ from "jquery";
 
@@ -1597,6 +1601,43 @@ class KeggEnrichment extends Component {
     });
   };
 
+  storageButton = () => {
+    const { recordValue, selectValue, compare_group, project_id } = this.state;
+    let svg, width, height;
+    if (selectValue === "first-image") {
+      svg = document.querySelector(".highcharts-root");
+      svg.removeAttribute("style");
+      svg.removeAttribute("viewBox");
+      width = svg.clientWidth;
+      height = svg.clientHeight;
+    } else {
+      svg = document.querySelector("#chart-second");
+      width = this.state.widthSecond;
+      height = this.state.height;
+    }
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      comparison: compare_group,
+      analysis_type: "trans",
+      args_info: {
+        source: xml,
+        prefix: selectValue,
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       width,
@@ -1660,6 +1701,11 @@ class KeggEnrichment extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-stats">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

@@ -14,6 +14,7 @@ import TranscriptomeProcessContainer from "./containers/TranscriptomeProcessCont
 import CloudClassromContainer from "./containers/CloudClassromContainer";
 import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
 import PrintPreview from "./components/analysisProcess/PrintPreview";
+import TransPrintPreview from "./components/transcriptomeProcess/TransPrintPreview";
 import ProjectManageContainer from "./containers/ProjectManageContainer";
 import VideoContainer from "./containers/VideoContainer";
 import "./style/base";
@@ -55,6 +56,7 @@ class App extends Component {
             <Route path="/home" component={HomePage} />
             <Route path="/cloudClassroom" component={CloudClassromContainer} />
             <Route path="/printPreview" component={PrintPreview} />
+            <Route path="/transPrintPreview" component={TransPrintPreview} />
             <Route
               path="/analysisProcess"
               component={AnalysisProcessContainer}

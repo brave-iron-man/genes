@@ -32,6 +32,10 @@ import { handleFetchPostJson } from "../../../request/request";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
 
 const long_chapter = "5_diffExp/5.3_volcano";
@@ -964,6 +968,34 @@ class Volcano extends Component {
     });
   };
 
+  storageButton = () => {
+    const { recordValue, project_id, width, height } = this.state;
+    const svg = document.querySelector(
+      this.state.selectValue == "first-image"
+        ? "#volcano-chart-first"
+        : "#volcano-chart-second"
+    );
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: recordValue,
+        chapter: long_chapter
+      },
+      args_info: {
+        source: xml,
+        prefix: this.state.selectValue == "first-image" ? "火山图" : "MA图",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -1017,6 +1049,11 @@ class Volcano extends Component {
             className="left-process-content"
             id="left-process-content-volcano"
           >
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs>
               <TabPane
                 tab={
