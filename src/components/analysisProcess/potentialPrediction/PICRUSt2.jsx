@@ -312,7 +312,7 @@ class PICRUSt2 extends Component {
                       exportArr: exportArr,
                       rename: false,
                       qzv: false,
-                      isDelete: true,
+                      // isDelete: true,
                       reload: () => {
                         this.sequence(
                           {
