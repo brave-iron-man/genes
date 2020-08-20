@@ -20,7 +20,8 @@ import {
   SelectAnalysisComponent,
   InputAnalysisComponent,
   heatMapColor,
-  SelectIconComponent
+  SelectIconComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import {
@@ -175,7 +176,7 @@ class KeggEnrichment extends Component {
       },
       margin: {
         top: 40,
-        right: 200,
+        right: 280,
         bottom: 50,
         left: 80
       },
@@ -222,6 +223,13 @@ class KeggEnrichment extends Component {
     this.getDetailList();
     this.getCompareDetail({ record: null, project_id: this.state.project_id });
   }
+
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+    this.resizeChange();
+  };
 
   getDetailList = () => {
     handleFetchPostJson("trans/stats_rlist/", {
@@ -448,11 +456,13 @@ class KeggEnrichment extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.margin.left = second_y_max_length * 6;
+        this.state.margin.left = second_y_max_length * 8;
+        this.state.margin.right =
+          clientWidth * 0.95 - this.state.margin.left - 200;
         this.setState(
           {
-            width: clientWidth * 1.1,
-            widthSecond: clientWidth * 0.95 + second_y_max_length * 2,
+            width: clientWidth * 0.95,
+            widthSecond: clientWidth * 0.95,
             height: clientHeight * 0.75
           },
           () => {
@@ -555,7 +565,7 @@ class KeggEnrichment extends Component {
 
     let xScale = d3
         .scaleLinear()
-        .range([margin.left, widthSecond - margin.right])
+        .range([margin.left, margin.left + 200])
         .domain([0, second_x_max + second_x_max * 0.1]),
       yScale = d3
         .scaleBand()
@@ -1108,10 +1118,20 @@ class KeggEnrichment extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
-    if (this.state.selectValue === "first-image") {
-      this.drawEnrichment();
+    if (name === "x_text_rotate") {
+      this.diffStatsCharts.update({
+        xAxis: {
+          labels: {
+            rotation: Number(value)
+          }
+        }
+      });
     } else {
-      this.drawEnrichmentSecond();
+      if (this.state.selectValue === "first-image") {
+        this.drawEnrichment();
+      } else {
+        this.drawEnrichmentSecond();
+      }
     }
   };
 
@@ -1807,6 +1827,10 @@ class KeggEnrichment extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -1864,7 +1888,7 @@ class KeggEnrichment extends Component {
                       inputAnalysisChange={value =>
                         this.inputAnalysisChange(value, "topN")
                       }
-                      labelName="Go term数目"
+                      labelName="Pathway数目"
                       placeholder="10~30之间的整数 #选择前N个结果展示在图上"
                     />
                   </div>
@@ -1964,7 +1988,7 @@ class KeggEnrichment extends Component {
                           <div className="adjustment-form-container">
                             <SelectIconComponent
                               value={chartSetSecond.color_name}
-                              labelName="FDR颜色"
+                              labelName="颜色"
                               selectChartChange={value =>
                                 this.selectChartChange(
                                   value,
@@ -2067,7 +2091,9 @@ class KeggEnrichment extends Component {
                             bg_color={xAxisSet.x_text_color}
                             color_button={"color-button-xAxis-text"}
                             type="tag"
-                            isRotate={false}
+                            isRotate={true}
+                            isOtherRotate={["-60", "0", "30", "45", "60", "90"]}
+                            rotateValue={xAxisSet.x_text_rotate}
                             fontsizeValue={xAxisSet.x_text_size}
                             fontValue={xAxisSet.x_text_font}
                             selecteOtherChange={(value, type) => {
@@ -2078,6 +2104,13 @@ class KeggEnrichment extends Component {
                                 "tag"
                               );
                             }}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "xAxisSet",
+                                "x_text_rotate"
+                              )
+                            }
                           />
                         </div>
                       ) : (
