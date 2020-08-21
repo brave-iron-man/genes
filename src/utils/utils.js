@@ -504,7 +504,6 @@ export const downloadImg = (
   method,
   message
 ) => {
-  const svg = document.querySelector(".highcharts-root");
   const xml = new XMLSerializer().serializeToString(el);
   method("transformer/svg", {
     source: xml,
