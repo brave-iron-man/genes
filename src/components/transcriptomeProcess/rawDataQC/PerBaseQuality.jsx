@@ -627,6 +627,7 @@ class PerBaseQuality extends Component {
         record_id: "origin",
         chapter: long_chapter
       },
+      analysis_type: "trans",
       args_info: {
         source: xml,
         prefix: "perBaseQuality",

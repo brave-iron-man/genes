@@ -925,6 +925,7 @@ class Trend extends Component {
         record_id: recordValue,
         chapter: long_chapter
       },
+      analysis_type: "trans",
       args_info: {
         source: xml,
         prefix: "trend",

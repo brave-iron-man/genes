@@ -143,6 +143,7 @@ class ExonSeq extends Component {
         record_id: "origin",
         chapter: long_chapter
       },
+      analysis_type: "trans",
       args_info: img_data,
       method: "add_img"
     };

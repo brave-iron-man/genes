@@ -1012,27 +1012,28 @@ class KeggEnrichment extends Component {
         }
       },
       legend: {
-        layout: "vertical",
-        align: "right",
-        verticalAlign: "top",
-        floating: false,
-        x: -40,
-        y: 50,
-        useHTML: true,
-        symbolWidth: 0.001,
-        symbolHeight: 0.001,
-        symbolRadius: 0.001,
-        labelFormatter() {
-          let str = "";
-          newArr.forEach(item => {
-            str += `<div style=${legendStyleContainer}><span style=${
-              legendStyleDetail +
-              ";background:" +
-              colorArr[newArr.indexOf(item)]
-            }></span>${item}</div>`;
-          });
-          return str;
-        }
+        enabled: false
+        // layout: "vertical",
+        // align: "right",
+        // verticalAlign: "top",
+        // floating: false,
+        // x: -40,
+        // y: 50,
+        // useHTML: true,
+        // symbolWidth: 0.001,
+        // symbolHeight: 0.001,
+        // symbolRadius: 0.001,
+        // labelFormatter() {
+        //   let str = "";
+        //   newArr.forEach(item => {
+        //     str += `<div style=${legendStyleContainer}><span style=${
+        //       legendStyleDetail +
+        //       ";background:" +
+        //       colorArr[newArr.indexOf(item)]
+        //     }></span>${item}</div>`;
+        //   });
+        //   return str;
+        // }
       },
       series: [{ name: "Pvalue", data: series }]
     });
@@ -1626,7 +1627,7 @@ class KeggEnrichment extends Component {
         record_id: recordValue,
         chapter: long_chapter
       },
-      comparison: compare_group,
+      comparison: compare_group + ".KEGG_enrichment.xls",
       analysis_type: "trans",
       args_info: {
         source: xml,

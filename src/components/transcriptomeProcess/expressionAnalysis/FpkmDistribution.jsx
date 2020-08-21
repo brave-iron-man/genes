@@ -237,7 +237,7 @@ class FpkmDistribution extends Component {
       plotData,
       sampleObj
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -321,7 +321,7 @@ class FpkmDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -333,7 +333,7 @@ class FpkmDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function() {
+        formatter: function () {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -363,7 +363,7 @@ class FpkmDistribution extends Component {
               fontWeight: "normal",
               color: "#666666"
             },
-            formatter: function() {
+            formatter: function () {
               return `<span> 
              ${chartSet.numBool ? this.y : ""}
               <br/>
@@ -597,7 +597,7 @@ class FpkmDistribution extends Component {
         plotOptions: {
           series: {
             dataLabels: {
-              formatter: function() {
+              formatter: function () {
                 return `<tspan> 
                   ${chartSet.numBool ? this.y : ""}
                   <br/>
@@ -798,7 +798,7 @@ class FpkmDistribution extends Component {
       plotOptions: {
         series: {
           dataLabels: {
-            formatter: function() {
+            formatter: function () {
               return `<span> 
              ${chartSet.numBool ? this.y : ""}
               <br/>
@@ -883,6 +883,7 @@ class FpkmDistribution extends Component {
         record_id: "origin",
         chapter: long_chapter
       },
+      analysis_type: "trans",
       args_info: {
         source: xml,
         prefix: "fpkmDistribution",

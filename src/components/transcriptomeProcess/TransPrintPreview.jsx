@@ -8,8 +8,6 @@ import {
   handleFetchPut,
   handleFetchDelete
 } from "../../request/request";
-import api from "../../fetch/manageApi";
-import processApi from "../../fetch/processApi";
 import { IconFont } from "../common/IconFontComponent";
 import {
   projectColumns,
@@ -21,7 +19,14 @@ import {
   router_obj_trans
 } from "../analysisProcess/printPreviewData";
 import "../../style/printPreview";
+import api from "../../fetch/transcriptome";
+import manageApi from "../../fetch/manageApi";
 
+const apiType = {
+  tec_transcriptome: manageApi.trans_inner,
+  transcriptome: api.project_info,
+  com_transcriptome: manageApi.shared_trans
+};
 const introduce_first = require("../../image/introduce-first.png");
 const introduce_second = require("../../image/introduce-second.png");
 const introduce_third = require("../../image/introduce-third.png");
@@ -123,7 +128,6 @@ const data = [
     des: "包含多种情况"
   }
 ];
-
 const { Panel } = Collapse;
 
 class TransPrintPreview extends React.Component {
@@ -132,52 +136,87 @@ class TransPrintPreview extends React.Component {
     this.state = {
       first_data: first_data,
       titleDataTrans: titleDataTrans,
-      sequential_denoising_table: [],
-      sequential_denoising_columns: [],
-      seq_length_table: [],
-      seq_length_columns: [],
-      annotate_table: [],
-      annotate_columns: [],
-      taxa_stats_table: [],
-      taxa_stats_columns: [],
-      index_table: [],
-      index_columns: [],
-      group_diff_table: [],
-      group_diff_columns: [],
-      randomforest_table: [],
-      randomforest_columns: [],
-      topology_table: [],
-      topology_columns: [],
+      rawSummary_table: [],
+      rawSummary_columns: [],
+      cleanSummary_table: [],
+      cleanSummary_columns: [],
+      mapSummary_table: [],
+      mapSummary_columns: [],
+      expression_table: [],
+      expression_columns: [],
+      fpkmDistribution_table: [],
+      fpkmDistribution_columns: [],
+      geneBiotypeStat_table: [],
+      geneBiotypeStat_columns: [],
+      correlation_table: [],
+      correlation_columns: [],
+      PCA_table: [],
+      PCA_columns: [],
+      diffExp_table: [],
+      diffExp_columns: [],
+      diffStats_table: [],
+      diffStats_columns: [],
+      heatmap_table: [],
+      heatmap_columns: [],
+      trend_table: [],
+      trend_columns: [],
+      venn_table: [],
+      venn_columns: [],
+      PPI_table: [],
+      PPI_columns: [],
+      exonDEXSeq_table: [],
+      exonDEXSeq_columns: [],
+      goEnrichment_table: [],
+      goEnrichment_columns: [],
+      keggEnrichment_table: [],
+      keggEnrichment_columns: [],
+      newTranscript_table: [],
+      newTranscript_columns: [],
+      diffAS_table: [],
+      diffAS_columns: [],
+      SNP_table: [],
+      SNP_columns: [],
+      InDel_table: [],
+      InDel_columns: [],
+      annovar_table: [],
+      annovar_columns: [],
+      variantionStat_table: [],
+      variantionStat_columns: [],
+      tfDistribution_table: [],
+      tfDistribution_columns: [],
+      diffExpTf_table: [],
+      diffExpTf_columns: [],
 
-      seq_length_img: [],
-      annotate_img: [],
-      taxa_stats_img: [],
-      taxa_composition_img: [],
-      taxa_tree_img: [],
-      phylogenetic_tree_img: [],
-      krona_img: [],
-      index_img: [],
-      rarefaction_img: [],
-      specaccum_img: [],
-      rank_abund_img: [],
-      pcoa_img: [],
-      nmds_img: [],
-      hclust_img: [],
-      venn_img: [],
+      perBaseQuality_img: [],
+      perBaseSeqContent_img: [],
+      perSeqQuality_img: [],
+      geneBodyCoverage_img: [],
+      saturation_img: [],
+      readDistribution_img: [],
+      expression_img: [],
+      fpkmDistribution_img: [],
+      fpkmDensity_img: [],
+      correlation_img: [],
+      PCA_img: [],
+      diffStats_img: [],
+      volcano_img: [],
       heatmap_img: [],
-      pca_img: [],
-      metagenomeseq_img: [],
-      lefse_img: [],
-      oplsda_img: [],
-      randomforest_img: [],
-      construction_img: [],
-      network_plot_img: [],
-      degree_img: [],
-      zipi_img: [],
-      fun_pcoa_img: [],
-      path_stats_img: [],
-      path_comparison_img: [],
-      path2taxa_img: [],
+      trend_img: [],
+      venn_img: [],
+      genomeCircos_img: [],
+      PPI_img: [],
+      exonDEXSeq_img: [],
+      goEnrichment_img: [],
+      keggEnrichment_img: [],
+      newTranscript_img: [],
+      diffAS_img: [],
+      SNP_img: [],
+      InDel_img: [],
+      annovar_img: [],
+      variantionStat_img: [],
+      tfDistribution_img: [],
+      diffExpTf_img: [],
+
       type: "",
       project_id: "",
       download_loading: false
@@ -225,41 +264,29 @@ class TransPrintPreview extends React.Component {
     this.state.type = location.search.split("&")[1].split("=")[1];
     this.state.project_id = location.search.split("&")[0].split("=")[1];
 
-    //   handleFetchPostJson(
-    //     this.state.type === "technique"
-    //       ? api.project_info
-    //       : this.state.type === "inner"
-    //       ? api.user_inner
-    //       : this.state.type === "common"
-    //       ? processApi.shared_project
-    //       : processApi.projectOverviewApi,
-    //     { project_id: this.state.project_id, type: this.state.type }
-    //   ).then(res => {
-    //     // 新增技术云分析的sample_data和para_info可能无数据
-    //     if (res.data && res.data.para_info && res.data.code === 2000) {
-    //       let first_data = this.state.first_data,
-    //         project_info = res.data.project_info;
-    //       first_data[0]["detail"] = project_info.project_id;
-    //       first_data[1]["detail"] = project_info.contract_id;
-    //       first_data[2]["detail"] = project_info.iproject_id;
-    //       first_data[3]["detail"] = project_info.project_name;
-    //       first_data[4]["detail"] = project_info.project_class;
-    //       first_data[5]["detail"] = project_info.project_description;
-    //       first_data[6]["detail"] = project_info.project_type;
-    //       first_data[7]["detail"] = project_info.project_endtime
-    //         ? formatDate(new Date(project_info.project_endtime))
-    //         : "--";
-    //       this.setState({
-    //         first_data: first_data
-    //       });
-    //     } else {
-    //       message.error(
-    //         res.data.code === 2000 ? "暂无项目相关信息！" : res.data.message
-    //       );
-    //     }
-    //   });
+    let param = { project_id: this.state.project_id, type: this.state.type };
+    const { first_data } = this.state;
+    handleFetchPostJson(apiType[param.type], param).then(({ data }) => {
+      if (data.code === 2000) {
+        first_data[0]["detail"] = data.project_info.project_id;
+        first_data[1]["detail"] = data.project_info.contract_id;
+        first_data[2]["detail"] = data.project_info.iproject_id;
+        first_data[3]["detail"] = data.project_info.project_name;
+        first_data[4]["detail"] = data.project_info.project_class;
+        first_data[5]["detail"] = data.project_info.project_description;
+        first_data[6]["detail"] = data.project_info.project_type;
+        first_data[7]["detail"] = data.project_info.project_endtime
+          ? formatDate(new Date(data.project_info.project_endtime))
+          : "--";
 
-    //   this.getPageInfo();
+        this.setState({
+          first_data
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
+    this.getPageInfo();
   }
 
   scrollHandle() {
@@ -351,40 +378,111 @@ class TransPrintPreview extends React.Component {
     handleFetchGet(
       `reports/${
         location.search.split("&")[0]
-      }&user_name=${localStorage.getItem("userName")}`
+      }&user_name=${localStorage.getItem("userName")}&analysis_type=trans`
     ).then(res => {
       if (res.data.code === 2000) {
+        console.log(res.data);
         let dataSource = res.data.data;
-        let sequential_denoising = dataReorganization(
-          dataSource["1_seq_process"]["1.1_denoise"].table_data || [],
+        let rawSummary = dataReorganization(
+          dataSource["1_rawDataQC"]["1.1_rawSummary"].table_data || [],
           false
         );
-        let seq_length = dataReorganization(
-          dataSource["1_seq_process"]["1.2_seq_length"].table_data || [],
+        let cleanSummary = dataReorganization(
+          dataSource["1_rawDataQC"]["1.2_cleanSummary"].table_data || [],
           false
         );
-        let annotate = dataReorganization(
-          dataSource["1_seq_process"]["1.3_annotate"].table_data || [],
+        let mapSummary = dataReorganization(
+          dataSource["2_mapStat"]["2.1_mapSummary"].table_data || [],
           false
         );
-        let taxa_stats = dataReorganization(
-          dataSource["2_composition"]["2.1_taxa_stats"].table_data || [],
+        let expression = dataReorganization(
+          dataSource["4_expression"]["4.1_expression"].table_data || [],
           false
         );
-        let index = dataReorganization(
-          dataSource["3_alpha_div"]["3.1_index"].table_data || [],
+        let fpkmDistribution = dataReorganization(
+          dataSource["4_expression"]["4.2_fpkmDistribution"].table_data || [],
           false
         );
-        let group_diff = dataReorganization(
-          dataSource["4_beta_div"]["4.4_group_diff"].table_data || [],
+        let geneBiotypeStat = dataReorganization(
+          dataSource["4_expression"]["4.3_geneBiotypeStat"].table_data || [],
           false
         );
-        let randomforest = dataReorganization(
-          dataSource["5_comparison"]["5.7_randomforest"].table_data || [],
+        let correlation = dataReorganization(
+          dataSource["4_expression"]["4.5_correlation"].table_data || [],
           false
         );
-        let topology = dataReorganization(
-          dataSource["6_network"]["6.3_topology"].table_data || [],
+        let PCA = dataReorganization(
+          dataSource["4_expression"]["4.6_PCA"].table_data || [],
+          false
+        );
+        let diffExp = dataReorganization(
+          dataSource["5_diffExp"]["5.1_diffExp"].table_data || [],
+          false
+        );
+        let diffStats = dataReorganization(
+          dataSource["5_diffExp"]["5.2_diffStats"].table_data || [],
+          false
+        );
+        let heatmap = dataReorganization(
+          dataSource["5_diffExp"]["5.4_heatmap"].table_data || [],
+          false
+        );
+        let trend = dataReorganization(
+          dataSource["5_diffExp"]["5.5_trend"].table_data || [],
+          false
+        );
+        let venn = dataReorganization(
+          dataSource["5_diffExp"]["5.6_venn"].table_data || [],
+          false
+        );
+        let PPI = dataReorganization(
+          dataSource["5_diffExp"]["5.8_PPI"].table_data || [],
+          false
+        );
+        let exonDEXSeq = dataReorganization(
+          dataSource["5_diffExp"]["5.9_exonDEXSeq"].table_data || [],
+          false
+        );
+        let goEnrichment = dataReorganization(
+          dataSource["6_enrichment"]["6.1_goEnrichment"].table_data || [],
+          false
+        );
+        let keggEnrichment = dataReorganization(
+          dataSource["6_enrichment"]["6.2_keggEnrichment"].table_data || [],
+          false
+        );
+
+        let newTranscript = dataReorganization(
+          dataSource["7_structure"]["7.2_newTranscript"].table_data || [],
+          false
+        );
+        let diffAS = dataReorganization(
+          dataSource["7_structure"]["7.4_diffAS"].table_data || [],
+          false
+        );
+
+        let SNP = dataReorganization(
+          dataSource["8_variantions"]["8.1_SNP"].table_data || [],
+          false
+        );
+        let InDel = dataReorganization(
+          dataSource["8_variantions"]["8.2_InDel"].table_data || [],
+          false
+        );
+        let annovar = dataReorganization(
+          dataSource["8_variantions"]["8.3_annovar"].table_data || [],
+          false
+        );
+        let variantionStat = dataReorganization(
+          dataSource["8_variantions"]["8.4_variantionStat"].table_data || [],
+          false
+        );
+        let tfDistribution = dataReorganization(
+          dataSource["9_tf"]["9.1_tfDistribution"].table_data || [],
+          false
+        );
+        let diffExpTf = dataReorganization(
+          dataSource["9_tf"]["9.2_diffExpTf"].table_data || [],
           false
         );
         /***
@@ -392,101 +490,141 @@ class TransPrintPreview extends React.Component {
          *
          *
          ***/
-        let seq_process = dataSource["1_seq_process"];
-        let seq_length_img = seq_process["1.2_seq_length"].image_list || [];
-        let annotate_img = seq_process["1.3_annotate"].image_list || [];
-
-        let composition = dataSource["2_composition"];
-        let taxa_stats_img = composition["2.1_taxa_stats"].image_list || [],
-          taxa_composition_img =
-            composition["2.2_taxa_composition"].image_list || [],
-          taxa_tree_img = composition["2.3_taxa_tree"].image_list || [],
-          phylogenetic_tree_img =
-            composition["2.4_phylogenetic_tree"].image_list || [],
-          krona_img = composition["2.5_krona"]
-            ? composition["2.5_krona"].image_list || []
-            : [];
-
-        let alpha_div = dataSource["3_alpha_div"];
-        let index_img = alpha_div["3.1_index"].image_list || [],
-          rarefaction_img = alpha_div["3.2_rarefaction"].image_list || [],
-          specaccum_img = alpha_div["3.3_specaccum"].image_list || [],
-          rank_abund_img = alpha_div["3.4_rank_abund"].image_list || [];
-
-        let beta_div = dataSource["4_beta_div"];
-        let pcoa_img = beta_div["4.1_pcoa"].image_list || [],
-          nmds_img = beta_div["4.2_nmds"].image_list || [],
-          hclust_img = beta_div["4.3_hclust"].image_list || [];
-
-        let comparison = dataSource["5_comparison"];
-        let venn_img = comparison["5.1_venn"].image_list || [],
-          heatmap_img = comparison["5.2_heatmap"].image_list || [],
-          pca_img = comparison["5.3_pca"].image_list || [],
-          metagenomeseq_img = comparison["5.4_metagenomeseq"].image_list || [],
-          lefse_img = comparison["5.5_lefse"].image_list || [],
-          oplsda_img = comparison["5.6_oplsda"].image_list || [],
-          randomforest_img = comparison["5.7_randomforest"].image_list || [];
-
-        let network = dataSource["6_network"];
-        let construction_img = network["6.1_construction"].image_list || [],
-          network_plot_img = network["6.2_network_plot"].image_list || [],
-          degree_img = network["6.4_degree"].image_list || [],
-          zipi_img = network["6.5_zipi"].image_list || [];
-
-        let function_img = dataSource["7_function"];
-        let fun_pcoa_img = function_img["7.2_fun_pcoa"].image_list || [],
-          path_stats_img = function_img["7.3_path_stats"].image_list || [],
-          path_comparison_img =
-            function_img["7.4_path_comparison"].image_list || [],
-          path2taxa_img = function_img["7.5_path2taxa"].image_list || [];
+        let perBaseQuality_img =
+          dataSource["1_rawDataQC"]["1.3_perBaseQuality"].image_list || [];
+        let perBaseSeqContent_img =
+          dataSource["1_rawDataQC"]["1.4_perBaseSeqContent"].image_list || [];
+        let perSeqQuality_img =
+          dataSource["1_rawDataQC"]["1.5_perSeqQuality"].image_list || [];
+        let geneBodyCoverage_img =
+          dataSource["3_mapQC"]["3.1_geneBodyCoverage"].image_list || [];
+        let saturation_img =
+          dataSource["3_mapQC"]["3.2_saturation"].image_list || [];
+        let readDistribution_img =
+          dataSource["3_mapQC"]["3.3_readDistribution"].image_list || [];
+        let expression_img =
+          dataSource["4_expression"]["4.1_expression"].image_list || [];
+        let fpkmDistribution_img =
+          dataSource["4_expression"]["4.2_fpkmDistribution"].image_list || [];
+        let fpkmDensity_img =
+          dataSource["4_expression"]["4.4_fpkmDensity"].image_list || [];
+        let correlation_img =
+          dataSource["4_expression"]["4.5_correlation"].image_list || [];
+        let PCA_img = dataSource["4_expression"]["4.6_PCA"].image_list || [];
+        let diffStats_img =
+          dataSource["5_diffExp"]["5.2_diffStats"].image_list || [];
+        let volcano_img =
+          dataSource["5_diffExp"]["5.3_volcano"].image_list || [];
+        let heatmap_img =
+          dataSource["5_diffExp"]["5.4_heatmap"].image_list || [];
+        let trend_img = dataSource["5_diffExp"]["5.5_trend"].image_list || [];
+        let venn_img = dataSource["5_diffExp"]["5.6_venn"].image_list || [];
+        let genomeCircos_img =
+          dataSource["5_diffExp"]["5.7_genomeCircos"].image_list || [];
+        let PPI_img = dataSource["5_diffExp"]["5.8_PPI"].image_list || [];
+        let exonDEXSeq_img =
+          dataSource["5_diffExp"]["5.9_exonDEXSeq"].image_list || [];
+        let goEnrichment_img =
+          dataSource["6_enrichment"]["6.1_goEnrichment"].image_list || [];
+        let keggEnrichment_img =
+          dataSource["6_enrichment"]["6.2_keggEnrichment"].image_list || [];
+        let newTranscript_img =
+          dataSource["7_structure"]["7.2_newTranscript"].image_list || [];
+        let diffAS_img =
+          dataSource["7_structure"]["7.4_diffAS"].image_list || [];
+        let SNP_img = dataSource["8_variantions"]["8.1_SNP"].image_list || [];
+        let InDel_img =
+          dataSource["8_variantions"]["8.2_InDel"].image_list || [];
+        let annovar_img =
+          dataSource["8_variantions"]["8.3_annovar"].image_list || [];
+        let variantionStat_img =
+          dataSource["8_variantions"]["8.4_variantionStat"].image_list || [];
+        let tfDistribution_img =
+          dataSource["9_tf"]["9.1_tfDistribution"].image_list || [];
+        let diffExpTf_img =
+          dataSource["9_tf"]["9.2_diffExpTf"].image_list || [];
 
         this.setState({
-          sequential_denoising_table: sequential_denoising.data,
-          sequential_denoising_columns: sequential_denoising.columns,
-          seq_length_table: seq_length.data,
-          seq_length_columns: seq_length.columns,
-          annotate_table: annotate.data,
-          annotate_columns: annotate.columns,
-          taxa_stats_table: taxa_stats.data,
-          taxa_stats_columns: taxa_stats.columns,
-          index_table: index.data,
-          index_columns: index.columns,
-          group_diff_table: group_diff.data,
-          group_diff_columns: group_diff.columns,
-          randomforest_table: randomforest.data,
-          randomforest_columns: randomforest.columns,
-          topology_table: topology.data,
-          topology_columns: topology.columns,
+          rawSummary_table: rawSummary.data,
+          rawSummary_columns: rawSummary.columns,
+          cleanSummary_table: cleanSummary.data,
+          cleanSummary_columns: cleanSummary.columns,
+          mapSummary_table: mapSummary.data,
+          mapSummary_columns: mapSummary.columns,
+          expression_table: expression.data,
+          expression_columns: expression.columns,
+          fpkmDistribution_table: fpkmDistribution.data,
+          fpkmDistribution_columns: fpkmDistribution.columns,
+          geneBiotypeStat_table: geneBiotypeStat.data,
+          geneBiotypeStat_columns: geneBiotypeStat.columns,
+          correlation_table: correlation.data,
+          correlation_columns: correlation.columns,
+          PCA_table: PCA.data,
+          PCA_columns: PCA.columns,
+          diffExp_table: diffExp.data,
+          diffExp_columns: diffExp.columns,
+          diffStats_table: diffStats.data,
+          diffStats_columns: diffStats.columns,
+          heatmap_table: heatmap.data,
+          heatmap_columns: heatmap.columns,
+          trend_table: trend.data,
+          trend_columns: trend.columns,
+          venn_table: venn.data,
+          venn_columns: venn.columns,
+          PPI_table: PPI.data,
+          PPI_columns: PPI.columns,
+          exonDEXSeq_table: exonDEXSeq.data,
+          exonDEXSeq_columns: exonDEXSeq.columns,
+          goEnrichment_table: goEnrichment.data,
+          goEnrichment_columns: goEnrichment.columns,
+          keggEnrichment_table: keggEnrichment.data,
+          keggEnrichment_columns: keggEnrichment.columns,
+          newTranscript_table: newTranscript.data,
+          newTranscript_columns: newTranscript.columns,
+          diffAS_table: diffAS.data,
+          diffAS_columns: diffAS.columns,
+          SNP_table: SNP.data,
+          SNP_columns: SNP.columns,
+          InDel_table: InDel.data,
+          InDel_columns: InDel.columns,
+          annovar_table: annovar.data,
+          annovar_columns: annovar.columns,
+          variantionStat_table: variantionStat.data,
+          variantionStat_columns: variantionStat.columns,
+          tfDistribution_table: tfDistribution.data,
+          tfDistribution_columns: tfDistribution.columns,
+          diffExpTf_table: diffExpTf.data,
+          diffExpTf_columns: diffExpTf.columns,
 
-          seq_length_img: seq_length_img,
-          annotate_img: annotate_img,
-          taxa_stats_img: taxa_stats_img,
-          taxa_composition_img: taxa_composition_img,
-          taxa_tree_img: taxa_tree_img,
-          phylogenetic_tree_img: phylogenetic_tree_img,
-          krona_img: krona_img,
-          index_img: index_img,
-          rarefaction_img: rarefaction_img,
-          specaccum_img: specaccum_img,
-          rank_abund_img: rank_abund_img,
-          pcoa_img: pcoa_img,
-          nmds_img: nmds_img,
-          hclust_img: hclust_img,
-          venn_img: venn_img,
+          perBaseQuality_img: perBaseQuality_img,
+          perBaseSeqContent_img: perBaseSeqContent_img,
+          perSeqQuality_img: perSeqQuality_img,
+          geneBodyCoverage_img: geneBodyCoverage_img,
+          saturation_img: saturation_img,
+          readDistribution_img: readDistribution_img,
+          expression_img: expression_img,
+          fpkmDistribution_img: fpkmDistribution_img,
+          fpkmDensity_img: fpkmDensity_img,
+          correlation_img: correlation_img,
+          PCA_img: PCA_img,
+          diffStats_img: diffStats_img,
+          volcano_img: volcano_img,
           heatmap_img: heatmap_img,
-          pca_img: pca_img,
-          metagenomeseq_img: metagenomeseq_img,
-          lefse_img: lefse_img,
-          oplsda_img: oplsda_img,
-          randomforest_img: randomforest_img,
-          construction_img: construction_img,
-          network_plot_img: network_plot_img,
-          degree_img: degree_img,
-          zipi_img: zipi_img,
-          fun_pcoa_img: fun_pcoa_img,
-          path_stats_img: path_stats_img,
-          path_comparison_img: path_comparison_img,
-          path2taxa_img: path2taxa_img
+          trend_img: trend_img,
+          venn_img: venn_img,
+          genomeCircos_img: genomeCircos_img,
+          PPI_img: PPI_img,
+          exonDEXSeq_img: exonDEXSeq_img,
+          goEnrichment_img: goEnrichment_img,
+          keggEnrichment_img: keggEnrichment_img,
+          newTranscript_img: newTranscript_img,
+          diffAS_img: diffAS_img,
+          SNP_img: SNP_img,
+          InDel_img: InDel_img,
+          annovar_img: annovar_img,
+          variantionStat_img: variantionStat_img,
+          tfDistribution_img: tfDistribution_img,
+          diffExpTf_img: diffExpTf_img
         });
       } else {
         message.error("生成报告失败");
@@ -495,38 +633,38 @@ class TransPrintPreview extends React.Component {
   };
 
   printClick = () => {
-    // const html = document.querySelector("#left-contents");
-    // if (html == null) {
-    //   message.info("下载失败");
-    //   return;
-    // }
-    // const xml = new XMLSerializer().serializeToString(html);
-    // this.setState({
-    //   download_loading: true
-    // });
-    // handleFetchPut("reports/", {
-    //   dom: xml,
-    //   toc: titleDataTrans
-    // }).then(res => {
-    //   this.setState({
-    //     download_loading: false
-    //   });
-    //   if (res.data.code === 2000) {
-    //     window.location.href = res.data.file_url;
-    //   } else {
-    //     message.error("下载失败！");
-    //   }
-    // });
+    const html = document.querySelector("#left-contents");
+    if (html == null) {
+      message.info("下载失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(html);
+    this.setState({
+      download_loading: true
+    });
+    handleFetchPut("reports/", {
+      dom: xml,
+      toc: titleDataTrans
+    }).then(res => {
+      this.setState({
+        download_loading: false
+      });
+      if (res.data.code === 2000) {
+        window.location.href = res.data.file_url;
+      } else {
+        message.error("下载失败！");
+      }
+    });
   };
 
   deleteClick = value => {
-    // handleFetchDelete(`reports/?oss_key=${value}`).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.getPageInfo();
-    //   } else {
-    //     message.error("删除失败！");
-    //   }
-    // });
+    handleFetchDelete(`reports/?oss_key=${value}`).then(res => {
+      if (res.data.code === 2000) {
+        this.getPageInfo();
+      } else {
+        message.error("删除失败！");
+      }
+    });
   };
 
   directTo = (parent, child) => {
@@ -539,15 +677,15 @@ class TransPrintPreview extends React.Component {
   };
 
   downloadReport = () => {
-    // handleFetchPostJson(`imdiv/down_report/`, {
-    //   project_id: this.state.project_id
-    // }).then(res => {
-    //   if (res.data.code === 2000) {
-    //     window.location.href = res.data.return_url;
-    //   } else {
-    //     message.error("下载失败！");
-    //   }
-    // });
+    handleFetchPostJson(`imdiv/down_report/`, {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        window.location.href = res.data.return_url;
+      } else {
+        message.error("下载失败！");
+      }
+    });
   };
 
   render() {
@@ -581,14 +719,14 @@ class TransPrintPreview extends React.Component {
               </span>
             </Tooltip>
           )}
-          <Tooltip placement="bottom" title="下载文件">
+          {/* <Tooltip placement="bottom" title="下载文件">
             <span className="print-down" onClick={this.downloadReport}>
               <IconFont
                 icon="icon-line_download"
                 style={{ fontSize: 26, fonteWeight: 500 }}
               />
             </span>
-          </Tooltip>
+          </Tooltip> */}
         </div>
         <div className="top-height"></div>
         <div className="body-content">
@@ -686,7 +824,7 @@ class TransPrintPreview extends React.Component {
                       id="first_node_one"
                     >
                       数据整理
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo(
                             router_obj_trans.rawDataQC.parent,
@@ -698,7 +836,7 @@ class TransPrintPreview extends React.Component {
                           icon="icon-proceed"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
@@ -709,7 +847,7 @@ class TransPrintPreview extends React.Component {
                         、模糊碱基所占百分比、以及 Q20(%) 和 Q30(%) 。
                       </p>
 
-                      {/* {this.state.sequential_denoising_table.length !== 0 && (
+                      {this.state.rawSummary_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
@@ -718,8 +856,8 @@ class TransPrintPreview extends React.Component {
                           <div className="table-titles">数据整理表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.sequential_denoising_columns}
-                              dataSource={this.state.sequential_denoising_table}
+                              columns={this.state.rawSummary_columns}
+                              dataSource={this.state.rawSummary_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
@@ -734,7 +872,7 @@ class TransPrintPreview extends React.Component {
                             Q30(%)：碱基识别准确率在99.9%以上的碱基所占百分比
                           </div>
                         </div>
-                      )} */}
+                      )}
                     </div>
                   </div>
 
@@ -744,7 +882,7 @@ class TransPrintPreview extends React.Component {
                       id="first_node_one_one"
                     >
                       数据过滤
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo(
                             router_obj_trans.rawDataQC.parent,
@@ -756,7 +894,7 @@ class TransPrintPreview extends React.Component {
                           icon="icon-proceed"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
@@ -769,7 +907,7 @@ class TransPrintPreview extends React.Component {
                         （AGATCGGAAG），允许 20% 碱基错配；
                       </p>
                       <p>2）去除平均质量分数低于 Q20 的 Reads；</p>
-                      {/* {this.state.seq_length_table.length !== 0 && (
+                      {this.state.cleanSummary_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
@@ -778,8 +916,8 @@ class TransPrintPreview extends React.Component {
                           <div className="table-titles">数据过滤表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.seq_length_columns}
-                              dataSource={this.state.seq_length_table}
+                              columns={this.state.cleanSummary_columns}
+                              dataSource={this.state.cleanSummary_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
@@ -792,7 +930,7 @@ class TransPrintPreview extends React.Component {
                             %： 高质量序列碱基占测序碱基的百分比
                           </div>
                         </div>
-                      )} */}
+                      )}
                     </div>
                   </div>
 
@@ -835,10 +973,16 @@ class TransPrintPreview extends React.Component {
                         3’端的碱基质量较低，中间部分的碱基质量较高。大部分序列的碱基质量在20以上，代表测序质量较好。
                       </p>
 
-                      {/* <div className="image-details">
+                      <div className="image-details">
+                        {this.state.perBaseQuality_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.annotate_img.map(item => {
+                        {this.state.perBaseQuality_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -857,12 +1001,13 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.annotate_img.length !== 0 && (
+                        {this.state.perBaseQuality_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标是 Reads 中碱基位置（5’->3’），纵坐标是对应位点碱基 Q 值。                          
+                            横坐标是 Reads
+                            中碱基位置（5’-&gt;3’），纵坐标是对应位点碱基 Q 值。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -893,10 +1038,16 @@ class TransPrintPreview extends React.Component {
                         时所用的6bp的随机引物会引起前几个位置的核苷酸组成存在一定的偏好性，这种波动属于正常情况。
                       </p>
 
-                      {/* <div className="image-details">
+                      <div className="image-details">
+                        {this.state.perBaseSeqContent_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.annotate_img.map(item => {
+                        {this.state.perBaseSeqContent_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -915,12 +1066,13 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.annotate_img.length !== 0 && (
+                        {this.state.perBaseSeqContent_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标是 Reads 中碱基位置(5’->3’)，纵坐标是该位点某碱基所占的比例统计。                          
+                            横坐标是 Reads
+                            中碱基位置(5’-&gt;3’)，纵坐标是该位点某碱基所占的比例统计。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -952,10 +1104,16 @@ class TransPrintPreview extends React.Component {
                         测序质量，峰宽表示整体测序质量分布，较大峰宽或者前拖尾峰表示测序数据的部分数据质量偏低，峰尖对应值较低表明整体测序结果较差，如果没有峰尖，则表示
                         Reads 整体质量很好。
                       </p>
-                      {/* <div className="image-details">
+                      <div className="image-details">
+                        {this.state.perSeqQuality_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.annotate_img.map(item => {
+                        {this.state.perSeqQuality_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -974,12 +1132,13 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.annotate_img.length !== 0 && (
+                        {this.state.perSeqQuality_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            Reads质量分布图，横坐标表示 Reads 的平均质量，纵坐标为对应平均质量值的 Reads 数目。                          
+                            Reads质量分布图，横坐标表示 Reads
+                            的平均质量，纵坐标为对应平均质量值的 Reads 数目。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -992,7 +1151,7 @@ class TransPrintPreview extends React.Component {
                       id="second_node_one"
                     >
                       比对结果统计
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo(
                             router_obj_trans.mapStat.parent,
@@ -1004,7 +1163,7 @@ class TransPrintPreview extends React.Component {
                           icon="icon-proceed"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1024,33 +1183,33 @@ class TransPrintPreview extends React.Component {
                         2）样品的特殊前处理或者相对于参考基因组此样品本身的变异太大，导致
                         Mapping Rate 相对较低。
                       </p>
-                      {/* {this.state.taxa_stats_table.length !== 0 && (
+                      {this.state.mapSummary_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">
-                            对比结果统计表
-                          </div>
+                          <div className="table-titles">对比结果统计表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.taxa_stats_columns}
-                              dataSource={this.state.taxa_stats_table}
+                              columns={this.state.mapSummary_columns}
+                              dataSource={this.state.mapSummary_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
                           <div className="table-tips-other">
-                            Sample：样品
-                            Clean Reads：用于比对的序列总数
-                            Total Mapped：比对上参考基因组的序列总数，百分比为 Total Mapped / Clean Reads
-                            Multiple Mapped：比对到多个位置的序列总数，百分比为 Multiple Mapped / Total Mapped
-                            Uniquely Mapped：只比对到一个位置的序列总数，百分比为 Uniquely Mapped / Total Mapped
+                            Sample：样品 Clean Reads：用于比对的序列总数 Total
+                            Mapped：比对上参考基因组的序列总数，百分比为 Total
+                            Mapped / Clean Reads Multiple
+                            Mapped：比对到多个位置的序列总数，百分比为 Multiple
+                            Mapped / Total Mapped Uniquely
+                            Mapped：只比对到一个位置的序列总数，百分比为
+                            Uniquely Mapped / Total Mapped
                           </div>
                         </div>
-                      )} */}
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1081,10 +1240,16 @@ class TransPrintPreview extends React.Component {
                       <p>
                         展示每个样品所有基因的5'到3'区域上序列覆盖情况，用于评估测序结果的均一性（或是否有偏向性)。理想条件下，Reads在所有表达的基因上的分布应该呈现均一化分布。
                       </p>
-                      {/* <div className="image-details">
+                      <div className="image-details">
+                        {this.state.geneBodyCoverage_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.index_img.map(item => {
+                        {this.state.geneBodyCoverage_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1103,12 +1268,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.index_img.length !== 0 && (
+                        {this.state.geneBodyCoverage_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标为单个基因的碱基长度占总碱基长度的百分比，0表示基因的5'端,100表示基因的3'端；纵坐标为比对到所有基因的横轴位置上相应区间内的序列条数的总和。图中体现了所有基因覆盖情况的叠加结果，曲线中每个点的纵坐标表示所有基因在该相对比例位置上所有序列的数量；曲线反映了测序所得序列是否在基因上均匀分布。若无明显偏向锋，则说明测序无偏向性。
+                            横坐标为单个基因的碱基长度占总碱基长度的百分比，0表示基因的5'端,100表示基因的3'端；纵坐标为比对到所有基因的横轴位置上相应区间内的序列条数的总和。图中体现了所有基因覆盖情况的叠加结果，曲线中每个点的纵坐标表示所有基因在该相对比例位置上所有序列的数量；曲线反映了测序所得序列是否在基因上均匀分布。若无明显偏向锋，则说明测序无偏向性。{" "}
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -1143,8 +1308,8 @@ class TransPrintPreview extends React.Component {
                         饱和度分析主要目的是评估所测数据量是否足够用于正确计算基因表达量。理论上在较少数据量情况下基因的表达量与实际表达量偏差较大，而当数据量达到饱和阈值后，数据量再增长，基因表达量也近乎不变，此时基因表达量不再受数据量的影响。
                       </p>
 
-                      {/* <div className="image-details">
-                        {this.state.rarefaction_img.length !== 0 && (
+                      <div className="image-details">
+                        {this.state.saturation_img.length !== 0 && (
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
@@ -1152,7 +1317,7 @@ class TransPrintPreview extends React.Component {
                         )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.rarefaction_img.map(item => {
+                        {this.state.saturation_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1171,12 +1336,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.rarefaction_img.length !== 0 && (
+                        {this.state.saturation_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                           横坐标是重采样的比率，纵坐标为该比率下基因的表达量与实际表达量的相对误差。基因按表达量水平被划入四个组中，Q1：表达量水平居于倒数25%的基因；Q2：表达量水平居于倒数25%-50%的基因；Q3：表达量水平居于前25%-50%的基因；Q4：表达量水平居于前25%的基因。
+                            横坐标是重采样的比率，纵坐标为该比率下基因的表达量与实际表达量的相对误差。基因按表达量水平被划入四个组中，Q1：表达量水平居于倒数25%的基因；Q2：表达量水平居于倒数25%-50%的基因；Q3：表达量水平居于前25%-50%的基因；Q4：表达量水平居于前25%的基因。%的基因；Q2：表达量水平居于倒数25%-50%的基因；Q3：表达量水平居于前25%-50%的基因；Q4：表达量水平居于前25%的基因。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -1209,8 +1374,8 @@ class TransPrintPreview extends React.Component {
                       <p>
                         在基因组注释较为完全的物种中，通常比对到CDS（编码区）的reads含量最高比对到Intron（内含子）区域的reads来源于pre-mRNA的残留或由可变剪切过程中发生的内含子保留事件导致的，而比对到Intergenic（基因间区）的Reads则可能转录自新基因或新的非编码RNA{" "}
                       </p>
-                      {/* <div className="image-details">
-                        {this.state.specaccum_img.length !== 0 && (
+                      <div className="image-details">
+                        {this.state.readDistribution_img.length !== 0 && (
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
@@ -1218,7 +1383,7 @@ class TransPrintPreview extends React.Component {
                         )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.specaccum_img.map(item => {
+                        {this.state.readDistribution_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1237,12 +1402,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.specaccum_img.length !== 0 && (
+                        {this.state.readDistribution_img.length !== 0 && (
                           <div className="image-tips image-tip1">
                             横坐标是基因的不同注释区域，纵坐标是比对到不同区域的reads数目。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1302,32 +1467,28 @@ class TransPrintPreview extends React.Component {
                         <img src={introduce_second} alt="introduce_second" />
                       </div>
 
-                      {/* {this.state.taxa_stats_table.length !== 0 && (
+                      {this.state.expression_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">
-                            对比结果统计表
-                          </div>
+                          <div className="table-titles">表达量分析表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.taxa_stats_columns}
-                              dataSource={this.state.taxa_stats_table}
+                              columns={this.state.expression_columns}
+                              dataSource={this.state.expression_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
-                          <div className="table-tips-other">
-                            
-                          </div>
+                          <div className="table-tips-other"></div>
                         </div>
-                      )} */}
+                      )}
 
-                      {/* <div className="image-details">
-                        {this.state.pcoa_img.length !== 0 && (
+                      <div className="image-details">
+                        {this.state.expression_img.length !== 0 && (
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
@@ -1335,7 +1496,7 @@ class TransPrintPreview extends React.Component {
                         )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.pcoa_img.map(item => {
+                        {this.state.expression_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1354,12 +1515,14 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.pcoa_img.length !== 0 && (
+                        {this.state.expression_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            number in each set 表示每个样本鉴定到的全部基因的数目；number of each intersection表示多个样本鉴定到的基因的数目；横坐标所有点的连线表示所有样本鉴定到的共有基因的数目，其余的单点或者多个点连线，均表示相关样本中鉴定到的特有基因的数目。
+                            number in each set
+                            表示每个样本鉴定到的全部基因的数目；number of each
+                            intersection表示多个样本鉴定到的基因的数目；横坐标所有点的连线表示所有样本鉴定到的共有基因的数目，其余的单点或者多个点连线，均表示相关样本中鉴定到的特有基因的数目。{" "}
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -1388,40 +1551,30 @@ class TransPrintPreview extends React.Component {
                         根据表达量的计算结果表格，将表达量分为不同的区间，对各样本在不同表达量区间内的基因的数目进行统计。
                       </p>
 
-                      {/* {this.state.taxa_stats_table.length !== 0 && (
+                      {this.state.fpkmDistribution_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">
-                            对比结果统计表
-                          </div>
+                          <div className="table-titles">表达量区间统计表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.taxa_stats_columns}
-                              dataSource={this.state.taxa_stats_table}
+                              columns={this.state.fpkmDistribution_columns}
+                              dataSource={this.state.fpkmDistribution_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
-                          <div className="table-tips-other">
-                           
-                          </div>
+                          <div className="table-tips-other"></div>
                         </div>
-                      )} */}
+                      )}
 
-                      {/* <div className="image-details">
-                        {this.state.nmds_img.length !== 0 && (
-                          <div className="analysis-result">
-                            <span></span>
-                            分析结果:
-                          </div>
-                        )}
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.nmds_img.map(item => {
+                        {this.state.fpkmDistribution_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1440,12 +1593,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.nmds_img.length !== 0 && (
+                        {this.state.fpkmDistribution_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。由于NMDS采用等级排序，因此可近似认为两点之间的距离越近(远)，表明两个样本中微生物群落的差异越小(大)。我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
+                            横坐标表示表达量值范围，纵坐标表示该表达量区间基因的个数。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -1455,7 +1608,7 @@ class TransPrintPreview extends React.Component {
                       id="fourth_node_three"
                     >
                       样本已知基因类型分布
-                      <span
+                      {/* <span
                         onClick={() => {
                           this.directTo(
                             router_obj_trans.expressionAnalysis.parent,
@@ -1467,36 +1620,36 @@ class TransPrintPreview extends React.Component {
                           icon="icon-proceed"
                           style={icon_style_title}
                         />
-                      </span>
+                      </span> */}
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
                         根据表达量的统计结果，对基因组的注释文件中的不同基因类型的表达量进行统计。
                       </p>
 
-                      {/* {this.state.taxa_stats_table.length !== 0 && (
+                      {this.state.geneBiotypeStat_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            对比结果统计表
+                            样本已知基因类型分布表
                           </div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.taxa_stats_columns}
-                              dataSource={this.state.taxa_stats_table}
+                              columns={this.state.geneBiotypeStat_columns}
+                              dataSource={this.state.geneBiotypeStat_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
                           <div className="table-tips-other">
-                           第一行为样品名称，第一列为不同的基因类型，类型来源于基因组的注释文件。
+                            第一行为样品名称，第一列为不同的基因类型，类型来源于基因组的注释文件。
                           </div>
                         </div>
-                      )} */}
+                      )}
                     </div>
                   </div>
 
@@ -1525,8 +1678,8 @@ class TransPrintPreview extends React.Component {
                         一般认为转录组的表达分析包括三个水平层面，即基因表达水平，转录本表达水平，外显子表达水平。同一个基因不同剪切形式的表达，可能引起截然不同的生物学效应。FPKM密度分布能整体地考察样品所有基因的表达量模式，一般来说中等表达的基因占绝大多数，低表达和高表达的基因占一小部分。
                       </p>
 
-                      {/* <div className="image-details">
-                        {this.state.nmds_img.length !== 0 && (
+                      <div className="image-details">
+                        {this.state.fpkmDensity_img.length !== 0 && (
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
@@ -1534,7 +1687,7 @@ class TransPrintPreview extends React.Component {
                         )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.nmds_img.map(item => {
+                        {this.state.fpkmDensity_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1553,12 +1706,15 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.nmds_img.length !== 0 && (
+                        {this.state.fpkmDensity_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。由于NMDS采用等级排序，因此可近似认为两点之间的距离越近(远)，表明两个样本中微生物群落的差异越小(大)。我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
+                            密度图：横坐标为基因的log10( FPKM
+                            )值，纵坐标为对应表达量的基因分布密度;
+                            <br />
+                            小提琴图：盒型中间的横线是中位数，盒型的上下边缘为75%，上下限为90%。外部形状为核密度估计。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -1590,38 +1746,30 @@ class TransPrintPreview extends React.Component {
                         我们用皮尔逊相关系数表示样品间基因的表达水平相关性，相关系数越接近1，表明样品之间表达模式的相似度越高。一般来说，相关系数在0.8-1之间属于极强相关，如果生物学重复的样本之间相关系数低于0.8，表示样品之间的相关性较低。
                       </p>
 
-                      {/* {this.state.group_diff_table.length !== 0 && (
+                      {this.state.correlation_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">组间差异分析统计表</div>
+                          <div className="table-titles">相关性分析表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.group_diff_columns}
-                              dataSource={this.state.group_diff_table}
+                              columns={this.state.correlation_columns}
+                              dataSource={this.state.correlation_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
-                          <div className="table-tips-other">
-                           
-                          </div>
+                          <div className="table-tips-other"></div>
                         </div>
-                      )} */}
+                      )}
 
-                      {/* <div className="image-details">
-                        {this.state.nmds_img.length !== 0 && (
-                          <div className="analysis-result">
-                            <span></span>
-                            分析结果:
-                          </div>
-                        )}
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.nmds_img.map(item => {
+                        {this.state.correlation_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1640,12 +1788,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.nmds_img.length !== 0 && (
+                        {this.state.correlation_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                           左侧和上侧为样本聚类情况，图中右侧和下侧为样本名称，不同颜色的方块代表两个样本的相关性高低情况。
+                            左侧和上侧为样本聚类情况，图中右侧和下侧为样本名称，不同颜色的方块代表两个样本的相关性高低情况。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -1677,16 +1825,30 @@ class TransPrintPreview extends React.Component {
                         分析可以把相似的样本聚到一起，距离越近表明样本间相似性越高。
                       </p>
 
-                      {/* <div className="image-details">
-                        {this.state.nmds_img.length !== 0 && (
+                      {this.state.PCA_table.length !== 0 && (
+                        <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                        )}
+                          <div className="table-titles">PCA分析表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.PCA_columns}
+                              dataSource={this.state.PCA_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other"></div>
+                        </div>
+                      )}
+
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.nmds_img.map(item => {
+                        {this.state.PCA_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1705,12 +1867,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.nmds_img.length !== 0 && (
+                        {this.state.PCA_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                           横坐标为第一主成分，纵坐标为第二主成分。在图中的不同形状表示不同的样品，不同的颜色表示不同的分组。
+                            横坐标为第一主成分，纵坐标为第二主成分。在图中的不同形状表示不同的样品，不同的颜色表示不同的分组。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1744,27 +1906,34 @@ class TransPrintPreview extends React.Component {
                         对基因表达进行差异分析，筛选差异表达基因条件为：表达差异倍数
                         |log2FoldChange|&gt;1，显著性P-value&lt;0.05。
                       </p>
-                      {/* {this.state.group_diff_table.length !== 0 && (
+                      {this.state.diffExp_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">组间差异分析统计表</div>
+                          <div className="table-titles">差异表达分析表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.group_diff_columns}
-                              dataSource={this.state.group_diff_table}
+                              columns={this.state.diffExp_columns}
+                              dataSource={this.state.diffExp_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
                           <div className="table-tips-other">
-                           
+                            id：基因编号
+                            baseMean：表示进行差异比较的两组全部样品该基因read
+                            count的均一化结果
+                            baseMean(sample)：表示该组全部样品该基因read
+                            count的均一化结果
+                            foldChange(Case/Control)：表达差异倍数
+                            log2FoldChange：表达差异倍数对2取对数的值
+                            pval：显著性 p-value padj：校正后的显著性 p-value
                           </div>
                         </div>
-                      )} */}
+                      )}
                     </div>
                   </div>
 
@@ -1793,42 +1962,36 @@ class TransPrintPreview extends React.Component {
                         对差异表达分析结果中显著差异基因集进行统计，并对不同比较组之间的差异基因做柱状图，统计出每个比较组的上调差异基因和下调差异基因数量。
                       </p>
 
-                      {/* {this.state.group_diff_table.length !== 0 && (
+                      {this.state.diffStats_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">组间差异分析统计表</div>
+                          <div className="table-titles">差异表达结果统计表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.group_diff_columns}
-                              dataSource={this.state.group_diff_table}
+                              columns={this.state.diffStats_columns}
+                              dataSource={this.state.diffStats_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
                           <div className="table-tips-other">
-                            Control：对照组样本
-                            Treat：实验组样本
+                            Control：对照组样本 Treat：实验组样本
                             Up-regulated：Treat 相比于Control 上调表达基因的数目
-                            Down-regulated：Treat 相比于Control 下调表达的基因数目
-                            Total：Treat 相比于Control 差异表达基因的总数
+                            Down-regulated：Treat 相比于Control
+                            下调表达的基因数目 Total：Treat 相比于Control
+                            差异表达基因的总数
                           </div>
                         </div>
-                      )} */}
+                      )}
 
-                      {/* <div className="image-details">
-                        {this.state.heatmap_img.length !== 0 && (
-                          <div className="analysis-result">
-                            <span></span>
-                            分析结果:
-                          </div>
-                        )}
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.heatmap_img.map(item => {
+                        {this.state.diffStats_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1847,12 +2010,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.heatmap_img.length !== 0 && (
+                        {this.state.diffStats_img.length !== 0 && (
                           <div className="image-tips image-tip1">
                             横坐标表示进行差异分析的比较组，纵坐标表示差异基因的个数，颜色表示上调或下调。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -1882,8 +2045,8 @@ class TransPrintPreview extends React.Component {
                         图常用来展示标准化后的基因分布情况，一般标准化后，基因的表达量呈对称分布，即表达差异趋势不随基因表达量变化而发生偏向。
                       </p>
 
-                      {/* <div className="image-details">
-                        {this.state.pca_img.length !== 0 && (
+                      <div className="image-details">
+                        {this.state.volcano_img.length !== 0 && (
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
@@ -1891,7 +2054,7 @@ class TransPrintPreview extends React.Component {
                         )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.pca_img.map(item => {
+                        {this.state.volcano_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1910,14 +2073,17 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.pca_img.length !== 0 && (
+                        {this.state.volcano_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            1. 火山图：横坐标为 log2FoldChange，纵坐标为显著性水平对10取负对数的值。图中两条竖虚线为表达差异倍数的阈值；横虚线为显著性水平阈值。颜色表示基因是上调、下调或非显著差异表达。
-                            <br/>
-                            2. MA图：横坐标为两样品基因表达量之积对2取对数的值，即log2(A*B)，A和B分别表示基因在两样本的表达量，纵坐标为表达量之商对2取对数的值，即 log2(A/B)。颜色表示基因是上调、下调或非显著差异表达。  
+                            1. 火山图：横坐标为
+                            log2FoldChange，纵坐标为显著性水平对10取负对数的值。图中两条竖虚线为表达差异倍数的阈值；横虚线为显著性水平阈值。颜色表示基因是上调、下调或非显著差异表达。
+                            <br />
+                            2.
+                            MA图：横坐标为两样品基因表达量之积对2取对数的值，即log2(A*B)，A和B分别表示基因在两样本的表达量，纵坐标为表达量之商对2取对数的值，即
+                            log2(A/B)。颜色表示基因是上调、下调或非显著差异表达。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -1950,16 +2116,30 @@ class TransPrintPreview extends React.Component {
                         Linkage）进行聚类。
                       </p>
 
-                      {/* <div className="image-details">
-                        {this.state.metagenomeseq_img.length !== 0 && (
+                      {this.state.heatmap_table.length !== 0 && (
+                        <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                        )}
+                          <div className="table-titles">聚类分析表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.heatmap_columns}
+                              dataSource={this.state.heatmap_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other"></div>
+                        </div>
+                      )}
+
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.metagenomeseq_img.map(item => {
+                        {this.state.heatmap_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -1978,14 +2158,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.metagenomeseq_img.length !== 0 && (
+                        {this.state.heatmap_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            以上两图分别采用ASV/OTU在分组A或B出现频次大于等于0.5(默认值)作为条件，对metagenomeSeq分析结果进行过滤。图中，横坐标为ASV/OTU按照其英文分类学信息名称(从门到种的信息)的排序；纵坐标为-log10(adj-Pvalue)值，差异越显著，Y轴位置越高。坐标系内每个圆点或圈代表1个ASV/OTU，大小代表其相对丰度(以log2(CPM/n)为单位；CPM:
-                            copy per million；n：sample
-                            number)，虚线分隔了显著差异(以上)与不显著的ASV/OTU，显著差异的点用彩色圆点或圆环标志，不显著的用灰色圆环表示，该分组内显著上调的用彩色实心圆点显示。图中，圆点的颜色标识其门水平名称并标注于图底部(显著上调的点数前10的门)；对显著上调的点数排在前15的目(默认值)，添加灰度背景，且该目的名称标注于图顶部。通过上图，我们可以找出各分组显著上调的ASV/OTU,以及上调较多的门和目。
+                            横向表示基因，每一列为一个样本，红色表示高表达基因，绿色表示低表达基因。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -2013,16 +2191,31 @@ class TransPrintPreview extends React.Component {
                       <p>
                         趋势分析，是基于双向聚类热图的分析结果，进一步根据基因表达模式的相似性将其划分成不同的cluster（默认分成9个）。我们认为每一cluster内的基因属于一类，更可能行使相似的功能。该图的蓝色趋势线能直观地展示不同类型基因在样品间的表达量变化情况，因此可以用于缩小分析范围，聚焦关键基因。
                       </p>
-                      {/* <div className="image-details">
-                        {this.state.lefse_img.length !== 0 && (
+
+                      {this.state.trend_table.length !== 0 && (
+                        <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                        )}
+                          <div className="table-titles">趋势分析表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.trend_columns}
+                              dataSource={this.state.trend_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other"></div>
+                        </div>
+                      )}
+
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.lefse_img.map(item => {
+                        {this.state.trend_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2041,16 +2234,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.lefse_img.length !== 0 && (
+                        {this.state.trend_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            1.
-                            柱状图：纵坐标为组间具有显著差异的分类单元，横坐标则以条形图直观地展示各分类单元的LDA分析对数得分值。分类单元按照得分值大小进行排序，以此描述它们在样本分组中的特异性。长度越长表明该分类单元的差异越显著，条形图的颜色指示了该分类单元所对应的丰度最高的样本分组。
-                            <br />
-                            2.
-                            分支图：分类学分枝图展示了样本群落中从门到属(从内圈到外圈)主要分类单元的分类等级关系。节点大小对应于该分类单元的平均相对丰度；空心节点代表组间差异不显著的分类单元，而其它颜色(如绿色和红色)的节点则表明这些分类单元体现出显著的组间差异，且在该色所代表分组样本中丰度较高。字母则标识了组间存在显著差异的分类单元的名称。
+                            图中灰色线展示每个Cluster中基因的表达模式，蓝色的线表示Cluster中的所有基因在样品中表达量的平均值。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -2080,17 +2269,30 @@ class TransPrintPreview extends React.Component {
                         三组、
                         四组和五组比较的韦恩图）展示了各比较组间差异基因的个数，以及比较组间的重叠关系，Upset图（仅提供两组以上比较的矩阵图）展示了两两比较组间共有的差异基因数目。(比如样本的来源，实验的分组)，尽可能地按照它们的变化规律提取原始数据中与之相关的变化模式，而不关注其它无关的数据信息。比如在LEfSe分析中使用的LDA分析就是一种基于监督的模式识别方法。(比如样本的来源，实验的分组)，尽可能地按照它们的变化规律提取原始数据中与之相关的变化模式，而不关注其它无关的数据信息。比如在LEfSe分析中使用的LDA分析就是一种基于监督的模式识别方法。
                       </p>
-
-                      {/* <div className="image-details">
-                        {this.state.oplsda_img.length !== 0 && (
+                      {this.state.venn_table.length !== 0 && (
+                        <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                        )}
+                          <div className="table-titles">差异基因表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.venn_columns}
+                              dataSource={this.state.venn_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other"></div>
+                        </div>
+                      )}
+
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.oplsda_img.map(item => {
+                        {this.state.venn_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2109,22 +2311,18 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.oplsda_img.length !== 0 && (
+                        {this.state.venn_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            1.
-                            OPLS-DA图：每个点代表一个样本，不同颜色的点指示不同分组。此时建议做投影分析，即两点在坐标轴上的投影距离越近，表明这两个样本间的物种丰度组成在相应维度中越相似。然而，对OPLS-DA分析的样本排序图，我们建议主要关注样本组间的分离度，分离度越高则表明分类效果越好，即物种载荷图中找到的标志物种越有效。我们提供了三种样本排序图展示方式，其中带椭圆形虚线圈的为95%置信椭圆(即若该分组含有100个样本，则会有95个落在该椭圆内)。
+                            1. Upset图：number in each set
+                            表示每个比较组鉴定到的全部差异基因的数目，number of
+                            each
+                            intersection表示多个比较组鉴定到的共有差异基因的数目，横坐标一个点表示该比较组鉴定到的特有差异基因的数目，横坐标多个点连线表示连线的多个比较组鉴定到的共有差异基因的数目；
                             <br />
                             2.
-                            载荷图：每个点代表一个物种(默认为属)，点的横坐标和纵坐标为该物种的VIP值(Variable
-                            importance in
-                            projection),可分别认为是该物种对样本在这两个维度上组间差异的贡献大小；两个坐标轴括号中的百分数分别为所有样本在该维度上的组间丰度差异占总的组间差异的比值。
-                            <br />
-                            3.
-                            “默认设置两个坐标轴的物理单位长度比值与其解释度比值相同，从而物种对于样本组间组成差异的贡献与其到原点的距离呈正比，并以颜色从黄到红指示其数值从小到大。”
-                            这句话暂时不能加，因为图不是这样的。
+                            维恩图：各个圈中的数字之和代表该比较组合的差异基因总个数，圆圈交叠的部分表示两个比较组之间共有的差异基因。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -2152,34 +2350,16 @@ class TransPrintPreview extends React.Component {
                       <p>
                         使用R语言Circlize包，根据基因组信息和RNA差异表达分析结果，在基因组上标记差异表达的RNA，来绘制基因组圈图，它可以反应不同比较组之间的差异基因在染色体上的分布情况。
                       </p>
-
-                      {/* {this.state.randomforest_table.length !== 0 && (
-                        <div className="table-details">
+                      <div className="image-details">
+                        {this.state.genomeCircos_img.length !== 0 && (
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">
-                            随机森林分析特征重要性表
-                          </div>
-                          <div className="table-bodys">
-                            <Table
-                              columns={this.state.randomforest_columns}
-                              dataSource={this.state.randomforest_table}
-                              bordered
-                              pagination={false}
-                              rowKey={(record, index) => `tableKey${index}`}
-                            />
-                          </div>
-                          <div className="table-tips-other">
-                            重要性排名前20位（默认值）的物种绝对丰度表，第一列为ASV/OTU的ID或分类单元名称，第二列至最后一列为相应物种在该分组方案各样本中的丰度。
-                          </div>
-                        </div>
-                      )} */}
-                      {/* <div className="image-details">
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.randomforest_img.map(item => {
+                        {this.state.genomeCircos_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2198,12 +2378,14 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.randomforest_img.length !== 0 && (
+                        {this.state.genomeCircos_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中，柱状图横坐标为物种对于分类器模型的重要性打分值，纵坐标为ASV/OTU的ID（默认），或是在门、纲、目、科、属或种水平的分类单元名；热图展示了这些物种在各样本/各分组中的丰度分布。从上到下，物种对模型的重要性依次递减；可认为这些重要性靠前的物种是组间差异的标志物种。
+                            最外圈是染色体条带，从外向内为不同差异分析的差异表达分析结果。红色和绿色分别为上调和下调基因的
+                            log2FoldChange 值的柱状图，灰色为无差异表达基因的
+                            log2FoldChange 值的散点图。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -2241,33 +2423,39 @@ class TransPrintPreview extends React.Component {
                         当STRING数据库中没有该物种的PPI信息时，我们选择相近物种与该物种的蛋白质序列进行比对，进而得到该物种的蛋白质之间的相互关系。然后再筛选含有差异基因并且Score&gt;0.95的PPI作用对。最终获得所有目的基因之间相互关系（*PPI.network.txt），通过Cytoscape进行做图。
                       </p>
 
-                      {/* {this.state.randomforest_table.length !== 0 && (
+                      {this.state.PPI_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">
-                            随机森林分析特征重要性表
-                          </div>
+                          <div className="table-titles">蛋白网络互作分析表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.randomforest_columns}
-                              dataSource={this.state.randomforest_table}
+                              columns={this.state.PPI_columns}
+                              dataSource={this.state.PPI_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
                           <div className="table-tips-other">
-                            重要性排名前20位（默认值）的物种绝对丰度表，第一列为ASV/OTU的ID或分类单元名称，第二列至最后一列为相应物种在该分组方案各样本中的丰度。
+                            Node：网络中基因节点名称
+                            Regulation：对应基因的上下调类型
+                            Type：基因类型为mRNA
                           </div>
                         </div>
-                      )} */}
-                      {/* <div className="image-details">
+                      )}
+                      <div className="image-details">
+                        {this.state.PPI_table.length === 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.randomforest_img.map(item => {
+                        {this.state.PPI_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2286,12 +2474,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.randomforest_img.length !== 0 && (
+                        {this.state.PPI_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中，柱状图横坐标为物种对于分类器模型的重要性打分值，纵坐标为ASV/OTU的ID（默认），或是在门、纲、目、科、属或种水平的分类单元名；热图展示了这些物种在各样本/各分组中的丰度分布。从上到下，物种对模型的重要性依次递减；可认为这些重要性靠前的物种是组间差异的标志物种。
+                            图为蛋白质互作网络与表达量结合的网络图，图中的点为基因（对应的蛋白质），其中up表示上调基因，down表示下调基因
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -2328,33 +2516,41 @@ class TransPrintPreview extends React.Component {
                         usage）相比于可变剪接更直观。&gt;0.95的PPI作用对。当网络过大或过小时，可调节Score值。
                       </p>
 
-                      {/* {this.state.randomforest_table.length !== 0 && (
+                      {/* {this.state.exonDEXSeq_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">
-                            随机森林分析特征重要性表
-                          </div>
+                          <div className="table-titles">外显子差异分析表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.randomforest_columns}
-                              dataSource={this.state.randomforest_table}
+                              columns={this.state.exonDEXSeq_columns}
+                              dataSource={this.state.exonDEXSeq_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
                           <div className="table-tips-other">
-                            重要性排名前20位（默认值）的物种绝对丰度表，第一列为ASV/OTU的ID或分类单元名称，第二列至最后一列为相应物种在该分组方案各样本中的丰度。
+                            GeneID: 基因ID featureID：外显子位数
+                            exonBaseMean：平均表达量 dispersion：离差
+                            stat：统计量 pvalue：显著性p值 padj：BH矫正p值
+                            log2fold_*_*：组间差异倍数取log值
+                            genomicData.seqnames：在基因组上的位置
                           </div>
                         </div>
                       )} */}
-                      {/* <div className="image-details">
+                      <div className="image-details">
+                        {this.state.exonDEXSeq_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.randomforest_img.map(item => {
+                        {this.state.exonDEXSeq_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2373,12 +2569,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.randomforest_img.length !== 0 && (
+                        {this.state.exonDEXSeq_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中，柱状图横坐标为物种对于分类器模型的重要性打分值，纵坐标为ASV/OTU的ID（默认），或是在门、纲、目、科、属或种水平的分类单元名；热图展示了这些物种在各样本/各分组中的丰度分布。从上到下，物种对模型的重要性依次递减；可认为这些重要性靠前的物种是组间差异的标志物种。
+                            横坐标为平均表达量，纵坐标为log2FoldChange，红色为显著差异（padj&lt;0.05）结果
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2437,16 +2633,34 @@ class TransPrintPreview extends React.Component {
                         term ，从而确定差异基因行使的主要生物学功能。
                       </p>
 
-                      {/* <div className="image-details">
-                        {this.state.construction_img.length !== 0 && (
+                      {this.state.goEnrichment_table.length !== 0 && (
+                        <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                        )}
+                          <div className="table-titles">Go富集分析表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.goEnrichment_columns}
+                              dataSource={this.state.goEnrichment_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            GO.ID: GO编号 Catergory：GO Term所处的分类
+                            GO_Term：GO条目 Up/Down：富集到该GO条目的上/下调基因
+                            Total：富集到改GO条目的总基因数
+                            Pvalue：富集显著性P值 adjustPvalue：P值校正值
+                          </div>
+                        </div>
+                      )}
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.construction_img.map(item => {
+                        {this.state.goEnrichment_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2465,15 +2679,18 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.construction_img.length !== 0 && (
+                        {this.state.goEnrichment_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中X和Y轴分别代表相关阈值（r)和卡方检验值（P）。绿线表示卡方检验的临界值
-                            P = 0.001，红线表示卡方检验的临界值 P =
-                            0.01，蓝线表示卡方检验的临界值 P = 0.05。
-                            默认当P(r)大于临界值时，选择此时的r值作为构建关联网络的相关性阈值。
+                            柱状图：横坐标为GO Term，纵坐标为GO
+                            Term富集的-log10（p-value）
+                            <br />
+                            因子图：横坐标为rich factor（注释到GO
+                            Term的差异基因个数/注释到该GO
+                            Term的总基因数），纵坐标为GO
+                            Term，图中点的大小表示相应term中注释到的差异（上调或者下调，与分析时选择的基因集有关）基因数目，颜色的深浅表示显著性水平高低
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -2521,17 +2738,35 @@ class TransPrintPreview extends React.Component {
                         &lt;0.05），找出与整个基因组背景相比，差异基因显著富集的KEGG
                         pathway ，从而确定差异基因行使的主要生物学功能。
                       </p>
-
-                      {/* <div className="image-details">
-                        {this.state.network_plot_img.length !== 0 && (
+                      {this.state.keggEnrichment_table.length !== 0 && (
+                        <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                        )}
+                          <div className="table-titles">KEGG富集分析表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.keggEnrichment_columns}
+                              dataSource={this.state.keggEnrichment_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            PathwayID: KEGG Pathway编号 Pathway：Pathway描述
+                            level1/level2：Pathway在level1或level2水平的分类
+                            Up/Down：富集到该Pathway条目的上/下调基因
+                            Total：富集到改Pathway条目的总基因数
+                            Pvalue：富集显著性P值 adjustPvalue：P值校正值
+                          </div>
+                        </div>
+                      )}
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.network_plot_img.map(item => {
+                        {this.state.keggEnrichment_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2550,12 +2785,15 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.network_plot_img.length !== 0 && (
+                        {this.state.keggEnrichment_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            节点(node)代表样本中的ASV或OTU，节点大小与其丰度(以log2(CPM/n)为单位)呈正比例，默认以不同的颜色标识前10个节点最多的模块(module)；也可以选择按物种，按分组的组成比例来注释节点。节点间连线(edge)表示被连接的两个节点之间存在相关性。
+                            柱状图：横坐标为Pathway，纵坐标为Pathway富集的-log10（p-value）
+                            <br />
+                            因子图：横坐标为rich
+                            factor（注释到Pathway的差异基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的差异（上调或者下调，与分析时选择的基因集有关）基因数目，颜色的深浅表示显著性水平高低{" "}
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2630,8 +2868,33 @@ class TransPrintPreview extends React.Component {
                         />
                       </div>
 
-                      {/* <div className="image-details">
-                        {this.state.fun_pcoa_img.length !== 0 && (
+                      {this.state.newTranscript_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                          <div className="table-titles">新转录本分析表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.newTranscript_columns}
+                              dataSource={this.state.newTranscript_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            Transcript_id：新转录本
+                            Position：染色体[正负链]起始位置
+                            Reference_transcript_id：与新转录本在同一位点的已知转录本
+                            Class_code：新转录本与已知转录本的关系
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="image-details">
+                        {this.state.newTranscript_table.length === 0 && (
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
@@ -2639,7 +2902,7 @@ class TransPrintPreview extends React.Component {
                         )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.fun_pcoa_img.map(item => {
+                        {this.state.newTranscript_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2658,12 +2921,15 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.fun_pcoa_img.length !== 0 && (
+                        {this.state.newTranscript_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中每个点代表一个样本，不同颜色的点指示不同的样本(组)。坐标轴括号中的百分比代表了对应的坐标轴所能解释的样本差异数据(距离矩阵)的比例。此时建议做投影分析(不能直接看距离)，即两点在坐标轴上的投影距离越近，表明这两个样本在相应维度中的功能组成越相似。有的图中，我们提供了椭圆形虚线圈，其为95%置信椭圆(即该样本组100个样本中会有95个落在其中)。
+                            1. 饼图：图中每块区域为Class_code所占比例；
+                            <br />
+                            2.
+                            柱状图：横坐标为各个数据库，纵坐标为注释到的新转录本个数。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -2691,41 +2957,6 @@ class TransPrintPreview extends React.Component {
                       <p>
                         获得的功能单元，可以依据代谢通路数据库和一定的计算方法，获得代谢通路的丰度值。KEGG数据库、MetaCyc数据以及COG数据都是常用的数据库。
                       </p>
-
-                      {/* <div className="image-details">
-                        {this.state.path_stats_img.length !== 0 && (
-                          <div className="analysis-result">
-                            <span></span>
-                            分析结果:
-                          </div>
-                        )}
-                        <div className="image-tips"></div>
-                        <div className="image-title"></div>
-                        {this.state.path_stats_img.map(item => {
-                          return (
-                            <div className="image-contents" key={item}>
-                              <div
-                                className="delete-image"
-                                onClick={() => {
-                                  this.deleteClick(item);
-                                }}
-                              >
-                                <IconFont
-                                  icon="icon-delete"
-                                  style={icon_style}
-                                />
-                                删除
-                              </div>
-                              <img src={item} />
-                            </div>
-                          );
-                        })}
-                        {this.state.path_stats_img.length !== 0 && (
-                          <div className="image-tips image-tip1">
-                            图中，横坐标为功能通路/分类的丰度(单位为每百万KO/PWY/COG)或计数，纵坐标为KEGG/MetaCyc/COG第二分类层次的功能通路/分类，最右侧为该通路所属的第一层次通路/分类。这里展示的是所有已选样本的平均丰度或所有已选样本的计数。默认不展示MetaCyc的Superpathway。
-                          </div>
-                        )}
-                      </div> */}
                     </div>
                   </div>
 
@@ -2800,8 +3031,44 @@ class TransPrintPreview extends React.Component {
                       <div style={{ textAlign: "center", padding: "20px" }}>
                         <img src={introduce_fourth} alt="introduce_fourth" />
                       </div>
-                      {/* <div className="image-details">
-                        {this.state.path_comparison_img.length !== 0 && (
+
+                      {this.state.diffAS_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                          <div className="table-titles">差异可变剪切分析表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.diffAS_columns}
+                              dataSource={this.state.diffAS_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            EventID：差异可变剪切事件编号
+                            GeneID/GeneName：发生差异可变剪切事件的基因ID/基因名称
+                            Chr：染色体编号 Strand：正负链信息
+                            Novel：该事件是在结构注释文件中已存在的事件还是由测序数据预测到的事件
+                            LongES/LongEE：该事件中较长的外显子起始位点/终止位点
+                            ShortES/ShortEE：该事件中较短的外显子起始位点/终止位点
+                            FlankingES/FlankingEE：可变剪切位点下游的外显子的起始位点/终止位点
+                            IJC1/IJC2：分组 1/2 中属于包含可变剪切区域的转录本的
+                            reads 数目 SJC1/SJC2：分组 1/2
+                            中属于跳过可变剪切区域的转录本的 reads 数目
+                            IncFormLen/SkipFormLen：表示包含/跳过可变剪切区域的转录本的有效长度，即该转录本特有的
+                            reads 的无重复的碱基数目 PValue：P 值 FDR：FDR 值
+                            IncLevel1/IncLevel2：分组 1/2
+                            通过计算得到的可变剪切事件表达水平
+                            IncLevelDiff：两组的可变剪切事件表达水平的差异
+                          </div>
+                        </div>
+                      )}
+                      <div className="image-details">
+                        {this.state.diffAS_table.length === 0 && (
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
@@ -2809,7 +3076,7 @@ class TransPrintPreview extends React.Component {
                         )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.path_comparison_img.map(item => {
+                        {this.state.diffAS_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2828,13 +3095,16 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.path_comparison_img.length !== 0 && (
+                        {this.state.diffAS_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中横轴logFC(log2(fold
-                            change))的正值代表上调组组相对对照组组上调，负值为下调；纵坐标为不同的pathway/group标签；以不同颜色展示显著性程度。
+                            KnownEventDiff是已知转录本发生可变剪切
+                            KnownEventNoDiff是已知转录本未发生可变剪切
+                            NovelEventDiff是新转录本发生可变剪切
+                            NovelEventNoDiff是新转录本未发生可变剪切
+                            横坐标展示rMATS识别的5种可变剪切形式，纵坐标为转录本数量
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2881,34 +3151,35 @@ class TransPrintPreview extends React.Component {
                       <p>2）覆盖该位点的Reads 数目&gt;8；</p>
                       <p>3）支持突变位点的Reads 数目&gt;2；</p>
                       <p>4）SNP位点的p-value &lt;0.01。</p>
-                      {/* {this.state.taxa_stats_table.length !== 0 && (
+                      {this.state.SNP_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">
-                            各水平微生物分类单元数统计表
-                          </div>
+                          <div className="table-titles">SNP统计表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.taxa_stats_columns}
-                              dataSource={this.state.taxa_stats_table}
+                              columns={this.state.SNP_columns}
+                              dataSource={this.state.SNP_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
                           <div className="table-tips-other">
-                            第一列代表该分组方案各样本/各分组/整体的名称，第二列至第八列为域、门、纲、目、科、属、种含有的分类单元数(具体列数视分类水平参数的选择情况而定)。
+                            CHROM：SNP位点所在染色体
+                            POS：SNP位点在染色体上的位置
+                            REF/ALT：参考序列在该位点的基因型/突变基因型
+                            样品名下的列：支持各基因型的 Reads 数目
                           </div>
                         </div>
-                      )} */}
+                      )}
 
-                      {/* <div className="image-details">
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.taxa_stats_img.map(item => {
+                        {this.state.SNP_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2927,12 +3198,20 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.taxa_stats_img.length !== 0 && (
+                        {this.state.SNP_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标代表各样本/各分组/整体，纵坐标代表域至所选的最高分类水平（通过分类水平参数选择）的各分类水平各自含有的分类单元数。不同的分类水平由不同颜色标识，柱子高度对应分类单元数量。
+                            Homo（homozygous - variant）
+                            表示纯合子变异体，即这一位点的等位基因都突变了，并且突变相同，Hete（heterozygous
+                            -
+                            variant）表示杂合子变异体，即这一位点的等位基因至少有一个突变了，且突变后等位基因不同。
+                            <br />
+                            frameshift substitution：移码替换；nonframeshift
+                            substitution：非移码替换；nonsynonymous
+                            SNV：非同义单核苷酸突变；stopgain：终止密码子增加；stoploss：终止密码子减少；synonymous
+                            SNV：同义单核苷酸突变；unknown：未知类型。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -2970,16 +3249,34 @@ class TransPrintPreview extends React.Component {
                       <p>3）支持突变位点的Reads 数目&gt;2；</p>
                       <p>4）InDel位点的p-value &lt; 0.01。</p>
 
-                      {/* <div className="image-details">
-                        {this.state.taxa_composition_img.length !== 0 && (
+                      {this.state.InDel_table.length !== 0 && (
+                        <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                        )}
+                          <div className="table-titles">InDel统计表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.InDel_columns}
+                              dataSource={this.state.InDel_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            CHROM：SNP位点所在染色体
+                            POS：SNP位点在染色体上的位置
+                            REF/ALT：参考序列在该位点的基因型/突变基因型
+                            样品名下的列：支持各基因型的 Reads 数目
+                          </div>
+                        </div>
+                      )}
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.taxa_composition_img.map(item => {
+                        {this.state.InDel_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -2998,12 +3295,13 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.taxa_composition_img.length !== 0 && (
+                        {this.state.InDel_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中横坐标为该分组方案各样本/各分组/整体的名称，纵坐标为特定分类水平下各分类单元的相对丰度。
+                            Homo（homozygous-variant）
+                            表示纯合子变异体，即这一位点的等位基因都突变了，并且突变相同，Hete（heterozygous-variant）表示杂合子变异体，即这一位点的等位基因至少有一个突变了，且突变后等位基因不同。{" "}
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -3033,16 +3331,30 @@ class TransPrintPreview extends React.Component {
                         在几种功能元件上的分布进行统计。
                       </p>
 
-                      {/* <div className="image-details">
-                        {this.state.taxa_tree_img.length !== 0 && (
+                      {this.state.annovar_table.length !== 0 && (
+                        <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                        )}
+                          <div className="table-titles">Annovar注释表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.annovar_columns}
+                              dataSource={this.state.annovar_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other"></div>
+                        </div>
+                      )}
+
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.taxa_tree_img.map(item => {
+                        {this.state.annovar_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -3061,12 +3373,13 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.taxa_tree_img.length !== 0 && (
+                        {this.state.annovar_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中，最大的圈代表门水平，逐渐缩小的圈按照梯度依次代表纲，目，科，属，种（具体依据“最高分类学水平”参数的选择情况而定），默认使用不同的颜色对不同分类学水平加以区分。最内层的圆点代表了丰度前100（默认值）的ASV或OTU，其大小（面积）与该ASV或OTU的丰度成正比。因此，也可以通过圈内原点的面积来指示该圈所对应的分类单元的丰度。当选择着色方式为group时（默认），每个ASV或OTU圆点又显示为一个饼图，展示了该ASV或OTU在各分组中的组成比例，扇形面积越大，表明该分类单元在对应分组中的丰度越高。当选择着色方式为“phylum”等分类水平时，每个圆点则以该ASV或OTU在该分类水平的具体分类学归属进行颜色填充。
+                            横坐标为 SNP/InDel
+                            注释的区域，纵坐标为注释到不同区域的 SNP/InDel 数目
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -3095,17 +3408,30 @@ class TransPrintPreview extends React.Component {
                         cSNP 是指在编码区出现的SNP，这些SNP
                         直接影响到氨基酸密码子。cSNP包括转换和颠换两种。SNP转换：嘧啶变成嘧啶或嘌呤变成嘌呤，即A、G互换，T、C互换。SNP颠换：嘧啶突变成嘌呤或者相反，即A、T互换，A、C互换，G、T互换，G、C互换。对各类转换/颠换的数目分别进行统计；
                       </p>
-
-                      {/* <div className="image-details">
-                        {this.state.phylogenetic_tree_img.length !== 0 && (
+                      {this.state.variantionStat_table.length !== 0 && (
+                        <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                        )}
+                          <div className="table-titles">突变类型统计表</div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.variantionStat_columns}
+                              dataSource={this.state.variantionStat_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other"></div>
+                        </div>
+                      )}
+
+                      <div className="image-details">
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.phylogenetic_tree_img.map(item => {
+                        {this.state.variantionStat_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -3124,19 +3450,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.phylogenetic_tree_img.length !== 0 && (
+                        {this.state.variantionStat_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            进化树图默认以平铺形式展示，但也可通过改变图表类型选择环形图展示。不管是平铺图还是环形图，图形的元素主要包括：1)
-                            进化树图，固定绘制，默认按照选定的分类学水平对ASV特征序列或OTU代表序列（图中的tips）及其其相连的branches进行着色，还可按照需求选择特定的物种进行标记；2)
-                            丰度热图，可选绘制，可按组或按样本绘制；3)
-                            差异热图，可选绘制，展示各tip物种丰度最高的组，并检验该分组与余下样本相比的差异显著性，使用wilcoxon秩和检验，取FDR校正的p值&lt;0.05为显著；4)
-                            柱状图，可选绘制，高度展示各tip的总丰度，其颜色可按照选定的分类学水平进行着色，也可按照丰度进行着色。FDR校正即为“BH”多重检验校正(Benjamini,
-                            Y. and Hochberg, Y, 1995)。
-                            <br />
-                            注意，当样本数过多时，会导致丰度热图非常庞大，此时建议按组进行丰度热图的绘制或不绘制。
+                            横坐标为突变类型，纵坐标为突变类型数目。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -3172,34 +3491,39 @@ class TransPrintPreview extends React.Component {
                         DataBase）数据库比较，从而预测得到转录因子以及转录因子所属的家族信息。
                       </p>
 
-                      {/* {this.state.taxa_stats_table.length !== 0 && (
+                      {this.state.tfDistribution_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">
-                            各水平微生物分类单元数统计表
-                          </div>
+                          <div className="table-titles">转录因子家族分布表</div>
                           <div className="table-bodys">
                             <Table
-                              columns={this.state.taxa_stats_columns}
-                              dataSource={this.state.taxa_stats_table}
+                              columns={this.state.tfDistribution_columns}
+                              dataSource={this.state.tfDistribution_table}
                               bordered
                               pagination={false}
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
                           <div className="table-tips-other">
-                            第一列代表该分组方案各样本/各分组/整体的名称，第二列至第八列为域、门、纲、目、科、属、种含有的分类单元数(具体列数视分类水平参数的选择情况而定)。
+                            GeneID：基因ID Symbol：基因名称
+                            Family：基因所属的转录因子家族 Description：基因描述
                           </div>
                         </div>
-                      )} */}
+                      )}
 
-                      {/* <div className="image-details">
+                      <div className="image-details">
+                        {this.state.tfDistribution_table.length === 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.taxa_stats_img.map(item => {
+                        {this.state.tfDistribution_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -3218,12 +3542,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.taxa_stats_img.length !== 0 && (
+                        {this.state.tfDistribution_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标代表各样本/各分组/整体，纵坐标代表域至所选的最高分类水平（通过分类水平参数选择）的各分类水平各自含有的分类单元数。不同的分类水平由不同颜色标识，柱子高度对应分类单元数量。
+                            横坐标为不同转录因子家族，纵坐标为落到该转录因子家族的基因数目。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
 
@@ -3251,8 +3575,33 @@ class TransPrintPreview extends React.Component {
                       <p>
                         对预测为转录因子的差异表达基因进行统计，根据转录因子所属家族信息，对比较组中各转录因子家族包含的差异表达转录因子数目进行柱状图展示。
                       </p>
-                      {/* <div className="image-details">
-                        {this.state.taxa_composition_img.length !== 0 && (
+                      {this.state.diffExpTf_table.length !== 0 && (
+                        <div className="table-details">
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                          <div className="table-titles">
+                            差异表达转录因子分布表
+                          </div>
+                          <div className="table-bodys">
+                            <Table
+                              columns={this.state.diffExpTf_columns}
+                              dataSource={this.state.diffExpTf_table}
+                              bordered
+                              pagination={false}
+                              rowKey={(record, index) => `tableKey${index}`}
+                            />
+                          </div>
+                          <div className="table-tips-other">
+                            GeneID：基因ID Symbol：基因名称
+                            Family：基因所属的转录因子家族 Description：基因描述
+                            Regulation：上下调信息
+                          </div>
+                        </div>
+                      )}
+                      <div className="image-details">
+                        {this.state.diffExpTf_table.length === 0 && (
                           <div className="analysis-result">
                             <span></span>
                             分析结果:
@@ -3260,7 +3609,7 @@ class TransPrintPreview extends React.Component {
                         )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
-                        {this.state.taxa_composition_img.map(item => {
+                        {this.state.diffExpTf_img.map(item => {
                           return (
                             <div className="image-contents" key={item}>
                               <div
@@ -3279,12 +3628,12 @@ class TransPrintPreview extends React.Component {
                             </div>
                           );
                         })}
-                        {this.state.taxa_composition_img.length !== 0 && (
+                        {this.state.diffExpTf_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            图中横坐标为该分组方案各样本/各分组/整体的名称，纵坐标为特定分类水平下各分类单元的相对丰度。
+                            横坐标为不同转录因子家族，纵坐标为落到该转录因子家族的差异基因数目。
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   </div>
                 </div>

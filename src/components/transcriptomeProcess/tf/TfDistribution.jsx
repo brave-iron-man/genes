@@ -34,6 +34,10 @@ import {
   dataReorganization
 } from "../../../utils/tableMethods";
 import { handleFetchPostJson } from "../../../request/request";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/transcriptome";
 Highcharts3D(Highcharts);
 Exporting(Highcharts);
@@ -128,7 +132,7 @@ const yAxisSet = {
   y_text_color: "#666666"
 };
 
-const long_chapter = "9_tf/7.9.1_tfDistribution";
+const long_chapter = "9_tf/9.1_tfDistribution";
 const chapter = "tfDistribution";
 class TfDistribution extends Component {
   constructor(props) {
@@ -212,7 +216,7 @@ class TfDistribution extends Component {
   // 绘图方法柱状图
   highchartsBarFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, barData } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -295,7 +299,7 @@ class TfDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -307,7 +311,7 @@ class TfDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function() {
+        formatter: function () {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -795,6 +799,34 @@ class TfDistribution extends Component {
     );
   };
 
+  storageButton = () => {
+    const svg = document.querySelector(".highcharts-root");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    const params = {
+      project_info: {
+        project_id: this.project_id,
+        record_id: "origin",
+        chapter: long_chapter
+      },
+      analysis_type: "trans",
+      args_info: {
+        source: xml,
+        prefix: "tfDistribution",
+        size: [width, height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -818,6 +850,11 @@ class TfDistribution extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={

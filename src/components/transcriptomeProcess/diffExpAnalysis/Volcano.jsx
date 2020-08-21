@@ -986,6 +986,7 @@ class Volcano extends Component {
         record_id: recordValue,
         chapter: long_chapter
       },
+      analysis_type: "trans",
       args_info: {
         source: xml,
         prefix: this.state.selectValue == "first-image" ? "火山图" : "MA图",
