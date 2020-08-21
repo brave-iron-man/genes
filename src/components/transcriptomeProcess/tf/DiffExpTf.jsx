@@ -1,7 +1,7 @@
 import $ from "jquery";
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
-import Highcharts from "highcharts";
+import Highcharts, { chart } from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
@@ -28,7 +28,8 @@ import {
   SelectIconColumnComponent,
   SelectOwnComponent,
   AlternativeScheme,
-  InputAddonComponent
+  InputAddonComponent,
+  ChartSwitch
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -45,28 +46,7 @@ Exporting(Highcharts);
 Highcharts3D(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const flatArr = [
-  {
-    name: "A3SS",
-    type: "A3SSTable"
-  },
-  {
-    name: "A5SS",
-    type: "A5SSTable"
-  },
-  {
-    name: "MXE",
-    type: "MXETable"
-  },
-  {
-    name: "RI",
-    type: "RITable"
-  },
-  {
-    name: "SE",
-    type: "SETable"
-  }
-];
+
 const exportArr = [
   {
     value: "下载 png",
@@ -110,25 +90,126 @@ const legendPos = {
 
 const iconSelectedArr = [
   {
-    icon: "icon-single_horizontal_histogram",
-    iconActive: "icon-single_histogram",
-    name: "垂直柱状图"
+    icon: "icon-g_histogram",
+    iconActive: "icon-histogram",
+    name: "多个垂直柱状图",
+    title: "多个垂直柱状图",
+    selected: true
   },
   {
-    icon: "icon-g_single_horizontal_histogram",
-    iconActive: "icon-g_single_histogram",
-    name: "水平柱状图"
+    icon: "icon-g_accumulation",
+    iconActive: "icon-accumulation",
+    name: "垂直堆积柱状图",
+    title: "垂直堆积柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_percentage",
+    iconActive: "icon-percentage",
+    name: "垂直百分比堆积图",
+    title: "垂直百分比堆积图",
+    selected: false
+  },
+  {
+    icon: "icon-g_cluster",
+    iconActive: "icon-cluster",
+    name: "多个水平柱状图",
+    title: "多个水平柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_percentage_accumulation",
+    iconActive: "icon-percentage_accumulation",
+    name: "水平堆积柱状图",
+    title: "水平堆积柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_strip",
+    iconActive: "icon-strip",
+    name: "水平百分比堆积图",
+    title: "水平百分比堆积图",
+    selected: false
+  },
+  {
+    icon: "icon-g_three_clusters",
+    iconActive: "icon-three_clusters",
+    name: "3D柱状图",
+    title: "3D柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_sacked_cluster",
+    iconActive: "icon-sacked_cluster",
+    name: "3D堆积柱状图",
+    title: "3D堆积柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_hundred",
+    iconActive: "icon-hundred",
+    name: "3D百分比堆积图",
+    title: "3D百分比堆积图",
+    selected: false
+  }
+];
+const plotStyle = [
+  {
+    inverted: false,
+    enabled: false,
+    stacking: null
+  },
+  {
+    inverted: false,
+    enabled: false,
+    stacking: "normal"
+  },
+  {
+    inverted: false,
+    enabled: false,
+    stacking: "percent"
+  },
+  {
+    inverted: true,
+    enabled: false,
+    stacking: null
+  },
+  {
+    inverted: true,
+    enabled: false,
+    stacking: "normal"
+  },
+  {
+    inverted: true,
+    enabled: false,
+    stacking: "percent"
+  },
+  {
+    inverted: false,
+    enabled: true,
+    stacking: null
+  },
+  {
+    inverted: false,
+    enabled: true,
+    stacking: "normal"
+  },
+  {
+    inverted: false,
+    enabled: true,
+    stacking: "percent"
   }
 ];
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 const chartSet = {
   color_name: "first_color",
-  option3d: false,
-  inverted: false,
-  legendEnable: true,
-  label: true,
+  index: 0,
+  // option3d: false,
+  // inverted: false,
+  // legendEnable: true,
+  // label: true,
   bar_padding: 0.1,
-  selected: [true, false],
+  // selected: [true, false],
   checkedArr: [
     {
       txt: "添加网络线",
@@ -180,12 +261,14 @@ const legendSet = {
 
 const long_chapter = "9_tf/9.2_diffExpTf";
 const chapter = "diffExpTf";
+
 class InDel extends Component {
   constructor(props) {
     super(props);
     this.state = {
       chartSet: {
-        ...JSON.parse(JSON.stringify(chartSet))
+        ...JSON.parse(JSON.stringify(chartSet)),
+        iconSelectedArr: JSON.parse(JSON.stringify(iconSelectedArr))
       },
       themeSet: {
         ...themeSet
@@ -202,17 +285,6 @@ class InDel extends Component {
 
       categories: [],
       plotData: [],
-      // categories: ["S1", "S2", "S3", "S4", "S5"],
-      // plotData: [
-      //   {
-      //     name: "Hete",
-      //     data: [321, 348, 321, 348, 335]
-      //   },
-      //   {
-      //     name: "Homo",
-      //     data: [321, 348, 321, 348, 335]
-      //   }
-      // ],
       compareArr: [],
       record_list: [],
       record: "",
@@ -309,6 +381,27 @@ class InDel extends Component {
 
   // 获取数据
   diffTfRecord = (params, type) => {
+    let stateObj =
+      type === "origin"
+        ? {}
+        : {
+            chartSet: {
+              ...JSON.parse(JSON.stringify(chartSet)),
+              iconSelectedArr: JSON.parse(JSON.stringify(iconSelectedArr))
+            },
+            themeSet: {
+              ...themeSet
+            },
+            xAxisSet: {
+              ...xAxisSet
+            },
+            yAxisSet: {
+              ...yAxisSet
+            },
+            legendSet: {
+              ...legendSet
+            }
+          };
     handleFetchPostJson(api.diff_tf_record, params)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -327,6 +420,7 @@ class InDel extends Component {
           ];
           this.setState(
             {
+              ...stateObj,
               categories: data.res.json_data[params.compare_group].categories,
               plotData: data.res.json_data[params.compare_group].value,
               compare_group: params.compare_group,
@@ -462,7 +556,14 @@ class InDel extends Component {
     this.chartInstance = Highcharts.chart("highcharts-bar", {
       chart: {
         type: "column",
-        inverted: chartSet.inverted
+        inverted: plotStyle[chartSet.index].inverted,
+        options3d: {
+          enabled: plotStyle[chartSet.index].enabled,
+          alpha: 10,
+          beta: 25,
+          depth: 70
+        }
+        // inverted: chartSet.inverted
       },
       colors: valueArr[chartSet.color_name],
       credits: {
@@ -567,6 +668,9 @@ class InDel extends Component {
       //   }
       // },
       plotOptions: {
+        column: {
+          stacking: plotStyle[chartSet.index].stacking
+        },
         series: {
           pointPadding: chartSet.bar_padding,
           groupPadding: 0,
@@ -593,10 +697,11 @@ class InDel extends Component {
   };
 
   selectListChange = value => {
-    const { plotDataObj, recordValue } = this.state;
+    const { recordValue } = this.state;
     this.setState({
       chartSet: {
-        ...JSON.parse(JSON.stringify(chartSet))
+        ...JSON.parse(JSON.stringify(chartSet)),
+        iconSelectedArr: JSON.parse(JSON.stringify(iconSelectedArr))
       },
       themeSet: {
         ...themeSet
@@ -610,8 +715,6 @@ class InDel extends Component {
       legendSet: {
         ...legendSet
       }
-      // compare_group: value,
-      // plotData: plotDataObj[value].
     });
 
     let params =
@@ -620,11 +723,14 @@ class InDel extends Component {
         : {
             record: recordValue
           };
-    this.diffTfRecord({
-      project_id: this.project_id,
-      compare_group: value,
-      ...params
-    });
+    this.diffTfRecord(
+      {
+        project_id: this.project_id,
+        compare_group: value,
+        ...params
+      },
+      "compare"
+    );
   };
 
   searchChangeDebounce = debounce(value => {
@@ -835,23 +941,23 @@ class InDel extends Component {
   };
 
   // 图表类型
-  selectClick = index => {
+  selectClick = (index, obj) => {
     let { chartSet, plotData } = this.state;
-    for (let i = 0; i < chartSet.selected.length; i++) {
-      chartSet.selected[i] = false;
-    }
-    chartSet.selected[index] = true;
-    chartSet.inverted = index ? true : false;
-    this.setState({
-      chartSet
+    chartSet.iconSelectedArr.forEach((item, i) => {
+      chartSet.iconSelectedArr[i].selected = false;
     });
-    if (plotData.length) {
-      this.chartInstance.update({
-        chart: {
-          inverted: chartSet.inverted
+    chartSet.iconSelectedArr[index].selected = true;
+    chartSet.index = index;
+    this.setState(
+      {
+        chartSet
+      },
+      () => {
+        if (plotData.length) {
+          this.highchartsFn();
         }
-      });
-    }
+      }
+    );
   };
 
   // 图表样式
@@ -1287,7 +1393,7 @@ class InDel extends Component {
                     overflow: "auto"
                   }}
                 >
-                  <div style={{ marginBottom: 20, position: "relative" }}>
+                  <div style={{ position: "relative" }}>
                     <AnalysisRecordComponent
                       {...{
                         refresh: true,
@@ -1314,8 +1420,9 @@ class InDel extends Component {
                     id="highcharts-bar"
                     style={{
                       width: "auto",
-                      height: "calc(100% - 52px)",
-                      paddingBottom: 20
+                      height: "calc(100% - 33px)",
+                      paddingTop: 20
+                      // paddingBottom: 20
                     }}
                   ></div>
                 </div>
@@ -1488,7 +1595,7 @@ class InDel extends Component {
                               )
                             }
                           />
-                          <div className="form-details">
+                          {/* <div className="form-details">
                             <span
                               className="form-label"
                               style={{ verticalAlign: "super" }}
@@ -1502,7 +1609,13 @@ class InDel extends Component {
                                 iconSelectedArr={iconSelectedArr}
                               />
                             </div>
-                          </div>
+                          </div> */}
+                          <ChartSwitch
+                            labelName="图表类型"
+                            chartArr={chartSet.iconSelectedArr}
+                            chartChange={this.selectClick}
+                            chartContainer={{ marginTop: 15 }}
+                          />
                           <MultiCheckboxComponent
                             labelName="图表样式"
                             checkedArr={chartSet.checkedArr}

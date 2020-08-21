@@ -312,7 +312,7 @@ class PCA extends Component {
       reSet: false,
       loading: false,
       runBool: false,
-      refresh: false,
+      // refresh: false,
 
       symbolObj: {},
       nameObj: {},
@@ -2695,9 +2695,9 @@ class PCA extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
-          this.setState({
-            refresh: res.data.is_async ? true : false
-          });
+          // this.setState({
+          //   refresh: res.data.is_async ? true : false
+          // });
           if (!res.data.is_async) {
             this.setState({
               recordValue: res.data.rnumber
@@ -3107,7 +3107,7 @@ class PCA extends Component {
       runBool,
       isFold,
       topN,
-      refresh,
+      // refresh,
       groupcheckedArr,
       indeterminate,
       checkedAll,
@@ -3214,7 +3214,7 @@ class PCA extends Component {
                         newPlan,
                         recordValue,
                         exportArr,
-                        refresh,
+                        refresh: true,
                         chapter: delChapter,
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
@@ -3234,7 +3234,8 @@ class PCA extends Component {
                         style={{
                           position: "absolute",
                           top: 0,
-                          right: refresh ? 106 : 43,
+                          right: 106,
+                          // right: refresh ? 106 : 43,
                           borderRadius: 2,
                           background: "rgb(240, 240, 240)",
                           display: "flex",

@@ -64,7 +64,8 @@ const exportArr = [
 const chartSet = {
   color_name: "first_color",
   inverted: false,
-  selected: [true, false],
+  option3dBar: false,
+  selected: [true, false, false, false],
   checkedArr: [
     {
       txt: "添加网络线",
@@ -117,6 +118,16 @@ const iconSelectedArr = [
     icon: "icon-g_single_horizontal_histogram",
     iconActive: "icon-g_single_histogram",
     name: "水平柱状图"
+  },
+  {
+    icon: "icon-g_s_histogram",
+    iconActive: "icon-s_histogram",
+    name: "3D垂直柱状图"
+  },
+  {
+    icon: "icon-G_vertical_column_chart",
+    iconActive: "icon-Vertical_column_chart",
+    name: "3D垂水平柱状图"
   }
 ];
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
@@ -229,7 +240,7 @@ class Annovar extends Component {
       barData,
       pieData
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -247,7 +258,13 @@ class Annovar extends Component {
     };
     this.chartInstance = Highcharts.chart("highcharts-mixture", {
       chart: {
-        inverted: chartSet.inverted
+        inverted: chartSet.inverted,
+        options3d: {
+          enabled: chartSet.option3dBar,
+          alpha: 10,
+          beta: 25,
+          depth: 70
+        }
       },
       credits: {
         enabled: false
@@ -306,7 +323,7 @@ class Annovar extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -327,6 +344,9 @@ class Annovar extends Component {
       //   }
       // },
       plotOptions: {
+        column: {
+          depth: 25
+        },
         series: {
           pointPadding: chartSet.bar_padding,
           groupPadding: 0,
@@ -524,16 +544,28 @@ class Annovar extends Component {
       chartSet.selected[i] = false;
     }
     chartSet.selected[index] = true;
-    chartSet.inverted = index ? true : false;
-    this.setState({
-      chartSet
-    });
-    if (!barData.length) return;
-    this.chartInstance.update({
-      chart: {
-        inverted: index ? true : false
+    if (index === 1) {
+      chartSet.inverted = true;
+      chartSet.option3dBar = false;
+    } else if (index === 2) {
+      chartSet.inverted = false;
+      chartSet.option3dBar = true;
+    } else if (index === 3) {
+      chartSet.inverted = true;
+      chartSet.option3dBar = true;
+    } else {
+      chartSet.inverted = false;
+      chartSet.option3dBar = false;
+    }
+    this.setState(
+      {
+        chartSet
+      },
+      () => {
+        if (!barData.length) return;
+        this.highchartsFn();
       }
-    });
+    );
   };
 
   // 图表样式

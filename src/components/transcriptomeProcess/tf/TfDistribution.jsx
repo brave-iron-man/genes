@@ -135,7 +135,7 @@ class TfDistribution extends Component {
     super(props);
     this.state = {
       chartSet: {
-        ...chartSet
+        ...JSON.parse(JSON.stringify(chartSet))
       },
       themeSet: {
         ...themeSet

@@ -2719,6 +2719,79 @@ class CheckedGroup extends Component {
     );
   }
 }
+
+class ChartSwitch extends Component {
+  render() {
+    const {
+      chartContainer,
+      chartWrap,
+      chartArr,
+      chartChange,
+      labelName,
+      labelNameStyle
+    } = this.props;
+    return (
+      <div style={{ display: "flex", ...chartContainer }}>
+        <span
+          style={{
+            whiteSpace: "nowrap",
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            fontFamily: "PingFang",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            marginLeft: 33,
+            ...chartWrap
+          }}
+        >
+          {chartArr.map((item, index) => (
+            <Popover
+              key={item.title}
+              content={item.title}
+              placement="bottom"
+              overlayClassName="chart-switch-popover"
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  width: 40,
+                  height: 40,
+                  marginRight: 15,
+                  marginBottom: 10,
+                  cursor: "pointer",
+                  ...item.style
+                }}
+                onClick={() => chartChange(index, item)}
+              >
+                {item.type === "simple" ? (
+                  <IconFont
+                    style={{ fontSize: 35, ...item.simpleStyle }}
+                    icon={item.selected ? item.iconActive : item.icon}
+                  />
+                ) : (
+                  <IconFontSymbol
+                    style={{ fontSize: 35, ...item.complexStyle }}
+                    icon={item.selected ? item.iconActive : item.icon}
+                  />
+                )}
+              </div>
+            </Popover>
+          ))}
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -2755,5 +2828,6 @@ export {
   SlideSwitch,
   DownloadBtn,
   ShowGroupName,
-  CheckedGroup
+  CheckedGroup,
+  ChartSwitch
 };

@@ -25,7 +25,8 @@ import {
   valueArr,
   RadioWordwrap,
   SelectIconColumnComponent,
-  DownloadBtn
+  DownloadBtn,
+  ChartSwitch
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -85,14 +86,67 @@ const legendPos = {
 };
 const iconSelectedArrMul = [
   {
-    icon: "icon-single_horizontal_histogram",
-    iconActive: "icon-single_histogram",
-    name: "垂直柱状图"
+    icon: "icon-g_histogram",
+    iconActive: "icon-histogram",
+    name: "多个垂直柱状图",
+    title: "多个垂直柱状图",
+    selected: true
   },
   {
-    icon: "icon-g_single_horizontal_histogram",
-    iconActive: "icon-g_single_histogram",
-    name: "水平柱状图"
+    icon: "icon-g_accumulation",
+    iconActive: "icon-accumulation",
+    name: "垂直堆积柱状图",
+    title: "垂直堆积柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_percentage",
+    iconActive: "icon-percentage",
+    name: "垂直百分比堆积图",
+    title: "垂直百分比堆积图",
+    selected: false
+  },
+  {
+    icon: "icon-g_cluster",
+    iconActive: "icon-cluster",
+    name: "多个水平柱状图",
+    title: "多个水平柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_percentage_accumulation",
+    iconActive: "icon-percentage_accumulation",
+    name: "水平堆积柱状图",
+    title: "水平堆积柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_strip",
+    iconActive: "icon-strip",
+    name: "水平百分比堆积图",
+    title: "水平百分比堆积图",
+    selected: false
+  },
+  {
+    icon: "icon-g_three_clusters",
+    iconActive: "icon-three_clusters",
+    name: "3D柱状图",
+    title: "3D柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_sacked_cluster",
+    iconActive: "icon-sacked_cluster",
+    name: "3D堆积柱状图",
+    title: "3D堆积柱状图",
+    selected: false
+  },
+  {
+    icon: "icon-g_hundred",
+    iconActive: "icon-hundred",
+    name: "3D百分比堆积图",
+    title: "3D百分比堆积图",
+    selected: false
   }
 ];
 const iconSelectedArr = [
@@ -105,8 +159,67 @@ const iconSelectedArr = [
     icon: "icon-g_single_horizontal_histogram",
     iconActive: "icon-g_single_histogram",
     name: "水平柱状图"
+  },
+  {
+    icon: "icon-g_s_histogram",
+    iconActive: "icon-s_histogram",
+    name: "3D垂直柱状图"
+  },
+  {
+    icon: "icon-G_vertical_column_chart",
+    iconActive: "icon-Vertical_column_chart",
+    name: "3D垂水平柱状图"
   }
 ];
+
+const plotStyle = [
+  {
+    inverted: false,
+    enabled: false,
+    stacking: null
+  },
+  {
+    inverted: false,
+    enabled: false,
+    stacking: "normal"
+  },
+  {
+    inverted: false,
+    enabled: false,
+    stacking: "percent"
+  },
+  {
+    inverted: true,
+    enabled: false,
+    stacking: null
+  },
+  {
+    inverted: true,
+    enabled: false,
+    stacking: "normal"
+  },
+  {
+    inverted: true,
+    enabled: false,
+    stacking: "percent"
+  },
+  {
+    inverted: false,
+    enabled: true,
+    stacking: null
+  },
+  {
+    inverted: false,
+    enabled: true,
+    stacking: "normal"
+  },
+  {
+    inverted: false,
+    enabled: true,
+    stacking: "percent"
+  }
+];
+
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 
 // 转换数据
@@ -180,17 +293,18 @@ const plotDataObj = {
 const chartSet = {
   color_name: "first_color",
   chartBg: "#1890ff",
-  option3dMul: false,
+  // option3dMul: false,
   option3d: false,
-  invertedMul: false,
+  // invertedMul: false,
   inverted: false,
-  legendEnable: true,
-  labelMul: true,
+  // legendEnable: true,
+  // labelMul: true,
   label: true,
+  index: 0,
   bar_paddingMul: 0.1,
   bar_padding: 0.1,
-  selectedMul: [true, false],
-  selected: [true, false],
+  // selectedMul: [true, false],
+  selected: [true, false, false, false],
   checkedArrMul: [
     {
       txt: "添加网络线",
@@ -277,7 +391,8 @@ class Transcript extends Component {
     super(props);
     this.state = {
       chartSet: {
-        ...JSON.parse(JSON.stringify(chartSet))
+        ...JSON.parse(JSON.stringify(chartSet)),
+        iconSelectedArrMul: JSON.parse(JSON.stringify(iconSelectedArrMul))
       },
       themeSet: {
         ...themeSet
@@ -377,7 +492,12 @@ class Transcript extends Component {
                 reSet: false
               });
               this.highchartsMulFn();
-              // this.highchartsFn();
+              if (
+                this.state.activeTab === "secondTab" &&
+                !$("#highcharts-bar svg").length
+              ) {
+                this.highchartsFn();
+              }
             }
           );
         } else {
@@ -397,7 +517,7 @@ class Transcript extends Component {
       categories,
       plotDataMul
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -416,7 +536,14 @@ class Transcript extends Component {
     this.chartInstanceMul = Highcharts.chart("highcharts-mulBar", {
       chart: {
         type: "column",
-        inverted: chartSet.invertedMul
+        // inverted: chartSet.invertedMul,
+        inverted: plotStyle[chartSet.index].inverted,
+        options3d: {
+          enabled: plotStyle[chartSet.index].enabled,
+          alpha: 10,
+          beta: 25,
+          depth: 70
+        }
       },
       colors: valueArr[chartSet.color_name],
       credits: {
@@ -500,7 +627,7 @@ class Transcript extends Component {
             fontSize: yAxisSet.y_mul_text_size + "px",
             fontFamily: yAxisSet.y_mul_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -521,6 +648,9 @@ class Transcript extends Component {
       //   }
       // },
       plotOptions: {
+        column: {
+          stacking: plotStyle[chartSet.index].stacking
+        },
         series: {
           pointPadding: chartSet.bar_paddingMul,
           groupPadding: 0,
@@ -555,7 +685,7 @@ class Transcript extends Component {
       plotData,
       sampleObj
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -574,7 +704,13 @@ class Transcript extends Component {
     this.chartInstance = Highcharts.chart("highcharts-bar", {
       chart: {
         type: "column",
-        inverted: chartSet.inverted
+        inverted: chartSet.inverted,
+        options3d: {
+          enabled: chartSet.option3d,
+          alpha: 10,
+          beta: 25,
+          depth: 70
+        }
       },
       credits: {
         enabled: false
@@ -632,7 +768,7 @@ class Transcript extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -644,7 +780,7 @@ class Transcript extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
         <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
         <br />
@@ -653,6 +789,9 @@ class Transcript extends Component {
         }
       },
       plotOptions: {
+        column: {
+          depth: 25
+        },
         series: {
           color: chartSet.chartBg,
           pointPadding: chartSet.bar_padding,
@@ -663,7 +802,7 @@ class Transcript extends Component {
               fontSize: "12px",
               fontWeight: "normal"
             },
-            formatter: function () {
+            formatter: function() {
               return `<span> 
            ${chartSet.checkedArr[1].checked ? this.y : ""}
             <br/>
@@ -919,37 +1058,54 @@ class Transcript extends Component {
   };
 
   // 图表类型
-  selectClick = index => {
-    let { chartSet, plotDataMul, plotData, activeTab } = this.state;
-    if (activeTab === "firstTab") {
-      for (let i = 0; i < chartSet.selectedMul.length; i++) {
-        chartSet.selectedMul[i] = false;
-      }
-      chartSet.selectedMul[index] = true;
-      chartSet.invertedMul = index ? true : false;
-    } else {
-      for (let i = 0; i < chartSet.selected.length; i++) {
-        chartSet.selected[i] = false;
-      }
-      chartSet.selected[index] = true;
-      chartSet.inverted = index ? true : false;
-    }
-    this.setState({
-      chartSet
+  selectClickMul = (index, item) => {
+    let { chartSet, plotDataMul } = this.state;
+    chartSet.iconSelectedArrMul.forEach((item, i) => {
+      chartSet.iconSelectedArrMul[i].selected = false;
     });
-    if (activeTab === "firstTab" && plotDataMul.length) {
-      this.chartInstanceMul.update({
-        chart: {
-          inverted: chartSet.invertedMul
+    chartSet.iconSelectedArrMul[index].selected = true;
+    chartSet.index = index;
+    this.setState(
+      {
+        chartSet
+      },
+      () => {
+        if (plotDataMul.length) {
+          this.highchartsMulFn();
         }
-      });
-    } else if (activeTab === "secondTab" && plotData.length) {
-      this.chartInstance.update({
-        chart: {
-          inverted: chartSet.inverted
-        }
-      });
+      }
+    );
+  };
+  // 图表类型
+  selectClick = index => {
+    let { chartSet, plotData } = this.state;
+    for (let i = 0; i < chartSet.selected.length; i++) {
+      chartSet.selected[i] = false;
     }
+    chartSet.selected[index] = true;
+    if (index === 1) {
+      chartSet.inverted = true;
+      chartSet.option3d = false;
+    } else if (index === 2) {
+      chartSet.inverted = false;
+      chartSet.option3d = true;
+    } else if (index === 3) {
+      chartSet.inverted = true;
+      chartSet.option3d = true;
+    } else {
+      chartSet.inverted = false;
+      chartSet.option3d = false;
+    }
+    this.setState(
+      {
+        chartSet
+      },
+      () => {
+        if (plotData.length) {
+          this.highchartsFn();
+        }
+      }
+    );
   };
 
   // 图表样式
@@ -989,7 +1145,7 @@ class Transcript extends Component {
             plotOptions: {
               series: {
                 dataLabels: {
-                  formatter: function () {
+                  formatter: function() {
                     return `<tspan>
                   ${chartSet.checkedArr[1].checked ? this.y : ""}
                   <br/>
@@ -1320,7 +1476,7 @@ class Transcript extends Component {
       plotOptions: {
         series: {
           dataLabels: {
-            formatter: function () {
+            formatter: function() {
               return `<span> 
              ${chartSet.checkedArr[1].checked ? this.y : ""}
               <br/>
@@ -1686,7 +1842,7 @@ class Transcript extends Component {
                                 )
                               }
                             />
-                            <div className="form-details">
+                            {/* <div className="form-details">
                               <span
                                 className="form-label"
                                 style={{ verticalAlign: "super" }}
@@ -1700,7 +1856,13 @@ class Transcript extends Component {
                                   iconSelectedArr={iconSelectedArrMul}
                                 />
                               </div>
-                            </div>
+                            </div> */}
+                            <ChartSwitch
+                              labelName="图表类型"
+                              chartArr={chartSet.iconSelectedArrMul}
+                              chartChange={this.selectClickMul}
+                              chartContainer={{ marginTop: 15 }}
+                            />
                             <MultiCheckboxComponent
                               labelName="图表样式"
                               checkedArr={chartSet.checkedArrMul}

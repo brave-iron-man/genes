@@ -98,10 +98,6 @@ const exportArr = [
     value: "下载 svg",
     type: "svg"
   },
-  {
-    value: "打印图表",
-    type: "print"
-  }
 ];
 const axisDis = 5;
 const topWidthDis = 20;

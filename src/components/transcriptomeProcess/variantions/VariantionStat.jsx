@@ -68,13 +68,26 @@ const iconSelectedArr = [
     icon: "icon-g_single_horizontal_histogram",
     iconActive: "icon-g_single_histogram",
     name: "水平柱状图"
+  },
+  {
+    icon: "icon-g_s_histogram",
+    iconActive: "icon-s_histogram",
+    name: "3D垂直柱状图"
+  },
+  {
+    icon: "icon-G_vertical_column_chart",
+    iconActive: "icon-Vertical_column_chart",
+    name: "3D垂水平柱状图"
   }
 ];
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 const chartSet = {
   chartBg: "#1890ff",
+  option3dBar: false,
   inverted: false,
-  selected: [true, false],
+  add_grid: 1,
+  bar_padding: 0.1,
+  selected: [true, false, false, false],
   checkedArr: [
     {
       txt: "添加网络线",
@@ -135,12 +148,6 @@ const plotDataObj = {
     percent: "20%"
   }
 };
-// const plotData = [];
-// const sampleObj = {};
-// for (let key in plotDataObj) {
-//   plotData.push([key, plotDataObj[key].num]);
-//   sampleObj[key] = plotDataObj[key].percent;
-// }
 
 class FpkmDistribution extends Component {
   constructor(props) {
@@ -236,7 +243,7 @@ class FpkmDistribution extends Component {
       plotData,
       sampleObj
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -255,7 +262,13 @@ class FpkmDistribution extends Component {
     this.chartInstance = Highcharts.chart("highcharts-distribution", {
       chart: {
         type: "column",
-        inverted: chartSet.inverted
+        inverted: chartSet.inverted,
+        options3d: {
+          enabled: chartSet.option3dBar,
+          alpha: 10,
+          beta: 25,
+          depth: 70
+        }
       },
       credits: {
         enabled: false
@@ -313,7 +326,7 @@ class FpkmDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -325,7 +338,7 @@ class FpkmDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -334,6 +347,9 @@ class FpkmDistribution extends Component {
         }
       },
       plotOptions: {
+        column: {
+          depth: 25
+        },
         series: {
           color: chartSet.chartBg,
           pointPadding: chartSet.bar_padding,
@@ -345,7 +361,7 @@ class FpkmDistribution extends Component {
               fontWeight: "normal",
               color: "#666666"
             },
-            formatter: function () {
+            formatter: function() {
               return `<span> 
              ${chartSet.checkedArr[1].checked ? this.y : ""}
               <br/>
@@ -535,16 +551,26 @@ class FpkmDistribution extends Component {
       chartSet.selected[i] = false;
     }
     chartSet.selected[index] = true;
-    chartSet.inverted = index ? true : false;
+    // chartSet.inverted = index ? true : false;
+    if (index === 1) {
+      chartSet.inverted = true;
+      chartSet.option3dBar = false;
+    } else if (index === 2) {
+      chartSet.inverted = false;
+      chartSet.option3dBar = true;
+    } else if (index === 3) {
+      chartSet.inverted = true;
+      chartSet.option3dBar = true;
+    } else {
+      chartSet.inverted = false;
+      chartSet.option3dBar = false;
+    }
     this.setState({
       chartSet
     });
+
     if (!plotData.length) return;
-    this.chartInstance.update({
-      chart: {
-        inverted: index ? true : false
-      }
-    });
+    this.highchartsFn();
   };
 
   // 图表样式
@@ -557,7 +583,7 @@ class FpkmDistribution extends Component {
         plotOptions: {
           series: {
             dataLabels: {
-              formatter: function () {
+              formatter: function() {
                 return `<tspan> 
                   ${chartSet.checkedArr[1].checked ? this.y : ""}
                   <br/>
