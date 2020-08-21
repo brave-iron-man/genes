@@ -1246,6 +1246,7 @@ class MetabolicPathwayAnalysis extends Component {
                       isValue={true}
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
+                      tipContents='该分析数据来自于"PICRUSt2分析"章节分析记录，若对应分析记录被删除，本章节将不能进行分析。'
                     />
 
                     <AnalysisSetComponentNot

@@ -443,7 +443,7 @@ class InDel extends Component {
       categories,
       plotData
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -546,7 +546,7 @@ class InDel extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -1210,6 +1210,8 @@ class InDel extends Component {
         record_id: this.state.recordValue,
         chapter: long_chapter
       },
+      analysis_type: "trans",
+      // comparison: this.state.compare_group + ".TF.deg.xls",
       args_info: {
         source: xml,
         prefix: "diffExpTf",

@@ -527,9 +527,7 @@ class DegreeDistr extends Component {
       legendColor
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -593,8 +591,9 @@ class DegreeDistr extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -609,9 +608,9 @@ class DegreeDistr extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -626,9 +625,9 @@ class DegreeDistr extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -677,7 +676,7 @@ class DegreeDistr extends Component {
         return d.color;
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style("left", xScale(e.count) + 15 + offsetX + "px")
@@ -686,7 +685,7 @@ class DegreeDistr extends Component {
         d3.select(".value-tips1").text(e.value);
         d3.select(".group-tips1").text(e.group);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       });
 
@@ -701,9 +700,9 @@ class DegreeDistr extends Component {
         .append("path")
         .attr(
           "d",
-          `M${width - margin.right - 150} ${margin.top}L${width -
-            margin.right -
-            150} ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
+          `M${width - margin.right - 150} ${margin.top}L${
+            width - margin.right - 150
+          } ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
         )
         .attr("stroke", "#000000")
         .attr("fill", "none");
@@ -785,9 +784,7 @@ class DegreeDistr extends Component {
         });
       })
       .on("mouseout", e => {
-        d3.select(".circle-container")
-          .selectAll("path")
-          .attr("opacity", "1");
+        d3.select(".circle-container").selectAll("path").attr("opacity", "1");
       });
   };
 
@@ -1126,6 +1123,7 @@ class DegreeDistr extends Component {
                       isValue={true}
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
+                      tipContents='该分析数据来自于"关联网络的构建"章节分析记录，若对应分析记录被删除，本章节将不能进行分析。'
                     />
                     <AnalysisSetComponentNot
                       base_record={base_record}

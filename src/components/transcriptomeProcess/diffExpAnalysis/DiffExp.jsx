@@ -379,6 +379,7 @@ class DiffExp extends Component {
         record_id: recordValue,
         chapter: long_chapter
       },
+      analysis_type: "trans",
       args_info: null,
       comparison: this.state.file_list[0].file_name
     };

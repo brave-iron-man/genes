@@ -2635,7 +2635,7 @@ class GroupDiff extends Component {
   };
 
   storageButton = () => {
-    const { project_id, recordValue, width, height, plot_mode } = this.state;
+    const { recordValue, width, height, plot_mode } = this.state;
     let svg;
     if (plot_mode === "venn") {
       svg = document.querySelector("#venn-container-canvasEllipse>svg");
@@ -2651,10 +2651,11 @@ class GroupDiff extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     const params = {
       project_info: {
-        project_id: project_id,
+        project_id: this.project_id,
         record_id: recordValue,
         chapter: long_chapter
       },
+      analysis_type: "trans",
       args_info: {
         source: xml,
         prefix: plot_mode,
