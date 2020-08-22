@@ -137,12 +137,19 @@ const transformData = obj => {
   let plotData = [];
   let sampleObj = {};
   for (let key in obj) {
-    plotData.push([key, obj[key].num]);
+    let arr = [key, obj[key].num];
+    let arrSplit = key.split(/[>~]/);
+    if (arrSplit[0]) {
+      arr.index = arrSplit[0];
+    } else {
+      arr.index = arrSplit[1];
+    }
+    plotData.push(arr);
     sampleObj[key] = obj[key].percent;
   }
-  console.log(obj);
-  console.log(plotData);
-  console.log(sampleObj);
+  plotData.sort(function(a, b) {
+    return a.index - b.index;
+  });
   return { plotData, sampleObj };
 };
 

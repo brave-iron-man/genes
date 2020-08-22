@@ -3,6 +3,11 @@ import { history } from "../../App";
 import api from "../../fetch/fetch";
 import { handleFetchGet } from "../../request/request";
 import "../../style/overviewInfo";
+
+const routeObj = {
+  微生物群落多样性组成谱分析: "/analysis/diversityAnalysis",
+  真核有参转录组分析: "/analysis/transcriptome"
+};
 // 绘图推荐、记录
 const PlotRecommend = props => {
   return (
@@ -56,8 +61,13 @@ const AnalysisRecommend = props => {
         {props.arr.length !== 0 &&
           props.arr.map((val, index) => (
             <li
-              className="analysis-recommend-li"
-              onClick={props.fn}
+              className={`analysis-recommend-li${
+                val.analysis_apply_name === "真核有参转录组分析" ||
+                val.name === "val.name"
+                  ? " hide"
+                  : ""
+              }`}
+              onClick={() => props.fn(val.analysis_apply_name || val.name)}
               key={val.analysis_apply_name + index}
             >
               <div className="ar-li-block">
@@ -473,7 +483,8 @@ export default class OverviewInfo extends Component {
 
   // 项目进展查看更多
   more = route => {
-    history.push(route);
+    history.push(routeObj[route]);
+    // history.push(route);
   };
   render() {
     return (
@@ -661,9 +672,10 @@ export default class OverviewInfo extends Component {
               {...{
                 type: true,
                 title: "云分析推荐",
-                fn: () => {
-                  this.more("/analysis/diversityAnalysis");
-                },
+                fn: this.more,
+                // fn: () => {
+                //   this.more("/analysis/diversityAnalysis");
+                // },
                 arr: this.state.analysisCommend
               }}
             />
@@ -698,9 +710,10 @@ export default class OverviewInfo extends Component {
               {...{
                 type: false,
                 title: "云分析记录",
-                fn: () => {
-                  this.more("/analysis/diversityAnalysis");
-                },
+                fn: this.more,
+                // fn: () => {
+                //   this.more("/analysis/diversityAnalysis");
+                // },
                 arr: this.state.analysisApply
               }}
             />
