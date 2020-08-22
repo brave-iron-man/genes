@@ -563,8 +563,12 @@ class PCA extends Component {
       initialData
     } = this.state;
     if (!initialData.length) return;
+
     d3.select(".symbol-pca").attr("opacity", 1);
     d3.select(".legend-pca").attr("opacity", 1);
+    d3.select(".line-pca").attr("opacity", 1);
+    d3.select(".hull-pca").attr("opacity", 1);
+    d3.select(".ellipse-pca").attr("opacity", 1);
     this.processData();
     // 画X轴
     d3.select(".xAxis-pca")
@@ -1261,16 +1265,16 @@ class PCA extends Component {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
     });
-    let minX = d3.min(arr, function (d) {
+    let minX = d3.min(arr, function(d) {
       return d[0];
     });
-    let minY = d3.min(arr, function (d) {
+    let minY = d3.min(arr, function(d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function (d) {
+    let maxX = d3.max(arr, function(d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function (d) {
+    let maxY = d3.max(arr, function(d) {
       return d[1];
     });
 
@@ -2148,7 +2152,7 @@ class PCA extends Component {
     const { startIndex, endIndex, chartSet, nameObj } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(hoverR[chartSet.dotSize]));
         d3.select(".svgtooltip")
           .html(
@@ -2163,40 +2167,44 @@ class PCA extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(realR[chartSet.dotSize]));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function (d, i) {
-        d3.select(this).attr("fill", "#000").style("font-weight", "bold");
+      .on("mouseover", function(d, i) {
+        d3.select(this)
+          .attr("fill", "#000")
+          .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
-        d3.select(this).attr("fill", "#666").style("font-weight", "normal");
+      .on("mouseout", function(d, i) {
+        d3.select(this)
+          .attr("fill", "#666")
+          .style("font-weight", "normal");
         _this.opacityFn();
       });
 
-    d3.selectAll(".legend-pca text").on("click", function (d, i) {
+    d3.selectAll(".legend-pca text").on("click", function(d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool, d);
     });
-    d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
+    d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool, d);
@@ -2350,11 +2358,20 @@ class PCA extends Component {
 
     svg.append("g").attr("class", "symbol-scatter");
 
-    svg.append("g").attr("class", "t-title-scatter").append("text");
+    svg
+      .append("g")
+      .attr("class", "t-title-scatter")
+      .append("text");
 
-    svg.append("g").attr("class", "x-title-scatter").append("text");
+    svg
+      .append("g")
+      .attr("class", "x-title-scatter")
+      .append("text");
 
-    svg.append("g").attr("class", "y-title-scatter").append("text");
+    svg
+      .append("g")
+      .attr("class", "y-title-scatter")
+      .append("text");
     this.scatterUpdate();
   };
   // 散点图数据处理
@@ -2364,16 +2381,16 @@ class PCA extends Component {
     params.forEach((item, index) => {
       arr.push([Number(item[startIndex + 1]), Number(item[endIndex + 1])]);
     });
-    let minX = d3.min(arr, function (d) {
+    let minX = d3.min(arr, function(d) {
       return d[0];
     });
-    let minY = d3.min(arr, function (d) {
+    let minY = d3.min(arr, function(d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function (d) {
+    let maxX = d3.max(arr, function(d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function (d) {
+    let maxY = d3.max(arr, function(d) {
       return d[1];
     });
 
@@ -2462,7 +2479,7 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .text(function (d, i) {
+      .text(function(d, i) {
         return d[0];
       })
       .attr("font-size", 10)
@@ -2474,7 +2491,7 @@ class PCA extends Component {
       .attr("y", (d, i) => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
-      .attr("visibility", function (d, i) {
+      .attr("visibility", function(d, i) {
         return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
           ? "visible"
           : "hidden";
@@ -2487,7 +2504,7 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .text(function (d, i) {
+      .text(function(d, i) {
         return d[0];
       })
       .attr("font-size", 10)
@@ -2499,7 +2516,7 @@ class PCA extends Component {
       .attr("y", (d, i) => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
-      .attr("visibility", function (d, i) {
+      .attr("visibility", function(d, i) {
         return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
           ? "visible"
           : "hidden";
@@ -2508,11 +2525,20 @@ class PCA extends Component {
       .attr("dy", -8);
 
     textExit.remove();
-    let update = d3.select(".symbol-scatter").selectAll("path").data(taxaScore);
+    let update = d3
+      .select(".symbol-scatter")
+      .selectAll("path")
+      .data(taxaScore);
     let enter = update.enter();
     let exit = update.exit();
     update
-      .attr("d", d3.symbol().type(symbolIcon[chartSet.scatterSymbol]).size(50))
+      .attr(
+        "d",
+        d3
+          .symbol()
+          .type(symbolIcon[chartSet.scatterSymbol])
+          .size(50)
+      )
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -2533,7 +2559,13 @@ class PCA extends Component {
       .attr("fill-opacity", chartSet.scatterOpacity);
     enter
       .append("path")
-      .attr("d", d3.symbol().type(symbolIcon[chartSet.scatterSymbol]).size(50))
+      .attr(
+        "d",
+        d3
+          .symbol()
+          .type(symbolIcon[chartSet.scatterSymbol])
+          .size(50)
+      )
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -2567,7 +2599,7 @@ class PCA extends Component {
   scatterMouse = () => {
     const { startIndex, endIndex } = this.state;
     d3.selectAll(".symbol-scatter path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(100));
         d3.select(".svgtooltip")
           .html(
@@ -2581,7 +2613,7 @@ class PCA extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.select(this).attr("d", d3.symbol().size(50));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
@@ -3010,22 +3042,30 @@ class PCA extends Component {
     let { groupcheckedArr, initialData, immutableData } = this.state;
     if (e.target.checked) {
       initialData = JSON.parse(JSON.stringify(immutableData));
-      d3.select(".symbol-pca").attr("opacity", "1");
-      d3.select(".legend-pca").attr("opacity", 1);
     } else {
       initialData = [];
-      d3.select(".symbol-pca").attr("opacity", "0");
+      d3.select(".symbol-pca").attr("opacity", 0);
       d3.select(".legend-pca").attr("opacity", 0);
+      d3.select(".line-pca").attr("opacity", 0);
+      d3.select(".hull-pca").attr("opacity", 0);
+      d3.select(".ellipse-pca").attr("opacity", 0);
     }
     groupcheckedArr.forEach((item, index) => {
       groupcheckedArr[index].checked = e.target.checked;
     });
-    this.setState({
-      initialData,
-      checkedAll: e.target.checked,
-      indeterminate: false,
-      groupcheckedArr
-    });
+    this.setState(
+      {
+        initialData,
+        checkedAll: e.target.checked,
+        indeterminate: false,
+        groupcheckedArr
+      },
+      () => {
+        if (initialData.length) {
+          this.chartUpdate();
+        }
+      }
+    );
   };
 
   checkedChange = (e, name, index) => {
@@ -3047,8 +3087,11 @@ class PCA extends Component {
       },
       () => {
         if (!arr.length) {
-          d3.select(".symbol-pca").attr("opacity", "0");
+          d3.select(".symbol-pca").attr("opacity", 0);
           d3.select(".legend-pca").attr("opacity", 0);
+          d3.select(".line-pca").attr("opacity", 0);
+          d3.select(".hull-pca").attr("opacity", 0);
+          d3.select(".ellipse-pca").attr("opacity", 0);
         } else {
           this.chartUpdate();
         }
