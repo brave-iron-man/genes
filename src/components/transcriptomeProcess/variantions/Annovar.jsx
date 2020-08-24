@@ -78,6 +78,10 @@ const chartSet = {
     {
       txt: "显示饼状图",
       checked: false
+    },
+    {
+      txt: "X轴升序",
+      checked: false
     }
   ],
   visible: true,
@@ -95,7 +99,7 @@ const xAxisSet = {
   x_title_size: "12",
   x_text_size: "12",
   x_text_font: "Arial",
-  x_text_rotate: "0",
+  x_text_rotate: "90",
   x_title_color: "#000000",
   x_text_color: "#000000"
 };
@@ -148,30 +152,10 @@ class Annovar extends Component {
       yAxisSet: {
         ...yAxisSet
       },
-      barData: [
-        // {
-        //   name: "downstream",
-        //   y: 20
-        // },
-        // {
-        //   name: "exonic",
-        //   y: 200
-        // },
-        // {
-        //   name: "intergenic",
-        //   y: 300
-        // },
-        // {
-        //   name: "splicing",
-        //   y: 400
-        // }
-      ],
-      pieData: [
-        // ["downstream", 20],
-        // ["exonic", 200],
-        // ["intergenic", 300],
-        // ["splicing", 400]
-      ],
+      barData: [],
+      ascBarData: [],
+      pieData: [],
+      ascPieData: [],
 
       activeKey: "1",
       isFold: false,
@@ -204,14 +188,36 @@ class Annovar extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          let ascBarData = [];
+          let ascPieData = [];
           let table = dataReorganization(data.res.table_data || []);
+
+          if (data.res.plot_data && data.res.plot_data.bar_plot.length) {
+            ascBarData = JSON.parse(
+              JSON.stringify(data.res.plot_data.bar_plot)
+            );
+            ascBarData.sort(function(a, b) {
+              return a[1] - b[1];
+            });
+          }
+
+          if (data.res.plot_data && data.res.plot_data.pie_plot.length) {
+            ascPieData = JSON.parse(
+              JSON.stringify(data.res.plot_data.pie_plot)
+            );
+            ascPieData.sort(function(a, b) {
+              return a.y - b.y;
+            });
+          }
           this.setState(
             {
+              ascBarData,
+              ascPieData,
               barData: data.res.plot_data.bar_plot,
               pieData: data.res.plot_data.pie_plot,
               columns: table.columns,
-              originalData: table.data,
               dataSource: table.data,
+              originalData: table.data,
               columns_backend: table.columns,
               plainOptions: table.plainOptions,
               reSet: true
@@ -238,7 +244,9 @@ class Annovar extends Component {
       xAxisSet,
       yAxisSet,
       barData,
-      pieData
+      pieData,
+      ascBarData,
+      ascPieData
     } = this.state;
     Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
@@ -375,7 +383,7 @@ class Annovar extends Component {
           name: "Brands",
           type: "column",
           colorByPoint: true,
-          data: barData
+          data: chartSet.checkedArr[3].checked ? ascBarData : barData
         },
         {
           name: "Brands",
@@ -384,7 +392,7 @@ class Annovar extends Component {
           center: [100, 100],
           size: "20%",
           visible: chartSet.checkedArr[2].checked,
-          data: pieData
+          data: chartSet.checkedArr[3].checked ? ascPieData : pieData
         }
       ],
       noData: {
@@ -571,7 +579,7 @@ class Annovar extends Component {
   // 图表样式
   checkboxChartChange = (value, index) => {
     let params = {};
-    const { chartSet, barData } = this.state;
+    let { chartSet, barData, pieData } = this.state;
     chartSet.checkedArr[index].checked = value;
     params =
       index === 1
@@ -604,11 +612,21 @@ class Annovar extends Component {
               gridLineWidth: value ? 1 : 0
             }
           };
-    this.setState({
-      chartSet
-    });
+
+    this.setState(
+      {
+        chartSet
+      },
+      () => {
+        if (index === 3 && barData.length) {
+          this.highchartsFn();
+        }
+      }
+    );
     if (!barData.length) return;
-    this.chartInstance.update(params);
+    if (index !== 3) {
+      this.chartInstance.update(params);
+    }
   };
   selectChartChange = (value, obj_name, name) => {
     let params = {};

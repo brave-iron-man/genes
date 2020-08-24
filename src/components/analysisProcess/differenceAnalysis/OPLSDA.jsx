@@ -2536,7 +2536,7 @@ class PcoaAnalysis extends Component {
     const { width, height, title, startIndex, xAxisSet } = this.state;
     d3.select(".x-title-scatter")
       .select("text")
-      .text(`${xAxisSet.x_title} [${title[startIndex]}]%`)
+      .text(`${xAxisSet.x_title} [${title[startIndex]}%]`)
       .attr(
         "x",
         (width - scatterPadding.left - scatterPadding.right) / 2 +
