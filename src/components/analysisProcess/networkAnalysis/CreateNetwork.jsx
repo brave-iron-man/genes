@@ -357,9 +357,7 @@ class CreateNetwork extends Component {
       yAxisSet
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -422,8 +420,9 @@ class CreateNetwork extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -438,9 +437,9 @@ class CreateNetwork extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -455,8 +454,9 @@ class CreateNetwork extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -468,10 +468,10 @@ class CreateNetwork extends Component {
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
 
@@ -574,9 +574,9 @@ class CreateNetwork extends Component {
         .append("path")
         .attr(
           "d",
-          `M${width - margin.right - 150} ${margin.top}L${width -
-            margin.right -
-            150} ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
+          `M${width - margin.right - 150} ${margin.top}L${
+            width - margin.right - 150
+          } ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
         )
         .attr("stroke", "#000000")
         .attr("fill", "none");
@@ -760,6 +760,14 @@ class CreateNetwork extends Component {
               xScale_min: xScale_min,
               yScale_max: yScale_max,
               chartData: chartData,
+              otu_freq: res.data.otu_freq !== null ? res.data.otu_freq : "",
+              neg_r: res.data.neg_r,
+              otu_size: res.data.otu_size,
+              pos_r: res.data.pos_r,
+              auto_r:
+                res.data.auto_r === "True" || res.data.auto_r === true
+                  ? true
+                  : false,
               lineArr: [...res.data.table.lineValue]
             },
             () => {

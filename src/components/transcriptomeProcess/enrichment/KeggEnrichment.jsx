@@ -21,7 +21,8 @@ import {
   InputAnalysisComponent,
   heatMapColor,
   SelectIconComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  RadioComponent
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import {
@@ -138,7 +139,8 @@ class KeggEnrichment extends Component {
         y_text_color: "#000000"
       },
       chartSetSecond: {
-        color_name: "first_color"
+        color_name: "first_color",
+        isPvalue: "Pvalue"
         // type: "v",
         // add_grid: true,
         // number: false,
@@ -375,7 +377,8 @@ class KeggEnrichment extends Component {
           category = plot_data.category,
           number = plot_data.number,
           adjustPvalue = plot_data.adjustPvalue,
-          rich = plot_data.rich;
+          rich = plot_data.rich,
+          logPvalue = plot_data.logPvalue;
 
         let chart_data = [];
         Pathway.forEach((item, index) => {
@@ -383,6 +386,7 @@ class KeggEnrichment extends Component {
           obj["Pathway"] = item;
           obj["category"] = category[index];
           obj["Pvalue"] = Pvalue[index];
+          obj["logPvalue"] = logPvalue[index];
           chart_data.push(obj);
         });
         const newArr = [...new Set([...category])];
@@ -408,6 +412,7 @@ class KeggEnrichment extends Component {
             second_x_max: second_x_max,
             second_y_max_length: second_y_max_length,
             adjustPvalue: adjustPvalue,
+            Pvalue: Pvalue,
             number: number,
             rich: rich,
             isSpin: false,
@@ -462,7 +467,7 @@ class KeggEnrichment extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.left = second_y_max_length * 8;
         this.state.margin.right =
-          clientWidth * 0.95 - this.state.margin.left - 200;
+          clientWidth * 0.95 - this.state.margin.left - 180;
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -520,6 +525,7 @@ class KeggEnrichment extends Component {
       margin,
       Pathway,
       adjustPvalue,
+      Pvalue,
       second_x_max,
       number,
       rich
@@ -528,22 +534,8 @@ class KeggEnrichment extends Component {
     //基准大小为4
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
-    const data_tip = [
-      d3.min(adjustPvalue, d => {
-        return d;
-      }),
-      d3.median(adjustPvalue, d => {
-        return d;
-      }),
-      d3.max(adjustPvalue, d => {
-        return d;
-      })
-    ];
-    const data_tip_backup = [];
-    data_tip.map(item => {
-      data_tip_backup.push(item.toFixed(2));
-    });
-    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
+    const data_tip = [0, 0.5, 1];
+    const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
     const number_tip = [
       d3.min(number, d => {
@@ -569,7 +561,7 @@ class KeggEnrichment extends Component {
 
     let xScale = d3
         .scaleLinear()
-        .range([margin.left, margin.left + 200])
+        .range([margin.left, margin.left + 180])
         .domain([0, second_x_max + second_x_max * 0.1]),
       yScale = d3
         .scaleBand()
@@ -580,7 +572,9 @@ class KeggEnrichment extends Component {
       let obj = {};
       obj["y"] = yScale(item);
       obj["x"] = xScale(rich[index]);
-      obj["color"] = colorScale(adjustPvalue[index]);
+      obj["color"] = colorScale(
+        chartSetSecond.isPvalue ? Pvalue[index] : adjustPvalue[index]
+      );
       obj["number"] = (number[index] * point_size) / number_tip[2];
       point_data.push(obj);
     });
@@ -776,7 +770,7 @@ class KeggEnrichment extends Component {
     legend_container
       .append("g")
       .selectAll(".ledend-text")
-      .data(data_tip_backup)
+      .data(data_tip)
       .enter()
       .append("text")
       .attr("class", "legend-text")
@@ -898,7 +892,7 @@ class KeggEnrichment extends Component {
       series_data = [],
       legendStyleDetail = `display:inline-block;width:10px;height:10px;margin-right:5px`,
       legendStyleContainer = `display:flex;align-items:center;padding-top:5px`;
-
+    Pathway.length = 0;
     newArr.forEach(item => {
       chart_data.forEach(data => {
         if (item === data.category) {
@@ -908,9 +902,13 @@ class KeggEnrichment extends Component {
     });
     series_data.forEach(item => {
       let obj = {};
-      obj["y"] = item.Pvalue;
+      obj["y"] = item.logPvalue;
       obj["color"] = colorArr[newArr.indexOf(item.category)];
+      obj["category"] = item.category;
+      obj["Pathway"] = item.Pathway;
+      obj["Pvalue"] = item.Pvalue;
       series.push(obj);
+      Pathway.push(item.Pathway);
     });
 
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
@@ -991,17 +989,7 @@ class KeggEnrichment extends Component {
           },
           pointPadding: 0
         },
-        bar: {
-          dataLabels: {
-            enabled: chartSet.number,
-            style: {
-              fontWeight: 0,
-              fontSize: "12px",
-              color: "#000000"
-            }
-          },
-          pointPadding: 0
-        },
+
         series: {
           stacking: chart_type ? null : "normal",
           events: {
@@ -1009,6 +997,15 @@ class KeggEnrichment extends Component {
               return false;
             }
           }
+        }
+      },
+      tooltip: {
+        useHTML: true,
+        formatter: function () {
+          let style = "line-height: 30px;display: block;";
+          return `<div style=${style}>${this.x}</div>
+          <div style=${style}><span>category: </span>${this.point.options.category}</div>
+          <div style=${style}><span>Pvalue: </span>${this.point.options.Pvalue}</div>`;
         }
       },
       legend: {
@@ -1171,6 +1168,19 @@ class KeggEnrichment extends Component {
         }
       });
     }
+  };
+
+  radioChartChange = (value, name) => {
+    const { chartSetSecond } = this.state;
+    chartSetSecond[name] = value;
+    this.setState(
+      {
+        chartSetSecond: chartSetSecond
+      },
+      () => {
+        this.drawEnrichmentSecond();
+      }
+    );
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -2043,6 +2053,18 @@ class KeggEnrichment extends Component {
                                   "color_name"
                                 )
                               }
+                            />
+
+                            <RadioComponent
+                              radioArr={[
+                                { value: "Pvalue", name: "Pvalue" },
+                                { value: "AdjustPvalue", name: "AdjustPvalue" }
+                              ]}
+                              value={chartSetSecond.isPvalue}
+                              labelName="颜色映射"
+                              radioChartChange={value => {
+                                this.radioChartChange(value, "isPvalue");
+                              }}
                             />
                           </div>
                         )}
