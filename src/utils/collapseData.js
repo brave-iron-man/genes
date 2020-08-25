@@ -848,7 +848,7 @@ export const correlation_data = [
 export const PCATrans_data = [
   {
     title: "分析要求",
-    content: "无"
+    content: "PCA分析分组不能少于两个且总样品数不能少于3个"
   },
   {
     title: "图表注解",

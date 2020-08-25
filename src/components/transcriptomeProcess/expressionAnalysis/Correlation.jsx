@@ -1750,33 +1750,33 @@ class Correlation extends Component {
       });
     });
 
-    // if (!smap.length) {
-    //   message.warn("对应分组不能为空！");
-    //   return;
-    // }
+    if (!smap.length) {
+      message.warn("对应分组不能为空！");
+      return;
+    }
 
-    // let groups = [],
-    //   allSample = [];
-    // resultArr.forEach(item => {
-    //   if (item.status) {
-    //     groups.push(item.group);
-    //     item.list.forEach(data => {
-    //       if (data.status) {
-    //         allSample.push(data.value);
-    //       }
-    //     });
-    //   }
-    // });
+    let groups = [],
+      allSample = [];
+    resultArr.forEach(item => {
+      if (item.status) {
+        groups.push(item.group);
+        item.list.forEach(data => {
+          if (data.status) {
+            allSample.push(data.value);
+          }
+        });
+      }
+    });
 
-    // if (groups.length < 1) {
-    //   message.warn("分组数必须≥1");
-    //   return false;
-    // }
+    if (groups.length < 1) {
+      message.warn("分组数必须≥1");
+      return false;
+    }
 
-    // if (allSample.length < 3) {
-    //   message.warn("总样本数必须≥3");
-    //   return false;
-    // }
+    if (allSample.length < 2) {
+      message.warn("总样本数必须≥2");
+      return false;
+    }
 
     this.setState({
       updateing: true
