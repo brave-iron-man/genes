@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-08-13 15:55:49
+ * @Last Modified time: 2020-08-25 17:06:07
  */
 
 import React, { Component } from "react";
@@ -264,7 +264,17 @@ export default class ProjectDetail extends Component {
         this.blankType !== "technique" &&
         this.blankType !== "tec_transcriptome"
       ) {
-        this.innerProject(this.blankProjectId);
+        if (
+          this.blankType === "com_transcriptome" ||
+          this.blankType === "common"
+        ) {
+          this.setState({
+            getStatus: "完成",
+            project_state: "successed"
+          });
+        } else {
+          this.innerProject(this.blankProjectId);
+        }
       } else if (
         this.blankType === "technique" ||
         this.blankType === "tec_transcriptome"
@@ -330,12 +340,19 @@ export default class ProjectDetail extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          this.setState({
-            image: data.project_info.image,
-            getStatus: data.project_info.analysis_project_state,
-            project_state: statusInner(data.project_info.analysis_project_state)
-              .alias
-          });
+          this.setState(
+            {
+              image: data.project_info.image,
+              getStatus: data.project_info.analysis_project_state,
+              project_state: statusInner(
+                data.project_info.analysis_project_state
+              ).alias
+            },
+            () => {
+              console.log(this.state.getStatus);
+              console.log(this.state.project_state);
+            }
+          );
         }
       })
       .catch(err => {});
@@ -1044,8 +1061,6 @@ export default class ProjectDetail extends Component {
   // 技术结果预览、内部项目结果预览
   resultPreviewTec = () => {
     const { state } = this.props.location;
-    console.log(state.type);
-    console.log(this.blankType);
     if (
       (!this.blankType ||
         (this.blankType && this.state.project_state !== "successed")) &&
@@ -1054,7 +1069,7 @@ export default class ProjectDetail extends Component {
       return;
     history.push({
       pathname:
-        routeType.indexOf(state.type || this.blankType) !== -1
+        routeType.indexOf((state && state.type) || this.blankType) !== -1
           ? "/transcriptomeProcess/transcriptomeOverview"
           : "/analysisProcess/projectOverview",
       state: {

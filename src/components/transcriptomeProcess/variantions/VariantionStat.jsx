@@ -111,7 +111,7 @@ const themeSet = {
   main_title_font: "Arial"
 };
 const xAxisSet = {
-  x_title: "number",
+  x_title: "Number ",
   x_title_font: "Arial",
   x_title_size: "12",
   x_text_size: "12",
@@ -356,10 +356,12 @@ class FpkmDistribution extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
+            x: chartSet.selected[3] ? 10 : 0,
             style: {
               fontSize: "12px",
               fontWeight: "normal",
-              color: "#666666"
+              color: "#666666",
+              textOutline: "none"
             },
             formatter: function() {
               return `<span> 

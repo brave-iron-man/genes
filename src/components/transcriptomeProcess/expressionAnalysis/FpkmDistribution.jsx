@@ -368,10 +368,12 @@ class FpkmDistribution extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
+            x: chartSet.selected[3] ? 10 : 0,
             style: {
               fontSize: "12px",
               fontWeight: "normal",
-              color: "#666666"
+              color: "#666666",
+              textOutline: "none"
             },
             formatter: function() {
               return `<span> 

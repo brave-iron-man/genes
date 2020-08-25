@@ -99,7 +99,7 @@ const xAxisSet = {
   x_title_size: "12",
   x_text_size: "12",
   x_text_font: "Arial",
-  x_text_rotate: "90",
+  x_text_rotate: "45",
   x_title_color: "#000000",
   x_text_color: "#000000"
 };
@@ -389,7 +389,7 @@ class Annovar extends Component {
           name: "Brands",
           type: "pie",
           slicedOffset: 20,
-          center: [100, 100],
+          center: [100, 60],
           size: "20%",
           visible: chartSet.checkedArr[2].checked,
           data: chartSet.checkedArr[3].checked ? ascPieData : pieData

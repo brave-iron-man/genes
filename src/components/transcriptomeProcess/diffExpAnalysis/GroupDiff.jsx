@@ -2524,7 +2524,7 @@ class GroupDiff extends Component {
       activeKey: "2",
       recordValue: value
     });
-    // this.expreRecord(params, "record");
+    this.vennRecord(params, "origin");
   };
 
   // 新建分组方案回调

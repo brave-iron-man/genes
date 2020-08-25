@@ -347,7 +347,7 @@ const xAxisSet = {
   x_title_size: "14",
   x_text_size: "14",
   x_text_font: "Arial",
-  x_text_rotate: "0",
+  x_text_rotate: "30",
   x_title_color: "#666666",
   x_text_color: "#666666",
   x_mul_title: "Sample",
@@ -798,9 +798,12 @@ class Transcript extends Component {
           groupPadding: 0,
           dataLabels: {
             enabled: true,
+            x: chartSet.selected[3] ? 10 : 0,
             style: {
               fontSize: "12px",
-              fontWeight: "normal"
+              fontWeight: "normal",
+              color: "#666666",
+              textOutline: "none"
             },
             formatter: function() {
               return `<span> 

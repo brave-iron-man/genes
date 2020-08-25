@@ -1,5 +1,6 @@
 import React from "react";
-import { Button } from "antd";
+import { Button, message, Popover } from "antd";
+import { IconFont } from "../IconFontComponent";
 import store from "../../../redux/config/Store";
 import "../../../style/headerComponent";
 
@@ -7,13 +8,12 @@ class TranscriptomeHeaderComponent extends React.Component {
   presentationClick = () => {
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
-      `/transPrintPreview?project_id=${
-        store.getState().transcriptome.transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.project_id
-      }&type=${
-        store.getState().transcriptome.transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.type
-      }`,
+      `/transPrintPreview?project_id=${store.getState().transcriptome
+        .transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data
+          .project_id}&type=${store.getState().transcriptome
+        .transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.type}`,
       "_blank"
     );
   };
@@ -27,6 +27,30 @@ class TranscriptomeHeaderComponent extends React.Component {
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
+          <Popover content="结果目录">
+            <div
+              className="presentation-button-result"
+              onClick={() => {
+                console.log(store.getState());
+                if (!store.getState().transcriptome.transcriptome_data) {
+                  message.error("项目编号不存在！");
+                  return;
+                } else {
+                  window.open(
+                    `/project/projectList/detail/${
+                      store.getState().transcriptome.transcriptome_data.type
+                    }/${
+                      store.getState().transcriptome.transcriptome_data
+                        .project_id
+                    }`,
+                    "_blank"
+                  );
+                }
+              }}
+            >
+              <IconFont icon="icon-results_data" iconClass="pb-result-icon" />
+            </div>
+          </Popover>
           <Button type="primary" onClick={this.presentationClick}>
             生成报告
           </Button>

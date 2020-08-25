@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "16733489",
+      "name": "ascending ",
+      "font_class": "ascending",
+      "unicode": "e747",
+      "unicode_decimal": 59207
+    },
+    {
+      "icon_id": "16740222",
+      "name": "ascending ",
+      "font_class": "descending-copy",
+      "unicode": "e748",
+      "unicode_decimal": 59208
+    },
+    {
+      "icon_id": "16733362",
+      "name": "ascending ",
+      "font_class": "descending",
+      "unicode": "e746",
+      "unicode_decimal": 59206
+    },
+    {
       "icon_id": "16667423",
       "name": "G_vertical_column_chart",
       "font_class": "G_vertical_column_chart",
