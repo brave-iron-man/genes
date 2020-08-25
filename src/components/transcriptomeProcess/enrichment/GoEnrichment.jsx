@@ -1637,7 +1637,7 @@ class GoEnrichment extends Component {
       project_info: {
         project_id: project_id,
         record_id: recordValue,
-        chapter: long_chapter,
+        chapter: long_chapter
       },
       comparison: compare_group + ".GO_enrichment.xls",
       analysis_type: "trans",
