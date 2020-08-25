@@ -114,13 +114,13 @@ class GoEnrichment extends Component {
         bar_width: "0.4"
       },
       themeSet: {
-        main_title: "",
+        main_title: "GO Enrichment",
         main_title_font: "Arial",
         main_title_size: "12",
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
+        x_title: "GO Term",
         x_title_font: "Arial",
         x_title_size: "12",
         x_title_color: "#000000",
@@ -130,7 +130,7 @@ class GoEnrichment extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "-log10（P value）",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
@@ -147,13 +147,13 @@ class GoEnrichment extends Component {
         // bar_width: "0.4"
       },
       themeSetSecond: {
-        main_title: "",
+        main_title: "GO Enrichment",
         main_title_font: "Arial",
         main_title_size: "12",
         main_title_color: "#000000"
       },
       xAxisSetSecond: {
-        x_title: "",
+        x_title: "Rich foctor",
         x_title_font: "Arial",
         x_title_size: "12",
         x_title_color: "#000000",
@@ -163,7 +163,7 @@ class GoEnrichment extends Component {
         x_text_color: "#000000"
       },
       yAxisSetSecond: {
-        y_title: "",
+        y_title: "GO Term",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
@@ -1088,6 +1088,11 @@ class GoEnrichment extends Component {
             text: yAxisSet.y_title
           }
         }
+      });
+      this.setState({
+        themeSet: themeSet,
+        xAxisSet: xAxisSet,
+        yAxisSet: yAxisSet
       });
     } else {
       if (obj_name === "themeSetSecond") {
@@ -2105,6 +2110,8 @@ class GoEnrichment extends Component {
                                 "main_title"
                               )
                             }
+                            isValue={true}
+                            inputValue={themeSet.main_title}
                             fontsizeValue={themeSet.main_title_size}
                             fontValue={themeSet.main_title_font}
                             selecteOtherChange={(value, type) => {
@@ -2130,6 +2137,8 @@ class GoEnrichment extends Component {
                                 "main_title"
                               )
                             }
+                            isValue={true}
+                            inputValue={themeSetSecond.main_title}
                             fontsizeValue={themeSetSecond.main_title_size}
                             fontValue={themeSetSecond.main_title_font}
                             selecteOtherChange={(value, type) => {
@@ -2161,6 +2170,8 @@ class GoEnrichment extends Component {
                                 "x_title"
                               )
                             }
+                            isValue={true}
+                            inputValue={xAxisSet.x_title}
                             fontsizeValue={xAxisSet.x_title_size}
                             fontValue={xAxisSet.x_title_font}
                             selecteOtherChange={(value, type) => {
@@ -2264,6 +2275,8 @@ class GoEnrichment extends Component {
                                 "y_title"
                               )
                             }
+                            isValue={true}
+                            inputValue={yAxisSet.y_title}
                             fontsizeValue={yAxisSet.y_title_size}
                             fontValue={yAxisSet.y_title_font}
                             selecteOtherChange={(value, type) => {

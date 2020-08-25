@@ -436,7 +436,7 @@ function makeDistroChart(settings) {
       .append("text")
       .text(chart.xAxisLable)
       .attr("x", chart.width / 2)
-      .attr("y", chart.height + 70)
+      .attr("y", chart.height + 100)
       .style("text-anchor", "middle")
       .attr("font-size", chart.settings.titleStyle.xAxisSet.x_title_size)
       .attr("font-family", chart.settings.titleStyle.xAxisSet.x_title_font)

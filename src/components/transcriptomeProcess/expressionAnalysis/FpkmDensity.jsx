@@ -63,7 +63,7 @@ class FpkmDensity extends Component {
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
+        x_title: "log10(fpkm)",
         x_title_font: "Arial",
         x_title_size: "12",
         x_title_color: "#000000",
@@ -72,7 +72,7 @@ class FpkmDensity extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "density",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
@@ -324,6 +324,10 @@ class FpkmDensity extends Component {
           text: yAxisSet.y_title
         }
       }
+    });
+    this.setState({
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet
     });
   };
 
@@ -762,6 +766,8 @@ class FpkmDensity extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "xAxisSet", "x_title")
                           }
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
                           fontsizeValue={xAxisSet.x_title_size}
                           fontValue={xAxisSet.x_title_font}
                           selecteOtherChange={(value, type) => {
@@ -804,6 +810,8 @@ class FpkmDensity extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
                           fontsizeValue={yAxisSet.y_title_size}
                           fontValue={yAxisSet.y_title_font}
                           selecteOtherChange={(value, type) => {
