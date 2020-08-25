@@ -121,7 +121,7 @@ class Trend extends Component {
         lineShape: "Solid"
       },
       themeSet: {
-        main_title: "",
+        main_title: "cluster{number}",
         main_title_font: "Arial",
         main_title_size: "12",
         main_title_color: "#000000"
@@ -435,6 +435,9 @@ class Trend extends Component {
           text: yAxisSet.y_title
         }
       }
+    });
+    this.setState({
+      themeSet: themeSet
     });
   };
 
@@ -928,7 +931,7 @@ class Trend extends Component {
       analysis_type: "trans",
       args_info: {
         source: xml,
-        prefix: "trend",
+        prefix: this.state.series_name,
         size: [width, height]
       },
       method: "add_svg"
@@ -1303,6 +1306,8 @@ class Trend extends Component {
                               "main_title"
                             )
                           }
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           fontsizeValue={themeSet.main_title_size}
                           fontValue={themeSet.main_title_font}
                           selecteOtherChange={(value, type) => {

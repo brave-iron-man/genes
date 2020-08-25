@@ -1256,7 +1256,7 @@ class PPI extends Component {
       analysis_type: "trans",
       args_info: {
         source: xml,
-        prefix: "PPI",
+        prefix: this.state.compare_group,
         size: [width, height]
       },
       method: "add_svg"

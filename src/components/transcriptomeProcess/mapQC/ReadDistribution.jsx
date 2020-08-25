@@ -72,7 +72,7 @@ class ReadDistribution extends Component {
         line_color: "#1759e8"
       },
       themeSet: {
-        main_title: "",
+        main_title: "Read Distribution",
         main_title_font: "Arial",
         main_title_size: "12",
         main_title_color: "#000000"
@@ -88,7 +88,7 @@ class ReadDistribution extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "Tag_counts",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
@@ -440,6 +440,10 @@ class ReadDistribution extends Component {
         }
       }
     });
+    this.setState({
+      themeSet: themeSet,
+      yAxisSet: yAxisSet
+    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -655,7 +659,8 @@ class ReadDistribution extends Component {
     const params = {
       project_info: {
         project_id: project_id,
-        record_id: "origin",
+        // record_id: "origin",
+        record_id: this.state.selectValue,
         chapter: long_chapter
       },
       analysis_type: "trans",
@@ -855,6 +860,8 @@ class ReadDistribution extends Component {
                               "main_title"
                             )
                           }
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           fontsizeValue={themeSet.main_title_size}
                           fontValue={themeSet.main_title_font}
                           selecteOtherChange={(value, type) => {
@@ -932,6 +939,8 @@ class ReadDistribution extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
                           fontsizeValue={yAxisSet.y_title_size}
                           fontValue={yAxisSet.y_title_font}
                           selecteOtherChange={(value, type) => {

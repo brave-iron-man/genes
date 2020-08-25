@@ -892,7 +892,8 @@ class FpkmDistribution extends Component {
     const params = {
       project_info: {
         project_id: this.project_id,
-        record_id: "origin",
+        // record_id: "origin",
+        record_id: this.state.selectValue + "_origin",
         chapter: long_chapter
       },
       analysis_type: "trans",

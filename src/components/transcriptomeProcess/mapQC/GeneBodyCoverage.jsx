@@ -111,7 +111,7 @@ class GeneBodyCoverage extends Component {
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
+        x_title: "Gene body percentile",
         x_title_font: "Arial",
         x_title_size: "12",
         x_title_color: "#000000",
@@ -121,7 +121,7 @@ class GeneBodyCoverage extends Component {
         x_text_rotate: "0"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "Coverage",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
@@ -409,6 +409,10 @@ class GeneBodyCoverage extends Component {
         }
       }
     });
+    this.setState({
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet
+    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
@@ -654,7 +658,8 @@ class GeneBodyCoverage extends Component {
     const params = {
       project_info: {
         project_id: project_id,
-        record_id: "origin",
+        // record_id: "origin",
+        record_id: this.state.selectValue,
         chapter: long_chapter
       },
       analysis_type: "trans",
@@ -890,6 +895,8 @@ class GeneBodyCoverage extends Component {
                             this.inputChartChange(value, "xAxisSet", "x_title")
                           }
                           fontsizeValue={xAxisSet.x_title_size}
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
                           fontValue={xAxisSet.x_title_font}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(
@@ -940,6 +947,8 @@ class GeneBodyCoverage extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
                           fontsizeValue={yAxisSet.y_title_size}
                           fontValue={yAxisSet.y_title_font}
                           selecteOtherChange={(value, type) => {

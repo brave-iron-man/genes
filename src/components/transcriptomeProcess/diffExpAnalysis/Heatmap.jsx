@@ -1951,7 +1951,7 @@ class Heatmap extends Component {
             clustering_distance_cols: response.clustering_distance_cols,
             clustering_distance_rows: response.clustering_distance_rows,
             clustering_method_cols: response.clustering_method_cols,
-            clustering_method_rows: response.clustering_distance_rows,
+            clustering_method_rows: response.clustering_method_rows,
             group: response.group,
             scale: response.scale,
             sigLevel: response.sigLevel,

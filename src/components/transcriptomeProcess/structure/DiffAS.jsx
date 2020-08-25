@@ -1154,13 +1154,13 @@ class InDel extends Component {
     const params = {
       project_info: {
         project_id: this.project_id,
-        record_id: "origin",
+        record_id: this.state.selectValue,
         chapter: long_chapter
       },
       analysis_type: "trans",
       args_info: {
         source: xml,
-        prefix: "diffAS",
+        prefix:  "diffAS",
         size: [width, height]
       },
       method: "add_svg"
