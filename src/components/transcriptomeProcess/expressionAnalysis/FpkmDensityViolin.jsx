@@ -113,7 +113,7 @@ class FpkmDensityViolin extends Component {
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
+        x_title: "Sample",
         x_title_font: "Arial",
         x_title_size: "12",
         x_title_color: "#000000",
@@ -122,7 +122,7 @@ class FpkmDensityViolin extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "log10(fpkm)",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
@@ -133,7 +133,7 @@ class FpkmDensityViolin extends Component {
       margin: {
         top: 50,
         right: 50,
-        bottom: 70,
+        bottom: 120,
         left: 80
       },
       width: 0,
