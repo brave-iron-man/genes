@@ -645,7 +645,8 @@ class TransPrintPreview extends React.Component {
     });
     handleFetchPut("reports/", {
       dom: xml,
-      toc: titleDataTrans
+      toc: titleDataTrans,
+      analysis_type: "trans"
     }).then(res => {
       this.setState({
         download_loading: false
