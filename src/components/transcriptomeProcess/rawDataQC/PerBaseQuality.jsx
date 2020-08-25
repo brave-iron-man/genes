@@ -624,13 +624,13 @@ class PerBaseQuality extends Component {
     const params = {
       project_info: {
         project_id: project_id,
-        record_id: "origin",
+        record_id: this.state.selectValue,
         chapter: long_chapter
       },
       analysis_type: "trans",
       args_info: {
         source: xml,
-        prefix: "perBaseQuality",
+        prefix: "preBaseQuality",
         size: [width, height]
       },
       method: "add_svg"

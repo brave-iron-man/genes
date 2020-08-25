@@ -1566,11 +1566,13 @@ class Transcript extends Component {
 
   storageButton = () => {
     const { activeTab } = this.state;
-    let svg;
+    let svg, image_name;
     if (activeTab === "firstTab") {
       svg = document.querySelector("#highcharts-mulBar .highcharts-root");
+      image_name = "default";
     } else if (activeTab === "secondTab") {
       svg = document.querySelector("#highcharts-bar .highcharts-root");
+      image_name = this.state.selectValue;
     }
     svg.removeAttribute("style");
     svg.removeAttribute("viewBox");
@@ -1585,7 +1587,7 @@ class Transcript extends Component {
     const params = {
       project_info: {
         project_id: this.project_id,
-        record_id: "origin",
+        record_id: image_name,
         chapter: long_chapter
       },
       analysis_type: "trans",

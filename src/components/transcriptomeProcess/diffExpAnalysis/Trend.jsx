@@ -928,7 +928,7 @@ class Trend extends Component {
       analysis_type: "trans",
       args_info: {
         source: xml,
-        prefix: "trend",
+        prefix: this.state.series_name,
         size: [width, height]
       },
       method: "add_svg"

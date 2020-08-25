@@ -654,7 +654,8 @@ class GeneBodyCoverage extends Component {
     const params = {
       project_info: {
         project_id: project_id,
-        record_id: "origin",
+        // record_id: "origin",
+        record_id: this.state.selectValue,
         chapter: long_chapter
       },
       analysis_type: "trans",

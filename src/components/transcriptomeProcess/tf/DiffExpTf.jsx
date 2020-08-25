@@ -1320,7 +1320,7 @@ class InDel extends Component {
       // comparison: this.state.compare_group + ".TF.deg.xls",
       args_info: {
         source: xml,
-        prefix: "diffExpTf",
+        prefix: this.state.compare_group,
         size: [width, height]
       },
       method: "add_svg"

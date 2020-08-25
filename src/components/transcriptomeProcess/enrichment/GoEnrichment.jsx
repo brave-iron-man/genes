@@ -1612,17 +1612,21 @@ class GoEnrichment extends Component {
 
   storageButton = () => {
     const { recordValue, selectValue, compare_group, project_id } = this.state;
-    let svg, width, height;
+    let svg, width, height, image_name;
     if (selectValue === "first-image") {
       svg = document.querySelector(".highcharts-root");
       svg.removeAttribute("style");
       svg.removeAttribute("viewBox");
       width = svg.clientWidth;
       height = svg.clientHeight;
+
+      image_name = "柱状图";
     } else {
       svg = document.querySelector("#chart-second");
       width = this.state.widthSecond;
       height = this.state.height;
+
+      image_name = "因子图";
     }
     if (svg == null) {
       message.info("存入报告失败");
@@ -1633,13 +1637,13 @@ class GoEnrichment extends Component {
       project_info: {
         project_id: project_id,
         record_id: recordValue,
-        chapter: long_chapter
+        chapter: long_chapter,
       },
       comparison: compare_group + ".GO_enrichment.xls",
       analysis_type: "trans",
       args_info: {
         source: xml,
-        prefix: selectValue,
+        prefix: image_name + "_" + compare_group,
         size: [width, height]
       },
       method: "add_svg"

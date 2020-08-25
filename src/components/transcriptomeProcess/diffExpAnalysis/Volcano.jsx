@@ -989,7 +989,7 @@ class Volcano extends Component {
       analysis_type: "trans",
       args_info: {
         source: xml,
-        prefix: this.state.selectValue == "first-image" ? "火山图" : "MA图",
+        prefix: (this.state.selectValue == "first-image" ? "火山图" : "MA图") + "_" + this.state.compare_group,
         size: [width, height]
       },
       method: "add_svg"
