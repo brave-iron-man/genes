@@ -154,6 +154,25 @@ const AsyncDiffExpTf = asyncProcessComponent(() =>
   import("../components/transcriptomeProcess/tf/DiffExpTf")
 );
 
+const AsyncIntroductionDatabase = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/appendixPage/IntroductionDatabase")
+);
+const AsyncSoftwareIntroduction = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/appendixPage/SoftwareIntroduction")
+);
+const AsyncExplanationTerms = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/appendixPage/ExplanationTerms")
+);
+const AsyncCommonTerms = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/appendixPage/CommonTerms")
+);
+const AsyncCommonProblem = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/appendixPage/CommonProblem")
+);
+const AsyncTransReferencePage = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/TransReferencePage")
+);
+
 class TranscriptomeProcessRouter extends React.Component {
   render() {
     return (
@@ -392,6 +411,37 @@ class TranscriptomeProcessRouter extends React.Component {
           path="/transcriptomeProcess/tf/diffExpTf"
           exact
           component={AsyncDiffExpTf}
+        />
+
+        <Route
+          path="/transcriptomeProcess/appendixPage/introductionDatabase"
+          exact
+          component={AsyncIntroductionDatabase}
+        />
+        <Route
+          path="/transcriptomeProcess/appendixPage/softwareIntroduction"
+          exact
+          component={AsyncSoftwareIntroduction}
+        />
+        <Route
+          path="/transcriptomeProcess/appendixPage/explanationTerms"
+          exact
+          component={AsyncExplanationTerms}
+        />
+        <Route
+          path="/transcriptomeProcess/appendixPage/commonTerms"
+          exact
+          component={AsyncCommonTerms}
+        />
+        <Route
+          path="/transcriptomeProcess/appendixPage/commonProblem"
+          exact
+          component={AsyncCommonProblem}
+        />
+        <Route
+          path="/transcriptomeProcess/transReferencePage"
+          exact
+          component={AsyncTransReferencePage}
         />
       </Switch>
     );
