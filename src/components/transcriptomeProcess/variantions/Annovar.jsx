@@ -391,6 +391,7 @@ class Annovar extends Component {
           slicedOffset: 20,
           center: [100, 60],
           size: "20%",
+          zIndex: 10,
           visible: chartSet.checkedArr[2].checked,
           data: chartSet.checkedArr[3].checked ? ascPieData : pieData
         }

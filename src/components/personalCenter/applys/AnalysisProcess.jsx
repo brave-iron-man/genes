@@ -4,7 +4,10 @@ import { handleFetchGet } from "../../../request/request";
 import api from "../../../fetch/fetch";
 import "../../../style/chartOverview";
 import "../../../style/analysisProcess";
-
+const routeObj = {
+  "真核有参转录组分析": "/analysis/transcriptome",
+  "微生物群落多样性组成谱分析": "/analysis/diversityAnalysis"
+};
 export default class AnalysisProcess extends Component {
   state = {
     analysis: []
@@ -21,8 +24,9 @@ export default class AnalysisProcess extends Component {
       .catch(err => {});
   }
 
-  goAnalysis = () => {
-    history.push("/analysis/diversityAnalysis");
+  goAnalysis = name => {
+    history.push(routeObj[name]);
+    // history.push("/analysis/diversityAnalysis");
   };
   render() {
     return (
@@ -36,9 +40,9 @@ export default class AnalysisProcess extends Component {
           <ul className="list clear">
             {this.state.analysis.map((val, index) => (
               <li
-                className="fl"
+                className={`fl${val.analysis_apply_name === "真核有参转录组分析" ? " hide": ""}`}
                 key={val.analysis_apply_name + index}
-                onClick={() => this.goAnalysis()}
+                onClick={() => this.goAnalysis(val.analysis_apply_name)}
               >
                 <div className="flex">
                   <div className="left">
