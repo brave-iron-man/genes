@@ -12,38 +12,38 @@ const { TabPane } = Tabs;
 // 结果示例
 const result = [
   {
-    title: "分类等级树",
-    img: require("./../../image/classification_tree.jpg")
+    title: "PCA分析",
+    img: require("./../../image/transcriptome_pca.png")
   },
   {
-    title: "进化树分析",
-    img: require("./../../image/evo_tree_analysis.jpg")
+    title: "火山图",
+    img: require("./../../image/transcriptome_volcano.png")
   },
   {
-    title: "Beta多样性层次聚类分析",
-    img: require("./../../image/clustering_analysis.jpg")
+    title: "聚类热图",
+    img: require("./../../image/transcriptome_heatmap.png")
   },
   {
-    title: "随机森林分析",
-    img: require("./../../image/forest_analysis.jpg")
+    title: "趋势分析图",
+    img: require("./../../image/transcriptome_trend.png")
   },
   {
-    title: "关联网络的模块化分析",
-    img: require("./../../image/modular_analysis.jpg")
+    title: "富集分析气泡图",
+    img: require("./../../image/transcriptome_ enrichment.png")
   },
   {
-    title: "PICRUSt2预测代谢通路的物种组成分析",
-    img: require("./../../image/spe_composition_analysis.jpg")
+    title: "蛋白互作网络图",
+    img: require("./../../image/transcriptome_ppi.png")
   }
 ];
 
 const featureArr = [
-  {
-    title: "基于QIIME2 突破QIIME2",
-    children: [
-      "本可视化系统以QIIME2为内核，完美支持目前最新最前沿的微生物组分析方法，共包含序列处理分析、物种组成分析、Alpha/Beta多样性分析、网络分析和功能预测等7大模块，数十种最前沿的分析内容。同时，我们提供QIIME2原生的qzv文件在线下载，并率先实现在线交互分析，使分析结果呈现更加形象、直观！全新的交互分析流程，给您不一样的酷炫体验！"
-    ]
-  },
+  // {
+  //   title: "基于QIIME2 突破QIIME2",
+  //   children: [
+  //     "本可视化系统以QIIME2为内核，完美支持目前最新最前沿的微生物组分析方法，共包含序列处理分析、物种组成分析、Alpha/Beta多样性分析、网络分析和功能预测等7大模块，数十种最前沿的分析内容。同时，我们提供QIIME2原生的qzv文件在线下载，并率先实现在线交互分析，使分析结果呈现更加形象、直观！全新的交互分析流程，给您不一样的酷炫体验！"
+  //   ]
+  // },
   {
     title: "分组方案 任意调整",
     children: [
@@ -338,10 +338,15 @@ class TranscriptomeIndex extends Component {
                     在以上结果的基础上，绘制具备论文发表水准的图表，并进行统计检验分析，分析结果文档可参见附录。
                   </li>
                 </ul> */}
+                <p className="daf-process-title">
+                  首先对原始下机数据（Raw
+                  Data）进行过滤，将过滤后得到的高质量序列(Clean
+                  Data)比对到该物种的参考基因组上。根据比对结果，计算每个基因的表达量。在此基础上，进一步对样品进行表达差异分析、富集分析和聚类分析。对比对上的
+                  Reads 进行拼接，还原出转录本序列。
+                </p>
                 <div className="daf-process-img">
                   <img
-                    src={require("../../image/analysis-process.png")}
-                    // src={require("../../image/result.png")}
+                    src={require("../../image/transcriptome_process.png")}
                     style={{ width: "60%" }}
                   />
                 </div>

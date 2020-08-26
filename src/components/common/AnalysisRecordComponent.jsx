@@ -93,11 +93,15 @@ export default class AnalysisSetComponent extends Component {
     newPlan: true,
     renameValue: "",
     selectValue: "",
-    spin: false
+    spin: false,
+    modifyNameArr: []
   };
 
   componentDidMount() {
     this.recordList("origin");
+    // this.setState({
+    //   modifyNameArr: JSON.parse(JSON.stringify(this.props.renameArr))
+    // })
   }
   componentDidUpdate(prevProps, prevState) {
     // console.log(prevProps);
@@ -206,6 +210,22 @@ export default class AnalysisSetComponent extends Component {
   };
   // 样品重命名
   renameChange = e => {
+    // renameChange = (value, index) => {
+    // let { modifyNameArr } = this.state;
+    // const { renameArr } = this.props;
+    // console.log(modifyNameArr);
+    // modifyNameArr = JSON.parse(JSON.stringify(renameArr));
+    // if (value.length <= 10) {
+    //   if (typeof modifyNameArr[index] === "object") {
+    //     modifyNameArr[index].value = value;
+    //   } else {
+    //     modifyNameArr[index] = value;
+    //   }
+    //   this.setState({
+    //     modifyNameArr
+    //   });
+    // }
+
     let value = e.target.value;
     if (value.length <= 16) {
       this.setState({
@@ -258,7 +278,17 @@ export default class AnalysisSetComponent extends Component {
       qzv,
       refresh
     } = this.props;
-    const { recordArr, recordValue, renameValue, spin } = this.state;
+    const {
+      recordArr,
+      recordValue,
+      renameValue,
+      spin,
+      modifyNameArr
+    } = this.state;
+    const modifyName =
+      (modifyNameArr.length && modifyNameArr) ||
+      (renameArr && renameArr.length && renameArr) ||
+      [];
     return (
       <div className="analysis-record-component">
         <div style={style.box}>
@@ -399,6 +429,7 @@ export default class AnalysisSetComponent extends Component {
               renameVisible: false
             })
           }
+          className="analysis-record-modal-container"
         >
           <div>
             <span style={style.sampleTitle}>选择样品ID</span>
@@ -415,6 +446,57 @@ export default class AnalysisSetComponent extends Component {
                   </Select.Option>
                 ))}
             </Select>
+            {/* <div style={{ display: "flex" }}>
+              <div style={{ marginRight: 40 }}>
+                <div
+                  style={{
+                    fontSize: 14,
+                    fontFamily: "PingFang",
+                    fontWeight: "bold",
+                    color: "rgba(0, 0, 0, 0.6)"
+                  }}
+                >
+                  样品ID
+                </div>
+                {renameArr &&
+                  !!renameArr.length &&
+                  renameArr.map((item, index) => (
+                    <Input
+                      value={typeof item === "object" ? item.value : item}
+                      key={index}
+                      disabled={true}
+                      style={{ display: "block", width: 262, marginTop: 20 }}
+                    />
+                  ))}
+              </div>
+              <div>
+                <div
+                  style={{
+                    fontSize: 14,
+                    fontFamily: "PingFang",
+                    fontWeight: "bold",
+                    color: "rgba(0, 0, 0, 0.6)"
+                  }}
+                >
+                  显示修改名称
+                </div>
+                {!!modifyName.length &&
+                  modifyName.map((item, index) => (
+                    <Input
+                      value={typeof item === "object" ? item.value : item}
+                      key={index}
+                      disabled={
+                        typeof item === "object" ? item.disabled : false
+                      }
+                      placeholder={
+                        item.placeholder ? item.placeholder : "请输入样品名称"
+                      }
+                      style={{ display: "block", width: 262, marginTop: 20 }}
+                      onChange={e => this.renameChange(e.target.value, index)}
+                    />
+                  ))}
+              </div>
+            </div> */}
           </div>
           <div style={{ marginTop: 20 }}>
             <span style={style.sampleTitle}>显示名称</span>

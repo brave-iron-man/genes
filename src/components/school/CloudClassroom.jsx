@@ -309,7 +309,7 @@ class CloudClassroom extends Component {
         {
           type: "view",
           txt: "按浏览量",
-          status: 1,
+          status: 2,
           iconType: "complex",
           iconUp: "icon-ascending",
           iconUpActive: "icon-descending-copy",
@@ -387,7 +387,7 @@ class CloudClassroom extends Component {
   ];
   componentDidMount() {
     this.showList();
-    this.videoListFn("order_fileds=page_view&order_regulation=asc");
+    this.videoListFn("order_fileds=page_view&order_regulation=desc");
     this.subjectsFn();
   }
 
