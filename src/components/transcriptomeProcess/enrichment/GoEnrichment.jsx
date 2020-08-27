@@ -153,7 +153,7 @@ class GoEnrichment extends Component {
         main_title_color: "#000000"
       },
       xAxisSetSecond: {
-        x_title: "Rich foctor",
+        x_title: "Rich factor",
         x_title_font: "Arial",
         x_title_size: "12",
         x_title_color: "#000000",
@@ -718,7 +718,7 @@ class GoEnrichment extends Component {
       .attr("x", 0)
       .attr("y", 0)
       .attr("class", "legend-title")
-      .text(legendSetSecond.legend_title)
+      .text(chartSetSecond.isPvalue)
       .attr("fill", legendSetSecond.legend_title_color)
       .attr("font-family", legendSetSecond.legend_title_font)
       .attr("font-size", legendSetSecond.legend_title_size);

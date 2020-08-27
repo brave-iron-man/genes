@@ -153,7 +153,7 @@ class KeggEnrichment extends Component {
         main_title_color: "#000000"
       },
       xAxisSetSecond: {
-        x_title: "Rich foctor",
+        x_title: "Rich  factor",
         x_title_font: "Arial",
         x_title_size: "12",
         x_title_color: "#000000",
@@ -729,7 +729,7 @@ class KeggEnrichment extends Component {
       .attr("x", 0)
       .attr("y", 0)
       .attr("class", "legend-title")
-      .text(legendSetSecond.legend_title)
+      .text(chartSetSecond.isPvalue)
       .attr("fill", legendSetSecond.legend_title_color)
       .attr("font-family", legendSetSecond.legend_title_font)
       .attr("font-size", legendSetSecond.legend_title_size);
@@ -1632,7 +1632,7 @@ class KeggEnrichment extends Component {
       svg = document.querySelector("#chart-second");
       width = this.state.widthSecond;
       height = this.state.height;
-      
+
       image_name = "因子图";
     }
     if (svg == null) {

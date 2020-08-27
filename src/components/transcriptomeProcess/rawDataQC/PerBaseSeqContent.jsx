@@ -804,6 +804,9 @@ class PerBaseSeqContent extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
+                  <div style={{ color: "#ccc", textAlign: "center" }}>
+                    暂无设置
+                  </div>
                   <div className="form-container"></div>
                 </div>
               </TabPane>

@@ -622,7 +622,7 @@ class PerSeqQuality extends Component {
       project_info: {
         project_id: project_id,
         record_id: this.state.selectValue,
-        chapter: long_chapter,
+        chapter: long_chapter
       },
       analysis_type: "trans",
       args_info: {
@@ -728,6 +728,9 @@ class PerSeqQuality extends Component {
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
+                  <div style={{ color: "#ccc", textAlign: "center" }}>
+                    暂无设置
+                  </div>
                   <div className="form-container"></div>
                 </div>
               </TabPane>

@@ -181,7 +181,11 @@ class SaturationComponent extends Component {
                   <CollapseComponent collapseData={saturation_data} />
                 </div>
               </TabPane>
-              <TabPane tab="分析设置" key="2"></TabPane>
+              <TabPane tab="分析设置" key="2">
+                <div style={{ color: "#ccc", textAlign: "center" }}>
+                  暂无设置
+                </div>
+              </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
                   <Collapse

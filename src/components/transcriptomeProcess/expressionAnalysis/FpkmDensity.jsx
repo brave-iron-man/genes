@@ -130,7 +130,6 @@ class FpkmDensity extends Component {
           delete item.x;
           delete item.y;
         });
-
         this.setState(
           {
             chartData: chartData,
@@ -251,7 +250,9 @@ class FpkmDensity extends Component {
         gridLineWidth: chartSet.add_grid ? 1 : 0,
         tickWidth: 1,
         lineColor: "#666",
-        tickColor: "#666"
+        tickColor: "#666",
+        showLastLabel: true,
+        endOnTick: true
       },
       yAxis: {
         title: {
@@ -643,10 +644,10 @@ class FpkmDensity extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            {/* <IconFoldComponent
+            <IconFoldComponent
               isFold={this.state.isFold}
               foldCallBack={this.foldCallBack}
-            /> */}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {
@@ -661,7 +662,11 @@ class FpkmDensity extends Component {
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
-                <div className="right-process-overview"></div>
+                <div className="right-process-overview">
+                  <div style={{ color: "#ccc", textAlign: "center" }}>
+                    暂无设置
+                  </div>
+                </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
