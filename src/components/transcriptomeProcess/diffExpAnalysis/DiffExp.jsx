@@ -380,8 +380,8 @@ class DiffExp extends Component {
         chapter: long_chapter
       },
       analysis_type: "trans",
-      args_info: null,
-      comparison: this.state.file_list[0].file_name
+      args_info: null
+      // comparison: this.state.file_list[0].file_name
     };
     storageRequest(params);
   };
@@ -431,11 +431,11 @@ class DiffExp extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            <StorageReport
+            {/* <StorageReport
               {...{
                 storageButton: this.storageButton
               }}
-            />
+            /> */}
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               {/* <TabPane
                 tab={
