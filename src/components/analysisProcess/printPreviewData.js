@@ -1237,6 +1237,42 @@ const titleDataTrans = [
         color: "rgba(0, 0, 0, 0.6)"
       }
     ]
+  },
+  {
+    title: "2.10 附录",
+    key: "tenth_node",
+    children: [
+      {
+        title: "数据库介绍",
+        key: "tenth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "所用软件介绍",
+        key: "tenth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "名词解释",
+        key: "tenth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "常用术语",
+        key: "tenth_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "常见问题",
+        key: "tenth_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "参考文献",
+        key: "tenth_node_six",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
   }
 ];
 
@@ -1306,6 +1342,410 @@ const router_obj_trans = {
   }
 };
 
+const software_columns = [
+  {
+    title: "软件",
+    dataIndex: "name",
+    key: "name",
+    align: "center"
+  },
+  {
+    title: "功能",
+    dataIndex: "code",
+    key: "code",
+    align: "center"
+  },
+  {
+    title: "参数",
+    dataIndex: "des",
+    key: "des",
+    align: "center"
+  }
+];
+const software_data = [
+  {
+    key: "1",
+    name: "Cutadapt",
+    code: "数据过滤",
+    des: "至少 10 bp Overlap（AGATCGGAAG），允许 20% 的碱基错误率"
+  },
+  {
+    key: "2",
+    name: "FastQC",
+    code: "质量控制",
+    des: "默认参数"
+  },
+  {
+    key: "3",
+    name: "Tophat2",
+    code: "比对",
+    des: "使用microexon-search和library-type=fr-firststrand"
+  },
+  {
+    key: "4",
+    name: "RSeQC",
+    code: "RPKM饱和度分析",
+    des: "默认参数"
+  },
+  {
+    key: "5",
+    name: "HTSeq",
+    code: "表达定量",
+    des: "使用union方案"
+  },
+  {
+    key: "6",
+    name: "ggplot2",
+    code: "绘制火山图、MA图",
+    des: "默认参数"
+  },
+  {
+    key: "7",
+    name: "Pheatmap",
+    code: "聚类分析",
+    des: "默认参数"
+  },
+  {
+    key: "8",
+    name: "topGO",
+    code: "GO映射到DAG",
+    des: "默认参数"
+  },
+  {
+    key: "9",
+    name: "Sringtie",
+    code: "组装转录本和LncRNA表达定量",
+    des: "默认参数"
+  },
+  {
+    key: "10",
+    name: "ASprofile",
+    code: "可变剪切事件统计",
+    des: "默认参数"
+  },
+  {
+    key: "11",
+    name: "Varscan",
+    code: "SNP和Indel检测",
+    des: "-p-value 0.01 --min-avg-qual 20"
+  },
+  {
+    key: "12",
+    name: "bowtie",
+    code: "nchor Reads 重新比对",
+    des: "默认参数"
+  },
+  {
+    key: "13",
+    name: "DESeq",
+    code: "差异分析",
+    des: "log2foldchang|>1 和 pvalue<0.05"
+  },
+  {
+    key: "14",
+    name: "Bowtie2",
+    code: "eads 与转录本/基因序列比对",
+    des: "默认参数"
+  },
+  {
+    key: "15",
+    name: "Diamond",
+    code: "序列比对",
+    des: " -evalue 1e-5 -max_target_seqs 5"
+  },
+  {
+    key: "16",
+    name: "Blast2go",
+    code: "GO 注释",
+    des: "默认参数"
+  },
+  {
+    key: "17",
+    name: "KAAS",
+    code: "KEGG 注释",
+    des: "Bi-directional Best Hit (BBH)"
+  }
+];
+
+const commonTerm_columns = [
+  {
+    title: "测序错误率",
+    dataIndex: "name",
+    key: "name",
+    align: "center"
+  },
+  {
+    title: "Q值",
+    dataIndex: "code",
+    key: "code",
+    align: "center"
+  }
+];
+const commonTerm_data = [
+  {
+    key: "1",
+    name: "5%",
+    code: "13"
+  },
+  {
+    key: "2",
+    name: "1%",
+    code: "20"
+  },
+  {
+    key: "3",
+    name: "0.1%",
+    code: "30"
+  },
+  {
+    key: "4",
+    name: "0.01%",
+    code: "40"
+  }
+];
+
+const commonTerms_columns1 = [
+  {
+    title: "测序错误率",
+    dataIndex: "name",
+    key: "name",
+    align: "center",
+    colSpan: 0
+  },
+  {
+    title: "Q值",
+    dataIndex: "code",
+    key: "code",
+    align: "center",
+    colSpan: 0
+  },
+  {
+    title: "des",
+    dataIndex: "des",
+    key: "des",
+    align: "center",
+    colSpan: 0
+  }
+];
+
+const commonTerms_data1 = [
+  {
+    key: "1",
+    name: "ctg123",
+    code: "PFAM gene",
+    des: "1000 5000 . + . ID=gene001;Name=EDEN"
+  },
+  {
+    key: "2",
+    name: "ctg123",
+    code: "PFAM TF_binding_site",
+    des: "1000 1012 . + . Parent=gene001"
+  },
+  {
+    key: "3",
+    name: "ctg123",
+    code: "PFAM mRNA",
+    des: "1050 5000 . + . ID=mRNA001;Parent=gene001"
+  },
+  {
+    key: "4",
+    name: "ctg123",
+    code: "PFAM mRNA",
+    des: "1050 5000 . + . ID=mRNA002;Parent=gene001"
+  },
+  {
+    key: "5",
+    name: "ctg123",
+    code: "PFAM exon",
+    des: "1300 1500 . + . Parent=mRNA001"
+  },
+  {
+    key: "6",
+    name: "ctg123",
+    code: "PFAM exon",
+    des: "1050 1500 . + . Parent=mRNA001,mRNA002"
+  },
+  {
+    key: "7",
+    name: "ctg123 ",
+    code: "PFAM CDS",
+    des: "1201 3902 . + 0 ID=cds001;Parent=mRNA001"
+  },
+  {
+    key: "8",
+    name: "ctg123",
+    code: "PFAM CDS",
+    des: "3000 4600 . + 2 ID=cds001;Parent=mRNA001"
+  },
+  {
+    key: "9",
+    name: "ctg123",
+    code: "PFAM CDS",
+    des: "1201 1500 . + 1 ID=cds002;Parent=mRNA002"
+  }
+];
+
+const commonTerms_columns3 = [
+  {
+    title: "优先级",
+    dataIndex: "name",
+    key: "name",
+    align: "center"
+  },
+  {
+    title: "Code",
+    dataIndex: "code",
+    key: "code",
+    align: "center"
+  },
+  {
+    title: "描述",
+    dataIndex: "des",
+    key: "des",
+    align: "center"
+  }
+];
+
+const commonTerms_data3 = [
+  {
+    key: "1",
+    name: "1",
+    code: "=",
+    des: "内含子链完全匹配"
+  },
+  {
+    key: "2",
+    name: "2",
+    code: "c",
+    des: "包含"
+  },
+  {
+    key: "3",
+    name: "3",
+    code: "j",
+    des: "潜在的新转录本：至少有一个与已知转录本共享的可变剪切位点"
+  },
+  {
+    key: "4",
+    name: "4",
+    code: "e",
+    des:
+      "一个外显子片段覆盖了一个已知外显子和至少10bp的已知内含子，可能是 mRNA 前体片段"
+  },
+  {
+    key: "5",
+    name: "5",
+    code: "i",
+    des: "转录本片段完全在一个已知内含子中"
+  },
+  {
+    key: "6",
+    name: "6",
+    code: "o",
+    des: "在外显子水平上基本覆盖一个已知转录本"
+  },
+  {
+    key: "7",
+    name: "7",
+    code: "p",
+    des: "可能是聚合酶产生的片段（包含在一个已知转录本的2k bases以内）"
+  },
+  {
+    key: "8",
+    name: "8",
+    code: "r",
+    des:
+      "重复片段，当参考基因组序列有soft-masked碱基，并且转录本50%的碱基是小写时"
+  },
+  {
+    key: "9",
+    name: "9",
+    code: "u",
+    des: "未知片段，处在基因间区的转录本"
+  },
+  {
+    key: "10",
+    name: "10",
+    code: "x",
+    des: "外显子覆盖到已知基因的反链上"
+  },
+  {
+    key: "11",
+    name: "11",
+    code: "s",
+    des: "转录本的一个内含子覆盖到一个已知内含子的反链上，可能是比对错误导致的"
+  },
+  {
+    key: "12",
+    name: "12",
+    code: "",
+    des: "包含多种情况"
+  }
+];
+
+const transReferenceList = [
+  {
+    key: "1",
+    detail:
+      "[1] Tatusov RL, Fedorova ND, Jackson JD, Jacobs AR, Kiryutin B, Koonin EV, Krylov DM, Mazumder R, Mekhedov SL, Nikolskaya AN, Rao BS, Smirnov S, Sverdlov AV, Vasudevan S, Wolf YI, Yin JJ, Natale DA. The COG database: an updated version includes eukaryotes[J]. BMC Bioinformatics. 2003 Sep 11,4:41. "
+  },
+  {
+    key: "2",
+    detail:
+      "[2] Powell S, Szklarczyk D, Trachana K, Roth A, Kuhn M, Muller J, Arnold R, Rattei T, Letunic I, Doerks T, Jensen LJ, von Mering C, Bork P. eggNOG v3.0: orthologous groups covering 1133 organisms at 41 different taxonomic ranges[J]. Nucleic Acids Res. Epub 2011 Nov 16; PubMed 22096231. "
+  },
+  {
+    key: "3",
+    detail:
+      "[3] The Gene Ontology Consortium, Michael Ashburner, Catherine A. Ball, Judith A. Blake, David Botstein, Heather Butler, J. Michael Cherry, Allan P. Davis, Kara Dolinski, Selina S. Dwight, Janan T. Eppig, Midori A. Harris, David P. Hill, Laurie Issel-Tarver, Andrew Kasarskis, Suzanna Lewis, John C. Matese, Joel E. Richardson, Martin Ringwald, Gerald M. Rubin, and Gavin Sherlock. Gene Ontology: tool for the unification of biology[J]. Nat Genet. 2000 May, 25（1）: 25–29."
+  },
+  {
+    key: "4",
+    detail:
+      "[4] Minoru Kanehisa,* Susumu Goto, Shuichi Kawashima, Yasushi Okuno, and Masahiro Hattori. The KEGG resource for deciphering the genome[J]. Nucleic Acids Res. 2004 January 1; 32（Database issue）: D277–D280. "
+  },
+  {
+    key: "5",
+    detail:
+      "[5] Zhou L., Chen J., Li Z., Li X., Hu X., et al. (2010). Integrated profiling of microRNAs and mRNAs: microRNAs located on Xq27.3 associate with clear cell renal cell carcinoma. PLoS One 5: e15224."
+  },
+  {
+    key: "6",
+    detail:
+      "[6] Michael I Love,Wolfgang Huber,Simon Anders.(2014).Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2.Genome Biology."
+  },
+  {
+    key: "7",
+    detail:
+      "[7] Wang L., Feng Z., Wang X., Wang X., Zhang X. (2010). DEGseq: an R package for identifying differentially expressed genes from RNA-seq data. Bioinformatics 26, 136-8. "
+  },
+  {
+    key: "8",
+    detail:
+      "[8] Kanehisa M, Araki M, Goto S, Hattori M, Hirakawa M, et al. (2008). KEGG for linking genomes to life and the environment. Nucleic Acids researpartA_ch16:D480–484."
+  },
+  {
+    key: "9",
+    detail:
+      "[9] Trapnell C, Hendrickson DG, Sauvageau M, Goff L, Rinn JL, Pachter L: Differential analysis of gene regulation at transcript resolution with RNA-seq. Nature biotechnology 2013, 31(1):46-53. "
+  },
+  {
+    key: "10",
+    detail:
+      "[10] Gotz S, Garcia-Gomez JM, Terol J, Williams TD, Nagaraj SH, Nueda MJ, Robles M, Talon M, Dopazo J, Conesa A: High-throughput functional annotation and data mining with the Blast2GO suite. Nucleic acids research 2008, 36(10):3420-3435. "
+  },
+  {
+    key: "11",
+    detail:
+      "[11] Moriya Y, Itoh M, Okuda S, Yoshizawa AC, Kanehisa M: KAAS: an automatic genome annotation and pathway reconstruction server. Nucleic acids research 2007, 35(Web Server issue):W182-185."
+  },
+  {
+    key: "12",
+    detail:
+      "[12] Rogers MF, Thomas J, Reddy AS, Ben-Hur A: SpliceGrapher: detecting patterns of alternative splicing from RNA-Seq data in the context of gene models and EST data. Genome Biol. 2012, 13(1):R4."
+  }
+];
+
 export {
   columns1,
   columns2,
@@ -1322,5 +1762,14 @@ export {
   icon_style_title,
   router_obj,
   titleDataTrans,
-  router_obj_trans
+  router_obj_trans,
+  software_columns,
+  software_data,
+  commonTerm_data,
+  commonTerm_columns,
+  commonTerms_columns1,
+  commonTerms_data1,
+  commonTerms_columns3,
+  commonTerms_data3,
+  transReferenceList
 };

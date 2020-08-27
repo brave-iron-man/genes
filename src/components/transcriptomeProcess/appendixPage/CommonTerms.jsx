@@ -1,227 +1,20 @@
 import React from "react";
 import { Table } from "antd";
+import {
+  commonTerm_data,
+  commonTerm_columns,
+  commonTerms_data1,
+  commonTerms_columns1,
+  commonTerms_columns3,
+  commonTerms_data3
+} from "../../analysisProcess/printPreviewData";
 
 const appendixPage_one = require("../../../image/appendixPage-one.png");
 const appendixPage_two = require("../../../image/appendixPage-two.png");
 const appendixPage_three = require("../../../image/appendixPage-three.png");
 const appendixPage_four = require("../../../image/appendixPage-four.png");
+const appendixPage_five = require("../../../image/appendixPage-five.png");
 const introduce_first = require("../../../image/introduce-first.png");
-
-const columns = [
-  {
-    title: "测序错误率",
-    dataIndex: "name",
-    key: "name",
-    align: "center"
-  },
-  {
-    title: "Q值",
-    dataIndex: "code",
-    key: "code",
-    align: "center"
-  }
-];
-const data = [
-  {
-    key: "1",
-    name: "5%",
-    code: "13"
-  },
-  {
-    key: "2",
-    name: "1%",
-    code: "20"
-  },
-  {
-    key: "3",
-    name: "0.1%",
-    code: "30"
-  },
-  {
-    key: "4",
-    name: "0.01%",
-    code: "40"
-  }
-];
-
-const columns1 = [
-  {
-    title: "测序错误率",
-    dataIndex: "name",
-    key: "name",
-    align: "center",
-    colSpan: 0
-  },
-  {
-    title: "Q值",
-    dataIndex: "code",
-    key: "code",
-    align: "center",
-    colSpan: 0
-  },
-  {
-    title: "des",
-    dataIndex: "des",
-    key: "des",
-    align: "center",
-    colSpan: 0
-  }
-];
-
-const data1 = [
-  {
-    key: "1",
-    name: "ctg123",
-    code: "PFAM gene",
-    des: "1000 5000 . + . ID=gene001;Name=EDEN"
-  },
-  {
-    key: "2",
-    name: "ctg123",
-    code: "PFAM TF_binding_site",
-    des: "1000 1012 . + . Parent=gene001"
-  },
-  {
-    key: "3",
-    name: "ctg123",
-    code: "PFAM mRNA",
-    des: "1050 5000 . + . ID=mRNA001;Parent=gene001"
-  },
-  {
-    key: "4",
-    name: "ctg123",
-    code: "PFAM mRNA",
-    des: "1050 5000 . + . ID=mRNA002;Parent=gene001"
-  },
-  {
-    key: "5",
-    name: "ctg123",
-    code: "PFAM exon",
-    des: "1300 1500 . + . Parent=mRNA001"
-  },
-  {
-    key: "6",
-    name: "ctg123",
-    code: "PFAM exon",
-    des: "1050 1500 . + . Parent=mRNA001,mRNA002"
-  },
-  {
-    key: "7",
-    name: "ctg123 ",
-    code: "PFAM CDS",
-    des: "1201 3902 . + 0 ID=cds001;Parent=mRNA001"
-  },
-  {
-    key: "8",
-    name: "ctg123",
-    code: "PFAM CDS",
-    des: "3000 4600 . + 2 ID=cds001;Parent=mRNA001"
-  },
-  {
-    key: "9",
-    name: "ctg123",
-    code: "PFAM CDS",
-    des: "1201 1500 . + 1 ID=cds002;Parent=mRNA002"
-  }
-];
-
-const columns3 = [
-  {
-    title: "优先级",
-    dataIndex: "name",
-    key: "name",
-    align: "center"
-  },
-  {
-    title: "Code",
-    dataIndex: "code",
-    key: "code",
-    align: "center"
-  },
-  {
-    title: "描述",
-    dataIndex: "des",
-    key: "des",
-    align: "center"
-  }
-];
-
-const data3 = [
-  {
-    key: "1",
-    name: "1",
-    code: "=",
-    des: "内含子链完全匹配"
-  },
-  {
-    key: "2",
-    name: "2",
-    code: "c",
-    des: "包含"
-  },
-  {
-    key: "3",
-    name: "3",
-    code: "j",
-    des: "潜在的新转录本：至少有一个与已知转录本共享的可变剪切位点"
-  },
-  {
-    key: "4",
-    name: "4",
-    code: "e",
-    des:
-      "一个外显子片段覆盖了一个已知外显子和至少10bp的已知内含子，可能是 mRNA 前体片段"
-  },
-  {
-    key: "5",
-    name: "5",
-    code: "i",
-    des: "转录本片段完全在一个已知内含子中"
-  },
-  {
-    key: "6",
-    name: "6",
-    code: "o",
-    des: "在外显子水平上基本覆盖一个已知转录本"
-  },
-  {
-    key: "7",
-    name: "7",
-    code: "p",
-    des: "可能是聚合酶产生的片段（包含在一个已知转录本的2k bases以内）"
-  },
-  {
-    key: "8",
-    name: "8",
-    code: "r",
-    des:
-      "重复片段，当参考基因组序列有soft-masked碱基，并且转录本50%的碱基是小写时"
-  },
-  {
-    key: "9",
-    name: "9",
-    code: "u",
-    des: "未知片段，处在基因间区的转录本"
-  },
-  {
-    key: "10",
-    name: "10",
-    code: "x",
-    des: "外显子覆盖到已知基因的反链上"
-  },
-  {
-    key: "11",
-    name: "11",
-    code: "s",
-    des: "转录本的一个内含子覆盖到一个已知内含子的反链上，可能是比对错误导致的"
-  },
-  {
-    key: "12",
-    name: "12",
-    code: "",
-    des: "包含多种情况"
-  }
-];
 
 const CommonTerms = () => {
   return (
@@ -275,8 +68,8 @@ const CommonTerms = () => {
             </p>
             <div style={{ textAlign: "center", padding: "20px" }}>
               <Table
-                columns={columns}
-                dataSource={data}
+                columns={commonTerm_columns}
+                dataSource={commonTerm_data}
                 pagination={false}
                 bordered
               />
@@ -295,6 +88,9 @@ const CommonTerms = () => {
               的ASCII值为73，减去33 后得到
               40，那么该字符对应位置的碱基质量为40，测序错误率则为0.01%。
             </p>
+            <div style={{ textAlign: "center", padding: "20px" }}>
+              <img src={appendixPage_five} alt="introduce_fourth" />
+            </div>
           </div>
 
           <div className="content-body-details">
@@ -428,7 +224,11 @@ const CommonTerms = () => {
               等工具）。目前 gff 的最新版本是版本3。示例如下：
             </p>
             <div style={{ textAlign: "center", padding: "20px" }}>
-              <Table columns={columns1} dataSource={data1} pagination={false} />
+              <Table
+                columns={commonTerms_columns1}
+                dataSource={commonTerms_data1}
+                pagination={false}
+              />
             </div>
             <p className="article-container">
               1. 序列编号，可能是染色体或者 scaffold 的名称
@@ -542,8 +342,8 @@ const CommonTerms = () => {
             </p>
             <div style={{ textAlign: "center", padding: "20px" }}>
               <Table
-                columns={columns3}
-                dataSource={data3}
+                columns={commonTerms_columns3}
+                dataSource={commonTerms_data3}
                 pagination={false}
                 bordered
               />
