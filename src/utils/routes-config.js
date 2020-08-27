@@ -169,14 +169,14 @@ const AnalysisRoutes = [
     key: "diversityAnalysis",
     icon: "icon-microbio",
     selected: false
-  },
-  {
-    path: "/transcriptome",
-    name: "真核有参转录组分析",
-    key: "transcriptome",
-    icon: "icon-transcription",
-    selected: false
   }
+  // {
+  //   path: "/transcriptome",
+  //   name: "真核有参转录组分析",
+  //   key: "transcriptome",
+  //   icon: "icon-transcription",
+  //   selected: false
+  // }
 ];
 
 const AnalysisProcessRoutes = [
@@ -907,51 +907,6 @@ const TranscriptomeProcessRoutes = [
         selected: false
       }
     ]
-  },
-  {
-    path: "/appendixPage",
-    name: "附录",
-    key: "appendixPage",
-    icon: "icon-supplement",
-    childRoutes: [
-      {
-        path: "/introductionDatabase",
-        name: "数据库介绍",
-        key: "introductionDatabase",
-        selected: false
-      },
-      {
-        path: "/softwareIntroduction",
-        name: "所用软件介绍",
-        key: "softwareIntroduction",
-        selected: false
-      },
-      {
-        path: "/explanationTerms",
-        name: "名词解释",
-        key: "explanationTerms",
-        selected: false
-      },
-      {
-        path: "/commonTerms",
-        name: "常用术语",
-        key: "commonTerms",
-        selected: false
-      },
-      {
-        path: "/commonProblem",
-        name: "常见问题",
-        key: "commonProblem",
-        selected: false
-      }
-    ]
-  },
-  {
-    path: "/transReferencePage",
-    name: "参考文献",
-    key: "transReferencePage",
-    icon: "icon-reference",
-    selected: false
   }
 ];
 
