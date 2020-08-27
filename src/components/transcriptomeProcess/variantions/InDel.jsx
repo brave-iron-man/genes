@@ -10,6 +10,7 @@ import { IconFont } from "../../common/IconFontComponent";
 import SampleListSelect from "../../common/SampleListSelect";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -1095,6 +1096,23 @@ class InDel extends Component {
     storageRequest(params);
   };
 
+  // 显示隐藏重命名弹框
+  showRename = obj => {
+    let { categories } = this.state;
+    if (obj.renameArr && obj.renameArr.length) {
+      this.chartInstance.update({
+        xAxis: {
+          categories: obj.renameArr
+        }
+      });
+      categories = JSON.parse(JSON.stringify(obj.renameArr));
+    }
+    this.setState({
+      ...obj,
+      categories
+    });
+  };
+
   render() {
     const {
       chartSet,
@@ -1112,7 +1130,9 @@ class InDel extends Component {
       isFold,
       activeTab,
       plotData,
-      downloadOptions
+      downloadOptions,
+      renameVisible,
+      categories
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1152,7 +1172,7 @@ class InDel extends Component {
                     overflow: "auto"
                   }}
                 >
-                  <div
+                  {/* <div
                     style={{
                       position: "absolute",
                       top: 0,
@@ -1164,13 +1184,24 @@ class InDel extends Component {
                       downloadArr={exportArr}
                       exportFile={this.exportFile}
                     />
-                  </div>
+                  </div> */}
+                  <AnalysisRecordComponent
+                    {...{
+                      rename: true,
+                      recordBool: true,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      renameArr: categories,
+                      renameVisible,
+                      showHideRename: this.showRename
+                    }}
+                  />
                   <div
                     id="highcharts-bar"
                     style={{
                       width: "auto",
-                      height: "calc(100% - 35px)",
-                      marginTop: 35
+                      height: "calc(100% - 35px)"
+                      // marginTop: 35
                     }}
                   ></div>
                 </div>

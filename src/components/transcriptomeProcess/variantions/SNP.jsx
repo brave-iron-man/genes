@@ -10,6 +10,7 @@ import { IconFont } from "../../common/IconFontComponent";
 import SampleListSelect from "../../common/SampleListSelect";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -437,7 +438,8 @@ class Transcript extends Component {
       reSet: false,
       loading: false,
       searchValue: "",
-      isFold: false
+      isFold: false,
+      renameVisible: false
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -517,7 +519,7 @@ class Transcript extends Component {
       categories,
       plotDataMul
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -627,7 +629,7 @@ class Transcript extends Component {
             fontSize: yAxisSet.y_mul_text_size + "px",
             fontFamily: yAxisSet.y_mul_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -685,7 +687,7 @@ class Transcript extends Component {
       plotData,
       sampleObj
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -768,7 +770,7 @@ class Transcript extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -780,7 +782,7 @@ class Transcript extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
         <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
         <br />
@@ -805,7 +807,7 @@ class Transcript extends Component {
               color: "#666666",
               textOutline: "none"
             },
-            formatter: function () {
+            formatter: function() {
               return `<span> 
            ${chartSet.checkedArr[1].checked ? this.y : ""}
             <br/>
@@ -1148,7 +1150,7 @@ class Transcript extends Component {
             plotOptions: {
               series: {
                 dataLabels: {
-                  formatter: function () {
+                  formatter: function() {
                     return `<tspan>
                   ${chartSet.checkedArr[1].checked ? this.y : ""}
                   <br/>
@@ -1479,7 +1481,7 @@ class Transcript extends Component {
       plotOptions: {
         series: {
           dataLabels: {
-            formatter: function () {
+            formatter: function() {
               return `<span> 
              ${chartSet.checkedArr[1].checked ? this.y : ""}
               <br/>
@@ -1606,6 +1608,23 @@ class Transcript extends Component {
     storageRequest(params);
   };
 
+  // 显示隐藏重命名弹框
+  showRename = obj => {
+    let { categories } = this.state;
+    if (obj.renameArr && obj.renameArr.length) {
+      this.chartInstanceMul.update({
+        xAxis: {
+          categories: obj.renameArr
+        }
+      });
+      categories = JSON.parse(JSON.stringify(obj.renameArr));
+    }
+    this.setState({
+      ...obj,
+      categories
+    });
+  };
+
   render() {
     const {
       chartSet,
@@ -1624,7 +1643,9 @@ class Transcript extends Component {
       isFold,
       activeTab,
       plotData,
-      downloadOptions
+      downloadOptions,
+      categories,
+      renameVisible
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1681,7 +1702,27 @@ class Transcript extends Component {
                     overflow: "auto"
                   }}
                 >
-                  <div
+                  {/* <div style={{ marginBottom: 20 }}> */}
+                  <AnalysisRecordComponent
+                    {...{
+                      // long_chapter: long_chapter,
+                      // chapter: chapter,
+                      // newPlan: newPlan,
+                      // rename: true,
+                      // recordValue: recordValue,
+                      // project_id: this.project_id,
+                      // recordSelect: this.recordSelect,
+                      rename: true,
+                      recordBool: true,
+                      exportFile: this.exportFile,
+                      exportArr: exportArr,
+                      renameArr: categories,
+                      renameVisible,
+                      showHideRename: this.showRename
+                    }}
+                  />
+                  {/* </div> */}
+                  {/* <div
                     style={{
                       position: "absolute",
                       top: 0,
@@ -1693,14 +1734,13 @@ class Transcript extends Component {
                       downloadArr={exportArr}
                       exportFile={this.exportFile}
                     />
-                  </div>
+                  </div> */}
                   <div
                     id="highcharts-mulBar"
                     style={{
                       position: "absolute",
                       width: "100%",
-                      height: "calc(100% - 35px)",
-                      marginTop: 35
+                      height: "calc(100% - 35px)"
                     }}
                   ></div>
                 </div>

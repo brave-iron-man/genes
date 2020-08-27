@@ -162,6 +162,7 @@ class DiffStats extends Component {
       sigMethod_option: ["pvalue", "padjust"],
       sigLevel: 0.05,
       FC: 2,
+      renameVisible: false,
 
       refresh: false,
       updateing: false
@@ -989,6 +990,23 @@ class DiffStats extends Component {
     storageRequest(params);
   };
 
+  // 显示隐藏重命名弹框
+  showRename = obj => {
+    let { categories } = this.state;
+    if (obj.renameArr && obj.renameArr.length) {
+      this.diffStatsCharts.update({
+        xAxis: {
+          categories: obj.renameArr
+        }
+      });
+      categories = JSON.parse(JSON.stringify(obj.renameArr));
+    }
+    this.setState({
+      ...obj,
+      categories
+    });
+  };
+
   render() {
     const {
       chartSet,
@@ -1016,7 +1034,9 @@ class DiffStats extends Component {
       compare_name,
       method,
       refresh,
-      updateing
+      updateing,
+      categories,
+      renameVisible
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1057,8 +1077,11 @@ class DiffStats extends Component {
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
                       exportArr: exportArr,
-                      rename: false,
+                      rename: true,
                       qzv: false,
+                      renameArr: categories,
+                      renameVisible,
+                      showHideRename: this.showRename,
                       reload: () => {
                         this.sequence(
                           {
