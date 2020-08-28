@@ -245,7 +245,7 @@ export default class AnalysisSetComponent extends Component {
     let index = modifyNameArr.findIndex((item, index) => {
       return typeof item === "object" ? !item.value : !item;
     });
-    if (!renameArr || !renameArr.length || !modifyNameArr.length) {
+    if (!renameArr && !renameArr.length && !modifyNameArr.length) {
       message.error("样品不存在！");
       return;
     } else if (index !== -1) {
@@ -273,13 +273,14 @@ export default class AnalysisSetComponent extends Component {
     // });
     this.props.showHideRename({
       renameVisible: false,
-      renameArr: modifyNameArr
+      renameArr: modifyNameArr.length ? modifyNameArr : renameArr
       // renameValue: ""
     });
     this.setState({
       // renameValue: "",
       // selectValue: "",
-      copyBool: false
+      copyBool: false,
+      modifyNameArr: []
     });
   };
   render() {
@@ -457,7 +458,7 @@ export default class AnalysisSetComponent extends Component {
             });
             this.setState({
               copyBool: false,
-              modifyNameArr: JSON.parse(JSON.stringify(renameArr))
+              modifyNameArr: []
             });
           }}
           className="analysis-record-modal-container"
