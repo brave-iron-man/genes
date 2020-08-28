@@ -349,7 +349,7 @@ function makeDistroChart(settings) {
     chart.objs.g.select(".x.axis .label").attr("x", chart.width / 2);
     chart.objs.g
       .select(".x.axis path")
-      .attr("stroke", "#ccc")
+      .attr("stroke", "#666")
       .attr("stroke-width", 2)
       .attr("fill", "none");
     chart.objs.g
@@ -358,7 +358,7 @@ function makeDistroChart(settings) {
     chart.objs.g.select(".y.axis .label").attr("x", -chart.height / 2);
     chart.objs.g
       .select(".y.axis path")
-      .attr("stroke", "#ccc")
+      .attr("stroke", "#666")
       .attr("stroke-width", 2)
       .attr("fill", "none");
     chart.objs.chartDiv

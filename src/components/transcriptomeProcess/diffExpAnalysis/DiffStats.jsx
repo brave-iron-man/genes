@@ -77,6 +77,12 @@ const iconSelectedArr = [
   }
 ];
 
+Highcharts.setOptions({
+  lang: {
+    thousandsSep: ""
+  }
+});
+
 class DiffStats extends Component {
   constructor(props) {
     super(props);

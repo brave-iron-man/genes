@@ -121,7 +121,7 @@ class Trend extends Component {
         lineShape: "Solid"
       },
       themeSet: {
-        main_title: "cluster{number}",
+        main_title: "",
         main_title_font: "Arial",
         main_title_size: "12",
         main_title_color: "#000000"
@@ -848,6 +848,8 @@ class Trend extends Component {
           series_arr.push(obj);
         }
         let categories = [...new Set([...categories_other])];
+        let themeSet = this.state.themeSet;
+        themeSet["main_title"] = series_name_arr[0];
         this.setState(
           {
             series_arr: series_arr,
@@ -855,6 +857,7 @@ class Trend extends Component {
             series: series_arr[0],
             series_name_arr: series_name_arr,
             series_name: series_name_arr[0],
+            themeSet: themeSet,
             loading: false,
             reSet: true,
             columns: originalResponse.columns,
@@ -892,17 +895,19 @@ class Trend extends Component {
   };
 
   compareChange = value => {
-    const { series_arr } = this.state;
+    const { series_arr, themeSet } = this.state;
     let data = [];
     series_arr.forEach(item => {
       if (item.name == value) {
         data = item;
       }
     });
+    themeSet["main_title"] = value;
     this.setState(
       {
         series_name: value,
-        series: data
+        series: data,
+        themeSet: themeSet
       },
       () => {
         this.resizeChange();
@@ -1069,14 +1074,14 @@ class Trend extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="趋势分析统计表"
+                    title="趋势分析统计表(部分)"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="趋势分析统计表"
+                    fileName="趋势分析统计表(部分)"
                     downloadOptions={[
                       {
                         down_format: "xls",
