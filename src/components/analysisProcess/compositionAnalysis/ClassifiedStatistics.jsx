@@ -1069,7 +1069,6 @@ class ClassifiedStatistics extends Component {
 
   // 显示隐藏重命名弹框
   showRename = obj => {
-    this.setState(obj);
     if (obj.renameArr && obj.renameArr.length) {
       this.chartInstance.update({
         xAxis: {
@@ -1077,6 +1076,7 @@ class ClassifiedStatistics extends Component {
         }
       });
     }
+    this.setState(obj);
   };
   resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");

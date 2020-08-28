@@ -1810,7 +1810,7 @@ class ExpressionComponent extends Component {
     let { barSample } = this.state;
     if (obj.renameArr && obj.renameArr.length) {
       barSample.forEach((item, index) => {
-        barSample[index].name = obj.renameArr[index];
+        barSample[index].name = obj.renameArr[obj.renameArr.length - 1 - index];
       });
     }
     this.setState(

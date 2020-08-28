@@ -72,6 +72,46 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
+            {/* <div className="h-carousel-one carousel4">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <img
+                    src={require("../image/banner_four_tag.png")}
+                    alt="图片"
+                    className="hco-left-img1"
+                  />
+                  <img
+                    src={require("../image/banner_four_title.png")}
+                    alt="图片"
+                    className="hco-left-img2 hc-one-left-item1"
+                  />
+                  <div className="hc-one-left-item2">分析利器 全国首发</div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("analysis")}
+                  >
+                    立即体验
+                  </div>
+                </div>
+                <div className="hc-one-analyze" style={{ top: -200 }}>
+                  <img
+                    style={{ position: "absolute", right: 0 }}
+                    src={require("../image/transcriptome_two.png")}
+                    alt="transcriptome_two.png"
+                  />
+                  <img
+                    style={{ position: "absolute", right: 0, top: -80 }}
+                    src={require("../image/transcriptome_one.gif")}
+                    alt="transcriptome_one.gif"
+                  />
+                  <img
+                    style={{ position: "absolute", right: 0, top: -80 }}
+                    src={require("../image/transcriptome_three.png")}
+                    alt="transcriptome_three.png"
+                  />
+                </div>
+              </div>
+            </div> */}
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -156,26 +196,12 @@ class HomePage extends Component {
                     点击查看
                   </div>
                 </div>
-                <div
-                  style={{ position: "relative", textAlign: "right" }}
-                  // className="hc-one-interactive"
-                  // style={{ display: "flex", justifyContent: "flex-end" }}
-                >
+                <div style={{ position: "relative", textAlign: "right" }}>
                   <img
                     src={require("../image/cloud_school.png")}
                     alt="cloud_school.png"
                     style={{ width: "70%", display: "inline-block" }}
                   />
-                  {/* <img
-                    src={require("../image/banner_two.gif")}
-                    className="hc-one-interactive-item1"
-                    alt=""
-                  />
-                  <img
-                    src={require("../image/banner_two_shadow.png")}
-                    className="hc-one-interactive-item2"
-                    alt=""
-                  /> */}
                 </div>
               </div>
             </div>
