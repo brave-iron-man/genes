@@ -230,7 +230,7 @@ const transArrayByName = (array, name) => {
   let rarray = [];
   let tjson = {};
   let arr = [];
-  array.map(function (a) {
+  array.map(function(a) {
     if (typeof a == "object") {
       if (!tjson[a[name]]) {
         tjson[a[name]] = true;
@@ -508,31 +508,37 @@ class PPI extends Component {
       sigLevel
     })
       .then(({ data }) => {
-        if (data.is_async) {
-          message.success(
-            <span
-              style={{
-                display: "inline-block",
-                textAlign: "left",
-                verticalAlign: "top"
-              }}
-            >
-              分析任务已提交，请稍后选择刷新！ <br />
-              <span style={{ marginLeft: -25 }}>记录号为：{data.rnumber}</span>
-            </span>
-          );
+        if (data.code === 2000) {
+          if (data.is_async) {
+            message.success(
+              <span
+                style={{
+                  display: "inline-block",
+                  textAlign: "left",
+                  verticalAlign: "top"
+                }}
+              >
+                分析任务已提交，请稍后选择刷新！ <br />
+                <span style={{ marginLeft: -25 }}>
+                  记录号为：{data.rnumber}
+                </span>
+              </span>
+            );
+          } else {
+            message.success(data.rnumber);
+            this.PPIGroup(
+              {
+                project_id: this.project_id,
+                record: data.rnumber
+              },
+              "run"
+            );
+            this.setState({
+              recordValue: res.data.rnumber
+            });
+          }
         } else {
-          message.success(data.rnumber);
-          this.PPIGroup(
-            {
-              project_id: this.project_id,
-              record: data.rnumber
-            },
-            "run"
-          );
-          this.setState({
-            recordValue: res.data.rnumber
-          });
+          message.error(data.message);
         }
         this.setState({
           runBool: false
@@ -651,7 +657,10 @@ class PPI extends Component {
 
     legendExit.remove();
 
-    const lWidth = d3.select(".legend-network-ppi").node().getBBox().width;
+    const lWidth = d3
+      .select(".legend-network-ppi")
+      .node()
+      .getBBox().width;
 
     d3.select(".legend-network-ppi")
       .attr("transform", `translate(${width - lWidth}, 20)`)
@@ -667,7 +676,10 @@ class PPI extends Component {
       .attr("transform", `translate(${width / 2}, 15)`)
       .attr("text-anchor", "middle");
 
-    const tHeight = d3.select(".theme-network-ppi").node().getBBox().height;
+    const tHeight = d3
+      .select(".theme-network-ppi")
+      .node()
+      .getBBox().height;
 
     const simulation = d3
       .forceSimulation()
@@ -682,7 +694,8 @@ class PPI extends Component {
         // .distanceMax(15)
       )
       .force("collide", d3.forceCollide())
-      .force("center", d3.forceCenter(width / 2, (height - tHeight) / 2))
+      .force("center", d3.forceCenter(width / 2, height / 2))
+      // .force("center", d3.forceCenter(width / 2, (height - tHeight) / 2))
 
       .on("tick", ticked);
 
@@ -698,8 +711,11 @@ class PPI extends Component {
       .attr("stroke-width", chartSet.lineWidth)
       .attr("stroke", chartSet.lineColor)
       .attr("stroke-dasharray", chartSet.lineShape)
-      .on("mouseover", function (d) {
-        tooltip.transition().duration(300).style("opacity", 1);
+      .on("mouseover", function(d) {
+        tooltip
+          .transition()
+          .duration(300)
+          .style("opacity", 1);
         tooltip
           .html(
             `Source: ${d.source.id}<p/>
@@ -709,11 +725,14 @@ class PPI extends Component {
           .style("left", d3.event.pageX + "px")
           .style("top", d3.event.pageY + 10 + "px");
       })
-      .on("mouseout", function () {
-        tooltip.transition().duration(100).style("opacity", 0);
+      .on("mouseout", function() {
+        tooltip
+          .transition()
+          .duration(100)
+          .style("opacity", 0);
       })
       .on("mouseout.fade", fade(1))
-      .on("mousemove", function () {
+      .on("mousemove", function() {
         tooltip
           .style("left", d3.event.pageX + "px")
           .style("top", d3.event.pageY + 10 + "px");
@@ -752,24 +771,30 @@ class PPI extends Component {
           })
       )
       .attr("class", d => `symbol-network-ppi symbol-network-ppi-${d.group}`)
-      .attr("fill", function (d) {
+      .attr("fill", function(d) {
         let index = colorsArr.findIndex((item, index) => item.name === d.group);
         return colorsArr[index].color;
       })
-      .on("mouseover", function (d) {
-        tooltip.transition().duration(300).style("opacity", 0.8);
+      .on("mouseover", function(d) {
+        tooltip
+          .transition()
+          .duration(300)
+          .style("opacity", 0.8);
         tooltip
           .html("Name: " + d.id + "<p/>group: " + d.group)
           .style("left", d3.event.pageX + "px")
           .style("top", d3.event.pageY + 10 + "px");
       })
       .on("mouseover.fade", fade(0.1))
-      .on("mouseout", function () {
-        tooltip.transition().duration(100).style("opacity", 0);
+      .on("mouseout", function() {
+        tooltip
+          .transition()
+          .duration(100)
+          .style("opacity", 0);
       })
       .on("mouseout.fade", fade(1))
       // .on("mouseout.fade2", console.log("linkedByIndex"))
-      .on("mousemove", function () {
+      .on("mousemove", function() {
         tooltip
           .style("left", d3.event.pageX + "px")
           .style("top", d3.event.pageY + 10 + "px");
@@ -796,20 +821,21 @@ class PPI extends Component {
     function ticked() {
       link
         .attr("x1", d => {
-          // return d.source.x;
+          return d.source.x;
           // let R = Math.ceil(
           //   d3
           //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
           //     .node()
           //     .getBBox().width / 2
           // );
-          return d.source.x >= width - R
-            ? width - R
-            : d.source.x <= R
-            ? R
-            : d.source.x;
+          // return d.source.x >= width - R
+          //   ? width - R
+          //   : d.source.x <= R
+          //   ? R
+          //   : d.source.x;
         })
         .attr("y1", d => {
+          return d.source.y;
           // return d.source.y + tHeight;
           // let R = Math.ceil(
           //   d3
@@ -817,27 +843,28 @@ class PPI extends Component {
           //     .node()
           //     .getBBox().width / 2
           // );
-          return d.source.y >= height - R - tHeight
-            ? height - R - tHeight
-            : d.source.y <= R
-            ? R
-            : d.source.y;
+          // return d.source.y >= height - R - tHeight
+          //   ? height - R - tHeight
+          //   : d.source.y <= R
+          //   ? R
+          //   : d.source.y;
         })
         .attr("x2", d => {
-          // return d.target.x;
+          return d.target.x;
           // let R = Math.ceil(
           //   d3
           //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
           //     .node()
           //     .getBBox().width / 2
           // );
-          return d.target.x >= width - R
-            ? width - R
-            : d.target.x <= R
-            ? R
-            : d.target.x;
+          // return d.target.x >= width - R
+          //   ? width - R
+          //   : d.target.x <= R
+          //   ? R
+          //   : d.target.x;
         })
         .attr("y2", d => {
+          return d.target.y;
           // return d.target.y + tHeight;
           // let R = Math.ceil(
           //   d3
@@ -845,11 +872,11 @@ class PPI extends Component {
           //     .node()
           //     .getBBox().width / 2
           // );
-          return d.target.y >= height - R - tHeight
-            ? height - R - tHeight
-            : d.target.y <= R
-            ? R
-            : d.target.y;
+          // return d.target.y >= height - R - tHeight
+          //   ? height - R - tHeight
+          //   : d.target.y <= R
+          //   ? R
+          //   : d.target.y;
         });
 
       node.attr("transform", d => {
@@ -862,15 +889,16 @@ class PPI extends Component {
         //     )
         //   : 4;
         return `translate(${
-          // d.x
-          d.x >= width - R ? width - R : d.x <= R ? R : d.x
+          d.x
+          // d.x >= width - R ? width - R : d.x <= R ? R : d.x
         },${
+          d.y
           // d.y + tHeight
-          d.y >= height - R - tHeight
-            ? height - R - tHeight
-            : d.y <= R
-            ? R
-            : d.y
+          // d.y >= height - R - tHeight
+          //   ? height - R - tHeight
+          //   : d.y <= R
+          //   ? R
+          //   : d.y
         })`;
       });
     }
@@ -884,8 +912,10 @@ class PPI extends Component {
 
     function dragged(d) {
       let R = Math.ceil(
-        d3.selectAll(`.symbol-network-ppi-${d.group}`).node().getBBox().width /
-          2
+        d3
+          .selectAll(`.symbol-network-ppi-${d.group}`)
+          .node()
+          .getBBox().width / 2
       );
       d.fx =
         d3.event.x >= width - R ? width - R : d3.event.x <= R ? R : d3.event.x;
@@ -925,7 +955,7 @@ class PPI extends Component {
 
     function fade(opacity) {
       return d => {
-        node.style("stroke-opacity", function (o) {
+        node.style("stroke-opacity", function(o) {
           const thisOpacity = isConnected(d, o) ? 1 : opacity;
           this.setAttribute("fill-opacity", thisOpacity);
           return thisOpacity;
@@ -1094,7 +1124,10 @@ class PPI extends Component {
         );
         d3.select(`.legend-network-ppi-${chartSet.symbolLeft}`).attr(
           "d",
-          d3.symbol().type(symbolIcon[value]).size(150)
+          d3
+            .symbol()
+            .type(symbolIcon[value])
+            .size(150)
         );
       }
     } else if (name === "dotLeft") {

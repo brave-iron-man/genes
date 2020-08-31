@@ -2792,6 +2792,74 @@ class ChartSwitch extends Component {
   }
 }
 
+class UpdownLinkage extends Component {
+  render() {
+    let {
+      upArr,
+      downArr,
+      labelName,
+      upChange,
+      downChange,
+      updownContainer,
+      labelNameStyle,
+      updownStyle,
+      upStyle,
+      downStyle
+    } = this.props;
+    return (
+      <div style={{ display: "flex", ...updownContainer }}>
+        <span
+          style={{
+            whiteSpace: "nowrap",
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            fontFamily: "PingFang",
+            ...labelNameStyle
+          }}
+        >
+          {labelName}
+        </span>
+        <div style={{ marginLeft: 20, fontWeight: "normal", ...updownStyle }}>
+          <div style={{ display: "flex", flexWrap: "wrap", ...upStyle }}>
+            {!!upArr.length &&
+              upArr.map((item, index) => (
+                <Checkbox
+                  onChange={e => upChange(e, index)}
+                  checked={typeof item === "object" ? item.checked : item}
+                  key={index}
+                  style={{ color: "rgba(0, 0, 0, 0.4)" }}
+                >
+                  {typeof item === "object" ? item.value : item}
+                </Checkbox>
+              ))}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              marginTop: 10,
+              ...downStyle
+            }}
+          >
+            {!!downArr.length &&
+              downArr.map((item, index) => (
+                <Checkbox
+                  onChange={e => downChange(e, index)}
+                  checked={typeof item === "object" ? item.checked : item}
+                  key={index}
+                  disabled={typeof item === "object" ? item.disabled : false}
+                  style={{ color: "rgba(0, 0, 0, 0.4)" }}
+                >
+                  {typeof item === "object" ? item.value : item}
+                </Checkbox>
+              ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -2829,5 +2897,6 @@ export {
   DownloadBtn,
   ShowGroupName,
   CheckedGroup,
-  ChartSwitch
+  ChartSwitch,
+  UpdownLinkage
 };

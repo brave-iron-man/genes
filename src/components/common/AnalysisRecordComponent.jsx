@@ -218,17 +218,17 @@ export default class AnalysisSetComponent extends Component {
     if (!copyBool) {
       modifyNameArr = JSON.parse(JSON.stringify(renameArr));
     }
-    if (value.length <= 10) {
-      if (typeof modifyNameArr[index] === "object") {
-        modifyNameArr[index].value = value.replace(/\s+/, "");
-      } else {
-        modifyNameArr[index] = value.replace(/\s+/, "");
-      }
-      this.setState({
-        copyBool: true,
-        modifyNameArr
-      });
+    // if (value.length <= 10) {
+    if (typeof modifyNameArr[index] === "object") {
+      modifyNameArr[index].value = value.replace(/\s+/, "");
+    } else {
+      modifyNameArr[index] = value.replace(/\s+/, "");
     }
+    this.setState({
+      copyBool: true,
+      modifyNameArr
+    });
+    // }
 
     // let value = e.target.value;
     // if (value.length <= 16) {

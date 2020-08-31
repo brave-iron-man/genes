@@ -25,6 +25,25 @@
   .hc-one-interactive {
     position: relative;
   }
+  .hc-one-analyze-transcriptome {
+    width: auto;
+    height: 100%;
+    .hco-analyze-transcriptome-one,
+    .hco-analyze-transcriptome-two,
+    .hco-analyze-transcriptome-three {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 510px;
+      transform: translateY(-50%);
+    }
+    .hco-analyze-transcriptome-one {
+      margin-top: 9px;
+    }
+    .hco-analyze-transcriptome-two {
+      margin-top: 47px;
+    }
+  }
   .hc-one-analyze-item1,
   .hc-one-interactive-item1 {
     position: relative;
@@ -53,6 +72,18 @@
   // .hco-left-img3 {
   //   width: 280px;
   // }
+  @media screen and (max-width: 1800px) {
+    .hc-one-analyze-transcriptome {
+      .hco-analyze-transcriptome-one,
+      .hco-analyze-transcriptome-two,
+      .hco-analyze-transcriptome-three {
+        width: 400px;
+      }
+      .hco-analyze-transcriptome-two {
+        margin-top: 37px;
+      }
+    }
+  }
   @media screen and (max-width: 1441px) {
     .hc-one-left-item1,
     .hc-one-analyze-item1,
@@ -172,6 +203,7 @@
       width: auto;
     }
   }
+
   .hc-one-left-item2 {
     line-height: 36px;
     margin-top: 15px;
