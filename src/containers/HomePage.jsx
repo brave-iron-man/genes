@@ -37,6 +37,13 @@ const consultArr = [
     }
   }
 ];
+
+const routeObj = {
+  chart: "/chart/",
+  cloudClassroom: "/cloudClassroom",
+  analysis: "/analysis/diversityAnalysis",
+  transcriptome: "/analysis/transcriptome"
+};
 class HomePage extends Component {
   componentDidMount() {
     // 第一个banner下的按钮有hover效果
@@ -45,14 +52,7 @@ class HomePage extends Component {
 
   // 去图表总览
   goChart = value => {
-    if (value === "chart") {
-      history.push("/chart/");
-    } else if (value === "cloudClassroom") {
-      history.push("cloudClassroom");
-    } else {
-      history.push("/analysis/diversityAnalysis");
-      // history.push("/analysis/microbioAnalysis/diversityAnalysis");
-    }
+    history.push(routeObj[value]);
   };
 
   //按钮可以显示hover效果
@@ -72,46 +72,49 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
-            {/* <div className="h-carousel-one carousel4">
+            <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
-                  <img
+                  {/* <img
                     src={require("../image/banner_four_tag.png")}
                     alt="图片"
                     className="hco-left-img1"
-                  />
+                  /> */}
                   <img
-                    src={require("../image/banner_four_title.png")}
+                    src={require("../image/transcriptome_title.png")}
                     alt="图片"
+                    style={{ marginLeft: -10, marginBottom: -8 }}
                     className="hco-left-img2 hc-one-left-item1"
                   />
-                  <div className="hc-one-left-item2">分析利器 全国首发</div>
+                  <div className="hc-one-left-item2">
+                    一键解锁精准分析，图表调整随心所欲
+                  </div>
                   <div
                     className="hc-one-left-item3"
-                    onClick={() => this.goChart("analysis")}
+                    onClick={() => this.goChart("transcriptome")}
                   >
-                    立即体验
+                    点击查看
                   </div>
                 </div>
-                <div className="hc-one-analyze" style={{ top: -200 }}>
+                <div className="hc-one-analyze hc-one-analyze-transcriptome">
                   <img
-                    style={{ position: "absolute", right: 0 }}
                     src={require("../image/transcriptome_two.png")}
                     alt="transcriptome_two.png"
+                    className="hco-analyze-transcriptome-two"
                   />
                   <img
-                    style={{ position: "absolute", right: 0, top: -80 }}
                     src={require("../image/transcriptome_one.gif")}
                     alt="transcriptome_one.gif"
+                    className="hco-analyze-transcriptome-one"
                   />
                   <img
-                    style={{ position: "absolute", right: 0, top: -80 }}
                     src={require("../image/transcriptome_three.png")}
                     alt="transcriptome_three.png"
+                    className="hco-analyze-transcriptome-three"
                   />
                 </div>
               </div>
-            </div> */}
+            </div>
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">

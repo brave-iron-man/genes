@@ -15,28 +15,29 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import { handleFetchPostJson } from "../../../request/request";
-import api from "../../../fetch/transcriptome";
 import {
-  ColpickComponent,
-  MultiCheckboxComponent,
-  SelectComponent,
-  IconFoldComponent,
   valueArr,
-  SelectIconColumnComponent,
-  DownloadBtn
+  DownloadBtn,
+  UpdownLinkage,
+  SelectComponent,
+  ColpickComponent,
+  IconFoldComponent,
+  MultiCheckboxComponent,
+  SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
-  checkBoxChangeMethod,
+  debounce,
   searchMethod,
   dataReorganization,
-  debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  checkBoxChangeMethod
 } from "../../../utils/tableMethods";
 import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
+import { handleFetchPostJson } from "../../../request/request";
+import api from "../../../fetch/transcriptome";
 Exporting(Highcharts);
 Highcharts3D(Highcharts);
 const { TabPane } = Tabs;
@@ -75,14 +76,19 @@ const chartSet = {
       txt: "显示数值",
       checked: true
     },
-    {
-      txt: "显示饼状图",
-      checked: false
-    },
+    // {
+    //   txt: "显示饼状图",
+    //   checked: false
+    // },
     {
       txt: "X轴升序",
       checked: false
     }
+  ],
+  upArr: [{ value: "显示饼状图", checked: false }],
+  downArr: [
+    { value: "显示名称", checked: false, disabled: true },
+    { value: "显示数值", checked: false, disabled: true }
   ],
   visible: true,
   bar_padding: 0.1
@@ -352,9 +358,6 @@ class Annovar extends Component {
       //   }
       // },
       plotOptions: {
-        column: {
-          depth: 25
-        },
         series: {
           pointPadding: chartSet.bar_padding,
           groupPadding: 0,
@@ -363,18 +366,26 @@ class Annovar extends Component {
               fontSize: "12px",
               fontWeight: "normal",
               color: "#666666"
-            },
-            enabled: chartSet.checkedArr[1].checked
+            }
           }
         },
-        bar: {
+        column: {
+          depth: 25,
           dataLabels: {
-            format: "{y}"
+            format: "{y}",
+            enabled: chartSet.checkedArr[1].checked
           }
         },
         pie: {
           dataLabels: {
-            format: "<b>{point.name}</b>: {point.percentage:.1f} %"
+            enabled: chartSet.downArr[0].checked || chartSet.downArr[1].checked,
+            format: `<b>${
+              chartSet.downArr[0].checked ? "{point.name}" : ""
+            }</b>${
+              chartSet.downArr[0].checked && chartSet.downArr[1].checked
+                ? ":"
+                : ""
+            } ${chartSet.downArr[1].checked ? "{point.percentage:.1f}%" : ""}`
           }
         }
       },
@@ -383,7 +394,7 @@ class Annovar extends Component {
           name: "Brands",
           type: "column",
           colorByPoint: true,
-          data: chartSet.checkedArr[3].checked ? ascBarData : barData
+          data: chartSet.checkedArr[2].checked ? ascBarData : barData
         },
         {
           name: "Brands",
@@ -392,8 +403,8 @@ class Annovar extends Component {
           center: [100, 60],
           size: "20%",
           zIndex: 10,
-          visible: chartSet.checkedArr[2].checked,
-          data: chartSet.checkedArr[3].checked ? ascPieData : pieData
+          visible: chartSet.upArr[0].checked,
+          data: chartSet.checkedArr[2].checked ? ascPieData : pieData
         }
       ],
       noData: {
@@ -586,24 +597,12 @@ class Annovar extends Component {
       index === 1
         ? {
             plotOptions: {
-              series: {
+              column: {
                 dataLabels: {
                   enabled: value
                 }
               }
             }
-          }
-        : index === 2
-        ? {
-            series: [
-              {
-                type: "column"
-              },
-              {
-                type: "pie",
-                visible: value
-              }
-            ]
           }
         : {
             xAxis: {
@@ -619,7 +618,7 @@ class Annovar extends Component {
         chartSet
       },
       () => {
-        if (index === 3 && barData.length) {
+        if (index === 2 && barData.length) {
           this.highchartsFn();
         }
       }
@@ -629,6 +628,50 @@ class Annovar extends Component {
       this.chartInstance.update(params);
     }
   };
+
+  upChange = (e, index) => {
+    let { chartSet, barData } = this.state;
+    chartSet.upArr[index].checked = e.target.checked;
+    chartSet.downArr.forEach((item, i) => {
+      chartSet.downArr[i].disabled = !e.target.checked;
+    });
+    this.setState(
+      {
+        chartSet
+      },
+      () => {
+        if (barData.length) {
+          this.highchartsFn();
+        }
+      }
+    );
+  };
+
+  downChange = (e, index) => {
+    let { chartSet } = this.state;
+    if (!chartSet.upArr[0].checked) return;
+    chartSet.downArr[index].checked = e.target.checked;
+    this.setState({
+      chartSet
+    });
+    this.chartInstance.update({
+      plotOptions: {
+        pie: {
+          dataLabels: {
+            enabled: chartSet.downArr[0].checked || chartSet.downArr[1].checked,
+            format: `<b>${
+              chartSet.downArr[0].checked ? "{point.name}" : ""
+            }</b>${
+              chartSet.downArr[0].checked && chartSet.downArr[1].checked
+                ? ":"
+                : ""
+            } ${chartSet.downArr[1].checked ? "{point.percentage:.1f}%" : ""}`
+          }
+        }
+      }
+    });
+  };
+
   selectChartChange = (value, obj_name, name) => {
     let params = {};
     const { chartSet, xAxisSet, barData } = this.state;
@@ -1074,6 +1117,14 @@ class Annovar extends Component {
                             checkedContainer={{ marginTop: 8 }}
                             checkedStyle={{ marginLeft: 34 }}
                             checkboxStyle={{ marginBottom: 8, marginRight: 5 }}
+                          />
+
+                          <UpdownLinkage
+                            labelName="饼状图样式"
+                            upArr={chartSet.upArr}
+                            downArr={chartSet.downArr}
+                            upChange={this.upChange}
+                            downChange={this.downChange}
                           />
 
                           <div style={{ marginTop: 5 }}>
