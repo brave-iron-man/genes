@@ -799,6 +799,15 @@ class DiffStats extends Component {
       groupArr = [],
       smap = [];
 
+    let three = /^-?\d+(\.\d{1,3})?$/;
+    if (three.test(sigLevel) == false) {
+      message.warning("差异倍数最多三位小数！");
+      return false;
+    }
+    if (Number(FC) > 100 || Number(FC) < 1) {
+      message.warning("有无范围上下限制1-100！");
+      return false;
+    }
     let type = Object.prototype.toString.call(this.state.treat_detail),
       treat_detail = this.state.treat_detail;
     if (type === "[object Array]") {
@@ -1227,7 +1236,7 @@ class DiffStats extends Component {
                         this.inputAnalysisChange(value, "sigLevel")
                       }
                       labelName="显著性水平"
-                      placeholder="[0,1]"
+                      placeholder="[0,1] 最多三位小数"
                     />
 
                     <InputAnalysisComponent
@@ -1237,7 +1246,7 @@ class DiffStats extends Component {
                       }
                       labelName="差异倍数"
                       tipContents="处理组/对照组的表达差异倍数"
-                      placeholder=""
+                      placeholder="有无范围上下限制1-100"
                     />
                   </div>
                 </div>

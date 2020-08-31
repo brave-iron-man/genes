@@ -128,14 +128,14 @@ class MapSummary extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="对比结果统计表"
+                    title="比对结果统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="对比结果统计表"
+                    fileName="比对结果统计表"
                     downloadOptions={[
                       {
                         down_format: "xls",

@@ -618,7 +618,7 @@ class TransPrintPreview extends React.Component {
               />
             </div>
           </Link>
-          <span className="center-text">转录组分析报告</span>
+          <span className="center-text">真核有参转录组分析报告</span>
 
           {download_loading ? (
             <span className="print-report">
