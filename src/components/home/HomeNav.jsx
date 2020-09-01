@@ -123,14 +123,14 @@ class HomeNav extends React.Component {
               >
                 <Icon type="sound" />
               </div>
-              <div style={{ width: "500px" }}>
+              <div style={{ width: "550px" }}>
                 <div className="home-marquee-top">
                   <p>
                     <span className="home-marquee-tips">
-                      云学院隆重上线，欢迎前往使用体验！建议您使用谷歌chrome浏览器，体验更佳！
+                      有参转录组分析系统开学盛启，欢迎前往体验！建议您使用谷歌chrome浏览器，体验更佳！
                     </span>
                     <span className="home-marquee-tips">
-                      云学院隆重上线，欢迎前往使用体验！建议您使用谷歌chrome浏览器，体验更佳！
+                      有参转录组分析系统开学盛启，欢迎前往体验！建议您使用谷歌chrome浏览器，体验更佳！
                     </span>
                   </p>
                 </div>
