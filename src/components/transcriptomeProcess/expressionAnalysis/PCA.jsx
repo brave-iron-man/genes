@@ -930,7 +930,7 @@ class PCA extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { chartSet, themeSet } = this.state;
+    // const { chartSet, themeSet } = this.state;
 
     $(type).colpick({
       layout: "rgbhex",
@@ -938,16 +938,20 @@ class PCA extends Component {
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "chartSet") {
-          chartSet[name] = `#${hex}`;
+          this.state.chartSet[name] = `#${hex}`;
           d3.selectAll(".symbol-scatter path").attr("fill", `#${hex}`);
           this.setState({
-            chartSet
+            chartSet: this.state.chartSet
           });
         } else if (obj_name === "themeSet") {
-          themeSet[name] = `#${hex}`;
-          d3.select(".t-title-pca text").attr("fill", `#${hex}`);
+          this.state.themeSet[name] = `#${hex}`;
+          if (this.state.chartSet.selectValue === "PCA") {
+            d3.select(".t-title-pca text").attr("fill", `#${hex}`);
+          } else {
+            d3.select(".t-title-scatter text").attr("fill", `#${hex}`);
+          }
           this.setState({
-            themeSet
+            themeSet: this.state.themeSet
           });
         } else if (obj_name === "xAxisSet") {
           this.state.xAxisSet[name] = `#${hex}`;

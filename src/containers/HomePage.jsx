@@ -16,7 +16,6 @@ const consultArr = [
     txt: "4009-202-898",
     size: {
       fontSize: 18
-      // transform: "rotate(90deg)"
     }
   },
   {
@@ -75,16 +74,15 @@ class HomePage extends Component {
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
-                  {/* <img
-                    src={require("../image/banner_four_tag.png")}
-                    alt="图片"
+                  <img
+                    src={require("../image/transcriptome_tag.png")}
+                    alt="transcriptome_tag.png"
                     className="hco-left-img1"
-                  /> */}
+                  />
                   <img
                     src={require("../image/transcriptome_title.png")}
                     alt="图片"
-                    style={{ marginLeft: -10, marginBottom: -8 }}
-                    className="hco-left-img2 hc-one-left-item1"
+                    className="hc-one-left-item1"
                   />
                   <div className="hc-one-left-item2">
                     一键解锁精准分析，图表调整随心所欲
@@ -126,7 +124,8 @@ class HomePage extends Component {
                   <img
                     src={require("../image/banner_four_title.png")}
                     alt="图片"
-                    className="hco-left-img2 hc-one-left-item1"
+                    className="hc-one-left-item1"
+                    // className="hco-left-img2 hc-one-left-item1"
                   />
                   <div className="hc-one-left-item2">分析利器 全国首发</div>
                   <div
@@ -155,7 +154,7 @@ class HomePage extends Component {
                 <div className="hc-one-left">
                   <img
                     src={require("../image/o_shu.png")}
-                    alt=""
+                    alt="o_shu.png"
                     className="hc-one-left-item1"
                   />
                   <div className="hc-one-left-item2">简单智能 形式多样</div>
@@ -187,7 +186,7 @@ class HomePage extends Component {
                     src={require("../image/school_font.png")}
                     alt=""
                     className="hc-one-left-item1"
-                    style={{ width: "55%" }}
+                    // style={{ width: "55%" }}
                   />
                   <div className="hc-one-left-item2">
                     多样化的在线知识，让学识技能快速精进

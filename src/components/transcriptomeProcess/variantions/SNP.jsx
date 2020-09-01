@@ -947,8 +947,7 @@ class Transcript extends Component {
   };
   bindColpickMethods = (type, obj_name, name) => {
     let params = {};
-    const obj = this.state;
-    const {
+    let {
       chartSet,
       themeSet,
       xAxisSet,
@@ -961,7 +960,7 @@ class Transcript extends Component {
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
-      color: obj[obj_name][name],
+      color: this.state[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "chartSet") {
           chartSet[name] = `#${hex}`;
@@ -1053,9 +1052,9 @@ class Transcript extends Component {
           yAxisSet,
           legendSet
         });
-        if (activeTab === "firstTab" && plotDataMul.length) {
+        if (this.state.activeTab === "firstTab" && plotDataMul.length) {
           this.chartInstanceMul.update(params);
-        } else if (activeTab === "secondTab" && plotData.length) {
+        } else if (this.state.activeTab === "secondTab" && plotData.length) {
           this.chartInstance.update(params);
         }
       }
