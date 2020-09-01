@@ -77,7 +77,7 @@ class HomePage extends Component {
                   <img
                     src={require("../image/transcriptome_tag.png")}
                     alt="transcriptome_tag.png"
-                    className="hco-left-tag"
+                    className="hco-left-img1"
                   />
                   <img
                     src={require("../image/transcriptome_title.png")}
