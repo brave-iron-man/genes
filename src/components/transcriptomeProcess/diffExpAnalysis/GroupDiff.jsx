@@ -517,7 +517,7 @@ class GroupDiff extends Component {
                   : this.container.clientWidth,
               height: this.container.clientHeight - 20,
               FC: data.FC,
-              record: data.base_record,
+              record: data.base_record || "origin",
               sigLevel: data.sigLevel,
               sigMethod: data.sigMethod,
               compare_name: data.compare_name,
