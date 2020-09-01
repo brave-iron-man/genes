@@ -66,7 +66,7 @@ class LogResNav extends React.Component {
             >
               <Icon type="sound" />
             </div>
-            <div style={{ width: "500px" }}>
+            <div style={{ width: "520px" }}>
               <div className="home-marquee-top">
                 <p>
                   <span className="home-marquee-tips">
