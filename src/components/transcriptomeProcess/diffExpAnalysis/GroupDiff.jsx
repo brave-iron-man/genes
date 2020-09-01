@@ -2395,9 +2395,12 @@ class GroupDiff extends Component {
             labelColors
           },
           () => {
-            if (plot_mode === "venn" && venn_data.length) {
+            if (this.state.plot_mode === "venn" && venn_data.length) {
               this.vennFn();
-            } else if (plot_mode === "flower" && flower_data.length) {
+            } else if (
+              this.state.plot_mode === "flower" &&
+              flower_data.length
+            ) {
               this.flowerUpdate();
             } else if (barCircle.length) {
               this.updateDraw();
@@ -2653,7 +2656,9 @@ class GroupDiff extends Component {
                       ...yAxisSet
                     },
                     classSet: {
-                      ...classSet
+                      ...classSet,
+                      sample: this.state.classSet.sample,
+                      sampleBg: this.state.classSet.sampleBg
                     },
                     themeSet: {
                       ...themeSet

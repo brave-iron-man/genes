@@ -760,6 +760,7 @@ class InDel extends Component {
                   }
                 };
         } else {
+          legendSet[name] = `#${hex}`;
           params =
             name === "l_title_color"
               ? {
@@ -1160,7 +1161,7 @@ class InDel extends Component {
       analysis_type: "trans",
       args_info: {
         source: xml,
-        prefix:  "diffAS",
+        prefix: "diffAS",
         size: [width, height]
       },
       method: "add_svg"
@@ -1547,7 +1548,6 @@ class InDel extends Component {
                           bg_color={legendSet.l_text_color}
                           color_button={"color-button-legendSet-text"}
                           type="tag"
-                          rotateValue={legendSet.l_text_rotate}
                           fontsizeValue={legendSet.l_text_size}
                           fontValue={legendSet.l_text_font}
                           selecteOtherChange={(value, type) => {
