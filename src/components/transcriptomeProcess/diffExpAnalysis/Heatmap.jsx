@@ -1449,7 +1449,7 @@ class Heatmap extends Component {
     }
 
     if (chartSet.clustering === "rows" || chartSet.clustering === "cols_rows") {
-      // _transverseFunLine.attr("d", this.transverseFunLine);
+      _transverseFunLine.attr("d", this.transverseFunLine);
     }
   };
 
@@ -2416,7 +2416,7 @@ class Heatmap extends Component {
                                 "clustering"
                               )
                             }
-                            disabled={true}
+                            // disabled={true}
                           />
                         </div>
                       </div>
