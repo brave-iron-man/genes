@@ -170,7 +170,7 @@ class DiffStats extends Component {
       FC: 2,
       renameVisible: false,
 
-      refresh: false,
+      refresh: true,
       updateing: false
     };
   }
@@ -799,6 +799,15 @@ class DiffStats extends Component {
       groupArr = [],
       smap = [];
 
+    let three = /^-?\d+(\.\d{1,3})?$/;
+    if (three.test(sigLevel) == false) {
+      message.warning("差异倍数最多三位小数！");
+      return false;
+    }
+    if (Number(FC) > 100 || Number(FC) < 1) {
+      message.warning("有无范围上下限制1-100！");
+      return false;
+    }
     let type = Object.prototype.toString.call(this.state.treat_detail),
       treat_detail = this.state.treat_detail;
     if (type === "[object Array]") {
@@ -870,12 +879,12 @@ class DiffStats extends Component {
           updateing: false
         });
         if (res.data.is_async) {
-          this.setState({ refresh: true });
+          // this.setState({ refresh: true });
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
         } else {
-          this.setState({ refresh: false, recordValue: res.data.rnumber });
+          this.setState({ recordValue: res.data.rnumber });
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.sequence({
             project_id: this.state.project_id,
@@ -1227,7 +1236,7 @@ class DiffStats extends Component {
                         this.inputAnalysisChange(value, "sigLevel")
                       }
                       labelName="显著性水平"
-                      placeholder="[0,1]"
+                      placeholder="[0,1] 最多三位小数"
                     />
 
                     <InputAnalysisComponent
@@ -1237,7 +1246,7 @@ class DiffStats extends Component {
                       }
                       labelName="差异倍数"
                       tipContents="处理组/对照组的表达差异倍数"
-                      placeholder=""
+                      placeholder="有无范围上下限制1-100"
                     />
                   </div>
                 </div>

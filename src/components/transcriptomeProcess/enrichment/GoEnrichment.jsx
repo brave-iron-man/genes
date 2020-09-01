@@ -529,9 +529,13 @@ class GoEnrichment extends Component {
       d3.min(number, d => {
         return d;
       }),
-      d3.median(number, d => {
+      (d3.min(number, d => {
         return d;
-      }),
+      }) +
+        d3.max(number, d => {
+          return d;
+        })) /
+        2,
       d3.max(number, d => {
         return d;
       })

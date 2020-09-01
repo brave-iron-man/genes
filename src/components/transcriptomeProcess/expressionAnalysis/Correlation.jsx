@@ -156,7 +156,7 @@ class Correlation extends Component {
       renameArr: [],
       treat: "",
       resultArr: [],
-      refresh: false,
+      refresh: true,
 
       cor_method: "pearson",
       cor_method_option: ["pearson", "kendall", "spearman"],
@@ -190,7 +190,7 @@ class Correlation extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.right =
-          this.state.max_length * 10 + this.state.group_max_length * 16 + 50;
+          this.state.max_length * 10 + this.state.group_max_length * 16 + 100;
         this.state.margin.bottom = this.state.max_x_length * 10 + 20;
         this.state.width = Number.parseInt(
           clientWidth * gride * xLines.length + margin.left + margin.right
@@ -902,7 +902,8 @@ class Correlation extends Component {
           margin.left +
           gridSize * xLines.length +
           toRight +
-          this.state.max_length * 10
+          this.state.max_length * 10 +
+          20
         },${margin.top + toBottom})`
       );
 
@@ -1027,7 +1028,8 @@ class Correlation extends Component {
           gridSize * xLines.length +
           toRight +
           50 +
-          this.state.max_length * 10
+          this.state.max_length * 10 +
+          20
         },${margin.top + toBottom})`
       )
       .style("display", chartSet.show_group === "1" ? "block" : "none");
@@ -1796,12 +1798,12 @@ class Correlation extends Component {
           updateing: false
         });
         if (res.data.is_async) {
-          this.setState({ refresh: true });
+          // this.setState({ refresh: true });
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
         } else {
-          this.setState({ refresh: false, recordValue: res.data.rnumber });
+          this.setState({ recordValue: res.data.rnumber });
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.sequence({
             project_id: this.state.project_id,
@@ -1848,7 +1850,7 @@ class Correlation extends Component {
         let group_max_length = d3.max(data.groupArr, d => {
           return d.group.length;
         });
-        this.state.margin.right = max_length * 10 + group_max_length * 16 + 50;
+        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
         this.state.margin.bottom = max_x_length * 10 + 20;
         let chartSet = this.state.chartSet;
         chartSet["show_group"] = dataJson.group.length == 0 ? "0" : "1";

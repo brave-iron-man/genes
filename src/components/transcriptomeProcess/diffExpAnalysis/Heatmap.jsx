@@ -233,7 +233,7 @@ class Heatmap extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.right =
-          this.state.max_length * 10 + this.state.group_max_length * 16 + 50;
+          this.state.max_length * 10 + this.state.group_max_length * 16 + 100;
         this.state.margin.bottom = this.state.max_x_length * 10 + 20;
         this.state.width = Number.parseInt(
           clientWidth * gride * xLines.length + margin.left + margin.right
@@ -951,7 +951,8 @@ class Heatmap extends Component {
           margin.left +
           gridSize * xLines.length +
           toRight +
-          this.state.max_length * 10
+          this.state.max_length * 10 +
+          20
         },${margin.top + toBottom})`
       );
 
@@ -1079,7 +1080,8 @@ class Heatmap extends Component {
           gridSize * xLines.length +
           toRight +
           50 +
-          this.state.max_length * 10
+          this.state.max_length * 10 +
+          20
         },${margin.top + toBottom})`
       )
       .style(
@@ -1449,7 +1451,7 @@ class Heatmap extends Component {
     }
 
     if (chartSet.clustering === "rows" || chartSet.clustering === "cols_rows") {
-      // _transverseFunLine.attr("d", this.transverseFunLine);
+      _transverseFunLine.attr("d", this.transverseFunLine);
     }
   };
 
@@ -1911,7 +1913,7 @@ class Heatmap extends Component {
         let group_max_length = d3.max(data.groupArr, d => {
           return d.group.length;
         });
-        this.state.margin.right = max_length * 10 + group_max_length * 16 + 50;
+        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
         this.state.margin.bottom = max_x_length * 10 + 20;
         let chartSet = this.state.chartSet;
         chartSet["show_group"] = dataJson.group.length == 0 ? "0" : "1";
@@ -2416,7 +2418,7 @@ class Heatmap extends Component {
                                 "clustering"
                               )
                             }
-                            disabled={true}
+                            // disabled={true}
                           />
                         </div>
                       </div>

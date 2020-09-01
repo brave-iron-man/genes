@@ -701,10 +701,13 @@ export const mapSummary_data = [
       graphic_annotation: "无",
       table_notes: [
         "Sample：样品",
-        "Clean Reads：用于比对的序列总数",
         "Total Mapped：比对上参考基因组的序列总数，百分比为 Total Mapped / Clean Reads",
         "Multiple Mapped：比对到多个位置的序列总数，百分比为 Multiple Mapped / Total Mapped",
-        "Uniquely Mapped：只比对到一个位置的序列总数，百分比为 Uniquely Mapped / Total Mapped"
+        "Uniquely Mapped：只比对到一个位置的序列总数，百分比为 Uniquely Mapped / Total Mapped",
+        "Map Events：比对事件发生的总次数",
+        "Mapped to Gene：比对到基因区域的 Reads 总数，百分比为 Mapped to Gene / Map Events",
+        "Mapped to InterGene：比对到基因间区的Reads总数，百分比为Mapped to InterGene / Map Events",
+        "Mapped to exon：比对到外显子区域的Reads总数，百分比为Mapped to exon / Mapped to Gene"
       ]
     }
   }
@@ -765,7 +768,12 @@ export const expression_data = [
     content: {
       graphic_annotation:
         "number in each set 表示每个样本鉴定到的全部基因的数目；number of each intersection表示多个样本鉴定到的基因的数目；横坐标所有点的连线表示所有样本鉴定到的共有基因的数目，其余的单点或者多个点连线，均表示相关样本中鉴定到的特有基因的数目。",
-      table_notes: "无"
+      table_notes: [
+        "Gene_ID:基因ID",
+        "Length：基因长度",
+        "Read count：比对到一个基因上的reads数目",
+        "fpkm: 是每百万片段中来自某一基因每千碱基长度的片段数目，是对基因表达量标准化的处理，它同时解决了基因长度和测序深度的问题。"
+      ]
     }
   }
 ];
@@ -780,7 +788,7 @@ export const fpkmDistribution_data = [
     content: {
       graphic_annotation:
         "横坐标表示表达量值范围，纵坐标表示该表达量区间基因的个数。",
-      table_notes: "无"
+      table_notes: "第一列为表达量值范围，其余为样品名。"
     }
   }
 ];
@@ -855,7 +863,13 @@ export const PCATrans_data = [
     content: {
       graphic_annotation:
         "横坐标为第一主成分，纵坐标为第二主成分。在图中的不同形状表示不同的样品，不同的颜色表示不同的分组。",
-      table_notes: "无"
+      table_notes: [
+        "ID：样品名",
+        "Group：组名",
+        "PC1:第一主成分",
+        "PC2:第二主成分",
+        "PC3:第三主成分"
+      ]
     }
   }
 ];
@@ -930,7 +944,10 @@ export const heatmap_data = [
     content: {
       graphic_annotation:
         "横向表示基因，每一列为一个样本，红色表示高表达基因，绿色表示低表达基因。",
-      table_notes: "图中数值详情。"
+      table_notes: [
+        "ID:基因ID",
+        "XXX：样本下的值为基因在该样本中的FPKM值进行Z-score均一化之后的值，是作图的直接数值。"
+      ]
     }
   }
 ];
@@ -945,7 +962,11 @@ export const trend_data = [
     content: {
       graphic_annotation:
         "图中灰色线展示每个Cluster中基因的表达模式，蓝色的线表示Cluster中的所有基因在样品中表达量的平均值。",
-      table_notes: "图中数值详情。"
+      table_notes: [
+        "cluster:按照表达模式进行分簇后的cluster编号，默认分成9个cluster，可以在分析设置中进行cluster数目调整。",
+        "ID:基因ID",
+        "XXX：样本下的值为基因在该样本中的FPKM值进行Z-score均一化之后的值，是作图的直接数值。"
+      ]
     }
   }
 ];
@@ -960,9 +981,16 @@ export const groupDiffVeen_data = [
     content: {
       graphic_annotation: [
         "1. Upset图：number in each set 表示每个比较组鉴定到的全部差异基因的数目，number of each intersection表示多个比较组鉴定到的共有差异基因的数目，横坐标一个点表示该比较组鉴定到的特有差异基因的数目，横坐标多个点连线表示连线的多个比较组鉴定到的共有差异基因的数目；",
-        "2. 维恩图：各个圈中的数字之和代表该比较组合的差异基因总个数，圆圈交叠的部分表示两个比较组之间共有的差异基因。"
+        "2. 维恩图：各个圈中的数字之和代表该比较组合的差异基因总个数，圆圈交叠的部分表示两个比较组之间共有的差异基因。",
+        "3. 花瓣图：一个圈代表一个两两比较，花瓣图仅对所有两两比较的交集部分进行展示。"
       ],
-      table_notes: "无"
+      table_notes: [
+        "gene_ID:基因名",
+        "A_Vs_B_de：基因在A_Vs_B比较组中的上下调情况",
+        "A_Vs_B_log2fc：gene在A_Vs_B比较组中表达差异倍数对2取对数的值",
+        "A_Vs_B_pvalue：显著性 p-value",
+        "A_Vs_B中A为对照组，B为实验组。"
+      ]
     }
   }
 ];
@@ -1010,7 +1038,7 @@ export const exonDEXSeq_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标为平均表达量，纵坐标为log2FoldChange，红色为显著差异（padj<0.05）结果",
+        "横坐标为外显子位置信息，纵坐标为外显子，横坐标位置区域的红色表示该exon在两组中的exon usage有显著差异，图的右上方展示两两比较的两组的颜色。",
       table_notes: [
         "GeneID: 基因ID",
         "featureID：外显子位数",
@@ -1187,8 +1215,8 @@ export const SNP_data = [
     title: "图表注解",
     content: {
       graphic_annotation: [
-        "Homo（homozygous - variant） 表示纯合子变异体，即这一位点的等位基因都突变了，并且突变相同，Hete（heterozygous - variant）表示杂合子变异体，即这一位点的等位基因至少有一个突变了，且突变后等位基因不同。",
-        "frameshift substitution：移码替换；nonframeshift substitution：非移码替换；nonsynonymous SNV：非同义单核苷酸突变；stopgain：终止密码子增加；stoploss：终止密码子减少；synonymous SNV：同义单核苷酸突变；unknown：未知类型。"
+        "SNP类型：横坐标为样本，纵坐标为SNP的数量，Homo（homozygous - variant） 表示纯合子变异体，即这一位点的等位基因都突变了，并且突变相同，Hete（heterozygous - variant）表示杂合子变异体，即这一位点的等位基因至少有一个突变了，且突变后等位基因不同。",
+        "SNP分布：横坐标为SNP不同的突变类型，纵坐标为突变的数量，frameshift substitution：移码替换；nonframeshift substitution：非移码替换；nonsynonymous SNV：非同义单核苷酸突变；stopgain：终止密码子增加；stoploss：终止密码子减少；synonymous SNV：同义单核苷酸突变；unknown：未知类型。"
       ],
       table_notes: [
         "CHROM：SNP位点所在染色体",
@@ -1209,7 +1237,7 @@ export const InDel_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "Homo（homozygous-variant） 表示纯合子变异体，即这一位点的等位基因都突变了，并且突变相同，Hete（heterozygous-variant）表示杂合子变异体，即这一位点的等位基因至少有一个突变了，且突变后等位基因不同。",
+        "横坐标为样本，纵坐标为indel的数量，Homo（homozygous - variant） 表示纯合子变异体，即这一位点的等位基因都突变了，并且突变相同，Hete（heterozygous - variant）表示杂合子变异体，即这一位点的等位基因至少有一个突变了，且突变后等位基因不同。",
       table_notes: [
         "CHROM：SNP位点所在染色体",
         "POS：SNP位点在染色体上的位置",

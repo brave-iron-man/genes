@@ -514,7 +514,7 @@ class PerSeqQuality extends Component {
         });
 
         this.setState({
-          cahrtSet: chartSet,
+          chartSet: chartSet,
           themeSet: themeSet,
           xAxisSet: xAxisSet,
           yAxisSet: yAxisSet

@@ -541,9 +541,13 @@ class KeggEnrichment extends Component {
       d3.min(number, d => {
         return d;
       }),
-      d3.median(number, d => {
+      (d3.min(number, d => {
         return d;
-      }),
+      }) +
+        d3.max(number, d => {
+          return d;
+        })) /
+        2,
       d3.max(number, d => {
         return d;
       })
@@ -851,7 +855,7 @@ class KeggEnrichment extends Component {
         if (i == 0) {
           return number_tip[2] / 2;
         } else if (i == 1) {
-          return (number_tip[2] * (2 / 3)).toFixed(0);
+          return (number_tip[2] * (2 / 3)).toFixed(2);
         } else {
           return number_tip[2];
         }

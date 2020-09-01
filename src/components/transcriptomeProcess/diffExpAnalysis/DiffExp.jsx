@@ -59,7 +59,7 @@ class DiffExp extends Component {
       method_detail: [],
       file_list: [],
       isUpdateModal: false,
-      refresh: false,
+      refresh: true,
       updateing: false
     };
   }
@@ -300,12 +300,14 @@ class DiffExp extends Component {
           updateing: false
         });
         if (res.data.is_async) {
-          this.setState({ refresh: true });
+          // this.setState({ refresh: true });
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
         } else {
-          this.setState({ refresh: false, recordValue: res.data.rnumber });
+          this.setState({
+            recordValue: res.data.rnumber
+          });
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.sequence({
             project_id: this.state.project_id,

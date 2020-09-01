@@ -577,7 +577,7 @@ class Trend extends Component {
         });
 
         this.setState({
-          cahrtSet: chartSet,
+          chartSet: chartSet,
           themeSet: themeSet,
           xAxisSet: xAxisSet,
           yAxisSet: yAxisSet
