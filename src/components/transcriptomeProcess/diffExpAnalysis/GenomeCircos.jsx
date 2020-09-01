@@ -278,7 +278,7 @@ class GenomeCircos extends Component {
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
-          firstTitle="表达量分析"
+          firstTitle="表达差异分析"
           secondTitle="基因组圈图"
         />
         <div className="analysis-process-content">

@@ -1056,7 +1056,7 @@ class DiffStats extends Component {
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
-          firstTitle="表达量分析"
+          firstTitle="表达差异分析"
           secondTitle="差异表达结果统计"
         />
         <div className="analysis-process-content">

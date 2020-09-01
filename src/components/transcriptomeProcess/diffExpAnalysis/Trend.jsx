@@ -980,7 +980,7 @@ class Trend extends Component {
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
-          firstTitle="表达量分析"
+          firstTitle="表达差异分析"
           secondTitle="趋势分析"
         />
         <div className="analysis-process-content">

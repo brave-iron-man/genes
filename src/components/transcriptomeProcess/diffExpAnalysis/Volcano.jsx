@@ -989,7 +989,10 @@ class Volcano extends Component {
       analysis_type: "trans",
       args_info: {
         source: xml,
-        prefix: (this.state.selectValue == "first-image" ? "火山图" : "MA图") + "_" + this.state.compare_group,
+        prefix:
+          (this.state.selectValue == "first-image" ? "火山图" : "MA图") +
+          "_" +
+          this.state.compare_group,
         size: [width, height]
       },
       method: "add_svg"
@@ -1042,7 +1045,7 @@ class Volcano extends Component {
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
-          firstTitle="表达量分析"
+          firstTitle="表达差异分析"
           secondTitle="火山图"
         />
         <div className="analysis-process-content">
