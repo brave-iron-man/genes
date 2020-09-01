@@ -123,7 +123,7 @@ class HomeNav extends React.Component {
               >
                 <Icon type="sound" />
               </div>
-              <div style={{ width: "550px" }}>
+              <div style={{ width: "520px" }}>
                 <div className="home-marquee-top">
                   <p>
                     <span className="home-marquee-tips">
