@@ -2046,7 +2046,7 @@ class Heatmap extends Component {
     return (
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
-          firstTitle="表达量分析"
+          firstTitle="表达差异分析"
           secondTitle="聚类分析"
         />
         <div className="analysis-process-content">

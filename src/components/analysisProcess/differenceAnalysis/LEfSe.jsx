@@ -106,7 +106,7 @@ class LEfSe extends Component {
         color_name: "first_color", //NPG
         level_max: "genus",
         lda: "2",
-        abund_aft: "0.005",
+        abund_aft: "0.05",
         top: "100",
         taxa_italic: "italic"
       },
@@ -1514,7 +1514,7 @@ class LEfSe extends Component {
 
                             <InputOtherComponent
                               labelName="分类水平阈值"
-                              placeholder="取值范围：0~0.01"
+                              placeholder="取值范围：0~0.1"
                               inputChartChange={value =>
                                 this.inputChartChangeFirst(
                                   value,
