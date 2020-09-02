@@ -16,12 +16,11 @@ import { volcano_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import {
-  SelectIconColumnComponent,
-  valueArr,
   CheckboxComponent,
   SelectComponent,
   SelectAnalysisComponent,
-  InputAnalysisComponent
+  InputAnalysisComponent,
+  ColpickComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -79,10 +78,14 @@ class Volcano extends Component {
         store.getState().transcriptome.transcriptome_data.project_id,
       selectValue: "first-image",
       activeKey: "1",
+      chartColor: [],
       chartSet: {
         color_name: "first_color",
         add_border: true,
-        circle_size: "2.0"
+        circle_size: "2.0",
+        down_color: "#0000FF",
+        nodiff_color: "#c0c0c0",
+        up_color: "#FF0000"
       },
       themeSet: {
         main_title: "",
@@ -370,13 +373,32 @@ class Volcano extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    const {
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      chartSet,
+      chartColor,
+      regulationArr
+    } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
       color: obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
-        if (obj_name === "themeSet") {
+        if (obj_name === "chartSet") {
+          chartSet[name] = `#${hex}`;
+          if (name === "down_color") {
+          }
+          let item =
+            name === "down_color"
+              ? "Down"
+              : name === "up_color"
+              ? "Up"
+              : "Nodiff";
+          chartColor[regulationArr.indexOf(item)] = `#${hex}`;
+        } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
           d3.select(".main-title-text").attr("fill", `#${hex}`);
         } else if (obj_name === "xAxisSet") {
@@ -401,12 +423,21 @@ class Volcano extends Component {
             d3.selectAll(".legend-text").attr("fill", `#${hex}`);
           }
         }
-        this.setState({
-          themeSet: themeSet,
-          xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet,
-          legendSet: legendSet
-        });
+        this.setState(
+          {
+            chartSet: chartSet,
+            themeSet: themeSet,
+            xAxisSet: xAxisSet,
+            yAxisSet: yAxisSet,
+            legendSet: legendSet,
+            chartColor: chartColor
+          },
+          () => {
+            if (obj_name === "chartSet") {
+              this.resizeChange();
+            }
+          }
+        );
         $(el).colpickHide();
       }
     });
@@ -464,6 +495,26 @@ class Volcano extends Component {
         );
       });
     }
+
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-chartSet",
+          "chartSet",
+          "down_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet2",
+          "chartSet",
+          "nodiff_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet3",
+          "chartSet",
+          "up_color"
+        );
+      });
+    }
   };
 
   componentWillUnmount() {
@@ -490,7 +541,8 @@ class Volcano extends Component {
       regulationArr,
       selectValue,
       vline,
-      hline
+      hline,
+      chartColor
     } = this.state;
 
     let svg, offsetX;
@@ -706,7 +758,7 @@ class Volcano extends Component {
       })
       .attr("r", chartSet.circle_size)
       .attr("fill", d => {
-        return valueArr[chartSet.color_name][regulationArr.indexOf(d.Regu)];
+        return chartColor[regulationArr.indexOf(d.Regu)];
       })
       .attr("cursor", "pointer")
       .on("mouseover", function (e) {
@@ -760,7 +812,7 @@ class Volcano extends Component {
       })
       .attr("r", "3")
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return chartColor[i];
       });
 
     legend_container
@@ -909,6 +961,7 @@ class Volcano extends Component {
       if (res.data && res.data.code === 2000) {
         const resource = res.data;
         const dataSource = resource.res.plot_data;
+        let chartSet = this.state.chartSet;
         let chartData = [],
           regulationArr = [];
         for (let key in dataSource) {
@@ -939,6 +992,17 @@ class Volcano extends Component {
           Y_min = d3.min(chartData, d => {
             return d.Y;
           });
+        let arr = [...new Set(regulationArr)];
+        let chartColor = [];
+        arr.forEach((item, index) => {
+          chartColor[index] =
+            item === "Down"
+              ? chartSet.down_color
+              : item === "Up"
+              ? chartSet.up_color
+              : chartSet.nodiff_color;
+        });
+
         this.setState(
           {
             FC: resource.FC,
@@ -956,7 +1020,8 @@ class Volcano extends Component {
             regulationArr: [...new Set(regulationArr)],
             vline: resource.res.vline,
             hline: resource.res.hline,
-            isSpin: false
+            isSpin: false,
+            chartColor: chartColor
           },
           () => {
             this.resizeChange();
@@ -1260,12 +1325,22 @@ class Volcano extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(value, "color_name")
-                            }
+                          <ColpickComponent
+                            bg_color={chartSet.down_color}
+                            color_button={"color-button-chartSet"}
+                            label_name="Down"
+                          />
+
+                          <ColpickComponent
+                            bg_color={chartSet.nodiff_color}
+                            color_button={"color-button-chartSet2"}
+                            label_name="Nodiff"
+                          />
+
+                          <ColpickComponent
+                            bg_color={chartSet.up_color}
+                            color_button={"color-button-chartSet3"}
+                            label_name="Up"
                           />
 
                           <CheckboxComponent

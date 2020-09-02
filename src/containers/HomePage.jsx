@@ -1,13 +1,15 @@
 import React, { Component } from "react";
 import { history } from "../App";
-import { Carousel, Popover, Icon } from "antd";
+import { Carousel, Popover, Icon, Modal } from "antd";
 import {
   IconFont,
   IconFontSymbol
 } from "../components/common/IconFontComponent";
 import HomeNav from "../components/home/HomeNav";
+import { handleFetchGet } from "../request/request";
 import $ from "jquery";
 import "../style/home";
+const new_project = require("../image/new-project.png");
 const consultArr = [
   {
     type: "symbol",
@@ -44,9 +46,26 @@ const routeObj = {
   transcriptome: "/analysis/transcriptome"
 };
 class HomePage extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      visible: false
+    };
+  }
   componentDidMount() {
     // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
+    handleFetchGet("trans/trans_tag/").then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState({
+          visible: res.data.tag
+        });
+      } else {
+        this.setState({
+          visible: false
+        });
+      }
+    });
   }
 
   // 去图表总览
@@ -60,10 +79,54 @@ class HomePage extends Component {
     $(".carousel" + index).css("z-index", "99");
   };
 
+  buttonClick = () => {
+    history.push("analysis/transcriptome");
+  };
+
   render() {
     return (
       <div className="home">
-        <HomeNav props={this.props} />
+        <HomeNav props={this.props} isDisplay={true} />
+        <Modal
+          centered
+          visible={this.state.visible}
+          footer={null}
+          onCancel={() => {
+            this.setState({
+              visible: false
+            });
+          }}
+          wrapClassName="new-modal"
+          title={
+            <div
+              style={{
+                textAlign: "left",
+                fontSize: "18px",
+                fontFamily: "PingFang-SC-Bold,PingFang-SC",
+                fontWeight: "bold",
+                color: "rgba(0,0,0,0.8)"
+              }}
+            >
+              真核有参转录组分析系统正式上线！
+            </div>
+          }
+          width={640}
+        >
+          <div className="new-project-container">
+            <div className="left-content">
+              <div>主要功能：</div>
+              <div className="item">1. 分析内容 完整全面</div>
+              <div className="item">2. 比较方案 自由调整</div>
+              <div className="item">3. 图表丰富 交互炫酷</div>
+              <div className="bottom-button" onClick={this.buttonClick}>
+                立即体验
+              </div>
+            </div>
+            <div className="right-image">
+              <img src={new_project} />
+            </div>
+          </div>
+        </Modal>
         <div className="h-carousel-box">
           <Carousel
             autoplay
