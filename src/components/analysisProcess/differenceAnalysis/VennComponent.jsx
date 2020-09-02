@@ -1447,8 +1447,7 @@ class FlowerComponent extends Component {
                   className="project-overview"
                   style={{
                     minHeight: "480px",
-                    overflow: "auto",
-                    width: "100%"
+                    overflow: "auto"
                   }}
                 >
                   <div style={{ marginBottom: 20 }}>
@@ -1469,6 +1468,7 @@ class FlowerComponent extends Component {
                   <div
                     id="flower-venn"
                     style={{
+                      position: "relative",
                       width: "100%",
                       height: "calc(100% - 52px)",
                       paddingBottom: 20
@@ -1477,7 +1477,7 @@ class FlowerComponent extends Component {
                     <div
                       id="flower-container"
                       style={{
-                        position: "relative",
+                        position: "absolute",
                         left: "50%",
                         transform: "translateX(-50%)",
                         width: this.state.width,
@@ -1488,7 +1488,7 @@ class FlowerComponent extends Component {
                     <div
                       id="venn-container"
                       style={{
-                        position: "relative",
+                        position: "absolute",
                         left: "50%",
                         top: "50%",
                         transform: "translate(-50%, -50%)"

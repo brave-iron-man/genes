@@ -689,6 +689,7 @@ class InDel extends Component {
                   }
                 };
         } else {
+          legendSet[name] = `#${hex}`;
           params =
             name === "l_title_color"
               ? {

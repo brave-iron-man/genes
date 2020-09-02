@@ -537,7 +537,7 @@ class InDel extends Component {
       categories,
       plotData
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -647,7 +647,7 @@ class InDel extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -905,6 +905,7 @@ class InDel extends Component {
                   }
                 };
         } else {
+          legendSet[name] = `#${hex}`;
           params =
             name === "l_title_color"
               ? {
@@ -1498,9 +1499,9 @@ class InDel extends Component {
                           sigLevel: record_list[option.props.index].sigLevel,
                           sigMethod: record_list[option.props.index].sigMethod,
                           compare_name:
-                            record_list[option.props.index].compare_name
-                          // compare_detail:
-                          //   record_list[option.props.index].compare_detail
+                            record_list[option.props.index].compare_name,
+                          compare_detail:
+                            record_list[option.props.index].compare_detail
                         });
                         this.differenceChange(value, "record");
                       }}
