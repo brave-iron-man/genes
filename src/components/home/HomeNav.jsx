@@ -114,31 +114,27 @@ class HomeNav extends React.Component {
                 alignItems: "center"
               }}
             >
-              {this.props.isDisplay ? null : (
-                <div>
-                  <div
-                    style={{
-                      color: "#fff",
-                      marginRight: "10px",
-                      fontSize: "14px"
-                    }}
-                  >
-                    <Icon type="sound" />
-                  </div>
-                  <div style={{ width: "520px" }}>
-                    <div className="home-marquee-top">
-                      <p>
-                        <span className="home-marquee-tips">
-                          有参转录组分析系统开学盛启，欢迎前往体验！建议您使用谷歌chrome浏览器，体验更佳！
-                        </span>
-                        <span className="home-marquee-tips">
-                          有参转录组分析系统开学盛启，欢迎前往体验！建议您使用谷歌chrome浏览器，体验更佳！
-                        </span>
-                      </p>
-                    </div>
-                  </div>
+              <div
+                style={{
+                  color: "#fff",
+                  marginRight: "10px",
+                  fontSize: "14px"
+                }}
+              >
+                <Icon type="sound" />
+              </div>
+              <div style={{ width: "520px" }}>
+                <div className="home-marquee-top">
+                  <p>
+                    <span className="home-marquee-tips">
+                      有参转录组分析系统开学盛启，欢迎前往体验！建议您使用谷歌chrome浏览器，体验更佳！
+                    </span>
+                    <span className="home-marquee-tips">
+                      有参转录组分析系统开学盛启，欢迎前往体验！建议您使用谷歌chrome浏览器，体验更佳！
+                    </span>
+                  </p>
                 </div>
-              )}
+              </div>
             </div>
           ) : null}
           {this.props.isClassroom ? (

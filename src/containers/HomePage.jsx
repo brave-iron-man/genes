@@ -57,9 +57,16 @@ class HomePage extends Component {
     $(".carousel0").css("z-index", "99");
     handleFetchGet("trans/trans_tag/").then(res => {
       if (res && res.data.code === 2000) {
-        this.setState({
-          visible: res.data.tag
-        });
+        if (sessionStorage.getItem("isDisplay") === "true") {
+          this.setState({
+            visible: false
+          });
+        } else {
+          this.setState({
+            visible: res.data.tag
+          });
+          sessionStorage.setItem("isDisplay", "true");
+        }
       } else {
         this.setState({
           visible: false
@@ -86,7 +93,7 @@ class HomePage extends Component {
   render() {
     return (
       <div className="home">
-        <HomeNav props={this.props} isDisplay={true} />
+        <HomeNav props={this.props} />
         <Modal
           centered
           visible={this.state.visible}
