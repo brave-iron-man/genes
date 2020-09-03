@@ -390,6 +390,10 @@ class GroupDiff extends Component {
           runBool: false
         });
         if (data.code === 2000) {
+          if (data.table && data.table.messages) {
+            message.error(data.messages);
+            return;
+          }
           if (data.is_async) {
             message.success(
               <span
@@ -457,6 +461,10 @@ class GroupDiff extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          if (data.table && data.table.messages) {
+            message.error(data.table.messages);
+            return;
+          }
           let winWidth = window.screen.width;
           let centerWidth = winWidth - 790;
           let difGeneTable = dataReorganization(
@@ -599,7 +607,7 @@ class GroupDiff extends Component {
       colors: colors,
       labelColors: labelColors,
       series: venn_data,
-      fnClickCallback: function () {}
+      fnClickCallback: function() {}
     });
     $("#venn-container-module-export").css("visibility", "hidden");
   };
@@ -713,14 +721,14 @@ class GroupDiff extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(width / 10))
       .attr("ry", chartSet.flowerWidth)
-      .attr("fill", function (d, i) {
+      .attr("fill", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         return flowerColors[
           chartSet.color_name1
         ][index % flowerColors[chartSet.color_name1].length];
       })
       .attr("fill-opacity", 0.5)
-      .attr("stroke", function (d, i) {
+      .attr("stroke", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         return flowerColors[
           chartSet.color_name1
@@ -730,20 +738,20 @@ class GroupDiff extends Component {
 
     update
       .selectAll(".g-textsample-subflower")
-      .text(function (d, i) {
+      .text(function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].value;
       })
       .attr("font-size", labelSet.number_size)
       .attr("font-family", labelSet.number_family)
       .attr("fill", labelSet.number_color)
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -751,7 +759,7 @@ class GroupDiff extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -766,7 +774,7 @@ class GroupDiff extends Component {
 
     update
       .selectAll(".g-textgroup-subflower")
-      .text(function (d, i) {
+      .text(function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].sample;
       })
@@ -775,7 +783,7 @@ class GroupDiff extends Component {
       .attr("fill", labelSet.class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -784,7 +792,7 @@ class GroupDiff extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -795,7 +803,7 @@ class GroupDiff extends Component {
         "visibility",
         labelSet.labelSelect[0].checked ? "visible" : "hidden"
       )
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function(d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
@@ -941,18 +949,18 @@ class GroupDiff extends Component {
 
   mouseFn = () => {
     d3.selectAll(".g-ellipse-subflower, .g-textsample-subflower")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
         d3.select(this.parentNode).attr("opacity", 1);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
     d3.select(".circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
   };
@@ -968,13 +976,22 @@ class GroupDiff extends Component {
       .attr("id", "svg-express");
 
     // 主标题
-    let themeTitle = svg.append("g").append("text").attr("class", "theme");
+    let themeTitle = svg
+      .append("g")
+      .append("text")
+      .attr("class", "theme");
 
     // Y轴标题
-    let yTitle = svg.append("g").append("text").attr("class", "y-title");
+    let yTitle = svg
+      .append("g")
+      .append("text")
+      .attr("class", "y-title");
 
     // X轴标题
-    let xTitle = svg.append("g").append("text").attr("class", "x-title");
+    let xTitle = svg
+      .append("g")
+      .append("text")
+      .attr("class", "x-title");
 
     // 上部柱状图
     let barRectBox = svg.append("g").attr("class", "bar-rect-box");
@@ -989,7 +1006,10 @@ class GroupDiff extends Component {
     // 高亮圆圈
     let circleLightBox = svg.append("g").attr("class", "circle-highlight-box");
     // 样品名
-    let sample = svg.append("g").attr("class", "sample-box").attr("opacity", 0);
+    let sample = svg
+      .append("g")
+      .attr("class", "sample-box")
+      .attr("opacity", 0);
     // 上部柱状图X轴
     let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
     // 上部柱状图Y轴
@@ -1009,13 +1029,22 @@ class GroupDiff extends Component {
       .attr("id", "svg-express");
 
     // 主标题
-    let themeTitle = svg.append("g").append("text").attr("class", "theme");
+    let themeTitle = svg
+      .append("g")
+      .append("text")
+      .attr("class", "theme");
 
     // Y轴标题
-    let yTitle = svg.append("g").append("text").attr("class", "y-title");
+    let yTitle = svg
+      .append("g")
+      .append("text")
+      .attr("class", "y-title");
 
     // X轴标题
-    let xTitle = svg.append("g").append("text").attr("class", "x-title");
+    let xTitle = svg
+      .append("g")
+      .append("text")
+      .attr("class", "x-title");
 
     // 上部柱状图X轴
     let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
@@ -1035,7 +1064,10 @@ class GroupDiff extends Component {
     // 高亮圆圈
     let circleLightBox = svg.append("g").attr("class", "circle-highlight-box");
     // 样品名
-    let sample = svg.append("g").attr("class", "sample-box").attr("opacity", 0);
+    let sample = svg
+      .append("g")
+      .attr("class", "sample-box")
+      .attr("opacity", 0);
 
     // 底部左侧条形图X轴
     let vxAxisCall = svg.append("g").attr("class", "v-xaxis");
@@ -1108,14 +1140,12 @@ class GroupDiff extends Component {
     d3.select(".v-xaxis")
       .attr(
         "transform",
-        `translate(${padding.left + bottomWidthDis}, ${
-          height +
+        `translate(${padding.left + bottomWidthDis}, ${height +
           dis -
           padding.bottom -
           this.xTitleHeight -
           bottomHeightDis -
-          axisDis
-        })`
+          axisDis})`
       )
       .call(vxAxis);
 
@@ -1136,7 +1166,10 @@ class GroupDiff extends Component {
       .domain([0, barCircle.length * 2])
       .range([0, this.rightWidth]);
 
-    this.yScale = d3.scaleLinear().domain(yDomain).range([this.topHeight, 0]);
+    this.yScale = d3
+      .scaleLinear()
+      .domain(yDomain)
+      .range([this.topHeight, 0]);
 
     let xAxisBar = d3.axisBottom(this.xScale).tickSizeOuter(-this.topHeight);
 
@@ -1145,20 +1178,26 @@ class GroupDiff extends Component {
     d3.select(".bar-xaxis")
       .attr(
         "transform",
-        `translate(${padding.left + this.leftWidth + this.sampleWidth}, ${
-          this.topHeight + padding.top + axisDis + this.themeHeight
-        })`
+        `translate(${padding.left + this.leftWidth + this.sampleWidth}, ${this
+          .topHeight +
+          padding.top +
+          axisDis +
+          this.themeHeight})`
       )
       .call(xAxisBar);
-    d3.select(".bar-xaxis").selectAll("g text").attr("opacity", 0);
-    d3.select(".bar-xaxis").selectAll("g line").attr("opacity", 0);
+    d3.select(".bar-xaxis")
+      .selectAll("g text")
+      .attr("opacity", 0);
+    d3.select(".bar-xaxis")
+      .selectAll("g line")
+      .attr("opacity", 0);
 
     d3.select(".bar-yaxis")
       .attr(
         "transform",
-        `translate(${padding.left + this.leftWidth + this.sampleWidth}, ${
-          padding.top + this.themeHeight + axisDis
-        })`
+        `translate(${padding.left +
+          this.leftWidth +
+          this.sampleWidth}, ${padding.top + this.themeHeight + axisDis})`
       )
       .call(yAxisBar);
 
@@ -1174,47 +1213,48 @@ class GroupDiff extends Component {
     d3.select(".theme")
       .attr(
         "transform",
-        `translate(${
-          padding.left + this.sampleWidth + this.leftWidth + this.rightWidth / 2
-        }, ${this.themeHeight + padding.top})`
+        `translate(${padding.left +
+          this.sampleWidth +
+          this.leftWidth +
+          this.rightWidth / 2}, ${this.themeHeight + padding.top})`
       )
       .attr("opacity", 1);
 
     d3.select(".y-title")
       .attr(
         "transform",
-        `translate(${
-          width -
-          d3.select(".bar-yaxis").node().getBBox().width -
+        `translate(${width -
+          d3
+            .select(".bar-yaxis")
+            .node()
+            .getBBox().width -
           this.yTitleHeight -
-          padding.right
-        }, ${
-          padding.top + this.themeHeight + axisDis + this.topHeight / 2
-        }) rotate(-90)`
+          padding.right}, ${padding.top +
+          this.themeHeight +
+          axisDis +
+          this.topHeight / 2}) rotate(-90)`
       )
       .attr("opacity", 1);
 
     d3.select(".x-title")
       .attr(
         "transform",
-        `translate(${
-          padding.left + bottomWidthDis / 2 + (this.leftWidth - topWidthDis) / 2
-        }, ${height - padding.bottom})`
+        `translate(${padding.left +
+          bottomWidthDis / 2 +
+          (this.leftWidth - topWidthDis) / 2}, ${height - padding.bottom})`
       )
       .attr("opacity", 1);
 
     d3.select(".sample-box")
       .attr(
         "transform",
-        `translate(${padding.left + this.leftWidth - 5}, ${
-          height +
+        `translate(${padding.left + this.leftWidth - 5}, ${height +
           dis -
           padding.bottom -
           this.xTitleHeight -
           axisDis -
           bottomHeightDis -
-          (this.bottomHeight - bottomHeightDis) / barSample.length / 2
-        })`
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
       )
       .attr("opacity", 1);
 
@@ -1271,7 +1311,10 @@ class GroupDiff extends Component {
       .attr("font-family", themeSet.main_title_font)
       .attr("fill", themeSet.main_title_color);
 
-    this.themeHeight = d3.select(".theme").node().getBBox().height;
+    this.themeHeight = d3
+      .select(".theme")
+      .node()
+      .getBBox().height;
   };
 
   // Y轴标题
@@ -1285,7 +1328,10 @@ class GroupDiff extends Component {
       .attr("font-family", yAxisSet.y_title_font)
       .attr("fill", yAxisSet.y_title_color);
 
-    this.yTitleHeight = d3.select(".y-title").node().getBBox().height;
+    this.yTitleHeight = d3
+      .select(".y-title")
+      .node()
+      .getBBox().height;
   };
 
   // X轴标题
@@ -1300,7 +1346,11 @@ class GroupDiff extends Component {
       .attr("font-family", xAxisSet.x_title_font)
       .attr("fill", xAxisSet.x_title_color);
 
-    this.xTitleHeight = d3.select(".x-title").node().getBBox().height + 10;
+    this.xTitleHeight =
+      d3
+        .select(".x-title")
+        .node()
+        .getBBox().height + 10;
   };
   // 样品名称
   sampleFn = () => {
@@ -1341,7 +1391,10 @@ class GroupDiff extends Component {
       .attr("dominant-baseline", "central");
     sampleExit.remove();
 
-    this.sampleWidth = d3.select(".sample-box").node().getBBox().width;
+    this.sampleWidth = d3
+      .select(".sample-box")
+      .node()
+      .getBBox().width;
   };
 
   // 上部柱状图
@@ -1352,13 +1405,11 @@ class GroupDiff extends Component {
       .selectAll(".bar-rect-g")
       .data(barCircle)
       .attr("transform", (d, i) => {
-        return `translate(${
-          this.xScale(2 * i + 1) +
+        return `translate(${this.xScale(2 * i + 1) +
           this.leftWidth +
           this.sampleWidth +
           padding.left -
-          this.rightWidth / (barCircle.length * 2 * 2)
-        }, 0)`;
+          this.rightWidth / (barCircle.length * 2 * 2)}, 0)`;
       });
 
     let barRectEnter = barRectUpdate.enter();
@@ -1391,13 +1442,11 @@ class GroupDiff extends Component {
       .append("g")
       .attr("class", "bar-rect-g")
       .attr("transform", (d, i) => {
-        return `translate(${
-          this.xScale(2 * i + 1) +
+        return `translate(${this.xScale(2 * i + 1) +
           this.leftWidth +
           this.sampleWidth +
           padding.left -
-          this.rightWidth / (barCircle.length * 2 * 2)
-        }, 0)`;
+          this.rightWidth / (barCircle.length * 2 * 2)}, 0)`;
       });
     barRectEnterEnd
       .append("rect")
@@ -1436,15 +1485,13 @@ class GroupDiff extends Component {
     const { height, barSample, chartSet } = this.state;
     d3.select(".v-g").attr(
       "transform",
-      `translate(${padding.left + bottomWidthDis}, ${
-        height +
+      `translate(${padding.left + bottomWidthDis}, ${height +
         dis -
         padding.bottom -
         this.xTitleHeight -
         axisDis -
         bottomHeightDis -
-        (this.bottomHeight - bottomHeightDis) / barSample.length / 2
-      })`
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
     );
 
     let vUpdate = d3
@@ -1503,15 +1550,13 @@ class GroupDiff extends Component {
     const { height, barSample } = this.state;
     d3.select(".bottom-rect").attr(
       "transform",
-      `translate(0, ${
-        height +
+      `translate(0, ${height +
         dis -
         padding.bottom -
         this.xTitleHeight -
         axisDis -
         bottomHeightDis -
-        (this.bottomHeight - bottomHeightDis) / barSample.length / 2
-      })`
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
     );
     let bottomRectUpdate = d3
       .select(".bottom-rect")
@@ -1556,15 +1601,13 @@ class GroupDiff extends Component {
     const { height, barSample, barCircle } = this.state;
     d3.select(".circle-box").attr(
       "transform",
-      `translate(0, ${
-        height +
+      `translate(0, ${height +
         dis -
         padding.bottom -
         this.xTitleHeight -
         axisDis -
         bottomHeightDis -
-        (this.bottomHeight - bottomHeightDis) / barSample.length / 2
-      })`
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
     );
 
     let circleBoxUpdate = d3
@@ -1663,15 +1706,13 @@ class GroupDiff extends Component {
       .select(".line-box")
       .attr(
         "transform",
-        `translate(0, ${
-          height +
+        `translate(0, ${height +
           dis -
           padding.bottom -
           this.xTitleHeight -
           axisDis -
           bottomHeightDis -
-          (this.bottomHeight - bottomHeightDis) / barSample.length / 2
-        })`
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
       )
       .selectAll(".line-column")
       .data(barCircle);
@@ -1860,15 +1901,13 @@ class GroupDiff extends Component {
     const { height, barSample, barCircle, chartSet } = this.state;
     d3.select(".circle-highlight-box").attr(
       "transform",
-      `translate(0, ${
-        height +
+      `translate(0, ${height +
         dis -
         padding.bottom -
         this.xTitleHeight -
         axisDis -
         bottomHeightDis -
-        (this.bottomHeight - bottomHeightDis) / barSample.length / 2
-      })`
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
     );
 
     let circleBoxUpdate = d3
@@ -2014,13 +2053,13 @@ class GroupDiff extends Component {
 
     // 高亮圆点hover
     d3.selectAll(".circle-highlight-box circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function(d, i) {
         d3.select(this).attr("fill-opacity", 0.7);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect .bar-text${d.index}`).attr("fill-opacity", 0.7);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function(d, i) {
         d3.select(this).attr("fill-opacity", 1);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 1);
         d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 1);
