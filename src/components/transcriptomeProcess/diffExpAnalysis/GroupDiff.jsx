@@ -2843,7 +2843,13 @@ class GroupDiff extends Component {
                           icon="icon-image"
                           style={{ marginRight: "5px" }}
                         />
-                        <span>图表切换</span>
+                        <span>
+                          {plot_mode === "flower"
+                            ? "花瓣图"
+                            : plot_mode === "venn"
+                            ? "venn图"
+                            : "upset图"}
+                        </span>
                         <Icon
                           type="down"
                           style={{ marginBottom: -3, fontSize: 12 }}

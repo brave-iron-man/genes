@@ -3162,7 +3162,7 @@ class PCA extends Component {
       topArr,
       topValue,
       bottomValue,
-      placeholder
+      placeholder,
     } = this.state;
     const menu = (
       <Menu>
@@ -3298,7 +3298,7 @@ class PCA extends Component {
                           icon="icon-image"
                           style={{ marginRight: "5px" }}
                         />
-                        <span>图表切换</span>
+                        <span>{chartSet.selectValue === "PCA" ? "PCA图": "载荷图"}</span>
                         <Icon
                           type="down"
                           style={{ marginBottom: -3, fontSize: 12 }}
