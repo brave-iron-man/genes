@@ -158,7 +158,7 @@ const SequenceIntroduce = () => {
             <div>分析软件： QIIME2 (2019.4)</div>
             <div>数据库：</div>
             <div>
-              1）对于细菌或古菌的16S rRNA基因，默认选用Greengenes数据库（Rlease
+              1）对于细菌或古菌的16S rRNA基因，默认选用Greengenes数据库（Release
               13.8,
               <a
                 target="_blank"

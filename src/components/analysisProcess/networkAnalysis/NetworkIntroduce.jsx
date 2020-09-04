@@ -63,7 +63,7 @@ const NetworkIntroduce = () => {
             <div>
               分析步骤：采用igraph的induced_subgraph功能，依据节点(ASV/OTU)的丰度，提取平均丰度前100(默认值)的节点构建优势物种子网络，再使用ggraph包进行可视化。默认展示去掉当前关联网络的负相关数据以构建共现网络(即去掉负相关连线)，再采用igraph的“multi-level
               modularity optimization
-              algorithm”算法对该共现网络进行模块化切割。；同时生成.gml文件可导入gephi软件(Bastian,
+              algorithm”算法对该共现网络进行模块化切割。同时生成.gml文件可导入gephi软件(Bastian,
               2009)和Cytoscape软件(Shannon et al., 2003)供其他个性化的操作。
             </div>
           </div>
