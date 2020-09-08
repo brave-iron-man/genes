@@ -130,7 +130,7 @@ class KeggEnrichment extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "-log10（P value）",
+        y_title: "-log10(P value)",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
@@ -535,10 +535,7 @@ class KeggEnrichment extends Component {
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
     const data_tip = [0, 0.5, 1];
-    const colorScale = d3
-      .scaleLinear()
-      .domain(data_tip)
-      .range(colors);
+    const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
     const number_tip = [
       d3.min(number, d => {
@@ -556,9 +553,7 @@ class KeggEnrichment extends Component {
       })
     ];
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -630,8 +625,9 @@ class KeggEnrichment extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${
+          (widthSecond - margin.left - margin.right) / 2 + margin.left
+        },${margin.top / 2})`
       )
       .append("text")
       .text(themeSetSecond.main_title)
@@ -646,8 +642,9 @@ class KeggEnrichment extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.right) / 2 +
-          margin.left / 2},${height - margin.bottom / 2 + 20})`
+        `translate(${(widthSecond - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSetSecond.x_title)
@@ -662,8 +659,9 @@ class KeggEnrichment extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(10,${(height - margin.top - margin.bottom) / 2 +
-          margin.top}) rotate(-90)`
+        `translate(10,${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSetSecond.y_title)
@@ -696,7 +694,7 @@ class KeggEnrichment extends Component {
         return d.color;
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         // d3.select(".tips-content1")
         //   .style("display", "block")
         //   .style(
@@ -716,7 +714,7 @@ class KeggEnrichment extends Component {
         // );
         // d3.select(".group-tips1").text(e.name);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         // d3.select(".tips-content1").style("display", "none");
       });
 
@@ -999,7 +997,7 @@ class KeggEnrichment extends Component {
         series: {
           stacking: chart_type ? null : "normal",
           events: {
-            legendItemClick: function(event) {
+            legendItemClick: function (event) {
               return false;
             }
           }
@@ -1007,7 +1005,7 @@ class KeggEnrichment extends Component {
       },
       tooltip: {
         useHTML: true,
-        formatter: function() {
+        formatter: function () {
           let style = "line-height: 30px;display: block;";
           return `<div style=${style}>${this.x}</div>
           <div style=${style}><span>category: </span>${this.point.options.category}</div>
@@ -1015,28 +1013,27 @@ class KeggEnrichment extends Component {
         }
       },
       legend: {
-        enabled: false
-        // layout: "vertical",
-        // align: "right",
-        // verticalAlign: "top",
-        // floating: false,
-        // x: -40,
-        // y: 50,
-        // useHTML: true,
-        // symbolWidth: 0.001,
-        // symbolHeight: 0.001,
-        // symbolRadius: 0.001,
-        // labelFormatter() {
-        //   let str = "";
-        //   newArr.forEach(item => {
-        //     str += `<div style=${legendStyleContainer}><span style=${
-        //       legendStyleDetail +
-        //       ";background:" +
-        //       colorArr[newArr.indexOf(item)]
-        //     }></span>${item}</div>`;
-        //   });
-        //   return str;
-        // }
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "top",
+        floating: false,
+        x: -40,
+        y: 50,
+        useHTML: true,
+        symbolWidth: 0.001,
+        symbolHeight: 0.001,
+        symbolRadius: 0.001,
+        labelFormatter() {
+          let str = "";
+          newArr.forEach(item => {
+            str += `<div style=${legendStyleContainer}><span style=${
+              legendStyleDetail +
+              ";background:" +
+              colorArr[newArr.indexOf(item)]
+            }></span>${item}</div>`;
+          });
+          return str;
+        }
       },
       series: [{ name: "Pvalue", data: series }]
     });
@@ -1560,13 +1557,14 @@ class KeggEnrichment extends Component {
   }
 
   exportFile = type => {
-    let svg, width, height;
+    let svg, width, height, legend;
     if (this.state.selectValue === "first-image") {
       svg = document.querySelector(".highcharts-root");
       svg.removeAttribute("style");
       svg.removeAttribute("viewBox");
       width = svg.clientWidth;
       height = svg.clientHeight;
+      legend = document.querySelectorAll(".highcharts-legend")[1];
     } else {
       svg = document.querySelector("#chart-second");
       width = this.state.widthSecond;
@@ -1578,9 +1576,14 @@ class KeggEnrichment extends Component {
       return;
     }
     const xml = new XMLSerializer().serializeToString(svg);
+    let legend_xml;
+    if (legend !== null) {
+      legend_xml = new XMLSerializer().serializeToString(legend);
+    }
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: this.state.selectValue === "first-image" ? "柱状图" : "因子图",
+      legend: legend_xml ? legend_xml : null,
       type: type,
       size: [width, height]
     })
@@ -1625,20 +1628,19 @@ class KeggEnrichment extends Component {
 
   storageButton = () => {
     const { recordValue, selectValue, compare_group, project_id } = this.state;
-    let svg, width, height, image_name;
+    let svg, width, height, image_name, legend;
     if (selectValue === "first-image") {
       svg = document.querySelector(".highcharts-root");
       svg.removeAttribute("style");
       svg.removeAttribute("viewBox");
       width = svg.clientWidth;
       height = svg.clientHeight;
-
+      legend = document.querySelectorAll(".highcharts-legend")[1];
       image_name = "柱状图";
     } else {
       svg = document.querySelector("#chart-second");
       width = this.state.widthSecond;
       height = this.state.height;
-
       image_name = "因子图";
     }
     if (svg == null) {
@@ -1646,6 +1648,11 @@ class KeggEnrichment extends Component {
       return;
     }
     const xml = new XMLSerializer().serializeToString(svg);
+    let legend_xml;
+    if (legend !== null) {
+      legend_xml = new XMLSerializer().serializeToString(legend);
+    }
+
     const params = {
       project_info: {
         project_id: project_id,
@@ -1656,6 +1663,7 @@ class KeggEnrichment extends Component {
       analysis_type: "trans",
       args_info: {
         source: xml,
+        legend: legend_xml ? legend_xml : null,
         prefix: image_name + "_" + compare_group,
         size: [width, height]
       },
