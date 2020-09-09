@@ -1,9 +1,13 @@
 import React, { Component } from "react";
 import Highcharts from "highcharts";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message, Spin, Select } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  renderOptionMethod,
+  deepcopy
+} from "../../../utils/tableMethods";
 import {
   SelectIconColumnComponent,
   IconFoldComponent,
@@ -25,6 +29,7 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
 const long_chapter = "4_expression/4.4_fpkmDensity";
 const exportArr = [
   {
@@ -92,6 +97,8 @@ class FpkmDensity extends Component {
       width: 0,
       height: 0,
       chartData: [],
+      samplesArr: [],
+      backup_chartData: [],
       isSpin: false
     };
   }
@@ -108,12 +115,14 @@ class FpkmDensity extends Component {
       if (res && res.data.code === 2000) {
         let dataSource = res.data.res.fpkm_density;
         let chartData = [];
+        let samplesArr = [];
         for (let key in dataSource) {
           let obj = {};
           obj.name = key;
           obj.x = dataSource[key].x;
           obj.y = dataSource[key].y;
           chartData.push(obj);
+          samplesArr.push(key);
         }
 
         chartData.forEach(item => {
@@ -130,9 +139,12 @@ class FpkmDensity extends Component {
           delete item.x;
           delete item.y;
         });
+        const backup_chartData = deepcopy(chartData);
         this.setState(
           {
             chartData: chartData,
+            backup_chartData: backup_chartData,
+            samplesArr: samplesArr,
             isSpin: false
           },
           () => {
@@ -575,6 +587,26 @@ class FpkmDensity extends Component {
     storageRequest(params);
   };
 
+  handleMultipleChange = value => {
+    const { backup_chartData } = this.state;
+    let newChart = [];
+    backup_chartData.forEach(item => [
+      value.forEach(data => {
+        if (item.name === data) {
+          newChart.push(item);
+        }
+      })
+    ]);
+    this.setState(
+      {
+        chartData: newChart
+      },
+      () => {
+        this.createFpkm();
+      }
+    );
+  };
+
   render() {
     const {
       chartSet,
@@ -583,7 +615,8 @@ class FpkmDensity extends Component {
       yAxisSet,
       isSpin,
       width,
-      height
+      height,
+      samplesArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -725,6 +758,21 @@ class FpkmDensity extends Component {
                               this.radioChartChange(value, "is_color");
                             }}
                           />
+
+                          <div className="form-details">
+                            <span className="form-label">样本选择</span>
+                            <div className="form-element">
+                              <Select
+                                mode="multiple"
+                                style={{ width: "220px" }}
+                                placeholder=""
+                                defaultValue={samplesArr}
+                                onChange={this.handleMultipleChange}
+                              >
+                                {renderOptionMethod(samplesArr)}
+                              </Select>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </Panel>

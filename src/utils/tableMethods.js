@@ -423,6 +423,36 @@ const getGroupMethod = (num1, num2, marginRight, addRight) => {
   };
 };
 
+const deepcopy = arr => {
+  let result,
+    type = Object.prototype.toString.call(arr);
+  if (type == "[object Array]") {
+    result = [];
+    arr.forEach((item, index) => {
+      let types = Object.prototype.toString.call(item);
+      if (types == "[object Array]" || types == "[object Object]") {
+        result[index] = deepcopy(item);
+      } else {
+        result[index] = arr[index];
+      }
+    });
+  }
+
+  if (type == "[object Object]") {
+    result = {};
+    for (let key in arr) {
+      let types = Object.prototype.toString.call(arr[key]);
+      if (types == "[object Object]" || types == "[object Array]") {
+        result[key] = deepcopy(arr[key]);
+      } else {
+        result[key] = arr[key];
+      }
+    }
+  }
+
+  return result;
+};
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -438,5 +468,6 @@ export {
   dataJsonMethod,
   dataStochasticMethod,
   stripscript,
-  getGroupMethod
+  getGroupMethod,
+  deepcopy
 };

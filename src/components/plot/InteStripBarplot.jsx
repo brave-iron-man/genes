@@ -9,7 +9,11 @@ import {
   storageDel,
   colorPrefix
 } from "../../utils/utils";
-import { colorRgb, dataConversion } from "../../utils/tableMethods";
+import {
+  colorRgb,
+  dataConversion,
+  getGroupMethod
+} from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -198,28 +202,73 @@ class InteStripBarplot extends Component {
         var data = columnsData(res.data);
         let dataSource = [...res.data.plot_data.dataSource];
         dataSource = dataConversion(dataSource);
-        this.setState({
-          dataSource: data.data,
-          columns: data.columns,
-          plot_file_path: res.data.sample_filepath,
-          submitState: 0,
-          error: "",
-          downloadUrl: res.data.sample_filepath,
-          dataSource_chart: dataSource,
-          columns_chart: res.data.plot_data.samples,
-          samples: [...res.data.plot_data.columns],
-          eventsArr: [...res.data.plot_data.columns]
+
+        const legend_max_length =
+          d3.max(res.data.plot_data.columns, d => {
+            return d.length;
+          }) *
+            7.5 +
+          15;
+
+        const groupDetail = getGroupMethod(
+          res.data.plot_data.columns.length,
+          21,
+          legend_max_length,
+          legend_max_length
+        );
+        const margin = this.state.margin;
+        const columnLength = res.data.plot_data
+          ? res.data.plot_data.columns.length
+          : 0;
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (columnLength <= item.all) {
+              margin["right"] = item.marginRight + 10;
+            }
+          } else {
+            if (
+              columnLength > groupDetail.arr[index - 1].all &&
+              columnLength <= item.all
+            ) {
+              margin["right"] = item.marginRight + 10;
+            }
+          }
         });
-        if (index === 3) {
-          this.setState({
-            isFontweight: true
-          });
-        } else {
-          this.setState({
-            isFontweight: false
-          });
-          this.drawChart();
-        }
+
+        let samples_arr = res.data.plot_data.samples;
+        let max_length = d3.max(samples_arr, d => {
+          return d.length;
+        });
+
+        this.setState(
+          {
+            dataSource: data.data,
+            columns: data.columns,
+            plot_file_path: res.data.sample_filepath,
+            submitState: 0,
+            error: "",
+            downloadUrl: res.data.sample_filepath,
+            dataSource_chart: dataSource,
+            columns_chart: res.data.plot_data.samples,
+            samples: [...res.data.plot_data.columns],
+            eventsArr: [...res.data.plot_data.columns],
+            groupDetail: groupDetail,
+            max_length: max_length,
+            legend_max_length: legend_max_length
+          },
+          () => {
+            if (index === 3) {
+              this.setState({
+                isFontweight: true
+              });
+            } else {
+              this.setState({
+                isFontweight: false
+              });
+              this.drawChart();
+            }
+          }
+        );
       } else {
         this.setState({
           downloadUrl: "",
@@ -563,7 +612,9 @@ class InteStripBarplot extends Component {
         xaxisState: stateValue.xaxisState,
         yaxisState: stateValue.yaxisState,
         submitState: stateValue.submitState,
-        project_id: stateValue.project_id
+        project_id: stateValue.project_id,
+        group_detail: selectValue.group_detail,
+        legend_max_length: selectValue.legend_max_length
       },
       noState: {
         chartOpen: this.chartOpen
@@ -579,6 +630,42 @@ class InteStripBarplot extends Component {
           var data = columnsData(res.data);
           let dataSource = [...res.data.plot_data.dataSource];
           dataSource = dataConversion(dataSource);
+          const legend_max_length =
+            d3.max(res.data.plot_data.columns, d => {
+              return d.length;
+            }) *
+              7.5 +
+            15;
+
+          const groupDetail = getGroupMethod(
+            res.data.plot_data.columns.length,
+            21,
+            legend_max_length,
+            legend_max_length
+          );
+          const margin = this.state.margin;
+          const columnLength = res.data.plot_data
+            ? res.data.plot_data.columns.length
+            : 0;
+          groupDetail.arr.forEach((item, index) => {
+            if (index == 0) {
+              if (columnLength <= item.all) {
+                margin["right"] = item.marginRight + 10;
+              }
+            } else {
+              if (
+                columnLength > groupDetail.arr[index - 1].all &&
+                columnLength <= item.all
+              ) {
+                margin["right"] = item.marginRight + 10;
+              }
+            }
+          });
+
+          let samples_arr = res.data.plot_data.samples;
+          let max_length = d3.max(samples_arr, d => {
+            return d.length;
+          });
 
           let params = type
             ? {
@@ -589,7 +676,11 @@ class InteStripBarplot extends Component {
                 dataSource_chart: dataSource,
                 columns_chart: res.data.plot_data.samples,
                 samples: [...res.data.plot_data.columns],
-                eventsArr: [...res.data.plot_data.columns]
+                eventsArr: [...res.data.plot_data.columns],
+
+                max_length: max_length,
+                legend_max_length: legend_max_length,
+                group_detail: group_detail
               }
             : {
                 submitState: 0
@@ -632,7 +723,11 @@ class InteStripBarplot extends Component {
               columns_chart: res.data.plot_data.samples,
               samples: [...res.data.plot_data.columns],
               eventsArr: [...res.data.plot_data.samples],
-              error: "文件上传成功"
+              error: "文件上传成功",
+
+              max_length: max_length,
+              legend_max_length: legend_max_length,
+              group_detail: group_detail
             },
             () => {
               timer = setTimeout(() => {
@@ -675,9 +770,11 @@ class InteStripBarplot extends Component {
       columns_chart,
       dataSource_chart,
       samples,
-      eventsArr
+      eventsArr,
+      groupDetail,
+      max_length
     } = this.state;
-    const eventsArrReverse = eventsArr.reverse();
+    // const eventsArr = eventsArr.reverse();
 
     d3.select(".bar-container").select("svg").remove();
 
@@ -878,7 +975,7 @@ class InteStripBarplot extends Component {
       x: x,
       y: y,
       svg: svg,
-      eventsArrReverse: eventsArrReverse
+      eventsArr: eventsArr
     };
 
     this.setState({
@@ -898,7 +995,14 @@ class InteStripBarplot extends Component {
   };
 
   legendMethods = () => {
-    const { width, margin, samples, eventsArr } = this.state;
+    const {
+      width,
+      margin,
+      samples,
+      eventsArr,
+      groupDetail,
+      legend_max_length
+    } = this.state;
 
     let legend = d3.select(".legend-container");
     d3.select(".legend-container").selectAll("g").remove();
@@ -907,12 +1011,104 @@ class InteStripBarplot extends Component {
       "transform",
       `translate(${width - margin.right / 2 - 40},${margin.top + 20})`
     );
+
     for (let i = 0; i < eventsArr.length; i++) {
       let legend_items = legend
         .append("g")
         .attr("class", "legend-items")
         .attr("id", eventsArr[i])
         .style("cursor", "pointer");
+
+      let rect_details = legend_items
+        .append("rect")
+        .attr("width", 11)
+        .attr("height", 11)
+        .attr("fill", color(i));
+
+      let text_details = legend_items
+        .append("text")
+        .text(eventsArr[i])
+        .attr("fill", "#000000")
+        .attr("font-size", "11px");
+
+      if (groupDetail.group == 1) {
+        rect_details
+          .attr("x", () => {
+            return 0;
+          })
+          .attr("y", () => {
+            return 11 * i + 4 * i;
+          });
+
+        text_details
+          .attr("x", () => {
+            return 15;
+          })
+          .attr("y", () => {
+            return 11 * i + 4 * i + 10;
+          });
+      } else {
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (i <= item.all - 1) {
+              rect_details
+                .attr("x", () => {
+                  return 0;
+                })
+                .attr("y", () => {
+                  return 11 * i + 4 * i;
+                });
+              text_details
+                .attr("x", () => {
+                  return 15;
+                })
+                .attr("y", () => {
+                  return 11 * i + 4 * i + 10;
+                });
+            }
+          } else {
+            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              rect_details
+                .attr("x", () => {
+                  return index * legend_max_length;
+                })
+                .attr("y", () => {
+                  return (
+                    11 * (i - groupDetail.arr[index - 1].all) +
+                    4 * (i - groupDetail.arr[index - 1].all)
+                  );
+                });
+              text_details
+                .attr("x", () => {
+                  return index * legend_max_length + 15;
+                })
+                .attr("y", () => {
+                  return (
+                    11 * (i - groupDetail.arr[index - 1].all) +
+                    4 * (i - groupDetail.arr[index - 1].all) +
+                    10
+                  );
+                });
+            }
+          }
+        });
+      }
+
+      //   legend_items
+      //   .append("rect")
+      //   .attr("x", 0)
+      //   .attr("y", 20 * i)
+      //   .attr("width", 12)
+      //   .attr("height", 12)
+      //   .attr("fill", color(i));
+      // legend_items
+      //   .append("text")
+      //   .text("test")
+      //   .attr("x", 20)
+      //   .attr("y", 20 * i + 9)
+      //   .text(eventsArr[i])
+      //   .attr("fill", "#000000");
+
       this.timeOut = setTimeout(() => {
         legend_items
           .on("mouseover", function () {
@@ -947,21 +1143,6 @@ class InteStripBarplot extends Component {
             }
           });
       }, 1000);
-
-      legend_items
-        .append("rect")
-        .attr("x", 0)
-        .attr("y", 20 * i)
-        .attr("width", 12)
-        .attr("height", 12)
-        .attr("fill", color(eventsArr.length - 1 - i));
-      legend_items
-        .append("text")
-        .text("test")
-        .attr("x", 20)
-        .attr("y", 20 * i + 9)
-        .text(eventsArr[i])
-        .attr("fill", "#000000");
     }
   };
 
@@ -1052,7 +1233,7 @@ class InteStripBarplot extends Component {
               .attr("fill", newColorArr[i])
               .attr(
                 "class",
-                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
+                `path_${params.eventsArr[i].replace(/[\s*|.]/g, "")}`
               )
               .attr("fill-opacity", 0.2);
           } else {
@@ -1063,7 +1244,7 @@ class InteStripBarplot extends Component {
               .attr("fill", newColorArr[i])
               .attr(
                 "class",
-                `path_${params.eventsArrReverse[i].replace(/[\s*|.]/g, "")}`
+                `path_${params.eventsArr[i].replace(/[\s*|.]/g, "")}`
               )
               .attr("fill-opacity", 0.2);
           }
