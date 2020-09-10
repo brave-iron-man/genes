@@ -115,9 +115,9 @@ const xAxisSet = {
   x_title: "TF family",
   x_title_font: "Arial",
   x_title_size: "14",
-  x_text_size: "14",
+  x_text_size: "10",
   x_text_font: "Arial",
-  x_text_rotate: "0",
+  x_text_rotate: "90",
   x_title_color: "#666666",
   x_text_color: "#666666"
 };
@@ -216,7 +216,7 @@ class TfDistribution extends Component {
   // 绘图方法柱状图
   highchartsBarFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, barData } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -299,7 +299,7 @@ class TfDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -311,7 +311,7 @@ class TfDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />

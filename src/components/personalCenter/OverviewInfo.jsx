@@ -61,12 +61,7 @@ const AnalysisRecommend = props => {
         {props.arr.length !== 0 &&
           props.arr.map((val, index) => (
             <li
-              className={`analysis-recommend-li${
-                val.analysis_apply_name === "真核有参转录组分析" ||
-                val.name === "val.name"
-                  ? " hide"
-                  : ""
-              }`}
+              className="analysis-recommend-li"
               onClick={() => props.fn(val.analysis_apply_name || val.name)}
               key={val.analysis_apply_name + index}
             >
