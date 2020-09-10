@@ -161,7 +161,6 @@ export default class AnalysisSetComponent extends PureComponent {
 
   // 选择分组方案
   planSelect = value => {
-    console.log(value);
     // if (value !== "newgroup" && value !== "download") {
     let obj = this.state.planOrigin.filter(
       (item, index) => Object.keys(item)[0] === value
@@ -295,17 +294,17 @@ export default class AnalysisSetComponent extends PureComponent {
                         className={`ascsc-select-del${delHide ? " hide" : ""}`}
                         onClick={e => {
                           e.stopPropagation();
-                          // this.delGroup(
-                          //   value,
-                          //   index === planArr.length - 1,
-                          //   index
-                          // );
+                          this.delGroup(
+                            value,
+                            index === planArr.length - 1,
+                            index
+                          );
                         }}
                         style={{
                           cursor: "pointer",
-                          color: "#ccc"
-                          // color:
-                          //   index === planArr.length - 1 ? "#ccc" : "#53a9ff"
+                          // color: "#ccc"
+                          color:
+                            index === planArr.length - 1 ? "#ccc" : "#53a9ff"
                         }}
                       />
                     </div>
