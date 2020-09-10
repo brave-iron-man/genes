@@ -613,8 +613,8 @@ class InteStripBarplot extends Component {
         yaxisState: stateValue.yaxisState,
         submitState: stateValue.submitState,
         project_id: stateValue.project_id,
-        group_detail: selectValue.group_detail,
-        legend_max_length: selectValue.legend_max_length
+        groupDetail: stateValue.groupDetail,
+        legend_max_length: stateValue.legend_max_length
       },
       noState: {
         chartOpen: this.chartOpen
@@ -680,7 +680,7 @@ class InteStripBarplot extends Component {
 
                 max_length: max_length,
                 legend_max_length: legend_max_length,
-                group_detail: group_detail
+                groupDetail: groupDetail
               }
             : {
                 submitState: 0
@@ -727,7 +727,7 @@ class InteStripBarplot extends Component {
 
               max_length: max_length,
               legend_max_length: legend_max_length,
-              group_detail: group_detail
+              groupDetail: groupDetail
             },
             () => {
               timer = setTimeout(() => {
