@@ -55,7 +55,7 @@ const tabArr = [
 const DocList = props => {
   return (
     <Fragment>
-      <div className="clbt-doc-icon">
+      <div className="clbt-doc-icon clbt-doc-icon-container">
         <div style={{ display: "flex", alignItems: "center" }}>
           <IconFontSymbol
             icon={props.icon}
@@ -129,14 +129,14 @@ const CourseList = props => {
             props.sortArr.map((item, index) => (
               <li
                 className={`clbtd-sort-li${index + 1} ${
-                  index !== 2 && item.select
+                  item.type !== "more" && item.select
                     ? " clbtd-sort-li-active"
-                    : index === 2
+                    : item.type === "more"
                     ? " hide"
                     : ""
                 }`}
                 key={item.txt}
-                onClick={() => props.sort(index, item.status)}
+                onClick={() => props.sort(index, item.status, item.type)}
               >
                 {item.txt}
                 {item.iconType === "complex" ? (
@@ -307,7 +307,7 @@ class CloudClassroom extends Component {
       sortTab: 0,
       sortArr: [
         {
-          type: "view",
+          type: "page_view",
           txt: "按浏览量",
           status: 2,
           iconType: "complex",
@@ -318,8 +318,19 @@ class CloudClassroom extends Component {
           iconClass: "clbtds-li-view"
         },
         {
-          type: "name",
+          type: "video_name",
           txt: "按名称",
+          status: 0,
+          iconType: "complex",
+          iconUp: "icon-ascending",
+          iconUpActive: "icon-descending-copy",
+          iconBottomActive: "icon-descending",
+          select: false,
+          iconClass: "clbtds-li-name"
+        },
+        {
+          type: "launch_time",
+          txt: "按时间",
           status: 0,
           iconType: "complex",
           iconUp: "icon-ascending",
@@ -514,9 +525,10 @@ class CloudClassroom extends Component {
   };
 
   // 排序、查看更多（热门视频）
-  sortFn = (index, status) => {
+  sortFn = (index, status, type) => {
     let { sortArr, sortTab } = this.state;
-    if (index === 2) {
+    if (type === "more") {
+      console.log("查看更多");
     } else {
       sortArr.forEach((item, i) => {
         sortArr[i].status = 0;
@@ -533,7 +545,7 @@ class CloudClassroom extends Component {
           : 0;
       sortTab = index;
       this.videoListFn(
-        `order_fileds=${index ? "video_name" : "page_view"}&order_regulation=${
+        `order_fileds=${type}&order_regulation=${
           sortArr[index].status === 1 ? "asc" : "desc"
         }`
       );

@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "17093028",
+      "name": "classroom",
+      "font_class": "classroom",
+      "unicode": "e74b",
+      "unicode_decimal": 59211
+    },
+    {
+      "icon_id": "17021624",
+      "name": "people",
+      "font_class": "people",
+      "unicode": "e749",
+      "unicode_decimal": 59209
+    },
+    {
+      "icon_id": "17021625",
+      "name": "like",
+      "font_class": "like",
+      "unicode": "e74a",
+      "unicode_decimal": 59210
+    },
+    {
       "icon_id": "16733489",
       "name": "ascending ",
       "font_class": "ascending",

@@ -5,8 +5,8 @@ import api from "../../../fetch/fetch";
 import "../../../style/chartOverview";
 import "../../../style/analysisProcess";
 const routeObj = {
-  "真核有参转录组分析": "/analysis/transcriptome",
-  "微生物群落多样性组成谱分析": "/analysis/diversityAnalysis"
+  真核有参转录组分析: "/analysis/transcriptome",
+  微生物群落多样性组成谱分析: "/analysis/diversityAnalysis"
 };
 export default class AnalysisProcess extends Component {
   state = {
@@ -40,7 +40,7 @@ export default class AnalysisProcess extends Component {
           <ul className="list clear">
             {this.state.analysis.map((val, index) => (
               <li
-                className={`fl${val.analysis_apply_name === "真核有参转录组分析" ? " hide": ""}`}
+                className="fl"
                 key={val.analysis_apply_name + index}
                 onClick={() => this.goAnalysis(val.analysis_apply_name)}
               >

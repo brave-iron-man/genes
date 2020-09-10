@@ -81,50 +81,61 @@ const columns = [
     title: "项目编号",
     dataIndex: "project_id",
     fixed: "left",
+    width: 210,
     sorter: true
   },
   {
     title: "合同编号",
     dataIndex: "contract_id",
+    width: 150,
     sorter: true
   },
   {
     title: "开题单号",
     dataIndex: "iproject_id",
+    width: 170,
     sorter: true
   },
   {
+    width: 240,
     title: "产品类型",
     dataIndex: "product_class"
   },
   {
+    width: 200,
     title: "项目名称",
     dataIndex: "project_name"
   },
   {
+    width: 150,
     title: "用户名",
     dataIndex: "project_user"
   },
   {
+    width: 200,
     title: "邮箱",
     dataIndex: "email"
   },
   {
+    width: 150,
     title: "技术支持",
     dataIndex: "tech_support",
     sorter: true
   },
   {
+    width: 180,
     title: "创建时间",
     dataIndex: "project_createtime",
     sorter: true
   },
   {
+    width: 180,
     title: "审核时间",
     dataIndex: "check_time",
     sorter: true
   },
   {
+    width: 380,
     title: "上传目录",
     dataIndex: "upload_dir"
   },
@@ -133,40 +144,49 @@ const columns = [
   //   dataIndex: "preview_dir"
   // },
   {
+    width: 110,
     title: "数据状态",
     dataIndex: "data_state",
     sorter: true
   },
   {
+    width: 180,
     title: "拷贝开始时间",
     dataIndex: "copy_start_time"
   },
   {
+    width: 180,
     title: "拷贝结束时间",
     dataIndex: "copy_end_time"
   },
   {
+    width: 120,
     title: "文件大小",
     dataIndex: "file_size"
   },
   {
+    width: 120,
     title: "审核状态",
     dataIndex: "check_state",
     sorter: true
   },
   {
+    width: 100,
     title: "释放状态",
     dataIndex: "release_state"
   },
   {
+    width: 200,
     title: "运营备注",
     dataIndex: "operator_note"
   },
   {
+    width: 200,
     title: "技术备注",
     dataIndex: "tech_note"
   },
   {
+    width: 84,
     title: "操作",
     dataIndex: "operate",
     fixed: "right"
@@ -291,7 +311,8 @@ export default class TecMange extends Component {
     page_size: 10,
     order_regulation: "",
     order_fileds: "",
-    searchBtn: false
+    searchBtn: false,
+    tableHeight: 300
   };
   timer = null;
 
@@ -299,6 +320,9 @@ export default class TecMange extends Component {
     this.supportList({
       page: 1,
       page_size: 10
+    });
+    this.setState({
+      tableHeight: window.screen.height - 550
     });
   }
   componentWillUnmount() {
@@ -818,7 +842,7 @@ export default class TecMange extends Component {
       onChange: this.onSelectChange,
       selectedRowKeys: this.state.selectedRowKeys
     };
-    let { contract_id, iproject_id, product_class } = this.state;
+    let { contract_id, iproject_id, product_class, tableHeight } = this.state;
     return (
       <div className="analyse-project item-wrap-common" style={{ padding: 0 }}>
         <div
@@ -871,7 +895,7 @@ export default class TecMange extends Component {
             <ConfigProvider locale={locale}>
               <Table
                 rowClassName={() => "editable-row"}
-                scroll={{ x: "100%" }}
+                scroll={{ x: 3504, y: tableHeight }}
                 rowSelection={rowSelection}
                 columns={this.state.columns}
                 dataSource={this.state.data}
@@ -880,7 +904,6 @@ export default class TecMange extends Component {
                 pagination={{
                   current: this.state.page,
                   total: this.state.total,
-                  // showSizeChanger: true,
                   showQuickJumper: true,
                   showTotal: (total, range) => {
                     return (

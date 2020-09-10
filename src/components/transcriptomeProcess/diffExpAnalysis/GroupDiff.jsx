@@ -10,7 +10,8 @@ import {
   Button,
   Dropdown,
   Menu,
-  Tooltip
+  Tooltip,
+  Input
 } from "antd";
 import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
@@ -62,6 +63,7 @@ import "../../../utils/jvenn";
 import "../../../style/venn";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const { TextArea } = Input;
 const fontFamilyArr = [
   { name: "Arial", value: "Arial" },
   { name: "Times New Roman", value: "Times New Roman" },
@@ -298,7 +300,8 @@ class GroupDiff extends Component {
       treat: "",
       resultArr: [],
       isFold: false,
-      runBool: false
+      runBool: false,
+      vennValue: ""
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -588,6 +591,7 @@ class GroupDiff extends Component {
       venn_data
     } = this.state;
     if (!venn_data.length) return;
+    var _this = this;
     $("#venn-container").jvenn({
       displayMode: chartSet.displayMode,
       displayStat: false,
@@ -607,7 +611,15 @@ class GroupDiff extends Component {
       colors: colors,
       labelColors: labelColors,
       series: venn_data,
-      fnClickCallback: function() {}
+      fnClickCallback: function() {
+        var value = "";
+        this.list.forEach(val => {
+          value += val + "\n";
+        });
+        _this.setState({
+          vennValue: value
+        });
+      }
     });
     $("#venn-container-module-export").css("visibility", "hidden");
   };
@@ -2765,7 +2777,8 @@ class GroupDiff extends Component {
       reSet,
       downloadOptions,
       plot_mode,
-      runBool
+      runBool,
+      vennValue
     } = this.state;
     return (
       <div className="analysis-container">
@@ -2877,17 +2890,54 @@ class GroupDiff extends Component {
                       className={plot_mode === "flower" ? "" : "hide"}
                     ></div>
                     <div
-                      id="venn-container"
+                      className={plot_mode === "venn" ? "" : "hide"}
                       style={{
+                        marginTop: 60,
                         position: "absolute",
                         left: "50%",
                         top: "50%",
                         transform: "translate(-50%, -50%)",
-                        width: "100%",
-                        height: "100%"
+                        // width: "100%",
+                        // height: "inherit"
                       }}
-                      className={plot_mode === "venn" ? "" : "hide"}
-                    ></div>
+                    >
+                      {/* <div
+                        style={{
+                          position: "relative",
+                          marginTop: 60,
+                          left: "50%",
+                          top: "50%",
+                          transform: "translate(-50%, -50%)"
+                        }}
+                      > */}
+                        <div id="venn-container"></div>
+                        <div
+                          style={{
+                            marginTop: 20,
+                            marginBottom: 20
+                          }}
+                        >
+                          <div
+                            style={{
+                              lineHeight: 1,
+                              paddingLeft: 5,
+                              marginBottom: 10,
+                              borderLeft: "3px solid #53a9ff"
+                            }}
+                          >
+                            点击Venn图中数字显示关联元素
+                          </div>
+                          <TextArea
+                            value={vennValue}
+                            disabled={true}
+                            style={{
+                              resize: "none",
+                              height: 100
+                            }}
+                          />
+                        </div>
+                      {/* </div> */}
+                    </div>
                     <div
                       id="difference-container"
                       style={{

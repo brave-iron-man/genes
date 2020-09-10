@@ -376,11 +376,8 @@ class PCA extends Component {
       selected: [true, false, false],
 
       selectLeftArr: [],
-      // selectLeftSizeArr: [],
       selectLeftValue: "A",
       selectRightValue: "circle",
-      // selectLeftSizeValue: "",
-      // selectRightSizeValue: "5",
       axisType: "PC1_PC2",
       startIndex: 0,
       endIndex: 1,
@@ -389,7 +386,6 @@ class PCA extends Component {
       immutableData: [],
       tab: "matrixTable",
       matrixTable: {},
-      // sampleTable: {},
       lineAdd: false,
       chartType: "one",
       xyAxis: false,
@@ -403,7 +399,6 @@ class PCA extends Component {
       resultArr: [],
       isFold: false
     };
-    // this.project_id = "TR202007171344US70";
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
       store.getState().transcriptome.transcriptome_data.project_id;
@@ -436,15 +431,15 @@ class PCA extends Component {
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        if (this.state.chartSet.selectValue === "PCA") {
-          if (!d3.select(".svg-pca").empty()) {
-            this.chartUpdate();
-          }
-        } else {
-          if (!d3.select(".svg-scatter").empty()) {
-            this.scatterUpdate();
-          }
+        // if (this.state.chartSet.selectValue === "PCA") {
+        if (!d3.select(".svg-pca").empty()) {
+          this.chartUpdate();
         }
+        // } else {
+        //   if (!d3.select(".svg-scatter").empty()) {
+        //     this.scatterUpdate();
+        //   }
+        // }
       }
       this.setState({
         update: false
@@ -497,15 +492,15 @@ class PCA extends Component {
         yAxisSet: { ...yAxisSetObj }
       },
       () => {
-        if (value === "PCA") {
-          this.chartUpdate();
-        } else {
-          if (d3.select(".svg-scatter").empty() && taxaScore.length) {
-            this.drawScatter();
-          } else {
-            this.scatterUpdate();
-          }
-        }
+        // if (value === "PCA") {
+        this.chartUpdate();
+        // } else {
+        //   if (d3.select(".svg-scatter").empty() && taxaScore.length) {
+        //     this.drawScatter();
+        //   } else {
+        //     this.scatterUpdate();
+        //   }
+        // }
       }
     );
     d3.select(".svg-scatter").style(
@@ -733,11 +728,11 @@ class PCA extends Component {
               xAxisSet
             },
             () => {
-              if (chartSet.selectValue === "PCA") {
-                this.chartUpdate();
-              } else {
-                this.scatterUpdate();
-              }
+              // if (chartSet.selectValue === "PCA") {
+              this.chartUpdate();
+              // } else {
+              //   this.scatterUpdate();
+              // }
             }
           );
         }
@@ -759,11 +754,11 @@ class PCA extends Component {
               yAxisSet
             },
             () => {
-              if (chartSet.selectValue === "PCA") {
-                this.chartUpdate();
-              } else {
-                this.scatterUpdate();
-              }
+              // if (chartSet.selectValue === "PCA") {
+              this.chartUpdate();
+              // } else {
+              //   this.scatterUpdate();
+              // }
             }
           );
         }
@@ -774,11 +769,11 @@ class PCA extends Component {
             chartSet
           },
           () => {
-            if (chartSet.selectValue === "PCA") {
-              this.chartUpdate();
-            } else {
-              this.scatterUpdate();
-            }
+            // if (chartSet.selectValue === "PCA") {
+            this.chartUpdate();
+            // } else {
+            //   this.scatterUpdate();
+            // }
           }
         );
       }
@@ -2890,26 +2885,26 @@ class PCA extends Component {
                 reSet: false
               });
               if (type === "exist") {
-                if (this.state.chartSet.selectValue === "PCA") {
-                  if (!data.res.list) {
-                    message.error("分组或样品数据不满足要求！");
-                    return;
-                  } else if (d3.select(".svg-pca").empty()) {
-                    this.drawPCA();
-                  } else {
-                    this.chartUpdate();
-                  }
+                // if (this.state.chartSet.selectValue === "PCA") {
+                if (!data.res.list) {
+                  message.error("分组或样品数据不满足要求！");
+                  return;
+                } else if (d3.select(".svg-pca").empty()) {
+                  this.drawPCA();
                 } else {
-                  if (!this.state.taxaScore.length) {
-                    message.error("分组或样品数据不满足要求！");
-                    return;
-                  }
-                  if (d3.select("#svg-scatter").empty()) {
-                    this.drawScatter();
-                  } else {
-                    this.scatterUpdate();
-                  }
+                  this.chartUpdate();
                 }
+                // } else {
+                //   if (!this.state.taxaScore.length) {
+                //     message.error("分组或样品数据不满足要求！");
+                //     return;
+                //   }
+                //   if (d3.select("#svg-scatter").empty()) {
+                //     this.drawScatter();
+                //   } else {
+                //     this.scatterUpdate();
+                //   }
+                // }
               } else {
                 if (!data.res.list) {
                   message.error("分组或样品数据不满足要求！");
@@ -2960,13 +2955,15 @@ class PCA extends Component {
   exportFile = type => {
     const { width, height, chartSet, initialData } = this.state;
     if (!initialData.length) return;
-    let svg = document.querySelector(
-      `#${chartSet.selectValue === "PCA" ? "svg-pca" : "svg-scatter"}`
-    );
+    // let svg = document.querySelector(
+    //   `#${chartSet.selectValue === "PCA" ? "svg-pca" : "svg-scatter"}`
+    // );
+    let svg = document.querySelector("#svg-pca");
     let xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: `${chartSet.selectValue === "PCA" ? "PCA图" : "载荷图"}`,
+      prefix: "PCA图",
+      // prefix: `${chartSet.selectValue === "PCA" ? "PCA图" : "载荷图"}`,
       type: type,
       size: [width, height]
     })
@@ -3155,14 +3152,13 @@ class PCA extends Component {
       runBool,
       isFold,
       topN,
-      // refresh,
       groupcheckedArr,
       indeterminate,
       checkedAll,
       topArr,
       topValue,
       bottomValue,
-      placeholder,
+      placeholder
     } = this.state;
     const menu = (
       <Menu>
@@ -3269,7 +3265,7 @@ class PCA extends Component {
                         exportFile: this.exportFile
                       }}
                     />
-                    <Dropdown
+                    {/* <Dropdown
                       trigger={["click"]}
                       overlay={menuChart}
                       placement="bottomCenter"
@@ -3304,7 +3300,7 @@ class PCA extends Component {
                           style={{ marginBottom: -3, fontSize: 12 }}
                         />
                       </div>
-                    </Dropdown>
+                    </Dropdown> */}
                   </div>
                   <div
                     id="pcoa-container"
@@ -3455,49 +3451,49 @@ class PCA extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <div
+                          {/* <div
                             style={
                               chartSet.selectValue === "scatter"
                                 ? { display: "none" }
                                 : {}
                             }
-                          >
-                            <SelectIconColumnComponent
-                              value={chartSet.color_name}
-                              labelName="图表颜色"
-                              selectChartChange={value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "color_name"
-                                )
-                              }
-                            />
-                            <MultiCheckboxComponent
-                              {...{
-                                labelName: "图表样式",
-                                checkedArr: checkedArr,
-                                checkedContainer: {
-                                  marginTop: 15
-                                },
-                                checkedStyle: {
-                                  marginLeft: 33
-                                },
-                                checkboxStyle: {
-                                  marginRight: 5,
-                                  marginBottom: 15
-                                },
-                                checkboxChartChange: this.checkboxChartChange
-                              }}
-                            />
-                          </div>
+                          > */}
+                          <SelectIconColumnComponent
+                            value={chartSet.color_name}
+                            labelName="图表颜色"
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "color_name"
+                              )
+                            }
+                          />
+                          <MultiCheckboxComponent
+                            {...{
+                              labelName: "图表样式",
+                              checkedArr: checkedArr,
+                              checkedContainer: {
+                                marginTop: 15
+                              },
+                              checkedStyle: {
+                                marginLeft: 33
+                              },
+                              checkboxStyle: {
+                                marginRight: 5,
+                                marginBottom: 15
+                              },
+                              checkboxChartChange: this.checkboxChartChange
+                            }}
+                          />
+                          {/* </div> */}
                           <div
                             className="form-details"
-                            style={
-                              chartSet.selectValue === "scatter"
-                                ? { display: "none" }
-                                : {}
-                            }
+                            // style={
+                            //   chartSet.selectValue === "scatter"
+                            //     ? { display: "none" }
+                            //     : {}
+                            // }
                           >
                             <CheckedGroup
                               labelName="显示分组"
@@ -3533,7 +3529,7 @@ class PCA extends Component {
                               />
                             </div>
                           </div>
-                          <div
+                          {/* <div
                             style={
                               chartSet.selectValue === "PCA"
                                 ? { display: "none" }
@@ -3571,74 +3567,74 @@ class PCA extends Component {
                                 )
                               }
                             />
-                          </div>
-                          <div
+                          </div> */}
+                          {/* <div
                             style={
                               chartSet.selectValue === "scatter"
                                 ? { display: "none" }
                                 : {}
                             }
-                          >
-                            <MultiSelectComponent
-                              {...{
-                                labelName: "点的形状",
-                                selectLeftValue: selectLeftValue,
-                                selectRightValue: selectRightValue,
-                                selectLeftArr: selectLeftArr,
-                                selectRightArr: symbolArr,
-                                selectContainer: {
-                                  margin: "15px 0"
-                                },
-                                selectLeftChange: this.selectLeftChange,
-                                selectRightChange: this.selectRightChange,
-                                selectStyle: {
-                                  marginLeft: 34
-                                },
-                                selectLeftStyle: {
-                                  fontWeight: "normal",
-                                  width: 140
-                                },
-                                selectRightStyle: {
-                                  fontWeight: "normal",
-                                  width: 68
-                                }
-                              }}
-                            />
-                            <SelectComponent
-                              selectOptionsArr={symbolR}
-                              value={chartSet.dotSize}
-                              labelName="点的大小"
-                              defaulBool={true}
-                              selectChartChange={value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "dotSize"
-                                )
+                          > */}
+                          <MultiSelectComponent
+                            {...{
+                              labelName: "点的形状",
+                              selectLeftValue: selectLeftValue,
+                              selectRightValue: selectRightValue,
+                              selectLeftArr: selectLeftArr,
+                              selectRightArr: symbolArr,
+                              selectContainer: {
+                                margin: "15px 0"
+                              },
+                              selectLeftChange: this.selectLeftChange,
+                              selectRightChange: this.selectRightChange,
+                              selectStyle: {
+                                marginLeft: 34
+                              },
+                              selectLeftStyle: {
+                                fontWeight: "normal",
+                                width: 140
+                              },
+                              selectRightStyle: {
+                                fontWeight: "normal",
+                                width: 68
                               }
-                            />
-                            <SelectComponent
-                              selectOptionsArr={lineShapeArr}
-                              value={chartSet.lineShape}
-                              labelName="线条形状"
-                              defaulBool={true}
-                              disabled={
-                                chartSet.selectValue === "scatter"
-                                  ? true
-                                  : chartType !== "one"
-                                  ? false
-                                  : true
-                              }
-                              selectChartChange={value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "lineShape"
-                                )
-                              }
-                            />
-                          </div>
-                          <div
+                            }}
+                          />
+                          <SelectComponent
+                            selectOptionsArr={symbolR}
+                            value={chartSet.dotSize}
+                            labelName="点的大小"
+                            defaulBool={true}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "dotSize"
+                              )
+                            }
+                          />
+                          <SelectComponent
+                            selectOptionsArr={lineShapeArr}
+                            value={chartSet.lineShape}
+                            labelName="线条形状"
+                            defaulBool={true}
+                            disabled={
+                              chartSet.selectValue === "scatter"
+                                ? true
+                                : chartType !== "one"
+                                ? false
+                                : true
+                            }
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "lineShape"
+                              )
+                            }
+                          />
+                          {/* </div> */}
+                          {/* <div
                             style={
                               chartSet.selectValue === "PCA"
                                 ? { display: "none" }
@@ -3650,23 +3646,25 @@ class PCA extends Component {
                               bg_color={chartSet.scatterColor}
                               color_button="color-button-chartSet-scatter"
                             />
-                          </div>
+                          </div> */}
                           <Transparency
                             {...{
                               min: 0,
                               max: 1,
                               step: 0.01,
-                              value:
-                                chartSet.selectValue === "PCA"
-                                  ? chartSet.opacity
-                                  : chartSet.scatterOpacity,
+                              value: chartSet.opacity,
+                              // value:
+                              //   chartSet.selectValue === "PCA"
+                              //     ? chartSet.opacity
+                              //     : chartSet.scatterOpacity,
                               labelName: "填充透明度",
-                              disabled:
-                                chartSet.selectValue === "scatter"
-                                  ? false
-                                  : chartType !== "one"
-                                  ? false
-                                  : true,
+                              disabled: chartType !== "one" ? false : true,
+                              // disabled:
+                              //   chartSet.selectValue === "scatter"
+                              //     ? false
+                              //     : chartType !== "one"
+                              //     ? false
+                              //     : true,
                               onChange: this.transparencyChange,
                               iconStyle: {
                                 marginLeft: 20

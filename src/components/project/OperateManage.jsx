@@ -73,48 +73,58 @@ const columns = [
     title: "项目编号",
     dataIndex: "project_id",
     fixed: "left",
+    width: 210,
     sorter: true
   },
   {
     title: "合同编号",
     dataIndex: "contract_id",
+    width: 150,
     sorter: true
   },
   {
     title: "开题单号",
     dataIndex: "iproject_id",
+    width: 170,
     sorter: true
   },
   {
     title: "产品类型",
+    width: 240,
     dataIndex: "product_class",
     sorter: true
   },
   {
     title: "项目名称",
+    width: 200,
     dataIndex: "project_name"
   },
   {
+    width: 150,
     title: "用户名",
     dataIndex: "project_user",
     sorter: true
   },
   {
+    width: 200,
     title: "邮箱",
     dataIndex: "email",
     sorter: true
   },
   {
+    width: 150,
     title: "技术支持",
     dataIndex: "tech_support",
     sorter: true
   },
   {
+    width: 180,
     title: "创建时间",
     dataIndex: "create_time",
     sorter: true
   },
   {
+    width: 180,
     title: "释放时间",
     dataIndex: "release_time",
     sorter: true
@@ -124,29 +134,35 @@ const columns = [
   //   dataIndex: "release_dir"
   // },
   {
+    width: 150,
     title: "运营审核人",
     dataIndex: "operator",
     sorter: true
   },
   {
+    width: 120,
     title: "审核状态",
     dataIndex: "check_state",
     sorter: true
   },
   {
+    width: 120,
     title: "释放状态",
     dataIndex: "release_state",
     sorter: true
   },
   {
+    width: 200,
     title: "运营备注",
     dataIndex: "operation_note"
   },
   {
+    width: 200,
     title: "技术备注",
     dataIndex: "technical_note"
   },
   {
+    width: 94,
     title: "操作",
     dataIndex: "operate",
     fixed: "right"
@@ -234,7 +250,8 @@ export default class OperateMange extends Component {
       page_size: 10,
       order_regulation: "",
       order_fileds: "",
-      searchBtn: false
+      searchBtn: false,
+      tableHeight: 300
     };
     this.timer = null;
   }
@@ -243,6 +260,9 @@ export default class OperateMange extends Component {
     this.operatorList({
       page: 1,
       page_size: 10
+    });
+    this.setState({
+      tableHeight: window.screen.height - 550
     });
   }
   componentWillUnmount() {
@@ -688,6 +708,7 @@ export default class OperateMange extends Component {
       }),
       selectedRowKeys: this.state.selectedRowKeys
     };
+    let { tableHeight } = this.state;
     return (
       <div className="analyse-project item-wrap-common" style={{ padding: 0 }}>
         <div
@@ -748,7 +769,7 @@ export default class OperateMange extends Component {
 
             <ConfigProvider locale={locale}>
               <Table
-                scroll={{ x: "100%" }}
+                scroll={{ x: 2714, y: tableHeight }}
                 rowSelection={rowSelection}
                 columns={this.state.columns}
                 dataSource={this.state.data}
