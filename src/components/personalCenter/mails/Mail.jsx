@@ -69,7 +69,8 @@ export default class Mail extends Component {
       state: {
         id: val.mess_id,
         from: "mail",
-        reply: true
+        reply: true,
+        readStatus: val.state
       }
     });
   };

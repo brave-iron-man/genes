@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Icon } from "antd";
+import PubSub from "pubsub-js";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
@@ -40,6 +41,7 @@ const AttachComponent = props => {
 };
 
 const MailDetail = props => {
+  const { state } = props.location;
   const [admin, setAdmin] = useState(
     JSON.parse(sessionStorage.getItem("admin"))
   );
@@ -47,17 +49,25 @@ const MailDetail = props => {
   const [feed, setFeed] = useState({});
   const feedContent = () => {
     let feedApi;
-    if (props.location.state.from === "mail") {
+    if (state.from === "mail") {
       feedApi = admin ? api.inmail_content : api.user_inmail_content;
     } else {
       feedApi = api.feed_content;
     }
     handleFetchPost(feedApi, {
-      mess_id: props.location.state.id
+      mess_id: state.id
     })
       .then(res => {
         if (res.data.code === 2000) {
           setFeed(res.data.res);
+          if (
+            sessionStorage.getItem("admin") !== "true" &&
+            state &&
+            state.from === "mail" &&
+            (!state.readStatus || state.readStatus === "未读")
+          ) {
+            PubSub.publish("infoCenter", "消息中心");
+          }
         }
       })
       .catch(err => {});
