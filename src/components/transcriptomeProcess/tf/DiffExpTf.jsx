@@ -405,6 +405,10 @@ class InDel extends Component {
     handleFetchPostJson(api.diff_tf_record, params)
       .then(({ data }) => {
         if (data.code === 2000) {
+          if (data.table && data.table.messages) {
+            message.error(data.table.messages);
+            return;
+          }
           let table = dataReorganization(data.res.deg_file.show_data || []);
           let downloadOptions = [
             {
@@ -485,6 +489,10 @@ class InDel extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          if (data.table && data.table.messages) {
+            message.error(data.table.messages);
+            return;
+          }
           if (data.is_async) {
             message.success(
               <span

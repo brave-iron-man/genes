@@ -394,7 +394,7 @@ class GroupDiff extends Component {
         });
         if (data.code === 2000) {
           if (data.table && data.table.messages) {
-            message.error(data.messages);
+            message.error(data.table.messages);
             return;
           }
           if (data.is_async) {
