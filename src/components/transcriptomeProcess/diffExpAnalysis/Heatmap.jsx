@@ -215,16 +215,13 @@ class Heatmap extends Component {
     });
   };
 
-  // foldCallBack = value => {
-  //   this.setState({
-  //     isFold: value
-  //   });
-  //   if (value) {
-  //     this.resizeChange(0.025);
-  //   } else {
-  //     this.resizeChange(0.03);
-  //   }
-  // };
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+
+    this.resizeChange(0.02);
+  };
 
   resizeChange = gride => {
     const resize_node = document.getElementById("left-process-content-heatmap");
@@ -2171,10 +2168,10 @@ class Heatmap extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
-            {/* <IconFoldComponent
+            <IconFoldComponent
               isFold={this.state.isFold}
               foldCallBack={this.foldCallBack}
-            /> */}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {

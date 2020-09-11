@@ -255,6 +255,7 @@ class GeneBodyCoverage extends Component {
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"
+        // marginRight: Math.ceil(dataSource.length / 20) * 90 + 50
       },
       colors:
         selectValue === "All"
@@ -332,17 +333,27 @@ class GeneBodyCoverage extends Component {
           }
         }
       },
-      legend: {
-        layout: "vertical",
-        align: "right",
-        verticalAlign: "top",
-        x: -40,
-        y: 50,
-        symbolHeight: 10,
-        symbolRadius: 0,
-        itemMarginBottom: 3,
-        enabled: selectValue === "All" ? true : false
-      },
+      legend:
+        dataSource.length <= 20
+          ? {
+              layout: "vertical",
+              align: "right",
+              verticalAlign: "top",
+              x: -40,
+              y: 50,
+              symbolHeight: 10,
+              symbolRadius: 0,
+              itemMarginBottom: 3,
+              enabled: selectValue === "All" ? true : false
+            }
+          : {
+              align: "center",
+              verticalAlign: "bottom",
+              symbolHeight: 10,
+              symbolRadius: 0,
+              itemMarginBottom: 3,
+              enabled: selectValue === "All" ? true : false
+            },
       series: dataSource
     });
   };
