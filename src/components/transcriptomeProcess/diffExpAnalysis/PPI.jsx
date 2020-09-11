@@ -2457,14 +2457,14 @@ const transArrayByName = (array, name) => {
       value: item.group,
       size: 1,
       symbol: "circle",
-      color: index ? "#ED0000" : "#3A4892"
+      color: index ? "#3A4892" : "#ED0000"
     });
   });
   return arr;
 };
 const chartSet = {
   colorLeft: "up",
-  colorRight: "#3A4892",
+  colorRight: "#ED0000",
   symbolLeft: "up",
   symbolRight: "circle",
   dotLeft: "up",
@@ -2791,7 +2791,7 @@ class PPI extends Component {
   drawFn = () => {
     d3.select("#svg-network").remove();
     d3.select(".tooltip-network-ppi").remove();
-    const {
+    let {
       width,
       height,
       chartSet,
@@ -2799,8 +2799,13 @@ class PPI extends Component {
       labelSet,
       colorsArr,
       nodesArr,
-      linksArr
+      linksArr,
+      compare_group
     } = this.state;
+    if (!nodesArr.length || !linksArr.length) {
+      message.warn(`${compare_group}比较组别暂无数据！`);
+      return;
+    }
     let nodes = JSON.parse(JSON.stringify(nodesArr));
     let links = JSON.parse(JSON.stringify(linksArr));
     var tooltip = d3
@@ -3356,13 +3361,16 @@ class PPI extends Component {
       chartSet.dotRight = colorsArr[index].size;
     } else if (name === "dotRight") {
       let index = colorsArr.findIndex(
-        (item, index) => item.name === chartSet.symbolLeft
+        (item, index) => item.name === chartSet.dotLeft
       );
       colorsArr[index].size = value;
       if (nodesArr.length) {
         d3.selectAll(`.symbol-network-ppi-${chartSet.dotLeft}`).attr(
           "d",
-          d3.symbol().size(realR[value])
+          d3
+            .symbol()
+            .type(symbolIcon[colorsArr[index].symbol])
+            .size(realR[value])
         );
       }
     }
@@ -3612,7 +3620,8 @@ class PPI extends Component {
       FC,
       score,
       runBool,
-      colorsArr
+      colorsArr,
+      compare_group
     } = this.state;
     const menu = (
       <Menu>
@@ -3715,19 +3724,26 @@ class PPI extends Component {
                           display: "flex",
                           alignItems: "center",
                           height: 32,
-                          width: 100,
-                          justifyContent: "center",
+                          minWidth: 100,
+                          paddingLeft: 5,
+                          paddingRight: 5,
+                          justifyContent: "space-around",
                           cursor: "pointer"
                         }}
+                        className={`${compare_group ? "" : " hide"}`}
                       >
-                        <IconFont
+                        {/* <IconFont
                           icon="icon-image"
                           style={{ marginRight: "5px" }}
-                        />
-                        <span>比较组别</span>
+                        /> */}
+                        <span>{compare_group}</span>
                         <Icon
                           type="down"
-                          style={{ marginBottom: -3, fontSize: 12 }}
+                          style={{
+                            marginBottom: -3,
+                            fontSize: 12,
+                            marginLeft: 10
+                          }}
                         />
                       </div>
                     </Dropdown>

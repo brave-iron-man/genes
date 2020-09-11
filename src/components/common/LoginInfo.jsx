@@ -106,7 +106,7 @@ class LoginInfo extends Component {
             infoCount: data.unread
           });
         } else {
-          // message.error("");
+          message.error(data.message);
         }
       })
       .catch(err => {});

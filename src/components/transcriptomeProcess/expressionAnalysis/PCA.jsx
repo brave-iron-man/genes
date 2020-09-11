@@ -1079,14 +1079,18 @@ class PCA extends Component {
       //   "visibility",
       //   checkedArr[0].checked ? "visible" : checked ? "visible" : "hidden"
       // );
-      d3.select(".line-xcenter-pca line").attr(
-        "visibility",
-        checked ? "visible" : "hidden"
-      );
-      d3.select(".line-ycenter-pca line").attr(
-        "visibility",
-        checked ? "visible" : "hidden"
-      );
+      if (this.yDomain[0] <= 0 && this.yDomain[1] >= 0) {
+        d3.select(".line-xcenter-pca line").attr(
+          "visibility",
+          checked ? "visible" : "hidden"
+        );
+      }
+      if (this.xDomain[0] <= 0 && this.xDomain[1] >= 0) {
+        d3.select(".line-ycenter-pca line").attr(
+          "visibility",
+          checked ? "visible" : "hidden"
+        );
+      }
     }
 
     this.setState(
