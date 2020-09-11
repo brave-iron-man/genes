@@ -20,7 +20,8 @@ import {
   SelectComponent,
   SelectAnalysisComponent,
   InputAnalysisComponent,
-  ColpickComponent
+  ColpickComponent,
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -79,6 +80,7 @@ class Volcano extends Component {
       selectValue: "first-image",
       activeKey: "1",
       chartColor: [],
+      isFold: false,
       chartSet: {
         color_name: "first_color",
         add_border: true,
@@ -274,9 +276,7 @@ class Volcano extends Component {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
     if (name == "circle_size") {
-      d3.select(".circle-container")
-        .selectAll("circle")
-        .attr("r", value);
+      d3.select(".circle-container").selectAll("circle").attr("r", value);
     } else {
       this.createVolcanoChart();
     }
@@ -549,9 +549,7 @@ class Volcano extends Component {
 
     let svg, offsetX;
     if (selectValue == "first-image") {
-      d3.selectAll(".charts")
-        .select("svg")
-        .remove();
+      d3.selectAll(".charts").select("svg").remove();
       svg = d3
         .select(".charts")
         .append("svg")
@@ -561,9 +559,7 @@ class Volcano extends Component {
       offsetX =
         $("#volcano-chart-first").offset().left - $(".charts").offset().left;
     } else {
-      d3.selectAll(".charts")
-        .select("svg")
-        .remove();
+      d3.selectAll(".charts").select("svg").remove();
       svg = d3
         .select(".charts")
         .append("svg")
@@ -646,8 +642,9 @@ class Volcano extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -662,9 +659,9 @@ class Volcano extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -679,9 +676,9 @@ class Volcano extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -766,7 +763,7 @@ class Volcano extends Component {
         return chartColor[regulationArr.indexOf(d.Regu)];
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -786,7 +783,7 @@ class Volcano extends Component {
         );
         d3.select(".group-tips1").text(e.name);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       });
 
@@ -850,9 +847,7 @@ class Volcano extends Component {
         });
       })
       .on("mouseout", e => {
-        d3.select(".circle-container")
-          .selectAll("circle")
-          .attr("opacity", "1");
+        d3.select(".circle-container").selectAll("circle").attr("opacity", "1");
       })
       .attr("text-anchor", "start")
       .attr("cursor", "pointer")
@@ -1072,6 +1067,13 @@ class Volcano extends Component {
     storageRequest(params);
   };
 
+  foldCallBack = value => {
+    this.setState({
+      isFold: value
+    });
+    this.resizeChange();
+  };
+
   render() {
     const {
       chartSet,
@@ -1253,6 +1255,10 @@ class Volcano extends Component {
             </Tabs>
           </div>
           <div className="right-process-content">
+            <IconFoldComponent
+              isFold={this.state.isFold}
+              foldCallBack={this.foldCallBack}
+            />
             <Tabs
               activeKey={this.state.activeKey}
               onChange={key => {

@@ -299,17 +299,27 @@ class FpkmDensity extends Component {
           }
         }
       },
-      legend: {
-        layout: "vertical",
-        align: "right",
-        verticalAlign: "top",
-        x: -40,
-        y: 50,
-        symbolHeight: 10,
-        symbolRadius: 0,
-        itemMarginBottom: 3,
-        enabled: true
-      },
+      legend:
+        chartData.length <= 20
+          ? {
+              layout: "vertical",
+              align: "right",
+              verticalAlign: "top",
+              x: -40,
+              y: 50,
+              symbolHeight: 10,
+              symbolRadius: 0,
+              itemMarginBottom: 3,
+              enabled: true
+            }
+          : {
+              align: "center",
+              verticalAlign: "bottom",
+              symbolHeight: 10,
+              symbolRadius: 0,
+              itemMarginBottom: 3,
+              enabled: true
+            },
       series: chartData
     });
   };
