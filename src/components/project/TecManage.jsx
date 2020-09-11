@@ -87,7 +87,7 @@ const columns = [
   {
     title: "合同编号",
     dataIndex: "contract_id",
-    width: 150,
+    width: 170,
     sorter: true
   },
   {
@@ -895,7 +895,7 @@ export default class TecMange extends Component {
             <ConfigProvider locale={locale}>
               <Table
                 rowClassName={() => "editable-row"}
-                scroll={{ x: 3504, y: tableHeight }}
+                scroll={{ x: 3524, y: tableHeight }}
                 rowSelection={rowSelection}
                 columns={this.state.columns}
                 dataSource={this.state.data}
@@ -904,6 +904,7 @@ export default class TecMange extends Component {
                 pagination={{
                   current: this.state.page,
                   total: this.state.total,
+                  showSizeChanger: true,
                   showQuickJumper: true,
                   showTotal: (total, range) => {
                     return (

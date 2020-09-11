@@ -1,6 +1,8 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Table, ConfigProvider, Pagination, Checkbox, message } from "antd";
 import zhCN from "antd/es/locale/zh_CN";
+import { IconFont } from "../../common/IconFontComponent";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
@@ -162,6 +164,7 @@ export default class Mail extends Component {
             selectedRowKeys: []
           });
           this.getMail(this.state.page);
+          PubSub.publish("infoCenter", "消息中心");
         } else {
           message.error("标记失败，请重新标记！");
         }
@@ -175,17 +178,27 @@ export default class Mail extends Component {
       data.push({
         key: val.mess_id,
         theme: (
-          <span
-            onClick={() => this.goDetail(val)}
-            className={`ms-cell ${
-              this.state.admin
-                ? " ms-read"
-                : !val.state || val.state === "未读"
-                ? " ms-unread"
-                : " ms-read"
-            }`}
-          >
-            {val.title}
+          <span onClick={() => this.goDetail(val)}>
+            <IconFont
+              icon="icon-message_linear1"
+              style={{
+                marginLeft: -20,
+                marginRight: 10,
+                fontSize: 12,
+                color: !val.state || val.state === "未读" ? "#53A9FF" : "#999"
+              }}
+            />
+            <span
+              className={`ms-cell ${
+                this.state.admin
+                  ? " ms-read"
+                  : !val.state || val.state === "未读"
+                  ? " ms-unread"
+                  : " ms-read"
+              }`}
+            >
+              {val.title}
+            </span>
           </span>
         ),
         time: val.send_time,

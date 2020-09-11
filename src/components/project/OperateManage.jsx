@@ -79,7 +79,7 @@ const columns = [
   {
     title: "合同编号",
     dataIndex: "contract_id",
-    width: 150,
+    width: 170,
     sorter: true
   },
   {
@@ -769,7 +769,7 @@ export default class OperateMange extends Component {
 
             <ConfigProvider locale={locale}>
               <Table
-                scroll={{ x: 2714, y: tableHeight }}
+                scroll={{ x: 2734, y: tableHeight }}
                 rowSelection={rowSelection}
                 columns={this.state.columns}
                 dataSource={this.state.data}
@@ -778,7 +778,7 @@ export default class OperateMange extends Component {
                 pagination={{
                   current: this.state.page,
                   total: this.state.total,
-                  // showSizeChanger: true,
+                  showSizeChanger: true,
                   showQuickJumper: true,
                   showTotal: (total, range) => {
                     return (

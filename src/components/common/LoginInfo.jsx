@@ -1,11 +1,12 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
+import PubSub from "pubsub-js";
 import { history } from "../../App";
-import { Icon } from "antd";
+import { Icon, message } from "antd";
 import api from "../../fetch/fetch";
 import { IconFont } from "../common/IconFontComponent";
 import { storageDel, storageFn } from "../../utils/utils";
-import { GETSERIALIZE } from "../../request/request";
+import { GETSERIALIZE, handleFetchPostJson } from "../../request/request";
 import "../../style/loginInfo";
 const style = {
   display: "block",
@@ -22,7 +23,8 @@ class LoginInfo extends Component {
       day: 0, //签到天数
       level: "", //等级
       username: "", //昵称
-      avatar: "" //头像
+      avatar: "", //头像
+      infoCount: 0
     };
   }
 
@@ -30,6 +32,10 @@ class LoginInfo extends Component {
     if (storageFn("token")) {
       this.sbuttonFn();
     }
+
+    PubSub.subscribe("infoCenter", (name, data) => {
+      this.userInmail();
+    });
   }
 
   //用户信息
@@ -50,6 +56,9 @@ class LoginInfo extends Component {
           this.props.setUser(Object.assign({ sign: val }, res.data));
         } else {
           this.props.setAvatar(res.data.user_avatar, res.data.username);
+        }
+        if (!res.data.is_admin) {
+          this.userInmail();
         }
       }
     });
@@ -86,6 +95,23 @@ class LoginInfo extends Component {
     });
   };
 
+  // 消息通知
+  userInmail = () => {
+    handleFetchPostJson(api.user_inmail, {
+      page: 1
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            infoCount: data.unread
+          });
+        } else {
+          // message.error("");
+        }
+      })
+      .catch(err => {});
+  };
+
   //签到
   signFn = () => {
     this.signApi();
@@ -119,6 +145,7 @@ class LoginInfo extends Component {
   };
 
   render() {
+    let { infoCount } = this.state;
     return (
       <div className="h-login-info-box">
         <div className="h-login-info">
@@ -204,6 +231,9 @@ class LoginInfo extends Component {
                 {/* <div className="h-info-item1"></div> */}
                 <span className="h-info-item2">消息中心</span>
               </Link>
+              <div className={`h-info-title ${infoCount ? "" : " hide"}`}>
+                {infoCount}
+              </div>
             </div>
             <div className="h-info h-common">
               <Link
