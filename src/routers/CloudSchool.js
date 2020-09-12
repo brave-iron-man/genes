@@ -14,6 +14,12 @@ const AsyncCourseDetails = asyncAnalysisComponent(() =>
 const AsyncVideoPlay = asyncAnalysisComponent(() =>
   import("../components/school/VideoPlay")
 );
+const AsyncVideoScreen = asyncAnalysisComponent(() =>
+  import("../components/school/VideoScreen")
+);
+const AsyncSubjectVideoScreen = asyncAnalysisComponent(() =>
+  import("../components/school/subjectVideoScreen")
+);
 
 class AnalysisRouter extends React.Component {
   render() {
@@ -35,6 +41,16 @@ class AnalysisRouter extends React.Component {
           path="/cloudClassroom/video/:type/:id"
           exact
           component={AsyncVideoPlay}
+        />
+        <Route
+          path="/cloudClassroom/videoScreen"
+          exact
+          component={AsyncVideoScreen}
+        />
+        <Route
+          path="/cloudClassroom/subjectVideoScreen"
+          exact
+          component={AsyncSubjectVideoScreen}
         />
         {/* <Route
           path="/cloudClassroom/video/:type/:id/:name"

@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "17135161",
+      "name": "time",
+      "font_class": "time",
+      "unicode": "e74d",
+      "unicode_decimal": 59213
+    },
+    {
+      "icon_id": "17135162",
+      "name": "hot",
+      "font_class": "hot",
+      "unicode": "e74e",
+      "unicode_decimal": 59214
+    },
+    {
       "icon_id": "17093028",
       "name": "classroom",
       "font_class": "classroom",
@@ -1334,6 +1348,13 @@
       "font_class": "message_linear1",
       "unicode": "e690",
       "unicode_decimal": 59024
+    },
+    {
+      "icon_id": "17116798",
+      "name": "message_linear",
+      "font_class": "message_linear1-copy",
+      "unicode": "e74c",
+      "unicode_decimal": 59212
     },
     {
       "icon_id": "12586013",

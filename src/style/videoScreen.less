@@ -1,0 +1,195 @@
+.video-screen-container {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: #f2f2f2;
+  .vs-container-main {
+    position: relative;
+    width: 1200px;
+    margin: 0 auto;
+    padding-top: 60px;
+  }
+  // 一级筛选样式
+  .vsc-main-top {
+    padding: 40px 20px 6px 20px;
+    margin-top: 40px;
+    margin-bottom: 46px;
+    background: #fff;
+  }
+  .condition {
+    display: flex;
+    margin-bottom: 24px;
+  }
+  .condition-title {
+    position: relative;
+    top: 3px;
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .condition-type {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: 15px;
+  }
+  .condition-type-li {
+    padding: 0 15px;
+    margin-left: 5px;
+    margin-right: 15px;
+    line-height: 28px;
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+  }
+  .condition-type-li:nth-child(1) {
+    margin-right: 0;
+  }
+  .condition-type-li-active {
+    font-weight: bold;
+    color: #fff;
+    border-radius: 2px;
+    background: #53a9ff;
+  }
+
+  // 二级筛选样式
+  .vsc-main-bottom-screen {
+    margin-top: 46px;
+    margin-bottom: 29px;
+  }
+  .second-screen {
+    display: flex;
+    align-items: center;
+  }
+  .second-screen-li {
+    margin-right: 40px;
+    cursor: pointer;
+  }
+
+  .ss-li-txt {
+    margin-left: 5px;
+    font-size: 16px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .ss-li-txt-active {
+    font-weight: bold;
+    color: #1d6af2;
+  }
+
+  // 视频列表样式
+  .video-list-ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .vl-ul-li {
+    width: 266px;
+    height: 230px;
+    border-radius: 4px;
+    margin-right: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0px 0px 10px 6px rgba(51, 62, 73, 0.1);
+  }
+  .vl-ul-li:nth-child(4n) {
+    margin-right: 0;
+  }
+  .vlu-li-type {
+    position: relative;
+    height: 140px;
+    cursor: pointer;
+    &:hover .vlul-type-gradient {
+      display: block;
+    }
+  }
+  .vlul-type-gradient {
+    display: none;
+  }
+  .vlul-type-img,
+  .vlul-type-gradient {
+    width: 266px;
+    height: 140px;
+  }
+  .vlul-type-img {
+    display: block;
+    border-radius: 4px 4px 0 0;
+    border-bottom: 1px solid rgba(204, 204, 204, 0.5);
+  }
+  .vlul-type-star,
+  .vlul-type-gradient {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .vlul-type-star {
+    padding: 7px 14px;
+    background: rgba(83, 169, 255, 1);
+    border-radius: 2px 0px 0px 0px;
+  }
+  .vlult-star-icon {
+    color: #ffc528;
+  }
+  .vlult-star-txt {
+    vertical-align: middle;
+    font-size: 14px;
+    font-family: PingFang-SC-Bold, PingFang-SC;
+    font-weight: bold;
+    color: #fff;
+    margin-left: 5px;
+  }
+  .clbtcl-type-gradient {
+    background: rgba(59, 60, 62, 0.25);
+    border-radius: 2px 2px 0px 0px;
+    // background: linear-gradient(
+    //   90deg,
+    //   rgba(41, 187, 239, 0.5) 0%,
+    //   rgba(29, 86, 242, 0.7) 100%
+    // );
+  }
+  .vlult-gradient-icon {
+    // width: 45px;
+    font-size: 45px;
+    color: #fff;
+  }
+
+  .vlult-gradient-txt {
+    font-size: 14px;
+    // margin-top: 5px;
+    font-family: Helvetica;
+    color: rgba(255, 255, 255, 1);
+  }
+  .vlu-li-title {
+    max-width: 240px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin: 20px 0px 10px 20px;
+    font-size: 14px;
+    font-family: PingFangSC-Medium, PingFang SC;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.8);
+    line-height: 20px;
+    cursor: pointer;
+    &:hover {
+      color: #1d6af2;
+    }
+  }
+  .vlu-li-condition {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+  }
+  .vlul-condition-item1 {
+    font-size: 14px;
+    font-family: PingFang-SC-Medium, PingFang-SC;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .vlul-condition-item2 {
+    font-size: 12px;
+    font-family: PingFang-SC-Medium, PingFang-SC;
+    font-weight: 500;
+    color: rgba(255, 92, 80, 1);
+  }
+}

@@ -194,7 +194,7 @@ class CourseDetails extends Component {
 
   // 推荐列表
   videoList = () => {
-    handleFetchGet(api.video_list)
+    handleFetchPostJson(api.video_list)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({

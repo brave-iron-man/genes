@@ -398,7 +398,10 @@ class CloudClassroom extends Component {
   ];
   componentDidMount() {
     this.showList();
-    this.videoListFn("order_fileds=page_view&order_regulation=desc");
+    this.videoListFn({
+      order_fileds: "page_view",
+      order_regulation: "desc"
+    });
     this.subjectsFn();
   }
 
@@ -468,8 +471,8 @@ class CloudClassroom extends Component {
   };
 
   // 单个视频列表
-  videoListFn = str => {
-    handleFetchGet(`${apiCloud.video_list}?${str}`)
+  videoListFn = params => {
+    handleFetchPostJson(`${apiCloud.video_list}`, { ...params })
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
@@ -544,11 +547,11 @@ class CloudClassroom extends Component {
           ? 1
           : 0;
       sortTab = index;
-      this.videoListFn(
-        `order_fileds=${type}&order_regulation=${
-          sortArr[index].status === 1 ? "asc" : "desc"
-        }`
-      );
+
+      this.videoListFn({
+        order_fileds: type,
+        order_regulation: sortArr[index].status === 1 ? "asc" : "desc"
+      });
     }
     this.setState({
       sortTab,

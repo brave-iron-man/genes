@@ -160,7 +160,7 @@ export default class videoPlay extends Component {
   // 视频列表当推荐用
   videoList = () => {
     // const { params } = this.props.match;
-    handleFetchGet(api.video_list)
+    handleFetchPostJson(api.video_list)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
