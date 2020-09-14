@@ -495,7 +495,7 @@ class CloudClassroom extends Component {
 
   // 专题视频列表
   subjectsFn = () => {
-    handleFetchGet(apiCloud.subjects)
+    handleFetchPostJson(apiCloud.subjects)
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({

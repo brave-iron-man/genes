@@ -1,6 +1,7 @@
-import React, { Component } from "react";
+import React, { Component, Fragment } from "react";
 import { Link } from "react-router-dom";
-import { message } from "antd";
+import { message, ConfigProvider, Pagination } from "antd";
+import zhCN from "antd/es/locale/zh_CN";
 import { history } from "../../App";
 import HomeNav from "../home/HomeNav";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
@@ -23,6 +24,25 @@ const changeChecked = (arr, type, index) => {
   arr[index].checked = true;
   return { [type]: arr };
 };
+
+// 筛选字段
+const screenParamsFn = (product, charge, secondScreen, page) => {
+  if (!product || !charge || !secondScreen) return;
+  let params = {};
+  let proIndex = product.findIndex((item, i) => item.checked === true);
+  let chaIndex = charge.findIndex((item, i) => item.checked === true);
+  let secIndex = secondScreen.findIndex((item, i) => item.checked === true);
+  params[secondScreen[secIndex].type] = "asc";
+  params.page = page;
+  if (proIndex) {
+    params.product_type = product[proIndex].value;
+  }
+  if (chaIndex) {
+    params.pay_type = charge[chaIndex].free;
+  }
+  return params;
+};
+
 // 筛选条件组件
 const ScreenComponent = props => {
   const { title, arr, type, fn } = props;
@@ -86,64 +106,83 @@ const playTimes = times => {
 
 // 视频组件
 const VideoListComponent = props => {
-  const { arr } = props;
+  const { arr, pageSize, total, paginationChange } = props;
   return (
-    <ul className="video-list-ul">
-      {!!arr.length &&
-        arr.map((item, index) => (
-          <li className="vl-ul-li" key={item.special_name + index}>
-            <Link
-              to={{
-                pathname: `/cloudClassroom/courseDetails/${item.special_name}`
-              }}
-              target="_blank"
-              onClick={e => {
-                if (!localStorage.getItem("token")) {
-                  message.error("你还没有登录，请先登录！");
-                  e.preventDefault();
-                  return;
-                }
-                props.fn(item.special_name);
-              }}
-            >
-              <div className="vlu-li-type">
-                <img src={item.surface} alt="图片" className="vlul-type-img" />
-                {/* <div className="vlul-type-star">
+    <Fragment>
+      <ul className="video-list-ul">
+        {!!arr.length &&
+          arr.map((item, index) => (
+            <li className="vl-ul-li" key={item.special_name + index}>
+              <Link
+                to={{
+                  pathname: `/cloudClassroom/courseDetails/${item.special_name}`
+                }}
+                target="_blank"
+                onClick={e => {
+                  if (!localStorage.getItem("token")) {
+                    message.error("你还没有登录，请先登录！");
+                    e.preventDefault();
+                    return;
+                  }
+                  props.fn(item.special_name);
+                }}
+              >
+                <div className="vlu-li-type">
+                  <img
+                    src={item.surface}
+                    alt="图片"
+                    className="vlul-type-img"
+                  />
+                  {/* <div className="vlul-type-star">
                 <IconFont icon="icon-celebrity" iconClass="vlult-star-icon" />
                 <span className="vlult-star-txt">明星视频</span>
               </div> */}
+                </div>
+              </Link>
+              <Link
+                to={{
+                  pathname: `/cloudClassroom/courseDetails/${item.special_name}`
+                }}
+                target="_blank"
+                onClick={e => {
+                  if (!localStorage.getItem("token")) {
+                    message.error("你还没有登录，请先登录！");
+                    e.preventDefault();
+                    return;
+                  }
+                  props.fn(item.special_name);
+                }}
+              >
+                <div className="vlu-li-title">{item.special_name}</div>
+              </Link>
+              <div className="vlu-li-condition">
+                <div className="vlul-condition-item1">
+                  <IconFont icon="icon-click_tv" style={{ fontSize: 14 }} />
+                  <span style={{ marginLeft: 5 }}>
+                    {`点击量 ${playTimes(item.click)}`}
+                  </span>
+                </div>
+                <div className="vlul-condition-item2">
+                  {item.is_free ? "免费观看" : `¥${item.price}`}
+                </div>
               </div>
-            </Link>
-            <Link
-              to={{
-                pathname: `/cloudClassroom/courseDetails/${item.special_name}`
-              }}
-              target="_blank"
-              onClick={e => {
-                if (!localStorage.getItem("token")) {
-                  message.error("你还没有登录，请先登录！");
-                  e.preventDefault();
-                  return;
-                }
-                props.fn(item.special_name);
-              }}
-            >
-              <div className="vlu-li-title">{item.special_name}</div>
-            </Link>
-            <div className="vlu-li-condition">
-              <div className="vlul-condition-item1">
-                <IconFont icon="icon-click_tv" style={{ fontSize: 14 }} />
-                <span style={{ marginLeft: 5 }}>
-                  {`点击量 ${playTimes(item.click)}`}
-                </span>
-              </div>
-              <div className="vlul-condition-item2">
-                {item.is_free ? "免费观看" : `¥${item.price}`}
-              </div>
-            </div>
-          </li>
-        ))}
-    </ul>
+            </li>
+          ))}
+      </ul>
+      {/* <div className={`video-list-pagination ${arr.length ? "" : " hide"}`}>
+        <ConfigProvider locale={zhCN}>
+          <Pagination
+            total={total}
+            showQuickJumper
+            pageSize={pageSize}
+            onChange={paginationChange}
+            showTotal={(total, range) => {
+              return "共有 " + total + " 条，每页 " + 10 + " 条";
+            }}
+          />
+        </ConfigProvider>
+      </div> */}
+    </Fragment>
   );
 };
 
@@ -156,7 +195,11 @@ export default class VideoScreen extends Component {
         checked: true
       },
       {
-        value: "微生物多样性",
+        value: "微生物群落多样性组成谱分析",
+        checked: false
+      },
+      {
+        value: "真核有参转录组分析",
         checked: false
       }
     ],
@@ -167,40 +210,57 @@ export default class VideoScreen extends Component {
         checked: true
       },
       {
-        value: "微生物多样性",
+        value: "免费",
+        free: true,
+        checked: false
+      },
+      {
+        value: "付费",
+        free: false,
         checked: false
       }
     ],
     secondScreenArr: [
       {
         icon: "icon-hot",
-        title: "最热视频",
+        title: "最热专题",
         class: "ss-li-txt",
         activeClass: "ss-li-txt-active",
-        checked: true
+        checked: true,
+        type: "click"
       },
       {
         icon: "icon-time",
         title: "最近更新",
         class: "ss-li-txt",
         activeClass: "ss-li-txt-active",
-        checked: false
+        checked: false,
+        type: "create_time"
       }
     ],
-    videoList: []
+    videoList: [],
+    page: 1,
+    pageSize: 16,
+    total: 0,
+    emptyBool: false
   };
 
   componentDidMount() {
-    this.subjectsFn();
+    this.subjectsFn({
+      page: 1,
+      click: "asc"
+    });
   }
 
   // 专题视频列表
-  subjectsFn = () => {
-    handleFetchGet(api.subjects)
+  subjectsFn = params => {
+    handleFetchPostJson(api.subjects, params)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
-            videoList: data.subject_list
+            total: data.count,
+            videoList: data.subject_list,
+            emptyBool: data.subject_list.length ? false : true
           });
         } else {
           message.error(data.message);
@@ -220,12 +280,22 @@ export default class VideoScreen extends Component {
 
   // 筛选条件事件
   screenFn = (type, index) => {
+    let { secondScreenArr, page } = this.state;
+    this.state[type][index].checked = true;
     this.setState(changeChecked(this.state[type], type, index));
+    this.subjectsFn(
+      screenParamsFn(
+        this.state.productArr,
+        this.state.chargeArr,
+        secondScreenArr,
+        page
+      )
+    );
   };
 
   // 二级筛选条件事件
   secondScreenFn = index => {
-    const { secondScreenArr } = this.state;
+    const { secondScreenArr, productArr, chargeArr, page } = this.state;
     secondScreenArr.forEach((item, i) => {
       secondScreenArr[i].checked = false;
     });
@@ -233,6 +303,20 @@ export default class VideoScreen extends Component {
     this.setState({
       secondScreenArr
     });
+    this.subjectsFn(
+      screenParamsFn(productArr, chargeArr, secondScreenArr, page)
+    );
+  };
+
+  // 分页
+  paginationChange = (page, pageSize) => {
+    let { secondScreenArr, productArr, chargeArr } = this.state;
+    this.setState({
+      page
+    });
+    this.subjectsFn(
+      screenParamsFn(productArr, chargeArr, secondScreenArr, page)
+    );
   };
 
   render() {
@@ -242,7 +326,10 @@ export default class VideoScreen extends Component {
       chargeTitle,
       chargeArr,
       secondScreenArr,
-      videoList
+      videoList,
+      pageSize,
+      total,
+      emptyBool
     } = this.state;
     return (
       <div className="video-screen-container">
@@ -274,7 +361,36 @@ export default class VideoScreen extends Component {
               />
             </div>
             <div className="vscm-bottom-content">
-              <VideoListComponent arr={videoList} fn={this.clicksFn} />
+              {/* <VideoListComponent arr={videoList} fn={this.clicksFn} /> */}
+              <div
+                className={`vscm-bottom-content-data ${
+                  emptyBool ? " hide" : ""
+                }`}
+              >
+                <VideoListComponent
+                  arr={videoList}
+                  pageSize={pageSize}
+                  total={total}
+                  fn={this.clicksFn}
+                  paginationChange={this.paginationChange}
+                />
+              </div>
+              <div
+                className={`vscm-bottom-content-nodata ${
+                  emptyBool ? "" : " hide"
+                }`}
+              >
+                <div className="vscmb-content-nodata-wrap">
+                  <img
+                    src={require("../../image/screen_nodata.png")}
+                    className="vscmbc-nodata-wrap-img"
+                    alt="screen_nodata.png"
+                  />
+                  <span className="vscmbc-nodata-wrap-txt">
+                    抱歉，没有相关内容
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

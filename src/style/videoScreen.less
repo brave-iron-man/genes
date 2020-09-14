@@ -5,9 +5,13 @@
   overflow: auto;
   background: #f2f2f2;
   .vs-container-main {
-    position: relative;
+    // position: relative;
+    position: absolute;
     width: 1200px;
-    margin: 0 auto;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 100%;
+    // margin: 0 auto;
     padding-top: 60px;
   }
   // 一级筛选样式
@@ -54,6 +58,9 @@
   }
 
   // 二级筛选样式
+  .vsc-main-bottom {
+    height: calc(~"100% - 288px");
+  }
   .vsc-main-bottom-screen {
     margin-top: 46px;
     margin-bottom: 29px;
@@ -191,5 +198,31 @@
     font-family: PingFang-SC-Medium, PingFang-SC;
     font-weight: 500;
     color: rgba(255, 92, 80, 1);
+  }
+  .video-list-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    margin-bottom: 40px;
+  }
+  .vscm-bottom-content {
+    height: calc(~"100% - 53px");
+  }
+  .vscm-bottom-content-nodata {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    height: 100%;
+    min-height: 320px;
+  }
+  .vscmbc-nodata-wrap-img {
+    display: block;
+    margin-bottom: 26px;
+  }
+  .vscmbc-nodata-wrap-txt {
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
   }
 }
