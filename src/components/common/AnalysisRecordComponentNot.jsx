@@ -70,7 +70,7 @@ const style = {
   }
 };
 
-export default class AnalysisSetComponentNot extends Component {
+export default class AnalysisRecordComponentNot extends Component {
   state = {
     spin: false
   };
