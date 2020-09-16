@@ -522,3 +522,15 @@ export const downloadImg = (
       message.error("下载失败！");
     });
 };
+
+// 单位转换
+export const unitConversion = times => {
+  if (times !== 0 && !times) return;
+  let time = times;
+  if (time >= 1000 && time < 10000) {
+    time = (time / 1000).toFixed(1) + "k";
+  } else if (time >= 10000) {
+    time = (time / 10000).toFixed(1) + "w";
+  }
+  return time;
+};

@@ -1,6 +1,6 @@
 import React, { Component, Fragment } from "react";
 import { Tabs, Icon, message } from "antd";
-import { Link } from "react-router-dom";
+// import { Link } from "react-router-dom";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import apiCloud from "../../fetch/cloudClass";
@@ -10,25 +10,13 @@ import {
   IconFont
 } from "../../components/common/IconFontComponent";
 import {
-  handleFetchPost,
-  handleFetchGet,
-  handleFetchPostJson
-} from "../../request/request";
+  SingleVideo,
+  SubjectVideo,
+  TitleIconMore
+} from "../common/VideosComponent";
+import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import "../../style/cloudClassroom";
 const { TabPane } = Tabs;
-const sortObj = {
-  up: "icon-ascending",
-  down: "icon-descending"
-};
-const playTimes = times => {
-  // if (!times) return;
-  let time = times;
-  if (time >= 10000) {
-    time = (time / 10000).toFixed(1) + "万";
-    (time / 10000).toFixed;
-  }
-  return time;
-};
 const tabArr = [
   {
     title: "云文档",
@@ -111,173 +99,21 @@ const DocList = props => {
     </Fragment>
   );
 };
-const CourseList = props => {
-  return (
-    <Fragment>
-      <div className={`clbt-doc-icon-wrap${props.arr.length ? "" : " hide"}`}>
-        <div
-          className={`clbt-doc-icon${props.arr.length ? "" : " hide"}`}
-          style={{ marginLeft: 12 }}
-        >
-          {props.title}
-        </div>
-        <ul
-          className={`clbt-doc-sort${props.type === "single" ? "" : " hide"}`}
-        >
-          {props.sortArr &&
-            props.sortArr.length &&
-            props.sortArr.map((item, index) => (
-              <li
-                className={`clbtd-sort-li${index + 1} ${
-                  item.type !== "more" && item.select
-                    ? " clbtd-sort-li-active"
-                    : item.type === "more"
-                    ? " hide"
-                    : ""
-                }`}
-                key={item.txt}
-                onClick={() => props.sort(index, item.status, item.type)}
-              >
-                {item.txt}
-                {item.iconType === "complex" ? (
-                  <IconFontSymbol
-                    icon={
-                      item.status === 0
-                        ? item.iconUp
-                        : item.status === 1
-                        ? item.iconUpActive
-                        : item.status === 2
-                        ? item.iconBottomActive
-                        : ""
-                    }
-                    iconClass={item.iconClass}
-                  />
-                ) : (
-                  <Icon type={item.icon} className={item.iconClass} />
-                )}
-              </li>
-            ))}
-        </ul>
-      </div>
-      <ul className={`clb-tab-course${props.arr.length ? "" : " hide"}`}>
-        {props.arr.map((item, index) => (
-          <li
-            className="clbt-course-li"
-            key={
-              props.type === "single"
-                ? item.video_id
-                : item.special_name + index
-            }
-          >
-            <Link
-              to={{
-                pathname:
-                  props.type === "single"
-                    ? `/cloudClassroom/video/${props.type}/${item.video_id}`
-                    : `/cloudClassroom/courseDetails/${item.special_name}`
-              }}
-              target="_blank"
-              onClick={e => {
-                if (!localStorage.getItem("token")) {
-                  message.error("你还没有登录，请先登录！");
-                  e.preventDefault();
-                  return;
-                }
-                if (props.type === "subject") {
-                  props.fn(item.special_name);
-                }
-              }}
-            >
-              <div className="clbtc-li-type">
-                <img
-                  src={item.surface}
-                  alt="图片"
-                  className="clbtcl-type-img"
-                />
-                {/* <div className="clbtcl-type-star">
-                <IconFont icon="icon-celebrity" iconClass="clbtclt-star-icon" />
-                <span className="clbtclt-star-txt">明星视频</span>
-              </div> */}
-                <div className="clbtcl-type-gradient">
-                  <div
-                    style={{
-                      display: "inline-block",
-                      position: "relative",
-                      left: "50%",
-                      top: "50%",
-                      transform: "translate(-50%, -50%)",
-                      textAlign: "center"
-                    }}
-                  >
-                    <IconFont
-                      icon="icon-video"
-                      iconClass={`clbtclt-gradient-icon${
-                        props.type === "subject" ? " hide" : ""
-                      }`}
-                    />
-                    <div
-                      className={`clbtclt-gradient-txt${
-                        props.type === "single" ? "" : " hide"
-                      }`}
-                    >
-                      {item.video_time}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Link>
-            <Link
-              to={{
-                pathname:
-                  props.type === "single"
-                    ? `/cloudClassroom/video/${props.type}/${item.video_id}`
-                    : `/cloudClassroom/courseDetails/${item.special_name}`
-              }}
-              target="_blank"
-              onClick={e => {
-                if (!localStorage.getItem("token")) {
-                  message.error("你还没有登录，请先登录！");
-                  e.preventDefault();
-                  return;
-                }
-                if (props.type === "subject") {
-                  props.fn(item.special_name);
-                }
-              }}
-            >
-              <div className="clbtc-li-title">
-                {props.type === "single" ? item.video_name : item.special_name}
-              </div>
-            </Link>
-            <div className="clbtc-li-condition">
-              <div className="clbtcl-condition-item1">
-                <IconFont
-                  icon={
-                    props.type === "single"
-                      ? "icon-watch_video"
-                      : "icon-click_tv"
-                  }
-                  style={{ fontSize: 14 }}
-                />
-                <span style={{ marginLeft: 5 }}>
-                  {/* {playTimes(
-                    props.type === "single" ? item.play_times : item.click
-                  )} */}
-                  {props.type === "single"
-                    ? `${playTimes(item.play_times)}人观看过`
-                    : `点击量 ${playTimes(item.click)}`}
-                </span>
-              </div>
-              <div className="clbtcl-condition-item2">
-                {item.is_free ? "免费观看" : `¥${item.price}`}
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Fragment>
-  );
-};
+
+// 标题
+// const TitleComponent = props => {
+//   return (
+//     <div>
+//       <div
+//         className={`clbt-doc-icon${props.arr.length ? "" : " hide"}`}
+//         style={{ marginLeft: 12 }}
+//       >
+//         {props.title}
+//       </div>
+//       <div>查看更多</div>
+//     </div>
+//   );
+// };
 class CloudClassroom extends Component {
   constructor(props) {
     super(props);
@@ -304,50 +140,7 @@ class CloudClassroom extends Component {
       subjectArr: [],
       courseBool: true,
       subjectBool: true,
-      sortTab: 0,
-      sortArr: [
-        {
-          type: "page_view",
-          txt: "按浏览量",
-          status: 2,
-          iconType: "complex",
-          iconUp: "icon-ascending",
-          iconUpActive: "icon-descending-copy",
-          iconBottomActive: "icon-descending",
-          select: true,
-          iconClass: "clbtds-li-view"
-        },
-        {
-          type: "video_name",
-          txt: "按名称",
-          status: 0,
-          iconType: "complex",
-          iconUp: "icon-ascending",
-          iconUpActive: "icon-descending-copy",
-          iconBottomActive: "icon-descending",
-          select: false,
-          iconClass: "clbtds-li-name"
-        },
-        {
-          type: "launch_time",
-          txt: "按时间",
-          status: 0,
-          iconType: "complex",
-          iconUp: "icon-ascending",
-          iconUpActive: "icon-descending-copy",
-          iconBottomActive: "icon-descending",
-          select: false,
-          iconClass: "clbtds-li-name"
-        },
-        {
-          type: "more",
-          txt: "查看更多",
-          iconType: "antd",
-          icon: "right",
-          status: 0,
-          iconClass: "clbtds-li-more"
-        }
-      ]
+      sortTab: 0
     };
   }
 
@@ -398,38 +191,9 @@ class CloudClassroom extends Component {
   ];
   componentDidMount() {
     this.showList();
-    this.videoListFn({
-      order_fileds: "page_view",
-      order_regulation: "desc"
-    });
+    this.videoListFn();
     this.subjectsFn();
   }
-
-  goDetail = (type, url, title) => {
-    if (!localStorage.getItem("token")) {
-      message.error("你还没有登录，请先登录！");
-      return;
-    }
-    let arr = [];
-    if (type === "云图汇") {
-      arr = this.plotArr;
-    } else if (type === "云分析") {
-      arr = this.analysisArr;
-    } else if (type === "云课堂") {
-      arr = this.schoolArr;
-    }
-    history.push({
-      pathname: "/cloudClassroom/clouddoc",
-      state: {
-        arr,
-        type: type,
-        url: url,
-        title: title,
-        selectedKeys: [title],
-        expandedKeys: [type, "使用帮助", title]
-      }
-    });
-  };
 
   // 云文档
   showList = () => {
@@ -527,45 +291,50 @@ class CloudClassroom extends Component {
       .catch(err => {});
   };
 
-  // 排序、查看更多（热门视频）
-  sortFn = (index, status, type) => {
-    let { sortArr, sortTab } = this.state;
-    if (type === "more") {
-      console.log("查看更多");
-    } else {
-      sortArr.forEach((item, i) => {
-        sortArr[i].status = 0;
-        sortArr[i].select = false;
-      });
-      sortArr[index].select = true;
-      sortArr[index].status =
-        status === 0
-          ? 1
-          : status === 1
-          ? 2
-          : status === 2 && sortTab === index
-          ? 1
-          : 0;
-      sortTab = index;
-
-      this.videoListFn({
-        order_fileds: type,
-        order_regulation: sortArr[index].status === 1 ? "asc" : "desc"
-      });
+  // 去云文档
+  goDetail = (type, url, title) => {
+    if (!localStorage.getItem("token")) {
+      message.error("你还没有登录，请先登录！");
+      return;
     }
-    this.setState({
-      sortTab,
-      sortArr
+    let arr = [];
+    if (type === "云图汇") {
+      arr = this.plotArr;
+    } else if (type === "云分析") {
+      arr = this.analysisArr;
+    } else if (type === "云课堂") {
+      arr = this.schoolArr;
+    }
+    history.push({
+      pathname: "/cloudClassroom/clouddoc",
+      state: {
+        arr,
+        type: type,
+        url: url,
+        title: title,
+        selectedKeys: [title],
+        expandedKeys: [type, "使用帮助", title]
+      }
     });
   };
+
+  // 热门视频
+  hotVideo = () => {
+    history.push("/cloudClassroom/videoScreen");
+  };
+
+  // 专题视频
+  subjectVideo = () => {
+    history.push("/cloudClassroom/subjectVideoScreen");
+  };
+
   render() {
     let {
       courseArr,
       subjectArr,
       courseBool,
       subjectBool,
-      activeKey,
-      sortArr
+      activeKey
     } = this.state;
     return (
       <div className="cloud-classroom-container">
@@ -669,25 +438,35 @@ class CloudClassroom extends Component {
                 </div> */}
               </TabPane>
               <TabPane key="1">
-                {/* {this.state.courseArr.map((item, index) => (
-                  <CourseList
-                    key={index}
-                    arr={item.arr}
-                    title={item.title}
-                  />
-                ))} */}
-                <CourseList
-                  type="single"
-                  arr={courseArr}
+                <TitleIconMore
                   title="热门视频"
-                  sort={this.sortFn}
-                  sortArr={sortArr}
+                  titleBoxBool={!!courseArr.length}
+                  moreBool={true}
+                  moreFn={this.hotVideo}
+                  titleBoxStyle={{
+                    marginTop: 64,
+                    marginBottom: 13,
+                    paddingRight: 32
+                  }}
                 />
-                <CourseList
-                  type="subject"
-                  arr={subjectArr}
+                <SingleVideo
+                  arr={courseArr}
+                  videoBoxStyle={{ marginLeft: 25 }}
+                />
+                <TitleIconMore
                   title="专题视频"
-                  fn={this.clicksFn}
+                  titleBoxBool={!!subjectArr.length}
+                  moreBool={true}
+                  moreFn={this.subjectVideo}
+                  titleBoxStyle={{
+                    marginTop: 64,
+                    marginBottom: 13,
+                    paddingRight: 32
+                  }}
+                />
+                <SubjectVideo
+                  arr={subjectArr}
+                  videoBoxStyle={{ marginLeft: 25 }}
                 />
                 <div
                   className={`clb-tab-nodata${

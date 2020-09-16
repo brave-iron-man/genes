@@ -1,10 +1,12 @@
-import React, { Component, Fragment } from "react";
-import { Link } from "react-router-dom";
-import { message, Pagination, ConfigProvider } from "antd";
-import zhCN from "antd/es/locale/zh_CN";
-import { history } from "../../App";
+import React, { Component } from "react";
+import { message } from "antd";
 import HomeNav from "../../components/home/HomeNav";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import {
+  SingleVideo,
+  ScreenComponent,
+  SecondScreenComponent,
+  VideoNodataComponent
+} from "../common/VideosComponent";
 import api from "../../fetch/cloudClass";
 import { handleFetchPostJson } from "../../request/request";
 import "../../style/videoScreen";
@@ -46,165 +48,7 @@ const screenParamsFn = (product, course, charge, secondScreen, page) => {
   }
   return params;
 };
-// 筛选条件组件
-const ScreenComponent = props => {
-  const { title, arr, type, fn } = props;
-  return (
-    <div className="condition">
-      <div className="condition-title">{title}:</div>
-      <ul className="condition-type">
-        {!!arr.length &&
-          arr.map((item, index) => (
-            <li
-              className={`condition-type-li ${
-                item.checked ? " condition-type-li-active" : ""
-              }`}
-              key={index}
-              onClick={() => fn(type, index)}
-            >
-              {item.value}
-            </li>
-          ))}
-      </ul>
-    </div>
-  );
-};
 
-// 二级筛选
-const SecondScreenComponent = props => {
-  const { arr, fn } = props;
-  return (
-    <ul className="second-screen">
-      {!!arr.length &&
-        arr.map((item, index) => (
-          <li
-            className="second-screen-li"
-            key={index}
-            onClick={() => fn(item.type, index)}
-          >
-            <IconFontSymbol icon={item.icon} style={{ fontSize: 16 }} />
-            <span
-              className={`${item.class} ${
-                item.checked ? item.activeClass : ""
-              }`}
-            >
-              {item.title}
-            </span>
-          </li>
-        ))}
-    </ul>
-  );
-};
-
-// 浏览量转换
-const playTimes = times => {
-  // if (!times) return;
-  let time = times;
-  if (time >= 10000) {
-    time = (time / 10000).toFixed(1) + "万";
-    (time / 10000).toFixed;
-  }
-  return time;
-};
-// 视频组件
-const VideoListComponent = props => {
-  const { arr, pageSize, total, paginationChange } = props;
-  return (
-    <Fragment>
-      <ul className="video-list-ul">
-        {!!arr.length &&
-          arr.map((item, index) => (
-            <li className="vl-ul-li" key={item.video_id}>
-              <Link
-                to={{
-                  pathname: `/cloudClassroom/video/single/${item.video_id}`
-                }}
-                target="_blank"
-                onClick={e => {
-                  if (!localStorage.getItem("token")) {
-                    message.error("你还没有登录，请先登录！");
-                    e.preventDefault();
-                    return;
-                  }
-                }}
-              >
-                <div className="vlu-li-type">
-                  <img
-                    src={item.surface}
-                    alt="图片"
-                    className="vlul-type-img"
-                  />
-                  {/* <div className="vlul-type-star">
-                <IconFont icon="icon-celebrity" iconClass="vlult-star-icon" />
-                <span className="vlult-star-txt">明星视频</span>
-              </div> */}
-                  <div className="vlul-type-gradient">
-                    <div
-                      style={{
-                        display: "inline-block",
-                        position: "relative",
-                        left: "50%",
-                        top: "50%",
-                        transform: "translate(-50%, -50%)",
-                        textAlign: "center"
-                      }}
-                    >
-                      <IconFont
-                        icon="icon-video"
-                        iconClass="vlult-gradient-icon"
-                      />
-                      <div className="vlult-gradient-txt">
-                        {item.video_time}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-              <Link
-                to={{
-                  pathname: `/cloudClassroom/video/single/${item.video_id}`
-                }}
-                target="_blank"
-                onClick={e => {
-                  if (!localStorage.getItem("token")) {
-                    message.error("你还没有登录，请先登录！");
-                    e.preventDefault();
-                    return;
-                  }
-                }}
-              >
-                <div className="vlu-li-title">{item.video_name}</div>
-              </Link>
-              <div className="vlu-li-condition">
-                <div className="vlul-condition-item1">
-                  <IconFont icon="icon-watch_video" style={{ fontSize: 14 }} />
-                  <span style={{ marginLeft: 5 }}>
-                    {`${playTimes(item.play_times)}人观看过`}
-                  </span>
-                </div>
-                <div className="vlul-condition-item2">
-                  {item.is_free ? "免费观看" : `¥${item.price}`}
-                </div>
-              </div>
-            </li>
-          ))}
-      </ul>
-      <div className={`video-list-pagination ${arr.length ? "" : " hide"}`}>
-        <ConfigProvider locale={zhCN}>
-          <Pagination
-            total={total}
-            showQuickJumper
-            pageSize={pageSize}
-            onChange={paginationChange}
-            showTotal={(total, range) => {
-              return "共有 " + total + " 条，每页 " + 10 + " 条";
-            }}
-          />
-        </ConfigProvider>
-      </div>
-    </Fragment>
-  );
-};
 export default class VideoScreen extends Component {
   state = {
     productTitle: "产品类型",
@@ -266,16 +110,20 @@ export default class VideoScreen extends Component {
       {
         icon: "icon-hot",
         title: "最热视频",
-        class: "ss-li-txt",
-        activeClass: "ss-li-txt-active",
+        class: "ssc-style-li-txt",
+        activeClass: "sscs-li-txt-active",
+        // class: "ss-li-txt",
+        // activeClass: "ss-li-txt-active",
         checked: true,
         type: "page_view"
       },
       {
         icon: "icon-time",
         title: "最近更新",
-        class: "ss-li-txt",
-        activeClass: "ss-li-txt-active",
+        class: "ssc-style-li-txt",
+        activeClass: "sscs-li-txt-active",
+        // class: "ss-li-txt",
+        // activeClass: "ss-li-txt-active",
         checked: false,
         type: "launch_time"
       }
@@ -328,7 +176,7 @@ export default class VideoScreen extends Component {
   };
 
   // 二级筛选条件事件
-  secondScreenFn = (type, index) => {
+  secondScreenFn = index => {
     const {
       secondScreenArr,
       productArr,
@@ -414,10 +262,11 @@ export default class VideoScreen extends Component {
                   emptyBool ? " hide" : ""
                 }`}
               >
-                <VideoListComponent
+                <SingleVideo
                   arr={videoList}
                   pageSize={pageSize}
                   total={total}
+                  paginationBool={videoList.length ? true : false}
                   paginationChange={this.paginationChange}
                 />
               </div>
@@ -426,16 +275,7 @@ export default class VideoScreen extends Component {
                   emptyBool ? "" : " hide"
                 }`}
               >
-                <div className="vscmb-content-nodata-wrap">
-                  <img
-                    src={require("../../image/screen_nodata.png")}
-                    className="vscmbc-nodata-wrap-img"
-                    alt="screen_nodata.png"
-                  />
-                  <span className="vscmbc-nodata-wrap-txt">
-                    抱歉，没有相关内容
-                  </span>
-                </div>
+                <VideoNodataComponent />
               </div>
             </div>
           </div>

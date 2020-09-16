@@ -1,0 +1,216 @@
+// 单个视频列表样式
+.single-video-component-style {
+  display: flex;
+  flex-wrap: wrap;
+  .sv-component-style-li {
+    width: 266px;
+    height: 230px;
+    border-radius: 4px;
+    margin-right: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0px 0px 10px 6px rgba(51, 62, 73, 0.1);
+  }
+  .sv-component-style-li:nth-child(4n) {
+    margin-right: 0;
+  }
+  .svc-style-li-type {
+    position: relative;
+    height: 140px;
+    cursor: pointer;
+    &:hover .svcs-li-type-gradient {
+      display: block;
+    }
+  }
+  .svcs-li-type-gradient {
+    display: none;
+  }
+  .svcs-li-type-img,
+  .svcs-li-type-gradient {
+    width: 266px;
+    height: 140px;
+  }
+  .svcs-li-type-img {
+    display: block;
+    border-radius: 4px 4px 0 0;
+    border-bottom: 1px solid rgba(204, 204, 204, 0.5);
+  }
+  .svcs-li-type-star,
+  .svcs-li-type-gradient {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .svcs-li-type-star {
+    padding: 7px 14px;
+    background: rgba(83, 169, 255, 1);
+    border-radius: 2px 0px 0px 0px;
+  }
+  .svcsl-type-star-icon {
+    color: #ffc528;
+  }
+  .svcsl-type-star-txt {
+    vertical-align: middle;
+    font-size: 14px;
+    font-family: PingFang-SC-Bold, PingFang-SC;
+    font-weight: bold;
+    color: #fff;
+    margin-left: 5px;
+  }
+  .clbtcl-type-gradient {
+    background: rgba(59, 60, 62, 0.25);
+    border-radius: 2px 2px 0px 0px;
+    // background: linear-gradient(
+    //   90deg,
+    //   rgba(41, 187, 239, 0.5) 0%,
+    //   rgba(29, 86, 242, 0.7) 100%
+    // );
+  }
+  .svcsl-type-gradient-icon {
+    // width: 45px;
+    font-size: 45px;
+    color: #fff;
+  }
+
+  .svcsl-type-gradient-txt {
+    font-size: 14px;
+    // margin-top: 5px;
+    font-family: Helvetica;
+    color: rgba(255, 255, 255, 1);
+  }
+  .svc-style-li-title {
+    max-width: 240px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin: 20px 0px 10px 20px;
+    font-size: 14px;
+    font-family: PingFangSC-Medium, PingFang SC;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.8);
+    line-height: 20px;
+    cursor: pointer;
+    &:hover {
+      color: #1d6af2;
+    }
+  }
+  .svc-style-li-condition {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+  }
+  .svcs-li-condition-item1 {
+    font-size: 14px;
+    font-family: PingFang-SC-Medium, PingFang-SC;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .svcs-li-condition-item2 {
+    font-size: 12px;
+    font-family: PingFang-SC-Medium, PingFang-SC;
+    font-weight: 500;
+    color: rgba(255, 92, 80, 1);
+  }
+}
+.video-list-pagination-style {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  margin-bottom: 40px;
+}
+
+// 视频一级筛选样式
+.condition-component-style {
+  display: flex;
+  margin-bottom: 24px;
+  .condition-component-style-title {
+    position: relative;
+    top: 3px;
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .cc-style-title-type {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: 15px;
+  }
+  .ccs-title-type-li {
+    padding: 0 15px;
+    margin-left: 5px;
+    margin-right: 15px;
+    line-height: 28px;
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+  }
+  .ccs-title-type-li:nth-child(1) {
+    margin-right: 0;
+  }
+  .ccst-type-li-active {
+    font-weight: bold;
+    color: #fff;
+    border-radius: 2px;
+    background: #53a9ff;
+  }
+}
+
+// 视频二级筛选样式
+.second-screen-component-style {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+  .ss-component-style-li {
+    margin-right: 40px;
+    cursor: pointer;
+  }
+  .ssc-style-li-txt {
+    margin-left: 5px;
+    font-size: 16px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+  }
+  .sscs-li-txt-active {
+    font-weight: bold;
+    color: #1d6af2;
+  }
+}
+
+// 视频无数据样式
+.video-nodata-component-style {
+  .vn-component-style-img {
+    display: block;
+    margin-bottom: 26px;
+  }
+  .vn-component-style-txt {
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+// 标题、icon、查看更多组件样式
+.title-icon-more-style {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .tim-style-icon {
+    display: flex;
+    align-items: center;
+  }
+  .tim-style-txt {
+    font-size: 18px;
+    font-family: "PingFang";
+    font-weight: 800;
+    color: rgba(0, 0, 0, 0.8);
+  }
+  .ti-more-style-right {
+    font-size: 14px;
+    color: #999;
+    cursor: pointer;
+    font-weight: 400;
+    font-family: PingFang SC;
+  }
+}

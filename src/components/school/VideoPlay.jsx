@@ -1,5 +1,5 @@
 import React, { PureComponent, Component } from "react";
-import { message, Icon, Collapse } from "antd";
+import { message, Icon, Collapse, Tooltip } from "antd";
 import Player from "aliplayer-react";
 import $ from "jquery";
 import { history } from "../../App";
@@ -29,6 +29,18 @@ const config = {
   ]
 };
 
+// 收藏人数转换
+const collectCountFn = num => {
+  if (!num) return 0;
+  if (num < 1000) {
+    return num;
+  } else if (num >= 1000 && num < 10000) {
+    return (num / 1000).toFixed(1) + "k";
+  } else {
+    return (num / 10000).toFixed(1) + "w";
+  }
+};
+
 export default class videoPlay extends Component {
   state = {
     show: true, // 推荐右侧显示隐藏
@@ -38,11 +50,14 @@ export default class videoPlay extends Component {
     recommend: [], // 推荐列表
     video_id: "", // 视频id
     collect_tag: true, // 是否收藏
+    collect_count: 0, // 收藏人数
+    collect_title: "",
     play_url: "", // 播放链接
     selectIndex: null,
     special_class: "",
     specialClass: [],
-    activeKey: []
+    activeKey: [],
+    upBool: true
   };
   componentDidMount() {
     const { params } = this.props.match;
@@ -73,9 +88,9 @@ export default class videoPlay extends Component {
     }
 
     $(document).bind("click", e => {
-      console.log($(e.target).hasClass("outter"));
-      console.log($(e.target).hasClass("prism-play-btn"));
-      console.log(JSON.parse(localStorage.getItem("status")));
+      // console.log($(e.target).hasClass("outter"));
+      // console.log($(e.target).hasClass("prism-play-btn"));
+      // console.log(JSON.parse(localStorage.getItem("status")));
       if (
         !JSON.parse(sessionStorage.getItem("status")) &&
         ($(e.target).hasClass("outter") ||
@@ -95,6 +110,7 @@ export default class videoPlay extends Component {
     sessionStorage.removeItem("collect_tag");
   }
 
+  // 折叠、展开
   collapseFn = () => {
     let { show } = this.state;
     this.setState({
@@ -330,8 +346,8 @@ export default class videoPlay extends Component {
               });
             });
           });
-          console.log(detailArr);
-          console.log(activeKey);
+          // console.log(detailArr);
+          // console.log(activeKey);
           this.setState({
             activeKey,
             specialClass: detailArr
@@ -367,9 +383,14 @@ export default class videoPlay extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          this.setState({
-            collect_tag: data.collect_tag
-          });
+          this.setState(
+            {
+              collect_tag: data.collect_tag
+            },
+            () => {
+              this.collectionsFn("get");
+            }
+          );
           sessionStorage.setItem("collect_tag", data.collect_tag);
         }
       })
@@ -377,18 +398,26 @@ export default class videoPlay extends Component {
   };
 
   // 收藏、取消
-  collectionsFn = () => {
-    let { collect_tag, video_id } = this.state;
+  collectionsFn = type => {
+    const { params } = this.props.match;
+    let { collect_tag, video_id, upBool } = this.state;
+    if (type === "click") {
+      collect_tag = !collect_tag;
+      upBool = collect_tag;
+    }
     handleFetchPostJson(api.collections, {
-      video_id,
-      tag: collect_tag ? false : true
+      video_id: video_id || params.id,
+      tag: collect_tag
     })
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
-            collect_tag: collect_tag ? false : true
+            collect_title: collect_tag ? "收藏" : "取消收藏",
+            collect_count: res.data.collect_count,
+            collect_tag,
+            upBool
           });
-          sessionStorage.setItem("collect_tag", collect_tag ? false : true);
+          sessionStorage.setItem("collect_tag", collect_tag);
         } else {
           message.error(`${collect_tag ? "取消收藏失败！" : "收藏失败！"}`);
         }
@@ -407,7 +436,10 @@ export default class videoPlay extends Component {
       // selectIndex,
       specialClass,
       video_id,
-      activeKey
+      activeKey,
+      collect_count,
+      collect_title,
+      upBool
     } = this.state;
     const { params } = this.props.match;
     return (
@@ -429,7 +461,7 @@ export default class videoPlay extends Component {
                     //   : state.play_url
                   }}
                   onGetInstance={instance => {
-                    console.log(instance);
+                    // console.log(instance);
                     this.setState({ instance });
                   }}
                 />
@@ -440,16 +472,35 @@ export default class videoPlay extends Component {
             <div className="vpa-left-bottom">
               <span
                 className="vpal-bottom-collection"
-                onClick={this.collectionsFn}
+                onClick={() => this.collectionsFn("click")}
               >
-                <IconFont
-                  icon={`${collect_tag ? "icon-lovetaoxin" : "icon-love"}`}
-                  iconClass={`vpalb-collection-item1${
-                    collect_tag ? "" : " vpalb-collection-item1-active"
-                  }`}
-                />
-                <span className="vpalb-collection-item2">
-                  {collect_tag ? "收藏" : "已收藏"}
+                <Tooltip placement="bottom" title={collect_title}>
+                  <span>
+                    <IconFont
+                      icon={`${collect_tag ? "icon-lovetaoxin" : "icon-love"}`}
+                      iconClass={`vpalb-collection-item1${
+                        collect_tag ? "" : " vpalb-collection-item1-active"
+                      }`}
+                    />
+                  </span>
+                </Tooltip>
+                <span style={{ position: "relative" }}>
+                  <span
+                    className={`vpalb-collection-item2 ${
+                      collect_tag ? "" : " vpalb-collection-active"
+                    }`}
+                  >
+                    {/* {collect_tag ? "收藏" : "已收藏"} */}
+                    {collectCountFn(collect_count)}
+                  </span>
+                  <span
+                    className={`up-count-animation ${
+                      upBool ? "" : " up-count-show"
+                    }`}
+                    style={{ position: "absolute" }}
+                  >
+                    +1
+                  </span>
                 </span>
               </span>
             </div>
