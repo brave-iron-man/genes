@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { message } from "antd";
+import { message, Spin } from "antd";
 import HomeNav from "../../components/home/HomeNav";
 import {
   SingleVideo,
@@ -248,8 +248,9 @@ export default class VideoScreen extends Component {
               fn={this.screenFn}
             />
           </div>
-          {/* 二级筛选 */}
+          {/* 内容区 */}
           <div className="vsc-main-bottom">
+            {/* 二级筛选 */}
             <div className="vsc-main-bottom-screen">
               <SecondScreenComponent
                 arr={secondScreenArr}
@@ -257,6 +258,7 @@ export default class VideoScreen extends Component {
               />
             </div>
             <div className="vscm-bottom-content">
+              {/* 视频列表 */}
               <div
                 className={`vscm-bottom-content-data ${
                   emptyBool ? " hide" : ""
@@ -270,6 +272,17 @@ export default class VideoScreen extends Component {
                   paginationChange={this.paginationChange}
                 />
               </div>
+              {/* 加载 */}
+              <div
+                className={`vscm-bottom-content-spin ${
+                  videoList.length || (!videoList.length && emptyBool)
+                    ? " hide"
+                    : ""
+                }`}
+              >
+                <Spin tip="Loading..." />
+              </div>
+              {/* 暂无数据 */}
               <div
                 className={`vscm-bottom-content-nodata ${
                   emptyBool ? "" : " hide"

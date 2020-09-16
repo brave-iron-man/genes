@@ -12,7 +12,8 @@ import {
 import {
   SingleVideo,
   SubjectVideo,
-  TitleIconMore
+  TitleIconMore,
+  VideoNodataComponent
 } from "../common/VideosComponent";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import "../../style/cloudClassroom";
@@ -100,20 +101,6 @@ const DocList = props => {
   );
 };
 
-// 标题
-// const TitleComponent = props => {
-//   return (
-//     <div>
-//       <div
-//         className={`clbt-doc-icon${props.arr.length ? "" : " hide"}`}
-//         style={{ marginLeft: 12 }}
-//       >
-//         {props.title}
-//       </div>
-//       <div>查看更多</div>
-//     </div>
-//   );
-// };
 class CloudClassroom extends Component {
   constructor(props) {
     super(props);
@@ -318,14 +305,13 @@ class CloudClassroom extends Component {
     });
   };
 
-  // 热门视频
-  hotVideo = () => {
-    history.push("/cloudClassroom/videoScreen");
-  };
-
-  // 专题视频
-  subjectVideo = () => {
-    history.push("/cloudClassroom/subjectVideoScreen");
+  // 热门视频筛选、专题视频筛选
+  videoScreenFn = route => {
+    if (!localStorage.getItem("token")) {
+      message.error("你还没有登录，请先登录！");
+      return;
+    }
+    history.push(route);
   };
 
   render() {
@@ -399,17 +385,9 @@ class CloudClassroom extends Component {
                 activeKey === "2" ? " cl-bottom-tab-book" : ""
               }`}
             >
+              {/* 云图书 */}
               <TabPane key="0">
-                <div
-                  className="clb-tab-doc"
-                  // className={`clb-tab-doc${
-                  //   this.state.docArr[0].arr.length ||
-                  //   this.state.docArr[1].arr.length ||
-                  //   this.state.docArr[2].arr.length
-                  //     ? ""
-                  //     : " hide"
-                  // }`}
-                >
+                <div className="clb-tab-doc">
                   {this.state.docArr.map((item, index) => (
                     <DocList
                       {...item}
@@ -418,31 +396,15 @@ class CloudClassroom extends Component {
                     />
                   ))}
                 </div>
-                {/* <div
-                  className={`clb-tab-nodata${
-                    !this.state.docArr[0].arr.length &&
-                    !this.state.docArr[1].arr.length &&
-                    !this.state.docArr[2].arr.length
-                      ? ""
-                      : " hide"
-                  }`}
-                >
-                  <div style={{ textAlign: "center" }}>
-                    <img
-                      src={require("../../image/develop.png")}
-                      className="clbt-nodata-icon"
-                      alt="图片"
-                    />
-                    <div className="clbt-nodata-txt">正在开发中…</div>
-                  </div>
-                </div> */}
               </TabPane>
+              {/* 云课堂 */}
               <TabPane key="1">
                 <TitleIconMore
                   title="热门视频"
                   titleBoxBool={!!courseArr.length}
                   moreBool={true}
-                  moreFn={this.hotVideo}
+                  moreFn={this.videoScreenFn}
+                  route="/cloudClassroom/videoScreen"
                   titleBoxStyle={{
                     marginTop: 64,
                     marginBottom: 13,
@@ -457,7 +419,8 @@ class CloudClassroom extends Component {
                   title="专题视频"
                   titleBoxBool={!!subjectArr.length}
                   moreBool={true}
-                  moreFn={this.subjectVideo}
+                  moreFn={this.videoScreenFn}
+                  route="/cloudClassroom/subjectVideoScreen"
                   titleBoxStyle={{
                     marginTop: 64,
                     marginBottom: 13,
@@ -483,16 +446,13 @@ class CloudClassroom extends Component {
                   </div>
                 </div>
               </TabPane>
+              {/* 云图书 */}
               <TabPane key="2">
                 <div className="clb-tab-nodata">
-                  <div style={{ textAlign: "center" }}>
-                    <img
-                      src={require("../../image/develop.png")}
-                      className="clbt-nodata-icon"
-                      alt="图片"
-                    />
-                    <div className="clbt-nodata-txt">正在开发中…</div>
-                  </div>
+                  <VideoNodataComponent
+                    img={require("../../image/develop.png")}
+                    txt="正在开发中…"
+                  />
                 </div>
               </TabPane>
             </Tabs>

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
-import { message } from "antd";
+import { message, Spin } from "antd";
 import HomeNav from "../home/HomeNav";
 import {
   SubjectVideo,
@@ -212,8 +212,8 @@ export default class VideoScreen extends Component {
               fn={this.screenFn}
             />
           </div>
-          {/* 二级筛选 */}
           <div className="vsc-main-bottom">
+            {/* 二级筛选 */}
             <div className="vsc-main-bottom-screen">
               <SecondScreenComponent
                 arr={secondScreenArr}
@@ -221,18 +221,12 @@ export default class VideoScreen extends Component {
               />
             </div>
             <div className="vscm-bottom-content">
+              {/* 视频列表 */}
               <div
                 className={`vscm-bottom-content-data ${
                   emptyBool ? " hide" : ""
                 }`}
               >
-                {/* <VideoListComponent
-                  arr={videoList}
-                  pageSize={pageSize}
-                  total={total}
-                  fn={this.clicksFn}
-                  paginationChange={this.paginationChange}
-                /> */}
                 <SubjectVideo
                   arr={videoList}
                   pageSize={pageSize}
@@ -242,6 +236,17 @@ export default class VideoScreen extends Component {
                   paginationChange={this.paginationChange}
                 />
               </div>
+              {/* 加载 */}
+              <div
+                className={`vscm-bottom-content-spin ${
+                  videoList.length || (!videoList.length && emptyBool)
+                    ? " hide"
+                    : ""
+                }`}
+              >
+                <Spin tip="Loading..." />
+              </div>
+              {/* 暂无数据 */}
               <div
                 className={`vscm-bottom-content-nodata ${
                   emptyBool ? "" : " hide"

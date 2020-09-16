@@ -307,7 +307,8 @@ const TitleIconMore = props => {
     moreTxt,
     moreBool,
     moreStyle,
-    moreFn
+    moreFn,
+    route
   } = props;
   return (
     <div
@@ -331,7 +332,7 @@ const TitleIconMore = props => {
         </span>
       </div>
       <div
-        onClick={moreFn}
+        onClick={() => moreFn(route)}
         className={`ti-more-style-right ${moreBool ? "" : " hide"}`}
         style={{ ...moreStyle }}
       >
