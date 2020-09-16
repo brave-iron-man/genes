@@ -104,7 +104,7 @@ class RandomForest extends Component {
         },
         {
           name: "ASV_OTU",
-          value: "ASV_OTU"
+          value: "otu"
         }
       ],
       plainOptions: [],
@@ -149,7 +149,7 @@ class RandomForest extends Component {
       treat: "",
       resultArr: [],
       activeKey: "1",
-      level: "ASV_OTU",
+      level: "otu",
       TopN: 20,
       group: false,
       // group: "F",
@@ -932,7 +932,7 @@ class RandomForest extends Component {
     let obj = params.scale
       ? {}
       : {
-          level: "ASV_OTU",
+          level: "otu",
           TopN: 20,
           group: false,
           // group: "F",
