@@ -148,7 +148,8 @@ class ClassificationAnalysis extends Component {
       plot_data_backup: [],
       isFold: false,
       max_length: 0,
-      legend_max_length: 0
+      legend_max_length: 0,
+      delGroup: ""
     };
     this.timeOut = null;
   }
@@ -602,7 +603,9 @@ class ClassificationAnalysis extends Component {
       }
     });
     const eventsArrReverse = [...eventsArr];
-    d3.select(".charts").select("svg").remove();
+    d3.select(".charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -629,9 +632,8 @@ class ClassificationAnalysis extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.right - margin.left) / 2 +
+          margin.left} ${margin.top / 2})`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -646,9 +648,11 @@ class ClassificationAnalysis extends Component {
       .attr("class", "y-title-text")
       .attr(
         "transform",
-        `translate(${margin.left / 2 - 10}, ${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(${margin.left / 2 - 10}, ${(height -
+          margin.top -
+          margin.bottom) /
+          2 +
+          margin.top}) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
@@ -663,9 +667,8 @@ class ClassificationAnalysis extends Component {
       .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
-          height - 30
-        })`
+        `translate(${(width - margin.right - margin.left) / 2 +
+          margin.left} ${height - 30})`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -679,8 +682,12 @@ class ClassificationAnalysis extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
-    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
+    d3.select(".xaxis-container")
+      .select("path")
+      .attr("stroke", "#999999");
+    d3.select(".xaxis-container")
+      .selectAll("line")
+      .attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -752,7 +759,7 @@ class ClassificationAnalysis extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
-        .on("mousemove", function () {
+        .on("mousemove", function() {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -852,7 +859,9 @@ class ClassificationAnalysis extends Component {
     });
     let legend = d3.select(".legend-container");
 
-    d3.select(".legend-container").selectAll("g").remove();
+    d3.select(".legend-container")
+      .selectAll("g")
+      .remove();
 
     if (legend_pos !== "bottom") {
       d3.select(".legend-container").attr(
@@ -943,12 +952,14 @@ class ClassificationAnalysis extends Component {
 
         this.timeOut = setTimeout(() => {
           legend_items
-            .on("mouseover", function (e) {
+            .on("mouseover", function(e) {
               const arr = [...samples],
                 arr_backup = [...samples],
                 id = d3.select(this).attr("id");
               arr.splice(arr.indexOf(id), 1);
-              d3.select(this).select("text").attr("font-weight", "bold");
+              d3.select(this)
+                .select("text")
+                .attr("font-weight", "bold");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -962,9 +973,11 @@ class ClassificationAnalysis extends Component {
                   .attr("fill-opacity", 0);
               }
             })
-            .on("mouseout", function () {
+            .on("mouseout", function() {
               const arr = [...samples];
-              d3.select(this).select("text").attr("font-weight", "normal");
+              d3.select(this)
+                .select("text")
+                .attr("font-weight", "normal");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -1412,6 +1425,17 @@ class ClassificationAnalysis extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.sequence(params);
+  };
+
   render() {
     const {
       classificationLevelOption,
@@ -1431,7 +1455,8 @@ class ClassificationAnalysis extends Component {
       recordValue,
       renameVisible,
       renameArr,
-      updateing
+      updateing,
+      delGroup
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1463,6 +1488,7 @@ class ClassificationAnalysis extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      delGroup,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -1558,7 +1584,8 @@ class ClassificationAnalysis extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <SelectAnalysisComponent

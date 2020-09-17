@@ -237,21 +237,28 @@ export default class AnalysisSetComponent extends PureComponent {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          message.success("删除成功！");
-          if (planValue === tname) {
-            planValue = Object.keys(planOrigin[0])[0];
-            groupArr = groupTranform(planOrigin[0]);
-          }
-          planOrigin = planOrigin.filter(
-            (item, i) => Object.keys(item)[0] !== tname
+          message.success(
+            `该分组方案已进行过${data.del_record_count}项分析，删除该分组方案将删除所有相关分析记录数据！`
           );
-          planArr.splice(index, 1);
-          this.setState({
-            planArr,
-            planValue,
-            groupArr,
-            planOrigin
+          this.props.delGroupFn && this.props.delGroupFn(tname);
+          this.groupDetail("create", {
+            project_id: this.props.project_id
           });
+          this.treatLink();
+          // if (planValue === tname) {
+          //   planValue = Object.keys(planOrigin[0])[0];
+          //   groupArr = groupTranform(planOrigin[0]);
+          // }
+          // planOrigin = planOrigin.filter(
+          //   (item, i) => Object.keys(item)[0] !== tname
+          // );
+          // planArr.splice(index, 1);
+          // this.setState({
+          //   planArr,
+          //   planValue,
+          //   groupArr,
+          //   planOrigin
+          // });
         } else {
           message.error(data.message);
         }

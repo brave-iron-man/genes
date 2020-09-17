@@ -249,7 +249,8 @@ class HeatMapComponent extends Component {
       updateing: false,
       max_length: 0,
       group_max_length: 0,
-      max_x_length: 0
+      max_x_length: 0,
+      delGroup: ""
     };
     this.timer = null;
   }
@@ -1862,9 +1863,20 @@ class HeatMapComponent extends Component {
     storageRequest(params);
   };
 
-  /*
-  
-  */
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    this.setState(
+      {
+        delGroup: value
+      },
+      () => {
+        this.sequence(params);
+      }
+    );
+  };
 
   render() {
     const {
@@ -1888,7 +1900,8 @@ class HeatMapComponent extends Component {
       renameVisible,
       renameArr,
       updateing,
-      legendSet
+      legendSet,
+      delGroup
     } = this.state;
 
     return (
@@ -1921,6 +1934,7 @@ class HeatMapComponent extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      delGroup,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -2015,7 +2029,8 @@ class HeatMapComponent extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <SelectAnalysisComponent

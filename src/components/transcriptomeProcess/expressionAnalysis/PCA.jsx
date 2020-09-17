@@ -3406,6 +3406,7 @@ class PCA extends Component {
                         chapter: delChapter,
                         long_chapter,
                         recordValue,
+                        delHide: true,
                         createPlan: this.createPlan,
                         project_id: this.project_id,
                         saveAnalysisSet: this.saveAnalysisSet

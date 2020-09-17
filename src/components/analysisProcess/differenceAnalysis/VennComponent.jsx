@@ -263,7 +263,8 @@ class FlowerComponent extends Component {
       activeKey: "1",
       treat: "",
       resultArr: [],
-      isFoldL: false
+      isFoldL: false,
+      delGroup: ""
     };
 
     this.project_id =
@@ -1390,6 +1391,17 @@ class FlowerComponent extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.vennPlot(params, "exist");
+  };
+
   render() {
     const {
       tableTitle,
@@ -1414,7 +1426,8 @@ class FlowerComponent extends Component {
       selectArr,
       downloadOptions,
       runBool,
-      freq
+      freq,
+      delGroup
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1453,6 +1466,7 @@ class FlowerComponent extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        delGroup,
                         refresh: true,
                         long_chapter: long_chapter,
                         chapter: chapter,
@@ -1557,7 +1571,8 @@ class FlowerComponent extends Component {
                         long_chapter: long_chapter,
                         project_id: this.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <InputAddonComponent

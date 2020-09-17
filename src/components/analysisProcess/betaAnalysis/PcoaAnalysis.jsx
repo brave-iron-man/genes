@@ -385,7 +385,8 @@ class PcoaAnalysis extends Component {
       method: "bray_curtis",
       c_level: "0.95",
       isFold: false,
-      isTree: true
+      isTree: true,
+      delGroup: ""
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -2320,6 +2321,17 @@ class PcoaAnalysis extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.pcoaPlot(params, "exist");
+  };
+
   render() {
     const {
       chartSet,
@@ -2352,7 +2364,8 @@ class PcoaAnalysis extends Component {
       iconSelectedArr,
       runBool,
       isTree,
-      xls_url
+      xls_url,
+      delGroup
     } = this.state;
     const menu = (
       <Menu>
@@ -2428,6 +2441,7 @@ class PcoaAnalysis extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        delGroup,
                         qzv: true,
                         qzvClick: this.qzvClick,
                         long_chapter: long_chapter,
@@ -2552,7 +2566,8 @@ class PcoaAnalysis extends Component {
                         long_chapter: long_chapter,
                         project_id: this.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <div style={{ marginTop: 15 }}>

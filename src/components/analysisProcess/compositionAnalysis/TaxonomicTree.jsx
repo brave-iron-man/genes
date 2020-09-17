@@ -149,7 +149,8 @@ class TaxonomicTree extends Component {
       newPlan: true,
       activeKey: "1",
       treat: "",
-      resultArr: []
+      resultArr: [],
+      delGroup: ""
     };
 
     this.project_id =
@@ -667,6 +668,17 @@ class TaxonomicTree extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.taxaRecord(params);
+  };
+
   render() {
     const {
       reSet,
@@ -688,7 +700,8 @@ class TaxonomicTree extends Component {
       legendSet,
       img_data,
       runBool,
-      updateBool
+      updateBool,
+      delGroup
     } = this.state;
     return (
       <div className="analysis-container">
@@ -730,6 +743,7 @@ class TaxonomicTree extends Component {
                   <div style={{ position: "relative", height: "100%" }}>
                     <AnalysisRecordComponent
                       {...{
+                        delGroup,
                         refresh: true,
                         spinTime: 1000,
                         long_chapter: long_chapter,
@@ -828,7 +842,8 @@ class TaxonomicTree extends Component {
                         long_chapter: long_chapter,
                         project_id: this.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <div style={{ marginTop: 15 }}>

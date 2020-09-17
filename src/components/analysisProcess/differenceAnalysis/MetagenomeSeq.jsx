@@ -140,7 +140,8 @@ class MetagenomeSeq extends Component {
       loading: false,
       reSet: false,
       isFold: false,
-      isgrp: true
+      isgrp: true,
+      delGroup: ""
     };
   }
 
@@ -621,6 +622,22 @@ class MetagenomeSeq extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    this.setState(
+      {
+        delGroup: value,
+        isgrp: true
+      },
+      () => {
+        this.sequence(params);
+      }
+    );
+  };
+
   render() {
     const {
       chartSet,
@@ -641,7 +658,8 @@ class MetagenomeSeq extends Component {
       dataSource,
       columns,
       loading,
-      plainOptions
+      plainOptions,
+      delGroup
     } = this.state;
 
     return (
@@ -674,6 +692,7 @@ class MetagenomeSeq extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      delGroup,
                       refresh: true,
                       spinTime: 1000,
                       long_chapter: long_chapter,
@@ -769,7 +788,8 @@ class MetagenomeSeq extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <SelectAnalysisComponent

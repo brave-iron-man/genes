@@ -183,7 +183,8 @@ class Hclust extends Component {
       dm: "bray_curtis",
       method: "average",
       taxa: "genus",
-      isTree: true
+      isTree: true,
+      delGroup: ""
     };
 
     this.project_id =
@@ -714,6 +715,18 @@ class Hclust extends Component {
     };
     storageRequest(params);
   };
+
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.hclustRecord(params);
+  };
+
   render() {
     const {
       recordValue,
@@ -734,7 +747,8 @@ class Hclust extends Component {
       img_data,
       runBool,
       updateBool,
-      isTree
+      isTree,
+      delGroup
     } = this.state;
 
     return (
@@ -777,6 +791,7 @@ class Hclust extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        delGroup,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
@@ -889,7 +904,8 @@ class Hclust extends Component {
                         long_chapter: long_chapter,
                         project_id: this.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <div style={{ marginTop: 15 }}>

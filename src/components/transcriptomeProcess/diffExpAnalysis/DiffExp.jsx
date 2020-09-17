@@ -558,6 +558,7 @@ class DiffExp extends Component {
                         app_type: "trans",
                         newPlan: newPlan,
                         chapter: chapter,
+                        delHide: true,
                         createPlan: this.createPlan,
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,

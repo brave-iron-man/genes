@@ -208,7 +208,8 @@ class SpeciesClassification extends Component {
       ],
       renameArr: [],
       renameVisible: false,
-      downloadUrl: ""
+      downloadUrl: "",
+      delGroup: ""
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -1125,6 +1126,19 @@ class SpeciesClassification extends Component {
     };
     storageRequest(params);
   };
+
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    this.setState({
+      delGroup: value,
+      selected: [true, false]
+    });
+    this.annotatePlot(params, "record");
+  };
+
   render() {
     const {
       columns,
@@ -1148,7 +1162,8 @@ class SpeciesClassification extends Component {
       renameVisible,
       renameArr,
       runBool,
-      downloadUrl
+      downloadUrl,
+      delGroup
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1187,6 +1202,7 @@ class SpeciesClassification extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        delGroup,
                         renameVisible: renameVisible,
                         long_chapter: long_chapter,
                         chapter: chapter,
@@ -1288,7 +1304,8 @@ class SpeciesClassification extends Component {
                         long_chapter: long_chapter,
                         project_id: this.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <div style={{ marginTop: 25 }}>

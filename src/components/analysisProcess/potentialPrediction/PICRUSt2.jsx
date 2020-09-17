@@ -61,6 +61,7 @@ class PICRUSt2 extends Component {
       loading: false,
       updateing: false,
       submitDisable: false,
+      delGroup: "",
       columns: [
         {
           title: "表格名称",
@@ -267,6 +268,17 @@ class PICRUSt2 extends Component {
     });
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.sequence(params);
+  };
+
   render() {
     const {
       database,
@@ -277,7 +289,8 @@ class PICRUSt2 extends Component {
       databaseArr,
       loading,
       updateing,
-      submitDisable
+      submitDisable,
+      delGroup
     } = this.state;
     return (
       <div className="analysis-container">
@@ -300,6 +313,7 @@ class PICRUSt2 extends Component {
                 <div style={{ marginBottom: "15px" }} className="picrust2">
                   <AnalysisRecordComponent
                     {...{
+                      delGroup,
                       refresh: true,
                       spinTime: 1000,
                       long_chapter: long_chapter,
@@ -368,7 +382,8 @@ class PICRUSt2 extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <RadioAnalysisComponent

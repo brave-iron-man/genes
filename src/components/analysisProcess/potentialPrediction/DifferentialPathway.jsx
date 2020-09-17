@@ -142,7 +142,8 @@ class DifferentialPathway extends Component {
       isFold: false,
       submitDisable: false,
       legend_max_length1: 0,
-      legend_max_length2: 0
+      legend_max_length2: 0,
+      delGroup: ""
     };
   }
 
@@ -379,7 +380,9 @@ class DifferentialPathway extends Component {
       });
     } else {
       legendSet[name] = value;
-      d3.select(".legend-group-title").selectAll("text").text(value);
+      d3.select(".legend-group-title")
+        .selectAll("text")
+        .text(value);
       this.setState({
         legendSet: legendSet
       });
@@ -639,7 +642,9 @@ class DifferentialPathway extends Component {
       }
     });
 
-    d3.selectAll(".bar-container").select("svg").remove();
+    d3.selectAll(".bar-container")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".bar-container")
       .append("svg")
@@ -762,9 +767,8 @@ class DifferentialPathway extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -779,9 +783,9 @@ class DifferentialPathway extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -796,9 +800,9 @@ class DifferentialPathway extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
+          2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -1033,10 +1037,9 @@ class DifferentialPathway extends Component {
       .append("g")
       .attr(
         "transform",
-        `translate(0,${
-          (chart_columns.length <= 20 ? chart_columns.length * 15 : 20 * 15) +
-          30
-        })`
+        `translate(0,${(chart_columns.length <= 20
+          ? chart_columns.length * 15
+          : 20 * 15) + 30})`
       );
 
     group_legend_container
@@ -1231,7 +1234,7 @@ class DifferentialPathway extends Component {
 
           const sumArr = [];
           newDataArr.forEach(item => {
-            let sum = item.reduce(function (prev, cur) {
+            let sum = item.reduce(function(prev, cur) {
               return prev + cur;
             }, 0);
             sumArr.push(sum);
@@ -1370,6 +1373,17 @@ class DifferentialPathway extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.sequence(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -1390,7 +1404,8 @@ class DifferentialPathway extends Component {
       loading,
       plainOptions,
       updateing,
-      submitDisable
+      submitDisable,
+      delGroup
     } = this.state;
 
     return (
@@ -1422,6 +1437,7 @@ class DifferentialPathway extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      delGroup,
                       refresh: true,
                       spinTime: 1000,
                       long_chapter: long_chapter,
@@ -1526,7 +1542,8 @@ class DifferentialPathway extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
 

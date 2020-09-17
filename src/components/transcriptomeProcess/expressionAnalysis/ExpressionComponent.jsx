@@ -1989,6 +1989,7 @@ class ExpressionComponent extends Component {
                         chapter,
                         long_chapter,
                         recordValue,
+                        delHide: true,
                         app_type: "trans",
                         createPlan: this.createPlan,
                         project_id: this.project_id,

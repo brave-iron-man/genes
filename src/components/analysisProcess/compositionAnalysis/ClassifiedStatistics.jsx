@@ -209,7 +209,8 @@ class ClassifiedStatistics extends Component {
         "species"
       ],
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+      delGroup: ""
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -1132,6 +1133,17 @@ class ClassifiedStatistics extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    this.setState({
+      delGroup: value,
+      selected: [true, false]
+    });
+    this.taxaStatsPlot(params, "delete");
+  };
   render() {
     const {
       columns,
@@ -1155,7 +1167,8 @@ class ClassifiedStatistics extends Component {
       levelArr,
       renameVisible,
       renameArr,
-      runBool
+      runBool,
+      delGroup
     } = this.state;
 
     return (
@@ -1195,6 +1208,7 @@ class ClassifiedStatistics extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        delGroup,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
@@ -1296,7 +1310,8 @@ class ClassifiedStatistics extends Component {
                         long_chapter: long_chapter,
                         project_id: this.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <div style={{ marginTop: 25 }}>

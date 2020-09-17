@@ -107,14 +107,15 @@ export default class AnalysisSetComponent extends Component {
     }
   }
   componentDidUpdate(prevProps, prevState) {
-    // console.log(prevProps);
-    // console.log(prevState);
-    // console.log(this.props);
-    let { newPlan, recordValue, recordBool } = this.props;
+    let { newPlan, recordValue, recordBool, delGroup } = this.props;
     // if (newPlan !== prevProps.newPlan) {
     //   this.recordList("create");
     // } else
-    if (!recordBool && prevProps.recordValue !== recordValue) {
+    if (!recordBool && delGroup && prevProps.delGroup !== delGroup) {
+      console.log(11);
+      this.recordList("delete");
+    } else if (!recordBool && prevProps.recordValue !== recordValue) {
+      console.log(22);
       this.recordList("record");
     }
   }
@@ -128,16 +129,20 @@ export default class AnalysisSetComponent extends Component {
       long_chapter: this.props.long_chapter
     }).then(res => {
       let params = {};
-      if (type !== "origin") {
-        params = {
-          recordValue: this.props.recordValue
-        };
+      if (res.data.code === 2000) {
+        if (type !== "origin") {
+          params = {
+            recordValue: type === "delete" ? "origin" : this.props.recordValue
+          };
+        }
+        this.setState({
+          ...params,
+          recordArr: ["origin", ...res.data.record]
+          // newPlan: this.props.newPlan
+        });
+      } else {
+        message.error(res.data.message);
       }
-      this.setState({
-        ...params,
-        recordArr: ["origin", ...res.data.record]
-        // newPlan: this.props.newPlan
-      });
     });
   };
 
@@ -150,7 +155,7 @@ export default class AnalysisSetComponent extends Component {
       long_chapter: this.props.long_chapter
     }).then(res => {
       if (res && res.data.code === 2000) {
-        this.props.recordSelect("origin", "origin");
+        this.props.recordSelect("origin");
         message.success(res.data.message);
       } else {
         message.error(res.data.message);

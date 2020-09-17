@@ -148,6 +148,7 @@ class SequentialDenoising extends Component {
       resultArr: [],
       runBool: false,
       isFold: false,
+      delGroup: "",
 
       chartSet: {
         ...chartSet
@@ -180,7 +181,7 @@ class SequentialDenoising extends Component {
   // 绘图方法
   highchartsFn = index => {
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -257,7 +258,7 @@ class SequentialDenoising extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function () {
+          formatter: function() {
             return this.value;
           }
         },
@@ -269,7 +270,7 @@ class SequentialDenoising extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function () {
+        formatter: function() {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -881,25 +882,6 @@ class SequentialDenoising extends Component {
         handleFetchPostJson,
         message
       );
-      // const xml = new XMLSerializer().serializeToString(svg);
-      // handleFetchPostJson("transformer/svg", {
-      //   source: xml,
-      //   prefix: "序列长度分布",
-      //   type: type,
-      //   size: [width, height]
-      // })
-      //   .then(res => {
-      //     if (res.data.errMsg === "ok") {
-      //       window.location.href = res.data.file_url;
-      //     } else {
-      //       message.error("下载失败！");
-      //     }
-      //   })
-      //   .catch(err => {
-      //     message.error("下载失败！");
-      //   });
-      // const prefix = downloadType[type].filename;
-      // this.chartInstance.exportChart(downloadType[type]);
     }
   };
   // 新建分组方案回调
@@ -971,6 +953,20 @@ class SequentialDenoising extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    this.setState({
+      delGroup: value,
+      // activeKey: "2",
+      // recordValue: "origin",
+      selected: [true, false]
+    });
+    this.sequence(params, "delete");
+  };
+
   render() {
     const {
       columns,
@@ -990,9 +986,9 @@ class SequentialDenoising extends Component {
       process,
       resultArr,
       activeKey,
-      runBool
+      runBool,
+      delGroup
     } = this.state;
-
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -1039,6 +1035,7 @@ class SequentialDenoising extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        delGroup,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
@@ -1123,7 +1120,8 @@ class SequentialDenoising extends Component {
                         long_chapter: long_chapter,
                         project_id: this.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <RadioWordwrap

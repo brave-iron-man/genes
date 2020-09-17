@@ -381,7 +381,8 @@ class PcoaAnalysis extends Component {
       stressValue: "",
       centerTab: "firstTab",
       isFold: false,
-      isTree: true
+      isTree: true,
+      delGroup: ""
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -2328,6 +2329,18 @@ class PcoaAnalysis extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    
+    this.setState({
+      delGroup: value
+    });
+    this.nmdsPlot(params, "exist");
+  };
+
   render() {
     const {
       chartSet,
@@ -2363,7 +2376,8 @@ class PcoaAnalysis extends Component {
       centerTab,
       runBool,
       isTree,
-      xls_url
+      xls_url,
+      delGroup
     } = this.state;
     const menu = (
       <Menu>
@@ -2450,6 +2464,7 @@ class PcoaAnalysis extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        delGroup,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
@@ -2575,7 +2590,8 @@ class PcoaAnalysis extends Component {
                         long_chapter: long_chapter,
                         project_id: this.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <div style={{ marginTop: 15 }}>

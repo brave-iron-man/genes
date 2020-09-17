@@ -196,7 +196,8 @@ class AlphaIndex extends Component {
       loading: false,
       updateing: false,
       drawing: false,
-      isFold: false
+      isFold: false,
+      delGroup: ""
     };
   }
 
@@ -739,6 +740,17 @@ class AlphaIndex extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.sequence(params);
+  };
+
   render() {
     const {
       checkGroup,
@@ -761,7 +773,8 @@ class AlphaIndex extends Component {
       plainOptions,
       updateing,
       drawing,
-      table_title
+      table_title,
+      delGroup
     } = this.state;
 
     const menu = (
@@ -833,6 +846,7 @@ class AlphaIndex extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      delGroup,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -946,7 +960,8 @@ class AlphaIndex extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <div className="element-detail">

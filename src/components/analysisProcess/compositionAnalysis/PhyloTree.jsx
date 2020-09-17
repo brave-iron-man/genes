@@ -261,7 +261,8 @@ class PhyloTree extends Component {
       newPlan: true,
       activeKey: "1",
       treat: "",
-      resultArr: []
+      resultArr: [],
+      delGroup: ""
     };
 
     this.project_id =
@@ -1134,6 +1135,16 @@ class PhyloTree extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.phytreeRecord(params);
+  };
   render() {
     const {
       reSet,
@@ -1165,7 +1176,8 @@ class PhyloTree extends Component {
       tre_url,
       markerNameArr,
       runBool,
-      updateBool
+      updateBool,
+      delGroup
     } = this.state;
     const menu = (
       <Menu>
@@ -1242,6 +1254,7 @@ class PhyloTree extends Component {
                   <div style={{ marginBottom: 20 }}>
                     <AnalysisRecordComponent
                       {...{
+                        delGroup,
                         refresh: true,
                         spinTime: 1000,
                         long_chapter: long_chapter,
@@ -1426,7 +1439,8 @@ class PhyloTree extends Component {
                         long_chapter: long_chapter,
                         project_id: this.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <div>合并进化枝</div>

@@ -129,7 +129,8 @@ class DifferenceAnalysis extends Component {
       reSet: false,
       updateing: false,
       isFold: false,
-      isTree: true
+      isTree: true,
+      delGroup: ""
     };
   }
 
@@ -1111,6 +1112,17 @@ class DifferenceAnalysis extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.sequence(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -1129,7 +1141,8 @@ class DifferenceAnalysis extends Component {
       columns,
       loading,
       plainOptions,
-      updateing
+      updateing,
+      delGroup
     } = this.state;
 
     return (
@@ -1162,6 +1175,7 @@ class DifferenceAnalysis extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      delGroup,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -1252,7 +1266,8 @@ class DifferenceAnalysis extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
 

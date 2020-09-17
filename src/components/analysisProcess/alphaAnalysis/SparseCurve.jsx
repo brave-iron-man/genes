@@ -123,7 +123,8 @@ class SparseCurve extends Component {
       renameVisible: false,
       updateing: false,
       isFold: false,
-      legend_max_length: 0
+      legend_max_length: 0,
+      delGroup: ""
     };
   }
 
@@ -380,7 +381,9 @@ class SparseCurve extends Component {
       }
     });
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -443,9 +446,8 @@ class SparseCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -460,9 +462,9 @@ class SparseCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -477,9 +479,9 @@ class SparseCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
+          2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -491,19 +493,19 @@ class SparseCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function (d) {
+      .x(function(d) {
         return xScale(d.x);
       })
-      .y(function (d) {
+      .y(function(d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function (d) {
+      .x(function(d) {
         return xScale(d.x);
       })
-      .y(function (d) {
+      .y(function(d) {
         return yScale(d.y);
       });
     // .curve(d3.curveCatmullRom.alpha(0.5));
@@ -575,13 +577,17 @@ class SparseCurve extends Component {
         .attr("index", i)
         .attr("fill", color[i])
         .attr("stroke", color[i])
-        .on("click", function (e) {
+        .on("click", function(e) {
           const index = parseInt(d3.select(this).attr("index"));
           if (d3.select(this).attr("isClick") === "true") {
-            d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
+            d3.select(this)
+              .attr("isClick", "false")
+              .attr("fill", "#ffffff");
             d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
           } else {
-            d3.select(this).attr("isClick", "true").attr("fill", color[index]);
+            d3.select(this)
+              .attr("isClick", "true")
+              .attr("fill", color[index]);
             d3.selectAll(`.line-detail${index}`).attr("visibility", "visible");
           }
         });
@@ -598,10 +604,12 @@ class SparseCurve extends Component {
           .attr("isClick", "true")
           .attr("fill", color[i])
           .attr("stroke", color[i])
-          .on("click", function (e) {
+          .on("click", function(e) {
             const index = parseInt(d3.select(this).attr("index"));
             if (d3.select(this).attr("isClick") === "true") {
-              d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
+              d3.select(this)
+                .attr("isClick", "false")
+                .attr("fill", "#ffffff");
               d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
             } else {
               d3.select(this)
@@ -1100,6 +1108,17 @@ class SparseCurve extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.sequence(params);
+  };
+
   render() {
     const {
       chartSet,
@@ -1112,7 +1131,8 @@ class SparseCurve extends Component {
       recordValue,
       renameVisible,
       renameArr,
-      updateing
+      updateing,
+      delGroup
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1144,6 +1164,7 @@ class SparseCurve extends Component {
                 <div style={{ marginBottom: "15px" }}>
                   <AnalysisRecordComponent
                     {...{
+                      delGroup,
                       long_chapter: long_chapter,
                       chapter: chapter,
                       newPlan: newPlan,
@@ -1194,7 +1215,8 @@ class SparseCurve extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                     <SelectAnalysisComponent

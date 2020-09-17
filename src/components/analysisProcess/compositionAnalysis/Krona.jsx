@@ -32,7 +32,8 @@ class Krona extends Component {
       resultArr: [],
       renameArr: [],
       renameVisible: false,
-      updateing: false
+      updateing: false,
+      delGroup: ""
     };
   }
 
@@ -138,6 +139,18 @@ class Krona extends Component {
     }));
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id
+    };
+
+    this.setState({
+      delGroup: value
+    });
+    this.sequence(params);
+  };
+
   render() {
     const {
       html_file,
@@ -145,7 +158,8 @@ class Krona extends Component {
       recordValue,
       renameVisible,
       renameArr,
-      updateing
+      updateing,
+      delGroup
     } = this.state;
 
     return (
@@ -163,6 +177,7 @@ class Krona extends Component {
             >
               <AnalysisRecordComponent
                 {...{
+                  delGroup,
                   long_chapter: long_chapter,
                   chapter: chapter,
                   newPlan: newPlan,
@@ -216,7 +231,8 @@ class Krona extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
+                        delGroupFn: this.delGroupFn
                       }}
                     />
                   </div>
