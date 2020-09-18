@@ -606,6 +606,8 @@ class MetagenomeSeq extends Component {
             res.data.rnumber === null ? "origin" : res.data.rnumber
           }`
         );
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
         message.error(res.data.message);
       }

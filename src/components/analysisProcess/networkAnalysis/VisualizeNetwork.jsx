@@ -397,6 +397,8 @@ class VisualizeNetwork extends Component {
     handleFetchPostJson("imdiv/network_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success("绘制成功，稍后手动刷新！");
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
         message.error(res.data.message);
       }

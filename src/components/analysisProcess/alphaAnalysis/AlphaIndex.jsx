@@ -713,15 +713,14 @@ class AlphaIndex extends Component {
     handleFetchPostJson("imdiv/index_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success("绘制成功！");
-        this.setState({
-          drawing: false
-        });
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
-        this.setState({
-          drawing: false
-        });
         message.error(res.data.message);
       }
+      this.setState({
+        drawing: false
+      });
     });
   };
 

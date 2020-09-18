@@ -562,6 +562,8 @@ class TaxonomicTree extends Component {
             };
           }
           this.taxaRecord(obj, "update");
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }

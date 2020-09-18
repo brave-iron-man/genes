@@ -1156,9 +1156,9 @@ class DifferentialPathway extends Component {
       message.warn("物种数目不能为空");
       return;
     }
-    // this.setState({
-    //   updateing: true
-    // });
+    this.setState({
+      updateing: true
+    });
 
     handleFetchPostJson("imdiv/path2taxa/", {
       project_id: this.state.project_id,
@@ -1186,11 +1186,11 @@ class DifferentialPathway extends Component {
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
-        // this.setState({
-        //   updateing: false
-        // });
         message.error(res.data.message);
       }
+      this.setState({
+        updateing: false
+      });
     });
   };
 
