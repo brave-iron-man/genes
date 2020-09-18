@@ -241,7 +241,7 @@ export default class AnalysisSetComponent extends PureComponent {
             `该分组方案已进行过${data.del_record_count}项分析，删除该分组方案将删除所有相关分析记录数据！`
           );
           this.props.delGroupFn && this.props.delGroupFn(tname);
-          this.groupDetail("create", {
+          this.groupDetail("origin", {
             project_id: this.props.project_id
           });
           this.treatLink();
