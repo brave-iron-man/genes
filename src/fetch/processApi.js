@@ -85,6 +85,8 @@ export default {
   inner_project: "micdiv/inner_project/", // 用户单个内部项目信息获取
   del_treat: "imdiv/del_treat/", // 删除treat
   shared_project: "imdiv/shared_project/", // 用户获取单个分享项目信息
+  record_count: "imdiv/record_count/", // 统计分组分析个数
+
   /*
 
 

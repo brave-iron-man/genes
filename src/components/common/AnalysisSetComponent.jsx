@@ -1,5 +1,5 @@
 import React, { PureComponent } from "react";
-import { Select, Popover, message, Icon, Tooltip } from "antd";
+import { Select, Popover, message, Icon, Tooltip, Modal } from "antd";
 import { IconFont } from "./IconFontComponent";
 import NewGroup from "./NewGroup";
 import processApi from "../../fetch/processApi";
@@ -35,7 +35,10 @@ export default class AnalysisSetComponent extends PureComponent {
       planOrigin: [],
       groupArr: [],
       recordValue: "origin",
-      newPlan: true
+      newPlan: true,
+      groupVisible: false,
+      recordCount: 0,
+      tname: ""
     };
   }
 
@@ -228,43 +231,73 @@ export default class AnalysisSetComponent extends PureComponent {
   };
 
   // 删除分组
-  delGroup = (tname, bool, index) => {
+  delGroup = type => {
+    // if (bool) return;
+    let { groupArr, planValue, planArr, planOrigin, tname } = this.state;
+    if (type === "ok") {
+      handleFetchPostJson(processApi.del_treat, {
+        project_id: this.props.project_id,
+        tname
+      })
+        .then(({ data }) => {
+          if (data.code === 2000) {
+            message.success("删除成功！");
+            // message.success(
+            //   `该分组方案已进行过${data.del_record_count}项分析，删除该分组方案将删除所有相关分析记录数据！`
+            // );
+            this.props.delGroupFn && this.props.delGroupFn(tname);
+            this.groupDetail("origin", {
+              project_id: this.props.project_id
+            });
+            this.treatLink();
+            // if (planValue === tname) {
+            //   planValue = Object.keys(planOrigin[0])[0];
+            //   groupArr = groupTranform(planOrigin[0]);
+            // }
+            // planOrigin = planOrigin.filter(
+            //   (item, i) => Object.keys(item)[0] !== tname
+            // );
+            // planArr.splice(index, 1);
+            // this.setState({
+            //   planArr,
+            //   planValue,
+            //   groupArr,
+            //   planOrigin
+            // });
+          } else {
+            message.error(data.message);
+          }
+        })
+        .catch(err => {});
+    }
+    this.setState({
+      groupVisible: false
+    });
+  };
+
+  // 统计分组数量
+  statisticsGroup = (tname, bool, index) => {
     if (bool) return;
-    let { groupArr, planValue, planArr, planOrigin } = this.state;
-    handleFetchPostJson(processApi.del_treat, {
+    this.setState({
+      tname
+    });
+    handleFetchPostJson(processApi.record_count, {
       project_id: this.props.project_id,
       tname
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          message.success(
-            `该分组方案已进行过${data.del_record_count}项分析，删除该分组方案将删除所有相关分析记录数据！`
-          );
-          this.props.delGroupFn && this.props.delGroupFn(tname);
-          this.groupDetail("origin", {
-            project_id: this.props.project_id
+          this.setState({
+            groupVisible: true,
+            recordCount: data.del_record_count
           });
-          this.treatLink();
-          // if (planValue === tname) {
-          //   planValue = Object.keys(planOrigin[0])[0];
-          //   groupArr = groupTranform(planOrigin[0]);
-          // }
-          // planOrigin = planOrigin.filter(
-          //   (item, i) => Object.keys(item)[0] !== tname
-          // );
-          // planArr.splice(index, 1);
-          // this.setState({
-          //   planArr,
-          //   planValue,
-          //   groupArr,
-          //   planOrigin
-          // });
         } else {
           message.error(data.message);
         }
       })
       .catch(err => {});
   };
+
   render() {
     let {
       link,
@@ -272,7 +305,9 @@ export default class AnalysisSetComponent extends PureComponent {
       planArr,
       planValue,
       visible,
-      planOrigin
+      planOrigin,
+      groupVisible,
+      recordCount
     } = this.state;
     const { delHide } = this.props;
     return (
@@ -301,11 +336,16 @@ export default class AnalysisSetComponent extends PureComponent {
                         className={`ascsc-select-del${delHide ? " hide" : ""}`}
                         onClick={e => {
                           e.stopPropagation();
-                          this.delGroup(
+                          this.statisticsGroup(
                             value,
                             index === planArr.length - 1,
                             index
                           );
+                          // this.delGroup(
+                          // value,
+                          // index === planArr.length - 1,
+                          // index
+                          // );
                         }}
                         style={{
                           cursor: "pointer",
@@ -433,6 +473,18 @@ export default class AnalysisSetComponent extends PureComponent {
         ) : (
           ""
         )}
+        <Modal
+          title="删除分组"
+          cancelText="取消"
+          okText="确认"
+          visible={groupVisible}
+          onOk={() => this.delGroup("ok")}
+          onCancel={() => this.delGroup("cancel")}
+        >
+          {recordCount
+            ? `该分组方案已进行过${recordCount}项分析，删除该分组方案将删除所有相关分析记录数据！`
+            : `该分组方案已进行过${recordCount}项分析！`}
+        </Modal>
       </div>
     );
   }
