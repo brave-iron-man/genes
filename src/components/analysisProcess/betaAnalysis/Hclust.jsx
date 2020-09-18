@@ -443,7 +443,7 @@ class Hclust extends Component {
         }
       });
     });
-    if (arr.length <= 1 || smap.length < 3) {
+    if (arr.length <= 1 || (arr.length >= 2 && smap.length < 3)) {
       message.warn("分组不能少于两个且总样品数不能少于3个！");
       return;
     }

@@ -112,10 +112,8 @@ export default class AnalysisSetComponent extends Component {
     //   this.recordList("create");
     // } else
     if (!recordBool && delGroup && prevProps.delGroup !== delGroup) {
-      console.log(11);
       this.recordList("delete");
     } else if (!recordBool && prevProps.recordValue !== recordValue) {
-      console.log(22);
       this.recordList("record");
     }
   }
