@@ -2625,6 +2625,8 @@ class PcoaAnalysis extends Component {
             "exist"
           );
           message.success(`分析成功！记录号为：${res.data.rnumber}`);
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }
@@ -2700,7 +2702,7 @@ class PcoaAnalysis extends Component {
               // symbolRadius,
               // selectLeftSizeArr,
               selectLeftArr,
-              loading: false,
+              // loading: false,
               reSet: true,
               checkedArr,
               axisType: "PC1_PC2",
@@ -2770,12 +2772,14 @@ class PcoaAnalysis extends Component {
               }
             }
           );
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
-          this.setState({
-            loading: false
-          });
         }
+        this.setState({
+          loading: false
+        });
       })
       .catch(err => {
         message.error("获取数据失败！");

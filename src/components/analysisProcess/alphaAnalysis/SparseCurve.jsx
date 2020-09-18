@@ -901,19 +901,21 @@ class SparseCurve extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber,
-          updateing: false
+          recordValue: res.data.rnumber
+          // updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
-        this.setState({
-          updateing: false
-        });
         message.error(res.data.message);
       }
+      this.setState({
+        updateing: false
+      });
     });
   };
 
@@ -1011,6 +1013,8 @@ class SparseCurve extends Component {
             }
           );
         }
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
         message.error(res.data.message);
       }

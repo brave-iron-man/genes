@@ -458,7 +458,9 @@ class MetabolicPathway extends Component {
 
     const color = valueArr[chartSet.color_name];
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
 
     const svg = d3
       .select(".charts")
@@ -489,9 +491,8 @@ class MetabolicPathway extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${
-          margin.top / 2
-        })`
+        `translate(${(width + margin.left - margin.right) / 2},${margin.top /
+          2})`
       )
       .append("text")
       .attr("class", "main-title-text")
@@ -506,9 +507,8 @@ class MetabolicPathway extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${
-          height - margin.bottom / 2
-        })`
+        `translate(${(width + margin.left - margin.right) / 2},${height -
+          margin.bottom / 2})`
       )
       .append("text")
       .attr("class", "xAxis-title-text")
@@ -575,9 +575,9 @@ class MetabolicPathway extends Component {
       .attr("class", "xaxis-conatiner")
       .attr(
         "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${
-          margin.top + rect_height + 5
-        })`
+        `translate(${margin.left + maxLength * maxLength_num},${margin.top +
+          rect_height +
+          5})`
       )
       .selectAll("xaxis-text")
       .data(scale_arr)
@@ -601,9 +601,8 @@ class MetabolicPathway extends Component {
       .attr("class", "xaxis-scale-container")
       .attr(
         "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${
-          margin.top + rect_height
-        })`
+        `translate(${margin.left + maxLength * maxLength_num},${margin.top +
+          rect_height})`
       )
       .selectAll("xaxis-scale")
       .data(scale_arr)
@@ -800,7 +799,7 @@ class MetabolicPathway extends Component {
         return color[d.colorIndex];
       })
       .style("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -817,7 +816,7 @@ class MetabolicPathway extends Component {
         d3.select(".data-tips1").text(e.name);
         d3.select(".value-tips1").text(e.value);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         d3.select(".tips-content1").style("display", "none");
       })
       .transition()
@@ -889,19 +888,21 @@ class MetabolicPathway extends Component {
       if (res && res.data.code === 2000) {
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
-          recordValue: res.data.rnumber,
-          updateing: false
+          recordValue: res.data.rnumber
+          // updateing: false
         });
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
-        this.setState({
-          updateing: false
-        });
         message.error(res.data.message);
       }
+      this.setState({
+        updateing: false
+      });
     });
   };
 
@@ -1012,6 +1013,8 @@ class MetabolicPathway extends Component {
             });
           }
         );
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
         message.error(res.data.message);
       }

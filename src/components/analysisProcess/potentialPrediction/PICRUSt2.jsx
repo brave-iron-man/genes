@@ -151,19 +151,21 @@ class PICRUSt2 extends Component {
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
         this.setState({
-          recordValue: res.data.rnumber,
-          updateing: false
+          recordValue: res.data.rnumber
+          // updateing: false
         });
         // this.sequence({
         //   project_id: this.state.project_id,
         //   record: res.data.rnumber
         // });
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
-        this.setState({
-          updateing: false
-        });
         message.error(res.data.message);
       }
+      this.setState({
+        updateing: false
+      });
     });
   };
 
@@ -206,6 +208,8 @@ class PICRUSt2 extends Component {
           loading: false,
           database: res.data.database
         });
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
         message.error(res.data.message);
       }

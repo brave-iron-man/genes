@@ -1590,12 +1590,14 @@ class HeatMapComponent extends Component {
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
-        this.setState({
-          updateing: false
-        });
         message.error(res.data.message);
       }
+      this.setState({
+        updateing: false
+      });
     });
   };
 
@@ -1674,7 +1676,6 @@ class HeatMapComponent extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            loading: false,
             reSet: true
           },
           () => {
@@ -1683,9 +1684,14 @@ class HeatMapComponent extends Component {
             });
           }
         );
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        loading: false
+      });
     });
   };
 

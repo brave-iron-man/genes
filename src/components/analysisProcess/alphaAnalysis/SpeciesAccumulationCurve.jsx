@@ -429,6 +429,8 @@ class SpeciesAccumulationCurve extends Component {
           if (!tableObj.arange_data.length) {
             message.error("分组或样品数据不满足要求！");
           }
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }
@@ -949,6 +951,8 @@ class SpeciesAccumulationCurve extends Component {
               </span>
             </span>
           );
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }

@@ -797,6 +797,8 @@ class PhyloTree extends Component {
           (!res.data.table[0].url || !res.data.table[1].url)
         ) {
           message.error("此项目本章节不能进行分析!");
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }
@@ -878,6 +880,8 @@ class PhyloTree extends Component {
           if (type && type !== "reload") {
             message.success("更新任务已提交，请稍后选择刷新！");
           }
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }

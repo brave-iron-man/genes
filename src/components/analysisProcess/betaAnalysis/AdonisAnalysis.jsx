@@ -93,8 +93,8 @@ class AdonisAnalysis extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             downloadOptions: res.data.down_table,
-            reSet: true,
-            loading: false
+            reSet: true
+            // loading: false
           },
           () => {
             this.setState({
@@ -103,12 +103,14 @@ class AdonisAnalysis extends Component {
             });
           }
         );
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
         message.error(res.data.message);
-        this.setState({
-          loading: false
-        });
       }
+      this.setState({
+        loading: false
+      });
     });
   };
 

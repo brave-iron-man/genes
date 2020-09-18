@@ -887,6 +887,8 @@ class LEfSe extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
         message.error(res.data.message);
       }
@@ -910,7 +912,6 @@ class LEfSe extends Component {
             svg_url: res.data.result.svg_url,
             xls_url: res.data.result.xls_url,
             reSet: true,
-            loading: false,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
@@ -937,9 +938,14 @@ class LEfSe extends Component {
             });
           }
         );
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
       } else {
         message.error(res.data.message);
       }
+      this.setState({
+        loading: false
+      });
     });
   };
 

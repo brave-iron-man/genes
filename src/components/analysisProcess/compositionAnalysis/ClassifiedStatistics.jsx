@@ -904,6 +904,8 @@ class ClassifiedStatistics extends Component {
             "run"
           );
           message.success(`分析成功！记录号为：${res.data.rnumber}`);
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }
@@ -978,6 +980,8 @@ class ClassifiedStatistics extends Component {
           if (!res.data.table.plot_data.series.length) {
             message.error("分组或样品数据不满足要求！");
           }
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }

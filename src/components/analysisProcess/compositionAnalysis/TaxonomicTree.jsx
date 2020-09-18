@@ -463,6 +463,8 @@ class TaxonomicTree extends Component {
               </span>
             </span>
           );
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }
@@ -507,7 +509,6 @@ class TaxonomicTree extends Component {
           this.setState({
             ...obj,
             download,
-            updateBool: false,
             img_data: res.data.result.img_data + `?key=${new Date().getTime()}`,
             level_max: res.data.level_max,
             abund_top: res.data.abund_aft,
@@ -516,12 +517,20 @@ class TaxonomicTree extends Component {
           if (type && type !== "reload") {
             message.success("更新任务已提交，请稍后选择刷新！");
           }
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }
+        this.setState({
+          updateBool: false
+        });
       })
       .catch(err => {
         message.error("获取数据失败！");
+        this.setState({
+          updateBool: false
+        });
       });
   };
 

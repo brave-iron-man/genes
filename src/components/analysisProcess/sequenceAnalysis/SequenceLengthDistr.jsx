@@ -722,12 +722,13 @@ class SequentialDenoising extends Component {
           this.sequence(
             {
               project_id: this.project_id,
-              record: res.data.rnumber,
-              selected: [true, false]
+              record: res.data.rnumber
             },
             "run"
           );
           message.success(`分析成功！记录号为：${res.data.rnumber}`);
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }
@@ -810,6 +811,8 @@ class SequentialDenoising extends Component {
           if (!res.data.table.plot_data.plot.length) {
             message.error("分组或样品数据不满足要求！");
           }
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
         } else {
           message.error(res.data.message);
         }
