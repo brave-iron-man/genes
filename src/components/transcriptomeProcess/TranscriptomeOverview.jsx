@@ -76,10 +76,10 @@ class TranscriptomeOverview extends Component {
           name: "项目类别",
           detail: ""
         },
-        {
-          name: "项目描述",
-          detail: ""
-        },
+        // {
+        //   name: "项目描述",
+        //   detail: ""
+        // },
         {
           name: "项目类型",
           detail: ""
@@ -136,9 +136,9 @@ class TranscriptomeOverview extends Component {
           first_data[2]["detail"] = data.project_info.iproject_id;
           first_data[3]["detail"] = data.project_info.project_name;
           first_data[4]["detail"] = data.project_info.project_class;
-          first_data[5]["detail"] = data.project_info.project_description;
-          first_data[6]["detail"] = data.project_info.project_type;
-          first_data[7]["detail"] = data.project_info.project_endtime
+          // first_data[5]["detail"] = data.project_info.project_description;
+          first_data[5]["detail"] = data.project_info.project_type;
+          first_data[6]["detail"] = data.project_info.project_endtime
             ? formatDate(new Date(data.project_info.project_endtime))
             : "--";
 

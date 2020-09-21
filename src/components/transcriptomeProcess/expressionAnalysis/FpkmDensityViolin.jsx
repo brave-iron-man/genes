@@ -1,13 +1,17 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message, Spin, Select } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { removeColPickMethod } from "../../../utils/tableMethods";
 import {
   SelectIconColumnComponent,
   IconFoldComponent,
   valueArr
 } from "../../common/analysisCommon/FormComponent";
+import {
+  removeColPickMethod,
+  renderOptionMethod,
+  deepcopy
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { fpkmDensityViolin_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -143,13 +147,19 @@ class FpkmDensityViolin extends Component {
       max_x: 0,
       min_x: 0,
       chartData: [],
-      isSpin: false
+      originChartData: [],
+      isSpin: false,
+      samplesArr: []
     };
     this.chart1;
   }
 
   componentDidMount() {
     this.getData({ project_id: this.state.project_id });
+  }
+
+  componentWillUnmount() {
+    removeColPickMethod();
   }
 
   getData = param => {
@@ -159,7 +169,8 @@ class FpkmDensityViolin extends Component {
     handleFetchPostJson("trans/density/", param).then(res => {
       if (res && res.data.code === 2000) {
         const dataSource = res.data.res.fpkm_density_violin;
-        let chartData = [];
+        let chartData = [],
+          samplesArr = [];
         dataSource.forEach(item => {
           item.y.forEach(items => {
             let obj = {};
@@ -167,10 +178,13 @@ class FpkmDensityViolin extends Component {
             obj["value"] = items;
             chartData.push(obj);
           });
+          samplesArr.push(item.x);
         });
         this.setState(
           {
+            samplesArr,
             chartData: chartData,
+            originChartData: JSON.parse(JSON.stringify(chartData)),
             isSpin: false
           },
           () => {
@@ -206,7 +220,7 @@ class FpkmDensityViolin extends Component {
       margin,
       chartData
     } = this.state;
-    chartData.forEach(function (d) {
+    chartData.forEach(function(d) {
       d.value = +d.value;
     });
     d3.select(".inner-wrapper").remove();
@@ -575,9 +589,25 @@ class FpkmDensityViolin extends Component {
     storageRequest(params);
   };
 
-  componentWillUnmount() {
-    removeColPickMethod();
-  }
+  handleMultipleChange = value => {
+    const { originChartData } = this.state;
+    let newChart = [];
+    originChartData.forEach(item => [
+      value.forEach(data => {
+        if (item.date === data) {
+          newChart.push(item);
+        }
+      })
+    ]);
+    this.setState(
+      {
+        chartData: newChart
+      },
+      () => {
+        this.createfpkmDensityViolinChart();
+      }
+    );
+  };
 
   render() {
     const {
@@ -586,7 +616,8 @@ class FpkmDensityViolin extends Component {
       xAxisSet,
       yAxisSet,
       selected,
-      isSpin
+      isSpin,
+      samplesArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -620,6 +651,7 @@ class FpkmDensityViolin extends Component {
                 <div style={{ marginBottom: "15px" }} className="fpkm-other">
                   <AnalysisRecordComponent
                     {...{
+                      recordBool: true,
                       exportFile: this.exportFile,
                       exportArr: exportArr
                     }}
@@ -732,6 +764,21 @@ class FpkmDensityViolin extends Component {
                               >
                                 添加趋势线
                               </Checkbox>
+                            </div>
+                          </div>
+
+                          <div className="form-details">
+                            <span className="form-label">样本选择</span>
+                            <div className="form-element">
+                              <Select
+                                mode="multiple"
+                                style={{ width: "220px" }}
+                                placeholder=""
+                                defaultValue={samplesArr}
+                                onChange={this.handleMultipleChange}
+                              >
+                                {renderOptionMethod(samplesArr)}
+                              </Select>
                             </div>
                           </div>
                         </div>

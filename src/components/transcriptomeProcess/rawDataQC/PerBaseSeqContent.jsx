@@ -250,6 +250,13 @@ class PerBaseSeqContent extends Component {
       },
       xAxis: {
         categories: categories,
+        plotLines: [
+          {
+            color: "rgba(0, 0, 0, 0.5)",
+            width: 2,
+            value: categories.length / 2 - 0.5
+          }
+        ],
         title: {
           text: xAxisSet.x_title,
           style: {

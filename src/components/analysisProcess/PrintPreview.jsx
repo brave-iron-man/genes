@@ -149,9 +149,9 @@ class PrintPreview extends React.Component {
         first_data[2]["detail"] = project_info.iproject_id;
         first_data[3]["detail"] = project_info.project_name;
         first_data[4]["detail"] = project_info.project_class;
-        first_data[5]["detail"] = project_info.project_description;
-        first_data[6]["detail"] = project_info.project_type;
-        first_data[7]["detail"] = project_info.project_endtime
+        // first_data[5]["detail"] = project_info.project_description;
+        first_data[5]["detail"] = project_info.project_type;
+        first_data[6]["detail"] = project_info.project_endtime
           ? formatDate(new Date(project_info.project_endtime))
           : "--";
         this.setState({

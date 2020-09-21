@@ -336,11 +336,11 @@ export default class AnalysisSetComponent extends PureComponent {
                         className={`ascsc-select-del${delHide ? " hide" : ""}`}
                         onClick={e => {
                           e.stopPropagation();
-                          this.statisticsGroup(
-                            value,
-                            index === planArr.length - 1,
-                            index
-                          );
+                          // this.statisticsGroup(
+                          //   value,
+                          //   index === planArr.length - 1,
+                          //   index
+                          // );
                           // this.delGroup(
                           // value,
                           // index === planArr.length - 1,
@@ -349,9 +349,9 @@ export default class AnalysisSetComponent extends PureComponent {
                         }}
                         style={{
                           cursor: "pointer",
-                          // color: "#ccc"
-                          color:
-                            index === planArr.length - 1 ? "#ccc" : "#53a9ff"
+                          color: "#ccc"
+                          // color:
+                          //   index === planArr.length - 1 ? "#ccc" : "#53a9ff"
                         }}
                       />
                     </div>
@@ -458,6 +458,7 @@ export default class AnalysisSetComponent extends PureComponent {
             </ul>
           </div>
         </div>
+        {/* 新建分组方案 */}
         {visible ? (
           <NewGroup
             {...{
@@ -473,6 +474,7 @@ export default class AnalysisSetComponent extends PureComponent {
         ) : (
           ""
         )}
+        {/* 删除分组 */}
         <Modal
           title="删除分组"
           cancelText="取消"

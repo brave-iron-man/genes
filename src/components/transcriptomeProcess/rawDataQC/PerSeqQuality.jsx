@@ -218,6 +218,10 @@ class PerSeqQuality extends Component {
       series,
       categories
     } = this.state;
+    let plotLineMax = categories.reduce(function(a, b) {
+      return b > a ? b : a;
+    });
+    let maxIndex = categories.indexOf(plotLineMax);
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"
@@ -237,6 +241,13 @@ class PerSeqQuality extends Component {
       },
       xAxis: {
         categories: categories,
+        plotLines: [
+          {
+            color: "rgba(0, 0, 0, 0.5)",
+            width: 2,
+            value: maxIndex + 0.5
+          }
+        ],
         title: {
           text: xAxisSet.x_title,
           style: {

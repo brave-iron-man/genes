@@ -660,6 +660,7 @@ class FpkmDensity extends Component {
                 <div style={{ marginBottom: "15px" }} className="fpkm-other">
                   <AnalysisRecordComponent
                     {...{
+                      recordBool: true,
                       exportFile: this.exportFile,
                       exportArr: exportArr
                     }}
