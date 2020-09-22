@@ -509,17 +509,23 @@ export default class AnalyseProject extends Component {
       data.push({
         key: val.analysis_project_id,
         analysis_project_id: (
-          <span
-            onClick={() =>
-              this.rowCell(
-                val,
-                index,
-                val.analysis_project_class.analysis_apply_name ===
-                  "真核有参转录组分析"
-                  ? "transcriptome"
-                  : "inner"
-              )
-            }
+          <a
+            href={`/project/projectList/detail/${
+              val.analysis_project_class.analysis_apply_name ===
+              "真核有参转录组分析"
+                ? "transcriptome"
+                : "inner"
+            }/${val.analysis_project_id}`}
+            // onClick={() =>
+            //   this.rowCell(
+            //     val,
+            //     index,
+            // val.analysis_project_class.analysis_apply_name ===
+            //   "真核有参转录组分析"
+            //   ? "transcriptome"
+            //   : "inner"
+            //   )
+            // }
             className="plot-project-id"
             style={{ lineHeight: 1 }}
           >
@@ -532,7 +538,7 @@ export default class AnalyseProject extends Component {
             ) : (
               ""
             )}
-          </span>
+          </a>
         ),
         analysis_project_name: (
           <span
@@ -936,21 +942,27 @@ export default class AnalyseProject extends Component {
       shareData.push({
         key: item.analysis_project_id,
         analysis_project_id: (
-          <span
+          <a
+            href={`/project/projectList/detail/${
+              item.analysis_project_class.analysis_apply_name ===
+              "微生物群落多样性组成谱分析"
+                ? "common"
+                : "com_transcriptome"
+            }/${item.analysis_project_id}`}
             className="plot-project-id"
-            onClick={() =>
-              this.rowCell(
-                item,
-                index,
-                item.analysis_project_class.analysis_apply_name ===
-                  "微生物群落多样性组成谱分析"
-                  ? "common"
-                  : "com_transcriptome"
-              )
-            }
+            // onClick={() =>
+            //   this.rowCell(
+            //     item,
+            //     index,
+            // item.analysis_project_class.analysis_apply_name ===
+            //   "微生物群落多样性组成谱分析"
+            //   ? "common"
+            //   : "com_transcriptome"
+            //   )
+            // }
           >
             {item.analysis_project_id}
-          </span>
+          </a>
         ),
         analysis_project_name: item.analysis_project_name,
         analysis_apply_name: item.analysis_project_class.analysis_apply_name,

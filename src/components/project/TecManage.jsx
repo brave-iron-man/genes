@@ -333,22 +333,38 @@ export default class TecMange extends Component {
     let arr = [];
     res.results.length &&
       res.results.forEach((item, index) => {
+        let obj =
+          item.data_state !== "拷贝成功"
+            ? {}
+            : {
+                href: `/project/projectList/detail/${
+                  item.product_class === "微生物群落多样性组成谱分析"
+                    ? "technique"
+                    : "tec_transcriptome"
+                }/${item.project_id}`
+              };
+
         arr.push({
           key: item.project_id,
           project_id: (
-            <span
+            <a
+              {...obj}
               className="plot-project-id"
               onClick={() => {
                 if (item.data_state !== "拷贝成功") {
                   message.warning("数据拷贝成功后，才可以进行结果预览！");
                   return;
-                } else {
-                  this.rowCell(item);
                 }
+                // if (item.data_state !== "拷贝成功") {
+                //   message.warning("数据拷贝成功后，才可以进行结果预览！");
+                //   return;
+                // } else {
+                //   this.rowCell(item);
+                // }
               }}
             >
               {item.project_id}
-            </span>
+            </a>
           ),
           contract_id: item.contract_id,
           iproject_id: item.iproject_id,
