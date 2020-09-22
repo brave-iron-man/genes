@@ -99,6 +99,7 @@ class CreateNetwork extends Component {
       auto_r: true,
       pos_r: 0.6,
       neg_r: 0.6,
+      threshold: 0.6,
       treat: "",
       recordValue: "origin",
       newPlan: true,
@@ -355,7 +356,8 @@ class CreateNetwork extends Component {
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      threshold
     } = this.state;
 
     d3.selectAll(".charts")
@@ -391,6 +393,32 @@ class CreateNetwork extends Component {
       .ticks(6)
       .tickSize(5)
       .tickSizeOuter(-(width - margin.left - margin.right));
+
+    const thresholdX = xScale(threshold);
+    const thresholdMaxY = yScale(0);
+    const thresholdMinY = yScale(yScale_max * 1.05);
+    svg
+      .append("g")
+      .attr("class", "threshold")
+      .append("line")
+      .attr("class", "threshold-line")
+      .attr("x1", thresholdX + 0.5)
+      .attr("y1", thresholdMinY)
+      .attr("x2", thresholdX + 0.5)
+      .attr("y2", thresholdMaxY)
+      .attr("stroke-width", 2)
+      .attr("stroke", "rgba(0, 0, 0, 0.5)")
+      .attr("threshold", threshold)
+      .on("mouseover", function() {
+        d3.select(".tips-threshold")
+          .style("display", "block")
+          .style("left", d3.event.x + 10 + "px")
+          .style("top", d3.event.y + "px")
+          .text(`阈值：${threshold}`);
+      })
+      .on("mouseout", function() {
+        d3.select(".tips-threshold").style("display", "none");
+      });
 
     svg
       .append("g")
@@ -763,6 +791,7 @@ class CreateNetwork extends Component {
               xScale_min: xScale_min,
               yScale_max: yScale_max,
               chartData: chartData,
+              threshold: res.data.table.threshold,
               otu_freq: res.data.otu_freq !== null ? res.data.otu_freq : "",
               neg_r: res.data.neg_r,
               otu_size: res.data.otu_size,
@@ -977,6 +1006,7 @@ class CreateNetwork extends Component {
                         <span className="value-tips1"></span>
                       </div>
                     </div>
+                    <div className="tips-threshold"></div>
                   </div>
                 </div>
               </TabPane>
