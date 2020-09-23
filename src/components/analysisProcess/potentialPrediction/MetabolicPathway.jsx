@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Tooltip, Dropdown, Menu } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -49,6 +49,21 @@ const exportArr = [
   {
     value: "下载 svg",
     type: "svg"
+  }
+];
+
+const flatArr = [
+  {
+    name: "总体二级功能类群统计表",
+    type: "originalTable"
+  },
+  {
+    name: "样本二级功能类群统计表 ",
+    type: "sampleTable"
+  },
+  {
+    name: "样本功能类群统计表",
+    type: "levelTable"
   }
 ];
 const long_chapter = "7_function/7.3_path_stats";
@@ -127,7 +142,8 @@ class MetabolicPathway extends Component {
       updateing: false,
       treat_detail: [],
       isFold: false,
-      submitDisable: false
+      submitDisable: false,
+      tableTitle: "总体二级功能类群统计表"
     };
   }
 
@@ -993,19 +1009,29 @@ class MetabolicPathway extends Component {
           );
         }
         const table_data = res.data.table.table_data || [];
-        const originalResponse = dataReorganization(table_data);
+        const sample_data = res.data.table.sample_table_data || [];
+        const level_data = res.data.table.sample_table_hie_data || [];
+        const originalTable = dataReorganization(table_data);
+        const sampleTable = dataReorganization(sample_data);
+        const levelTable = dataReorganization(level_data);
+        console.log(originalTable);
+        console.log(sampleTable);
+        console.log(levelTable);
         this.setState(
           {
             base_record:
               res.data.base_record == null ? "origin" : res.data.base_record,
             treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data,
+            columns: originalTable.columns,
+            originalData: originalTable.data,
+            columns_backend: originalTable.columns,
+            plainOptions: originalTable.plainOptions,
+            dataSource: originalTable.data,
             loading: false,
-            reSet: true
+            reSet: true,
+            originalTable,
+            sampleTable,
+            levelTable
           },
           () => {
             this.setState({
@@ -1101,9 +1127,46 @@ class MetabolicPathway extends Component {
       loading,
       plainOptions,
       updateing,
-      submitDisable
+      submitDisable,
+      tableTitle
     } = this.state;
 
+    const menu = (
+      <Menu>
+        {flatArr.map(item => (
+          <Menu.Item
+            key={item.type}
+            onClick={() => {
+              let tableData = this.state[item.type];
+              this.setState(
+                {
+                  tableTitle: item.name,
+                  columns: tableData ? tableData.columns : [],
+                  columns_backend: tableData ? tableData.columns : [],
+                  plainOptions: tableData ? tableData.plainOptions : [],
+                  dataSource: tableData ? tableData.data : [],
+                  reSet: true
+                },
+                () => {
+                  this.setState({
+                    reSet: false
+                  });
+                }
+              );
+            }}
+          >
+            <div
+              style={{
+                textAlign: "center",
+                color: tableTitle === item.name ? "#1d6af2" : "inherit"
+              }}
+            >
+              {item.name}
+            </div>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
     return (
       <div className="analysis-container">
         <HeaderComponent
@@ -1174,16 +1237,48 @@ class MetabolicPathway extends Component {
                 }
                 key="secondTab"
               >
-                <div className="project-overview left-process-overview">
+                <div className="project-overview left-process-overview asvOtu-project-overview">
+                  <Tooltip
+                    title={
+                      <span>
+                        本表仅展示部分数据，
+                        <br />
+                        可点击下载全部数据
+                      </span>
+                    }
+                    placement="top"
+                    overlayStyle={{ whiteSpace: "nowrap" }}
+                  >
+                    <Dropdown
+                      trigger={["click"]}
+                      overlay={menu}
+                      placement="bottomCenter"
+                      getPopupContainer={() => {
+                        return document.getElementById("asvOtu");
+                      }}
+                    >
+                      <div id="asvOtu">
+                        <IconFont
+                          icon="icon-g_form"
+                          style={{ marginRight: "5px" }}
+                        />
+                        <span>表格切换</span>
+                        <Icon
+                          type="down"
+                          style={{ marginBottom: -3, fontSize: 12 }}
+                        />
+                      </div>
+                    </Dropdown>
+                  </Tooltip>
                   <TableTitleComponent
-                    title="代谢通路统计表"
+                    title={tableTitle}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={this.state.reSet}
-                    fileName="代谢通路统计表"
+                    fileName={tableTitle}
                   />
                   <TableComponent
                     columns={columns}
