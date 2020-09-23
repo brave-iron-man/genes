@@ -17,7 +17,6 @@ import store from "../../redux/config/Store";
 import processApi from "../../fetch/processApi";
 import api from "../../fetch/manageApi";
 import { handleFetchPostJson } from "../../request/request";
-
 const { TabPane } = Tabs;
 
 class ProjectOverview extends Component {

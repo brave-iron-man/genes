@@ -1014,9 +1014,6 @@ class MetabolicPathway extends Component {
         const originalTable = dataReorganization(table_data);
         const sampleTable = dataReorganization(sample_data);
         const levelTable = dataReorganization(level_data);
-        console.log(originalTable);
-        console.log(sampleTable);
-        console.log(levelTable);
         this.setState(
           {
             base_record:
