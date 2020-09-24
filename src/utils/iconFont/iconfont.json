@@ -6,6 +6,41 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "17350313",
+      "name": "4",
+      "font_class": "4",
+      "unicode": "e753",
+      "unicode_decimal": 59219
+    },
+    {
+      "icon_id": "17343610",
+      "name": "statistics",
+      "font_class": "statistics",
+      "unicode": "e752",
+      "unicode_decimal": 59218
+    },
+    {
+      "icon_id": "17327085",
+      "name": "fail",
+      "font_class": "fail1",
+      "unicode": "e74f",
+      "unicode_decimal": 59215
+    },
+    {
+      "icon_id": "17327086",
+      "name": "success",
+      "font_class": "success2",
+      "unicode": "e751",
+      "unicode_decimal": 59217
+    },
+    {
+      "icon_id": "17326911",
+      "name": "wait",
+      "font_class": "wait",
+      "unicode": "e750",
+      "unicode_decimal": 59216
+    },
+    {
       "icon_id": "17135161",
       "name": "time",
       "font_class": "time",

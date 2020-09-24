@@ -260,28 +260,36 @@ export const analysisClass = {
 
 // 转换数据结构
 export const dataTransformMenu = (chapterObj, data) => {
-  if (!data || !data.length) return [];
-  let analysisArr = [];
+  if (
+    !chapterObj ||
+    !data ||
+    !data.length ||
+    Object.prototype.toString.call(data) !== "[object Array]"
+  )
+    return [];
+  let arr = [];
   data.forEach((item, index) => {
+    // 判断是否有一级章节
     if (
-      !analysisArr[chapterObj[item.chapter].first_index] ||
-      analysisArr[chapterObj[item.chapter].first_index].index !==
+      !arr[chapterObj[item.chapter].first_index] ||
+      arr[chapterObj[item.chapter].first_index].index !==
         chapterObj[item.chapter].first_index
     ) {
-      analysisArr[chapterObj[item.chapter].first_index] = {
+      arr[chapterObj[item.chapter].first_index] = {
         children: [],
         name: chapterObj[item.chapter].first_name,
         index: chapterObj[item.chapter].first_index
       };
     }
 
-    if (analysisArr[chapterObj[item.chapter].first_index].children.length) {
+    // 判断是否有二级章节
+    if (arr[chapterObj[item.chapter].first_index].children.length) {
       if (
-        !analysisArr[chapterObj[item.chapter].first_index].children[
+        !arr[chapterObj[item.chapter].first_index].children[
           chapterObj[item.chapter].second_index
         ]
       ) {
-        analysisArr[chapterObj[item.chapter].first_index].children[
+        arr[chapterObj[item.chapter].first_index].children[
           chapterObj[item.chapter].second_index
         ] = {
           index: chapterObj[item.chapter].second_index,
@@ -290,7 +298,7 @@ export const dataTransformMenu = (chapterObj, data) => {
         };
       }
     } else {
-      analysisArr[chapterObj[item.chapter].first_index].children[
+      arr[chapterObj[item.chapter].first_index].children[
         chapterObj[item.chapter].second_index
       ] = {
         index: chapterObj[item.chapter].second_index,
@@ -298,7 +306,7 @@ export const dataTransformMenu = (chapterObj, data) => {
         children: []
       };
     }
-    analysisArr[chapterObj[item.chapter].first_index].children[
+    arr[chapterObj[item.chapter].first_index].children[
       chapterObj[item.chapter].second_index
     ].children.push({
       name: item.record,
@@ -310,11 +318,11 @@ export const dataTransformMenu = (chapterObj, data) => {
     });
   });
 
-  analysisArr = analysisArr.filter((item, index) => {
+  arr = arr.filter((item, index) => {
     if (item) {
       item.children = item.children.filter((val, i) => val);
     }
     return item;
   });
-  return analysisArr;
+  return arr;
 };

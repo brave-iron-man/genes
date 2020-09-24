@@ -164,6 +164,7 @@ class ClassificationAnalysis extends Component {
   }
 
   resizeChange = () => {
+    const { dataSource_chart } = this.state;
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
@@ -174,7 +175,7 @@ class ClassificationAnalysis extends Component {
             height: clientHeight * 0.78
           },
           () => {
-            if (!this.state.message_tip) {
+            if (!this.state.message_tip && dataSource_chart.length) {
               this.drawChart();
             }
           }
@@ -1029,7 +1030,11 @@ class ClassificationAnalysis extends Component {
         });
       });
 
-      const backupArr_beforeflat = newYSpotArrBackUp.flat("Infinity");
+      // const backupArr_beforeflat = newYSpotArrBackUp.flat("Infinity");
+      const backupArr_beforeflat = [];
+      newYSpotArrBackUp.forEach((item, index) => {
+        backupArr_beforeflat.push(...item);
+      });
       const newYSpotOtherArr = this.group(
           backupArr_beforeflat,
           params.samples.length
