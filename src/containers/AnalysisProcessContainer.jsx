@@ -7,6 +7,7 @@ import { AnalysisProcessRoutes } from "../utils/routes-config.js";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { modifyModal } from "../redux/actions/modifyModal";
+import ListenTaskComponent from "./../components/common/ListenTaskComponent";
 // import { history } from "../App";
 import "../style/colpick.less";
 import "jquery-colpick";
@@ -316,6 +317,17 @@ class AnalysisProcessContainer extends Component {
           className="backend-center analysis-process-container"
           style={{ background: "rgba(245, 245, 245, 1" }}
         >
+          <div
+            style={{
+              position: "fixed",
+              right: 195,
+              top: 108,
+              height: "calc(100% - 108px)",
+              zIndex: 9999
+            }}
+          >
+            <ListenTaskComponent />
+          </div>
           <AnalysisProcessRouter />
         </div>
       </div>

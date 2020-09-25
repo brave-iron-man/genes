@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import HeaderComponent from "../common/analysisCommon/HeaderComponent";
-import { Tabs, Table, message } from "antd";
+import { Tabs, Table, message, Icon } from "antd";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { storageParam } from "../../redux/actions/storageParams";
@@ -16,6 +16,7 @@ import {
 import store from "../../redux/config/Store";
 import processApi from "../../fetch/processApi";
 import api from "../../fetch/manageApi";
+import fetchApi from "../../fetch/fetch";
 import { handleFetchPostJson } from "../../request/request";
 const { TabPane } = Tabs;
 

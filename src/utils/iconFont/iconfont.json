@@ -6,9 +6,9 @@
   "description": "",
   "glyphs": [
     {
-      "icon_id": "17350313",
-      "name": "4",
-      "font_class": "4",
+      "icon_id": "17405478",
+      "name": "warning ",
+      "font_class": "warning",
       "unicode": "e753",
       "unicode_decimal": 59219
     },

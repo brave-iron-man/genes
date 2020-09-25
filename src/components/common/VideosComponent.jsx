@@ -159,7 +159,7 @@ class SubjectVideo extends Component {
                       e.preventDefault();
                       return;
                     }
-                    props.fn(item.special_name);
+                    // props.fn(item.special_name);
                   }}
                 >
                   <div className="svc-style-li-type">
@@ -341,6 +341,7 @@ const TitleIconMore = props => {
     </div>
   );
 };
+
 export {
   SingleVideo,
   SubjectVideo,

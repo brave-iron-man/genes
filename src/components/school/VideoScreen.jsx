@@ -35,7 +35,9 @@ const screenParamsFn = (product, course, charge, secondScreen, page) => {
   let couIndex = course.findIndex((item, i) => item.checked === true);
   let chaIndex = charge.findIndex((item, i) => item.checked === true);
   let secIndex = secondScreen.findIndex((item, i) => item.checked === true);
-  params[secondScreen[secIndex].type] = "asc";
+  // params[secondScreen[secIndex].type] = "desc";
+  params.order_fileds = secondScreen[secIndex].type;
+  params.order_regulation = "desc";
   params.page = page;
   if (proIndex) {
     params.product_type = product[proIndex].value;
@@ -138,7 +140,8 @@ export default class VideoScreen extends Component {
   componentDidMount() {
     this.videoListFn({
       page: 1,
-      order_fileds: "page_view"
+      order_fileds: "page_view",
+      order_regulation: "desc"
     });
   }
 
