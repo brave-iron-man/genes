@@ -169,6 +169,7 @@ class SequentialDenoising extends Component {
   }
 
   componentDidMount() {
+    console.log(this.props);
     this.sequence({
       project_id: this.project_id
     });

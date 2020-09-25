@@ -4,6 +4,7 @@ import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import { VideoNodataComponent } from "../common/VideosComponent";
 import { ListeningTaskMenu } from "../common/MenuComponent";
 import { analysisClass, dataTransformMenu } from "../../utils/chapterName";
+import { history } from "../../App";
 import "../../style/listTaskComponent";
 
 export default class ListenTaskComponent extends Component {
@@ -37,7 +38,8 @@ export default class ListenTaskComponent extends Component {
         task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
         state: "successful",
         record: "seq_length-ce68c5a381b0",
-        error_reason: ""
+        error_reason:
+          "b0712ce2-52db-48b3-9324-72c76b356403b0712ce2-52db-48b3-9324-72c76b356403"
       },
       {
         chapter: "seq_length",
@@ -98,10 +100,21 @@ export default class ListenTaskComponent extends Component {
     ];
 
     this.setState({
-      status: "successful",
+      status: "failed",
       menuList: dataTransformMenu(analysisClass, arr)
     });
   }
+
+  // 路由跳转
+  routeFn = (params, status) => {
+    if (!params || !status || status === "running") return;
+    history.push({
+      pathname: params.route,
+      state: {
+        ...params
+      }
+    });
+  };
   render() {
     // const { arr, status } = this.props;
     let { headerArr, status, menuList } = this.state;
@@ -120,7 +133,11 @@ export default class ListenTaskComponent extends Component {
         <div className="lt-component-style-content">
           <div className="ltc-style-content-title">分析记录（成功）</div>
           <div className="ltc-style-content-menu">
-            <ListeningTaskMenu arr={menuList} status={status} />
+            <ListeningTaskMenu
+              arr={menuList}
+              status={status}
+              route={this.routeFn}
+            />
           </div>
         </div>
       </div>

@@ -115,7 +115,8 @@ class SingleVideo extends Component {
               pageSize={pageSize ? pageSize : 0}
               onChange={paginationChange}
               showTotal={(total, range) => {
-                return "共有 " + total + " 条，每页 " + pageSize + " 条";
+                // return "共有 " + total + " 条，每页 " + pageSize + " 条";
+                return "每页 " + pageSize + " 条";
               }}
             />
           </ConfigProvider>
@@ -216,7 +217,8 @@ class SubjectVideo extends Component {
               pageSize={pageSize ? pageSize : 0}
               onChange={paginationChange}
               showTotal={(total, range) => {
-                return "共有 " + total + " 条，每页 " + pageSize + " 条";
+                // return "共有 " + total + " 条，每页 " + pageSize + " 条";
+                return "每页 " + pageSize + " 条";
               }}
             />
           </ConfigProvider>

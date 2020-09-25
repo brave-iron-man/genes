@@ -8,7 +8,7 @@ const { SubMenu } = Menu;
 // 监听任务组件
 class ListeningTaskMenu extends Component {
   render() {
-    const { arr, status } = this.props;
+    const { arr, status, route } = this.props;
     return (
       <div className="listening-task-component-style">
         <Menu mode="inline" className="lt-component-style-menu">
@@ -32,7 +32,7 @@ class ListeningTaskMenu extends Component {
                       <div className="ltcsmf-second-submenu-record">
                         <span
                           className="ltcsmfs-submenu-record-txt"
-                          onClick={() => {}}
+                          onClick={() => this.route(val, status)}
                         >
                           {val.name}
                         </span>
