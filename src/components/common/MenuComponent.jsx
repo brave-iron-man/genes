@@ -30,7 +30,10 @@ class ListeningTaskMenu extends Component {
                       className="ltcsm-first-second-submenu"
                     >
                       <div className="ltcsmf-second-submenu-record">
-                        <span className="ltcsmfs-submenu-record-txt">
+                        <span
+                          className="ltcsmfs-submenu-record-txt"
+                          onClick={() => {}}
+                        >
                           {val.name}
                         </span>
                         <Icon
