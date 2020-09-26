@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -132,6 +133,14 @@ class SparseCurve extends Component {
     window.addEventListener("resize", this.resizeChange);
     this.sequence({
       project_id: this.state.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
 
@@ -908,6 +917,9 @@ class SparseCurve extends Component {
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1180,7 +1192,8 @@ class SparseCurve extends Component {
                       renameVisible,
                       renameArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      analysisType: "diversity"
                     }}
                   />
                 </div>
@@ -1220,7 +1233,8 @@ class SparseCurve extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <SelectAnalysisComponent

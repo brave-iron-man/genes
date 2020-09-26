@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Menu, Dropdown, Tooltip } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -97,6 +98,14 @@ class TopologicalIndex extends Component {
         });
       }
     });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
+    });
   }
 
   searchChangeDebounce = debounce(value => {
@@ -153,6 +162,9 @@ class TopologicalIndex extends Component {
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
+        });
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
         });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
@@ -349,7 +361,8 @@ class TopologicalIndex extends Component {
                       exportFile: this.exportFile,
                       exportArr: exportArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      analysisType: "diversity"
                     }}
                   />
                 </div>

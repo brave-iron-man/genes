@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -145,6 +146,15 @@ class MetabolicPathwayAnalysis extends Component {
     this.getTreatData(this.state.base_record, "origin");
     this.sequence({
       project_id: this.state.project_id
+    });
+
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
     handleFetchPostJson("imdiv/pic2_rlist/", {
       project_id: this.state.project_id
@@ -918,6 +928,9 @@ class MetabolicPathwayAnalysis extends Component {
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1160,7 +1173,8 @@ class MetabolicPathwayAnalysis extends Component {
                       exportFile: this.exportFile,
                       exportArr: exportArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      analysisType: "diversity"
                     }}
                   />
                 </div>

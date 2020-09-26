@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Menu, Dropdown, Tooltip } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -193,6 +194,14 @@ class RandomForest extends Component {
     });
     this.sequence({
       project_id: this.state.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
 
@@ -849,6 +858,9 @@ class RandomForest extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1182,6 +1194,7 @@ class RandomForest extends Component {
                       renameArr,
                       showHideRename: this.showRename,
                       rename: true,
+                      analysisType: "diversity",
                       reload: () => {
                         this.sequence(
                           {
@@ -1319,7 +1332,8 @@ class RandomForest extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <SelectAnalysisComponent

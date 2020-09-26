@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Menu, Dropdown } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -208,6 +209,15 @@ class LEfSe extends Component {
     this.sequence({
       project_id: this.state.project_id,
       plot_type: this.state.selectValue == "first_image" ? 0 : 1
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id,
+        plot_type: this.state.selectValue == "first_image" ? 0 : 1
+      });
     });
   }
 
@@ -887,6 +897,9 @@ class LEfSe extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1089,6 +1102,9 @@ class LEfSe extends Component {
             res.data.rnumber === null ? "origin" : res.data.rnumber
           }`
         );
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1203,6 +1219,7 @@ class LEfSe extends Component {
                       renameArr,
                       rename: false,
                       qzv: false,
+                      analysisType: "diversity",
                       reload: () => {
                         let params = {};
                         params["project_id"] = this.state.project_id;

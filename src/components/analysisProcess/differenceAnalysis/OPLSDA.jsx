@@ -11,6 +11,7 @@ import {
 } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -413,6 +414,17 @@ class PcoaAnalysis extends Component {
       "origin"
     );
     $(window).bind("resize", this.resizeFn);
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.oplsdaPlot(
+        {
+          project_id: this.project_id
+        },
+        "origin"
+      );
+    });
   }
 
   componentWillUnmount() {
@@ -2606,6 +2618,9 @@ class PcoaAnalysis extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
             return;
@@ -3030,7 +3045,8 @@ class PcoaAnalysis extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        analysisType: "diversity"
                       }}
                     />
                     <Dropdown
@@ -3193,7 +3209,8 @@ class PcoaAnalysis extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div style={{ marginTop: 15 }}>

@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
@@ -197,6 +198,14 @@ class Hclust extends Component {
       project_id: this.project_id
     });
     this.methodsFn();
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.hclustRecord({
+        project_id: this.project_id
+      });
+    });
   }
   componentWillUnmount() {
     removeColPickMethod();
@@ -620,6 +629,9 @@ class Hclust extends Component {
       project_id: this.project_id
     }).then(res => {
       if (res && res.data.code === 2000) {
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
         let isTreeArr = [];
         res.data.table.forEach(item => {
           if (item.name === "unrooted_tree.tre" && item.url !== null) {
@@ -805,7 +817,8 @@ class Hclust extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -911,7 +924,8 @@ class Hclust extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div style={{ marginTop: 15 }}>

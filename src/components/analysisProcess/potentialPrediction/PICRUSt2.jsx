@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Table } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -106,6 +107,12 @@ class PICRUSt2 extends Component {
       }
     });
     this.sequence({ project_id: this.state.project_id });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({ project_id: this.state.project_id });
+    });
   }
 
   radioChange = (value, name) => {
@@ -153,6 +160,9 @@ class PICRUSt2 extends Component {
         this.setState({
           recordValue: res.data.rnumber
           // updateing: false
+        });
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
         });
         // this.sequence({
         //   project_id: this.state.project_id,
@@ -330,6 +340,7 @@ class PICRUSt2 extends Component {
                       exportArr: exportArr,
                       rename: false,
                       qzv: false,
+                      analysisType: "diversity",
                       // isDelete: true,
                       reload: () => {
                         this.sequence(
@@ -387,7 +398,8 @@ class PICRUSt2 extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <RadioAnalysisComponent

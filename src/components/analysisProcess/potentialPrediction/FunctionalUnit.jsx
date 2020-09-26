@@ -11,6 +11,7 @@ import {
 } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -399,6 +400,17 @@ class FunctionalUnit extends Component {
       "origin"
     );
     $(window).bind("resize", this.resizeFn);
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.funPlot(
+        {
+          project_id: this.project_id
+        },
+        "origin"
+      );
+    });
   }
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
@@ -2099,6 +2111,9 @@ class FunctionalUnit extends Component {
               </span>
             </span>
           );
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
         } else if (res.data.code === 4009) {
           message.warning(`${res.data.message}！`);
         } else {
@@ -2449,7 +2464,8 @@ class FunctionalUnit extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>

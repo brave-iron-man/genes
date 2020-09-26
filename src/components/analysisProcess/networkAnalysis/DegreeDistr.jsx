@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -213,6 +214,14 @@ class DegreeDistr extends Component {
         });
         // message.error(res.data.message);
       }
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
 
@@ -811,6 +820,9 @@ class DegreeDistr extends Component {
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1044,7 +1056,8 @@ class DegreeDistr extends Component {
                       exportFile: this.exportFile,
                       exportArr: exportArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      analysisType: "diversity"
                     }}
                   />
                 </div>

@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -117,6 +118,14 @@ class CreateNetwork extends Component {
       project_id: this.state.project_id
     });
     window.addEventListener("resize", this.resizeChange);
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
+    });
   }
 
   resizeChange = () => {
@@ -755,6 +764,9 @@ class CreateNetwork extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -981,6 +993,7 @@ class CreateNetwork extends Component {
                       rename: false,
                       qzv: false,
                       // isDelete: true,
+                      analysisType: "diversity",
                       reload: () => {
                         this.sequence(
                           {
@@ -1042,7 +1055,8 @@ class CreateNetwork extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <span

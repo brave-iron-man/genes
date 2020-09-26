@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Input } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -155,6 +156,14 @@ class VisualizeNetwork extends Component {
         });
         // message.error(res.data.message);
       }
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
 
@@ -320,6 +329,9 @@ class VisualizeNetwork extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -397,6 +409,9 @@ class VisualizeNetwork extends Component {
     handleFetchPostJson("imdiv/network_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success("绘制成功，稍后手动刷新！");
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -484,6 +499,7 @@ class VisualizeNetwork extends Component {
                       exportArr: exportArr,
                       rename: false,
                       qzv: false,
+                      analysisType: "diversity",
                       reload: () => {
                         this.sequence(
                           {

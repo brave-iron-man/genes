@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Button, message } from "antd";
+import PubSub from "pubsub-js";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -169,9 +170,16 @@ class SequentialDenoising extends Component {
   }
 
   componentDidMount() {
-    console.log(this.props);
     this.sequence({
       project_id: this.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.project_id
+      });
     });
   }
 
@@ -710,6 +718,9 @@ class SequentialDenoising extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
             this.setState({
@@ -1047,7 +1058,8 @@ class SequentialDenoising extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -1125,7 +1137,8 @@ class SequentialDenoising extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <RadioWordwrap

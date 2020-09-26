@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message, Menu, Tooltip, Dropdown } from "antd";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -273,6 +274,14 @@ class PhyloTree extends Component {
   componentDidMount() {
     this.phytreeRecord({
       project_id: this.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.phytreeRecord({
+        project_id: this.project_id
+      });
     });
   }
   componentWillUnmount() {
@@ -723,6 +732,11 @@ class PhyloTree extends Component {
       project_id: this.project_id
     })
       .then(res => {
+        if (res.data.code === 2000) {
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
+        }
         if (
           res &&
           res.data.code === 2000 &&
@@ -971,6 +985,11 @@ class PhyloTree extends Component {
       project_id: this.project_id
     })
       .then(res => {
+        if (res.data.code === 2000) {
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
+        }
         if (
           res &&
           res.data.code === 2000 &&
@@ -1271,6 +1290,7 @@ class PhyloTree extends Component {
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
                         exportArr: exportArr,
+                        analysisType: "diversity",
                         reload: () => {
                           this.phytreeRecord(
                             {
@@ -1446,7 +1466,8 @@ class PhyloTree extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div>合并进化枝</div>

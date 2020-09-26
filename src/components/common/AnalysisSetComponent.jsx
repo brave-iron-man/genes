@@ -1,5 +1,6 @@
 import React, { PureComponent } from "react";
 import { Select, Popover, message, Icon, Tooltip, Modal } from "antd";
+import PubSub from "pubsub-js";
 import { IconFont } from "./IconFontComponent";
 import NewGroup from "./NewGroup";
 import processApi from "../../fetch/processApi";
@@ -250,6 +251,11 @@ export default class AnalysisSetComponent extends PureComponent {
               project_id: this.props.project_id
             });
             this.treatLink();
+            // if (this.props.analysisType === "diversity") {
+            //   PubSub.publish("analysisSubscribe", {
+            //     analysisType: this.props.analysisType
+            //   });
+            // }
             // if (planValue === tname) {
             //   planValue = Object.keys(planOrigin[0])[0];
             //   groupArr = groupTranform(planOrigin[0]);

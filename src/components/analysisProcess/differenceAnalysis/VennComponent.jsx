@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Radio, message, Button, Checkbox } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -281,6 +282,17 @@ class FlowerComponent extends Component {
       "origin"
     );
     $(window).bind("resize", this.resizeFn);
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.vennPlot(
+        {
+          project_id: this.project_id
+        },
+        "origin"
+      );
+    });
   }
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
@@ -1093,6 +1105,9 @@ class FlowerComponent extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
           // if (res.data.table && res.data.table.messages) {
           //   message.error(res.data.messages);
           //   this.setState({
@@ -1479,7 +1494,8 @@ class FlowerComponent extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -1576,7 +1592,8 @@ class FlowerComponent extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <InputAddonComponent

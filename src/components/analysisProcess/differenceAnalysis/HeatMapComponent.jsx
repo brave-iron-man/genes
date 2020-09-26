@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Checkbox } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -265,6 +266,14 @@ class HeatMapComponent extends Component {
       } else {
         this.resizeChange(0.02);
       }
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
 
@@ -1590,6 +1599,9 @@ class HeatMapComponent extends Component {
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1952,7 +1964,8 @@ class HeatMapComponent extends Component {
                       renameVisible,
                       renameArr,
                       showHideRename: this.showRename,
-                      rename: true
+                      rename: true,
+                      analysisType: "diversity"
                     }}
                   />
                 </div>
@@ -2036,7 +2049,8 @@ class HeatMapComponent extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <SelectAnalysisComponent

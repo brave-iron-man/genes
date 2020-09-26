@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, Button, message, Select } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
@@ -221,6 +222,15 @@ class SpeciesClassification extends Component {
       project_id: this.project_id
     });
     this.levelTable();
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.annotatePlot({
+        project_id: this.project_id
+      });
+      this.levelTable();
+    });
   }
 
   // 绘图方法
@@ -862,6 +872,9 @@ class SpeciesClassification extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
             this.setState({
@@ -1218,7 +1231,8 @@ class SpeciesClassification extends Component {
                         exportFile: this.exportFile,
                         exportArr: exportArr,
                         renameArr,
-                        showHideRename: this.showRename
+                        showHideRename: this.showRename,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -1309,7 +1323,8 @@ class SpeciesClassification extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div style={{ marginTop: 25 }}>

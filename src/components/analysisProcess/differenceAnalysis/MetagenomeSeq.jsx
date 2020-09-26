@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Tooltip } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -148,6 +149,14 @@ class MetagenomeSeq extends Component {
   componentDidMount() {
     this.sequence({
       project_id: this.state.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
 
@@ -474,6 +483,9 @@ class MetagenomeSeq extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -606,6 +618,9 @@ class MetagenomeSeq extends Component {
             res.data.rnumber === null ? "origin" : res.data.rnumber
           }`
         );
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -713,6 +728,7 @@ class MetagenomeSeq extends Component {
                       renameArr,
                       rename: false,
                       qzv: false,
+                      analysisType: "diversity",
                       reload: () => {
                         this.sequence(
                           {
@@ -795,7 +811,8 @@ class MetagenomeSeq extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <SelectAnalysisComponent

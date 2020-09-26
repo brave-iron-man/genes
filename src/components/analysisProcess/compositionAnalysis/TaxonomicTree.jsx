@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message, Menu, Tooltip, Dropdown } from "antd";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -161,6 +162,14 @@ class TaxonomicTree extends Component {
   componentDidMount() {
     this.taxaRecord({
       project_id: this.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.taxaRecord({
+        project_id: this.project_id
+      });
     });
   }
   componentWillUnmount() {
@@ -449,6 +458,9 @@ class TaxonomicTree extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
           message.success(
             <span
               style={{
@@ -550,6 +562,9 @@ class TaxonomicTree extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
           let obj = {};
           if (recordValue === "origin") {
             obj = {
@@ -765,6 +780,7 @@ class TaxonomicTree extends Component {
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
                         exportArr: exportArr,
+                        analysisType: "diversity",
                         reload: () => {
                           this.taxaRecord(
                             {
@@ -854,7 +870,8 @@ class TaxonomicTree extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div style={{ marginTop: 15 }}>

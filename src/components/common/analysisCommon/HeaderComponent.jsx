@@ -5,8 +5,8 @@ import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { IconFont } from "../IconFontComponent";
 import { modifyModal } from "../../../redux/actions/modifyModal";
+import ListenTaskComponet from "../../common/ListenTaskComponent";
 import "../../../style/headerComponent";
-import { history } from "../../../App";
 import store from "../../../redux/config/Store";
 
 class HeaderComponent extends React.Component {
@@ -34,6 +34,9 @@ class HeaderComponent extends React.Component {
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
+          {/* <div style={{ position: "absolute", top: -6, right: 154, zIndex: 2 }}>
+            <ListenTaskComponet />
+          </div> */}
           <Popover content="结果目录">
             <div
               className="presentation-button-result"

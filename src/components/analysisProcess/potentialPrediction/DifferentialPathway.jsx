@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Select } from "antd";
 import "../../../style/InteStripBarplot";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -151,6 +152,12 @@ class DifferentialPathway extends Component {
     window.addEventListener("resize", this.resizeChange);
     this.sequence({ project_id: this.state.project_id });
     this.getPathwayList();
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({ project_id: this.state.project_id });
+    });
   }
 
   resizeChange = () => {
@@ -1174,6 +1181,9 @@ class DifferentialPathway extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
         // message.success(`分析成功，记录号为：${res.data.rnumber}`);
         // this.setState({
         //   recordValue: res.data.rnumber,
@@ -1456,6 +1466,7 @@ class DifferentialPathway extends Component {
                       renameArr,
                       rename: false,
                       qzv: false,
+                      analysisType: "diversity",
                       reload: () => {
                         this.sequence(
                           {
@@ -1547,7 +1558,8 @@ class DifferentialPathway extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
 

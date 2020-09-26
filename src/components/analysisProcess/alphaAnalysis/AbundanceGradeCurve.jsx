@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
@@ -129,6 +130,14 @@ class AbundanceGradeCurve extends Component {
     window.addEventListener("resize", this.resizeChange);
     this.sequence({
       project_id: this.state.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
 
@@ -804,6 +813,9 @@ class AbundanceGradeCurve extends Component {
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1086,7 +1098,8 @@ class AbundanceGradeCurve extends Component {
                       renameVisible,
                       renameArr,
                       rename: false,
-                      qzv: false
+                      qzv: false,
+                      analysisType: "diversity"
                     }}
                   />
                 </div>
@@ -1126,7 +1139,8 @@ class AbundanceGradeCurve extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <RadioAnalysisComponent

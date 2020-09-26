@@ -4,6 +4,7 @@ import Highcharts from "highcharts";
 import HighchartsMore from "highcharts/highcharts-more";
 import Exporting from "highcharts/modules/exporting";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -200,6 +201,14 @@ class SpeciesAccumulationCurve extends Component {
   componentDidMount() {
     this.specaccumPlot({
       project_id: this.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.specaccumPlot({
+        project_id: this.project_id
+      });
     });
   }
 
@@ -951,6 +960,9 @@ class SpeciesAccumulationCurve extends Component {
               </span>
             </span>
           );
+          PubSub.publish("analysisSubscribe", {
+            analysisType: "diversity"
+          });
         } else if (res.data.code === 4009) {
           message.warning(`${res.data.message}！`);
         } else {
@@ -1171,7 +1183,8 @@ class SpeciesAccumulationCurve extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportAr,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -1251,7 +1264,8 @@ class SpeciesAccumulationCurve extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>

@@ -1,17 +1,20 @@
 import React, { Component } from "react";
 import { Menu, Icon } from "antd";
-import { history } from "../../App";
-import "../../style/menuComponent";
+import { VideoNodataComponent } from "../common/VideosComponent";
 import { IconFontSymbol } from "./IconFontComponent";
+import "../../style/menuComponent";
 const { SubMenu } = Menu;
-
+const img = require("../../image/listeningtask-nodata.png");
 // 监听任务组件
 class ListeningTaskMenu extends Component {
   render() {
-    const { arr, status, route } = this.props;
+    const { arr, status, route, deleteFn } = this.props;
     return (
       <div className="listening-task-component-style">
-        <Menu mode="inline" className="lt-component-style-menu">
+        <Menu
+          mode="inline"
+          className={`lt-component-style-menu ${arr.length ? "" : " hide"}`}
+        >
           {arr.map((item, index) => (
             <SubMenu
               key={item.name}
@@ -32,7 +35,7 @@ class ListeningTaskMenu extends Component {
                       <div className="ltcsmf-second-submenu-record">
                         <span
                           className="ltcsmfs-submenu-record-txt"
-                          onClick={() => this.route(val, status)}
+                          onClick={() => route(val, status)}
                         >
                           {val.name}
                         </span>
@@ -41,6 +44,7 @@ class ListeningTaskMenu extends Component {
                           className={`ltcsmfs-submenu-record-icon ${
                             status !== "running" ? "" : " hide"
                           }`}
+                          onClick={() => deleteFn(val, status)}
                         />
                       </div>
                       <div
@@ -63,6 +67,11 @@ class ListeningTaskMenu extends Component {
             </SubMenu>
           ))}
         </Menu>
+        <div
+          className={`lt-component-style-nodata ${arr.length ? " hide" : ""}`}
+        >
+          <VideoNodataComponent img={img} txt="暂无分析记录哦" />
+        </div>
       </div>
     );
   }

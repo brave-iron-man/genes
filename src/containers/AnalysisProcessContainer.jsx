@@ -322,11 +322,11 @@ class AnalysisProcessContainer extends Component {
               position: "fixed",
               right: 195,
               top: 108,
-              height: "calc(100% - 108px)",
+              // height: "calc(100% - 108px)",
               zIndex: 9999
             }}
           >
-            <ListenTaskComponent />
+            <ListenTaskComponent type="diversity" />
           </div>
           <AnalysisProcessRouter />
         </div>

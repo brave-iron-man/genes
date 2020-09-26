@@ -1,12 +1,42 @@
 import React, { Component } from "react";
-import { Menu, Icon } from "antd";
+import { Menu, Icon, message } from "antd";
+import PubSub from "pubsub-js";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
-import { VideoNodataComponent } from "../common/VideosComponent";
 import { ListeningTaskMenu } from "../common/MenuComponent";
 import { analysisClass, dataTransformMenu } from "../../utils/chapterName";
 import { history } from "../../App";
+import store from "../../redux/config/Store";
+import { handleFetchPostJson } from "../../request/request";
+import processApi from "../../fetch/processApi";
+import fetchApi from "../../fetch/fetch";
 import "../../style/listTaskComponent";
+const recordTitle = {
+  0: "分析记录（失败）",
+  1: "分析记录（成功）",
+  2: "分析记录（进行中）"
+};
 
+const analysisTypeObj = {
+  diversity: {
+    arr: "diversityArr",
+    running: "diversityTask"
+  }
+};
+
+const menuList = [
+  {
+    status: "failed",
+    arr: []
+  },
+  {
+    status: "successful",
+    arr: []
+  },
+  {
+    status: "running",
+    arr: []
+  }
+];
 export default class ListenTaskComponent extends Component {
   state = {
     headerArr: [
@@ -26,84 +56,124 @@ export default class ListenTaskComponent extends Component {
         class: "ltcs-ul-li-count"
       }
     ],
-    menuList: [],
-    status: "",
-    tab: 0
+    diversityArr: JSON.parse(JSON.stringify(menuList)),
+    status: "successful",
+    diversityTask: [],
+    tab: 1
   };
+  project_id = null;
 
   componentDidMount() {
-    let arr = [
-      {
-        chapter: "seq_length",
-        task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
-        state: "successful",
-        record: "seq_length-ce68c5a381b0",
-        error_reason:
-          "b0712ce2-52db-48b3-9324-72c76b356403b0712ce2-52db-48b3-9324-72c76b356403"
-      },
-      {
-        chapter: "seq_length",
-        task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
-        state: "successful",
-        record: "seq_length-ce68c5a38100",
-        error_reason: ""
-      },
-      {
-        chapter: "taxa_stats",
-        task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
-        state: "successful",
-        record: "seq_length-ce68c5a381b1",
-        error_reason: ""
-      },
-      {
-        chapter: "taxa_composition",
-        task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
-        state: "successful",
-        record: "seq_length-ce68c5a381b2",
-        error_reason: ""
-      },
-      {
-        chapter: "rarefaction",
-        task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
-        state: "successful",
-        record: "seq_length-ce68c5a381b3",
-        error_reason: ""
-      },
-      {
-        chapter: "specaccum",
-        task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
-        state: "successful",
-        record: "seq_length-ce68c5a381b4",
-        error_reason: ""
-      },
-      {
-        chapter: "nmds",
-        task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
-        state: "successful",
-        record: "seq_length-ce68c5a381b5",
-        error_reason: ""
-      },
-      {
-        chapter: "pca",
-        task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
-        state: "successful",
-        record: "seq_length-ce68c5a381b6",
-        error_reason: ""
-      },
-      {
-        chapter: "topology",
-        task_id: "b0712ce2-52db-48b3-9324-72c76b356403",
-        state: "successful",
-        record: "seq_length-ce68c5a381b7",
-        error_reason: ""
-      }
-    ];
+    if (this.props.type === "diversity") {
+      this.project_id =
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id;
+    } else if (this.props.type === "transcriptome") {
+      this.project_id =
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id;
+    }
 
-    this.setState({
-      status: "failed",
-      menuList: dataTransformMenu(analysisClass, arr)
+    this.taskState();
+
+    // 监听分析页面删除记录(接受)
+    PubSub.subscribe("analysisSubscribe", (type, data) => {
+      this.taskState();
     });
+    let { diversityTask } = this.state;
+    // this.timer = setInterval(() => {
+    //   if (diversityTask.length) {
+    //     diversityTask.forEach((item, index) => {
+    //       this.taskPolling({
+    //         project_id: item.project_id,
+    //         task_id: item.task_id
+    //       });
+    //     })
+    //   }
+    // }, 3000);
   }
+
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+
+  // 数据处理
+  dataFn = data => {
+    if (!data || !data.length) return;
+    let diversityTask = [];
+    let diversityArr = JSON.parse(JSON.stringify(menuList));
+    data.forEach((item, index) => {
+      if (item.state === "successful") {
+        diversityArr[1].arr.push(item);
+      } else if (item.state === "failed") {
+        diversityArr[0].arr.push(item);
+      } else {
+        diversityArr[2].arr.push(item);
+        diversityTask.push(item);
+      }
+    });
+    diversityArr.forEach((item, index) => {
+      diversityArr[index].arr = dataTransformMenu(analysisClass, item.arr);
+    });
+    console.log(diversityArr);
+    this.setState({
+      diversityArr,
+      diversityTask
+    });
+  };
+
+  // 总任务接口
+  taskState = () => {
+    handleFetchPostJson(fetchApi.task_state, {
+      project_id: this.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.dataFn(data.task_list);
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 轮询接口
+  taskPolling = params => {
+    handleFetchPostJson(fetchApi.task_polling, params)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          if (data.tag === "finish") {
+            this.taskState();
+          }
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 删除记录号
+  delRecord = (params, status) => {
+    if (!params || status === "running") return;
+    handleFetchPostJson(processApi.del_record, {
+      project_id: params.project_id,
+      record: params.name,
+      chapter: params.chapter,
+      long_chapter: params.long_chapter
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          // 监听当前页删除记录(触发)
+          PubSub.publish("analysisPublic", {
+            analysisType: this.props.type
+          });
+          this.taskState();
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
 
   // 路由跳转
   routeFn = (params, status) => {
@@ -115,15 +185,27 @@ export default class ListenTaskComponent extends Component {
       }
     });
   };
+
+  // 记录切换
+  tabFn = tab => {
+    this.setState({
+      tab
+    });
+  };
+
   render() {
     // const { arr, status } = this.props;
-    let { headerArr, status, menuList } = this.state;
+    let { headerArr, status, diversityArr, tab } = this.state;
     return (
       <div className="listen-task-component-style">
         {/* 头部 */}
         <ul className="lt-component-style-ul clear">
           {headerArr.map((item, index) => (
-            <li className="ltc-style-ul-li fr" key={item.icon}>
+            <li
+              className="ltc-style-ul-li fr"
+              key={item.icon}
+              onClick={() => this.tabFn(index)}
+            >
               <IconFontSymbol icon={item.icon} style={{ fontSize: 16 }} />
               <span className={item.class}>{item.count}</span>
             </li>
@@ -131,13 +213,45 @@ export default class ListenTaskComponent extends Component {
         </ul>
         {/* 内容 */}
         <div className="lt-component-style-content">
-          <div className="ltc-style-content-title">分析记录（成功）</div>
+          <div className="ltc-style-content-title">{recordTitle[tab]}</div>
           <div className="ltc-style-content-menu">
-            <ListeningTaskMenu
-              arr={menuList}
-              status={status}
-              route={this.routeFn}
-            />
+            {diversityArr.map((item, index) => (
+              <div
+                className={`${tab === index ? "" : " hide"}`}
+                key={item.status}
+              >
+                <ListeningTaskMenu
+                  arr={item.arr}
+                  status={item.status}
+                  route={this.routeFn}
+                  deleteFn={this.delRecord}
+                />
+              </div>
+            ))}
+            {/* <div className={`${tab === 2 ? "" : " hide"}`}>
+              <ListeningTaskMenu
+                arr={[]}
+                status={status}
+                route={this.routeFn}
+                deleteFn={this.delRecord}
+              />
+            </div>
+            <div className={`${tab === 1 ? "" : " hide"}`}>
+              <ListeningTaskMenu
+                arr={menuList}
+                status={status}
+                route={this.routeFn}
+                deleteFn={this.delRecord}
+              />
+            </div>
+            <div className={`${!tab ? "" : " hide"}`}>
+              <ListeningTaskMenu
+                arr={[]}
+                status={status}
+                route={this.routeFn}
+                deleteFn={this.delRecord}
+              />
+            </div> */}
           </div>
         </div>
       </div>

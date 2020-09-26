@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import * as d3 from "d3";
 import "../../../style/InteStripBarplot";
 import { Tabs, Icon, Collapse, message } from "antd";
@@ -160,6 +161,14 @@ class ClassificationAnalysis extends Component {
     });
     this.sequence({
       project_id: this.state.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
 
@@ -1182,6 +1191,9 @@ class ClassificationAnalysis extends Component {
       outsort: outsort
     }).then(res => {
       if (res && res.data.code === 2000) {
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
         message.success(`分析成功，记录号为：${res.data.rnumber}`);
         this.setState({
           recordValue: res.data.rnumber
@@ -1511,7 +1523,8 @@ class ClassificationAnalysis extends Component {
                       showHideRename: this.showRename,
                       rename: true,
                       qzv: true,
-                      qzvClick: this.qzvClick
+                      qzvClick: this.qzvClick,
+                      analysisType: "diversity"
                     }}
                   />
                 </div>
@@ -1594,7 +1607,8 @@ class ClassificationAnalysis extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <SelectAnalysisComponent

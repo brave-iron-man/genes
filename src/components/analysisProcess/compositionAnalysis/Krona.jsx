@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
@@ -40,6 +41,14 @@ class Krona extends Component {
   componentDidMount() {
     this.sequence({
       project_id: this.state.project_id
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
   foldCallBack = value => {
@@ -83,6 +92,9 @@ class Krona extends Component {
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
+        });
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
         });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
@@ -192,7 +204,8 @@ class Krona extends Component {
                   renameVisible,
                   renameArr,
                   rename: false,
-                  qzv: false
+                  qzv: false,
+                  analysisType: "diversity"
                 }}
               />
             </div>
@@ -236,7 +249,8 @@ class Krona extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>

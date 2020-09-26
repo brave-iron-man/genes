@@ -10,6 +10,7 @@ import {
   Popover,
   Tooltip
 } from "antd";
+import PubSub from "pubsub-js";
 import { IconFont, IconFontSymbol } from "./IconFontComponent";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
@@ -155,6 +156,11 @@ export default class AnalysisSetComponent extends Component {
       if (res && res.data.code === 2000) {
         this.props.recordSelect("origin");
         message.success(res.data.message);
+        // if (this.props.analysisType === "diversity") {
+        //   PubSub.publish("analysisSubscribe", {
+        //     analysisType: this.props.analysisType
+        //   });
+        // }
       } else {
         message.error(res.data.message);
       }

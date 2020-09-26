@@ -10,6 +10,7 @@ import {
   Dropdown,
   Tooltip
 } from "antd";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import arrayMove from "array-move";
@@ -228,6 +229,14 @@ class AlphaIndex extends Component {
       } else {
         message.error(res.data.message);
       }
+    });
+    PubSub.subscribe("analysisPublic", (type, data) => {
+      this.setState({
+        recordValue: "origin"
+      });
+      this.sequence({
+        project_id: this.state.project_id
+      });
     });
   }
 
@@ -586,6 +595,9 @@ class AlphaIndex extends Component {
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -713,6 +725,9 @@ class AlphaIndex extends Component {
     handleFetchPostJson("imdiv/index_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success("绘制成功！");
+        PubSub.publish("analysisSubscribe", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -857,7 +872,8 @@ class AlphaIndex extends Component {
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
                       exportArr: exportArr,
-                      rename: false
+                      rename: false,
+                      analysisType: "diversity"
                     }}
                   />
                 </div>
@@ -963,7 +979,8 @@ class AlphaIndex extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div className="element-detail">
