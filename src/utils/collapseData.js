@@ -161,7 +161,7 @@ export const krona_data = [
 export const alphaIndex_data = [
   {
     title: "分析要求",
-    content: "绘制箱线图需要分组数大于等2，且各分组的样本数大于等于2。"
+    content: "绘制箱线图需要分组数大于等2，且各分组的样本数大于等于3。"
   },
   {
     title: "图表注解",

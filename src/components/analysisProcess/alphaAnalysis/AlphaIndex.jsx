@@ -509,6 +509,7 @@ class AlphaIndex extends Component {
       legendSet,
       checkGroup
     } = this.state;
+    let groupSampleBool = false;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       index: index,
@@ -520,14 +521,17 @@ class AlphaIndex extends Component {
     };
     arr = arr.filter(item => item.status === true);
     arr.forEach(item => {
+      if (item.list.length < 3) {
+        groupSampleBool = true;
+      }
       item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
       });
     });
-    if (!smap.length) {
-      message.warn("分组数必须>=1！");
+    if (groupSampleBool) {
+      message.warn("各分组的样本数大于等于3！");
       return;
     }
     if (checkGroup.length == 0) {
