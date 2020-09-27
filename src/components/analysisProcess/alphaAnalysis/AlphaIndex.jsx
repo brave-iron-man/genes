@@ -547,8 +547,6 @@ class AlphaIndex extends Component {
       message.warn("各分组的样本数大于等于3！");
       return;
     }
-    console.log(groupSampleBool);
-    return;
     if (checkGroup.length == 0) {
       message.warn("请选择多样性指数！");
       return;
