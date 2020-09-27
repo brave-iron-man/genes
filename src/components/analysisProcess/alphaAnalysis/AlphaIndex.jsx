@@ -540,7 +540,6 @@ class AlphaIndex extends Component {
       message.warn("各分组的样本数大于等于3！");
       return;
     }
-    return;
     if (arr.length < 2) {
       message.warn("分组数大于等2！");
       return;
