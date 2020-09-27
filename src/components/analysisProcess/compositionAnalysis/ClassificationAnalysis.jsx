@@ -162,7 +162,7 @@ class ClassificationAnalysis extends Component {
     this.sequence({
       project_id: this.state.project_id
     });
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -1191,7 +1191,7 @@ class ClassificationAnalysis extends Component {
       outsort: outsort
     }).then(res => {
       if (res && res.data.code === 2000) {
-        PubSub.publish("analysisSubscribe", {
+        PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
         message.success(`分析成功，记录号为：${res.data.rnumber}`);

@@ -106,6 +106,14 @@ export default class AnalysisSetComponent extends Component {
     if (!this.props.recordBool) {
       this.recordList("origin");
     }
+    PubSub.subscribe("reloadRecord", (type, data) => {
+      if (
+        this.state.recordValue === "origin" &&
+        data.analysisType === "diversity"
+      ) {
+        this.recordList();
+      }
+    });
   }
   componentDidUpdate(prevProps, prevState) {
     let { newPlan, recordValue, recordBool, delGroup } = this.props;
@@ -157,7 +165,7 @@ export default class AnalysisSetComponent extends Component {
         this.props.recordSelect("origin");
         message.success(res.data.message);
         // if (this.props.analysisType === "diversity") {
-        //   PubSub.publish("analysisSubscribe", {
+        //   PubSub.publish("delRecordAnalysis", {
         //     analysisType: this.props.analysisType
         //   });
         // }

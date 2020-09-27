@@ -282,7 +282,7 @@ class FlowerComponent extends Component {
       "origin"
     );
     $(window).bind("resize", this.resizeFn);
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -1105,7 +1105,7 @@ class FlowerComponent extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
           // if (res.data.table && res.data.table.messages) {

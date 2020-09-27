@@ -107,7 +107,7 @@ class PICRUSt2 extends Component {
       }
     });
     this.sequence({ project_id: this.state.project_id });
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -161,7 +161,7 @@ class PICRUSt2 extends Component {
           recordValue: res.data.rnumber
           // updateing: false
         });
-        PubSub.publish("analysisSubscribe", {
+        PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
         // this.sequence({

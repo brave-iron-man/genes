@@ -118,7 +118,7 @@ class CreateNetwork extends Component {
       project_id: this.state.project_id
     });
     window.addEventListener("resize", this.resizeChange);
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -764,7 +764,7 @@ class CreateNetwork extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
-        PubSub.publish("analysisSubscribe", {
+        PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
       } else if (res.data.code === 4009) {

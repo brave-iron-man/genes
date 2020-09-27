@@ -163,7 +163,7 @@ class TaxonomicTree extends Component {
     this.taxaRecord({
       project_id: this.project_id
     });
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -458,7 +458,7 @@ class TaxonomicTree extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
           message.success(
@@ -562,7 +562,7 @@ class TaxonomicTree extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
           let obj = {};

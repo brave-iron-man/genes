@@ -198,7 +198,7 @@ class Hclust extends Component {
       project_id: this.project_id
     });
     this.methodsFn();
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -629,7 +629,7 @@ class Hclust extends Component {
       project_id: this.project_id
     }).then(res => {
       if (res && res.data.code === 2000) {
-        PubSub.publish("analysisSubscribe", {
+        PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
         let isTreeArr = [];

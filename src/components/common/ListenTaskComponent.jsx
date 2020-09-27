@@ -74,11 +74,15 @@ export default class ListenTaskComponent extends Component {
         store.getState().transcriptome.transcriptome_data.project_id;
     }
 
-    this.taskState();
+    if (this.props.type === "diversity") {
+      this.taskState();
+    }
 
     // 监听分析页面删除记录(接受)
-    PubSub.subscribe("analysisSubscribe", (type, data) => {
-      this.taskState();
+    PubSub.subscribe("delRecordAnalysis", (type, data) => {
+      if (this.props.type === "diversity") {
+        this.taskState();
+      }
     });
     let { diversityTask } = this.state;
     // this.timer = setInterval(() => {
@@ -164,7 +168,11 @@ export default class ListenTaskComponent extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           // 监听当前页删除记录(触发)
-          PubSub.publish("analysisPublic", {
+          PubSub.publish("delRecordTask", {
+            analysisType: this.props.type
+          });
+          // 触发记录列表
+          PubSub.publish("reloadRecord", {
             analysisType: this.props.type
           });
           this.taskState();
@@ -178,12 +186,18 @@ export default class ListenTaskComponent extends Component {
   // 路由跳转
   routeFn = (params, status) => {
     if (!params || !status || status === "running") return;
-    history.push({
-      pathname: params.route,
-      state: {
-        ...params
-      }
-    });
+    if (location.pathname === params.route && status === "successful") {
+      PubSub.publish("delRecordTask", {
+        analysisType: this.props.type
+      });
+    } else {
+      history.push({
+        pathname: params.route,
+        state: {
+          ...params
+        }
+      });
+    }
   };
 
   // 记录切换

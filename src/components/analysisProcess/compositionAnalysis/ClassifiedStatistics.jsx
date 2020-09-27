@@ -222,7 +222,7 @@ class ClassifiedStatistics extends Component {
     this.taxaStatsPlot({
       project_id: this.project_id
     });
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -894,7 +894,7 @@ class ClassifiedStatistics extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
           if (res.data.table && res.data.table.messages) {

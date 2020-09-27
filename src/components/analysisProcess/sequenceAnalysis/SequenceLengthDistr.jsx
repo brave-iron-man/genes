@@ -170,10 +170,11 @@ class SequentialDenoising extends Component {
   }
 
   componentDidMount() {
+    console.log(this.props);
     this.sequence({
       project_id: this.project_id
     });
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -718,7 +719,7 @@ class SequentialDenoising extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
           if (res.data.table && res.data.table.messages) {

@@ -400,7 +400,7 @@ class FunctionalUnit extends Component {
       "origin"
     );
     $(window).bind("resize", this.resizeFn);
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -2111,7 +2111,7 @@ class FunctionalUnit extends Component {
               </span>
             </span>
           );
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
         } else if (res.data.code === 4009) {

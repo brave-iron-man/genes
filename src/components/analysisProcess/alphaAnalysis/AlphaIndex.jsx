@@ -230,7 +230,7 @@ class AlphaIndex extends Component {
         message.error(res.data.message);
       }
     });
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -595,7 +595,7 @@ class AlphaIndex extends Component {
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
-        PubSub.publish("analysisSubscribe", {
+        PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
       } else if (res.data.code === 4009) {
@@ -725,7 +725,7 @@ class AlphaIndex extends Component {
     handleFetchPostJson("imdiv/index_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success("绘制成功！");
-        PubSub.publish("analysisSubscribe", {
+        PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
       } else if (res.data.code === 4009) {

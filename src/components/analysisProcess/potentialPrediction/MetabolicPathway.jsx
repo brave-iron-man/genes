@@ -156,7 +156,7 @@ class MetabolicPathway extends Component {
     this.sequence({
       project_id: this.state.project_id
     });
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -920,7 +920,7 @@ class MetabolicPathway extends Component {
           project_id: this.state.project_id,
           record: res.data.rnumber
         });
-        PubSub.publish("analysisSubscribe", {
+        PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
       } else if (res.data.code === 4009) {

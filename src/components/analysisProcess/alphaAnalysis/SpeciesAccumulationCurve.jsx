@@ -202,7 +202,7 @@ class SpeciesAccumulationCurve extends Component {
     this.specaccumPlot({
       project_id: this.project_id
     });
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -960,7 +960,7 @@ class SpeciesAccumulationCurve extends Component {
               </span>
             </span>
           );
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
         } else if (res.data.code === 4009) {

@@ -252,10 +252,11 @@ export default class AnalysisSetComponent extends PureComponent {
             });
             this.treatLink();
             // if (this.props.analysisType === "diversity") {
-            //   PubSub.publish("analysisSubscribe", {
+            //   PubSub.publish("delRecordAnalysis", {
             //     analysisType: this.props.analysisType
             //   });
             // }
+
             // if (planValue === tname) {
             //   planValue = Object.keys(planOrigin[0])[0];
             //   groupArr = groupTranform(planOrigin[0]);

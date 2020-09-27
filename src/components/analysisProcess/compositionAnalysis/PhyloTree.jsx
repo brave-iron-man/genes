@@ -11,6 +11,7 @@ import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import store from "../../../redux/config/Store";
+import { history } from "../../../App";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
@@ -272,20 +273,24 @@ class PhyloTree extends Component {
   }
 
   componentDidMount() {
+    console.log(this.props);
     this.phytreeRecord({
       project_id: this.project_id
     });
-    PubSub.subscribe("analysisPublic", (type, data) => {
-      this.setState({
-        recordValue: "origin"
-      });
-      this.phytreeRecord({
-        project_id: this.project_id
-      });
+    PubSub.subscribe("delRecordTask", (type, data) => {
+      history.push("/analysisProcess/compositionAnalysis/phyloTree");
+      console.log(this.props);
+      // this.setState({
+      //   recordValue: "origin"
+      // });
+      // this.phytreeRecord({
+      //   project_id: this.project_id
+      // });
     });
   }
   componentWillUnmount() {
     removeColPickMethod();
+    // window.onbeforeunload = null;
   }
 
   searchChangeDebounce = debounce(value => {
@@ -733,7 +738,7 @@ class PhyloTree extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
         }
@@ -986,7 +991,7 @@ class PhyloTree extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
         }

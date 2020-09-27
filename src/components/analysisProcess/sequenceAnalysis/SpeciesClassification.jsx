@@ -222,7 +222,7 @@ class SpeciesClassification extends Component {
       project_id: this.project_id
     });
     this.levelTable();
-    PubSub.subscribe("analysisPublic", (type, data) => {
+    PubSub.subscribe("delRecordTask", (type, data) => {
       this.setState({
         recordValue: "origin"
       });
@@ -872,7 +872,7 @@ class SpeciesClassification extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
-          PubSub.publish("analysisSubscribe", {
+          PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
           if (res.data.table && res.data.table.messages) {
