@@ -522,6 +522,7 @@ class AlphaIndex extends Component {
     };
     arr = arr.filter(item => item.status === true);
     arr.forEach(item => {
+      count = 0;
       if (item.list.length < 3) {
         groupSampleBool = true;
       }
@@ -539,6 +540,7 @@ class AlphaIndex extends Component {
       message.warn("各分组的样本数大于等于3！");
       return;
     }
+    return;
     if (arr.length < 2) {
       message.warn("分组数大于等2！");
       return;
