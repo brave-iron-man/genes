@@ -168,6 +168,9 @@ export default class AnalysisSetComponent extends Component {
         //   PubSub.publish("delRecordAnalysis", {
         //     analysisType: this.props.analysisType
         //   });
+        // PubSub.publish("delRecordTask", {
+        //   analysisType: this.props.analysisType
+        // })
         // }
       } else {
         message.error(res.data.message);

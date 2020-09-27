@@ -255,6 +255,9 @@ export default class AnalysisSetComponent extends PureComponent {
             //   PubSub.publish("delRecordAnalysis", {
             //     analysisType: this.props.analysisType
             //   });
+            //   PubSub.publish("delRecordTask", {
+            //     analysisType: this.props.analysisType
+            //   })
             // }
 
             // if (planValue === tname) {
