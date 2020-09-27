@@ -538,13 +538,17 @@ class AlphaIndex extends Component {
           smap.push(val.value);
         }
       });
-      if (count < 3) {
+      if (!groupSampleBool && count < 3) {
         groupSampleBool = true;
       }
     });
 
     if (groupSampleBool) {
       message.warn("各分组的样本数大于等于3！");
+      return;
+    }
+    if (arr.length < 2) {
+      message.warn("分组数大于等2！");
       return;
     }
     if (checkGroup.length == 0) {

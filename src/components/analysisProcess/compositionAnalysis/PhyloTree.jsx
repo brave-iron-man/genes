@@ -290,7 +290,6 @@ class PhyloTree extends Component {
   }
   componentWillUnmount() {
     removeColPickMethod();
-    // window.onbeforeunload = null;
   }
 
   searchChangeDebounce = debounce(value => {
