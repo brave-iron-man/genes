@@ -1373,11 +1373,16 @@ class FlowerComponent extends Component {
 
   storageButton = () => {
     let selectorEl;
+    let vennEl = {};
     const { recordValue, width, height, chartSet } = this.state;
     if (chartSet.plot_mode === "flower") {
       selectorEl = "#flower-container svg";
     } else {
       selectorEl = "#venn-container svg";
+      let html = document.querySelector("#venn-container");
+      vennEl = {
+        legend: new XMLSerializer().serializeToString(html)
+      };
     }
     const svg = document.querySelector(selectorEl);
     if (svg == null) {
@@ -1385,6 +1390,7 @@ class FlowerComponent extends Component {
       return;
     }
     const xml = new XMLSerializer().serializeToString(svg);
+    vennEl.source = xml;
     const params = {
       project_info: {
         project_id: this.project_id,
@@ -1392,7 +1398,8 @@ class FlowerComponent extends Component {
         chapter: long_chapter
       },
       args_info: {
-        source: xml,
+        // source: xml,
+        ...vennEl,
         prefix: "ASV/OTU韦恩图",
         size: [width, height]
       },
