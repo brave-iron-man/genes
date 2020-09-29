@@ -1372,8 +1372,14 @@ class FlowerComponent extends Component {
   };
 
   storageButton = () => {
-    const { recordValue, width, height } = this.state;
-    const svg = document.querySelector("#svg");
+    let selectorEl;
+    const { recordValue, width, height, chartSet } = this.state;
+    if (chartSet.plot_mode === "flower") {
+      selectorEl = "#flower-container svg";
+    } else {
+      selectorEl = "#venn-container svg";
+    }
+    const svg = document.querySelector(selectorEl);
     if (svg == null) {
       message.info("存入报告失败");
       return;
