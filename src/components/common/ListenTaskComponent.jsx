@@ -60,7 +60,6 @@ export default class ListenTaskComponent extends Component {
       }
     ],
     diversityArr: JSON.parse(JSON.stringify(menuList)),
-    status: "successful",
     diversityRunning: [],
     tab: 1,
     taskAlert: false
@@ -71,13 +70,10 @@ export default class ListenTaskComponent extends Component {
     document.onclick = e => {
       e = window.event || e;
       let parentEle = document.getElementById("listen-task-component-style");
-      if (parentEle.contains(e.target)) {
-        console.log("app元素内，移除.hide");
-      } else {
+      if (!parentEle.contains(e.target)) {
         this.setState({
           taskAlert: false
         });
-        console.log("app元素外，添加.hide");
       }
     };
     if (this.props.type === "diversity") {
@@ -226,12 +222,13 @@ export default class ListenTaskComponent extends Component {
   // 记录切换
   tabFn = tab => {
     this.setState({
-      tab
+      tab,
+      taskAlert: true
     });
   };
 
   render() {
-    let { headerArr, status, diversityArr, tab } = this.state;
+    let { headerArr, diversityArr, tab, taskAlert } = this.state;
     return (
       <div
         className="listen-task-component-style"
@@ -251,7 +248,7 @@ export default class ListenTaskComponent extends Component {
           ))}
         </ul>
         {/* 内容 */}
-        <div className="lt-component-style-content">
+        <div className={`lt-component-style-content ${taskAlert ? "" : ""}`}>
           <div className="ltc-style-content-title">{recordTitle[tab]}</div>
           <div className="ltc-style-content-menu">
             {diversityArr.map((item, index) => (
