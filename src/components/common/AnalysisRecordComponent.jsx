@@ -164,14 +164,15 @@ export default class AnalysisSetComponent extends Component {
       if (res && res.data.code === 2000) {
         this.props.recordSelect("origin");
         message.success(res.data.message);
-        // if (this.props.analysisType === "diversity") {
-        //   PubSub.publish("delRecordAnalysis", {
-        //     analysisType: this.props.analysisType
-        //   });
-        // PubSub.publish("delRecordTask", {
-        //   analysisType: this.props.analysisType
-        // })
-        // }
+        if (this.props.analysisType === "diversity") {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: this.props.analysisType
+          });
+          PubSub.publish("delRecordTask", {
+            operateType: "recordDelete",
+            analysisType: this.props.analysisType
+          });
+        }
       } else {
         message.error(res.data.message);
       }

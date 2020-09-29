@@ -407,24 +407,57 @@ class PcoaAnalysis extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("pcoa-container");
-    this.oplsdaPlot(
-      {
-        project_id: this.project_id
-      },
-      "origin"
-    );
-    $(window).bind("resize", this.resizeFn);
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    let requestParams = {};
+    const { state } = this.props.location;
+    if (state && state.state === "successful") {
       this.setState({
-        recordValue: "origin"
+        recordValue: state.name
       });
-      this.oplsdaPlot(
-        {
-          project_id: this.project_id
-        },
-        "origin"
-      );
+      requestParams = {
+        record: state.name
+      };
+    }
+    this.oplsdaPlot({
+      ...requestParams,
+      project_id: this.project_id
     });
+    PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      if (data.analysisType === "diversity") {
+        if (
+          data.operateType === "recordDelete" ||
+          data.operateType === "setDelete"
+        ) {
+          if (state) {
+            history.push(location.pathname);
+          }
+          console.log(this.props);
+          return;
+        } else if (data.operateType === "taskDelete") {
+          if (state && state.state === "successful") {
+            history.push(state.route);
+          }
+          console.log(this.props);
+        } else if (data.operateType === "taskRoute") {
+          requestParams =
+            data.state === "successful"
+              ? {
+                  record: data.name
+                }
+              : {};
+          recordParams = data.state === "successful" ? data.name : "origin";
+        }
+        this.setState({
+          recordValue: recordParams
+        });
+        this.oplsdaPlot({
+          ...requestParams,
+          project_id: this.project_id
+        });
+      }
+    });
+    $(window).bind("resize", this.resizeFn);
   }
 
   componentWillUnmount() {

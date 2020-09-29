@@ -19,21 +19,24 @@ const recordTitle = {
 const analysisTypeObj = {
   diversity: {
     arr: "diversityArr",
-    running: "diversityTask"
+    running: "diversityRunning"
   }
 };
 
 const menuList = [
   {
     status: "failed",
+    count: 0,
     arr: []
   },
   {
     status: "successful",
+    count: 0,
     arr: []
   },
   {
     status: "running",
+    count: 0,
     arr: []
   }
 ];
@@ -58,12 +61,25 @@ export default class ListenTaskComponent extends Component {
     ],
     diversityArr: JSON.parse(JSON.stringify(menuList)),
     status: "successful",
-    diversityTask: [],
-    tab: 1
+    diversityRunning: [],
+    tab: 1,
+    taskAlert: false
   };
   project_id = null;
 
   componentDidMount() {
+    document.onclick = e => {
+      e = window.event || e;
+      let parentEle = document.getElementById("listen-task-component-style");
+      if (parentEle.contains(e.target)) {
+        console.log("app元素内，移除.hide");
+      } else {
+        this.setState({
+          taskAlert: false
+        });
+        console.log("app元素外，添加.hide");
+      }
+    };
     if (this.props.type === "diversity") {
       this.project_id =
         store.getState().paramData.param_data &&
@@ -84,10 +100,10 @@ export default class ListenTaskComponent extends Component {
         this.taskState();
       }
     });
-    let { diversityTask } = this.state;
+    let { diversityRunning } = this.state;
     // this.timer = setInterval(() => {
-    //   if (diversityTask.length) {
-    //     diversityTask.forEach((item, index) => {
+    //   if (diversityRunning.length) {
+    //     diversityRunning.forEach((item, index) => {
     //       this.taskPolling({
     //         project_id: item.project_id,
     //         task_id: item.task_id
@@ -104,7 +120,8 @@ export default class ListenTaskComponent extends Component {
   // 数据处理
   dataFn = data => {
     if (!data || !data.length) return;
-    let diversityTask = [];
+    const { headerArr } = this.state;
+    let diversityRunning = [];
     let diversityArr = JSON.parse(JSON.stringify(menuList));
     data.forEach((item, index) => {
       if (item.state === "successful") {
@@ -113,16 +130,18 @@ export default class ListenTaskComponent extends Component {
         diversityArr[0].arr.push(item);
       } else {
         diversityArr[2].arr.push(item);
-        diversityTask.push(item);
+        diversityRunning.push(item);
       }
     });
     diversityArr.forEach((item, index) => {
+      headerArr[index].count = item.arr.length;
       diversityArr[index].arr = dataTransformMenu(analysisClass, item.arr);
     });
     console.log(diversityArr);
     this.setState({
+      headerArr,
       diversityArr,
-      diversityTask
+      diversityRunning
     });
   };
 
@@ -169,10 +188,13 @@ export default class ListenTaskComponent extends Component {
         if (data.code === 2000) {
           // 监听当前页删除记录(触发)
           PubSub.publish("delRecordTask", {
+            ...params,
+            operateType: "taskDelete",
             analysisType: this.props.type
           });
           // 触发记录列表
           PubSub.publish("reloadRecord", {
+            ...params,
             analysisType: this.props.type
           });
           this.taskState();
@@ -186,16 +208,17 @@ export default class ListenTaskComponent extends Component {
   // 路由跳转
   routeFn = (params, status) => {
     if (!params || !status || status === "running") return;
+    history.push({
+      pathname: params.route,
+      state: {
+        ...params
+      }
+    });
     if (location.pathname === params.route && status === "successful") {
       PubSub.publish("delRecordTask", {
+        ...params,
+        operateType: "taskRoute",
         analysisType: this.props.type
-      });
-    } else {
-      history.push({
-        pathname: params.route,
-        state: {
-          ...params
-        }
       });
     }
   };
@@ -208,10 +231,12 @@ export default class ListenTaskComponent extends Component {
   };
 
   render() {
-    // const { arr, status } = this.props;
     let { headerArr, status, diversityArr, tab } = this.state;
     return (
-      <div className="listen-task-component-style">
+      <div
+        className="listen-task-component-style"
+        id="listen-task-component-style"
+      >
         {/* 头部 */}
         <ul className="lt-component-style-ul clear">
           {headerArr.map((item, index) => (
@@ -242,30 +267,6 @@ export default class ListenTaskComponent extends Component {
                 />
               </div>
             ))}
-            {/* <div className={`${tab === 2 ? "" : " hide"}`}>
-              <ListeningTaskMenu
-                arr={[]}
-                status={status}
-                route={this.routeFn}
-                deleteFn={this.delRecord}
-              />
-            </div>
-            <div className={`${tab === 1 ? "" : " hide"}`}>
-              <ListeningTaskMenu
-                arr={menuList}
-                status={status}
-                route={this.routeFn}
-                deleteFn={this.delRecord}
-              />
-            </div>
-            <div className={`${!tab ? "" : " hide"}`}>
-              <ListeningTaskMenu
-                arr={[]}
-                status={status}
-                route={this.routeFn}
-                deleteFn={this.delRecord}
-              />
-            </div> */}
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 // import { Modal, Tree } from "antd";
+import $ from "jquery";
 import BackendNav from "../components/common/BackendNav";
 import LeftNavBack from "../components/common/LeftNavBack";
 import AnalysisProcessRouter from "../routers/AnalysisProcessRouter";
@@ -27,25 +28,24 @@ class AnalysisProcessContainer extends Component {
   }
 
   componentDidMount() {
-    const hiddenProperty =
-      "hidden" in document
-        ? "hidden"
-        : "webkitHidden" in document
-        ? "webkitHidden"
-        : "mozHidden" in document
-        ? "mozHidden"
-        : null;
-
-    const visibilityChangeEvent = hiddenProperty.replace(
-      /hidden/i,
-      "visibilitychange"
-    );
-    const onVisibilityChange = () => {
-      if (!document[hiddenProperty]) {
-        localStorage.setItem("documentHidden", false);
-      }
-    };
-    document.addEventListener(visibilityChangeEvent, onVisibilityChange);
+    // const hiddenProperty =
+    //   "hidden" in document
+    //     ? "hidden"
+    //     : "webkitHidden" in document
+    //     ? "webkitHidden"
+    //     : "mozHidden" in document
+    //     ? "mozHidden"
+    //     : null;
+    // const visibilityChangeEvent = hiddenProperty.replace(
+    //   /hidden/i,
+    //   "visibilitychange"
+    // );
+    // const onVisibilityChange = () => {
+    //   if (!document[hiddenProperty]) {
+    //     localStorage.setItem("documentHidden", false);
+    //   }
+    // };
+    // document.addEventListener(visibilityChangeEvent, onVisibilityChange);
   }
 
   // handleOk = () => {
@@ -323,10 +323,10 @@ class AnalysisProcessContainer extends Component {
               right: 195,
               top: 108,
               // height: "calc(100% - 108px)",
-              zIndex: 9999
+              zIndex: 9
             }}
           >
-            <ListenTaskComponent type="diversity" />
+            {/* <ListenTaskComponent type="diversity" /> */}
           </div>
           <AnalysisProcessRouter />
         </div>

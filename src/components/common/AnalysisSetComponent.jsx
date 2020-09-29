@@ -41,6 +41,7 @@ export default class AnalysisSetComponent extends PureComponent {
       recordCount: 0,
       tname: ""
     };
+    this.recordValue = "origin";
   }
 
   componentDidMount() {
@@ -104,7 +105,8 @@ export default class AnalysisSetComponent extends PureComponent {
         });
         this.setState({
           planArr: arr.reverse(),
-          planOrigin: res.data.detail
+          planOrigin: res.data.detail,
+          recordValue: this.props.recordValue
         });
       } else {
         message.error(res.data.message);
@@ -189,7 +191,6 @@ export default class AnalysisSetComponent extends PureComponent {
         arr
       });
     }
-
     // }
   };
   // 显示隐藏新建分组
@@ -233,8 +234,7 @@ export default class AnalysisSetComponent extends PureComponent {
 
   // 删除分组
   delGroup = type => {
-    // if (bool) return;
-    let { groupArr, planValue, planArr, planOrigin, tname } = this.state;
+    let { tname } = this.state;
     if (type === "ok") {
       handleFetchPostJson(processApi.del_treat, {
         project_id: this.props.project_id,
@@ -243,37 +243,20 @@ export default class AnalysisSetComponent extends PureComponent {
         .then(({ data }) => {
           if (data.code === 2000) {
             message.success("删除成功！");
-            // message.success(
-            //   `该分组方案已进行过${data.del_record_count}项分析，删除该分组方案将删除所有相关分析记录数据！`
-            // );
             this.props.delGroupFn && this.props.delGroupFn(tname);
             this.groupDetail("origin", {
               project_id: this.props.project_id
             });
             this.treatLink();
-            // if (this.props.analysisType === "diversity") {
-            //   PubSub.publish("delRecordAnalysis", {
-            //     analysisType: this.props.analysisType
-            //   });
-            //   PubSub.publish("delRecordTask", {
-            //     analysisType: this.props.analysisType
-            //   })
-            // }
-
-            // if (planValue === tname) {
-            //   planValue = Object.keys(planOrigin[0])[0];
-            //   groupArr = groupTranform(planOrigin[0]);
-            // }
-            // planOrigin = planOrigin.filter(
-            //   (item, i) => Object.keys(item)[0] !== tname
-            // );
-            // planArr.splice(index, 1);
-            // this.setState({
-            //   planArr,
-            //   planValue,
-            //   groupArr,
-            //   planOrigin
-            // });
+            if (this.props.analysisType === "diversity") {
+              PubSub.publish("delRecordAnalysis", {
+                analysisType: this.props.analysisType
+              });
+              PubSub.publish("delRecordTask", {
+                operateType: "setDelete",
+                analysisType: this.props.analysisType
+              });
+            }
           } else {
             message.error(data.message);
           }
@@ -367,28 +350,6 @@ export default class AnalysisSetComponent extends PureComponent {
                     </div>
                   </Select.Option>
                 ))}
-              {/* {defaultArr.map((item, index) => (
-              <Select.Option value={item.type} key={item.type}>
-                <div
-                  className="asc-scheme-icon"
-                  style={flex}
-                  onClick={() => {
-                    if (item.type === "newgroup") {
-                      this.showNewGroup();
-                    } else {
-                      if (link) {
-                        location.href = link;
-                      } else {
-                        message.error("暂无分组文件！");
-                      }
-                    }
-                  }}
-                >
-                  <span>{item.value}</span>
-                  <IconFont icon={item.icon} style={{ color: "#1d6af2" }} />
-                </div>
-              </Select.Option>
-            ))} */}
             </Select>
             <Tooltip title="新建分组方案">
               <div className="ascs-content-group" onClick={this.showNewGroup}>

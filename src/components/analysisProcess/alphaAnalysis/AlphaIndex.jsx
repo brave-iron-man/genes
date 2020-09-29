@@ -203,6 +203,16 @@ class AlphaIndex extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    const { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     handleFetchPostJson("imdiv/faith_pd/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -222,6 +232,7 @@ class AlphaIndex extends Component {
           },
           () => {
             this.sequence({
+              ...requestParams,
               project_id: this.state.project_id
             });
           }
@@ -231,12 +242,40 @@ class AlphaIndex extends Component {
       }
     });
     PubSub.subscribe("delRecordTask", (type, data) => {
-      this.setState({
-        recordValue: "origin"
-      });
-      this.sequence({
-        project_id: this.state.project_id
-      });
+      requestParams = {};
+      let recordParams = "origin";
+      if (data.analysisType === "diversity") {
+        if (
+          data.operateType === "recordDelete" ||
+          data.operateType === "setDelete"
+        ) {
+          if (state) {
+            history.push(location.pathname);
+          }
+          console.log(this.props);
+          return;
+        } else if (data.operateType === "taskDelete") {
+          if (state && state.state === "successful") {
+            history.push(state.route);
+          }
+          console.log(this.props);
+        } else if (data.operateType === "taskRoute") {
+          requestParams =
+            data.state === "successful"
+              ? {
+                  record: data.name
+                }
+              : {};
+          recordParams = data.state === "successful" ? data.name : "origin";
+        }
+        this.setState({
+          recordValue: recordParams
+        });
+        this.sequence({
+          ...requestParams,
+          project_id: this.state.project_id
+        });
+      }
     });
   }
 

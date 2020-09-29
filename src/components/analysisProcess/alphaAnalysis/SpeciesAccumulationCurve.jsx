@@ -199,16 +199,55 @@ class SpeciesAccumulationCurve extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    const { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     this.specaccumPlot({
+      ...requestParams,
       project_id: this.project_id
     });
     PubSub.subscribe("delRecordTask", (type, data) => {
-      this.setState({
-        recordValue: "origin"
-      });
-      this.specaccumPlot({
-        project_id: this.project_id
-      });
+      requestParams = {};
+      let recordParams = "origin";
+      if (data.analysisType === "diversity") {
+        if (
+          data.operateType === "recordDelete" ||
+          data.operateType === "setDelete"
+        ) {
+          if (state) {
+            history.push(location.pathname);
+          }
+          console.log(this.props);
+          return;
+        } else if (data.operateType === "taskDelete") {
+          if (state && state.state === "successful") {
+            history.push(state.route);
+          }
+          console.log(this.props);
+        } else if (data.operateType === "taskRoute") {
+          requestParams =
+            data.state === "successful"
+              ? {
+                  record: data.name
+                }
+              : {};
+          recordParams = data.state === "successful" ? data.name : "origin";
+        }
+        this.setState({
+          recordValue: recordParams
+        });
+        this.specaccumPlot({
+          ...requestParams,
+          project_id: this.project_id
+        });
+      }
     });
   }
 
@@ -1183,7 +1222,7 @@ class SpeciesAccumulationCurve extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportAr,
+                        exportArr: exportArr,
                         analysisType: "diversity"
                       }}
                     />
