@@ -248,13 +248,11 @@ class SpeciesClassification extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -268,13 +266,13 @@ class SpeciesClassification extends Component {
         recordValue: recordParams,
         activeKey: data.state === "successful" ? "2" : preState.activeKey
       }));
-      console.log(123456789);
       this.annotatePlot({
         ...requestParams,
         project_id: this.project_id
       });
       // }
     });
+    window.addEventListener("resize", this.resizeChange);
   }
   componentWillUnmount() {
     removeColPickMethod();
@@ -1232,7 +1230,6 @@ class SpeciesClassification extends Component {
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="物种分类学注释"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
