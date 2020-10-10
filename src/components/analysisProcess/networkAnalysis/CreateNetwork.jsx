@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -25,6 +26,7 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
+import { history } from "../../../App";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -113,9 +115,63 @@ class CreateNetwork extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     this.sequence({
+      ...requestParams,
       project_id: this.state.project_id
     });
+    this.constructionPubSub = PubSub.subscribe(
+      "delRecordTask",
+      (type, data) => {
+        requestParams = {};
+        let recordParams = "origin";
+        let { state } = this.props.location;
+        if (data.route !== location.pathname) return;
+        // if (data.analysisType === "diversity") {
+        if (
+          data.operateType === "recordDelete" ||
+          data.operateType === "setDelete"
+        ) {
+          if (state) {
+            history.push(location.pathname);
+          }
+          console.log(this.props);
+          return;
+        } else if (data.operateType === "taskDelete") {
+          if (state && state.state === "successful") {
+            history.push(state.route);
+          }
+          console.log(this.props);
+        } else if (data.operateType === "taskRoute") {
+          requestParams =
+            data.state === "successful"
+              ? {
+                  record: data.name
+                }
+              : {};
+          recordParams = data.state === "successful" ? data.name : "origin";
+        }
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
+        this.sequence({
+          ...requestParams,
+          project_id: this.state.project_id
+        });
+        // }
+      }
+    );
     window.addEventListener("resize", this.resizeChange);
   }
 
@@ -342,6 +398,7 @@ class CreateNetwork extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.constructionPubSub);
   }
 
   createNetwork = () => {
@@ -755,6 +812,9 @@ class CreateNetwork extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -981,6 +1041,7 @@ class CreateNetwork extends Component {
                       rename: false,
                       qzv: false,
                       // isDelete: true,
+                      analysisType: "diversity",
                       reload: () => {
                         this.sequence(
                           {
@@ -1042,7 +1103,8 @@ class CreateNetwork extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <span

@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 // import { Modal, Tree } from "antd";
+import $ from "jquery";
 import BackendNav from "../components/common/BackendNav";
 import LeftNavBack from "../components/common/LeftNavBack";
 import AnalysisProcessRouter from "../routers/AnalysisProcessRouter";
@@ -7,6 +8,7 @@ import { AnalysisProcessRoutes } from "../utils/routes-config.js";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { modifyModal } from "../redux/actions/modifyModal";
+import ListenTaskComponent from "./../components/common/ListenTaskComponent";
 // import { history } from "../App";
 import "../style/colpick.less";
 import "jquery-colpick";
@@ -34,7 +36,6 @@ class AnalysisProcessContainer extends Component {
         : "mozHidden" in document
         ? "mozHidden"
         : null;
-
     const visibilityChangeEvent = hiddenProperty.replace(
       /hidden/i,
       "visibilitychange"
@@ -316,6 +317,17 @@ class AnalysisProcessContainer extends Component {
           className="backend-center analysis-process-container"
           style={{ background: "rgba(245, 245, 245, 1" }}
         >
+          <div
+            style={{
+              position: "fixed",
+              right: 195,
+              top: 108,
+              // height: "calc(100% - 108px)",
+              zIndex: 9
+            }}
+          >
+            {/* <ListenTaskComponent type="diversity" /> */}
+          </div>
           <AnalysisProcessRouter />
         </div>
       </div>

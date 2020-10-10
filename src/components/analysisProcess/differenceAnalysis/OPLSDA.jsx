@@ -11,6 +11,7 @@ import {
 } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -49,7 +50,7 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
-import { chart } from "highcharts";
+import { history } from "../../../App";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -406,12 +407,60 @@ class PcoaAnalysis extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("pcoa-container");
-    this.oplsdaPlot(
-      {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
+    this.oplsdaPlot({
+      ...requestParams,
+      project_id: this.project_id
+    });
+    this.oplsdaPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      this.oplsdaPlot({
+        ...requestParams,
         project_id: this.project_id
-      },
-      "origin"
-    );
+      });
+      // }
+    });
     $(window).bind("resize", this.resizeFn);
   }
 
@@ -419,6 +468,7 @@ class PcoaAnalysis extends Component {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
     removeColPickMethod();
+    PubSub.unsubscribe(this.oplsdaPubSub);
   }
 
   resizeFn = () => {
@@ -2606,6 +2656,9 @@ class PcoaAnalysis extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
             return;
@@ -3030,7 +3083,8 @@ class PcoaAnalysis extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        analysisType: "diversity"
                       }}
                     />
                     <Dropdown
@@ -3193,7 +3247,8 @@ class PcoaAnalysis extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div style={{ marginTop: 15 }}>

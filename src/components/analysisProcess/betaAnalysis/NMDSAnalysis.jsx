@@ -9,8 +9,10 @@ import {
   Dropdown,
   Menu
 } from "antd";
+import PubSub from "pubsub-js";
 import * as d3 from "d3";
 import $ from "jquery";
+import { history } from "../../../App";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -391,19 +393,68 @@ class PcoaAnalysis extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("pcoa-container");
-    this.nmdsPlot(
-      {
-        project_id: this.project_id
-      },
-      "origin"
-    );
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
+    this.nmdsPlot({
+      ...requestParams,
+      project_id: this.project_id
+    });
     this.methodsFn();
     $(window).bind("resize", this.resizeFn);
+    this.nmdsPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+        if (
+          data.operateType === "recordDelete" ||
+          data.operateType === "setDelete"
+        ) {
+          if (state) {
+            history.push(location.pathname);
+          }
+          console.log(this.props);
+          return;
+        } else if (data.operateType === "taskDelete") {
+          if (state && state.state === "successful") {
+            history.push(state.route);
+          }
+          console.log(this.props);
+        } else if (data.operateType === "taskRoute") {
+          requestParams =
+            data.state === "successful"
+              ? {
+                  record: data.name
+                }
+              : {};
+          recordParams = data.state === "successful" ? data.name : "origin";
+        }
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
+        this.nmdsPlot({
+          ...requestParams,
+          project_id: this.project_id
+        });
+      // }
+    });
   }
 
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
+    PubSub.unsubscribe(this.nmdsPubSub);
   }
 
   resizeFn = () => {
@@ -2050,6 +2101,9 @@ class PcoaAnalysis extends Component {
     })
       .then(res => {
         if (res && res.data && res.data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
             this.setState({
@@ -2476,7 +2530,8 @@ class PcoaAnalysis extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -2595,7 +2650,8 @@ class PcoaAnalysis extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div style={{ marginTop: 15 }}>

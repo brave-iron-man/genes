@@ -1,11 +1,13 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import { history } from "../../../App";
 import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -38,9 +40,64 @@ class Krona extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     this.sequence({
+      ...requestParams,
       project_id: this.state.project_id
     });
+    this.kronaPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      this.sequence({
+        ...requestParams,
+        project_id: this.state.project_id
+      });
+      // }
+    });
+  }
+
+  componentWillUnmount() {
+    PubSub.unsubscribe(this.kronaPubSub);
   }
   foldCallBack = value => {
     this.setState({
@@ -83,6 +140,9 @@ class Krona extends Component {
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
+        });
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "diversity"
         });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
@@ -192,7 +252,8 @@ class Krona extends Component {
                   renameVisible,
                   renameArr,
                   rename: false,
-                  qzv: false
+                  qzv: false,
+                  analysisType: "diversity"
                 }}
               />
             </div>
@@ -236,7 +297,8 @@ class Krona extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>

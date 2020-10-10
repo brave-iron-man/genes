@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Button, message } from "antd";
+import PubSub from "pubsub-js";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -28,6 +29,7 @@ import {
   removeColPickMethod
 } from "../../../utils/tableMethods";
 import $ from "jquery";
+import { history } from "../../../App";
 import { sequenceLength_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson, handleFetchPost } from "../../../request/request";
@@ -139,7 +141,11 @@ class SequentialDenoising extends Component {
       selectedValue: ["v", "h"],
       reSet: false,
 
-      recordValue: "origin",
+      recordValue:
+        this.props.location.state &&
+        this.props.location.state.state === "successful"
+          ? this.props.location.state.name
+          : "origin",
       newPlan: true,
       activeKey: "1",
       propertion: "FALSE",
@@ -169,12 +175,65 @@ class SequentialDenoising extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     this.sequence({
+      ...requestParams,
       project_id: this.project_id
+    });
+    this.seqLengthPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      console.log(this.props);
+      this.sequence({
+        ...requestParams,
+        project_id: this.project_id
+      });
+      // }
     });
   }
 
   componentWillUnmount() {
+    PubSub.unsubscribe(this.seqLengthPubSub);
     removeColPickMethod();
   }
 
@@ -532,7 +591,6 @@ class SequentialDenoising extends Component {
       yAxisSet
     });
     if (!plotData.length) return;
-    console.log(11);
     this.chartInstance.update(params);
   };
 
@@ -709,6 +767,9 @@ class SequentialDenoising extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
             this.setState({
@@ -716,17 +777,34 @@ class SequentialDenoising extends Component {
             });
             return;
           }
-          this.setState({
-            recordValue: res.data.rnumber
-          });
-          this.sequence(
-            {
-              project_id: this.project_id,
-              record: res.data.rnumber
-            },
-            "run"
-          );
-          message.success(`分析成功！记录号为：${res.data.rnumber}`);
+          if (res.data.is_async) {
+            message.success(
+              <span
+                style={{
+                  display: "inline-block",
+                  textAlign: "left",
+                  verticalAlign: "top"
+                }}
+              >
+                分析任务已提交，请稍后选择刷新！ <br />
+                <span style={{ marginLeft: -25 }}>
+                  记录号为：{res.data.rnumber}
+                </span>
+              </span>
+            );
+          } else {
+            this.setState({
+              recordValue: res.data.rnumber
+            });
+            message.success(`分析成功！记录号为：${res.data.rnumber}`);
+            this.sequence(
+              {
+                project_id: this.project_id,
+                record: res.data.rnumber
+              },
+              "run"
+            );
+          }
         } else if (res.data.code === 4009) {
           message.warning(`${res.data.message}！`);
         } else {
@@ -1039,6 +1117,7 @@ class SequentialDenoising extends Component {
                     <AnalysisRecordComponent
                       {...{
                         delGroup,
+                        refresh: true,
                         long_chapter: long_chapter,
                         chapter: chapter,
                         newPlan: newPlan,
@@ -1046,7 +1125,8 @@ class SequentialDenoising extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -1124,7 +1204,8 @@ class SequentialDenoising extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <RadioWordwrap

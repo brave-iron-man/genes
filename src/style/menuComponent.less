@@ -1,0 +1,86 @@
+.listening-task-component-style {
+  padding-bottom: 10px;
+  .lt-component-style-menu {
+    border-right: none;
+  }
+  .ltcsmf-second-submenu-record {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ltcsmf-second-submenu-record:hover + .ltcsmf-second-submenu-error {
+    display: block;
+  }
+  .ltcsmfs-submenu-record-txt {
+    display: inline-block;
+    width: 270px;
+    // width: 253px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ltcsmfs-submenu-record-icon {
+    font-size: 14px;
+    margin-right: 0 !important;
+  }
+  .ltcsmf-second-submenu-error {
+    display: none;
+    padding-bottom: 5px;
+    line-height: 1.5;
+    white-space: break-spaces;
+    word-break: break-all;
+    // transition: display 0.5s;
+  }
+  .ltcsmfs-submenu-error-txt {
+    font-size: 12px;
+    margin-left: 5px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.6);
+    vertical-align: middle;
+  }
+  .ltc-style-menu-first {
+    margin-bottom: 5px;
+    .ant-menu-submenu-title {
+      font-family: "PingFang";
+      font-weight: bold;
+      color: rgba(0, 0, 0, 0.8);
+    }
+  }
+  .ltcs-menu-first-second {
+    margin: 5px 0;
+    .ant-menu-submenu-title {
+      font-family: "PingFang";
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+    }
+  }
+  .ltcs-menu-first-second:last-child {
+    margin-bottom: 0;
+  }
+  .ltc-style-menu-first .ant-menu-submenu-title:first-child {
+    padding-left: 10px !important;
+    background: #f0f0f0;
+  }
+  .ltcs-menu-first-second .ant-menu-submenu-title:first-child {
+    padding-left: 15px !important;
+    background: #fff;
+    // margin-bottom: 5px !important;
+    &:hover {
+      background: #eef7ff;
+    }
+  }
+
+  .ant-menu-submenu-title {
+    color: rgba(0, 0, 0, 0.65) !important;
+  }
+  .ltcsm-first-second-submenu {
+    padding-left: 20px !important;
+    height: auto !important;
+  }
+  .lt-component-style-nodata {
+    display: flex;
+    justify-content: center;
+    margin-top: 9px;
+    text-align: center;
+  }
+}

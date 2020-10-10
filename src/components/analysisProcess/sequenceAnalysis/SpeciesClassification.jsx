@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, Button, message, Select } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
@@ -33,6 +34,7 @@ import {
 import { speciesClassification_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
+import { history } from "../../../App";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,
@@ -217,10 +219,66 @@ class SpeciesClassification extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
+    this.levelTable();
     this.annotatePlot({
+      ...requestParams,
       project_id: this.project_id
     });
-    this.levelTable();
+    this.annotatePubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      console.log(123456789);
+      this.annotatePlot({
+        ...requestParams,
+        project_id: this.project_id
+      });
+      // }
+    });
+  }
+  componentWillUnmount() {
+    removeColPickMethod();
+    PubSub.unsubscribe(this.annotatePubSub);
   }
 
   // 绘图方法
@@ -821,9 +879,6 @@ class SpeciesClassification extends Component {
     }
   };
 
-  componentWillUnmount() {
-    removeColPickMethod();
-  }
   submitClick = () => {
     let smap = [];
     let { level, process, treat, resultArr, runBool } = this.state;
@@ -862,6 +917,9 @@ class SpeciesClassification extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
             this.setState({
@@ -1218,7 +1276,8 @@ class SpeciesClassification extends Component {
                         exportFile: this.exportFile,
                         exportArr: exportArr,
                         renameArr,
-                        showHideRename: this.showRename
+                        showHideRename: this.showRename,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -1309,7 +1368,8 @@ class SpeciesClassification extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div style={{ marginTop: 25 }}>

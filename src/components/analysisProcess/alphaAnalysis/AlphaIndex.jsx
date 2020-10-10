@@ -10,6 +10,7 @@ import {
   Dropdown,
   Tooltip
 } from "antd";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import arrayMove from "array-move";
@@ -37,6 +38,7 @@ import { alphaIndex_data } from "../../../utils/collapseData";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import store from "../../../redux/config/Store";
+import { history } from "../../../App";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,
@@ -202,6 +204,17 @@ class AlphaIndex extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     handleFetchPostJson("imdiv/faith_pd/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -221,6 +234,7 @@ class AlphaIndex extends Component {
           },
           () => {
             this.sequence({
+              ...requestParams,
               project_id: this.state.project_id
             });
           }
@@ -228,6 +242,45 @@ class AlphaIndex extends Component {
       } else {
         message.error(res.data.message);
       }
+    });
+    this.indexPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      this.sequence({
+        ...requestParams,
+        project_id: this.state.project_id
+      });
+      // }
     });
   }
 
@@ -523,9 +576,6 @@ class AlphaIndex extends Component {
     arr = arr.filter(item => item.status === true);
     arr.forEach(item => {
       count = 0;
-      if (item.list.length < 3) {
-        groupSampleBool = true;
-      }
       item.list.forEach(val => {
         if (val.status) {
           ++count;
@@ -599,6 +649,9 @@ class AlphaIndex extends Component {
         this.sequence({
           project_id: this.state.project_id,
           record: res.data.rnumber
+        });
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "diversity"
         });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
@@ -727,6 +780,9 @@ class AlphaIndex extends Component {
     handleFetchPostJson("imdiv/index_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         message.success("绘制成功！");
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -740,6 +796,7 @@ class AlphaIndex extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.indexPubSub);
   }
 
   storageButton = () => {
@@ -871,7 +928,8 @@ class AlphaIndex extends Component {
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
                       exportArr: exportArr,
-                      rename: false
+                      rename: false,
+                      analysisType: "diversity"
                     }}
                   />
                 </div>
@@ -977,7 +1035,8 @@ class AlphaIndex extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div className="element-detail">

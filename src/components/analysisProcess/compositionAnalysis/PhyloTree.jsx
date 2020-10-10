@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message, Menu, Tooltip, Dropdown } from "antd";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -10,6 +11,7 @@ import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import store from "../../../redux/config/Store";
+import { history } from "../../../App";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
@@ -271,12 +273,69 @@ class PhyloTree extends Component {
   }
 
   componentDidMount() {
+    console.log(this.props);
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     this.phytreeRecord({
+      ...requestParams,
       project_id: this.project_id
     });
+
+    this.phylogeneticTreePubSub = PubSub.subscribe(
+      "delRecordTask",
+      (type, data) => {
+        requestParams = {};
+        let recordParams = "origin";
+        let { state } = this.props.location;
+        if (data.route !== location.pathname) return;
+        // if (data.analysisType === "diversity") {
+        if (
+          data.operateType === "recordDelete" ||
+          data.operateType === "setDelete"
+        ) {
+          if (state) {
+            history.push(location.pathname);
+          }
+          console.log(this.props);
+          return;
+        } else if (data.operateType === "taskDelete") {
+          if (state && state.state === "successful") {
+            history.push(state.route);
+          }
+          console.log(this.props);
+        } else if (data.operateType === "taskRoute") {
+          requestParams =
+            data.state === "successful"
+              ? {
+                  record: data.name
+                }
+              : {};
+          recordParams = data.state === "successful" ? data.name : "origin";
+        }
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
+        this.phytreeRecord({
+          ...requestParams,
+          project_id: this.project_id
+        });
+      }
+      // }
+    );
   }
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.phylogeneticTreePubSub);
   }
 
   searchChangeDebounce = debounce(value => {
@@ -723,6 +782,11 @@ class PhyloTree extends Component {
       project_id: this.project_id
     })
       .then(res => {
+        if (res.data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
+        }
         if (
           res &&
           res.data.code === 2000 &&
@@ -971,6 +1035,11 @@ class PhyloTree extends Component {
       project_id: this.project_id
     })
       .then(res => {
+        if (res.data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
+        }
         if (
           res &&
           res.data.code === 2000 &&
@@ -1271,6 +1340,7 @@ class PhyloTree extends Component {
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
                         exportArr: exportArr,
+                        analysisType: "diversity",
                         reload: () => {
                           this.phytreeRecord(
                             {
@@ -1446,7 +1516,8 @@ class PhyloTree extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div>合并进化枝</div>

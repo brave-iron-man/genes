@@ -10,6 +10,7 @@ import {
   Popover,
   Tooltip
 } from "antd";
+import PubSub from "pubsub-js";
 import { IconFont, IconFontSymbol } from "./IconFontComponent";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
@@ -103,8 +104,21 @@ export default class AnalysisSetComponent extends Component {
 
   componentDidMount() {
     if (!this.props.recordBool) {
-      this.recordList("origin");
+      if (this.props.recordValue) {
+        this.recordList("record");
+      } else {
+        this.recordList("origin");
+      }
     }
+    this.reloadRecordPubSub = PubSub.subscribe("reloadRecord", (type, data) => {
+      if (
+        this.state.recordValue === "origin"
+        // &&
+        // data.analysisType === "diversity"
+      ) {
+        this.recordList();
+      }
+    });
   }
   componentDidUpdate(prevProps, prevState) {
     let { newPlan, recordValue, recordBool, delGroup } = this.props;
@@ -119,6 +133,7 @@ export default class AnalysisSetComponent extends Component {
   }
   componentWillUnmount() {
     clearTimeout(this.timer);
+    PubSub.unsubscribe(this.reloadRecordPubSub);
   }
   // 获取分析记录
   recordList = type => {
@@ -155,6 +170,16 @@ export default class AnalysisSetComponent extends Component {
       if (res && res.data.code === 2000) {
         this.props.recordSelect("origin");
         message.success(res.data.message);
+        // if (this.props.analysisType === "diversity") {
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: this.props.analysisType
+        });
+        PubSub.publish("delRecordTask", {
+          route: location.pathname,
+          operateType: "recordDelete",
+          analysisType: this.props.analysisType
+        });
+        // }
       } else {
         message.error(res.data.message);
       }

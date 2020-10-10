@@ -4,6 +4,8 @@ import Highcharts from "highcharts";
 import HighchartsMore from "highcharts/highcharts-more";
 import Exporting from "highcharts/modules/exporting";
 import $ from "jquery";
+import PubSub from "pubsub-js";
+import { history } from "../../../App";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -198,13 +200,65 @@ class SpeciesAccumulationCurve extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     this.specaccumPlot({
+      ...requestParams,
       project_id: this.project_id
+    });
+    this.specaccumPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      this.specaccumPlot({
+        ...requestParams,
+        project_id: this.project_id
+      });
+      // }
     });
   }
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.specaccumPubSub);
   }
   // 绘图方法
   highchartsFn = () => {
@@ -951,6 +1005,9 @@ class SpeciesAccumulationCurve extends Component {
               </span>
             </span>
           );
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
         } else if (res.data.code === 4009) {
           message.warning(`${res.data.message}！`);
         } else {
@@ -1171,7 +1228,8 @@ class SpeciesAccumulationCurve extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -1251,7 +1309,8 @@ class SpeciesAccumulationCurve extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>

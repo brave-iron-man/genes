@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Table } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -11,6 +12,7 @@ import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+import { history } from "../../../App";
 import "../../../style/tableComponent";
 
 const { TabPane } = Tabs;
@@ -83,6 +85,60 @@ class PICRUSt2 extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
+    this.sequence({
+      ...requestParams,
+      project_id: this.state.project_id
+    });
+    this.picrust2PubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      this.sequence({
+        ...requestParams,
+        project_id: this.state.project_id
+      });
+      // }
+    });
     handleFetchPostJson("imdiv/pic2_db/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -105,7 +161,10 @@ class PICRUSt2 extends Component {
         });
       }
     });
-    this.sequence({ project_id: this.state.project_id });
+  }
+
+  componentWillUnmount() {
+    PubSub.unsubscribe(this.picrust2PubSub);
   }
 
   radioChange = (value, name) => {
@@ -153,6 +212,9 @@ class PICRUSt2 extends Component {
         this.setState({
           recordValue: res.data.rnumber
           // updateing: false
+        });
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "diversity"
         });
         // this.sequence({
         //   project_id: this.state.project_id,
@@ -330,6 +392,7 @@ class PICRUSt2 extends Component {
                       exportArr: exportArr,
                       rename: false,
                       qzv: false,
+                      analysisType: "diversity",
                       // isDelete: true,
                       reload: () => {
                         this.sequence(
@@ -387,7 +450,8 @@ class PICRUSt2 extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <RadioAnalysisComponent

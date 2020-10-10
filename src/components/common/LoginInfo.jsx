@@ -33,9 +33,13 @@ class LoginInfo extends Component {
       this.sbuttonFn();
     }
 
-    PubSub.subscribe("infoCenter", (name, data) => {
+    this.infoCenterPubSub = PubSub.subscribe("infoCenter", (name, data) => {
       this.userInmail();
     });
+  }
+
+  componentWillUnmount() {
+    PubSub.unsubscribe(this.infoCenterPubSub);
   }
 
   //用户信息

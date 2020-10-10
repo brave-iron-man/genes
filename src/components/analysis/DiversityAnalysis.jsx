@@ -150,7 +150,6 @@ class DiversityAnalysis extends Component {
     handleFetchGet(api.analysis_demo)
       .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
-          // timer = setTimeout(() => {
           history.push({
             pathname: "/analysisProcess/projectOverview",
             state: {
@@ -158,7 +157,6 @@ class DiversityAnalysis extends Component {
               project_id: res.data.project_id
             }
           });
-          // }, 10000);
         } else {
           message.error(res.data.message);
         }

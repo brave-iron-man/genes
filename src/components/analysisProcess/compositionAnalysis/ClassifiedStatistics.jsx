@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message, Spin, Button } from "antd";
+import PubSub from "pubsub-js";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -33,6 +34,7 @@ import {
 import { classifiedStatistics_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
+import { history } from "../../../App";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,
@@ -218,8 +220,60 @@ class ClassifiedStatistics extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     this.taxaStatsPlot({
+      ...requestParams,
       project_id: this.project_id
+    });
+
+    this.taxaStatsPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      this.taxaStatsPlot({
+        ...requestParams,
+        project_id: this.project_id
+      });
+      // }
     });
   }
 
@@ -845,6 +899,7 @@ class ClassifiedStatistics extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.taxaStatsPubSub);
   }
 
   submitClick = () => {
@@ -885,6 +940,9 @@ class ClassifiedStatistics extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
           if (res.data.table && res.data.table.messages) {
             this.setState({
               runBool: false
@@ -1224,7 +1282,8 @@ class ClassifiedStatistics extends Component {
                         exportArr: exportArr,
                         renameArr,
                         renameVisible,
-                        showHideRename: this.showRename
+                        showHideRename: this.showRename,
+                        analysisType: "diversity"
                       }}
                     />
                   </div>
@@ -1315,7 +1374,8 @@ class ClassifiedStatistics extends Component {
                         project_id: this.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        delGroupFn: this.delGroupFn
+                        delGroupFn: this.delGroupFn,
+                        analysisType: "diversity"
                       }}
                     />
                     <div style={{ marginTop: 25 }}>

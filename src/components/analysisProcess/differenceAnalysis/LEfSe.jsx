@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Menu, Dropdown } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -35,6 +36,7 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
+import { history } from "../../../App";
 import { number } from "echarts/lib/export";
 import { NumberSet } from "../../common/plotCommon/SetComponent";
 
@@ -205,9 +207,61 @@ class LEfSe extends Component {
   }
 
   componentDidMount() {
+    let requestParams = {};
+    let { state } = this.props.location;
+    if (state && state.state === "successful") {
+      this.setState({
+        activeKey: "2",
+        recordValue: state.name
+      });
+      requestParams = {
+        record: state.name
+      };
+    }
     this.sequence({
+      ...requestParams,
       project_id: this.state.project_id,
       plot_type: this.state.selectValue == "first_image" ? 0 : 1
+    });
+    this.lefsePubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      // if (data.analysisType === "diversity") {
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      this.sequence({
+        ...requestParams,
+        project_id: this.state.project_id,
+        plot_type: this.state.selectValue == "first_image" ? 0 : 1
+      });
+      // }
     });
   }
 
@@ -636,6 +690,7 @@ class LEfSe extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.lefsePubSub);
   }
 
   chartTypeChange = value => {
@@ -887,6 +942,9 @@ class LEfSe extends Component {
         message.success(
           `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
         );
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1089,6 +1147,9 @@ class LEfSe extends Component {
             res.data.rnumber === null ? "origin" : res.data.rnumber
           }`
         );
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "diversity"
+        });
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1203,6 +1264,7 @@ class LEfSe extends Component {
                       renameArr,
                       rename: false,
                       qzv: false,
+                      analysisType: "diversity",
                       reload: () => {
                         let params = {};
                         params["project_id"] = this.state.project_id;
