@@ -112,8 +112,9 @@ export default class AnalysisSetComponent extends Component {
     }
     this.reloadRecordPubSub = PubSub.subscribe("reloadRecord", (type, data) => {
       if (
-        this.state.recordValue === "origin" &&
-        data.analysisType === "diversity"
+        this.state.recordValue === "origin"
+        // &&
+        // data.analysisType === "diversity"
       ) {
         this.recordList();
       }
@@ -169,17 +170,16 @@ export default class AnalysisSetComponent extends Component {
       if (res && res.data.code === 2000) {
         this.props.recordSelect("origin");
         message.success(res.data.message);
-        if (this.props.analysisType === "diversity") {
-          console.log(222);
-          PubSub.publish("delRecordAnalysis", {
-            analysisType: this.props.analysisType
-          });
-          PubSub.publish("delRecordTask", {
-            route: location.pathname,
-            operateType: "recordDelete",
-            analysisType: this.props.analysisType
-          });
-        }
+        // if (this.props.analysisType === "diversity") {
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: this.props.analysisType
+        });
+        PubSub.publish("delRecordTask", {
+          route: location.pathname,
+          operateType: "recordDelete",
+          analysisType: this.props.analysisType
+        });
+        // }
       } else {
         message.error(res.data.message);
       }

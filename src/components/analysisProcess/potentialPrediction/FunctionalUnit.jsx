@@ -417,7 +417,7 @@ class FunctionalUnit extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      if (data.analysisType === "diversity") {
+      // if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
           data.operateType === "setDelete"
@@ -449,7 +449,7 @@ class FunctionalUnit extends Component {
           ...requestParams,
           project_id: this.project_id
         });
-      }
+      // }
     });
     $(window).bind("resize", this.resizeFn);
   }

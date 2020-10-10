@@ -248,16 +248,16 @@ export default class AnalysisSetComponent extends PureComponent {
               project_id: this.props.project_id
             });
             this.treatLink();
-            if (this.props.analysisType === "diversity") {
-              PubSub.publish("delRecordAnalysis", {
-                analysisType: this.props.analysisType
-              });
-              PubSub.publish("delRecordTask", {
-                route: location.pathname,
-                operateType: "setDelete",
-                analysisType: this.props.analysisType
-              });
-            }
+            // if (this.props.analysisType === "diversity") {
+            PubSub.publish("delRecordAnalysis", {
+              analysisType: this.props.analysisType
+            });
+            PubSub.publish("delRecordTask", {
+              route: location.pathname,
+              operateType: "setDelete",
+              analysisType: this.props.analysisType
+            });
+            // }
           } else {
             message.error(data.message);
           }

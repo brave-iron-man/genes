@@ -5,7 +5,8 @@ import {
   SingleVideo,
   ScreenComponent,
   SecondScreenComponent,
-  VideoNodataComponent
+  VideoNodataComponent,
+  VideoSearchComponent
 } from "../common/VideosComponent";
 import api from "../../fetch/cloudClass";
 import { handleFetchPostJson } from "../../request/request";
@@ -28,7 +29,14 @@ const changeChecked = (arr, type, index) => {
 };
 
 // 筛选字段
-const screenParamsFn = (product, course, charge, secondScreen, page) => {
+const screenParamsFn = (
+  searchValue,
+  product,
+  course,
+  charge,
+  secondScreen,
+  page
+) => {
   if (!product || !course || !charge || !secondScreen) return;
   let params = {};
   let proIndex = product.findIndex((item, i) => item.checked === true);
@@ -47,6 +55,9 @@ const screenParamsFn = (product, course, charge, secondScreen, page) => {
   }
   if (chaIndex) {
     params.pay_type = charge[chaIndex].free;
+  }
+  if (searchValue) {
+    params.video_name = searchValue;
   }
   return params;
 };
@@ -134,7 +145,8 @@ export default class VideoScreen extends Component {
     page: 1,
     pageSize: 16,
     total: 0,
-    emptyBool: false
+    emptyBool: false,
+    searchValue: ""
   };
 
   componentDidMount() {
@@ -143,6 +155,10 @@ export default class VideoScreen extends Component {
       order_fileds: "page_view",
       order_regulation: "desc"
     });
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.timer);
   }
 
   // 视频列表
@@ -162,13 +178,37 @@ export default class VideoScreen extends Component {
       .catch(err => {});
   };
 
+  // 搜索
+  searchChange = e => {
+    let params = {};
+    let value = e.target.value;
+    let { productArr, secondScreenArr, courseArr, chargeArr } = this.state;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      params = screenParamsFn(
+        value,
+        productArr,
+        courseArr,
+        chargeArr,
+        secondScreenArr,
+        1
+      );
+      this.videoListFn(params);
+    }, 500);
+    this.setState({
+      page: 1,
+      searchValue: value
+    });
+  };
+
   // 筛选条件事件
   screenFn = (type, index) => {
-    let { secondScreenArr, page } = this.state;
+    let { secondScreenArr, page, searchValue } = this.state;
     this.state[type][index].checked = true;
     this.setState(changeChecked(this.state[type], type, index));
     this.videoListFn(
       screenParamsFn(
+        searchValue,
         this.state.productArr,
         this.state.courseArr,
         this.state.chargeArr,
@@ -185,7 +225,8 @@ export default class VideoScreen extends Component {
       productArr,
       courseArr,
       chargeArr,
-      page
+      page,
+      searchValue
     } = this.state;
     secondScreenArr.forEach((item, i) => {
       secondScreenArr[i].checked = false;
@@ -195,18 +236,38 @@ export default class VideoScreen extends Component {
       secondScreenArr
     });
     this.videoListFn(
-      screenParamsFn(productArr, courseArr, chargeArr, secondScreenArr, page)
+      screenParamsFn(
+        searchValue,
+        productArr,
+        courseArr,
+        chargeArr,
+        secondScreenArr,
+        page
+      )
     );
   };
 
   // 分页
   paginationChange = (page, pageSize) => {
-    let { secondScreenArr, productArr, courseArr, chargeArr } = this.state;
+    let {
+      searchValue,
+      secondScreenArr,
+      productArr,
+      courseArr,
+      chargeArr
+    } = this.state;
     this.setState({
       page
     });
     this.videoListFn(
-      screenParamsFn(productArr, courseArr, chargeArr, secondScreenArr, page)
+      screenParamsFn(
+        searchValue,
+        productArr,
+        courseArr,
+        chargeArr,
+        secondScreenArr,
+        page
+      )
     );
   };
 
@@ -230,6 +291,12 @@ export default class VideoScreen extends Component {
         <HomeNav class="class-home" isClassroom={true} isColor={true} />
         {/* 内容区 */}
         <div className="vs-container-main">
+          {/* 搜索 */}
+          <VideoSearchComponent
+            title="全部视频类型"
+            placeholder="搜索你想要的视频"
+            searchChange={this.searchChange}
+          />
           {/* 筛选条件 */}
           <div className="vsc-main-top">
             <ScreenComponent

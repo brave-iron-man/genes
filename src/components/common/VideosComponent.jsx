@@ -1,5 +1,5 @@
 import React, { Component, PureComponent, Fragment } from "react";
-import { message, ConfigProvider, Pagination, Icon } from "antd";
+import { message, ConfigProvider, Pagination, Icon, Input } from "antd";
 import { Link } from "react-router-dom";
 import zhCN from "antd/es/locale/zh_CN";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
@@ -344,11 +344,35 @@ const TitleIconMore = props => {
   );
 };
 
+// 视频搜索
+const VideoSearchComponent = props => {
+  return (
+    <div className="video-search-component-style">
+      <span className="vs-component-style-title">{props.title}</span>
+      <Input
+        prefix={
+          <Icon
+            type="search"
+            style={{
+              color: "#D8D8D8",
+              fontSize: 18
+            }}
+          />
+        }
+        placeholder={props.placeholder}
+        onChange={props.searchChange}
+        className="vs-component-style-input"
+      />
+    </div>
+  );
+};
+
 export {
   SingleVideo,
   SubjectVideo,
   ScreenComponent,
   SecondScreenComponent,
   VideoNodataComponent,
-  TitleIconMore
+  TitleIconMore,
+  VideoSearchComponent
 };

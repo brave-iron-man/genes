@@ -415,7 +415,7 @@ class PcoaAnalysis extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      if (data.analysisType === "diversity") {
+      // if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
           data.operateType === "setDelete"
@@ -447,7 +447,7 @@ class PcoaAnalysis extends Component {
           ...requestParams,
           project_id: this.project_id
         });
-      }
+      // }
     });
   }
 

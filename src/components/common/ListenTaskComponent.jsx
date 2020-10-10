@@ -16,14 +16,7 @@ const recordTitle = {
   2: "分析记录（失败）"
 };
 
-const analysisTypeObj = {
-  diversity: {
-    arr: "diversityArr",
-    running: "diversityRunning"
-  }
-};
-
-const menuList = [
+const menuListArr = [
   {
     status: "running",
     count: 0,
@@ -59,13 +52,16 @@ export default class ListenTaskComponent extends Component {
         class: "ltcs-ul-li-count"
       }
     ],
-    diversityArr: JSON.parse(JSON.stringify(menuList)),
-    diversityRunning: [],
+    menuList: JSON.parse(JSON.stringify(menuListArr)),
+    // diversityArr: JSON.parse(JSON.stringify(menuList)),
+    runningArr: [],
+    // diversityRunning: [],
     tab: 1,
     taskAlert: false
   };
   project_id = null;
-  diversityRunning = [];
+  runningArr = [];
+  // diversityRunning = [];
 
   componentDidMount() {
     document.onclick = e => {
@@ -95,9 +91,9 @@ export default class ListenTaskComponent extends Component {
     this.recordAnalysisPubSub = PubSub.subscribe(
       "delRecordAnalysis",
       (type, data) => {
-        if (this.props.type === "diversity") {
-          this.taskState();
-        }
+        // if (this.props.type === "diversity") {
+        this.taskState();
+        // }
       }
     );
   }
@@ -110,21 +106,18 @@ export default class ListenTaskComponent extends Component {
 
   // 定时任务
   setIntervalTask = () => {
-    // let { diversityRunning } = this.state;
-    // console.log(diversityRunning);
+    // let { runningArr } = this.state;
     clearInterval(this.timer);
     this.timer = setInterval(() => {
-      console.log(this.diversityRunning);
-      if (this.diversityRunning.length) {
+      if (this.runningArr.length) {
         clearInterval(this.timer);
-        this.diversityRunning.forEach((item, index) => {
+        this.runningArr.forEach((item, index) => {
           this.taskPolling({
             project_id: this.project_id,
             task_id: item.task_id
           });
         });
       } else {
-        console.log(22222);
         clearInterval(this.timer);
       }
     }, 3000);
@@ -134,34 +127,32 @@ export default class ListenTaskComponent extends Component {
   dataFn = data => {
     if (!data) return;
     const { headerArr } = this.state;
-    // let diversityRunning = [];
-    this.diversityRunning = [];
-    let diversityArr = JSON.parse(JSON.stringify(menuList));
+    // let runningArr = [];
+    this.runningArr = [];
+    let menuList = JSON.parse(JSON.stringify(menuListArr));
     data.forEach((item, index) => {
       if (item.state === "successful") {
-        diversityArr[1].arr.push(item);
+        menuList[1].arr.push(item);
       } else if (item.state === "failed") {
-        diversityArr[2].arr.push(item);
+        menuList[2].arr.push(item);
       } else {
-        diversityArr[0].arr.push(item);
-        // diversityRunning.push(item);
-        this.diversityRunning.push(item);
+        menuList[0].arr.push(item);
+        // runningArr.push(item);
+        this.runningArr.push(item);
       }
     });
-    diversityArr.forEach((item, index) => {
+    menuList.forEach((item, index) => {
       headerArr[index].count = item.arr.length;
-      diversityArr[index].arr = dataTransformMenu(analysisClass, item.arr);
+      menuList[index].arr = dataTransformMenu(analysisClass, item.arr);
     });
-    // console.log(diversityArr);
-    // console.log(diversityRunning);
     this.setState(
       {
         headerArr,
-        diversityArr
-        // diversityRunning
+        menuList
+        // runningArr
       },
       () => {
-        if (this.diversityRunning.length) {
+        if (this.runningArr.length) {
           this.setIntervalTask();
         }
       }
@@ -256,7 +247,7 @@ export default class ListenTaskComponent extends Component {
   };
 
   render() {
-    let { headerArr, diversityArr, tab, taskAlert } = this.state;
+    let { headerArr, menuList, tab, taskAlert } = this.state;
     return (
       <div
         className="listen-task-component-style"
@@ -290,7 +281,7 @@ export default class ListenTaskComponent extends Component {
         >
           <div className="ltc-style-content-title">{recordTitle[tab]}</div>
           <div className="ltc-style-content-menu">
-            {diversityArr.map((item, index) => (
+            {menuList.map((item, index) => (
               <div
                 className={`${tab === index ? "" : " hide"}`}
                 key={item.status}

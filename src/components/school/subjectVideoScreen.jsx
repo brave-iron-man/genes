@@ -6,7 +6,8 @@ import {
   SubjectVideo,
   ScreenComponent,
   SecondScreenComponent,
-  VideoNodataComponent
+  VideoNodataComponent,
+  VideoSearchComponent
 } from "../common/VideosComponent";
 import api from "../../fetch/cloudClass";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
@@ -29,7 +30,7 @@ const changeChecked = (arr, type, index) => {
 };
 
 // 筛选字段
-const screenParamsFn = (product, charge, secondScreen, page) => {
+const screenParamsFn = (searchValue, product, charge, secondScreen, page) => {
   if (!product || !charge || !secondScreen) return;
   let params = {};
   let proIndex = product.findIndex((item, i) => item.checked === true);
@@ -44,6 +45,9 @@ const screenParamsFn = (product, charge, secondScreen, page) => {
   }
   if (chaIndex) {
     params.pay_type = charge[chaIndex].free;
+  }
+  if (searchValue) {
+    params.video_name = searchValue;
   }
   return params;
 };
@@ -104,7 +108,8 @@ export default class VideoScreen extends Component {
     page: 1,
     pageSize: 16,
     total: 0,
-    emptyBool: false
+    emptyBool: false,
+    searchValue: ""
   };
 
   componentDidMount() {
@@ -114,6 +119,10 @@ export default class VideoScreen extends Component {
       order_fileds: "click",
       order_regulation: "desc"
     });
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.timer);
   }
 
   // 专题视频列表
@@ -142,13 +151,30 @@ export default class VideoScreen extends Component {
       .catch(err => {});
   };
 
+  // 搜索
+  searchChange = e => {
+    let params = {};
+    let value = e.target.value;
+    let { productArr, secondScreenArr, chargeArr } = this.state;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      params = screenParamsFn(value, productArr, chargeArr, secondScreenArr, 1);
+      this.subjectsFn(params);
+    }, 500);
+    this.setState({
+      page: 1,
+      searchValue: value
+    });
+  };
+
   // 筛选条件事件
   screenFn = (type, index) => {
-    let { secondScreenArr, page } = this.state;
+    let { secondScreenArr, page, searchValue } = this.state;
     this.state[type][index].checked = true;
     this.setState(changeChecked(this.state[type], type, index));
     this.subjectsFn(
       screenParamsFn(
+        searchValue,
         this.state.productArr,
         this.state.chargeArr,
         secondScreenArr,
@@ -159,7 +185,13 @@ export default class VideoScreen extends Component {
 
   // 二级筛选条件事件
   secondScreenFn = index => {
-    const { secondScreenArr, productArr, chargeArr, page } = this.state;
+    const {
+      secondScreenArr,
+      productArr,
+      chargeArr,
+      page,
+      searchValue
+    } = this.state;
     secondScreenArr.forEach((item, i) => {
       secondScreenArr[i].checked = false;
     });
@@ -168,18 +200,18 @@ export default class VideoScreen extends Component {
       secondScreenArr
     });
     this.subjectsFn(
-      screenParamsFn(productArr, chargeArr, secondScreenArr, page)
+      screenParamsFn(searchValue, productArr, chargeArr, secondScreenArr, page)
     );
   };
 
   // 分页
   paginationChange = (page, pageSize) => {
-    let { secondScreenArr, productArr, chargeArr } = this.state;
+    let { searchValue, secondScreenArr, productArr, chargeArr } = this.state;
     this.setState({
       page
     });
     this.subjectsFn(
-      screenParamsFn(productArr, chargeArr, secondScreenArr, page)
+      screenParamsFn(searchValue, productArr, chargeArr, secondScreenArr, page)
     );
   };
 
@@ -201,6 +233,12 @@ export default class VideoScreen extends Component {
         <HomeNav class="class-home" isClassroom={true} isColor={true} />
         {/* 内容区 */}
         <div className="vs-container-main">
+          {/* 搜索 */}
+          <VideoSearchComponent
+            title="全部专题类型"
+            placeholder="搜索你想要的专题"
+            searchChange={this.searchChange}
+          />
           {/* 筛选条件 */}
           <div className="vsc-main-top">
             <ScreenComponent
