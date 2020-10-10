@@ -253,6 +253,7 @@ export default class AnalysisSetComponent extends PureComponent {
                 analysisType: this.props.analysisType
               });
               PubSub.publish("delRecordTask", {
+                route: location.pathname,
                 operateType: "setDelete",
                 analysisType: this.props.analysisType
               });
@@ -329,11 +330,11 @@ export default class AnalysisSetComponent extends PureComponent {
                         className={`ascsc-select-del${delHide ? " hide" : ""}`}
                         onClick={e => {
                           e.stopPropagation();
-                          // this.statisticsGroup(
-                          //   value,
-                          //   index === planArr.length - 1,
-                          //   index
-                          // );
+                          this.statisticsGroup(
+                            value,
+                            index === planArr.length - 1,
+                            index
+                          );
                           // this.delGroup(
                           // value,
                           // index === planArr.length - 1,
@@ -342,9 +343,9 @@ export default class AnalysisSetComponent extends PureComponent {
                         }}
                         style={{
                           cursor: "pointer",
-                          color: "#ccc"
-                          // color:
-                          //   index === planArr.length - 1 ? "#ccc" : "#53a9ff"
+                          // color: "#ccc"
+                          color:
+                            index === planArr.length - 1 ? "#ccc" : "#53a9ff"
                         }}
                       />
                     </div>

@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import $ from "jquery";
 import PubSub from "pubsub-js";
+import { history } from "../../../App";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont } from "../../common/IconFontComponent";
@@ -195,9 +196,10 @@ class Hclust extends Component {
 
   componentDidMount() {
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -209,9 +211,11 @@ class Hclust extends Component {
       project_id: this.project_id
     });
     this.methodsFn();
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.hclustPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -236,9 +240,10 @@ class Hclust extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.hclustRecord({
           ...requestParams,
           project_id: this.project_id
@@ -248,6 +253,7 @@ class Hclust extends Component {
   }
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.hclustPubSub);
   }
   selectChange = (name, value) => {
     this.setState({

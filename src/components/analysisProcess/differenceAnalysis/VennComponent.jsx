@@ -3,6 +3,7 @@ import { Tabs, Icon, Collapse, Radio, message, Button, Checkbox } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
 import PubSub from "pubsub-js";
+import { history } from "../../../App";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -276,9 +277,10 @@ class FlowerComponent extends Component {
   componentDidMount() {
     this.container = document.getElementById("flower-venn");
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -289,9 +291,11 @@ class FlowerComponent extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.vennPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -316,9 +320,10 @@ class FlowerComponent extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.vennPlot({
           ...requestParams,
           project_id: this.project_id
@@ -331,6 +336,7 @@ class FlowerComponent extends Component {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
     removeColPickMethod();
+    PubSub.unsubscribe(this.vennPubSub);
   }
 
   resizeFn = () => {

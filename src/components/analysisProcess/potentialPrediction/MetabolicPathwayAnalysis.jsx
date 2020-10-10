@@ -33,6 +33,7 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
+import { history } from "../../../App";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -144,9 +145,10 @@ class MetabolicPathwayAnalysis extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -159,42 +161,48 @@ class MetabolicPathwayAnalysis extends Component {
       project_id: this.state.project_id
     });
 
-    PubSub.subscribe("delRecordTask", (type, data) => {
-      requestParams = {};
-      let recordParams = "origin";
-      if (data.analysisType === "diversity") {
-        if (
-          data.operateType === "recordDelete" ||
-          data.operateType === "setDelete"
-        ) {
-          if (state) {
-            history.push(location.pathname);
+    this.pathComparisonPubSub = PubSub.subscribe(
+      "delRecordTask",
+      (type, data) => {
+        requestParams = {};
+        let recordParams = "origin";
+        let { state } = this.props.location;
+        if (data.route !== location.pathname) return;
+        if (data.analysisType === "diversity") {
+          if (
+            data.operateType === "recordDelete" ||
+            data.operateType === "setDelete"
+          ) {
+            if (state) {
+              history.push(location.pathname);
+            }
+            console.log(this.props);
+            return;
+          } else if (data.operateType === "taskDelete") {
+            if (state && state.state === "successful") {
+              history.push(state.route);
+            }
+            console.log(this.props);
+          } else if (data.operateType === "taskRoute") {
+            requestParams =
+              data.state === "successful"
+                ? {
+                    record: data.name
+                  }
+                : {};
+            recordParams = data.state === "successful" ? data.name : "origin";
           }
-          console.log(this.props);
-          return;
-        } else if (data.operateType === "taskDelete") {
-          if (state && state.state === "successful") {
-            history.push(state.route);
-          }
-          console.log(this.props);
-        } else if (data.operateType === "taskRoute") {
-          requestParams =
-            data.state === "successful"
-              ? {
-                  record: data.name
-                }
-              : {};
-          recordParams = data.state === "successful" ? data.name : "origin";
+          this.setState(preState => ({
+            recordValue: recordParams,
+            activeKey: data.state === "successful" ? "2" : preState.activeKey
+          }));
+          this.sequence({
+            ...requestParams,
+            project_id: this.state.project_id
+          });
         }
-        this.setState({
-          recordValue: recordParams
-        });
-        this.sequence({
-          ...requestParams,
-          project_id: this.state.project_id
-        });
       }
-    });
+    );
     handleFetchPostJson("imdiv/pic2_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -866,6 +874,7 @@ class MetabolicPathwayAnalysis extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.pathComparisonPubSub);
   }
 
   swapClick = () => {

@@ -50,7 +50,7 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
-import { chart } from "highcharts";
+import { history } from "../../../App";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -408,9 +408,10 @@ class PcoaAnalysis extends Component {
   componentDidMount() {
     this.container = document.getElementById("pcoa-container");
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -421,9 +422,11 @@ class PcoaAnalysis extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.oplsdaPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -448,9 +451,10 @@ class PcoaAnalysis extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.oplsdaPlot({
           ...requestParams,
           project_id: this.project_id
@@ -464,6 +468,7 @@ class PcoaAnalysis extends Component {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
     removeColPickMethod();
+    PubSub.unsubscribe(this.oplsdaPubSub);
   }
 
   resizeFn = () => {

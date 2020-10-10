@@ -28,24 +28,24 @@ class AnalysisProcessContainer extends Component {
   }
 
   componentDidMount() {
-    // const hiddenProperty =
-    //   "hidden" in document
-    //     ? "hidden"
-    //     : "webkitHidden" in document
-    //     ? "webkitHidden"
-    //     : "mozHidden" in document
-    //     ? "mozHidden"
-    //     : null;
-    // const visibilityChangeEvent = hiddenProperty.replace(
-    //   /hidden/i,
-    //   "visibilitychange"
-    // );
-    // const onVisibilityChange = () => {
-    //   if (!document[hiddenProperty]) {
-    //     localStorage.setItem("documentHidden", false);
-    //   }
-    // };
-    // document.addEventListener(visibilityChangeEvent, onVisibilityChange);
+    const hiddenProperty =
+      "hidden" in document
+        ? "hidden"
+        : "webkitHidden" in document
+        ? "webkitHidden"
+        : "mozHidden" in document
+        ? "mozHidden"
+        : null;
+    const visibilityChangeEvent = hiddenProperty.replace(
+      /hidden/i,
+      "visibilitychange"
+    );
+    const onVisibilityChange = () => {
+      if (!document[hiddenProperty]) {
+        localStorage.setItem("documentHidden", false);
+      }
+    };
+    document.addEventListener(visibilityChangeEvent, onVisibilityChange);
   }
 
   // handleOk = () => {

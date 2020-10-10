@@ -37,6 +37,7 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
+import { history } from "../../../App";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -133,9 +134,10 @@ class ZipiPage extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -163,9 +165,11 @@ class ZipiPage extends Component {
         message.error(res.data.message);
       }
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.zipiPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -190,9 +194,10 @@ class ZipiPage extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.sequence({
           ...requestParams,
           project_id: this.state.project_id
@@ -456,6 +461,7 @@ class ZipiPage extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.zipiPubSub);
   }
 
   zipiPage = () => {

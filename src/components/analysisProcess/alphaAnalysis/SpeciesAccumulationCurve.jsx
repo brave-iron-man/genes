@@ -5,6 +5,7 @@ import HighchartsMore from "highcharts/highcharts-more";
 import Exporting from "highcharts/modules/exporting";
 import $ from "jquery";
 import PubSub from "pubsub-js";
+import { history } from "../../../App";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
@@ -200,9 +201,10 @@ class SpeciesAccumulationCurve extends Component {
 
   componentDidMount() {
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -213,9 +215,11 @@ class SpeciesAccumulationCurve extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.specaccumPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -240,9 +244,10 @@ class SpeciesAccumulationCurve extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.specaccumPlot({
           ...requestParams,
           project_id: this.project_id
@@ -253,6 +258,7 @@ class SpeciesAccumulationCurve extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.specaccumPubSub);
   }
   // 绘图方法
   highchartsFn = () => {

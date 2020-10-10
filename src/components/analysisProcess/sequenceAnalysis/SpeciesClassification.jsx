@@ -34,6 +34,7 @@ import {
 import { speciesClassification_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
+import { history } from "../../../App";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,
@@ -219,9 +220,10 @@ class SpeciesClassification extends Component {
 
   componentDidMount() {
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -233,10 +235,11 @@ class SpeciesClassification extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.annotatePubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -261,15 +264,21 @@ class SpeciesClassification extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
+        console.log(123456789);
         this.annotatePlot({
           ...requestParams,
           project_id: this.project_id
         });
       }
     });
+  }
+  componentWillUnmount() {
+    removeColPickMethod();
+    PubSub.unsubscribe(this.annotatePubSub);
   }
 
   // 绘图方法
@@ -870,9 +879,6 @@ class SpeciesClassification extends Component {
     }
   };
 
-  componentWillUnmount() {
-    removeColPickMethod();
-  }
   submitClick = () => {
     let smap = [];
     let { level, process, treat, resultArr, runBool } = this.state;

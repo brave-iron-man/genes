@@ -275,9 +275,10 @@ class PhyloTree extends Component {
   componentDidMount() {
     console.log(this.props);
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -289,45 +290,52 @@ class PhyloTree extends Component {
       project_id: this.project_id
     });
 
-    PubSub.subscribe("delRecordTask", (type, data) => {
-      requestParams = {};
-      let recordParams = "origin";
-      if (data.analysisType === "diversity") {
-        if (
-          data.operateType === "recordDelete" ||
-          data.operateType === "setDelete"
-        ) {
-          if (state) {
-            history.push(location.pathname);
+    this.phylogeneticTreePubSub = PubSub.subscribe(
+      "delRecordTask",
+      (type, data) => {
+        requestParams = {};
+        let recordParams = "origin";
+        let { state } = this.props.location;
+        if (data.route !== location.pathname) return;
+        if (data.analysisType === "diversity") {
+          if (
+            data.operateType === "recordDelete" ||
+            data.operateType === "setDelete"
+          ) {
+            if (state) {
+              history.push(location.pathname);
+            }
+            console.log(this.props);
+            return;
+          } else if (data.operateType === "taskDelete") {
+            if (state && state.state === "successful") {
+              history.push(state.route);
+            }
+            console.log(this.props);
+          } else if (data.operateType === "taskRoute") {
+            requestParams =
+              data.state === "successful"
+                ? {
+                    record: data.name
+                  }
+                : {};
+            recordParams = data.state === "successful" ? data.name : "origin";
           }
-          console.log(this.props);
-          return;
-        } else if (data.operateType === "taskDelete") {
-          if (state && state.state === "successful") {
-            history.push(state.route);
-          }
-          console.log(this.props);
-        } else if (data.operateType === "taskRoute") {
-          requestParams =
-            data.state === "successful"
-              ? {
-                  record: data.name
-                }
-              : {};
-          recordParams = data.state === "successful" ? data.name : "origin";
+          this.setState(preState => ({
+            recordValue: recordParams,
+            activeKey: data.state === "successful" ? "2" : preState.activeKey
+          }));
+          this.phytreeRecord({
+            ...requestParams,
+            project_id: this.project_id
+          });
         }
-        this.setState({
-          recordValue: recordParams
-        });
-        this.phytreeRecord({
-          ...requestParams,
-          project_id: this.project_id
-        });
       }
-    });
+    );
   }
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.phylogeneticTreePubSub);
   }
 
   searchChangeDebounce = debounce(value => {

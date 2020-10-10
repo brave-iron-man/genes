@@ -13,6 +13,7 @@ import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import Zmage from "react-zmage";
+import { history } from "../../../App";
 import {
   RadioAnalysisComponent,
   SelectAnalysisComponent,
@@ -161,9 +162,10 @@ class TaxonomicTree extends Component {
 
   componentDidMount() {
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -174,9 +176,11 @@ class TaxonomicTree extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.taxaTreePubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -201,9 +205,10 @@ class TaxonomicTree extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.taxaRecord({
           ...requestParams,
           project_id: this.project_id
@@ -213,6 +218,7 @@ class TaxonomicTree extends Component {
   }
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.taxaTreePubSub);
   }
 
   searchChangeDebounce = debounce(value => {

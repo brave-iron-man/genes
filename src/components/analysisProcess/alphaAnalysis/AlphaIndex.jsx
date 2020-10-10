@@ -38,6 +38,7 @@ import { alphaIndex_data } from "../../../utils/collapseData";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import store from "../../../redux/config/Store";
+import { history } from "../../../App";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,
@@ -204,9 +205,10 @@ class AlphaIndex extends Component {
 
   componentDidMount() {
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -241,9 +243,11 @@ class AlphaIndex extends Component {
         message.error(res.data.message);
       }
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.indexPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -268,9 +272,10 @@ class AlphaIndex extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.sequence({
           ...requestParams,
           project_id: this.state.project_id
@@ -791,6 +796,7 @@ class AlphaIndex extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.indexPubSub);
   }
 
   storageButton = () => {

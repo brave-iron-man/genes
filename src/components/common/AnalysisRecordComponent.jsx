@@ -104,9 +104,13 @@ export default class AnalysisSetComponent extends Component {
 
   componentDidMount() {
     if (!this.props.recordBool) {
-      this.recordList("origin");
+      if (this.props.recordValue) {
+        this.recordList("record");
+      } else {
+        this.recordList("origin");
+      }
     }
-    PubSub.subscribe("reloadRecord", (type, data) => {
+    this.reloadRecordPubSub = PubSub.subscribe("reloadRecord", (type, data) => {
       if (
         this.state.recordValue === "origin" &&
         data.analysisType === "diversity"
@@ -128,6 +132,7 @@ export default class AnalysisSetComponent extends Component {
   }
   componentWillUnmount() {
     clearTimeout(this.timer);
+    PubSub.unsubscribe(this.reloadRecordPubSub);
   }
   // 获取分析记录
   recordList = type => {
@@ -165,10 +170,12 @@ export default class AnalysisSetComponent extends Component {
         this.props.recordSelect("origin");
         message.success(res.data.message);
         if (this.props.analysisType === "diversity") {
+          console.log(222);
           PubSub.publish("delRecordAnalysis", {
             analysisType: this.props.analysisType
           });
           PubSub.publish("delRecordTask", {
+            route: location.pathname,
             operateType: "recordDelete",
             analysisType: this.props.analysisType
           });

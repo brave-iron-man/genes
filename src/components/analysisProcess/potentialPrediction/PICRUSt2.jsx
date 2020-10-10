@@ -12,6 +12,7 @@ import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
+import { history } from "../../../App";
 import "../../../style/tableComponent";
 
 const { TabPane } = Tabs;
@@ -85,9 +86,10 @@ class PICRUSt2 extends Component {
 
   componentDidMount() {
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -98,9 +100,11 @@ class PICRUSt2 extends Component {
       ...requestParams,
       project_id: this.state.project_id
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.picrust2PubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -125,9 +129,10 @@ class PICRUSt2 extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.sequence({
           ...requestParams,
           project_id: this.state.project_id
@@ -156,6 +161,10 @@ class PICRUSt2 extends Component {
         });
       }
     });
+  }
+
+  componentWillUnmount() {
+    PubSub.unsubscribe(this.picrust2PubSub);
   }
 
   radioChange = (value, name) => {

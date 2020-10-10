@@ -34,7 +34,7 @@ class HeaderComponent extends React.Component {
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
-          <div style={{ position: "absolute", top: -6, right: 154, zIndex: 2 }}>
+          <div style={{ position: "absolute", top: -6, right: 154 }}>
             <ListenTaskComponet type="diversity" />
           </div>
           <Popover content="结果目录">

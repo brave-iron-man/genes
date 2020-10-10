@@ -7,6 +7,7 @@ import store from "../../../redux/config/Store";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
+import { history } from "../../../App";
 import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -40,9 +41,10 @@ class Krona extends Component {
 
   componentDidMount() {
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -53,9 +55,11 @@ class Krona extends Component {
       ...requestParams,
       project_id: this.state.project_id
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.kronaPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -80,15 +84,20 @@ class Krona extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.sequence({
           ...requestParams,
           project_id: this.state.project_id
         });
       }
     });
+  }
+
+  componentWillUnmount() {
+    PubSub.unsubscribe(this.kronaPubSub);
   }
   foldCallBack = value => {
     this.setState({

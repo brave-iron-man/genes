@@ -34,6 +34,7 @@ import {
 import { classifiedStatistics_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import $ from "jquery";
+import { history } from "../../../App";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,
@@ -220,9 +221,10 @@ class ClassifiedStatistics extends Component {
 
   componentDidMount() {
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -234,9 +236,11 @@ class ClassifiedStatistics extends Component {
       project_id: this.project_id
     });
 
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.taxaStatsPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -261,9 +265,10 @@ class ClassifiedStatistics extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.taxaStatsPlot({
           ...requestParams,
           project_id: this.project_id
@@ -894,6 +899,7 @@ class ClassifiedStatistics extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.taxaStatsPubSub);
   }
 
   submitClick = () => {

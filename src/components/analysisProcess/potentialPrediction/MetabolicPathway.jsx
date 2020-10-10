@@ -35,6 +35,7 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
+import { history } from "../../../App";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -153,9 +154,10 @@ class MetabolicPathway extends Component {
       this.resizeChange();
     });
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -166,9 +168,11 @@ class MetabolicPathway extends Component {
       ...requestParams,
       project_id: this.state.project_id
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
+    this.pathStatsPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       requestParams = {};
       let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
       if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
@@ -193,9 +197,10 @@ class MetabolicPathway extends Component {
               : {};
           recordParams = data.state === "successful" ? data.name : "origin";
         }
-        this.setState({
-          recordValue: recordParams
-        });
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey: data.state === "successful" ? "2" : preState.activeKey
+        }));
         this.sequence({
           ...requestParams,
           project_id: this.state.project_id
@@ -488,6 +493,7 @@ class MetabolicPathway extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.pathStatsPubSub);
   }
 
   creatMetabolicPathway = () => {

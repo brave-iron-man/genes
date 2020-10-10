@@ -11,9 +11,9 @@ import processApi from "../../fetch/processApi";
 import fetchApi from "../../fetch/fetch";
 import "../../style/listTaskComponent";
 const recordTitle = {
-  0: "分析记录（失败）",
+  0: "分析记录（进行中）",
   1: "分析记录（成功）",
-  2: "分析记录（进行中）"
+  2: "分析记录（失败）"
 };
 
 const analysisTypeObj = {
@@ -25,7 +25,7 @@ const analysisTypeObj = {
 
 const menuList = [
   {
-    status: "failed",
+    status: "running",
     count: 0,
     arr: []
   },
@@ -35,7 +35,7 @@ const menuList = [
     arr: []
   },
   {
-    status: "running",
+    status: "failed",
     count: 0,
     arr: []
   }
@@ -44,7 +44,7 @@ export default class ListenTaskComponent extends Component {
   state = {
     headerArr: [
       {
-        icon: "icon-fail1",
+        icon: "icon-wait",
         count: 0,
         class: "ltcs-ul-li-count"
       },
@@ -54,7 +54,7 @@ export default class ListenTaskComponent extends Component {
         class: "ltcs-ul-li-count"
       },
       {
-        icon: "icon-wait",
+        icon: "icon-fail1",
         count: 0,
         class: "ltcs-ul-li-count"
       }
@@ -65,6 +65,7 @@ export default class ListenTaskComponent extends Component {
     taskAlert: false
   };
   project_id = null;
+  diversityRunning = [];
 
   componentDidMount() {
     document.onclick = e => {
@@ -91,54 +92,80 @@ export default class ListenTaskComponent extends Component {
     }
 
     // 监听分析页面删除记录(接受)
-    PubSub.subscribe("delRecordAnalysis", (type, data) => {
-      if (this.props.type === "diversity") {
-        this.taskState();
+    this.recordAnalysisPubSub = PubSub.subscribe(
+      "delRecordAnalysis",
+      (type, data) => {
+        if (this.props.type === "diversity") {
+          this.taskState();
+        }
       }
-    });
-    let { diversityRunning } = this.state;
-    // this.timer = setInterval(() => {
-    //   if (diversityRunning.length) {
-    //     diversityRunning.forEach((item, index) => {
-    //       this.taskPolling({
-    //         project_id: item.project_id,
-    //         task_id: item.task_id
-    //       });
-    //     })
-    //   }
-    // }, 3000);
+    );
   }
 
   componentWillUnmount() {
+    document.onclick = null;
     clearInterval(this.timer);
+    PubSub.unsubscribe(this.recordAnalysisPubSub);
   }
+
+  // 定时任务
+  setIntervalTask = () => {
+    // let { diversityRunning } = this.state;
+    // console.log(diversityRunning);
+    clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      console.log(this.diversityRunning);
+      if (this.diversityRunning.length) {
+        clearInterval(this.timer);
+        this.diversityRunning.forEach((item, index) => {
+          this.taskPolling({
+            project_id: this.project_id,
+            task_id: item.task_id
+          });
+        });
+      } else {
+        console.log(22222);
+        clearInterval(this.timer);
+      }
+    }, 3000);
+  };
 
   // 数据处理
   dataFn = data => {
-    if (!data || !data.length) return;
+    if (!data) return;
     const { headerArr } = this.state;
-    let diversityRunning = [];
+    // let diversityRunning = [];
+    this.diversityRunning = [];
     let diversityArr = JSON.parse(JSON.stringify(menuList));
     data.forEach((item, index) => {
       if (item.state === "successful") {
         diversityArr[1].arr.push(item);
       } else if (item.state === "failed") {
-        diversityArr[0].arr.push(item);
-      } else {
         diversityArr[2].arr.push(item);
-        diversityRunning.push(item);
+      } else {
+        diversityArr[0].arr.push(item);
+        // diversityRunning.push(item);
+        this.diversityRunning.push(item);
       }
     });
     diversityArr.forEach((item, index) => {
       headerArr[index].count = item.arr.length;
       diversityArr[index].arr = dataTransformMenu(analysisClass, item.arr);
     });
-    console.log(diversityArr);
-    this.setState({
-      headerArr,
-      diversityArr,
-      diversityRunning
-    });
+    // console.log(diversityArr);
+    // console.log(diversityRunning);
+    this.setState(
+      {
+        headerArr,
+        diversityArr
+        // diversityRunning
+      },
+      () => {
+        if (this.diversityRunning.length) {
+          this.setIntervalTask();
+        }
+      }
+    );
   };
 
   // 总任务接口
@@ -175,7 +202,8 @@ export default class ListenTaskComponent extends Component {
   delRecord = (params, status) => {
     if (!params || status === "running") return;
     handleFetchPostJson(processApi.del_record, {
-      project_id: params.project_id,
+      // project_id: params.project_id,
+      project_id: this.project_id,
       record: params.name,
       chapter: params.chapter,
       long_chapter: params.long_chapter
@@ -204,19 +232,19 @@ export default class ListenTaskComponent extends Component {
   // 路由跳转
   routeFn = (params, status) => {
     if (!params || !status || status === "running") return;
-    history.push({
-      pathname: params.route,
-      state: {
-        ...params
-      }
-    });
-    if (location.pathname === params.route && status === "successful") {
+    if (location.pathname === params.route) {
       PubSub.publish("delRecordTask", {
         ...params,
         operateType: "taskRoute",
         analysisType: this.props.type
       });
     }
+    history.push({
+      pathname: params.route,
+      state: {
+        ...params
+      }
+    });
   };
 
   // 记录切换
@@ -235,20 +263,31 @@ export default class ListenTaskComponent extends Component {
         id="listen-task-component-style"
       >
         {/* 头部 */}
-        <ul className="lt-component-style-ul clear">
+        <ul className="lt-component-style-ul">
           {headerArr.map((item, index) => (
             <li
-              className="ltc-style-ul-li fr"
+              className="ltc-style-ul-li"
               key={item.icon}
               onClick={() => this.tabFn(index)}
             >
               <IconFontSymbol icon={item.icon} style={{ fontSize: 16 }} />
-              <span className={item.class}>{item.count}</span>
+              <span className={item.class}>
+                {item.count}
+                <div
+                  className={`ltcs-ul-li-row ${
+                    taskAlert && tab === index ? " ltcs-ul-li-row-active" : ""
+                  }`}
+                ></div>
+              </span>
             </li>
           ))}
         </ul>
         {/* 内容 */}
-        <div className={`lt-component-style-content ${taskAlert ? "" : ""}`}>
+        <div
+          className={`lt-component-style-content ${
+            taskAlert ? " lt-component-style-content-active" : ""
+          }`}
+        >
           <div className="ltc-style-content-title">{recordTitle[tab]}</div>
           <div className="ltc-style-content-menu">
             {diversityArr.map((item, index) => (

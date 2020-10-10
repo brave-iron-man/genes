@@ -29,6 +29,7 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
+import { history } from "../../../App";
 import { MetagenomeSeq_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -148,9 +149,10 @@ class MetagenomeSeq extends Component {
 
   componentDidMount() {
     let requestParams = {};
-    const { state } = this.props.location;
+    let { state } = this.props.location;
     if (state && state.state === "successful") {
       this.setState({
+        activeKey: "2",
         recordValue: state.name
       });
       requestParams = {
@@ -161,42 +163,48 @@ class MetagenomeSeq extends Component {
       ...requestParams,
       project_id: this.state.project_id
     });
-    PubSub.subscribe("delRecordTask", (type, data) => {
-      requestParams = {};
-      let recordParams = "origin";
-      if (data.analysisType === "diversity") {
-        if (
-          data.operateType === "recordDelete" ||
-          data.operateType === "setDelete"
-        ) {
-          if (state) {
-            history.push(location.pathname);
+    this.metagenomeseqPubSub = PubSub.subscribe(
+      "delRecordTask",
+      (type, data) => {
+        requestParams = {};
+        let recordParams = "origin";
+        let { state } = this.props.location;
+        if (data.route !== location.pathname) return;
+        if (data.analysisType === "diversity") {
+          if (
+            data.operateType === "recordDelete" ||
+            data.operateType === "setDelete"
+          ) {
+            if (state) {
+              history.push(location.pathname);
+            }
+            console.log(this.props);
+            return;
+          } else if (data.operateType === "taskDelete") {
+            if (state && state.state === "successful") {
+              history.push(state.route);
+            }
+            console.log(this.props);
+          } else if (data.operateType === "taskRoute") {
+            requestParams =
+              data.state === "successful"
+                ? {
+                    record: data.name
+                  }
+                : {};
+            recordParams = data.state === "successful" ? data.name : "origin";
           }
-          console.log(this.props);
-          return;
-        } else if (data.operateType === "taskDelete") {
-          if (state && state.state === "successful") {
-            history.push(state.route);
-          }
-          console.log(this.props);
-        } else if (data.operateType === "taskRoute") {
-          requestParams =
-            data.state === "successful"
-              ? {
-                  record: data.name
-                }
-              : {};
-          recordParams = data.state === "successful" ? data.name : "origin";
+          this.setState(preState => ({
+            recordValue: recordParams,
+            activeKey: data.state === "successful" ? "2" : preState.activeKey
+          }));
+          this.sequence({
+            ...requestParams,
+            project_id: this.state.project_id
+          });
         }
-        this.setState({
-          recordValue: recordParams
-        });
-        this.sequence({
-          ...requestParams,
-          project_id: this.state.project_id
-        });
       }
-    });
+    );
   }
 
   foldCallBack = value => {
@@ -424,6 +432,7 @@ class MetagenomeSeq extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.metagenomeseqPubSub);
   }
 
   submitClick = () => {
