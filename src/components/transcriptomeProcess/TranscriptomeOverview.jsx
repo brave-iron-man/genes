@@ -17,6 +17,8 @@ import { columnsDataIndex } from "../../utils/utils";
 import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/transcriptome";
 import manageApi from "../../fetch/manageApi";
+import { Parser } from "json2csv";
+
 
 const { TabPane } = Tabs;
 
@@ -170,7 +172,7 @@ class TranscriptomeOverview extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {});
+      .catch(err => { });
   };
 
   searchChangeDebounce = debounce(value => {
@@ -198,6 +200,26 @@ class TranscriptomeOverview extends Component {
         this.searchChange(this.state.searchValue);
       }
     );
+  };
+
+  downLoadFile = () => {
+    if (this.state.fourth_data.length === 0) {
+      message.info("无数据不可使用！", 1);
+      return;
+    }
+    let json2csvParser = new Parser({ delimiter: "\t" });
+    const data = json2csvParser.parse(this.state.fourth_data);
+    let blob = new Blob([data.replace(/\"/g, "")], { type: `text/tsv` });
+    let pom = document.createElement("a");
+    pom.setAttribute("href", URL.createObjectURL(blob));
+    pom.setAttribute("download", "参考基因组" + `.tsv`);
+    if (document.createEvent) {
+      var event = document.createEvent("MouseEvents");
+      event.initEvent("click", true, true);
+      pom.dispatchEvent(event);
+    } else {
+      pom.click();
+    }
   };
 
   render() {
@@ -278,6 +300,14 @@ class TranscriptomeOverview extends Component {
                   showHeader={false}
                   rowKey={(record, index) => `tableKey${index}`}
                 />
+                <a
+                  style={{ position: "relative", top: "10px" }}
+                  onClick={() => {
+                    this.downLoadFile()
+                  }}
+                >
+                  点击下载tsv文件
+                </a>
               </div>
               {/* <div className="other-table-container" style={{ marginTop: -50 }}>
                 <TableComponent
