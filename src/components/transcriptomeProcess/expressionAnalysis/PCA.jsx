@@ -685,25 +685,34 @@ class PCA extends Component {
       if (name === "color_name") {
         initialData.forEach((item, index) => {
           d3.selectAll(`.polygon-pca${index}`)
-            .attr("fill", `${valueArr[value][index]}`)
-            .attr("stroke", `${valueArr[value][index]}`);
+            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
+            .attr(
+              "stroke",
+              `${valueArr[value][index % valueArr[value].length]}`
+            );
 
           d3.selectAll(`.subhull-pca${index}`)
-            .attr("fill", `${valueArr[value][index]}`)
-            .attr("stroke", `${valueArr[value][index]}`);
+            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
+            .attr(
+              "stroke",
+              `${valueArr[value][index % valueArr[value].length]}`
+            );
 
           d3.selectAll(`.subline-pca${index}`).attr(
             "stroke",
-            `${valueArr[value][index]}`
+            `${valueArr[value][index % valueArr[value].length]}`
           );
 
           d3.selectAll(`.subsymbol-pca${index}`)
-            .attr("fill", `${valueArr[value][index]}`)
-            .attr("color", `${valueArr[value][index]}`);
+            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
+            .attr(
+              "color",
+              `${valueArr[value][index % valueArr[value].length]}`
+            );
 
           d3.select(`.icon-pca${index}`).attr(
             "fill",
-            `${valueArr[value][index]}`
+            `${valueArr[value][index % valueArr[value].length]}`
           );
         });
         chartSet[name] = value;
@@ -1333,7 +1342,12 @@ class PCA extends Component {
     initialData.forEach((item, index) => {
       d3.select(`.icon-pca${index}`)
         .attr("click", "false")
-        .attr("fill", valueArr[chartSet.color_name][index]);
+        .attr(
+          "fill",
+          valueArr[chartSet.color_name][
+            index % valueArr[chartSet.color_name].length
+          ]
+        );
     });
   };
 
@@ -1375,11 +1389,15 @@ class PCA extends Component {
         return `polygon-pca${i} polygon-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("stroke-opacity", 0.6)
       .style("stroke-dasharray", chartSet.lineShape)
@@ -1463,7 +1481,9 @@ class PCA extends Component {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("stroke-opacity", 0.3);
     lEnter
@@ -1493,7 +1513,9 @@ class PCA extends Component {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("stroke-opacity", 0.3);
     lExit.remove();
@@ -1540,11 +1562,15 @@ class PCA extends Component {
         return `subhull-pca${i} subhull-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("stroke-opacity", 0.6)
       .attr("stroke-width", 1)
@@ -1616,7 +1642,9 @@ class PCA extends Component {
         return `icon-pca${i} icon-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       });
     iExit.remove();
 
@@ -1732,11 +1760,15 @@ class PCA extends Component {
           .size(realR[chartSet.dotSize])
       )
       .attr("color", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("group", d => d.data[0])
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .transition()
       .duration(1000)
@@ -1839,11 +1871,15 @@ class PCA extends Component {
           .size(realR[chartSet.dotSize])
       )
       .attr("color", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("group", d => d.data[0])
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .transition()
       .duration(1000)
@@ -1927,7 +1963,16 @@ class PCA extends Component {
       .attr("fill", `${bool ? "#ccc" : "#666"}`)
       .attr("click", bool);
     d3.selectAll(`.icon-pca${i}`)
-      .attr("fill", `${bool ? "#ccc" : valueArr[chartSet.color_name][i]}`)
+      .attr(
+        "fill",
+        `${
+          bool
+            ? "#ccc"
+            : valueArr[chartSet.color_name][
+                i % valueArr[chartSet.color_name].length
+              ]
+        }`
+      )
       .attr("click", bool);
     d3.selectAll(`.polygon-pca${i}`).attr(
       "visibility",

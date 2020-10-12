@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-08-25 17:06:07
+ * @Last Modified time: 2020-10-10 18:12:18
  */
 
 import React, { Component } from "react";
@@ -296,7 +296,9 @@ export default class ProjectDetail extends Component {
       this.projectInfoTec();
       this.projectAnalysisFile();
     } else if (
-      (this.blankType && this.blankType !== "technique") ||
+      (this.blankType &&
+        this.blankType !== "technique" &&
+        this.blankType !== "tec_transcriptome") ||
       (state && (state.type === "inner" || state.type === "common"))
     ) {
       this.commonDatafile();
@@ -308,7 +310,9 @@ export default class ProjectDetail extends Component {
       this.projectAnalysisFile();
       this.transcriptomeFn();
     } else if (
-      (this.blankType && this.blankType !== "tec_transcriptome") ||
+      (this.blankType &&
+        this.blankType !== "technique" &&
+        this.blankType !== "tec_transcriptome") ||
       (state &&
         (state.type === "transcriptome" || state.type === "com_transcriptome"))
     ) {
@@ -340,19 +344,12 @@ export default class ProjectDetail extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          this.setState(
-            {
-              image: data.project_info.image,
-              getStatus: data.project_info.analysis_project_state,
-              project_state: statusInner(
-                data.project_info.analysis_project_state
-              ).alias
-            },
-            () => {
-              console.log(this.state.getStatus);
-              console.log(this.state.project_state);
-            }
-          );
+          this.setState({
+            image: data.project_info.image,
+            getStatus: data.project_info.analysis_project_state,
+            project_state: statusInner(data.project_info.analysis_project_state)
+              .alias
+          });
         }
       })
       .catch(err => {});

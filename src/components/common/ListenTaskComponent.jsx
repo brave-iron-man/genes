@@ -64,6 +64,7 @@ export default class ListenTaskComponent extends Component {
   // diversityRunning = [];
 
   componentDidMount() {
+    console.log(123456789);
     document.onclick = e => {
       e = window.event || e;
       let parentEle = document.getElementById("listen-task-component-style");

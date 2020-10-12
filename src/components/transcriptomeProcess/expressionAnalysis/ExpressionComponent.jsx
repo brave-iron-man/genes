@@ -1952,7 +1952,7 @@ class ExpressionComponent extends Component {
                         }
                       }}
                     >
-                      点击下载表达矩阵
+                      点击下载样本间共有和特有表达基因表格
                     </a>
                   </div>
                 </div>

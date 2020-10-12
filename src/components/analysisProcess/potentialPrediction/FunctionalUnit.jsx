@@ -418,37 +418,37 @@ class FunctionalUnit extends Component {
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
       // if (data.analysisType === "diversity") {
-        if (
-          data.operateType === "recordDelete" ||
-          data.operateType === "setDelete"
-        ) {
-          if (state) {
-            history.push(location.pathname);
-          }
-          console.log(this.props);
-          return;
-        } else if (data.operateType === "taskDelete") {
-          if (state && state.state === "successful") {
-            history.push(state.route);
-          }
-          console.log(this.props);
-        } else if (data.operateType === "taskRoute") {
-          requestParams =
-            data.state === "successful"
-              ? {
-                  record: data.name
-                }
-              : {};
-          recordParams = data.state === "successful" ? data.name : "origin";
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
         }
-        this.setState(preState => ({
-          recordValue: recordParams,
-          activeKey: data.state === "successful" ? "2" : preState.activeKey
-        }));
-        this.funPlot({
-          ...requestParams,
-          project_id: this.project_id
-        });
+        console.log(this.props);
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+        console.log(this.props);
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      this.funPlot({
+        ...requestParams,
+        project_id: this.project_id
+      });
       // }
     });
     $(window).bind("resize", this.resizeFn);
@@ -678,25 +678,34 @@ class FunctionalUnit extends Component {
       if (name === "color_name") {
         initialData.forEach((item, index) => {
           d3.selectAll(`.polygon-pca${index}`)
-            .attr("fill", `${valueArr[value][index]}`)
-            .attr("stroke", `${valueArr[value][index]}`);
+            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
+            .attr(
+              "stroke",
+              `${valueArr[value][index % valueArr[value].length]}`
+            );
 
           d3.selectAll(`.subhull-pca${index}`)
-            .attr("fill", `${valueArr[value][index]}`)
-            .attr("stroke", `${valueArr[value][index]}`);
+            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
+            .attr(
+              "stroke",
+              `${valueArr[value][index % valueArr[value].length]}`
+            );
 
           d3.selectAll(`.subline-pca${index}`).attr(
             "stroke",
-            `${valueArr[value][index]}`
+            `${valueArr[value][index % valueArr[value].length]}`
           );
 
           d3.selectAll(`.subsymbol-pca${index}`)
-            .attr("fill", `${valueArr[value][index]}`)
-            .attr("color", `${valueArr[value][index]}`);
+            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
+            .attr(
+              "color",
+              `${valueArr[value][index % valueArr[value].length]}`
+            );
 
           d3.select(`.icon-pca${index}`).attr(
             "fill",
-            `${valueArr[value][index]}`
+            `${valueArr[value][index % valueArr[value].length]}`
           );
         });
       } else if (name === "xValue") {
@@ -1194,7 +1203,12 @@ class FunctionalUnit extends Component {
     initialData.forEach((item, index) => {
       d3.select(`.icon-pca${index}`)
         .attr("click", "false")
-        .attr("fill", valueArr[chartSet.color_name][index]);
+        .attr(
+          "fill",
+          valueArr[chartSet.color_name][
+            index % valueArr[chartSet.color_name].length
+          ]
+        );
     });
   };
 
@@ -1236,11 +1250,15 @@ class FunctionalUnit extends Component {
         return `polygon-pca${i} polygon-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("stroke-opacity", 0.6)
       .style("stroke-dasharray", chartSet.lineShape)
@@ -1324,7 +1342,9 @@ class FunctionalUnit extends Component {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("stroke-opacity", 0.3);
     lEnter
@@ -1354,7 +1374,9 @@ class FunctionalUnit extends Component {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("stroke-opacity", 0.3);
     lExit.remove();
@@ -1401,11 +1423,15 @@ class FunctionalUnit extends Component {
         return `subhull-pca${i} subhull-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("stroke-opacity", 0.6)
       .attr("stroke-width", 1)
@@ -1477,7 +1503,9 @@ class FunctionalUnit extends Component {
         return `icon-pca${i} icon-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
       });
     iExit.remove();
 
@@ -1591,11 +1619,15 @@ class FunctionalUnit extends Component {
           .size(realR[chartSet.dotSize])
       )
       .attr("color", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("group", d => d[0])
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .transition()
       .duration(1000)
@@ -1633,11 +1665,15 @@ class FunctionalUnit extends Component {
           .size(realR[chartSet.dotSize])
       )
       .attr("color", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .attr("group", d => d[0])
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][groupIndex[d.group]];
+        return valueArr[chartSet.color_name][
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ];
       })
       .transition()
       .duration(1000)
@@ -1686,7 +1722,16 @@ class FunctionalUnit extends Component {
       .attr("fill", `${bool ? "#ccc" : "#666"}`)
       .attr("click", bool);
     d3.selectAll(`.icon-pca${i}`)
-      .attr("fill", `${bool ? "#ccc" : valueArr[chartSet.color_name][i]}`)
+      .attr(
+        "fill",
+        `${
+          bool
+            ? "#ccc"
+            : valueArr[chartSet.color_name][
+                i % valueArr[chartSet.color_name].length
+              ]
+        }`
+      )
       .attr("click", bool);
     d3.selectAll(`.polygon-pca${i}`).attr(
       "visibility",

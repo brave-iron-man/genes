@@ -346,10 +346,16 @@ const TitleIconMore = props => {
 
 // 视频搜索
 const VideoSearchComponent = props => {
+  const valueObj = props.dynamicBool
+    ? {
+        value: props.inputValue
+      }
+    : {};
   return (
     <div className="video-search-component-style">
       <span className="vs-component-style-title">{props.title}</span>
       <Input
+        {...valueObj}
         prefix={
           <Icon
             type="search"

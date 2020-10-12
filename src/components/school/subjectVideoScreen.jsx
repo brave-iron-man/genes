@@ -155,6 +155,7 @@ export default class VideoScreen extends Component {
   searchChange = e => {
     let params = {};
     let value = e.target.value;
+    if (value.length > 16) return;
     let { productArr, secondScreenArr, chargeArr } = this.state;
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -225,7 +226,8 @@ export default class VideoScreen extends Component {
       videoList,
       pageSize,
       total,
-      emptyBool
+      emptyBool,
+      searchValue
     } = this.state;
     return (
       <div className="video-screen-container">
@@ -236,6 +238,8 @@ export default class VideoScreen extends Component {
           {/* 搜索 */}
           <VideoSearchComponent
             title="全部专题类型"
+            dynamicBool={true}
+            inputValue={searchValue}
             placeholder="搜索你想要的专题"
             searchChange={this.searchChange}
           />

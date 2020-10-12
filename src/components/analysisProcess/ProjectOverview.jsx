@@ -138,7 +138,6 @@ class ProjectOverview extends Component {
   }
 
   componentDidMount() {
-    console.log(this.props);
     let param;
     if (this.props.location.state) {
       this.state.param_data = this.props.location.state;

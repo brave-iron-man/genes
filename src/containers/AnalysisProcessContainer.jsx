@@ -336,6 +336,8 @@ class AnalysisProcessContainer extends Component {
 }
 
 const mapStateToProps = state => {
+  console.log(123456);
+  console.log(state);
   return {
     visible: state.modifyData.modify_data
   };
