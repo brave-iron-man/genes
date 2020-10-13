@@ -180,12 +180,12 @@ export const analysisClass = {
     long_chapter: "5_comparison/5.5_lefse",
     route: "/analysisProcess/differenceAnalysis/LEfSe"
   },
-  loplsdaefse: {
+  oplsda: {
     first_index: 4,
     second_index: 5,
     first_name: "物种差异与标志物种分析",
     second_name: "OPLS-DA分析",
-    chapter: "loplsdaefse",
+    chapter: "oplsda",
     long_chapter: "5_comparison/5.6_oplsda",
     route: "/analysisProcess/differenceAnalysis/OPLS-DA"
   },
