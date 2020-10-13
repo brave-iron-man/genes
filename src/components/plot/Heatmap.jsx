@@ -67,7 +67,7 @@ export default class Heatmap extends Component {
       hp_style: "0", //图表样式
       hp_styleleft: false, //显示数值
       hp_styleright: false, //添加网格线
-      hp_scale: "row", //归一化
+      hp_scale: "none", //归一化
       hp_cluster: "both", //聚类方式
       hp_legend_pos: "right", //图注位置;默认right;
       hp_maintitle_font: "serif", //主标题字体;默认arial
