@@ -108,14 +108,16 @@ export default class ListenTaskComponent extends Component {
       clearTimeout(this.timer);
       this.timer = setTimeout(() => {
         clearTimeout(this.timer);
-        this.taskPolling({
-          project_id: this.project_id,
-          task_id: this.runningArr[this.count].task_id
-        });
-        ++this.count;
         if (this.count > this.runningArr.length - 1) {
           this.count = 0;
         }
+        if (this.runningArr.length) {
+          this.taskPolling({
+            project_id: this.project_id,
+            task_id: this.runningArr[this.count].task_id
+          });
+        }
+        ++this.count;
       }, 3000);
     });
   };
