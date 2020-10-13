@@ -697,9 +697,9 @@ class Hclust extends Component {
       project_id: this.project_id
     }).then(res => {
       if (res && res.data.code === 2000) {
-        PubSub.publish("delRecordAnalysis", {
-          analysisType: "diversity"
-        });
+        // PubSub.publish("delRecordAnalysis", {
+        //   analysisType: "diversity"
+        // });
         let isTreeArr = [];
         res.data.table.forEach(item => {
           if (item.name === "unrooted_tree.tre" && item.url !== null) {

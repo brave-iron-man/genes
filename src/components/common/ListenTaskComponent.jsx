@@ -61,10 +61,10 @@ export default class ListenTaskComponent extends Component {
   };
   project_id = null;
   runningArr = [];
+  startBool = true;
   // diversityRunning = [];
 
   componentDidMount() {
-    console.log(456);
     document.onclick = e => {
       e = window.event || e;
       let parentEle = document.getElementById("listen-task-component-style");
@@ -84,9 +84,9 @@ export default class ListenTaskComponent extends Component {
         store.getState().transcriptome.transcriptome_data.project_id;
     }
 
-    if (this.props.type === "diversity") {
-      this.taskState();
-    }
+    // if (this.props.type === "diversity") {
+    this.taskState();
+    // }
 
     // 监听分析页面删除记录(接受)
     this.recordAnalysisPubSub = PubSub.subscribe(
@@ -108,28 +108,38 @@ export default class ListenTaskComponent extends Component {
   // 定时任务
   setIntervalTask = () => {
     // let { runningArr } = this.state;
-    clearInterval(this.timer);
-    this.timer = setInterval(() => {
-      console.log(this.runningArr);
-      if (this.runningArr.length) {
-        this.runningArr.forEach((item, index) => {
-          this.taskPolling({
-            project_id: this.project_id,
-            task_id: item.task_id
-          });
+    // clearInterval(this.timer);
+    // this.timer = setInterval(() => {
+    //   if (this.runningArr.length) {
+    //     clearInterval(this.timer);
+    //     this.runningArr.forEach((item, index) => {
+    // this.taskPolling({
+    //   project_id: this.project_id,
+    //   task_id: item.task_id
+    // });
+    //     });
+    //   } else {
+    //     clearInterval(this.timer);
+    //   }
+    // }, 3000);
+
+    new Promise((resolve, reject) => {
+      clearTimeout(this.timer);
+      resolve();
+    }).then(() => {
+      this.timer = setTimeout(() => {
+        this.taskPolling({
+          project_id: this.project_id,
+          task_id: this.runningArr[0].task_id
         });
-      } else {
-        console.log(this.runningArr);
-        clearInterval(this.timer);
-      }
-    }, 3000);
+      }, 3000);
+    });
   };
 
   // 数据处理
   dataFn = data => {
     if (!data) return;
     const { headerArr } = this.state;
-    // let runningArr = [];
     this.runningArr = [];
     let menuList = JSON.parse(JSON.stringify(menuListArr));
     data.forEach((item, index) => {
@@ -139,7 +149,6 @@ export default class ListenTaskComponent extends Component {
         menuList[2].arr.push(item);
       } else {
         menuList[0].arr.push(item);
-        // runningArr.push(item);
         this.runningArr.push(item);
       }
     });
@@ -147,14 +156,19 @@ export default class ListenTaskComponent extends Component {
       headerArr[index].count = item.arr.length;
       menuList[index].arr = dataTransformMenu(analysisClass, item.arr);
     });
+    if (this.runningArr.length) {
+      this.startBool = true;
+    } else {
+      this.startBool = false;
+      clearTimeout(this.timer);
+    }
     this.setState(
       {
         headerArr,
         menuList
-        // runningArr
       },
       () => {
-        if (this.runningArr.length) {
+        if (this.runningArr.length && this.startBool) {
           this.setIntervalTask();
         }
       }
@@ -183,6 +197,8 @@ export default class ListenTaskComponent extends Component {
         if (data.code === 2000) {
           if (data.tag === "finish") {
             this.taskState();
+          } else {
+            this.setIntervalTask();
           }
         } else {
           message.error(data.message);
