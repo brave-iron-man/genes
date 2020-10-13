@@ -130,10 +130,13 @@ export default class ListenTaskComponent extends Component {
     let menuList = JSON.parse(JSON.stringify(menuListArr));
     data.forEach((item, index) => {
       if (item.state === "successful") {
+        console.log(11);
         menuList[1].arr.push(item);
       } else if (item.state === "failed") {
+        console.log(22);
         menuList[2].arr.push(item);
       } else {
+        console.log(33);
         menuList[0].arr.push(item);
         this.runningArr.push(item);
       }
@@ -142,6 +145,7 @@ export default class ListenTaskComponent extends Component {
       headerArr[index].count = item.arr.length;
       menuList[index].arr = dataTransformMenu(analysisClass, item.arr);
     });
+    console.log(menuList);
     if (!this.runningArr.length) {
       this.count = 0;
     }
