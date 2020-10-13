@@ -138,7 +138,6 @@ class ProjectOverview extends Component {
   }
 
   componentDidMount() {
-    console.log(123);
     let param;
     if (this.props.location.state) {
       this.state.param_data = this.props.location.state;
@@ -281,9 +280,13 @@ class ProjectOverview extends Component {
       plainOptions,
       return_url
     } = this.state;
+    const { state } = this.props.location;
     return (
       <div className="analysis-container">
-        <HeaderComponent firstTitle="项目概况" />
+        <HeaderComponent
+          firstTitle="项目概况"
+          project_id={state && state.project_id}
+        />
         <div className="analysis-content tabs-modify">
           <Tabs defaultActiveKey="1" onChange={this.callback}>
             <TabPane tab="项目信息" key="1">

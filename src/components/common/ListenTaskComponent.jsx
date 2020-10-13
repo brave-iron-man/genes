@@ -75,12 +75,14 @@ export default class ListenTaskComponent extends Component {
     };
     if (this.props.type === "diversity") {
       this.project_id =
-        store.getState().paramData.param_data &&
-        store.getState().paramData.param_data.project_id;
+        this.props.project_id ||
+        (store.getState().paramData.param_data &&
+          store.getState().paramData.param_data.project_id);
     } else if (this.props.type === "transcriptome") {
       this.project_id =
-        store.getState().transcriptome.transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.project_id;
+        this.props.project_id ||
+        (store.getState().transcriptome.transcriptome_data &&
+          store.getState().transcriptome.transcriptome_data.project_id);
     }
 
     this.taskState();
