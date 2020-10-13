@@ -770,7 +770,7 @@ class PhyloTree extends Component {
         }
       });
     });
-    if (arr.length <= 1) {
+    if (arr.length < 1) {
       message.warn("分组不能为空！");
       return;
     }

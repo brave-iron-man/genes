@@ -111,7 +111,6 @@ export default class ListenTaskComponent extends Component {
     clearInterval(this.timer);
     this.timer = setInterval(() => {
       if (this.runningArr.length) {
-        clearInterval(this.timer);
         this.runningArr.forEach((item, index) => {
           this.taskPolling({
             project_id: this.project_id,
