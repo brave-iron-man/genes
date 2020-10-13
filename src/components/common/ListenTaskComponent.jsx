@@ -61,8 +61,7 @@ export default class ListenTaskComponent extends Component {
   };
   project_id = null;
   runningArr = [];
-  startBool = true;
-  // diversityRunning = [];
+  count = 0;
 
   componentDidMount() {
     document.onclick = e => {
@@ -84,54 +83,39 @@ export default class ListenTaskComponent extends Component {
         store.getState().transcriptome.transcriptome_data.project_id;
     }
 
-    // if (this.props.type === "diversity") {
     this.taskState();
-    // }
 
     // 监听分析页面删除记录(接受)
     this.recordAnalysisPubSub = PubSub.subscribe(
       "delRecordAnalysis",
       (type, data) => {
-        // if (this.props.type === "diversity") {
         this.taskState();
-        // }
       }
     );
   }
 
   componentWillUnmount() {
     document.onclick = null;
-    clearInterval(this.timer);
+    clearTimeout(this.timer);
     PubSub.unsubscribe(this.recordAnalysisPubSub);
   }
 
   // 定时任务
   setIntervalTask = () => {
-    // let { runningArr } = this.state;
-    // clearInterval(this.timer);
-    // this.timer = setInterval(() => {
-    //   if (this.runningArr.length) {
-    //     clearInterval(this.timer);
-    //     this.runningArr.forEach((item, index) => {
-    // this.taskPolling({
-    //   project_id: this.project_id,
-    //   task_id: item.task_id
-    // });
-    //     });
-    //   } else {
-    //     clearInterval(this.timer);
-    //   }
-    // }, 3000);
-
     new Promise((resolve, reject) => {
-      clearTimeout(this.timer);
       resolve();
     }).then(() => {
+      clearTimeout(this.timer);
       this.timer = setTimeout(() => {
+        clearTimeout(this.timer);
         this.taskPolling({
           project_id: this.project_id,
-          task_id: this.runningArr[0].task_id
+          task_id: this.runningArr[this.count].task_id
         });
+        ++this.count;
+        if (this.count > this.runningArr.length - 1) {
+          this.count = 0;
+        }
       }, 3000);
     });
   };
@@ -156,23 +140,16 @@ export default class ListenTaskComponent extends Component {
       headerArr[index].count = item.arr.length;
       menuList[index].arr = dataTransformMenu(analysisClass, item.arr);
     });
-    if (this.runningArr.length) {
-      this.startBool = true;
-    } else {
-      this.startBool = false;
-      clearTimeout(this.timer);
+    if (!this.runningArr.length) {
+      this.count = 0;
     }
-    this.setState(
-      {
-        headerArr,
-        menuList
-      },
-      () => {
-        if (this.runningArr.length && this.startBool) {
-          this.setIntervalTask();
-        }
-      }
-    );
+    if (this.runningArr.length) {
+      this.setIntervalTask();
+    }
+    this.setState({
+      headerArr,
+      menuList
+    });
   };
 
   // 总任务接口

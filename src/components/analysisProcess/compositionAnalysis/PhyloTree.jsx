@@ -837,7 +837,6 @@ class PhyloTree extends Component {
               } else {
                 message.error(res.data.message);
               }
-              console.log(55);
               this.setState({
                 chartSet,
                 runBool: false,
@@ -845,7 +844,6 @@ class PhyloTree extends Component {
               });
             })
             .catch(err => {
-              console.log(66);
               this.setState({
                 chartSet,
                 runBool: false,
@@ -858,19 +856,16 @@ class PhyloTree extends Component {
           res.data.code === 2000 &&
           (!res.data.table[0].url || !res.data.table[1].url)
         ) {
-          console.log(11);
           message.error("此项目本章节不能进行分析!");
           this.setState({
             runBool: false
           });
         } else if (res.data.code === 4009) {
-          console.log(22);
           this.setState({
             runBool: false
           });
           message.warning(`${res.data.message}！`);
         } else {
-          console.log(33);
           message.error(res.data.message);
           this.setState({
             runBool: false
@@ -878,7 +873,6 @@ class PhyloTree extends Component {
         }
       })
       .catch(err => {
-        console.log(44);
         this.setState({
           runBool: false
         });
