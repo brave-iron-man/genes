@@ -782,11 +782,6 @@ class PhyloTree extends Component {
       project_id: this.project_id
     })
       .then(res => {
-        if (res.data.code === 2000) {
-          PubSub.publish("delRecordAnalysis", {
-            analysisType: "diversity"
-          });
-        }
         if (
           res &&
           res.data.code === 2000 &&
@@ -824,6 +819,9 @@ class PhyloTree extends Component {
           })
             .then(res => {
               if (res && res.data && res.data.code === 2000) {
+                PubSub.publish("delRecordAnalysis", {
+                  analysisType: "diversity"
+                });
                 message.success(
                   <span
                     style={{
