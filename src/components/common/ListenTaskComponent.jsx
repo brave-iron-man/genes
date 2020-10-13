@@ -110,6 +110,7 @@ export default class ListenTaskComponent extends Component {
     // let { runningArr } = this.state;
     clearInterval(this.timer);
     this.timer = setInterval(() => {
+      console.log(this.runningArr);
       if (this.runningArr.length) {
         this.runningArr.forEach((item, index) => {
           this.taskPolling({
@@ -118,6 +119,7 @@ export default class ListenTaskComponent extends Component {
           });
         });
       } else {
+        console.log(this.runningArr);
         clearInterval(this.timer);
       }
     }, 3000);
