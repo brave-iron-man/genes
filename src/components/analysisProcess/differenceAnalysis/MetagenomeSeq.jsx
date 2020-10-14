@@ -143,7 +143,8 @@ class MetagenomeSeq extends Component {
       reSet: false,
       isFold: false,
       isgrp: true,
-      delGroup: ""
+      delGroup: "",
+      runBool: false
     };
   }
 
@@ -436,7 +437,8 @@ class MetagenomeSeq extends Component {
   }
 
   submitClick = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, runBool } = this.state;
+    if (runBool) return;
     let smap = [];
     let {
       calculation,
@@ -514,6 +516,9 @@ class MetagenomeSeq extends Component {
       xAxisSet,
       yAxisSet
     );
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson("imdiv/metagenomeseq/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -526,20 +531,29 @@ class MetagenomeSeq extends Component {
       grp_down: grp_down,
       thres: thres,
       plot_data: plot_data
-    }).then(res => {
-      if (res && res.data.code === 2000) {
-        PubSub.publish("delRecordAnalysis", {
-          analysisType: "diversity"
+    })
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          runBool: false
         });
-        message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
-        );
-      } else if (res.data.code === 4009) {
-        message.warning(`${res.data.message}！`);
-      } else {
-        message.error(res.data.message);
-      }
-    });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+      });
   };
 
   // 获取绘图数据
@@ -728,7 +742,8 @@ class MetagenomeSeq extends Component {
       columns,
       loading,
       plainOptions,
-      delGroup
+      delGroup,
+      runBool
     } = this.state;
 
     return (
@@ -955,7 +970,14 @@ class MetagenomeSeq extends Component {
                     className="form-content-button"
                     onClick={this.submitClick}
                   >
-                    运行
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>
