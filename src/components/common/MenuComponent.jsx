@@ -2,11 +2,26 @@ import React, { Component } from "react";
 import { Menu, Icon } from "antd";
 import { VideoNodataComponent } from "../common/VideosComponent";
 import { IconFontSymbol } from "./IconFontComponent";
+import $ from "jquery";
 import "../../style/menuComponent";
 const { SubMenu } = Menu;
 const img = require("../../image/listeningtask-nodata.png");
 // 监听任务组件
 class ListeningTaskMenu extends Component {
+  componentDidMount() {
+    // 显示隐藏错误信息
+    $(document)
+      .on("mouseenter", ".ltcsmf-second-submenu-record__failed", function() {
+        $(this)
+          .siblings(".ltcsmf-second-submenu-error")
+          .slideDown();
+      })
+      .on("mouseleave", ".ltcsmf-second-submenu-record__failed", function() {
+        $(this)
+          .siblings(".ltcsmf-second-submenu-error")
+          .slideUp();
+      });
+  }
   render() {
     const { arr, status, route, deleteFn } = this.props;
     return (
@@ -32,7 +47,13 @@ class ListeningTaskMenu extends Component {
                       key={val.name}
                       className="ltcsm-first-second-submenu"
                     >
-                      <div className="ltcsmf-second-submenu-record">
+                      <div
+                        className={`ltcsmf-second-submenu-record ${
+                          status === "failed"
+                            ? " ltcsmf-second-submenu-record__failed"
+                            : ""
+                        }`}
+                      >
                         <span
                           className="ltcsmfs-submenu-record-txt"
                           onClick={() => route(val, status)}

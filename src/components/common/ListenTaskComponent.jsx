@@ -142,6 +142,7 @@ export default class ListenTaskComponent extends Component {
       headerArr[index].count = item.arr.length;
       menuList[index].arr = dataTransformMenu(analysisClass, item.arr);
     });
+
     if (!this.runningArr.length) {
       this.count = 0;
     }
