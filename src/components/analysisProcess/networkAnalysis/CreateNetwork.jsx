@@ -110,7 +110,8 @@ class CreateNetwork extends Component {
       renameArr: [],
       renameVisible: false,
       isFold: false,
-      delGroup: ""
+      delGroup: "",
+      runBool: false
     };
   }
 
@@ -759,8 +760,10 @@ class CreateNetwork extends Component {
       pos_r,
       neg_r,
       treat,
-      resultArr
+      resultArr,
+      runBool
     } = this.state;
+    if (runBool) return;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
@@ -796,6 +799,9 @@ class CreateNetwork extends Component {
       return false;
     }
 
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson("imdiv/construction/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -807,20 +813,29 @@ class CreateNetwork extends Component {
       auto_r: auto_r,
       pos_r: pos_r,
       neg_r: neg_r
-    }).then(res => {
-      if (res && res.data.code === 2000) {
-        message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
-        );
-        PubSub.publish("delRecordAnalysis", {
-          analysisType: "diversity"
+    })
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          runBool: false
         });
-      } else if (res.data.code === 4009) {
-        message.warning(`${res.data.message}！`);
-      } else {
-        message.error(res.data.message);
-      }
-    });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+      });
   };
 
   // 获取绘图数据
@@ -992,7 +1007,8 @@ class CreateNetwork extends Component {
       auto_r,
       pos_r,
       neg_r,
-      delGroup
+      delGroup,
+      runBool
     } = this.state;
 
     return (
@@ -1185,7 +1201,14 @@ class CreateNetwork extends Component {
                     className="form-content-button"
                     onClick={this.submitClick}
                   >
-                    运行
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>

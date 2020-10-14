@@ -202,7 +202,8 @@ class LEfSe extends Component {
       loading: false,
       reSet: false,
       drawing: false,
-      isFold: false
+      isFold: false,
+      runBool: false
     };
   }
 
@@ -733,8 +734,10 @@ class LEfSe extends Component {
       xAxisSet,
       yAxisSet,
       legendSet_second,
-      isDisplay
+      isDisplay,
+      runBool
     } = this.state;
+    if (runBool) return;
     chartSet_first["lda"] = lda;
     chartSet_second["lda"] = lda;
     let arr1 = [],
@@ -937,20 +940,32 @@ class LEfSe extends Component {
         }
       };
     }
-    handleFetchPostJson("imdiv/lefse/", params).then(res => {
-      if (res && res.data.code === 2000) {
-        message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
-        );
-        PubSub.publish("delRecordAnalysis", {
-          analysisType: "diversity"
-        });
-      } else if (res.data.code === 4009) {
-        message.warning(`${res.data.message}！`);
-      } else {
-        message.error(res.data.message);
-      }
+    this.setState({
+      runBool: true
     });
+    handleFetchPostJson("imdiv/lefse/", params)
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          runBool: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+      });
   };
 
   // 获取绘图数据
@@ -1199,7 +1214,8 @@ class LEfSe extends Component {
       dataSource,
       columns,
       loading,
-      plainOptions
+      plainOptions,
+      runBool
     } = this.state;
 
     const menuChart = (
@@ -1514,7 +1530,14 @@ class LEfSe extends Component {
                     className="form-content-button"
                     onClick={this.submitClick}
                   >
-                    运行
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>

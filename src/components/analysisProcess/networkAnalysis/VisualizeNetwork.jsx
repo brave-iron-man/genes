@@ -111,7 +111,8 @@ class VisualizeNetwork extends Component {
       topn: "",
       treat_detail: [],
       isFold: false,
-      submitDisable: false
+      submitDisable: false,
+      runBool: false
     };
   }
 
@@ -349,7 +350,8 @@ class VisualizeNetwork extends Component {
   }
 
   submitClick = () => {
-    const { chartSet, themeSet, legendSet } = this.state;
+    const { chartSet, themeSet, legendSet, runBool } = this.state;
+    if (runBool) return;
     const chartSet_backup = {};
     chartSet_backup["node_col"] = colorArr[chartSet.node_col];
     chartSet_backup["edge_col"] = colorArr1[chartSet.edge_col];
@@ -361,6 +363,10 @@ class VisualizeNetwork extends Component {
       chartSet_backup["top_tax"] = chartSet.top_tax;
     }
     const plot_data = Object.assign({}, themeSet, legendSet, chartSet_backup);
+
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson("imdiv/network/", {
       project_id: this.state.project_id,
       chapter: chapter,
@@ -369,20 +375,29 @@ class VisualizeNetwork extends Component {
         this.state.base_record === "origin" ? null : this.state.base_record,
       topn: this.state.topn,
       plot_data: plot_data
-    }).then(res => {
-      if (res && res.data.code === 2000) {
-        message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
-        );
-        PubSub.publish("delRecordAnalysis", {
-          analysisType: "diversity"
+    })
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          runBool: false
         });
-      } else if (res.data.code === 4009) {
-        message.warning(`${res.data.message}！`);
-      } else {
-        message.error(res.data.message);
-      }
-    });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+      });
   };
 
   // 获取绘图数据
@@ -499,7 +514,8 @@ class VisualizeNetwork extends Component {
       topn,
       nodeCount,
       img_data,
-      submitDisable
+      submitDisable,
+      runBool
     } = this.state;
 
     return (
@@ -641,7 +657,14 @@ class VisualizeNetwork extends Component {
                       className="form-content-button"
                       onClick={this.submitClick}
                     >
-                      运行
+                      {runBool ? (
+                        <span>
+                          <Icon type="loading" style={{ marginRight: 5 }} />
+                          运行中
+                        </span>
+                      ) : (
+                        "运行"
+                      )}
                     </div>
                   )}
                 </div>

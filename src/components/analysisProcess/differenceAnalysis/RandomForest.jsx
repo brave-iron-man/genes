@@ -839,7 +839,8 @@ class RandomForest extends Component {
 
   submitClick = () => {
     let smap = [];
-    let { level, TopN, group, scale, treat, resultArr } = this.state;
+    let { level, TopN, group, scale, treat, resultArr, runBool } = this.state;
+    if (runBool) return;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       level: level,
@@ -891,6 +892,9 @@ class RandomForest extends Component {
       return false;
     }
 
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson("imdiv/randomforest/", {
       project_id: this.state.project_id,
       treat: treat,
@@ -901,20 +905,29 @@ class RandomForest extends Component {
       TopN: TopN,
       group: group
       // scale: scale
-    }).then(res => {
-      if (res && res.data.code === 2000) {
-        message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
-        );
-        PubSub.publish("delRecordAnalysis", {
-          analysisType: "diversity"
+    })
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          runBool: false
         });
-      } else if (res.data.code === 4009) {
-        message.warning(`${res.data.message}！`);
-      } else {
-        message.error(res.data.message);
-      }
-    });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+      });
   };
 
   // 获取绘图数据
@@ -1172,7 +1185,8 @@ class RandomForest extends Component {
       renameArr,
       table_title,
       tab,
-      delGroup
+      delGroup,
+      runBool
     } = this.state;
 
     const menu = (
@@ -1428,7 +1442,14 @@ class RandomForest extends Component {
                     className="form-content-button"
                     onClick={this.submitClick}
                   >
-                    运行
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>

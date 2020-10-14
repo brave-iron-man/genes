@@ -127,7 +127,8 @@ class ZipiPage extends Component {
       loading: false,
       reSet: false,
       treat_detail: [],
-      isFold: false
+      isFold: false,
+      runBool: false
     };
   }
 
@@ -781,10 +782,15 @@ class ZipiPage extends Component {
   };
 
   submitClick = () => {
+    let { runBool } = this.state;
+    if (runBool) return;
     if (parseFloat(this.state.top) > 10) {
       message.warning("单元数目不能超过10");
       return false;
     }
+    this.setState({
+      runBool: true
+    });
     handleFetchPostJson("imdiv/zipi/", {
       project_id: this.state.project_id,
       chapter: chapter,
@@ -792,20 +798,29 @@ class ZipiPage extends Component {
         this.state.base_record === "origin" ? null : this.state.base_record,
       top: parseFloat(this.state.top),
       level: this.state.level
-    }).then(res => {
-      if (res && res.data.code === 2000) {
-        message.success(
-          `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
-        );
-        PubSub.publish("delRecordAnalysis", {
-          analysisType: "diversity"
+    })
+      .then(res => {
+        if (res && res.data.code === 2000) {
+          message.success(
+            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
+        } else if (res.data.code === 4009) {
+          message.warning(`${res.data.message}！`);
+        } else {
+          message.error(res.data.message);
+        }
+        this.setState({
+          runBool: false
         });
-      } else if (res.data.code === 4009) {
-        message.warning(`${res.data.message}！`);
-      } else {
-        message.error(res.data.message);
-      }
-    });
+      })
+      .catch(err => {
+        this.setState({
+          runBool: false
+        });
+      });
   };
 
   // 获取绘图数据
@@ -981,7 +996,8 @@ class ZipiPage extends Component {
       dataSource,
       columns,
       loading,
-      plainOptions
+      plainOptions,
+      runBool
     } = this.state;
 
     return (
@@ -1160,7 +1176,14 @@ class ZipiPage extends Component {
                     className="form-content-button"
                     onClick={this.submitClick}
                   >
-                    运行
+                    {runBool ? (
+                      <span>
+                        <Icon type="loading" style={{ marginRight: 5 }} />
+                        运行中
+                      </span>
+                    ) : (
+                      "运行"
+                    )}
                   </div>
                 </div>
               </TabPane>
