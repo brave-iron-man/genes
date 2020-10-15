@@ -175,7 +175,7 @@ export default class ListenTaskComponent extends Component {
     handleFetchPostJson(fetchApi.task_polling, params)
       .then(({ data }) => {
         if (data.code === 2000) {
-          if (data.tag === "finish") {
+          if (data.tag !== "running") {
             this.taskState();
           } else {
             this.setIntervalTask();
