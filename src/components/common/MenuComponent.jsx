@@ -11,12 +11,12 @@ class ListeningTaskMenu extends Component {
   componentDidMount() {
     // 显示隐藏错误信息
     $(document)
-      .on("mouseenter", ".ltcsmf-second-submenu-record__failed", function() {
+      .on("mouseenter", ".ltcsmf-second-submenu-record--failed", function() {
         $(this)
           .siblings(".ltcsmf-second-submenu-error")
           .slideDown();
       })
-      .on("mouseleave", ".ltcsmf-second-submenu-record__failed", function() {
+      .on("mouseleave", ".ltcsmf-second-submenu-record--failed", function() {
         $(this)
           .siblings(".ltcsmf-second-submenu-error")
           .slideUp();
@@ -50,7 +50,7 @@ class ListeningTaskMenu extends Component {
                       <div
                         className={`ltcsmf-second-submenu-record ${
                           status === "failed"
-                            ? " ltcsmf-second-submenu-record__failed"
+                            ? " ltcsmf-second-submenu-record--failed"
                             : ""
                         }`}
                       >
