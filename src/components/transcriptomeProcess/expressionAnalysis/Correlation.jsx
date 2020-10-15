@@ -191,7 +191,7 @@ class Correlation extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.right =
           this.state.max_length * 10 + this.state.group_max_length * 16 + 100;
-        this.state.margin.bottom = this.state.max_x_length * 10 + 20;
+        this.state.margin.bottom = this.state.max_x_length * 10 + 50;
         this.state.width = Number.parseInt(
           clientWidth * gride * xLines.length + margin.left + margin.right
         );
@@ -696,7 +696,7 @@ class Correlation extends Component {
         .attr("hour", `${heatMapData[i].hour}`)
         .attr("day", `${heatMapData[i].day}`)
         .attr("value", heatMapData[i].value)
-        .on("mouseover", function() {
+        .on("mouseover", function () {
           let self = d3.select(this);
           const hour = self.attr("hour"),
             day = self.attr("day"),
@@ -712,17 +712,17 @@ class Correlation extends Component {
             .style(
               "left",
               (xLines.indexOf(hour) + 1) * gridSize +
-                toRight +
-                margin.left +
-                offsetX +
-                "px"
+              toRight +
+              margin.left +
+              offsetX +
+              "px"
             )
             .style(
               "top",
               (yLines.indexOf(day) + 1) * gridSize +
-                toBottom +
-                margin.top +
-                "px"
+              toBottom +
+              margin.top +
+              "px"
             );
           d3.select(".data-tips").text(day);
           d3.select(".hour-tips").text(
@@ -732,7 +732,7 @@ class Correlation extends Component {
           d3.select(`.x-${stripscript(hour)}`).attr("fill", "red");
           d3.select(`.y-${stripscript(day)}`).attr("fill", "red");
         })
-        .on("mouseout", function() {
+        .on("mouseout", function () {
           let self = d3.select(this);
           const hour_length = Number.parseInt(self.attr("hour_length")),
             day_length = Number.parseInt(self.attr("day_length")),
@@ -791,17 +791,17 @@ class Correlation extends Component {
           "x",
           Number.parseInt(
             xLines.indexOf(heatMapData[i].hour) * gridSize +
-              toRight +
-              gridSize / 2
+            toRight +
+            gridSize / 2
           )
         )
         .attr(
           "y",
           Number.parseInt(
             yLines.indexOf(heatMapData[i].day) * gridSize +
-              toBottom +
-              gridSize / 2 +
-              5
+            toBottom +
+            gridSize / 2 +
+            5
           )
         )
         .text(heatMapData[i].value.toFixed(4))
@@ -907,10 +907,10 @@ class Correlation extends Component {
       .attr(
         "transform",
         `translate(${margin.left +
-          gridSize * xLines.length +
-          toRight +
-          this.state.max_length * 10 +
-          20},${margin.top + toBottom})`
+        gridSize * xLines.length +
+        toRight +
+        this.state.max_length * 10 +
+        20},${margin.top + toBottom})`
       );
 
     legend_container
@@ -1030,11 +1030,11 @@ class Correlation extends Component {
       .attr(
         "transform",
         `translate(${margin.left +
-          gridSize * xLines.length +
-          toRight +
-          50 +
-          this.state.max_length * 10 +
-          20},${margin.top + toBottom})`
+        gridSize * xLines.length +
+        toRight +
+        50 +
+        this.state.max_length * 10 +
+        20},${margin.top + toBottom})`
       )
       .style("display", chartSet.show_group === "1" ? "block" : "none");
 
@@ -1093,8 +1093,8 @@ class Correlation extends Component {
       .attr(
         "transform",
         `translate(${(width - margin.left - margin.right) / 2 +
-          toRight +
-          margin.left} 25)`
+        toRight +
+        margin.left} 25)`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -1110,8 +1110,8 @@ class Correlation extends Component {
       .attr(
         "transform",
         `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left +
-          toRight} ${height + toBottom - 40})`
+        margin.left +
+        toRight} ${height + toBottom - 40})`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -1127,8 +1127,8 @@ class Correlation extends Component {
       .attr(
         "transform",
         `translate(${10} ${(height - margin.top - margin.bottom) / 2 +
-          margin.top +
-          toBottom}) rotate(-90)`
+        margin.top +
+        toBottom}) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
@@ -1238,7 +1238,7 @@ class Correlation extends Component {
             let childrenArr = item.children;
             item["x"] =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
-                2 +
+              2 +
               childrenArr[0]["x"];
           }
         }
@@ -1260,7 +1260,7 @@ class Correlation extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function() {
+      .on("click", function () {
         const self = this;
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
@@ -1368,7 +1368,7 @@ class Correlation extends Component {
             let childrenArr = item.children;
             item["x"] =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
-                2 +
+              2 +
               childrenArr[0]["x"];
           }
         }
@@ -1390,7 +1390,7 @@ class Correlation extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function() {
+      .on("click", function () {
         const self = this;
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
@@ -1698,11 +1698,11 @@ class Correlation extends Component {
     let obj = params.cor_method
       ? {}
       : {
-          cor_method: "pearson",
-          cluster_method: "complete",
-          cluster_distance: "euclidean",
-          scale: "none"
-        };
+        cor_method: "pearson",
+        cluster_method: "complete",
+        cluster_distance: "euclidean",
+        scale: "none"
+      };
     this.setState({
       ...obj,
       ...other,
@@ -1851,7 +1851,7 @@ class Correlation extends Component {
           return d.group.length;
         });
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 20;
+        this.state.margin.bottom = max_x_length * 10 + 50;
         let chartSet = this.state.chartSet;
         chartSet["show_group"] = dataJson.group.length == 0 ? "0" : "1";
 
@@ -2160,13 +2160,13 @@ class Correlation extends Component {
                       <Icon type="loading" /> 运行中
                     </div>
                   ) : (
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
-                  )}
+                      <div
+                        className="form-content-button"
+                        onClick={this.submitClick}
+                      >
+                        运行
+                      </div>
+                    )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
