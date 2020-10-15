@@ -212,7 +212,7 @@ class ClassificationAnalysis extends Component {
         }));
         this.sequence({
           ...requestParams,
-          project_id: this.project_id
+          project_id: this.state.project_id
         });
         // }
       }
