@@ -1,5 +1,6 @@
 import React, { PureComponent } from "react";
-import { Select, Popover, message, Tooltip } from "antd";
+import { Select, Popover, message, Tooltip, Icon, Modal } from "antd";
+import PubSub from "pubsub-js";
 import { IconFont } from "./IconFontComponent";
 import NewGroup from "./NewGroup";
 import processApi from "../../fetch/processApi";
@@ -18,7 +19,10 @@ export default class AnalysisSetComponentOther extends PureComponent {
       planOrigin: [],
       groupArr: [],
       recordValue: "origin",
-      newPlan: true
+      newPlan: true,
+      groupVisible: false,
+      recordCount: 0,
+      tname: ""
     };
   }
 
@@ -231,6 +235,65 @@ export default class AnalysisSetComponentOther extends PureComponent {
       treat: this.state.planValue
     });
   };
+
+  // 统计分组数量
+  statisticsGroup = (tname, bool, index) => {
+    if (bool) return;
+    this.setState({
+      tname
+    });
+    handleFetchPostJson(processApi.record_count, {
+      project_id: this.props.project_id,
+      tname
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            groupVisible: true,
+            recordCount: data.del_record_count
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 删除分组
+  delGroup = type => {
+    let { tname } = this.state;
+    if (type === "ok") {
+      handleFetchPostJson(processApi.del_treat, {
+        project_id: this.props.project_id,
+        tname
+      })
+        .then(({ data }) => {
+          if (data.code === 2000) {
+            message.success("删除成功！");
+            this.props.delGroupFn && this.props.delGroupFn(tname);
+            this.groupDetail("origin", {
+              project_id: this.props.project_id
+            });
+            this.treatLink();
+            PubSub.publish("delRecordAnalysis", {
+              analysisType: this.props.analysisType
+            });
+            PubSub.publish("delRecordTask", {
+              route: location.pathname,
+              operateType: "setDelete",
+              analysisType: this.props.analysisType
+            });
+          } else {
+            message.error(data.message);
+          }
+        })
+        .catch(err => {});
+    }
+    this.setState({
+      groupVisible: false
+    });
+  };
+
   render() {
     let {
       link,
@@ -238,7 +301,10 @@ export default class AnalysisSetComponentOther extends PureComponent {
       planArr,
       planValue,
       visible,
-      planOrigin
+      planOrigin,
+      delHide,
+      groupVisible,
+      recordCount
     } = this.state;
     return (
       <div className="analysis-set-component">
@@ -251,9 +317,37 @@ export default class AnalysisSetComponentOther extends PureComponent {
               className="ascs-content-select"
             >
               {!!planArr.length &&
-                planArr.map(value => (
+                planArr.map((value, index) => (
                   <Select.Option value={value} key={value}>
-                    {value}
+                    {/* {value} */}
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center"
+                      }}
+                    >
+                      <span>{value}</span>
+
+                      <Icon
+                        type="delete"
+                        className={`ascsc-select-del${delHide ? " hide" : ""}`}
+                        onClick={e => {
+                          e.stopPropagation();
+                          this.statisticsGroup(
+                            value,
+                            index === planArr.length - 1,
+                            index
+                          );
+                        }}
+                        style={{
+                          cursor: "pointer",
+                          // color: "#ccc"
+                          color:
+                            index === planArr.length - 1 ? "#ccc" : "#53a9ff"
+                        }}
+                      />
+                    </div>
                   </Select.Option>
                 ))}
             </Select>
@@ -350,6 +444,19 @@ export default class AnalysisSetComponentOther extends PureComponent {
         ) : (
           ""
         )}
+        {/* 删除分组 */}
+        <Modal
+          title="删除分组"
+          cancelText="取消"
+          okText="确认"
+          visible={groupVisible}
+          onOk={() => this.delGroup("ok")}
+          onCancel={() => this.delGroup("cancel")}
+        >
+          {recordCount
+            ? `该分组方案已进行过${recordCount}项分析，删除该分组方案将删除所有相关分析记录数据！`
+            : `该分组方案已进行过${recordCount}项分析！`}
+        </Modal>
       </div>
     );
   }

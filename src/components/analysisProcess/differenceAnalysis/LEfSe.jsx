@@ -203,7 +203,8 @@ class LEfSe extends Component {
       reSet: false,
       drawing: false,
       isFold: false,
-      runBool: false
+      runBool: false,
+      delGroup: ""
     };
   }
 
@@ -1187,6 +1188,17 @@ class LEfSe extends Component {
     storageRequest(params);
   };
 
+  // 删除分组
+  delGroupFn = value => {
+    let params = {
+      project_id: this.state.project_id,
+      plot_type: this.state.selectValue == "first_image" ? 0 : 1
+    };
+    this.setState({
+      delGroup: value
+    });
+    this.sequence(params);
+  };
   render() {
     const {
       chartSet_first,
@@ -1215,7 +1227,8 @@ class LEfSe extends Component {
       columns,
       loading,
       plainOptions,
-      runBool
+      runBool,
+      delGroup
     } = this.state;
 
     const menuChart = (
@@ -1266,6 +1279,7 @@ class LEfSe extends Component {
                 <div style={{ marginBottom: "15px", position: "relative" }}>
                   <AnalysisRecordComponent
                     {...{
+                      delGroup,
                       refresh: true,
                       spinTime: 1000,
                       long_chapter: long_chapter,
@@ -1406,7 +1420,8 @@ class LEfSe extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet1,
-                        isFirst: true
+                        isFirst: true,
+                        delGroupFn: this.delGroupFn,
                       }}
                     />
                     <RadioAnalysisComponent

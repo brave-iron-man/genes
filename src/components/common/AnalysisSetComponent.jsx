@@ -248,7 +248,6 @@ export default class AnalysisSetComponent extends PureComponent {
               project_id: this.props.project_id
             });
             this.treatLink();
-            // if (this.props.analysisType === "diversity") {
             PubSub.publish("delRecordAnalysis", {
               analysisType: this.props.analysisType
             });
@@ -257,7 +256,6 @@ export default class AnalysisSetComponent extends PureComponent {
               operateType: "setDelete",
               analysisType: this.props.analysisType
             });
-            // }
           } else {
             message.error(data.message);
           }
@@ -320,7 +318,8 @@ export default class AnalysisSetComponent extends PureComponent {
                     <div
                       style={{
                         display: "flex",
-                        justifyContent: "space-between"
+                        justifyContent: "space-between",
+                        alignItems: "center"
                       }}
                     >
                       <span>{value}</span>
@@ -335,11 +334,6 @@ export default class AnalysisSetComponent extends PureComponent {
                             index === planArr.length - 1,
                             index
                           );
-                          // this.delGroup(
-                          // value,
-                          // index === planArr.length - 1,
-                          // index
-                          // );
                         }}
                         style={{
                           cursor: "pointer",
