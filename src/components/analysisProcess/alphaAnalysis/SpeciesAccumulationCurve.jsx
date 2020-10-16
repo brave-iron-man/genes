@@ -973,6 +973,9 @@ class SpeciesAccumulationCurve extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "diversity"
+          });
           // if (res.data.table && res.data.table.messages) {
           //   this.setState({
           //     runBool: false
@@ -991,23 +994,34 @@ class SpeciesAccumulationCurve extends Component {
           //   "run"
           // );
           // message.success(`分析成功！记录号为：${res.data.rnumber}`);
-          message.success(
-            <span
-              style={{
-                display: "inline-block",
-                textAlign: "left",
-                verticalAlign: "top"
-              }}
-            >
-              分析任务已提交，请稍后选择刷新！ <br />
-              <span style={{ marginLeft: -25 }}>
-                记录号为：{res.data.rnumber}
+          if (res.data.is_async) {
+            message.success(
+              <span
+                style={{
+                  display: "inline-block",
+                  textAlign: "left",
+                  verticalAlign: "top"
+                }}
+              >
+                分析任务已提交，请稍后选择刷新！ <br />
+                <span style={{ marginLeft: -25 }}>
+                  记录号为：{res.data.rnumber}
+                </span>
               </span>
-            </span>
-          );
-          PubSub.publish("delRecordAnalysis", {
-            analysisType: "diversity"
-          });
+            );
+          } else {
+            this.setState({
+              recordValue: res.data.rnumber
+            });
+            this.specaccumPlot(
+              {
+                project_id: this.project_id,
+                record: res.data.rnumber
+              },
+              "run"
+            );
+            message.success(`分析成功！记录号为：${res.data.rnumber}`);
+          }
         } else if (res.data.code === 4009) {
           message.warning(`${res.data.message}！`);
         } else {
