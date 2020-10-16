@@ -972,8 +972,8 @@ class ClassifiedStatistics extends Component {
             this.taxaStatsPlot(
               {
                 project_id: this.project_id,
-                record: res.data.rnumber,
-                selected: [true, false]
+                record: res.data.rnumber
+                // selected: [true, false]
               },
               "run"
             );
