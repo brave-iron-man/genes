@@ -181,13 +181,11 @@ class MetabolicPathway extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -225,7 +223,6 @@ class MetabolicPathway extends Component {
         this.setState({
           submitDisable: true
         });
-        // message.error(res.data.message);
       }
     });
   }
@@ -234,6 +231,7 @@ class MetabolicPathway extends Component {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
+
       if (!this.state.message_tip) {
         const {
           newChartData,
@@ -250,7 +248,10 @@ class MetabolicPathway extends Component {
           this.setState(
             {
               width:
-                clientWidth * 0.06 * scale_arr.length +
+                (scale_arr.length <= 5
+                  ? clientWidth * 0.09
+                  : clientWidth * 0.06) *
+                  scale_arr.length +
                 margin.left +
                 margin.right +
                 maxLength * maxLength_num +
@@ -527,9 +528,7 @@ class MetabolicPathway extends Component {
 
     const color = valueArr[chartSet.color_name];
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -560,8 +559,9 @@ class MetabolicPathway extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${margin.top /
-          2})`
+        `translate(${(width + margin.left - margin.right) / 2},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .attr("class", "main-title-text")
@@ -576,8 +576,9 @@ class MetabolicPathway extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${height -
-          margin.bottom / 2})`
+        `translate(${(width + margin.left - margin.right) / 2},${
+          height - margin.bottom / 2
+        })`
       )
       .append("text")
       .attr("class", "xAxis-title-text")
@@ -644,9 +645,9 @@ class MetabolicPathway extends Component {
       .attr("class", "xaxis-conatiner")
       .attr(
         "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top +
-          rect_height +
-          5})`
+        `translate(${margin.left + maxLength * maxLength_num},${
+          margin.top + rect_height + 5
+        })`
       )
       .selectAll("xaxis-text")
       .data(scale_arr)
@@ -670,8 +671,9 @@ class MetabolicPathway extends Component {
       .attr("class", "xaxis-scale-container")
       .attr(
         "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top +
-          rect_height})`
+        `translate(${margin.left + maxLength * maxLength_num},${
+          margin.top + rect_height
+        })`
       )
       .selectAll("xaxis-scale")
       .data(scale_arr)
@@ -868,7 +870,7 @@ class MetabolicPathway extends Component {
         return color[d.colorIndex];
       })
       .style("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -885,7 +887,7 @@ class MetabolicPathway extends Component {
         d3.select(".data-tips1").text(e.name);
         d3.select(".value-tips1").text(e.value);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       })
       .transition()
