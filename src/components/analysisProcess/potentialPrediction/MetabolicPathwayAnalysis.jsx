@@ -176,13 +176,11 @@ class MetabolicPathwayAnalysis extends Component {
           if (state) {
             history.push(location.pathname);
           }
-          console.log(this.props);
           return;
         } else if (data.operateType === "taskDelete") {
           if (state && state.state === "successful") {
             history.push(state.route);
           }
-          console.log(this.props);
         } else if (data.operateType === "taskRoute") {
           requestParams =
             data.state === "successful"
@@ -305,7 +303,7 @@ class MetabolicPathwayAnalysis extends Component {
     }
   };
 
-  getTreatData = (value, type) => {
+  getTreatData = (value, type, set) => {
     let params;
     if (type === "origin") {
       params = {
@@ -352,6 +350,20 @@ class MetabolicPathwayAnalysis extends Component {
             });
           }
         }
+
+        if (set) {
+          if (value === "origin") {
+            this.setState({
+              grp_up: this.state.origin_grp_up,
+              grp_down: this.state.origin_grp_down
+            });
+          } else {
+            this.setState({
+              grp_up: "请选择",
+              grp_down: "请选择"
+            });
+          }
+        }
       } else {
         message.error(res.data.message);
       }
@@ -368,9 +380,9 @@ class MetabolicPathwayAnalysis extends Component {
       },
       () => {
         if (value == "origin") {
-          this.getTreatData(value, "origin");
+          this.getTreatData(value, "origin", "set");
         } else {
-          this.getTreatData(value, "select");
+          this.getTreatData(value, "select", "set");
         }
       }
     );
@@ -599,9 +611,7 @@ class MetabolicPathwayAnalysis extends Component {
       legendSet
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -633,10 +643,7 @@ class MetabolicPathwayAnalysis extends Component {
         maxScale + 2 <= 0 ? 0 : maxScale + 2
       ]);
 
-    const xAxis = d3
-      .axisBottom(xScale)
-      .ticks(6)
-      .tickPadding(6);
+    const xAxis = d3.axisBottom(xScale).ticks(6).tickPadding(6);
 
     svg
       .append("g")
@@ -703,8 +710,9 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${margin.top /
-          2})`
+        `translate(${(width + margin.left - margin.right) / 2},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .attr("class", "main-title-text")
@@ -719,8 +727,9 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width + margin.left - margin.right) / 2},${height -
-          margin.bottom / 2})`
+        `translate(${(width + margin.left - margin.right) / 2},${
+          height - margin.bottom / 2
+        })`
       )
       .append("text")
       .attr("class", "xAxis-title-text")
@@ -780,7 +789,7 @@ class MetabolicPathwayAnalysis extends Component {
       })
       .attr("stroke", "#000000")
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -799,7 +808,7 @@ class MetabolicPathwayAnalysis extends Component {
         d3.select(".data-tips1").text(e.description);
         d3.select(".value-tips1").text(e.value);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       })
       .transition()
@@ -816,10 +825,9 @@ class MetabolicPathwayAnalysis extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
-          leftWidth +
-          rightRectWidth +
-          30},${margin.top + 50})`
+        `translate(${margin.left + leftWidth + rightRectWidth + 30},${
+          margin.top + 50
+        })`
       );
 
     legend_container
@@ -1083,6 +1091,12 @@ class MetabolicPathwayAnalysis extends Component {
         }
         const table_data = res.data.table.table_data || [];
         const originalResponse = dataReorganization(table_data);
+        if (res.data.base_record == null || res.data.base_record == "origin") {
+          this.setState({
+            origin_grp_down: res.data.grp_down,
+            origin_grp_up: res.data.grp_up
+          });
+        }
         this.setState(
           {
             base_record:
