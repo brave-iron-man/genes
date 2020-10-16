@@ -801,12 +801,23 @@ class ZipiPage extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
-          message.success(
-            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
-          );
           PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
+          if (res.data.is_async) {
+            message.success(
+              `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
+            );
+          } else {
+            message.success(`分析成功，记录号为：${res.data.rnumber}`);
+            this.setState({
+              recordValue: res.data.rnumber
+            });
+            this.sequence({
+              project_id: this.state.project_id,
+              record: res.data.rnumber
+            });
+          }
         } else if (res.data.code === 4009) {
           message.warning(`${res.data.message}！`);
         } else {
