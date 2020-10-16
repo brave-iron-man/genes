@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { Component, useState, useEffect, Fragment } from "react";
 import {
   Select,
   Checkbox,
@@ -10,7 +10,8 @@ import {
   Tooltip,
   Switch,
   Dropdown,
-  Menu
+  Menu,
+  Modal
 } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
@@ -2860,6 +2861,25 @@ class UpdownLinkage extends Component {
   }
 }
 
+/* 删除分组 */
+const DelGroupTitle = props => {
+  const { groupVisible, delGroup } = props;
+  return (
+    <Fragment>
+      <Modal
+        title="删除分组"
+        cancelText="取消"
+        okText="确认"
+        visible={groupVisible}
+        onOk={() => delGroup("ok")}
+        onCancel={() => delGroup("cancel")}
+      >
+        {props.children}
+      </Modal>
+    </Fragment>
+  );
+};
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -2898,5 +2918,6 @@ export {
   ShowGroupName,
   CheckedGroup,
   ChartSwitch,
-  UpdownLinkage
+  UpdownLinkage,
+  DelGroupTitle
 };
