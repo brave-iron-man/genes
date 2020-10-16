@@ -606,6 +606,7 @@ class HeatMapComponent extends Component {
   componentWillUnmount() {
     removeColPickMethod();
     clearTimeout(this.timer);
+    PubSub.unsubscribe(this.heatmapPubSub);
   }
 
   createHeatMap = () => {
