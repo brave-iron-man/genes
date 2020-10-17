@@ -3,7 +3,7 @@ import { Select, Popover, message, Tooltip, Icon, Modal } from "antd";
 import PubSub from "pubsub-js";
 import { IconFont } from "./IconFontComponent";
 import NewGroup from "./NewGroup";
-import { DelGroupTitle } from "../common/analysisCommon/FormComponent";
+import { DelGroupModal } from "../common/analysisCommon/FormComponent";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
 import { groupTranform } from "../../utils/utils";
@@ -447,11 +447,11 @@ export default class AnalysisSetComponentOther extends PureComponent {
         )}
         {/* 删除分组 */}
         {groupVisible ? (
-          <DelGroupTitle groupVisible={groupVisible} delGroup={this.delGroup}>
+          <DelGroupModal groupVisible={groupVisible} delGroup={this.delGroup}>
             {recordCount
               ? `该分组方案已进行过${recordCount}项分析，删除该分组方案将删除所有相关分析记录数据！`
               : `该分组方案已进行过${recordCount}项分析！`}
-          </DelGroupTitle>
+          </DelGroupModal>
         ) : (
           ""
         )}

@@ -2,30 +2,16 @@ import React, { PureComponent } from "react";
 import { Select, Popover, message, Icon, Tooltip, Modal } from "antd";
 import PubSub from "pubsub-js";
 import { IconFont } from "./IconFontComponent";
+import {
+  GroupScheme,
+  CorrespondGroup
+} from "../common/AnalysisSetCommonComponent";
 import NewGroup from "./NewGroup";
-import { DelGroupTitle } from "../common/analysisCommon/FormComponent";
+import { DelGroupModal } from "../common/analysisCommon/FormComponent";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
 import { groupTranform } from "../../utils/utils";
 import "../../style/analysisSetComponent";
-// const flex = {
-//   display: "flex",
-//   justifyContent: "space-between",
-//   alignItems: "center"
-// };
-
-// const defaultArr = [
-//   {
-//     type: "newgroup",
-//     value: "新建分组方案",
-//     icon: "icon-add_group"
-//   },
-//   {
-//     type: "download",
-//     value: "下载分组文件",
-//     icon: "icon-line_download"
-//   }
-// ];
 export default class AnalysisSetComponent extends PureComponent {
   constructor(props) {
     super(props);
@@ -305,126 +291,22 @@ export default class AnalysisSetComponent extends PureComponent {
     const { delHide } = this.props;
     return (
       <div className="analysis-set-component">
-        <div className="as-component-scheme">
-          <span className="title">分组方案</span>
-          <div className="asc-scheme-content">
-            <Select
-              value={planValue}
-              onChange={this.planSelect}
-              className="ascs-content-select"
-            >
-              {!!planArr.length &&
-                planArr.map((value, index) => (
-                  <Select.Option value={value} key={value}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center"
-                      }}
-                    >
-                      <span>{value}</span>
-
-                      <Icon
-                        type="delete"
-                        className={`ascsc-select-del${delHide ? " hide" : ""}`}
-                        onClick={e => {
-                          e.stopPropagation();
-                          this.statisticsGroup(
-                            value,
-                            index === planArr.length - 1,
-                            index
-                          );
-                        }}
-                        style={{
-                          cursor: "pointer",
-                          // color: "#ccc"
-                          color:
-                            index === planArr.length - 1 ? "#ccc" : "#53a9ff"
-                        }}
-                      />
-                    </div>
-                  </Select.Option>
-                ))}
-            </Select>
-            <Tooltip title="新建分组方案">
-              <div className="ascs-content-group" onClick={this.showNewGroup}>
-                <IconFont icon="icon-add_group" />
-              </div>
-            </Tooltip>
-            <Tooltip title="下载分组文件">
-              <div
-                className="ascs-content-download"
-                onClick={() => {
-                  if (link) {
-                    location.href = link;
-                  } else {
-                    message.error("暂无分组文件！");
-                  }
-                }}
-              >
-                <IconFont icon="icon-line_download" />
-              </div>
-            </Tooltip>
-          </div>
-        </div>
-        <div className={`as-component-group${groupArr.length ? "" : " hide"}`}>
-          <span className="title">对应分组</span>
-          <div>
-            <ul
-              className={`asc-group-ul${
-                groupArr.length >= 12 ? " asc-group-ul-scroll" : " "
-              }`}
-            >
-              {!!groupArr.length &&
-                groupArr.map((item, i) => (
-                  <Popover
-                    key={item.group}
-                    overlayClassName="analysis-set-overlay"
-                    content={
-                      <ul className="analysis-set-popover">
-                        {item &&
-                          !!item.list.length &&
-                          item.list.map((child, j) => (
-                            <li
-                              className={`as-popover-li${
-                                child.status ? " as-popover-li-active" : ""
-                              }`}
-                              onClick={() =>
-                                this.groupSubset(child.status, i, j)
-                              }
-                              key={child.value}
-                            >
-                              {child.value}
-                            </li>
-                          ))}
-                      </ul>
-                    }
-                    placement="bottom"
-                  >
-                    <li
-                      className={`ascg-ul-li${
-                        item.status ? " ascg-ul-li-active" : ""
-                      }`}
-                      onClick={() => this.groupFn(item.status, i)}
-                    >
-                      <div className="ascgu-li-txt">{item.group}</div>
-                      <div
-                        className={`ascgu-li-triangle${
-                          item.status ? "" : " hide"
-                        }`}
-                      ></div>
-                      <div
-                        className={`ascgu-li-check${
-                          item.status ? "" : " hide"
-                        }`}
-                      ></div>
-                    </li>
-                  </Popover>
-                ))}
-            </ul>
-          </div>
-        </div>
+        {/* 分组方案 */}
+        <GroupScheme
+          planValue={planValue}
+          planSelect={this.planSelect}
+          planArr={planArr}
+          delHide={delHide}
+          statisticsGroup={this.statisticsGroup}
+          showNewGroup={this.showNewGroup}
+          link={link}
+        />
+        {/* 对应分组 */}
+        <CorrespondGroup
+          groupArr={groupArr}
+          groupFn={this.groupFn}
+          groupSubset={this.groupSubset}
+        />
         {/* 新建分组方案 */}
         {visible ? (
           <NewGroup
@@ -443,11 +325,12 @@ export default class AnalysisSetComponent extends PureComponent {
         )}
         {/* 删除分组 */}
         {groupVisible ? (
-          <DelGroupTitle groupVisible={groupVisible} delGroup={this.delGroup}>
+          <DelGroupModal groupVisible={groupVisible} delGroup={this.delGroup}>
+            该分组方案已进行过{recordCount}项分析
             {recordCount
-              ? `该分组方案已进行过${recordCount}项分析，删除该分组方案将删除所有相关分析记录数据！`
-              : `该分组方案已进行过${recordCount}项分析！`}
-          </DelGroupTitle>
+              ? `，删除该分组方案将删除所有相关分析记录数据！`
+              : `！`}
+          </DelGroupModal>
         ) : (
           ""
         )}

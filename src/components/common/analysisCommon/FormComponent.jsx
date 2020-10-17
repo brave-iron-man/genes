@@ -2862,7 +2862,7 @@ class UpdownLinkage extends Component {
 }
 
 /* 删除分组 */
-const DelGroupTitle = props => {
+const DelGroupModal = props => {
   const { groupVisible, delGroup } = props;
   return (
     <Fragment>
@@ -2919,5 +2919,5 @@ export {
   CheckedGroup,
   ChartSwitch,
   UpdownLinkage,
-  DelGroupTitle
+  DelGroupModal
 };
