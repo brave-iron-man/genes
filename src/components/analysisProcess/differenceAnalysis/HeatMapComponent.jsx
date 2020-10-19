@@ -32,7 +32,8 @@ import {
   debounce,
   removeColPickMethod,
   dataJsonMethod,
-  stripscript
+  stripscript,
+  getGroupMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -286,13 +287,11 @@ class HeatMapComponent extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -324,12 +323,37 @@ class HeatMapComponent extends Component {
   resizeChange = gride => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const { margin, yLines, xLines } = this.state;
+      const { margin, yLines, xLines, uniqueArr } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         if (!this.state.message_tip) {
-          this.state.margin.right =
-            this.state.max_length * 10 + this.state.group_max_length * 16 + 50;
+          const legend_max_length =
+            d3.max(uniqueArr, d => {
+              return d.length;
+            }) *
+              8 +
+            45;
+          const groupDetail = getGroupMethod(
+            uniqueArr.length,
+            15, //每组个数
+            legend_max_length, //marginRight 向右移动的margin.right
+            legend_max_length //addRight 每组加上一个right
+          );
+          const columnLength = uniqueArr.length;
+          groupDetail.arr.forEach((item, index) => {
+            if (index == 0) {
+              if (columnLength <= item.all) {
+                margin["right"] = item.marginRight + 130;
+              }
+            } else {
+              if (
+                columnLength > groupDetail.arr[index - 1].all &&
+                columnLength <= item.all
+              ) {
+                margin["right"] = item.marginRight + 130;
+              }
+            }
+          });
           this.state.margin.bottom = this.state.max_x_length * 10 + 20;
           this.setState(
             {
@@ -339,7 +363,9 @@ class HeatMapComponent extends Component {
               height: Number.parseInt(
                 clientWidth * gride * yLines.length + margin.top + margin.bottom
               ),
-              gridSize: Number.parseInt(clientWidth * gride)
+              gridSize: Number.parseInt(clientWidth * gride),
+              groupDetail: groupDetail,
+              legend_max_length: legend_max_length
             },
             () => {
               this.createHeatMap();
@@ -626,11 +652,35 @@ class HeatMapComponent extends Component {
       groupArr,
       uniqueArr,
       treeDepth_num,
-      legendSet
+      legendSet,
+      groupDetail,
+      legend_max_length
     } = this.state;
 
     this.state.backup_xLines = [];
     this.state.backup_yLines = [];
+
+    if (uniqueArr.length > 50) {
+      let numbers = Math.ceil(uniqueArr.length / 50);
+      for (let key in valueArr) {
+        let newArr = [];
+        for (let i = 0; i < numbers; i++) {
+          valueArr[key].forEach(item => {
+            newArr.push(item);
+          });
+        }
+        valueArr[key] = newArr;
+      }
+    }
+
+    let color = valueArr[chartSet.column_color_name];
+    // let backup_color = [...valueArr[chartSet.column_color_name]];
+    // groupDetail.arr.forEach((item, index) => {
+    //   if (index >= 2) {
+    //     color = color.concat(backup_color);
+    //   }
+    // });
+
     /*
       横向树状图所需要的变量
     */
@@ -692,9 +742,7 @@ class HeatMapComponent extends Component {
     */
     const colors = heatMapColor[chartSet.color_name];
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -720,11 +768,9 @@ class HeatMapComponent extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSize + 5 + toRight},${i *
-          gridSize +
-          gridSize / 2 +
-          toBottom +
-          5})`;
+        return `translate(${xLines.length * gridSize + 5 + toRight},${
+          i * gridSize + gridSize / 2 + toBottom + 5
+        })`;
       })
       .attr("text-anchor", "start")
       .attr("fill", "#000000")
@@ -754,10 +800,9 @@ class HeatMapComponent extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize +
-          5 +
-          gridSize / 2 +
-          toRight},${yLines.length * gridSize + 6 + toBottom})rotate(-90)`;
+        return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
+          yLines.length * gridSize + 6 + toBottom
+        })rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
@@ -784,10 +829,7 @@ class HeatMapComponent extends Component {
       data_tip_backup.push(item.toFixed(2));
     });
 
-    const colorScale = d3
-      .scaleLinear()
-      .domain(data_tip_backup)
-      .range(colors);
+    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
 
     heatMapData.sort((a, b) => {
       return a.value - b.value;
@@ -820,7 +862,7 @@ class HeatMapComponent extends Component {
       .attr("width", gridSize)
       .attr("height", gridSize)
       .style("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
         ).style("opacity", "0.4");
@@ -852,7 +894,7 @@ class HeatMapComponent extends Component {
         d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
         d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
       })
-      .on("mouseout", function(e) {
+      .on("mouseout", function (e) {
         d3.select(".tips-content").style("display", "none");
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
@@ -882,10 +924,12 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
+        `translate(${
+          margin.left +
           gridSize * xLines.length +
           toRight +
-          this.state.max_length * 8},${margin.top + toBottom})`
+          this.state.max_length * 8
+        },${margin.top + toBottom})`
       );
 
     legend_container
@@ -993,7 +1037,7 @@ class HeatMapComponent extends Component {
       })
       .attr("height", this.state.groupHeight - 3)
       .style("fill", d => {
-        return valueArr[chartSet.column_color_name][d.group];
+        return color[d.group];
       });
 
     const group_legend_container = svg
@@ -1001,72 +1045,102 @@ class HeatMapComponent extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
+        `translate(${
+          margin.left +
           gridSize * xLines.length +
           toRight +
           50 +
-          this.state.max_length * 8},${margin.top + toBottom})`
+          this.state.max_length * 8
+        },${margin.top + toBottom})`
       )
       .style("display", this.state.chartSet.isGroup ? "block" : "none");
 
-    group_legend_container
-      .selectAll(".rect-group")
-      .data(uniqueArr)
-      .enter()
-      .append("rect")
-      .attr("x", 0)
-      .attr("y", (d, i) => {
-        return i * 20 + 10;
-      })
-      .attr("height", 20)
-      .attr("width", 20)
-      .style("fill", (d, i) => {
-        return valueArr[chartSet.column_color_name][i];
-      });
+    for (let i = 0; i < uniqueArr.length; i++) {
+      let rect_details = group_legend_container
+        .append("rect")
+        .attr("class", "rect-group")
+        .attr("height", 20)
+        .attr("width", 20)
+        .style("fill", color[i])
+        .attr("transform", `translate(0,10)`);
+
+      let text_details = group_legend_container
+        .append("text")
+        .text(uniqueArr[i])
+        .attr("text-anchor", "start")
+        .attr("fill", legendSet.legend_text_color2)
+        .attr("font-size", legendSet.legend_text_size2)
+        .attr("font-family", legendSet.legend_title_font2)
+        .attr("transform", `translate(0,10)`);
+
+      if (groupDetail.group == 1) {
+        rect_details
+          .attr("x", () => {
+            return 0;
+          })
+          .attr("y", () => {
+            return 20 * i;
+          });
+
+        text_details
+          .attr("x", () => {
+            return 25;
+          })
+          .attr("y", () => {
+            return 20 * i + 15;
+          });
+      } else {
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (i <= item.all - 1) {
+              rect_details
+                .attr("x", () => {
+                  return 0;
+                })
+                .attr("y", () => {
+                  return 20 * i;
+                });
+              text_details
+                .attr("x", () => {
+                  return 25;
+                })
+                .attr("y", () => {
+                  return 20 * i + 15;
+                });
+            }
+          } else {
+            if (i <= item.all - 1 && i > groupDetail.arr[index - 1].all - 1) {
+              rect_details
+                .attr("x", () => {
+                  return index * legend_max_length;
+                })
+                .attr("y", () => {
+                  return 20 * (i - groupDetail.arr[index - 1].all);
+                });
+              text_details
+                .attr("x", () => {
+                  return index * legend_max_length + 25;
+                })
+                .attr("y", () => {
+                  return 20 * (i - groupDetail.arr[index - 1].all) + 15;
+                });
+            }
+          }
+        });
+      }
+    }
 
     group_legend_container
       .append("text")
       .attr("class", "legend-group-detail")
       .text(legendSet.legend_title2)
       .attr("x", 12)
-      .attr("y", 4)
+      .attr("y", 0)
       .attr("text-anchor", "middle")
       .attr("fill", legendSet.legend_title_color2)
       .attr("font-size", legendSet.legend_title_size2)
       .attr("font-family", legendSet.legend_title_font2);
 
-    const group_text_container = group_legend_container
-      .append("g")
-      .attr("class", "group-text");
-    group_text_container
-      .selectAll(".text-group")
-      .data(uniqueArr)
-      .enter()
-      .append("text")
-      .attr("class", "group-text-detail")
-      .text(d => {
-        return d;
-      })
-      .attr("y", (d, i) => {
-        return i * 20 + 20 / 2 + 15;
-      })
-      .attr("x", 20 + 5)
-      .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color2)
-      .attr("font-size", legendSet.legend_text_size2)
-      .attr("font-family", legendSet.legend_title_font2);
-
-    svg
-      .append("g")
-      .attr("class", "main-title-container")
-      .append("text")
-      .attr("class", "main-title-text")
-      .attr("transform", `translate(${width / 2} 25)`)
-      .attr("text-anchor", "middle")
-      .text(themeSet.main_title)
-      .attr("font-size", themeSet.main_title_size + "px")
-      .attr("font-family", themeSet.main_title_font)
-      .attr("fill", themeSet.main_title_color);
     /*
     
   
@@ -1192,7 +1266,7 @@ class HeatMapComponent extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function() {
+      .on("click", function () {
         const self = this;
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
@@ -1322,7 +1396,7 @@ class HeatMapComponent extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function() {
+      .on("click", function () {
         const self = this;
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
@@ -1532,11 +1606,13 @@ class HeatMapComponent extends Component {
       t = obj.target,
       treeDepth_num = this.state.treeDepth_num;
     if (t.isChildren) {
-      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${s.y +
-        treeDepth_num},${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${
+        s.y + treeDepth_num
+      },${t.x}L${t.y},${t.x}`;
     } else {
-      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${s.y +
-        (t.y - s.y) / 2},${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${
+        s.y + (t.y - s.y) / 2
+      },${t.x}L${t.y},${t.x}`;
     }
   };
 
@@ -1547,11 +1623,13 @@ class HeatMapComponent extends Component {
       treeDepth_num = this.state.treeDepth_num;
 
     if (t.isChildren) {
-      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${s.y +
-        treeDepth_num}L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${
+        s.y + treeDepth_num
+      }L${t.x},${t.y}`;
     } else {
-      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${s.y +
-        (t.y - s.y) / 2}L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${
+        s.y + (t.y - s.y) / 2
+      }L${t.x},${t.y}`;
     }
   };
 
@@ -1687,7 +1765,7 @@ class HeatMapComponent extends Component {
           ? dataReorganization(dataJson.topn)
           : dataReorganization([]);
         if (dataJson.messages) {
-          message.error(dataJson.messages);
+          message.warning(dataJson.messages);
           this.state.message_tip = true;
         } else {
           this.state.message_tip = false;
@@ -1878,9 +1956,7 @@ class HeatMapComponent extends Component {
         newXlinesArr.push(obj);
       });
 
-      d3.selectAll(".xLabels-container")
-        .selectAll("text")
-        .remove();
+      d3.selectAll(".xLabels-container").selectAll("text").remove();
 
       d3.selectAll(".xLabels-container")
         .selectAll(".xLabels")
@@ -1894,13 +1970,16 @@ class HeatMapComponent extends Component {
           return d.new;
         })
         .attr("transform", (d, i) => {
-          return `translate(${i * this.state.gridSize +
+          return `translate(${
+            i * this.state.gridSize +
             5 +
             this.state.gridSize / 2 +
-            this.state.toRight},${this.state.yLines.length *
-            this.state.gridSize +
+            this.state.toRight
+          },${
+            this.state.yLines.length * this.state.gridSize +
             6 +
-            this.state.toBottom})rotate(-90)`;
+            this.state.toBottom
+          })rotate(-90)`;
         })
         .attr("text-anchor", "end")
         .attr("fill", "#000000")

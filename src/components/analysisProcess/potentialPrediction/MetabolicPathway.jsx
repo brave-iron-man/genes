@@ -1005,7 +1005,7 @@ class MetabolicPathway extends Component {
     handleFetchPostJson("imdiv/path_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         if (res.data.table.messages) {
-          message.error(res.data.table.messages);
+          message.warning(res.data.table.messages);
           this.state.message_tip = true;
         } else {
           this.state.message_tip = false;

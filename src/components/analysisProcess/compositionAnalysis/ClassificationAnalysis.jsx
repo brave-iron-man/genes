@@ -190,13 +190,11 @@ class ClassificationAnalysis extends Component {
           if (state) {
             history.push(location.pathname);
           }
-          console.log(this.props);
           return;
         } else if (data.operateType === "taskDelete") {
           if (state && state.state === "successful") {
             history.push(state.route);
           }
-          console.log(this.props);
         } else if (data.operateType === "taskRoute") {
           requestParams =
             data.state === "successful"
@@ -661,9 +659,7 @@ class ClassificationAnalysis extends Component {
       }
     });
     const eventsArrReverse = [...eventsArr];
-    d3.select(".charts")
-      .select("svg")
-      .remove();
+    d3.select(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -690,8 +686,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} ${margin.top / 2})`
+        `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
+          margin.top / 2
+        })`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -706,11 +703,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "y-title-text")
       .attr(
         "transform",
-        `translate(${margin.left / 2 - 10}, ${(height -
-          margin.top -
-          margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2 - 10}, ${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
@@ -725,8 +720,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} ${height - 30})`
+        `translate(${(width - margin.right - margin.left) / 2 + margin.left} ${
+          height - 30
+        })`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -740,12 +736,8 @@ class ClassificationAnalysis extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container")
-      .select("path")
-      .attr("stroke", "#999999");
-    d3.select(".xaxis-container")
-      .selectAll("line")
-      .attr("stroke-width", "0");
+    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
+    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -817,7 +809,7 @@ class ClassificationAnalysis extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
-        .on("mousemove", function() {
+        .on("mousemove", function () {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -917,9 +909,7 @@ class ClassificationAnalysis extends Component {
     });
     let legend = d3.select(".legend-container");
 
-    d3.select(".legend-container")
-      .selectAll("g")
-      .remove();
+    d3.select(".legend-container").selectAll("g").remove();
 
     if (legend_pos !== "bottom") {
       d3.select(".legend-container").attr(
@@ -1010,14 +1000,12 @@ class ClassificationAnalysis extends Component {
 
         this.timeOut = setTimeout(() => {
           legend_items
-            .on("mouseover", function(e) {
+            .on("mouseover", function (e) {
               const arr = [...samples],
                 arr_backup = [...samples],
                 id = d3.select(this).attr("id");
               arr.splice(arr.indexOf(id), 1);
-              d3.select(this)
-                .select("text")
-                .attr("font-weight", "bold");
+              d3.select(this).select("text").attr("font-weight", "bold");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -1031,11 +1019,9 @@ class ClassificationAnalysis extends Component {
                   .attr("fill-opacity", 0);
               }
             })
-            .on("mouseout", function() {
+            .on("mouseout", function () {
               const arr = [...samples];
-              d3.select(this)
-                .select("text")
-                .attr("font-weight", "normal");
+              d3.select(this).select("text").attr("font-weight", "normal");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -1242,7 +1228,7 @@ class ClassificationAnalysis extends Component {
         PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
-        if (res.data.is_async) {
+        if (res.data.is_async || res.data.is_async === undefined) {
           message.success(
             <span
               style={{
@@ -1257,11 +1243,10 @@ class ClassificationAnalysis extends Component {
               </span>
             </span>
           );
-        } else {
+        } else if (res.data.is_async === false) {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
             recordValue: res.data.rnumber
-            // updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,
@@ -1287,7 +1272,7 @@ class ClassificationAnalysis extends Component {
     handleFetchPostJson("imdiv/taxa_com_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         if (res.data.table.messages) {
-          message.error(res.data.table.messages);
+          message.warning(res.data.table.messages);
           this.state.message_tip = true;
         } else {
           this.state.message_tip = false;

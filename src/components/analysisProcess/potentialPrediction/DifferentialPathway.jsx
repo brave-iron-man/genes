@@ -180,13 +180,11 @@ class DifferentialPathway extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -435,9 +433,7 @@ class DifferentialPathway extends Component {
       });
     } else {
       legendSet[name] = value;
-      d3.select(".legend-group-title")
-        .selectAll("text")
-        .text(value);
+      d3.select(".legend-group-title").selectAll("text").text(value);
       this.setState({
         legendSet: legendSet
       });
@@ -697,9 +693,7 @@ class DifferentialPathway extends Component {
       }
     });
 
-    d3.selectAll(".bar-container")
-      .select("svg")
-      .remove();
+    d3.selectAll(".bar-container").select("svg").remove();
     const svg = d3
       .select(".bar-container")
       .append("svg")
@@ -822,8 +816,9 @@ class DifferentialPathway extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -838,9 +833,9 @@ class DifferentialPathway extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -855,9 +850,9 @@ class DifferentialPathway extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -1092,9 +1087,10 @@ class DifferentialPathway extends Component {
       .append("g")
       .attr(
         "transform",
-        `translate(0,${(chart_columns.length <= 20
-          ? chart_columns.length * 15
-          : 20 * 15) + 30})`
+        `translate(0,${
+          (chart_columns.length <= 20 ? chart_columns.length * 15 : 20 * 15) +
+          30
+        })`
       );
 
     group_legend_container
@@ -1230,23 +1226,20 @@ class DifferentialPathway extends Component {
         PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
-        if (res.data.is_async) {
+        if (res.data.is_async || res.data.is_async === undefined) {
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
-          
-        } else {
+        } else if (res.data.is_async === false) {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
-            recordValue: res.data.rnumber,
-            // updateing: false
+            recordValue: res.data.rnumber
           });
           this.sequence({
             project_id: this.state.project_id,
             record: res.data.rnumber
           });
         }
-        
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
@@ -1266,7 +1259,7 @@ class DifferentialPathway extends Component {
     handleFetchPostJson("imdiv/path2taxa_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         if (res.data.table.messages) {
-          message.error(res.data.table.messages);
+          message.warning(res.data.table.messages);
           this.state.message_tip = true;
         } else {
           this.state.message_tip = false;
@@ -1300,7 +1293,7 @@ class DifferentialPathway extends Component {
 
           const sumArr = [];
           newDataArr.forEach(item => {
-            let sum = item.reduce(function(prev, cur) {
+            let sum = item.reduce(function (prev, cur) {
               return prev + cur;
             }, 0);
             sumArr.push(sum);

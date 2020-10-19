@@ -256,13 +256,11 @@ class AlphaIndex extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -591,7 +589,7 @@ class AlphaIndex extends Component {
       return;
     }
     if (arr.length < 2) {
-      message.warn("分组数大于等2！");
+      message.warn("该分析需要分组数≥2，且各分组的样本数≥3!");
       return;
     }
     if (checkGroup.length == 0) {

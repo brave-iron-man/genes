@@ -162,7 +162,7 @@ class RandomForest extends Component {
       margin: {
         top: 40,
         left: 150,
-        bottom: 50,
+        bottom: 100,
         right: 80
       },
       rect_W: 0,
@@ -216,13 +216,11 @@ class RandomForest extends Component {
           if (state) {
             history.push(location.pathname);
           }
-          console.log(this.props);
           return;
         } else if (data.operateType === "taskDelete") {
           if (state && state.state === "successful") {
             history.push(state.route);
           }
-          console.log(this.props);
         } else if (data.operateType === "taskRoute") {
           requestParams =
             data.state === "successful"
@@ -455,9 +453,7 @@ class RandomForest extends Component {
 
     const colors = heatMapColor[chartSet.color_name];
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -507,9 +503,9 @@ class RandomForest extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize_W +
-          gridSize_W / 2 +
-          5},${yLines.length * gridSize_H + 5})rotate(-90)`;
+        return `translate(${i * gridSize_W + gridSize_W / 2 + 5},${
+          yLines.length * gridSize_H + 5
+        })rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", "#000000")
@@ -584,8 +580,9 @@ class RandomForest extends Component {
         return d;
       })
       .attr("transform", d => {
-        return `translate(${linerScale(d) + 10},${yLines.length * gridSize_H +
-          20})`;
+        return `translate(${linerScale(d) + 10},${
+          yLines.length * gridSize_H + 20
+        })`;
       })
       .attr("text-anchor", "middle")
       .attr("fill", "#000000")
@@ -625,7 +622,7 @@ class RandomForest extends Component {
       })
       .style("fill", this.state.chartSet.bar_color)
       .style("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.select(".tips-content1")
           .style("display", "block")
           .style(
@@ -642,7 +639,7 @@ class RandomForest extends Component {
         d3.select(".data-tips1").text(e.name);
         d3.select(".value-tips1").text(e.value);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-content1").style("display", "none");
       })
       .attr("width", 0)
@@ -672,10 +669,7 @@ class RandomForest extends Component {
       data_tip_backup.push(item.toFixed(2));
     });
 
-    const colorScale = d3
-      .scaleLinear()
-      .domain(data_tip_backup)
-      .range(colors);
+    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
 
     heatMapData.sort((a, b) => {
       return a.value - b.value;
@@ -706,7 +700,7 @@ class RandomForest extends Component {
       .attr("width", gridSize_W)
       .attr("height", gridSize_H)
       .style("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
         ).style("opacity", "0.4");
@@ -732,7 +726,7 @@ class RandomForest extends Component {
         d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
         d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
       })
-      .on("mouseout", function(e) {
+      .on("mouseout", function (e) {
         d3.select(".tips-content").style("display", "none");
         d3.selectAll(
           `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
@@ -908,16 +902,39 @@ class RandomForest extends Component {
     })
       .then(res => {
         if (res && res.data.code === 2000) {
-          message.success(
-            `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
-          );
           PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
+          if (res.data.is_async) {
+            message.success(
+              <span
+                style={{
+                  display: "inline-block",
+                  textAlign: "left",
+                  verticalAlign: "top"
+                }}
+              >
+                分析任务已提交，请稍后选择刷新！ <br />
+                <span style={{ marginLeft: -25 }}>
+                  记录号为：{res.data.rnumber}
+                </span>
+              </span>
+            );
+          } else {
+            message.success(`分析成功，记录号为：${res.data.rnumber}`);
+            this.setState({
+              recordValue: res.data.rnumber,
+              updateing: false
+            });
+            this.sequence({
+              project_id: this.state.project_id,
+              record: res.data.rnumber
+            });
+          }
         } else if (res.data.code === 4009) {
           message.warning(`${res.data.message}！`);
         } else {
-          message.error(res.data.message);
+          message.warning(res.data.message);
         }
         this.setState({
           runBool: false
@@ -942,7 +959,7 @@ class RandomForest extends Component {
           ? dataReorganization(dataJson.topn)
           : dataReorganization([]);
         if (dataJson.messages) {
-          message.error(dataJson.messages);
+          message.warning(dataJson.messages);
           this.state.message_tip = true;
         } else {
           this.state.message_tip = false;
@@ -1002,7 +1019,7 @@ class RandomForest extends Component {
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
-        message.error(res.data.message);
+        message.warning(res.data.message);
       }
     });
   };
@@ -1438,19 +1455,21 @@ class RandomForest extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    {runBool ? (
+                  {runBool ? (
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
                       <span>
                         <Icon type="loading" style={{ marginRight: 5 }} />
                         运行中
                       </span>
-                    ) : (
-                      "运行"
-                    )}
-                  </div>
+                    </div>
+                  ) : (
+                    <div className="form-content-button">
+                      <span>运行</span>
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">

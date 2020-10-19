@@ -197,13 +197,11 @@ class DifferenceAnalysis extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -497,9 +495,7 @@ class DifferenceAnalysis extends Component {
       xAxisSet,
       yAxisSet
     } = this.state;
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -594,8 +590,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -610,9 +607,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -627,9 +624,9 @@ class DifferenceAnalysis extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -679,14 +676,15 @@ class DifferenceAnalysis extends Component {
 
     let box_container = svg.append("g").attr("class", "box-container");
     chartData.forEach((item, index) => {
-      this.drawBoxMethods(box_container, item.boxSpot, index);
+      this.drawBoxMethods(box_container, item.boxSpot, index, xScale);
     });
   };
 
-  drawBoxMethods = (box_container, item, index) => {
-    const { linesWidth, rectWidth, margin } = this.state;
+  drawBoxMethods = (box_container, item, index, xScale) => {
+    let { linesWidth, rectWidth, margin } = this.state;
     const lineArr = [];
-
+    linesWidth = xScale.bandwidth() / 2 - 4;
+    rectWidth = xScale.bandwidth() / 2 - 4;
     //计算其余各点的坐标点
     //line1 最上方的直线
     lineArr[0] = {
@@ -917,7 +915,7 @@ class DifferenceAnalysis extends Component {
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
-        message.error(res.data.message);
+        message.warning(res.data.message);
       }
       this.setState({
         updateing: false
@@ -933,7 +931,7 @@ class DifferenceAnalysis extends Component {
     handleFetchPostJson("imdiv/diff_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         if (res.data.table.messages) {
-          message.error(res.data.table.messages);
+          message.warning(res.data.table.messages);
           this.state.message_tip = true;
         } else {
           this.state.message_tip = false;
@@ -1033,7 +1031,7 @@ class DifferenceAnalysis extends Component {
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
-        message.error(res.data.message);
+        message.warning(res.data.message);
       }
     });
   };
@@ -1272,12 +1270,16 @@ class DifferenceAnalysis extends Component {
                   />
                 </div>
                 <div
-                  style={{ position: "absolute", top: "63px", left: "320px" }}
+                  style={{ position: "absolute", top: "63px", left: "280px" }}
                 >
                   <span style={{ marginRight: "10px", fontSize: "15px" }}>
                     选择组别：
                   </span>
-                  <Select value={selectValue} onChange={this.groupSelectMethod}>
+                  <Select
+                    style={{ width: "100px" }}
+                    value={selectValue}
+                    onChange={this.groupSelectMethod}
+                  >
                     {renderOptionMethod(groupSelect)}
                   </Select>
                 </div>

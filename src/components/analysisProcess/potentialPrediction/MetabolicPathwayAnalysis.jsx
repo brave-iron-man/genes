@@ -1026,8 +1026,9 @@ class MetabolicPathwayAnalysis extends Component {
           res.data.table.messages ||
           JSON.stringify(res.data.table.plot_data[0]) == "{}"
         ) {
-          message.error(
-            res.data.table.messages || "分析参数不符合分析要求，不能绘图"
+          message.warning(
+            "分析完成，" + res.data.table.messages ||
+              "分析参数不符合分析要求，不能绘图"
           );
           this.state.message_tip = true;
         } else {
