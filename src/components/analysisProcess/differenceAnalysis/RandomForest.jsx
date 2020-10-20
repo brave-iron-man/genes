@@ -905,7 +905,7 @@ class RandomForest extends Component {
           PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
-          if (res.data.is_async) {
+          if (res.data.is_async || res.data.is_async === undefined) {
             message.success(
               <span
                 style={{
@@ -920,7 +920,7 @@ class RandomForest extends Component {
                 </span>
               </span>
             );
-          } else {
+          } else if (res.data.is_async === false) {
             message.success(`分析成功，记录号为：${res.data.rnumber}`);
             this.setState({
               recordValue: res.data.rnumber,
@@ -1456,17 +1456,17 @@ class RandomForest extends Component {
                 </div>
                 <div className="button-container">
                   {runBool ? (
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
+                    <div className="form-content-button">
                       <span>
                         <Icon type="loading" style={{ marginRight: 5 }} />
                         运行中
                       </span>
                     </div>
                   ) : (
-                    <div className="form-content-button">
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
                       <span>运行</span>
                     </div>
                   )}
