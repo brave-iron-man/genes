@@ -18,7 +18,11 @@ import {
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-import { customPanelStyle, downloadImg } from "../../../utils/utils";
+import {
+  customPanelStyle,
+  downloadImg,
+  recordMsgSuccess
+} from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
 import {
@@ -777,22 +781,23 @@ class SequentialDenoising extends Component {
             });
             return;
           }
-          if (res.data.is_async) {
-            message.success(
-              <span
-                style={{
-                  display: "inline-block",
-                  textAlign: "left",
-                  verticalAlign: "top"
-                }}
-              >
-                分析任务已提交，请稍后选择刷新！ <br />
-                <span style={{ marginLeft: -25 }}>
-                  记录号为：{res.data.rnumber}
-                </span>
-              </span>
-            );
-          } else {
+          if (res.data.is_async || res.data.is_async === undefined) {
+            recordMsgSuccess(res.data.rnumber);
+            // message.success(
+            //   <span
+            //     style={{
+            //       display: "inline-block",
+            //       textAlign: "left",
+            //       verticalAlign: "top"
+            //     }}
+            //   >
+            //     分析任务已提交，请稍后选择刷新！ <br />
+            //     <span style={{ marginLeft: -25 }}>
+            //       记录号为：{res.data.rnumber}
+            //     </span>
+            //   </span>
+            // );
+          } else if (res.data.is_async === false) {
             this.setState({
               recordValue: res.data.rnumber
             });

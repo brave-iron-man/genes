@@ -10,15 +10,15 @@ const img = require("../../image/listeningtask-nodata.png");
 class ListeningTaskMenu extends Component {
   componentDidMount() {
     // 显示隐藏错误信息
-    $(document)
-      .on("mouseenter", ".ltcsmf-second-submenu-record--failed", function() {
+    $(".listening-task-component-style")
+      .on("mouseenter", ".ltcsm-first-second-submenu-wrap", function() {
         $(this)
-          .siblings(".ltcsmf-second-submenu-error")
+          .children(".ltcsmf-second-submenu-error")
           .slideDown();
       })
-      .on("mouseleave", ".ltcsmf-second-submenu-record--failed", function() {
+      .on("mouseleave", ".ltcsm-first-second-submenu-wrap", function() {
         $(this)
-          .siblings(".ltcsmf-second-submenu-error")
+          .children(".ltcsmf-second-submenu-error")
           .slideUp();
       });
   }
@@ -47,39 +47,43 @@ class ListeningTaskMenu extends Component {
                       key={val.name}
                       className="ltcsm-first-second-submenu"
                     >
-                      <div
-                        className={`ltcsmf-second-submenu-record ${
-                          status === "failed"
-                            ? " ltcsmf-second-submenu-record--failed"
-                            : ""
-                        }`}
-                      >
-                        <span
-                          className="ltcsmfs-submenu-record-txt"
-                          onClick={() => route(val, status)}
-                        >
-                          {val.name}
-                        </span>
-                        <Icon
-                          type="delete"
-                          className={`ltcsmfs-submenu-record-icon ${
-                            status !== "running" ? "" : " hide"
+                      <div className="ltcsm-first-second-submenu-wrap">
+                        <div
+                          className={`ltcsmf-second-submenu-record ${
+                            status === "failed"
+                              ? " ltcsmf-second-submenu-record--failed"
+                              : ""
                           }`}
-                          onClick={() => deleteFn(val, status)}
-                        />
-                      </div>
-                      <div
-                        className={`ltcsmf-second-submenu-error ${
-                          status === "failed" && val.error_reason ? "" : " hide"
-                        }`}
-                      >
-                        <IconFontSymbol
-                          icon="icon-warning"
-                          style={{ fontSize: 10 }}
-                        />
-                        <span className="ltcsmfs-submenu-error-txt">
-                          {val.error_reason}
-                        </span>
+                        >
+                          <span
+                            className="ltcsmfs-submenu-record-txt"
+                            onClick={() => route(val, status)}
+                          >
+                            {val.name}
+                          </span>
+                          <Icon
+                            type="delete"
+                            className={`ltcsmfs-submenu-record-icon ${
+                              status !== "running" ? "" : " hide"
+                            }`}
+                            onClick={() => deleteFn(val, status)}
+                          />
+                        </div>
+                        <div
+                          className={`ltcsmf-second-submenu-error ${
+                            status === "failed" && val.error_reason
+                              ? " "
+                              : " hide"
+                          }`}
+                        >
+                          <IconFontSymbol
+                            icon="icon-warning"
+                            style={{ fontSize: 10 }}
+                          />
+                          <span className="ltcsmfs-submenu-error-txt">
+                            {val.error_reason}
+                          </span>
+                        </div>
                       </div>
                     </Menu.Item>
                   ))}
