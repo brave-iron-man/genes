@@ -797,7 +797,7 @@ class SequentialDenoising extends Component {
             //     </span>
             //   </span>
             // );
-          } else if (res.data.rnumber === false) {
+          } else if (res.data.is_async === false) {
             this.setState({
               recordValue: res.data.rnumber
             });
