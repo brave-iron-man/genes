@@ -947,7 +947,7 @@ class SparseCurve extends Component {
         PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
-        if (res.data.is_async) {
+        if (res.data.is_async || res.data.is_async === undefined) {
           message.success(
             <span
               style={{
@@ -962,7 +962,7 @@ class SparseCurve extends Component {
               </span>
             </span>
           );
-        } else {
+        } else if (res.data.is_async === false) {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
             recordValue: res.data.rnumber
