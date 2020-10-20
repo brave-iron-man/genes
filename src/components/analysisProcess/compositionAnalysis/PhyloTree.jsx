@@ -13,7 +13,7 @@ import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import store from "../../../redux/config/Store";
 import { history } from "../../../App";
 import { IconFont } from "../../common/IconFontComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, recordMsgSuccess } from "../../../utils/utils";
 import Zmage from "react-zmage";
 import {
   RadioAnalysisComponent,
@@ -820,20 +820,7 @@ class PhyloTree extends Component {
                 PubSub.publish("delRecordAnalysis", {
                   analysisType: "diversity"
                 });
-                message.success(
-                  <span
-                    style={{
-                      display: "inline-block",
-                      textAlign: "left",
-                      verticalAlign: "top"
-                    }}
-                  >
-                    分析任务已提交，请稍后选择刷新！ <br />
-                    <span style={{ marginLeft: -25 }}>
-                      记录号为：{res.data.rnumber}
-                    </span>
-                  </span>
-                );
+                recordMsgSuccess(res.data.rnumber);
               } else {
                 message.error(res.data.message);
               }
