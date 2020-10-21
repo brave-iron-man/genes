@@ -506,7 +506,29 @@ class TaxonomicTree extends Component {
           PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
-          recordMsgSuccess(res.data.rnumber);
+          let index = store
+            .getState()
+            .paramData.param_record.findIndex(
+              (item, i) => item.record === res.data.rnumber
+            );
+          if (
+            res.data.is_async ||
+            (res.data.is_async !== false && index === -1)
+          ) {
+            recordMsgSuccess(res.data.rnumber);
+          } else {
+            message.success(`分析成功！记录号为：${res.data.rnumber}`);
+            this.setState({
+              recordValue: res.data.rnumber
+            });
+            this.taxaRecord(
+              {
+                record: res.data.rnumber,
+                project_id: this.project_id
+              },
+              "run"
+            );
+          }
         } else if (res.data.code === 4009) {
           message.warning(`${res.data.message}！`);
         } else {
@@ -558,7 +580,7 @@ class TaxonomicTree extends Component {
             abund_top: res.data.abund_aft,
             calculation: res.data.calculation
           });
-          if (type && type !== "reload") {
+          if (type && type !== "reload" && type !== "run") {
             message.success("更新任务已提交，请稍后选择刷新！");
           }
         } else if (res.data.code === 4009) {

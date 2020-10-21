@@ -143,7 +143,10 @@ class ProjectOverview extends Component {
       this.state.param_data = this.props.location.state;
       //this.state.param_data["project_id"] = "MD201912101515ERUZ"; //临时调试使用的project_id
       param = this.props.location.state;
-      this.props.storageParamAction(this.state.param_data);
+      this.props.storageParamAction({
+        param_data: this.state.param_data,
+        param_record: []
+      });
     } else {
       const param_data = this.props.param_data;
       // param_data["project_id"] = "MD201912101515ERUZ"; //临时调试使用的project_id
@@ -212,7 +215,10 @@ class ProjectOverview extends Component {
 
         let treat_list = { treat_list: res.data.treat_list };
         let param_data = Object.assign(treat_list, this.state.param_data);
-        this.props.storageParamAction(param_data);
+        this.props.storageParamAction({
+          param_data,
+          param_record: []
+        });
 
         this.setState(
           {
@@ -344,7 +350,8 @@ class ProjectOverview extends Component {
 
 const mapStateToProps = state => {
   return {
-    param_data: state.paramData.param_data
+    param_data: state.paramData.param_data,
+    param_record: state.paramData.param_record
   };
 };
 

@@ -954,7 +954,15 @@ class ClassifiedStatistics extends Component {
             message.error(res.data.table.messages);
             return;
           }
-          if (res.data.is_async || res.data.is_async === undefined) {
+          let index = store
+            .getState()
+            .paramData.param_record.findIndex(
+              (item, i) => item.record === res.data.rnumber
+            );
+          if (
+            res.data.is_async ||
+            (res.data.is_async !== false && index === -1)
+          ) {
             recordMsgSuccess(res.data.rnumber);
           } else if (res.data.is_async === false) {
             this.setState({

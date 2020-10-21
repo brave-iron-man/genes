@@ -491,7 +491,9 @@ class AbundanceGradeCurve extends Component {
       }
     });
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
 
     const svg = d3
       .select(".charts")
@@ -536,7 +538,9 @@ class AbundanceGradeCurve extends Component {
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
           .attr("font-family", xAxisSet.x_title_font);
-        g.selectAll(".tick").selectAll("line").attr("stroke", grid_color);
+        g.selectAll(".tick")
+          .selectAll("line")
+          .attr("stroke", grid_color);
       });
     svg
       .append("g")
@@ -549,7 +553,9 @@ class AbundanceGradeCurve extends Component {
           .attr("fill", yAxisSet.y_text_color)
           .attr("font-size", yAxisSet.y_text_size)
           .attr("font-family", yAxisSet.y_text_font);
-        g.selectAll(".tick").selectAll("line").attr("stroke", grid_color);
+        g.selectAll(".tick")
+          .selectAll("line")
+          .attr("stroke", grid_color);
       });
 
     svg
@@ -557,9 +563,8 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -574,9 +579,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -591,9 +596,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
+          2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(() => {
@@ -614,19 +619,19 @@ class AbundanceGradeCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function (d) {
+      .x(function(d) {
         return xScale(0);
       })
-      .y(function (d) {
+      .y(function(d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function (d) {
+      .x(function(d) {
         return xScale(d.x);
       })
-      .y(function (d) {
+      .y(function(d) {
         return yScale(d.y);
       });
 
@@ -685,7 +690,7 @@ class AbundanceGradeCurve extends Component {
         .attr("fill", "#000000")
         .attr("font-family", "Arial")
         .attr("font-size", "13px")
-        .on("mouseover", function () {
+        .on("mouseover", function() {
           const newArr = [];
           if (chartSet.display_method === "group") {
             colorGroupArr.forEach(item => {
@@ -711,7 +716,7 @@ class AbundanceGradeCurve extends Component {
             );
           });
         })
-        .on("mouseout", function () {
+        .on("mouseout", function() {
           if (chartSet.display_method === "group") {
             colorGroupArr.forEach(item => {
               d3.selectAll(`.line-detail-${stripscript(item)}`).attr(
@@ -845,7 +850,15 @@ class AbundanceGradeCurve extends Component {
         PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
-        if (res.data.is_async) {
+        let index = store
+          .getState()
+          .paramData.param_record.findIndex(
+            (item, i) => item.record === res.data.rnumber
+          );
+        if (
+          res.data.is_async ||
+          (res.data.is_async !== false && index === -1)
+        ) {
           message.success(
             <span
               style={{

@@ -209,7 +209,15 @@ class PICRUSt2 extends Component {
         PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
-        if (res.data.is_async) {
+        let index = store
+          .getState()
+          .paramData.param_record.findIndex(
+            (item, i) => item.record === res.data.rnumber
+          );
+        if (
+          res.data.is_async ||
+          (res.data.is_async !== false && index === -1)
+        ) {
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );

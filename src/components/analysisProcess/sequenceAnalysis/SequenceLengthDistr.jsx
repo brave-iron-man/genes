@@ -207,13 +207,11 @@ class SequentialDenoising extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -227,7 +225,6 @@ class SequentialDenoising extends Component {
         recordValue: recordParams,
         activeKey: data.state === "successful" ? "2" : preState.activeKey
       }));
-      console.log(this.props);
       this.sequence({
         ...requestParams,
         project_id: this.project_id
@@ -781,7 +778,15 @@ class SequentialDenoising extends Component {
             });
             return;
           }
-          if (res.data.is_async || res.data.is_async === undefined) {
+          let index = store
+            .getState()
+            .paramData.param_record.findIndex(
+              (item, i) => item.record === res.data.rnumber
+            );
+          if (
+            res.data.is_async ||
+            (res.data.is_async !== false && index === -1)
+          ) {
             recordMsgSuccess(res.data.rnumber);
             // message.success(
             //   <span
@@ -797,7 +802,7 @@ class SequentialDenoising extends Component {
             //     </span>
             //   </span>
             // );
-          } else if (res.data.is_async === false) {
+          } else {
             this.setState({
               recordValue: res.data.rnumber
             });

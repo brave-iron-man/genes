@@ -14,12 +14,12 @@ class ListeningTaskMenu extends Component {
       .on("mouseenter", ".ltcsm-first-second-submenu-wrap", function() {
         $(this)
           .children(".ltcsmf-second-submenu-error")
-          .slideDown();
+          .slideDown(150);
       })
       .on("mouseleave", ".ltcsm-first-second-submenu-wrap", function() {
         $(this)
           .children(".ltcsmf-second-submenu-error")
-          .slideUp();
+          .slideUp(150);
       });
   }
   render() {

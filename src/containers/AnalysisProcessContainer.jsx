@@ -8,6 +8,7 @@ import { AnalysisProcessRoutes } from "../utils/routes-config.js";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { modifyModal } from "../redux/actions/modifyModal";
+import { storageParam } from "../redux/actions/storageParams";
 import ListenTaskComponent from "./../components/common/ListenTaskComponent";
 // import { history } from "../App";
 import "../style/colpick.less";
@@ -28,6 +29,9 @@ class AnalysisProcessContainer extends Component {
   }
 
   componentDidMount() {
+    // if (this.props.location.state) {
+    //   this.props.storageParamAction(this.props.location.state);
+    // }
     const hiddenProperty =
       "hidden" in document
         ? "hidden"
@@ -346,6 +350,17 @@ const mapDispatchToProps = dispatch => {
     modifyModalAction: bindActionCreators(modifyModal, dispatch)
   };
 };
+// const mapStateToProps = state => {
+//   return {
+//     param_data: state.paramData.param_data
+//   };
+// };
+
+// const mapDispatchToProps = dispatch => {
+//   return {
+//     storageParamAction: bindActionCreators(storageParam, dispatch)
+//   };
+// };
 
 export default connect(
   mapStateToProps,

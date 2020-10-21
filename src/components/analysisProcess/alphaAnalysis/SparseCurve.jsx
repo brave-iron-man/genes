@@ -432,7 +432,9 @@ class SparseCurve extends Component {
       }
     });
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -495,9 +497,8 @@ class SparseCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -512,9 +513,9 @@ class SparseCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -529,9 +530,9 @@ class SparseCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
+          2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -543,19 +544,19 @@ class SparseCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function (d) {
+      .x(function(d) {
         return xScale(d.x);
       })
-      .y(function (d) {
+      .y(function(d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function (d) {
+      .x(function(d) {
         return xScale(d.x);
       })
-      .y(function (d) {
+      .y(function(d) {
         return yScale(d.y);
       });
     // .curve(d3.curveCatmullRom.alpha(0.5));
@@ -627,13 +628,17 @@ class SparseCurve extends Component {
         .attr("index", i)
         .attr("fill", color[i])
         .attr("stroke", color[i])
-        .on("click", function (e) {
+        .on("click", function(e) {
           const index = parseInt(d3.select(this).attr("index"));
           if (d3.select(this).attr("isClick") === "true") {
-            d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
+            d3.select(this)
+              .attr("isClick", "false")
+              .attr("fill", "#ffffff");
             d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
           } else {
-            d3.select(this).attr("isClick", "true").attr("fill", color[index]);
+            d3.select(this)
+              .attr("isClick", "true")
+              .attr("fill", color[index]);
             d3.selectAll(`.line-detail${index}`).attr("visibility", "visible");
           }
         });
@@ -650,10 +655,12 @@ class SparseCurve extends Component {
           .attr("isClick", "true")
           .attr("fill", color[i])
           .attr("stroke", color[i])
-          .on("click", function (e) {
+          .on("click", function(e) {
             const index = parseInt(d3.select(this).attr("index"));
             if (d3.select(this).attr("isClick") === "true") {
-              d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
+              d3.select(this)
+                .attr("isClick", "false")
+                .attr("fill", "#ffffff");
               d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
             } else {
               d3.select(this)
@@ -947,7 +954,15 @@ class SparseCurve extends Component {
         PubSub.publish("delRecordAnalysis", {
           analysisType: "diversity"
         });
-        if (res.data.is_async) {
+        let index = store
+          .getState()
+          .paramData.param_record.findIndex(
+            (item, i) => item.record === res.data.rnumber
+          );
+        if (
+          res.data.is_async ||
+          (res.data.is_async !== false && index === -1)
+        ) {
           message.success(
             <span
               style={{

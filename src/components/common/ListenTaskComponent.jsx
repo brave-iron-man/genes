@@ -4,6 +4,9 @@ import PubSub from "pubsub-js";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import { ListeningTaskMenu } from "../common/MenuComponent";
 import { analysisClass, dataTransformMenu } from "../../utils/chapterName";
+import { connect } from "react-redux";
+import { bindActionCreators } from "redux";
+import { storageParam } from "../../redux/actions/storageParams";
 import { history } from "../../App";
 import store from "../../redux/config/Store";
 import { handleFetchPostJson } from "../../request/request";
@@ -33,7 +36,7 @@ const menuListArr = [
     arr: []
   }
 ];
-export default class ListenTaskComponent extends Component {
+class ListenTaskComponent extends Component {
   state = {
     headerArr: [
       {
@@ -126,12 +129,15 @@ export default class ListenTaskComponent extends Component {
   dataFn = data => {
     if (!data) return;
     const { headerArr } = this.state;
+    let recordArr = [];
     this.runningArr = [];
     let menuList = JSON.parse(JSON.stringify(menuListArr));
     data.forEach((item, index) => {
       if (item.state === "successful") {
+        recordArr.push(item);
         menuList[1].arr.push(item);
       } else if (item.state === "failed") {
+        recordArr.push(item);
         menuList[2].arr.push(item);
       } else {
         menuList[0].arr.push(item);
@@ -149,6 +155,10 @@ export default class ListenTaskComponent extends Component {
     if (this.runningArr.length) {
       this.setIntervalTask();
     }
+    this.props.storageParamAction({
+      param_data: this.props.param_data,
+      param_record: recordArr
+    });
     this.setState({
       headerArr,
       menuList
@@ -298,3 +308,20 @@ export default class ListenTaskComponent extends Component {
     );
   }
 }
+const mapStateToProps = state => {
+  return {
+    param_data: state.paramData.param_data,
+    param_record: state.paramData.param_record
+  };
+};
+
+const mapDispatchToProps = dispatch => {
+  return {
+    storageParamAction: bindActionCreators(storageParam, dispatch)
+  };
+};
+
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(ListenTaskComponent);
