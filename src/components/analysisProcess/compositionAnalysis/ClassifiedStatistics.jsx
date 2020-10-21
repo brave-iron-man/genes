@@ -964,7 +964,7 @@ class ClassifiedStatistics extends Component {
             (res.data.is_async !== false && index === -1)
           ) {
             recordMsgSuccess(res.data.rnumber);
-          } else if (res.data.is_async === false) {
+          } else {
             this.setState({
               recordValue: res.data.rnumber
             });
