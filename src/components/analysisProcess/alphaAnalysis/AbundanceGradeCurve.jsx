@@ -1039,7 +1039,7 @@ class AbundanceGradeCurve extends Component {
       source: xml,
       prefix: "丰度等级曲线",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [this.state.width + this.state.margin.right, this.state.height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1060,7 +1060,7 @@ class AbundanceGradeCurve extends Component {
   };
 
   storageButton = () => {
-    const { project_id, recordValue, width, height } = this.state;
+    const { project_id, recordValue, width, height, margin } = this.state;
     const svg = document.querySelector("#svg");
     if (svg == null) {
       message.info("存入报告失败");
@@ -1076,7 +1076,7 @@ class AbundanceGradeCurve extends Component {
       args_info: {
         source: xml,
         prefix: "丰度等级曲线",
-        size: [width, height]
+        size: [width + margin.right, height]
       },
       method: "add_svg"
     };

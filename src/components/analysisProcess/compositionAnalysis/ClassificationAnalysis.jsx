@@ -1438,7 +1438,7 @@ class ClassificationAnalysis extends Component {
       source: xml,
       prefix: "分类学组成分析",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [this.state.width + this.state.margin.right, this.state.height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1479,7 +1479,7 @@ class ClassificationAnalysis extends Component {
   };
 
   storageButton = () => {
-    const { project_id, recordValue, width, height } = this.state;
+    const { project_id, recordValue, width, height, margin } = this.state;
     const svg = document.querySelector("#svg");
     if (svg == null) {
       message.info("存入报告失败！");
@@ -1495,7 +1495,7 @@ class ClassificationAnalysis extends Component {
       args_info: {
         source: xml,
         prefix: "分类学组成分析",
-        size: [width, height]
+        size: [width + margin.right, height]
       },
       method: "add_svg"
     };
