@@ -193,7 +193,7 @@ class SparseCurve extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.95,
+            width: clientWidth * 0.6,
             height: clientHeight * 0.78
           },
           () => {
@@ -432,18 +432,16 @@ class SparseCurve extends Component {
       }
     });
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
       .attr("id", "sparse-curve")
-      .attr("width", width)
+      .attr("width", width + margin.right)
       .attr("height", height);
     const xScale = d3
       .scaleLinear()
-      .range([margin.left, width - margin.right])
+      .range([margin.left, width])
       .domain([-(x_max_value * 0.1), x_max_value + x_max_value * 0.1]);
     const yScale = d3
       .scaleLinear()
@@ -463,9 +461,7 @@ class SparseCurve extends Component {
       .axisLeft(yScale)
       .ticks(6)
       .tickPadding(6)
-      .tickSizeOuter(
-        chartSet.add_border ? margin.left + margin.right - width : 0
-      );
+      .tickSizeOuter(chartSet.add_border ? margin.left - width : 0);
 
     svg
       .append("g")
@@ -497,8 +493,9 @@ class SparseCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -513,9 +510,9 @@ class SparseCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.left) / 2 + margin.left},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -530,9 +527,9 @@ class SparseCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -544,19 +541,19 @@ class SparseCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
     // .curve(d3.curveCatmullRom.alpha(0.5));
@@ -612,10 +609,7 @@ class SparseCurve extends Component {
     let legend_container = svg
       .append("g")
       .attr("class", "legend-container")
-      .attr(
-        "transform",
-        `translate(${width - margin.right + 15},${margin.top})`
-      );
+      .attr("transform", `translate(${width + 15},${margin.top})`);
 
     for (let i = 0; i < chartData.length; i++) {
       let rect_details = legend_container
@@ -628,17 +622,13 @@ class SparseCurve extends Component {
         .attr("index", i)
         .attr("fill", color[i])
         .attr("stroke", color[i])
-        .on("click", function(e) {
+        .on("click", function (e) {
           const index = parseInt(d3.select(this).attr("index"));
           if (d3.select(this).attr("isClick") === "true") {
-            d3.select(this)
-              .attr("isClick", "false")
-              .attr("fill", "#ffffff");
+            d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
             d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
           } else {
-            d3.select(this)
-              .attr("isClick", "true")
-              .attr("fill", color[index]);
+            d3.select(this).attr("isClick", "true").attr("fill", color[index]);
             d3.selectAll(`.line-detail${index}`).attr("visibility", "visible");
           }
         });
@@ -655,12 +645,10 @@ class SparseCurve extends Component {
           .attr("isClick", "true")
           .attr("fill", color[i])
           .attr("stroke", color[i])
-          .on("click", function(e) {
+          .on("click", function (e) {
             const index = parseInt(d3.select(this).attr("index"));
             if (d3.select(this).attr("isClick") === "true") {
-              d3.select(this)
-                .attr("isClick", "false")
-                .attr("fill", "#ffffff");
+              d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
               d3.selectAll(`.box-detail${index}`).attr("visibility", "hidden");
             } else {
               d3.select(this)

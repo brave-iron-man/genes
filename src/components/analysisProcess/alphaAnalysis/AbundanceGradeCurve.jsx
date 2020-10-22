@@ -189,7 +189,7 @@ class AbundanceGradeCurve extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.95,
+            width: clientWidth * 0.6,
             height: clientHeight * 0.78
           },
           () => {
@@ -491,20 +491,18 @@ class AbundanceGradeCurve extends Component {
       }
     });
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
       .append("svg")
       .attr("id", "svg")
-      .attr("width", width)
+      .attr("width", width + margin.right)
       .attr("height", height);
 
     const xScale = d3
       .scaleLinear()
-      .range([margin.left, width - margin.right])
+      .range([margin.left, width])
       .domain([-x_max_value / 30, x_max_value]);
     const yScale = d3
       .scaleLinear()
@@ -522,10 +520,8 @@ class AbundanceGradeCurve extends Component {
       .axisLeft(yScale)
       .ticks(3)
       .tickPadding(6)
-      .tickSize(chartSet.add_grid ? -(width - margin.left - margin.right) : 5)
-      .tickSizeOuter(
-        !chartSet.add_grid ? 0 : -(width - margin.left - margin.right)
-      );
+      .tickSize(chartSet.add_grid ? -(width - margin.left) : 5)
+      .tickSizeOuter(!chartSet.add_grid ? 0 : -(width - margin.left));
 
     svg
       .append("g")
@@ -538,9 +534,7 @@ class AbundanceGradeCurve extends Component {
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
           .attr("font-family", xAxisSet.x_title_font);
-        g.selectAll(".tick")
-          .selectAll("line")
-          .attr("stroke", grid_color);
+        g.selectAll(".tick").selectAll("line").attr("stroke", grid_color);
       });
     svg
       .append("g")
@@ -553,9 +547,7 @@ class AbundanceGradeCurve extends Component {
           .attr("fill", yAxisSet.y_text_color)
           .attr("font-size", yAxisSet.y_text_size)
           .attr("font-family", yAxisSet.y_text_font);
-        g.selectAll(".tick")
-          .selectAll("line")
-          .attr("stroke", grid_color);
+        g.selectAll(".tick").selectAll("line").attr("stroke", grid_color);
       });
 
     svg
@@ -563,8 +555,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -579,9 +572,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.left) / 2 + margin.left},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -596,9 +589,9 @@ class AbundanceGradeCurve extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(() => {
@@ -619,19 +612,19 @@ class AbundanceGradeCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(0);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(0);
       });
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
 
@@ -668,10 +661,7 @@ class AbundanceGradeCurve extends Component {
     let legend_container = svg
       .append("g")
       .attr("class", "legend-container")
-      .attr(
-        "transform",
-        `translate(${width - margin.right + 20},${margin.top})`
-      );
+      .attr("transform", `translate(${width + 20},${margin.top})`);
 
     let chartArr =
       chartSet.display_method === "group" ? colorGroupArr : samplesArr;
@@ -690,7 +680,7 @@ class AbundanceGradeCurve extends Component {
         .attr("fill", "#000000")
         .attr("font-family", "Arial")
         .attr("font-size", "13px")
-        .on("mouseover", function() {
+        .on("mouseover", function () {
           const newArr = [];
           if (chartSet.display_method === "group") {
             colorGroupArr.forEach(item => {
@@ -716,7 +706,7 @@ class AbundanceGradeCurve extends Component {
             );
           });
         })
-        .on("mouseout", function() {
+        .on("mouseout", function () {
           if (chartSet.display_method === "group") {
             colorGroupArr.forEach(item => {
               d3.selectAll(`.line-detail-${stripscript(item)}`).attr(
