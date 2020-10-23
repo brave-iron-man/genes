@@ -535,10 +535,7 @@ class KeggEnrichment extends Component {
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
     const data_tip = [0, 0.5, 1];
-    const colorScale = d3
-      .scaleLinear()
-      .domain(data_tip)
-      .range(colors);
+    const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
 
     let max_number1 = 0,
@@ -571,9 +568,7 @@ class KeggEnrichment extends Component {
 
     let number_tip = [max_number1, max_number2, max_number3];
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -645,8 +640,9 @@ class KeggEnrichment extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${
+          (widthSecond - margin.left - margin.right) / 2 + margin.left
+        },${margin.top / 2})`
       )
       .append("text")
       .text(themeSetSecond.main_title)
@@ -661,8 +657,9 @@ class KeggEnrichment extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.right) / 2 +
-          margin.left / 2},${height - margin.bottom / 2 + 20})`
+        `translate(${(widthSecond - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSetSecond.x_title)
@@ -677,8 +674,9 @@ class KeggEnrichment extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(10,${(height - margin.top - margin.bottom) / 2 +
-          margin.top}) rotate(-90)`
+        `translate(10,${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSetSecond.y_title)
@@ -711,7 +709,7 @@ class KeggEnrichment extends Component {
         return d.color;
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         // d3.select(".tips-content1")
         //   .style("display", "block")
         //   .style(
@@ -731,7 +729,7 @@ class KeggEnrichment extends Component {
         // );
         // d3.select(".group-tips1").text(e.name);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         // d3.select(".tips-content1").style("display", "none");
       });
 
@@ -1015,7 +1013,7 @@ class KeggEnrichment extends Component {
         series: {
           stacking: chart_type ? null : "normal",
           events: {
-            legendItemClick: function(event) {
+            legendItemClick: function (event) {
               return false;
             }
           }
@@ -1023,7 +1021,7 @@ class KeggEnrichment extends Component {
       },
       tooltip: {
         useHTML: true,
-        formatter: function() {
+        formatter: function () {
           let style = "line-height: 30px;display: block;";
           return `<div style=${style}>${this.x}</div>
           <div style=${style}><span>category: </span>${this.point.options.category}</div>
@@ -1044,9 +1042,11 @@ class KeggEnrichment extends Component {
         labelFormatter() {
           let str = "";
           newArr.forEach(item => {
-            str += `<div style=${legendStyleContainer}><span style=${legendStyleDetail +
+            str += `<div style=${legendStyleContainer}><span style=${
+              legendStyleDetail +
               ";background:" +
-              colorArr[newArr.indexOf(item)]}></span>${item}</div>`;
+              colorArr[newArr.indexOf(item)]
+            }></span>${item}</div>`;
           });
           return str;
         }
@@ -1593,7 +1593,7 @@ class KeggEnrichment extends Component {
     }
     const xml = new XMLSerializer().serializeToString(svg);
     let legend_xml;
-    if (legend !== null) {
+    if (legend !== undefined) {
       legend_xml = new XMLSerializer().serializeToString(legend);
     }
     handleFetchPostJson("transformer/svg", {
@@ -1665,7 +1665,7 @@ class KeggEnrichment extends Component {
     }
     const xml = new XMLSerializer().serializeToString(svg);
     let legend_xml;
-    if (legend !== null) {
+    if (legend !== undefined) {
       legend_xml = new XMLSerializer().serializeToString(legend);
     }
 
