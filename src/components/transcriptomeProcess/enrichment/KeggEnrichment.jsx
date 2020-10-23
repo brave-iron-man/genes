@@ -1599,7 +1599,7 @@ class KeggEnrichment extends Component {
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: this.state.selectValue === "first-image" ? "柱状图" : "因子图",
-      legend: legend_xml ? legend_xml : null,
+      legend: legend_xml ? legend_xml : "",
       type: type,
       size: [width, height]
     })
@@ -1679,7 +1679,7 @@ class KeggEnrichment extends Component {
       analysis_type: "trans",
       args_info: {
         source: xml,
-        legend: legend_xml ? legend_xml : null,
+        legend: legend_xml ? legend_xml : "",
         prefix: image_name + "_" + compare_group,
         size: [width, height]
       },

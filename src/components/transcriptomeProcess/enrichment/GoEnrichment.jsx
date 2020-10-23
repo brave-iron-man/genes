@@ -1591,7 +1591,7 @@ class GoEnrichment extends Component {
 
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      legend: legend_xml ? legend_xml : null,
+      legend: legend_xml ? legend_xml : "",
       prefix: this.state.selectValue === "first-image" ? "柱状图" : "因子图",
       type: type,
       size: [width, height]
@@ -1685,7 +1685,7 @@ class GoEnrichment extends Component {
       analysis_type: "trans",
       args_info: {
         source: xml,
-        legend: legend_xml ? legend_xml : null,
+        legend: legend_xml ? legend_xml : "",
         prefix: image_name + "_" + compare_group,
         size: [width, height]
       },
