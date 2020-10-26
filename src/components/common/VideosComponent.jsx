@@ -49,6 +49,7 @@ class SingleVideo extends Component {
                 <IconFont icon="icon-celebrity" iconClass="svcsl-type-star-icon" />
                 <span className="svcsl-type-star-txt">明星视频</span>
               </div> */}
+                    <div className="svcs-li-type-mask"></div>
                     <div className="svcs-li-type-gradient">
                       <div
                         style={{
@@ -170,6 +171,7 @@ class SubjectVideo extends Component {
                       alt="图片"
                       className="svcs-li-type-img"
                     />
+                    <div className="svcs-li-type-mask"></div>
                     {/* <div className="svcs-li-type-star">
                 <IconFont icon="icon-celebrity" iconClass="svcsl-type-star-icon" />
                 <span className="svcsl-type-star-txt">明星视频</span>

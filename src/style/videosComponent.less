@@ -17,12 +17,31 @@
     position: relative;
     height: 140px;
     cursor: pointer;
-    &:hover .svcs-li-type-gradient {
-      display: block;
+    &:hover {
+      .svcs-li-type-mask {
+        display: block;
+      }
+      .svcs-li-type-gradient {
+        display: block;
+      }
+      .svcs-li-type-img {
+        filter: contrast(1.2) saturate(1.1);
+      }
     }
+  }
+  .svcs-li-type-mask {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px 4px 0 0;
+    background: rgba(0, 0, 0, 0.2);
   }
   .svcs-li-type-gradient {
     display: none;
+    // background: rgba(0, 0, 0, 0.2);
   }
   .svcs-li-type-img,
   .svcs-li-type-gradient {

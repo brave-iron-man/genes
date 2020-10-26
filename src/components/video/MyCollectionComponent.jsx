@@ -173,17 +173,7 @@ export default class MyCollection extends Component {
       });
       if (!arr.length) return;
       this.delCol(arr);
-      // collectionArr = collectionArr.filter(
-      //   (item, index) => item.checked !== true
-      // );
     } else {
-      // let arr = [...JSON.parse(JSON.stringify(historyArr))];
-      // arr.forEach((item, index) => {
-      //   historyArr[index].arr = historyArr[index].arr.filter(
-      //     (value, i) => value.checked !== true
-      //   );
-      // });
-      // historyArr = historyArr.filter((item, index) => item.arr.length !== 0);
       let arr = [];
       historyArr.forEach((item, index) => {
         item.arr.forEach((val, i) => {
@@ -195,11 +185,6 @@ export default class MyCollection extends Component {
       if (!arr.length) return;
       this.delHis(arr);
     }
-
-    // this.setState({
-    //   historyArr,
-    //   collectionArr
-    // });
   };
 
   // 跳转、单选
@@ -248,17 +233,9 @@ export default class MyCollection extends Component {
     // let { collectionArr, historyArr } = this.state;
     if (time) {
       this.delHis([id]);
-      // let curIndex = historyArr.findIndex((item, i) => item.time === time);
-      // historyArr[curIndex].arr.splice(index, 1);
-      // historyArr = historyArr.filter((item, i) => item.arr.length !== 0);
     } else {
       this.delCol([id]);
-      // collectionArr.splice(index, 1);
     }
-    // this.setState({
-    //   historyArr,
-    //   collectionArr
-    // });
   };
 
   // 播放历史列表
