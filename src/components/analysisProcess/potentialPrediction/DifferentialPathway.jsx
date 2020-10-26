@@ -1352,6 +1352,7 @@ class DifferentialPathway extends Component {
       } else if (res.data.code === 4009) {
         message.warning(`${res.data.message}！`);
       } else {
+        this.state.message_tip = true;
         message.error(res.data.message);
       }
     });
