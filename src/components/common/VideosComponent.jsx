@@ -135,7 +135,8 @@ class SubjectVideo extends Component {
       pageSize,
       total,
       paginationChange,
-      paginationBool
+      paginationBool,
+      clicksFn
     } = this.props;
     return (
       <Fragment>
@@ -160,7 +161,7 @@ class SubjectVideo extends Component {
                       e.preventDefault();
                       return;
                     }
-                    // props.fn(item.special_name);
+                    clicksFn(item.special_name);
                   }}
                 >
                   <div className="svc-style-li-type">
@@ -186,7 +187,7 @@ class SubjectVideo extends Component {
                       e.preventDefault();
                       return;
                     }
-                    props.fn(item.special_name);
+                    clicksFn(item.special_name);
                   }}
                 >
                   <div className="svc-style-li-title">{item.special_name}</div>
