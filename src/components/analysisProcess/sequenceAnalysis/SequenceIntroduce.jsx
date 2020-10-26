@@ -44,7 +44,7 @@ const SequenceIntroduce = () => {
           <div className="introduce-content">
             <div>此步骤主要有DADA2和Vsearch两种方法：</div>
             <div>
-              DADA2方法(Benjamin et al.,
+              DADA2方法(Callahan et al.,
               2016)主要进行去引物，质量过滤，去噪(denoise)，拼接和去嵌合体等步骤。它不再以相似度聚类，只进行去重(dereplication)或者说相当于以100%相似度聚类。使用DADA2质控后产生的每个去重的序列称为ASVs
               (amplicon sequence
               variants)，或称为特征序列(对应于OTU代表序列)，而这些序列在样本中的丰度表称为特征表(对应于OTU表)。以DADA2为代表的去噪生成特征序列的方法是目前主流分析平台(QIIME2和USEARCH)所力推的。在QIIME2中有这样的一段描述“The

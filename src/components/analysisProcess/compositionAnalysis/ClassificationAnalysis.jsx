@@ -225,7 +225,7 @@ class ClassificationAnalysis extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.95,
+            width: clientWidth * 0.7,
             height: clientHeight * 0.78
           },
           () => {
@@ -659,22 +659,20 @@ class ClassificationAnalysis extends Component {
       }
     });
     const eventsArrReverse = [...eventsArr];
-    d3.select(".charts")
-      .select("svg")
-      .remove();
+    d3.select(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
       .attr("id", "svg")
       .attr("height", height)
-      .attr("width", width);
+      .attr("width", width + margin.right);
 
     const offsetX = $("#svg").offset().left - $(".charts").offset().left;
 
     const x = d3
       .scaleBand()
       .domain(columns_chart)
-      .rangeRound([margin.left, width - margin.right])
+      .rangeRound([margin.left, width])
       .padding(0.4);
     const y = d3
       .scaleLinear()
@@ -688,8 +686,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} ${margin.top / 2})`
+        `translate(${(width - margin.left) / 2 + margin.left} ${
+          margin.top / 2
+        })`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -704,11 +703,9 @@ class ClassificationAnalysis extends Component {
       .attr("class", "y-title-text")
       .attr(
         "transform",
-        `translate(${margin.left / 2 - 10}, ${(height -
-          margin.top -
-          margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2 - 10}, ${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
@@ -723,8 +720,7 @@ class ClassificationAnalysis extends Component {
       .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.right - margin.left) / 2 +
-          margin.left} ${height - 30})`
+        `translate(${(width - margin.left) / 2 + margin.left} ${height - 30})`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -738,12 +734,8 @@ class ClassificationAnalysis extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container")
-      .select("path")
-      .attr("stroke", "#999999");
-    d3.select(".xaxis-container")
-      .selectAll("line")
-      .attr("stroke-width", "0");
+    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
+    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -815,7 +807,7 @@ class ClassificationAnalysis extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
-        .on("mousemove", function() {
+        .on("mousemove", function () {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -915,14 +907,12 @@ class ClassificationAnalysis extends Component {
     });
     let legend = d3.select(".legend-container");
 
-    d3.select(".legend-container")
-      .selectAll("g")
-      .remove();
+    d3.select(".legend-container").selectAll("g").remove();
 
     if (legend_pos !== "bottom") {
       d3.select(".legend-container").attr(
         "transform",
-        `translate(${width - margin.right + 10},50)`
+        `translate(${width + 10},50)`
       );
       for (let i = 0; i < eventsArr.length; i++) {
         let legend_items = legend
@@ -1008,14 +998,12 @@ class ClassificationAnalysis extends Component {
 
         this.timeOut = setTimeout(() => {
           legend_items
-            .on("mouseover", function(e) {
+            .on("mouseover", function (e) {
               const arr = [...samples],
                 arr_backup = [...samples],
                 id = d3.select(this).attr("id");
               arr.splice(arr.indexOf(id), 1);
-              d3.select(this)
-                .select("text")
-                .attr("font-weight", "bold");
+              d3.select(this).select("text").attr("font-weight", "bold");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -1029,11 +1017,9 @@ class ClassificationAnalysis extends Component {
                   .attr("fill-opacity", 0);
               }
             })
-            .on("mouseout", function() {
+            .on("mouseout", function () {
               const arr = [...samples];
-              d3.select(this)
-                .select("text")
-                .attr("font-weight", "normal");
+              d3.select(this).select("text").attr("font-weight", "normal");
               for (let item of arr) {
                 d3.selectAll(`.rect_${stripscript(item)}`)
                   .transition()
@@ -1452,7 +1438,7 @@ class ClassificationAnalysis extends Component {
       source: xml,
       prefix: "分类学组成分析",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [this.state.width + this.state.margin.right, this.state.height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1493,7 +1479,7 @@ class ClassificationAnalysis extends Component {
   };
 
   storageButton = () => {
-    const { project_id, recordValue, width, height } = this.state;
+    const { project_id, recordValue, width, height, margin } = this.state;
     const svg = document.querySelector("#svg");
     if (svg == null) {
       message.info("存入报告失败！");
@@ -1509,7 +1495,7 @@ class ClassificationAnalysis extends Component {
       args_info: {
         source: xml,
         prefix: "分类学组成分析",
-        size: [width, height]
+        size: [width + margin.right, height]
       },
       method: "add_svg"
     };
