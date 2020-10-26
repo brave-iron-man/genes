@@ -277,7 +277,7 @@ export default class VideoScreen extends Component {
                   arr={videoList}
                   pageSize={pageSize}
                   total={total}
-                  fn={this.clicksFn}
+                  clicksFn={this.clicksFn}
                   paginationBool={videoList.length ? true : false}
                   paginationChange={this.paginationChange}
                 />

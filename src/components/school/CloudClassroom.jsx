@@ -429,6 +429,7 @@ class CloudClassroom extends Component {
                 />
                 <SubjectVideo
                   arr={subjectArr}
+                  clicksFn={this.clicksFn}
                   videoBoxStyle={{ marginLeft: 25 }}
                 />
                 <div
