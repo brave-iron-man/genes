@@ -323,7 +323,7 @@ class HeatMapComponent extends Component {
   resizeChange = gride => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const { margin, yLines, xLines, uniqueArr } = this.state;
+      const { margin, yLines, xLines, uniqueArr, max_length } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         if (!this.state.message_tip) {
@@ -343,14 +343,14 @@ class HeatMapComponent extends Component {
           groupDetail.arr.forEach((item, index) => {
             if (index == 0) {
               if (columnLength <= item.all) {
-                margin["right"] = item.marginRight + 130;
+                margin["right"] = item.marginRight + max_length * 8 + 50;
               }
             } else {
               if (
                 columnLength > groupDetail.arr[index - 1].all &&
                 columnLength <= item.all
               ) {
-                margin["right"] = item.marginRight + 130;
+                margin["right"] = item.marginRight + max_length * 8 + 50;
               }
             }
           });
@@ -1800,8 +1800,6 @@ class HeatMapComponent extends Component {
           let group_max_length = d3.max(data.groupArr, d => {
             return d.group.length;
           });
-          this.state.margin.right =
-            max_length * 10 + 50 + group_max_length * 12;
           this.state.margin.bottom = max_x_length * 10 + 20;
           this.setState(
             {
