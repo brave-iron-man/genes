@@ -1121,46 +1121,33 @@ export default class ProjectDetail extends Component {
   //文件预览js(云图汇)
   previewjsFn = () => {
     const { state } = this.props.location;
-    if (state && state.en_name == "InteHeatMap") {
-      handleFetchPostJson("plot/preview_iheatmap/", {
-        project_id: state.project_id
-      }).then(res => {
-        if (res.data.code === 2000) {
-          let path = {
-            data_file: res.data.data_file,
-            group_file: res.data.group_file
-          };
-          history.push({
-            pathname: "/chart/" + state.en_name,
-            state: {
-              project_id: state.project_id,
-              path: path,
-              param_data: res.data.param_data,
-              plot_data: res.data.plot_data
-            }
-          });
-        } else {
-          message.warning(res.data.message);
-        }
-      });
-    } else if (state) {
-      handleFetchPostJson(api.preview_js, {
-        plot_type: state.en_name,
-        project_id: state.project_id
-      }).then(res => {
-        if (res.data.code === 2000) {
-          history.push({
-            pathname: "/chart/" + state.en_name,
-            state: {
-              project_id: state.project_id,
-              path: res.data.result_list[0].return_data_path,
-              params: res.data.result_list[1].para_list
-            }
-          });
-        } else {
-          message.warning(res.data.message);
-        }
-      });
+    if (state) {
+      if (state.en_name == "InteHeatMap") {
+        history.push({
+          pathname: "/chart/" + state.en_name,
+          state: {
+            project_id: state.project_id
+          }
+        });
+      } else {
+        handleFetchPostJson(api.preview_js, {
+          plot_type: state.en_name,
+          project_id: state.project_id
+        }).then(res => {
+          if (res.data.code === 2000) {
+            history.push({
+              pathname: "/chart/" + state.en_name,
+              state: {
+                project_id: state.project_id,
+                path: res.data.result_list[0].return_data_path,
+                params: res.data.result_list[1].para_list
+              }
+            });
+          } else {
+            message.warning(res.data.message);
+          }
+        });
+      }
     }
   };
 

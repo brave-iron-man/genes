@@ -26,9 +26,9 @@ const AsyncEmailBind = asyncBackendComponent(() =>
 const AsyncDrawProjectWrap = asyncBackendComponent(() =>
   import("../components/personalCenter/items/DrawProject")
 );
-const AsyncProjectDetail = asyncBackendComponent(() =>
-  import("../components/personalCenter/items/DrawProjectItem/ProjectDetail")
-);
+// const AsyncProjectDetail = asyncBackendComponent(() =>
+//   import("../components/personalCenter/items/DrawProjectItem/ProjectDetail")
+// );
 const AsyncAnalyseProject = asyncBackendComponent(() =>
   import("../components/personalCenter/items/AnalyseProject")
 );
@@ -122,11 +122,11 @@ class BackendRouter extends React.Component {
           exact
           component={AsyncDrawProjectWrap}
         />
-        <Route
+        {/* <Route
           path="/backend/itemWrap/drawProjectWrap/projectDetail"
           exact
           component={AsyncProjectDetail}
-        />
+        /> */}
         <Route
           path="/backend/itemWrap/analyseProject"
           exact

@@ -41,7 +41,6 @@ class LeftNav extends Component {
   };
 
   render() {
-    console.log(this.props.data);
     return (
       <div className="left-nav">
         {/* 图表工具总览 */}
