@@ -21,7 +21,8 @@ import {
 import {
   colorRgb,
   dataJsonMethod,
-  stripscript
+  stripscript,
+  debounceOther
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -82,8 +83,8 @@ const maintitleFontsize = [
 ];
 
 class HeatMapPlot extends Component {
-  constructor(props) {
-    super(props);
+  constructor(...props) {
+    super(...props);
     this.state = {
       downloadUrl: "",
       downloadUrl2: "",
@@ -678,7 +679,7 @@ class HeatMapPlot extends Component {
     });
   };
 
-  updateFn = () => {
+  updateFn = debounceOther(() => {
     const {
       chartParam,
       themeParam,
@@ -703,7 +704,7 @@ class HeatMapPlot extends Component {
         message.error(res.data.message);
       }
     });
-  };
+  });
 
   saveArg = () => {
     let state = this.state;
@@ -800,37 +801,31 @@ class HeatMapPlot extends Component {
 
   formValueChange = (value, name, param, types) => {
     const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
-    if (param === "chartParam") {
+    if (param == "chartParam") {
       chartParam[name] = value;
-      if (name === "show_name") {
+      if (name == "show_name") {
         d3.select(".yLabels-container")
           .selectAll("text")
-          .attr(
-            "opacity",
-            value === "cols_rows" || value === "rows" ? "1" : "0"
-          );
+          .attr("opacity", value == "cols_rows" || value == "rows" ? "1" : "0");
         d3.select(".xLabels-container")
           .selectAll("text")
-          .attr(
-            "opacity",
-            value === "cols_rows" || value === "cols" ? "1" : "0"
-          );
+          .attr("opacity", value == "cols_rows" || value == "cols" ? "1" : "0");
       } else {
         this.drawChart();
       }
-    } else if (param === "themeParam") {
+    } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
-    } else if (param === "xaxisParam") {
+    } else if (param == "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod(param);
-      if (types === "tag") {
+      if (types == "tag") {
         this.updateMethodTag(param);
       }
     } else {
       yaxisParam[name] = value;
       this.updateMethod(param);
-      if (types === "tag") {
+      if (types == "tag") {
         this.updateMethodTag(param);
       }
     }
@@ -850,7 +845,7 @@ class HeatMapPlot extends Component {
   updateMethodTag = type => {
     const xaxisParam = this.state.xaxisParam,
       yaxisParam = this.state.yaxisParam;
-    if (type === "xaxisParam") {
+    if (type == "xaxisParam") {
       d3.select(".xLabels-container")
         .selectAll("text")
         .attr("fill", xaxisParam.x_text_color)
@@ -870,14 +865,14 @@ class HeatMapPlot extends Component {
       xaxisParam = this.state.xaxisParam,
       yaxisParam = this.state.yaxisParam;
 
-    if (type === "themeParam") {
+    if (type == "themeParam") {
       d3.select(".main-title-container")
         .selectAll("text")
         .text(themeParam.main_title)
         .attr("fill", themeParam.main_title_color)
         .attr("font-size", themeParam.main_title_size)
         .attr("font-family", themeParam.main_title_font);
-    } else if (type === "xaxisParam") {
+    } else if (type == "xaxisParam") {
       d3.select(".xaxis-title-container")
         .selectAll("text")
         .text(xaxisParam.x_title)
@@ -899,7 +894,7 @@ class HeatMapPlot extends Component {
     chartParam[name] = e.target.checked ? "1" : "0";
     d3.selectAll(".rect-details-item").style(
       "stroke-width",
-      chartParam.type === "1" ? "0.7px" : "0px"
+      chartParam.type == "1" ? "0.7px" : "0px"
     );
     this.setState(
       {
@@ -922,7 +917,7 @@ class HeatMapPlot extends Component {
         this.updateFn();
       }
     );
-    if (name === "show_group") {
+    if (name == "show_group") {
       this.setState(
         {
           groupHeight: e.target.value === "1" ? 20 : -2
@@ -947,13 +942,13 @@ class HeatMapPlot extends Component {
   };
 
   fixColor = val => {
-    if (val === ".theme-color") {
+    if (val == ".theme-color") {
       return colorPrefix(this.state.themeParam.main_title_color);
-    } else if (val === ".xaxis-color") {
+    } else if (val == ".xaxis-color") {
       return colorPrefix(this.state.xaxisParam.x_title_color);
-    } else if (val === ".yaxis-color") {
+    } else if (val == ".yaxis-color") {
       return colorPrefix(this.state.yaxisParam.y_title_color);
-    } else if (val === ".xaxis-text-color") {
+    } else if (val == ".xaxis-text-color") {
       return colorPrefix(this.state.xaxisParam.x_text_color);
     } else {
       return colorPrefix(this.state.yaxisParam.y_text_color);
@@ -967,28 +962,28 @@ class HeatMapPlot extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
-        if (val === ".theme-color") {
+        if (val == ".theme-color") {
           const themeParam = this.state.themeParam;
           themeParam.main_title_color = "#" + hex;
           this.setState({
             themeParam: themeParam
           });
           this.updateMethod("themeParam");
-        } else if (val === ".xaxis-color") {
+        } else if (val == ".xaxis-color") {
           const xaxisParam = this.state.xaxisParam;
           xaxisParam.x_title_color = "#" + hex;
           this.setState({
             xaxisParam: xaxisParam
           });
           this.updateMethod("xaxisParam");
-        } else if (val === ".yaxis-color") {
+        } else if (val == ".yaxis-color") {
           const yaxisParam = this.state.yaxisParam;
           yaxisParam.y_title_color = "#" + hex;
           this.setState({
             yaxisParam: yaxisParam
           });
           this.updateMethod("yaxisParam");
-        } else if (val === ".xaxis-text-color") {
+        } else if (val == ".xaxis-text-color") {
           const xaxisParam = this.state.xaxisParam;
           xaxisParam.x_text_color = "#" + hex;
           this.setState({
@@ -1041,7 +1036,7 @@ class HeatMapPlot extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };
@@ -2128,7 +2123,7 @@ class HeatMapPlot extends Component {
           return false;
         }
       },
-      onError: err => {
+      onError: () => {
         this.setState({
           error: "文件上传失败"
         });
@@ -2203,7 +2198,7 @@ class HeatMapPlot extends Component {
           return false;
         }
       },
-      onError: err => {
+      onError: () => {
         this.setState({
           error2: "文件上传失败"
         });

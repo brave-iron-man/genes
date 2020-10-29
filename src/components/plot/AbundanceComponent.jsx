@@ -48,8 +48,8 @@ const maintitleFontsize = ["12", "13", "14", "15", "16"];
 let timer = null; //定时器
 
 class AbundanceComponent extends Component {
-  constructor(props) {
-    super(props);
+  constructor(...props) {
+    super(...props);
     this.state = {
       downloadUrl: "",
       previewBool: false,
@@ -318,7 +318,16 @@ class AbundanceComponent extends Component {
       yaxisParam[name] = value;
       this.updateYaxisMethod(yaxisParam);
     }
-    this.updateFn(false);
+    this.setState(
+      {
+        themeParam: themeParam,
+        xaxisParam: xaxisParam,
+        yaxisParam: yaxisParam
+      },
+      () => {
+        this.updateFn(false);
+      }
+    );
   };
 
   updateThemeMethod = themeParam => {
@@ -542,7 +551,7 @@ class AbundanceComponent extends Component {
     );
   };
 
-  updateFn = isRender => {
+  updateFn = debounce(isRender => {
     let params;
     if (this.state.project_id) {
       params = Object.assign(this.paramsFn(), {
@@ -581,7 +590,7 @@ class AbundanceComponent extends Component {
         message.error(res.data.message);
       }
     });
-  };
+  }, 800);
 
   paramsFn = () => {
     const {

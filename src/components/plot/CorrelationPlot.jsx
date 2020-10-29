@@ -21,7 +21,8 @@ import {
 import {
   colorRgb,
   dataJsonMethod,
-  stripscript
+  stripscript,
+  debounceOther
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -82,8 +83,8 @@ const maintitleFontsize = [
 ];
 
 class CorrelationPlot extends Component {
-  constructor(props) {
-    super(props);
+  constructor(...props) {
+    super(...props);
     this.state = {
       downloadUrl: "",
       downloadUrl2: "",
@@ -221,116 +222,114 @@ class CorrelationPlot extends Component {
       );
     } else {
       if (this.props.location.state) {
-        this.chartOpen = true;
-        let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
-        let param = {
-          chartParam: chartParam,
-          themeParam: themeParam,
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam
-        };
-        let project_id = this.props.location.state.project_id;
-        handleFetchPostJson("plot/preview_iheatmap/", {
-          project_id: project_id
-        }).then(res => {
-          if (res.data.code === 2000) {
-            let data_file = res.data.data_file,
-              group_file = res.data.group_file,
-              param_data = res.data.param_data,
-              plot_data = res.data.plot_data;
-
-            for (let key in param_data) {
-              let value = param_data[key];
-              if (
-                key == "color_name" ||
-                key == "group_color" ||
-                key == "type" ||
-                key == "rows_name" ||
-                key == "cols_name" ||
-                key == "show_group" ||
-                key == "show_name" ||
-                key == "clustering" ||
-                key == "latin_italics"
-              ) {
-                param["chartParam"][key] = value;
-              }
-              if (key.split("_")[0] == "main") {
-                param["themeParam"][key] = value;
-              }
-              if (key.split("_")[0] == "x") {
-                param["xaxisParam"][key] = value;
-              }
-              if (key.split("_")[0] == "y") {
-                param["yaxisParam"][key] = value;
-              }
-            }
-
-            let data1 = columnsData(data_file);
-            let data2 = columnsData(group_file);
-            let dataJson = plot_data;
-            let data;
-            if (dataJson.grouporder) {
-              data = dataJsonMethod(dataJson, dataJson.grouporder);
-            } else {
-              data = dataJsonMethod(dataJson);
-            }
-            let yLabel_length = [],
-              xLabel_length = [];
-            data.yLabel.forEach(item => {
-              yLabel_length.push(item.length);
-            });
-            data.xLabel.forEach(item => {
-              xLabel_length.push(item.length);
-            });
-            let max_length = d3.max(yLabel_length, d => {
-              return d;
-            });
-            let max_x_length = d3.max(xLabel_length, d => {
-              return d;
-            });
-            let group_max_length = d3.max(data.groupArr, d => {
-              return d.group.length;
-            });
-            this.state.margin.right =
-              max_length * 10 + group_max_length * 16 + 100;
-            this.state.margin.bottom = max_x_length * 10 + 50;
-            chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-
-            this.setState(
-              {
-                ...param,
-                submitState: 1,
-                project_id: project_id,
-                plot_file_path: data_file.path,
-                plot_file_path2: group_file.path,
-                dataSource: data1.data,
-                columns: data1.columns,
-                dataSource2: data2.data,
-                columns2: data2.columns,
-                tab: 1,
-                yLines: data.yLabel,
-                xLines: data.xLabel,
-                heatMapData: data.heatMapData,
-                colJSON: data.colJSON,
-                rowJSON: data.rowJSON,
-                groupArr: data.groupArr,
-                uniqueArr: data.uniqueArr,
-                max_length: max_length,
-                max_x_length: max_x_length,
-                group_max_length: group_max_length,
-                renameArr: data.xLabel,
-                chartParam: chartParam,
-                is_group: dataJson.group.length == 0 ? true : false,
-                groupHeight: dataJson.group.length == 0 ? -2 : 20
-              },
-              () => {
-                this.resizeChange();
-              }
-            );
-          } else {
-            message.warning(res.data.message);
-          }
-        });
+        //此处为项目中心的详情跳转过来的 需要进行一些调整
+        // this.chartOpen = true;
+        // let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+        // let param = {
+        //   chartParam: chartParam,
+        //   themeParam: themeParam,
+        //   xaxisParam: xaxisParam,
+        //   yaxisParam: yaxisParam
+        // };
+        // let project_id = this.props.location.state.project_id;
+        // handleFetchPostJson("plot/preview_iheatmap/", {
+        //   project_id: project_id
+        // }).then(res => {
+        //   if (res.data.code === 2000) {
+        //     let data_file = res.data.data_file,
+        //       group_file = res.data.group_file,
+        //       param_data = res.data.param_data,
+        //       plot_data = res.data.plot_data;
+        //     for (let key in param_data) {
+        //       let value = param_data[key];
+        //       if (
+        //         key == "color_name" ||
+        //         key == "group_color" ||
+        //         key == "type" ||
+        //         key == "rows_name" ||
+        //         key == "cols_name" ||
+        //         key == "show_group" ||
+        //         key == "show_name" ||
+        //         key == "clustering" ||
+        //         key == "latin_italics"
+        //       ) {
+        //         param["chartParam"][key] = value;
+        //       }
+        //       if (key.split("_")[0] == "main") {
+        //         param["themeParam"][key] = value;
+        //       }
+        //       if (key.split("_")[0] == "x") {
+        //         param["xaxisParam"][key] = value;
+        //       }
+        //       if (key.split("_")[0] == "y") {
+        //         param["yaxisParam"][key] = value;
+        //       }
+        //     }
+        //     let data1 = columnsData(data_file);
+        //     let data2 = columnsData(group_file);
+        //     let dataJson = plot_data;
+        //     let data;
+        //     if (dataJson.grouporder) {
+        //       data = dataJsonMethod(dataJson, dataJson.grouporder);
+        //     } else {
+        //       data = dataJsonMethod(dataJson);
+        //     }
+        //     let yLabel_length = [],
+        //       xLabel_length = [];
+        //     data.yLabel.forEach(item => {
+        //       yLabel_length.push(item.length);
+        //     });
+        //     data.xLabel.forEach(item => {
+        //       xLabel_length.push(item.length);
+        //     });
+        //     let max_length = d3.max(yLabel_length, d => {
+        //       return d;
+        //     });
+        //     let max_x_length = d3.max(xLabel_length, d => {
+        //       return d;
+        //     });
+        //     let group_max_length = d3.max(data.groupArr, d => {
+        //       return d.group.length;
+        //     });
+        //     this.state.margin.right =
+        //       max_length * 10 + group_max_length * 16 + 100;
+        //     this.state.margin.bottom = max_x_length * 10 + 50;
+        //     chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+        //     this.setState(
+        //       {
+        //         ...param,
+        //         submitState: 1,
+        //         project_id: project_id,
+        //         plot_file_path: data_file.path,
+        //         plot_file_path2: group_file.path,
+        //         dataSource: data1.data,
+        //         columns: data1.columns,
+        //         dataSource2: data2.data,
+        //         columns2: data2.columns,
+        //         tab: 1,
+        //         yLines: data.yLabel,
+        //         xLines: data.xLabel,
+        //         heatMapData: data.heatMapData,
+        //         colJSON: data.colJSON,
+        //         rowJSON: data.rowJSON,
+        //         groupArr: data.groupArr,
+        //         uniqueArr: data.uniqueArr,
+        //         max_length: max_length,
+        //         max_x_length: max_x_length,
+        //         group_max_length: group_max_length,
+        //         renameArr: data.xLabel,
+        //         chartParam: chartParam,
+        //         is_group: dataJson.group.length == 0 ? true : false,
+        //         groupHeight: dataJson.group.length == 0 ? -2 : 20
+        //       },
+        //       () => {
+        //         this.resizeChange();
+        //       }
+        //     );
+        //   } else {
+        //     message.warning(res.data.message);
+        //   }
+        // });
       } else {
         this.sampleFn();
       }
@@ -680,7 +679,7 @@ class CorrelationPlot extends Component {
     });
   };
 
-  updateFn = () => {
+  updateFn = debounceOther(() => {
     const {
       chartParam,
       themeParam,
@@ -705,7 +704,7 @@ class CorrelationPlot extends Component {
         message.error(res.data.message);
       }
     });
-  };
+  });
 
   saveArg = () => {
     let state = this.state;
@@ -802,9 +801,9 @@ class CorrelationPlot extends Component {
 
   formValueChange = (value, name, param, types) => {
     const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
-    if (param === "chartParam") {
+    if (param == "chartParam") {
       chartParam[name] = value;
-      if (name === "show_name") {
+      if (name == "show_name") {
         d3.select(".yLabels-container")
           .selectAll("text")
           .attr(
@@ -820,19 +819,19 @@ class CorrelationPlot extends Component {
       } else {
         this.drawChart();
       }
-    } else if (param === "themeParam") {
+    } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
-    } else if (param === "xaxisParam") {
+    } else if (param == "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod(param);
-      if (types === "tag") {
+      if (types == "tag") {
         this.updateMethodTag(param);
       }
     } else {
       yaxisParam[name] = value;
       this.updateMethod(param);
-      if (types === "tag") {
+      if (types == "tag") {
         this.updateMethodTag(param);
       }
     }
@@ -852,7 +851,7 @@ class CorrelationPlot extends Component {
   updateMethodTag = type => {
     const xaxisParam = this.state.xaxisParam,
       yaxisParam = this.state.yaxisParam;
-    if (type === "xaxisParam") {
+    if (type == "xaxisParam") {
       d3.select(".xLabels-container")
         .selectAll("text")
         .attr("fill", xaxisParam.x_text_color)
@@ -869,16 +868,16 @@ class CorrelationPlot extends Component {
 
   updateMethod = type => {
     const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
-    if (type === "themeParam") {
+    if (type == "themeParam") {
       d3.select(".main-title-container")
         .selectAll("text")
         .text(themeParam.main_title)
         .attr("fill", themeParam.main_title_color)
         .attr("font-size", themeParam.main_title_size)
         .attr("font-family", themeParam.main_title_font);
-    } else if (type === "chartParam") {
+    } else if (type == "chartParam") {
       d3.selectAll(".chartSet-text").attr("fill", chartParam.text_color);
-    } else if (type === "xaxisParam") {
+    } else if (type == "xaxisParam") {
       d3.select(".xaxis-title-container")
         .selectAll("text")
         .text(xaxisParam.x_title)
@@ -954,15 +953,15 @@ class CorrelationPlot extends Component {
   };
 
   fixColor = val => {
-    if (val === ".theme-color") {
+    if (val == ".theme-color") {
       return colorPrefix(this.state.themeParam.main_title_color);
-    } else if (val === ".chartparam-color") {
+    } else if (val == ".chartparam-color") {
       return colorPrefix(this.state.chartParam.text_color);
-    } else if (val === ".xaxis-color") {
+    } else if (val == ".xaxis-color") {
       return colorPrefix(this.state.xaxisParam.x_title_color);
-    } else if (val === ".yaxis-color") {
+    } else if (val == ".yaxis-color") {
       return colorPrefix(this.state.yaxisParam.y_title_color);
-    } else if (val === ".xaxis-text-color") {
+    } else if (val == ".xaxis-text-color") {
       return colorPrefix(this.state.xaxisParam.x_text_color);
     } else {
       return colorPrefix(this.state.yaxisParam.y_text_color);
@@ -976,35 +975,35 @@ class CorrelationPlot extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
-        if (val === ".theme-color") {
+        if (val == ".theme-color") {
           const themeParam = this.state.themeParam;
           themeParam.main_title_color = "#" + hex;
           this.setState({
             themeParam: themeParam
           });
           this.updateMethod("themeParam");
-        } else if (val === ".chartparam-color") {
+        } else if (val == ".chartparam-color") {
           const chartParam = this.state.chartParam;
           chartParam.text_color = "#" + hex;
           this.setState({
             chartParam: chartParam
           });
           this.updateMethod("chartParam");
-        } else if (val === ".xaxis-color") {
+        } else if (val == ".xaxis-color") {
           const xaxisParam = this.state.xaxisParam;
           xaxisParam.x_title_color = "#" + hex;
           this.setState({
             xaxisParam: xaxisParam
           });
           this.updateMethod("xaxisParam");
-        } else if (val === ".yaxis-color") {
+        } else if (val == ".yaxis-color") {
           const yaxisParam = this.state.yaxisParam;
           yaxisParam.y_title_color = "#" + hex;
           this.setState({
             yaxisParam: yaxisParam
           });
           this.updateMethod("yaxisParam");
-        } else if (val === ".xaxis-text-color") {
+        } else if (val == ".xaxis-text-color") {
           const xaxisParam = this.state.xaxisParam;
           xaxisParam.x_text_color = "#" + hex;
           this.setState({
@@ -1051,13 +1050,13 @@ class CorrelationPlot extends Component {
       ]
     })
       .then(res => {
-        if (res.data.errMsg === "ok") {
+        if (res.data.errMsg == "ok") {
           window.location.href = res.data.file_url;
         } else {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };
@@ -2190,7 +2189,7 @@ class CorrelationPlot extends Component {
           return false;
         }
       },
-      onError: err => {
+      onError: () => {
         this.setState({
           error: "文件上传失败"
         });
@@ -2265,7 +2264,7 @@ class CorrelationPlot extends Component {
           return false;
         }
       },
-      onError: err => {
+      onError: () => {
         this.setState({
           error2: "文件上传失败"
         });
@@ -2352,15 +2351,15 @@ class CorrelationPlot extends Component {
                 <div className="charts"></div>
                 <div className="tips-content">
                   <div>
-                    <span>样品</span>
+                    <span>X：</span>
                     <span className="hour-tips"></span>
                   </div>
                   <div>
-                    <span>物种</span>
+                    <span>Y：</span>
                     <span className="data-tips"></span>
                   </div>
                   <div>
-                    <span>数值</span>
+                    <span>value：</span>
                     <span className="value-tips"></span>
                   </div>
                 </div>
