@@ -22,7 +22,11 @@ import { IconFont } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-import { customPanelStyle, recordMsgSuccess, widthSum } from "../../../utils/utils";
+import {
+  customPanelStyle,
+  recordMsgSuccess,
+  widthSum
+} from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
   dataReorganization,
@@ -1627,36 +1631,21 @@ class PcoaAnalysis extends Component {
   legendFn = () => {
     const { initialData, width, symbolObj, chartSet } = this.state;
     let update = d3
-    .select(".legend-pca")
-    .attr("transform", `translate(${width - 120}, ${padding.top + 7})`)
-    .selectAll(".legend-pca-g")
-    .data(initialData);
-  let enter = update.enter();
-  let exit = update.exit();
-  update.attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
-  update
-    .select("text")
-    .attr("x", 6)
-    .attr("y", 1)
-    .text((d, i) => d.group)
-    .attr("font-size", "12px")
-    .attr("dominant-baseline", "middle");
-  update.select("path").attr(
-    "d",
-    d3
-      .symbol()
-      .type((d, i) => {
-        return symbolObj[d.group];
-      })
-      .size(110)
-  );
-
-  let enterBox = enter
-    .append("g")
-    .attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
-  enterBox
-    .append("path")
-    .attr(
+      .select(".legend-pca")
+      .attr("transform", `translate(${width - 120}, ${padding.top + 7})`)
+      .selectAll(".legend-pca-g")
+      .data(initialData);
+    let enter = update.enter();
+    let exit = update.exit();
+    update.attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
+    update
+      .select("text")
+      .attr("x", 6)
+      .attr("y", 1)
+      .text((d, i) => d.group)
+      .attr("font-size", "12px")
+      .attr("dominant-baseline", "middle");
+    update.select("path").attr(
       "d",
       d3
         .symbol()
@@ -1664,85 +1653,100 @@ class PcoaAnalysis extends Component {
           return symbolObj[d.group];
         })
         .size(110)
-    )
-    .attr("fill", (d, i) => {
-      return valueArr[chartSet.color_name][
-        i % valueArr[chartSet.color_name].length
-      ];
-    })
-    .attr("click", "false")
-    .attr("cursor", "pointer")
-    .attr("class", (d, i) => {
-      return `icon-pca${i} icon-pca`;
-    });
-  enterBox
-    .append("text")
-    .attr("x", 6)
-    .attr("y", 1)
-    .text((d, i) => d.group)
-    .attr("font-size", "12px")
-    .attr("dominant-baseline", "middle")
-    .attr("fill", "#666")
-    .attr("click", "false")
-    .attr("cursor", "pointer")
-    .attr("class", (d, i) => {
-      return `text-pca${i} text-pca`;
-    });
-  exit.remove();
+    );
 
-  let r =
-    (!d3.select(".legend-pca-g path").empty() &&
-      Math.ceil(
+    let enterBox = enter
+      .append("g")
+      .attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
+    enterBox
+      .append("path")
+      .attr(
+        "d",
         d3
-          .select(".legend-pca-g path")
-          .node()
-          .getBBox().width / 2
-      )) ||
-    0;
-  d3.selectAll(".legend-pca-g text").attr("x", r + 5);
-  var sNumber = 0;
-  var lArr = [];
-  var sArr = [];
-  var lHeight = 0;
-  d3.selectAll(".legend-pca-g")._groups[0].forEach((item, index) => {
-    lArr.push({
-      width: item.getBBox().width,
-      height: item.getBBox().height
+          .symbol()
+          .type((d, i) => {
+            return symbolObj[d.group];
+          })
+          .size(110)
+      )
+      .attr("fill", (d, i) => {
+        return valueArr[chartSet.color_name][
+          i % valueArr[chartSet.color_name].length
+        ];
+      })
+      .attr("click", "false")
+      .attr("cursor", "pointer")
+      .attr("class", (d, i) => {
+        return `icon-pca${i} icon-pca`;
+      });
+    enterBox
+      .append("text")
+      .attr("x", 6)
+      .attr("y", 1)
+      .text((d, i) => d.group)
+      .attr("font-size", "12px")
+      .attr("dominant-baseline", "middle")
+      .attr("fill", "#666")
+      .attr("click", "false")
+      .attr("cursor", "pointer")
+      .attr("class", (d, i) => {
+        return `text-pca${i} text-pca`;
+      });
+    exit.remove();
+
+    let r =
+      (!d3.select(".legend-pca-g path").empty() &&
+        Math.ceil(
+          d3
+            .select(".legend-pca-g path")
+            .node()
+            .getBBox().width / 2
+        )) ||
+      0;
+    d3.selectAll(".legend-pca-g text").attr("x", r + 5);
+    var sNumber = 0;
+    var lArr = [];
+    var sArr = [];
+    var lHeight = 0;
+    d3.selectAll(".legend-pca-g")._groups[0].forEach((item, index) => {
+      lArr.push({
+        width: item.getBBox().width,
+        height: item.getBBox().height
+      });
     });
-  });
-  lHeight = (lArr.length && lArr[0].height) || 0;
-  sNumber = Math.floor(this.state.height / (lHeight + 5));
-  lArr.forEach((item, index) => {
-    if (!sArr[Math.floor(index / sNumber)]) {
-      sArr[Math.floor(index / sNumber)] = [];
-    }
-    sArr[Math.floor(index / sNumber)].push(item.width);
-  });
-  sArr.forEach((item, index) => {
-    item.sort((a, b) => a - b);
-  });
-  d3.selectAll(".legend-pca-g").attr(
-    "transform",
-    (d, i) =>
-      `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${(i % sNumber) *
-        lHeight})`
-  );
-  let svgWidth =
-    d3
-      .select(".legend-pca")
-      .node()
-      .getBBox().width > 120
-      ? (100 *
-          (width -
-            120 +
-            d3
-              .select(".legend-pca")
-              .node()
-              .getBBox().width)) /
-          width +
-        "%"
-      : "100%";
-  d3.select(".svg-pca").attr("width", svgWidth);
+    lHeight = (lArr.length && lArr[0].height) || 0;
+    sNumber = Math.floor(this.state.height / (lHeight + 5));
+    lArr.forEach((item, index) => {
+      if (!sArr[Math.floor(index / sNumber)]) {
+        sArr[Math.floor(index / sNumber)] = [];
+      }
+      sArr[Math.floor(index / sNumber)].push(item.width);
+    });
+    sArr.forEach((item, index) => {
+      item.sort((a, b) => b - a);
+    });
+    d3.selectAll(".legend-pca-g").attr(
+      "transform",
+      (d, i) =>
+        `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${(i % sNumber) *
+          lHeight})`
+    );
+    let svgWidth =
+      d3
+        .select(".legend-pca")
+        .node()
+        .getBBox().width > 120
+        ? (100 *
+            (width -
+              120 +
+              d3
+                .select(".legend-pca")
+                .node()
+                .getBBox().width)) /
+            width +
+          "%"
+        : "100%";
+    d3.select(".svg-pca").attr("width", svgWidth);
     // let iUpdate = d3
     //   .select(".legend-pca")
     //   .selectAll(".icon-pca")
@@ -2829,8 +2833,10 @@ class PcoaAnalysis extends Component {
             .paramData.param_record.findIndex(
               (item, i) => item.record === res.data.rnumber
             );
-          if ( res.data.is_async ||
-            (res.data.is_async !== false && index === -1)) {
+          if (
+            res.data.is_async ||
+            (res.data.is_async !== false && index === -1)
+          ) {
             recordMsgSuccess(res.data.rnumber);
           } else {
             this.setState({

@@ -1555,7 +1555,7 @@ class FunctionalUnit extends Component {
       sArr[Math.floor(index / sNumber)].push(item.width);
     });
     sArr.forEach((item, index) => {
-      item.sort((a, b) => a - b);
+      item.sort((a, b) => b - a);
     });
     d3.selectAll(".legend-pca-g").attr(
       "transform",
