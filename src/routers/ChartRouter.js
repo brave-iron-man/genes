@@ -51,8 +51,8 @@ const AsyncHeatMapPlot = asyncComponent(() =>
   import("../components/plot/HeatMapPlot")
 );
 
-const AsyncCorrelationCoefficientPlot = asyncComponent(() =>
-  import("../components/plot/CorrelationCoefficientPlot")
+const AsyncCorrelationPlot = asyncComponent(() =>
+  import("../components/plot/CorrelationPlot")
 );
 
 class ChartRouter extends React.Component {
@@ -88,9 +88,9 @@ class ChartRouter extends React.Component {
         />
         <Route path="/chart/InteHeatMap" exact component={AsyncHeatMapPlot} />
         <Route
-          path="/chart/correlationCoefficientPlot"
+          path="/chart/correlationPlot"
           exact
-          component={AsyncCorrelationCoefficientPlot}
+          component={AsyncCorrelationPlot}
         />
       </Switch>
     );
