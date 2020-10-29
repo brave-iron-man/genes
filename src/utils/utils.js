@@ -552,3 +552,13 @@ export const recordMsgSuccess = rnumber => {
     </span>
   );
 };
+
+// 图例宽度累加求和
+export const widthSum = (arr, count) => {
+  if (!count) return 0;
+  let num = 0;
+  for (let i = 0; i < count; i++) {
+    num += arr[i][0] + 10;
+  }
+  return num;
+};
