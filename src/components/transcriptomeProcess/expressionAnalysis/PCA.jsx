@@ -1682,7 +1682,9 @@ class PCA extends Component {
       });
     });
     lHeight = (lArr.length && lArr[0].height) || 0;
-    sNumber = Math.floor((this.state.height - padding.top - padding.bottom) / (lHeight + 2));
+    sNumber = Math.floor(
+      (this.state.height - padding.top - padding.bottom) / (lHeight + 2)
+    );
     lArr.forEach((item, index) => {
       if (!sArr[Math.floor(index / sNumber)]) {
         sArr[Math.floor(index / sNumber)] = [];
@@ -3118,13 +3120,14 @@ class PCA extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height, chartSet, initialData } = this.state;
+    let { height, chartSet, initialData } = this.state;
     if (!initialData.length) return;
     // let svg = document.querySelector(
     //   `#${chartSet.selectValue === "PCA" ? "svg-pca" : "svg-scatter"}`
     // );
     let svg = document.querySelector("#svg-pca");
     let xml = new XMLSerializer().serializeToString(svg);
+    let width = svg.clientWidth;
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "PCA图",

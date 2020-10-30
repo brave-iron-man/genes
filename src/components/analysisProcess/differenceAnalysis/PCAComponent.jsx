@@ -3074,10 +3074,11 @@ class PcoaAnalysis extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height, chartSet } = this.state;
+    let { height, chartSet } = this.state;
     let svg = document.querySelector(
       `#${chartSet.selectValue === "PCA" ? "svg-pca" : "svg-scatter"}`
     );
+    let width = svg.clientWidth;
     let xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,

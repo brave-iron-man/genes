@@ -1547,7 +1547,9 @@ class FunctionalUnit extends Component {
       });
     });
     lHeight = (lArr.length && lArr[0].height) || 0;
-    sNumber = Math.floor((this.state.height - padding.top - padding.bottom) / (lHeight + 2));
+    sNumber = Math.floor(
+      (this.state.height - padding.top - padding.bottom) / (lHeight + 2)
+    );
     lArr.forEach((item, index) => {
       if (!sArr[Math.floor(index / sNumber)]) {
         sArr[Math.floor(index / sNumber)] = [];
@@ -2485,9 +2487,10 @@ class FunctionalUnit extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height } = this.state;
+    let { height } = this.state;
     const svg = document.querySelector("#svg");
     const xml = new XMLSerializer().serializeToString(svg);
+    let width = svg.clientWidth;
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "功能单元PCoA分析",
