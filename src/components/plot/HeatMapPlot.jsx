@@ -666,6 +666,7 @@ class HeatMapPlot extends Component {
             groupHeight: dataJson.group.length == 0 ? -2 : 20,
             plotTitle: "交互热图",
             submitState: 1,
+            submitTxt: "提交绘图",
             tab: 1
           },
           () => {
@@ -758,7 +759,8 @@ class HeatMapPlot extends Component {
     }
     this.setState(
       {
-        previewBool: true
+        previewBool: true,
+        submitTxt: "绘图中..."
       },
       () => {
         this.submitFn();
@@ -774,26 +776,27 @@ class HeatMapPlot extends Component {
   };
 
   diagramFn = name => {
+    const { graphState, themeState, xaxisState, yaxisState } = this.state;
     if (!storageFn("token") || !this.chartOpen) return;
     switch (name) {
       case "graph":
         this.setState(() => ({
-          graphState: this.state.graphState ? false : true
+          graphState: !graphState
         }));
         break;
       case "theme":
         this.setState(() => ({
-          themeState: this.state.themeState ? false : true
+          themeState: !themeState
         }));
         break;
       case "xaxis":
         this.setState(() => ({
-          xaxisState: this.state.xaxisState ? false : true
+          xaxisState: !xaxisState
         }));
         break;
       case "yaxis":
         this.setState(() => ({
-          yaxisState: this.state.yaxisState ? false : true
+          yaxisState: !yaxisState
         }));
         break;
     }

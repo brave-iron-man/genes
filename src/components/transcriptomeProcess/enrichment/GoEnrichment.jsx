@@ -182,12 +182,13 @@ class GoEnrichment extends Component {
       },
       margin: {
         top: 40,
-        right: 280,
+        right: 100,
         bottom: 50,
         left: 80
       },
       width: 0,
       widthSecond: 0,
+      middleRect: 180,
       height: 0,
       newArr: [],
       term: [],
@@ -448,18 +449,17 @@ class GoEnrichment extends Component {
   };
 
   resizeChange = () => {
-    const { second_y_max_length, selectValue } = this.state;
+    const { second_y_max_length, selectValue, middleRect } = this.state;
     const resize_node = document.getElementById("left-process-content-stats");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.left = second_y_max_length * 7;
-        this.state.margin.right =
-          clientWidth * 0.95 - this.state.margin.left - 180;
         this.setState(
           {
             width: clientWidth * 0.95,
-            widthSecond: clientWidth * 0.95,
+            widthSecond:
+              second_y_max_length * 7 + middleRect + this.state.margin.right,
             height: clientHeight * 0.75
           },
           () => {
@@ -516,7 +516,8 @@ class GoEnrichment extends Component {
       Pvalue,
       second_x_max,
       number,
-      rich
+      rich,
+      middleRect
     } = this.state;
 
     //基准大小为4
@@ -568,7 +569,7 @@ class GoEnrichment extends Component {
 
     let xScale = d3
         .scaleLinear()
-        .range([margin.left, margin.left + 180])
+        .range([margin.left, margin.left + middleRect])
         .domain([0, second_x_max + second_x_max * 0.1]),
       yScale = d3
         .scaleBand()

@@ -286,6 +286,149 @@ class YaxisSet extends Component {
   }
 }
 
+class LegendSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+
+  render() {
+    const { tips, visible } = this.state;
+
+    return (
+      <li onClick={() => this.diagramFn("legend")} className="yaxis">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="yaxis-item1">
+              <Icon
+                type="caret-right"
+                className={`yaxis-icon${
+                  this.props.legendState ? " icon-active" : ""
+                }`}
+              />
+              <div className="yaxis-txt">图例设置</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="yaxis-item1">
+            <Icon
+              type="caret-right"
+              className={`yaxis-icon${
+                this.props.legendState ? " icon-active" : ""
+              }`}
+            />
+            <div className="yaxis-txt">图例设置</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
+//parameter 参数调整
+class ParameterSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+
+  render() {
+    const { tips, visible } = this.state;
+
+    return (
+      <li onClick={() => this.diagramFn("parameter")} className="yaxis">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="yaxis-item1">
+              <Icon
+                type="caret-right"
+                className={`yaxis-icon${
+                  this.props.parameterState ? " icon-active" : ""
+                }`}
+              />
+              <div className="yaxis-txt">参数调整</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="yaxis-item1">
+            <Icon
+              type="caret-right"
+              className={`yaxis-icon${
+                this.props.parameterState ? " icon-active" : ""
+              }`}
+            />
+            <div className="yaxis-txt">参数调整</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
 class TagSet extends Component {
   constructor(props) {
     super(props);
@@ -579,5 +722,7 @@ export {
   TagSet,
   ZaxisSet,
   CategorySet,
-  NumberSet
+  NumberSet,
+  LegendSet,
+  ParameterSet
 };
