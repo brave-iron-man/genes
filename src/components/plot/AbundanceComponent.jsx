@@ -8,7 +8,11 @@ import {
   storageDel,
   colorPrefix
 } from "../../utils/utils";
-import { colorRgb, debounce } from "../../utils/tableMethods";
+import {
+  colorRgb,
+  debounce,
+  removeColPickMethod
+} from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -159,6 +163,7 @@ class AbundanceComponent extends Component {
   }
 
   componentWillUnmount() {
+    removeColPickMethod();
     storageDel("tab");
     storageDel("AbundancePlot");
     clearTimeout(timer);

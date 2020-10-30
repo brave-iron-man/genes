@@ -13,7 +13,8 @@ import {
   colorRgb,
   dataConversion,
   getGroupMethod,
-  debounce
+  debounce,
+  removeColPickMethod
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -191,6 +192,7 @@ class InteStripBarplot extends Component {
   }
 
   componentWillUnmount() {
+    removeColPickMethod();
     storageDel("tab");
     storageDel("InteStripBarplot");
     clearTimeout(timer);

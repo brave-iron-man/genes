@@ -22,7 +22,8 @@ import {
   colorRgb,
   dataJsonMethod,
   stripscript,
-  debounceOther
+  debounceOther,
+  removeColPickMethod
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -415,6 +416,7 @@ class HeatMapPlot extends Component {
   };
 
   componentWillUnmount() {
+    removeColPickMethod();
     storageDel("tab");
     storageDel("HeatMapPlot");
     clearTimeout(this.uploadTimeout);
