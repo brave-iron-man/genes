@@ -677,7 +677,7 @@ class DifferenceAnalysis extends Component {
     let box_container = svg.append("g").attr("class", "box-container");
 
     if (chartData.length > 50) {
-      let numbers = Math.ceil(uniqueArr.length / 50);
+      let numbers = Math.ceil(chartData.length / 50);
       for (let key in valueArr) {
         let newArr = [];
         for (let i = 0; i < numbers; i++) {
