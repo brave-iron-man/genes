@@ -741,7 +741,7 @@ class RdaAnalysis extends Component {
           {/* 左侧内容  */}
           <div className="plot-content-item1">
             <div className="title">
-              {this.state.updateState ? "花瓣图" : "花瓣图示例"}
+              {this.state.updateState ? "RDA冗余分析图" : "RDA冗余分析图示例"}
             </div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
@@ -1084,7 +1084,7 @@ class RdaAnalysis extends Component {
                       }
                       placeholder="默认10，取值范围≥1 的整数"
                       className="chart-color-select"
-                      style={{ width: "225px" }}
+                      style={{ width: "225px", background: "#f5f5f5" }}
                     />
                   </div>
                 </ItemListContainer>
