@@ -558,7 +558,7 @@ export const widthSum = (arr, count) => {
   if (!count) return 0;
   let num = 0;
   for (let i = 0; i < count; i++) {
-    num += arr[i][0] + 10;
+    num += arr[i][0] + 15;
   }
   return num;
 };

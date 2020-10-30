@@ -326,6 +326,7 @@ class ProjectOverview extends Component {
                 <TableComponent
                   columns={projectColumns2}
                   dataSource={dataSource}
+                  pageSizeOptions={true}
                 />
               </div>
             </TabPane>

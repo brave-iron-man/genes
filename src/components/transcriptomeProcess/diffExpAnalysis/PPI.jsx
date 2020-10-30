@@ -2682,6 +2682,12 @@ class PPI extends Component {
               height: this.container.clientHeight
             },
             () => {
+              if (data.res.json_data.plot_data[params.compare_group].messages) {
+                message.warning(
+                  data.res.json_data.plot_data[params.compare_group].messages
+                );
+                return;
+              }
               this.drawFn();
             }
           );
@@ -2802,10 +2808,11 @@ class PPI extends Component {
       linksArr,
       compare_group
     } = this.state;
-    if (!nodesArr.length || !linksArr.length) {
-      message.warn(`${compare_group}比较组别暂无数据！`);
-      return;
-    }
+    // if (!nodesArr.length || !linksArr.length) {
+    //   message.warn(`${compare_group}比较组别暂无数据！`);
+    //   return;
+    // }
+    if (!nodesArr.length || !linksArr.length) return;
     let nodes = JSON.parse(JSON.stringify(nodesArr));
     let links = JSON.parse(JSON.stringify(linksArr));
     var tooltip = d3
@@ -3561,7 +3568,7 @@ class PPI extends Component {
       compareArr
     } = this.state;
     return (
-      <Menu>
+      <Menu style={{ maxHeight: 200, overflow: "auto" }}>
         {compareArr.map((item, index) => (
           <Menu.Item key={item}>
             <div

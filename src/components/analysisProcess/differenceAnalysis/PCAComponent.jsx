@@ -55,6 +55,7 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import { handleFetchPostJson } from "../../../request/request";
+import { pad } from "highcharts";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -1656,7 +1657,7 @@ class PcoaAnalysis extends Component {
         .type((d, i) => {
           return symbolObj[d.group];
         })
-        .size(110)
+        .size(90)
     );
 
     let enterBox = enter
@@ -1671,7 +1672,7 @@ class PcoaAnalysis extends Component {
           .type((d, i) => {
             return symbolObj[d.group];
           })
-          .size(110)
+          .size(90)
       )
       .attr("fill", (d, i) => {
         return valueArr[chartSet.color_name][
@@ -1719,7 +1720,9 @@ class PcoaAnalysis extends Component {
       });
     });
     lHeight = (lArr.length && lArr[0].height) || 0;
-    sNumber = Math.floor(this.state.height / (lHeight + 5));
+    sNumber = Math.floor(
+      (this.state.height - padding.top - padding.bottom) / (lHeight + 2)
+    );
     lArr.forEach((item, index) => {
       if (!sArr[Math.floor(index / sNumber)]) {
         sArr[Math.floor(index / sNumber)] = [];
@@ -1733,7 +1736,7 @@ class PcoaAnalysis extends Component {
       "transform",
       (d, i) =>
         `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${(i % sNumber) *
-          lHeight})`
+          (lHeight + 2)})`
     );
     let svgWidth =
       d3
@@ -1751,9 +1754,9 @@ class PcoaAnalysis extends Component {
           "%"
         : "100%";
     d3.select(".svg-pca").attr("width", svgWidth);
-    console.log(lHeight);
-    console.log(sNumber);
-    console.log(sArr);
+    // console.log(lHeight);
+    // console.log(sNumber);
+    // console.log(sArr);
 
     // let iUpdate = d3
     //   .select(".legend-pca")
