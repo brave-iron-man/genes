@@ -1454,7 +1454,7 @@ class PcoaAnalysis extends Component {
         .type((d, i) => {
           return symbolObj[d.group];
         })
-        .size(110)
+        .size(90)
     );
 
     let enterBox = enter
@@ -1469,7 +1469,7 @@ class PcoaAnalysis extends Component {
           .type((d, i) => {
             return symbolObj[d.group];
           })
-          .size(110)
+          .size(90)
       )
       .attr("fill", (d, i) => {
         return valueArr[chartSet.color_name][
@@ -1517,7 +1517,9 @@ class PcoaAnalysis extends Component {
       });
     });
     lHeight = (lArr.length && lArr[0].height) || 0;
-    sNumber = Math.floor(this.state.height / (lHeight + 5));
+    sNumber = Math.floor(
+      (this.state.height - padding.top - padding.bottom) / (lHeight + 2)
+    );
     lArr.forEach((item, index) => {
       if (!sArr[Math.floor(index / sNumber)]) {
         sArr[Math.floor(index / sNumber)] = [];
@@ -1531,7 +1533,7 @@ class PcoaAnalysis extends Component {
       "transform",
       (d, i) =>
         `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${(i % sNumber) *
-          lHeight})`
+          (lHeight + 2)})`
     );
     let svgWidth =
       d3
