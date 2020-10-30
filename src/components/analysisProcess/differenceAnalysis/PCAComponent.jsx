@@ -1751,9 +1751,9 @@ class PcoaAnalysis extends Component {
           "%"
         : "100%";
     d3.select(".svg-pca").attr("width", svgWidth);
-    console.log(lHeight);
-    console.log(sNumber);
-    console.log(sArr);
+    // console.log(lHeight);
+    // console.log(sNumber);
+    // console.log(sArr);
 
     // let iUpdate = d3
     //   .select(".legend-pca")
