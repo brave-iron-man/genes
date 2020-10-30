@@ -213,7 +213,6 @@ const labelSet = {
   center_family: "Arial",
   center_size: "12",
   center_color: "#fff",
-  center_txt: "157",
   labelSelect: [
     {
       checked: true
@@ -256,6 +255,7 @@ class GroupDiff extends Component {
       downloadOptions: [],
       reSet: false,
       plot_mode: "flower",
+      center_txt: "",
 
       chartSet: {
         ...JSON.parse(JSON.stringify(chartSet))
@@ -625,7 +625,14 @@ class GroupDiff extends Component {
   };
 
   drawFlower = () => {
-    let { width, height, chartSet, labelSet, flower_data } = this.state;
+    let {
+      width,
+      height,
+      chartSet,
+      labelSet,
+      flower_data,
+      center_txt
+    } = this.state;
     if (!flower_data.length) return;
     let svg = d3
       .select("#flower-container")
@@ -667,7 +674,7 @@ class GroupDiff extends Component {
 
     d3.select(".circle")
       .append("text")
-      .text(labelSet.center_txt)
+      .text(center_txt)
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -693,7 +700,8 @@ class GroupDiff extends Component {
       chartSet,
       themeSet,
       labelSet,
-      flower_data
+      flower_data,
+      center_txt
     } = this.state;
     if (!flower_data.length) return;
     d3.select(".g-flower").attr(
@@ -942,7 +950,7 @@ class GroupDiff extends Component {
       .attr("stroke-opacity", 0.8);
 
     d3.select(".circle text")
-      .text(labelSet.center_txt)
+      .text(center_txt)
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -2896,7 +2904,7 @@ class GroupDiff extends Component {
                         position: "absolute",
                         left: "50%",
                         top: "50%",
-                        transform: "translate(-50%, -50%)",
+                        transform: "translate(-50%, -50%)"
                         // width: "100%",
                         // height: "inherit"
                       }}
@@ -2910,32 +2918,32 @@ class GroupDiff extends Component {
                           transform: "translate(-50%, -50%)"
                         }}
                       > */}
-                        <div id="venn-container"></div>
+                      <div id="venn-container"></div>
+                      <div
+                        style={{
+                          marginTop: 20,
+                          marginBottom: 20
+                        }}
+                      >
                         <div
                           style={{
-                            marginTop: 20,
-                            marginBottom: 20
+                            lineHeight: 1,
+                            paddingLeft: 5,
+                            marginBottom: 10,
+                            borderLeft: "3px solid #53a9ff"
                           }}
                         >
-                          <div
-                            style={{
-                              lineHeight: 1,
-                              paddingLeft: 5,
-                              marginBottom: 10,
-                              borderLeft: "3px solid #53a9ff"
-                            }}
-                          >
-                            点击Venn图中数字显示关联元素
-                          </div>
-                          <TextArea
-                            value={vennValue}
-                            disabled={true}
-                            style={{
-                              resize: "none",
-                              height: 100
-                            }}
-                          />
+                          点击Venn图中数字显示关联元素
                         </div>
+                        <TextArea
+                          value={vennValue}
+                          disabled={true}
+                          style={{
+                            resize: "none",
+                            height: 100
+                          }}
+                        />
+                      </div>
                       {/* </div> */}
                     </div>
                     <div
