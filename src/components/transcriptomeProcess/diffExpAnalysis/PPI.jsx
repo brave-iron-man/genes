@@ -3561,7 +3561,7 @@ class PPI extends Component {
       compareArr
     } = this.state;
     return (
-      <Menu>
+      <Menu style={{ maxHeight: 200, overflow: "auto" }}>
         {compareArr.map((item, index) => (
           <Menu.Item key={item}>
             <div
