@@ -19,7 +19,6 @@ import api from "../../fetch/transcriptome";
 import manageApi from "../../fetch/manageApi";
 import { Parser } from "json2csv";
 
-
 const { TabPane } = Tabs;
 
 const apiType = {
@@ -172,7 +171,7 @@ class TranscriptomeOverview extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => { });
+      .catch(err => {});
   };
 
   searchChangeDebounce = debounce(value => {
@@ -300,14 +299,14 @@ class TranscriptomeOverview extends Component {
                   showHeader={false}
                   rowKey={(record, index) => `tableKey${index}`}
                 />
-                <a
+                {/* <a
                   style={{ position: "relative", top: "10px" }}
                   onClick={() => {
                     this.downLoadFile()
                   }}
                 >
                   点击下载tsv文件
-                </a>
+                </a> */}
               </div>
               {/* <div className="other-table-container" style={{ marginTop: -50 }}>
                 <TableComponent

@@ -2492,9 +2492,10 @@ class PcoaAnalysis extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height } = this.state;
+    let { height } = this.state;
     const svg = document.querySelector("#svg");
     const xml = new XMLSerializer().serializeToString(svg);
+    let width = svg.clientWidth;
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "NMDS分析",
