@@ -76,7 +76,8 @@ class TableComponent extends React.Component {
       columns,
       dataSource,
       querySelector,
-      loading
+      loading,
+      pageSizeOptions
     } = this.props;
     return (
       <div className="table-paginaion-container">
@@ -99,6 +100,9 @@ class TableComponent extends React.Component {
                 size: "small",
                 showSizeChanger: true,
                 showQuickJumper: true,
+                pageSizeOptions: pageSizeOptions
+                  ? ["10", "20", "30", "40", "100", "150", "200"]
+                  : ["10", "20", "30", "40"],
                 showTotal: total => {
                   return `共 ${total} 条`;
                 }

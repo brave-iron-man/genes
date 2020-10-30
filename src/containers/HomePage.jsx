@@ -55,24 +55,24 @@ class HomePage extends Component {
   componentDidMount() {
     // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
-    handleFetchGet("trans/trans_tag/").then(res => {
-      if (res && res.data.code === 2000) {
-        if (sessionStorage.getItem("isDisplay") === "true") {
-          this.setState({
-            visible: false
-          });
-        } else {
-          this.setState({
-            visible: res.data.tag
-          });
-          sessionStorage.setItem("isDisplay", "true");
-        }
-      } else {
-        this.setState({
-          visible: false
-        });
-      }
-    });
+    // handleFetchGet("trans/trans_tag/").then(res => {
+    //   if (res && res.data.code === 2000) {
+    //     if (sessionStorage.getItem("isDisplay") === "true") {
+    //       this.setState({
+    //         visible: false
+    //       });
+    //     } else {
+    //       this.setState({
+    //         visible: res.data.tag
+    //       });
+    //       sessionStorage.setItem("isDisplay", "true");
+    //     }
+    //   } else {
+    //     this.setState({
+    //       visible: false
+    //     });
+    //   }
+    // });
   }
 
   // 去图表总览
