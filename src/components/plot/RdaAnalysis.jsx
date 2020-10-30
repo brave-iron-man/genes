@@ -33,7 +33,8 @@ import {
   ParameterSet
 } from "../common/plotCommon/SetComponent";
 import {
-  colorRgb
+  colorRgb,
+  removeColPickMethod
   // dataJsonMethod,
   // stripscript,
   // debounceOther
@@ -276,6 +277,7 @@ class RdaAnalysis extends Component {
   }
 
   componentWillUnmount() {
+    removeColPickMethod();
     storageDel("tab");
     storageDel("plot");
     clearTimeout(this.state.timer);
