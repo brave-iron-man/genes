@@ -55,7 +55,6 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import { handleFetchPostJson } from "../../../request/request";
-import { pad } from "highcharts";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
