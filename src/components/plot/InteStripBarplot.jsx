@@ -1277,14 +1277,14 @@ class InteStripBarplot extends Component {
   };
 
   downloadButton = value => {
+    const { width, height } = this.state;
     const svg = document.querySelector("#svg");
     const xml = new XMLSerializer().serializeToString(svg);
-
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "interStripBarplot",
       type: value,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     }).then(res => {
       window.location.href = res.data.file_url;
     });

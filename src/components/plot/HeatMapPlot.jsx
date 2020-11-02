@@ -1019,6 +1019,7 @@ class HeatMapPlot extends Component {
   };
 
   downloadButton = value => {
+    const { width, height, toRight, toBottom } = this.state;
     const svg = document.querySelector("#heatmap_chart");
     const xml = new XMLSerializer().serializeToString(svg);
     if (svg == null) {
@@ -1029,10 +1030,7 @@ class HeatMapPlot extends Component {
       source: xml,
       prefix: "热图",
       type: value,
-      size: [
-        this.state.width + this.state.toRight,
-        this.state.height + this.state.toBottom
-      ]
+      size: [width + toRight, height + toBottom]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {

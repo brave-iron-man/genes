@@ -994,7 +994,6 @@ class VolcanoPlot extends Component {
         .attr("id", "volcano-chart-second")
         .attr("width", width)
         .attr("height", height);
-
       offsetX =
         $("#volcano-chart-second").offset().left - $(".charts2").offset().left;
     }
@@ -1303,9 +1302,9 @@ class VolcanoPlot extends Component {
   };
 
   downloadButton = value => {
-    const selectValue = this.state.selectValue;
+    const { selectValue, width, height } = this.state;
     const svg = document.querySelector(
-      this.state.selectValue == "first-image"
+      selectValue == "first-image"
         ? "#volcano-chart-first"
         : "#volcano-chart-second"
     );
@@ -1314,7 +1313,7 @@ class VolcanoPlot extends Component {
       source: xml,
       prefix: "volcano",
       type: value,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     }).then(res => {
       window.location.href = res.data.file_url;
     });
