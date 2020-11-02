@@ -453,7 +453,8 @@ class RdaAnalysis extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      legendParam
     } = this.state;
     if (param == "parameterParam") {
       parameterParam[name] = value;
@@ -463,15 +464,18 @@ class RdaAnalysis extends Component {
       themeParam[name] = value;
     } else if (param == "xaxisParam") {
       xaxisParam[name] = value;
-    } else {
+    } else if (param == "yaxisParam") {
       yaxisParam[name] = value;
+    } else {
+      legendParam[name] = value;
     }
     this.setState({
       parameterParam: parameterParam,
       chartParam: chartParam,
       themeParam: themeParam,
       xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam
+      yaxisParam: yaxisParam,
+      legendParam: legendParam
     });
   };
 
