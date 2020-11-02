@@ -808,16 +808,10 @@ class CorrelationPlot extends Component {
       if (name == "show_name") {
         d3.select(".yLabels-container")
           .selectAll("text")
-          .attr(
-            "opacity",
-            value === "cols_rows" || value === "rows" ? "1" : "0"
-          );
+          .attr("opacity", value == "cols_rows" || value == "rows" ? "1" : "0");
         d3.select(".xLabels-container")
           .selectAll("text")
-          .attr(
-            "opacity",
-            value === "cols_rows" || value === "cols" ? "1" : "0"
-          );
+          .attr("opacity", value == "cols_rows" || value == "cols" ? "1" : "0");
       } else {
         this.drawChart();
       }
@@ -2388,7 +2382,6 @@ class CorrelationPlot extends Component {
               submitState={submitState}
               submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
               isFontweight={isFontweight}
               /*********** 
                

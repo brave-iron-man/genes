@@ -391,8 +391,6 @@ class Volcano extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "chartSet") {
           chartSet[name] = `#${hex}`;
-          if (name === "down_color") {
-          }
           let item =
             name === "down_color"
               ? "Down"
@@ -667,9 +665,9 @@ class Volcano extends Component {
       .text(xAxisSet.x_title)
       .attr("class", "xAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", xAxisSet.x_title_color)
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font);
 
     svg
       .append("g")
@@ -684,9 +682,9 @@ class Volcano extends Component {
       .text(yAxisSet.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     if (selectValue == "first-image") {
       const lineArr = [

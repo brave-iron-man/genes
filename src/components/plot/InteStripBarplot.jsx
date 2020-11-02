@@ -316,25 +316,26 @@ class InteStripBarplot extends Component {
 
   diagramFn = name => {
     if (!storageFn("token") || !this.chartOpen) return;
+    const { graphState, themeState, xaxisState, yaxisState } = this.state;
     switch (name) {
       case "graph":
         this.setState(() => ({
-          graphState: this.state.graphState ? false : true
+          graphState: !graphState
         }));
         break;
       case "theme":
         this.setState(() => ({
-          themeState: this.state.themeState ? false : true
+          themeState: !themeState
         }));
         break;
       case "xaxis":
         this.setState(() => ({
-          xaxisState: this.state.xaxisState ? false : true
+          xaxisState: !xaxisState
         }));
         break;
       case "yaxis":
         this.setState(() => ({
-          yaxisState: this.state.yaxisState ? false : true
+          yaxisState: !yaxisState
         }));
         break;
     }
@@ -478,35 +479,25 @@ class InteStripBarplot extends Component {
         const { themeParam, xaxisParam, yaxisParam } = this.state;
         if (val === ".theme-color") {
           themeParam.maintitle_color = "#" + hex;
-          this.setState({
-            themeParam: themeParam
-          });
           this.updateMethod("themeParam");
         } else if (val === ".xaxis-color") {
           xaxisParam.x_title_color = "#" + hex;
-          this.setState({
-            xaxisParam: xaxisParam
-          });
           this.updateMethod("xaxisParam");
         } else if (val === ".yaxis-color") {
           yaxisParam.y_title_color = "#" + hex;
-          this.setState({
-            yaxisParam: yaxisParam
-          });
           this.updateMethod("yaxisParam");
         } else if (val === ".xaxis-text-color") {
           xaxisParam.x_text_color = "#" + hex;
-          this.setState({
-            xaxisParam: xaxisParam
-          });
           this.updateMethodTag("xaxisParam");
         } else {
           yaxisParam.y_text_color = "#" + hex;
-          this.setState({
-            yaxisParam: yaxisParam
-          });
           this.updateMethodTag("yaxisParam");
         }
+        this.setState({
+          xaxisParam: xaxisParam,
+          yaxisParam: yaxisParam,
+          themeParam: themeParam
+        });
         this.updateFn(false);
         $(el).colpickHide();
       }

@@ -59,6 +59,10 @@ const AsyncRdaAnalysis = asyncComponent(() =>
   import("../components/plot/RdaAnalysis")
 );
 
+const AsyncVolcanoPlot = asyncComponent(() =>
+  import("../components/plot/VolcanoPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -97,6 +101,7 @@ class ChartRouter extends React.Component {
           component={AsyncCorrelationPlot}
         />
         <Route path="/chart/rdaAnalysis" exact component={AsyncRdaAnalysis} />
+        <Route path="/chart/volcano" exact component={AsyncVolcanoPlot} />
       </Switch>
     );
   }

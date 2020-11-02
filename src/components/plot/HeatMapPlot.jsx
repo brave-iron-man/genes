@@ -2325,7 +2325,6 @@ class HeatMapPlot extends Component {
               submitState={submitState}
               submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
               isFontweight={isFontweight}
               /*********** 
                
