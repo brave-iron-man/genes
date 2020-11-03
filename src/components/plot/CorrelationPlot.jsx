@@ -808,16 +808,10 @@ class CorrelationPlot extends Component {
       if (name == "show_name") {
         d3.select(".yLabels-container")
           .selectAll("text")
-          .attr(
-            "opacity",
-            value === "cols_rows" || value === "rows" ? "1" : "0"
-          );
+          .attr("opacity", value == "cols_rows" || value == "rows" ? "1" : "0");
         d3.select(".xLabels-container")
           .selectAll("text")
-          .attr(
-            "opacity",
-            value === "cols_rows" || value === "cols" ? "1" : "0"
-          );
+          .attr("opacity", value == "cols_rows" || value == "cols" ? "1" : "0");
       } else {
         this.drawChart();
       }
@@ -1036,6 +1030,7 @@ class CorrelationPlot extends Component {
   };
 
   downloadButton = value => {
+    const { width, height, toRight, toBottom } = this.state;
     const svg = document.querySelector("#heatmap_chart");
     const xml = new XMLSerializer().serializeToString(svg);
     if (svg == null) {
@@ -1046,10 +1041,7 @@ class CorrelationPlot extends Component {
       source: xml,
       prefix: "相关系数图",
       type: value,
-      size: [
-        this.state.width + this.state.toRight,
-        this.state.height + this.state.toBottom
-      ]
+      size: [width + toRight, height + toBottom]
     })
       .then(res => {
         if (res.data.errMsg == "ok") {
@@ -2388,7 +2380,6 @@ class CorrelationPlot extends Component {
               submitState={submitState}
               submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
               isFontweight={isFontweight}
               /*********** 
                

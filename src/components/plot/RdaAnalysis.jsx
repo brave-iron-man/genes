@@ -17,13 +17,13 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
-  heatMapcoloArr,
-  coloArr,
-  valueArr,
-  heatMapColor
+  heatMapcoloArr
+  // coloArr,
+  // valueArr,
+  // heatMapColor
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
-
+import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   ChartSet,
   ThemeSet,
@@ -44,6 +44,58 @@ import api from "../../fetch/fetch";
 import $ from "jquery";
 import "../../style/flowerplot";
 const { Option } = Select;
+const CheckboxGroup = Checkbox.Group;
+
+const plainOptions = [
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nith",
+  "ten"
+];
+const defaultCheckedList = [
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nith",
+  "ten"
+];
+
+const plainOptions2 = [
+  "group1",
+  "group2",
+  "group3",
+  "group4",
+  "group5",
+  "group6",
+  "group7",
+  "group8",
+  "group9",
+  "group10"
+];
+const defaultCheckedList2 = [
+  "group1",
+  "group2",
+  "group3",
+  "group4",
+  "group5",
+  "group6",
+  "group7",
+  "group8",
+  "group9",
+  "group10"
+];
+
 const maintitleFont = [
   { name: "Arial", value: "Arial" },
   { name: "Times New Roman", value: "Times New Roman" },
@@ -157,7 +209,26 @@ class RdaAnalysis extends Component {
         select_group: [],
         select_factor: []
       },
-
+      iconSelectedArr: [
+        {
+          icon: "icon-g_scatter_plot",
+          iconActive: "icon-scatter_plot1",
+          name: "散点图"
+        },
+        {
+          icon: "icon-g_group_connection",
+          iconActive: "icon-group_connection",
+          name: "按组连线",
+          disabled: false
+        },
+        {
+          icon: "icon-g_confidence_ellipse",
+          iconActive: "icon-confidence_ellipse",
+          name: "置信椭圆",
+          disabled: false
+        }
+      ],
+      selected: [true, false, false],
       uploadState: false, //文件上传成功true，失败false
       error: "", //文件上传错误
       columns: [], //表格头部
@@ -167,7 +238,6 @@ class RdaAnalysis extends Component {
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
 
-      type: "1", //图表样式
       timer: null, //定时器
       downloadArr: [
         //下载类型
@@ -192,7 +262,15 @@ class RdaAnalysis extends Component {
           type: "application/postscript"
         }
       ],
-      isFontweight: false
+      isFontweight: false,
+
+      checkedList: defaultCheckedList,
+      indeterminate: false,
+      checkAll: true,
+
+      checkedList2: defaultCheckedList2,
+      indeterminate2: false,
+      checkAll2: true
     };
   }
 
@@ -429,16 +507,6 @@ class RdaAnalysis extends Component {
     }
   };
 
-  // 切换图表样式
-  chartTypeFn = index => {
-    this.setState(
-      {
-        type: this.state.typeList[index]
-      },
-      () => {}
-    );
-  };
-
   // 花瓣图参数
   paramsFn = () => {
     var params = {
@@ -485,6 +553,52 @@ class RdaAnalysis extends Component {
     this.setState({
       parameterParam: parameterParam
     });
+  };
+
+  // 图表类型
+  selectClick = index => {
+    let { selected } = this.state;
+    for (let i = 0; i < selected.length; i++) {
+      selected[i] = false;
+    }
+    selected[index] = true;
+    this.setState({
+      selected
+    });
+  };
+
+  onChange = (checkedList, type) => {
+    if (type) {
+      this.setState({
+        checkedList2: checkedList,
+        indeterminate2:
+          !!checkedList.length && checkedList.length < plainOptions2.length,
+        checkAll2: checkedList.length === plainOptions2.length
+      });
+    } else {
+      this.setState({
+        checkedList,
+        indeterminate:
+          !!checkedList.length && checkedList.length < plainOptions.length,
+        checkAll: checkedList.length === plainOptions.length
+      });
+    }
+  };
+
+  onCheckAllChange = (e, type) => {
+    if (type) {
+      this.setState({
+        checkedList2: e.target.checked ? plainOptions2 : [],
+        indeterminate2: false,
+        checkAll2: e.target.checked
+      });
+    } else {
+      this.setState({
+        checkedList: e.target.checked ? plainOptions : [],
+        indeterminate: false,
+        checkAll: e.target.checked
+      });
+    }
   };
 
   colorSelectWrap = () => {
@@ -607,7 +721,7 @@ class RdaAnalysis extends Component {
           );
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           submitState: 0,
           submitTxt: "提交绘图"
@@ -680,7 +794,7 @@ class RdaAnalysis extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           error: "文件上传失败"
         });
@@ -738,7 +852,9 @@ class RdaAnalysis extends Component {
               }
             }
           })
-          .catch(err => {});
+          .catch(() => {
+            message.error("网络错误！");
+          });
       }
     };
     return (
@@ -847,73 +963,12 @@ class RdaAnalysis extends Component {
                   <div className="chart-type">
                     <div className="chart-type-item1">图表类型</div>
                     <div className="chart-type-item2">
-                      <div className="chart-top">
-                        <div
-                          onClick={() => this.chartTypeFn(0)}
-                          className={`tooltip-wrap chart-type-one${
-                            this.state.type == 1 ? " chart-active" : ""
-                          }`}
-                        >
-                          <div
-                            className={`flower-round-gray${
-                              this.state.type == 1 ? " flower-round" : ""
-                            }`}
-                          >
-                            <div className="tooltip absolute-one">
-                              <div className="tooltip-item1 absolute-one-item1">
-                                圆形花瓣图
-                              </div>
-                              <Icon
-                                type="caret-up"
-                                className="tooltip-item2 absolute-one-item2"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          onClick={() => this.chartTypeFn(1)}
-                          className={`tooltip-wrap chart-type-two${
-                            this.state.type == 2 ? " chart-active" : ""
-                          }`}
-                        >
-                          <div
-                            className={`flower-long-gray${
-                              this.state.type == 2 ? " flower-long" : ""
-                            }`}
-                          >
-                            <div className="tooltip absolute-two">
-                              <div className="tooltip-item1 absolute-two-item1">
-                                长椭圆花瓣图
-                              </div>
-                              <Icon
-                                type="caret-up"
-                                className="tooltip-item2 absolute-two-item2"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          onClick={() => this.chartTypeFn(2)}
-                          className={`tooltip-wrap chart-type-three${
-                            this.state.type == 3 ? " chart-active" : ""
-                          }`}
-                        >
-                          <div
-                            className={`flower-short-gray${
-                              this.state.type == 3 ? " flower-short" : ""
-                            }`}
-                          >
-                            <div className="tooltip absolute-three">
-                              <div className="tooltip-item1 absolute-three-item1">
-                                短椭圆花瓣图
-                              </div>
-                              <Icon
-                                type="caret-up"
-                                className="tooltip-item2 absolute-three-item2"
-                              />
-                            </div>
-                          </div>
-                        </div>
+                      <div className="chart-top form-element">
+                        <SelectedIcon
+                          selectClick={this.selectClick}
+                          selected={this.state.selected}
+                          iconSelectedArr={this.state.iconSelectedArr}
+                        />
                       </div>
                     </div>
                   </div>
@@ -1091,6 +1146,70 @@ class RdaAnalysis extends Component {
                       placeholder="默认10，取值范围≥1 的整数"
                       className="chart-color-select"
                       style={{ width: "225px", background: "#f5f5f5" }}
+                    />
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-style-item1"
+                      style={{ width: "70px" }}
+                    >
+                      对应因子
+                    </div>
+                    <Checkbox
+                      indeterminate={this.state.indeterminate}
+                      onChange={value => this.onCheckAllChange(value, false)}
+                      checked={this.state.checkAll}
+                    >
+                      全部因子
+                    </Checkbox>
+                  </div>
+                  <div
+                    style={{
+                      width: "150px",
+                      border: "1px solid #ddd",
+                      height: "150px",
+                      marginLeft: "100px",
+                      padding: "10px",
+                      overflow: "auto"
+                    }}
+                  >
+                    <CheckboxGroup
+                      options={plainOptions}
+                      value={this.state.checkedList}
+                      onChange={value => this.onChange(value, false)}
+                    />
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-style-item1"
+                      style={{ width: "70px" }}
+                    >
+                      对应分组
+                    </div>
+                    <Checkbox
+                      indeterminate={this.state.indeterminate2}
+                      onChange={value => this.onCheckAllChange(value, true)}
+                      checked={this.state.checkAll2}
+                    >
+                      全部分组
+                    </Checkbox>
+                  </div>
+                  <div
+                    style={{
+                      width: "150px",
+                      border: "1px solid #ddd",
+                      height: "150px",
+                      marginLeft: "100px",
+                      padding: "10px",
+                      overflow: "auto"
+                    }}
+                  >
+                    <CheckboxGroup
+                      options={plainOptions2}
+                      value={this.state.checkedList2}
+                      onChange={value => this.onChange(value, true)}
                     />
                   </div>
                 </ItemListContainer>
