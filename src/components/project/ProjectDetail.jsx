@@ -890,6 +890,7 @@ export default class ProjectDetail extends Component {
       })
       .catch(err => {});
   };
+
   // 参数(云图汇)
   showplotparaFn = () => {
     const { state } = this.props.location;
@@ -1097,25 +1098,34 @@ export default class ProjectDetail extends Component {
   //文件预览(云图汇-调用脚本的)
   preveiwFn = () => {
     const { state } = this.props.location;
-    handleFetchPostJson(api.previewplot, {
-      plot_type: state && state.en_name,
-      project_id: state && state.project_id
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          history.push({
-            pathname: "/chart/" + state.en_name,
-            state: {
-              img: res.data.result_list[0].png_file_path,
-              path: res.data.result_list[1].return_data_path,
-              params: res.data.result_list[2].para_list
-            }
-          });
-        } else {
-          message.warning(res.data.message);
+    if (state.en_name == "RDA") {
+      history.push({
+        pathname: "/chart/" + state.en_name,
+        state: {
+          project_id: state.project_id
         }
+      });
+    } else {
+      handleFetchPostJson(api.previewplot, {
+        plot_type: state && state.en_name,
+        project_id: state && state.project_id
       })
-      .catch(err => {});
+        .then(res => {
+          if (res.data.code === 2000) {
+            history.push({
+              pathname: "/chart/" + state.en_name,
+              state: {
+                img: res.data.result_list[0].png_file_path,
+                path: res.data.result_list[1].return_data_path,
+                params: res.data.result_list[2].para_list
+              }
+            });
+          } else {
+            message.warning(res.data.message);
+          }
+        })
+        .catch(err => {});
+    }
   };
 
   //文件预览js(云图汇)

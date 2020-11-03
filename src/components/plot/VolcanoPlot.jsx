@@ -1311,7 +1311,7 @@ class VolcanoPlot extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "volcano",
+      prefix: selectValue == "first-image" ? "volcano" : "MA",
       type: value,
       size: [width, height]
     }).then(res => {

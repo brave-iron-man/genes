@@ -2191,12 +2191,12 @@ class HeatMapPlot extends Component {
         var name = file.name.substr(file.name.length - 4);
         if (arr.indexOf(name) === -1) {
           this.setState({
-            error: "文件格式不正确！"
+            error2: "文件格式不正确！"
           });
           return false;
         } else if (file.size / 1024 / 1024 > 2) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error2: "文件最大不超过2M！"
           });
           return false;
         }

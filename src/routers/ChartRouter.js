@@ -100,7 +100,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncCorrelationPlot}
         />
-        <Route path="/chart/rdaAnalysis" exact component={AsyncRdaAnalysis} />
+        <Route path="/chart/RDA" exact component={AsyncRdaAnalysis} />
         <Route path="/chart/volcano" exact component={AsyncVolcanoPlot} />
       </Switch>
     );
