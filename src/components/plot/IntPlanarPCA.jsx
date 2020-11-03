@@ -49,7 +49,7 @@ const maintitleFont = [
 ];
 const maintitleFontsize = ["10", "12", "13", "14", "15", "16"];
 
-class InteStripBarplot extends Component {
+class IntPlanarPCA extends Component {
   constructor(...props) {
     super(...props);
     this.state = {

@@ -1,0 +1,281 @@
+import React, { Component } from "react";
+import { Input, Table, Upload, message, Icon, Tooltip } from "antd";
+import $ from "jquery";
+
+import { handleFetchPostJson } from "../../../request/request";
+import { storageFn } from "../../../utils/utils";
+import api from "../../../fetch/fetch";
+import "../../../style/plotComponent";
+
+class FileUplaodComponent extends Component {
+  state = {
+    fileState: 0,
+    select: false
+  };
+  submitClass = {
+    2: " fuc-style-submit--disable",
+    0: " linear-gradient-btn-hover",
+    1: " linear-gradient-btn"
+  };
+  columnsClass = {
+    1: "fuc-style-table-one",
+    2: "fuc-style-table-two",
+    3: "fuc-style-table-three"
+  };
+
+  componentDidMount() {
+    $(document).mouseup(e => {
+      let popSelect = $(".fuc-style-upload-way");
+      let popBtn = $(".fucs-upload-block-btn");
+      if (
+        !popSelect.is(e.target) &&
+        popSelect.has(e.target).length === 0 &&
+        !popBtn.is(e.target) &&
+        popBtn.has(e.target).length === 0
+      ) {
+        this.setState({
+          select: false
+        });
+      }
+    });
+  }
+
+  // 显示隐藏上传文件弹框
+  showHideAlert = () => {
+    this.setState(preState => ({
+      select: !preState.select
+    }));
+  };
+
+  // 下载示例文件
+  download = () => {
+    const { downloadUrl } = this.props;
+    if (!downloadUrl) {
+      message.error("示例文件不存在！");
+      return;
+    } else {
+      handleFetchPostJson(api.down_sample, {
+        sample_file: downloadUrl
+      })
+        .then(({ data }) => {
+          if (rdata.code === 2000) {
+            location.href = data.sample_url;
+          } else {
+            message.error(
+              `${data.message ? data.message : "示例文件不存在！"}`
+            );
+          }
+        })
+        .catch(err => {});
+    }
+  };
+
+  render() {
+    const { select, fileState } = this.state;
+    const {
+      tab,
+      error,
+      fileTab,
+      columns,
+      textarea,
+      submitTxt,
+      submitImg,
+      tableHide,
+      txtFormat,
+      tooltipTxt,
+      submitHide,
+      dataSource,
+      uploadProps,
+      downloadUrl,
+      submitState,
+      uploadState,
+      uploadTitle,
+      isFontweight,
+      textareaHide,
+      plot_file_path,
+      tooltipVisible,
+      dataSourceTitle
+    } = this.props;
+    return (
+      <div className={`file-upload-component-style ${tab ? " hide" : ""}`}>
+        <div className="fu-component-style-title">
+          {uploadTitle || "上传文件"}
+        </div>
+        <div className="fu-component-style-upload">
+          <div className="fuc-style-upload-block">
+            <Input
+              value={
+                plot_file_path &&
+                plot_file_path.split("/")[plot_file_path.split("/").length - 1]
+              }
+              disabled={true}
+              placeholder="文件上传目录"
+              className="fucs-upload-block-input"
+              style={isFontweight ? { color: "black" } : null}
+            />
+            <div onClick={this.showHideAlert} className="fucs-upload-block-btn">
+              <img
+                src={require("../../../image/upload-icon.png")}
+                alt="upload-icon.png"
+              />
+              <span>文件上传</span>
+            </div>
+          </div>
+          {/* 上传方式 */}
+          <div className={`fuc-style-upload-way${select ? " show" : " hide"}`}>
+            <div className="fucs-upload-way-top">
+              {/* 本地上传 */}
+              <div
+                onClick={() => fileTab(1)}
+                className={`fucsu-way-top-local${
+                  storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
+                }`}
+              >
+                <Upload
+                  disabled={storageFn("token") ? false : true}
+                  {...uploadProps}
+                >
+                  <div
+                    className={`fucsuw-top-local-img ${
+                      fileState === 1 ? " fucsuw-top-local-img--active" : ""
+                    }`}
+                  ></div>
+                  <div
+                    className={`fucsuw-top-local-txt fucsu-way-top-txt--common${
+                      fileState === 1 ? " fucsu-way-top-txt--active" : ""
+                    }`}
+                  >
+                    本地文件
+                  </div>
+                </Upload>
+              </div>
+              {/* 云端文件 */}
+              <div
+                onClick={() => fileTab(2)}
+                className={`fucsu-way-top-cloud${
+                  storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
+                }`}
+              >
+                <div
+                  className={`fucsuw-top-cloud-img${
+                    fileState === 2 ? " fucsuw-top-cloud-img--active" : ""
+                  }`}
+                ></div>
+                <div
+                  className={`fucsuw-top-cloud-txt fucsu-way-top-txt--common${
+                    fileState === 2 ? " fucsu-way-top-txt--active" : ""
+                  }`}
+                >
+                  云端文件
+                </div>
+              </div>
+              {/* 示例文件 */}
+              <div
+                onClick={() => fileTab(3)}
+                className="fucsu-way-top-example fucsu-way-top-hover"
+              >
+                <div
+                  className={`fucsuw-top-example-img fucsu-way-top-img--common${
+                    fileState === 3 ? " fucsuw-top-example-img--active" : ""
+                  }`}
+                ></div>
+                <div
+                  className={`fucsuw-top-example-txt fucsu-way-top-txt--common${
+                    fileState === 3 ? " fucsu-way-top-txt--active" : ""
+                  }`}
+                >
+                  示例文件
+                </div>
+              </div>
+            </div>
+            <div className="fucs-upload-way-bottom">
+              <div className="fucsu-way-bottom-title">支持文件类型：</div>
+              <div className="fucsu-way-bottom-format">
+                {txtFormat || "txt、tsv、csv"}
+              </div>
+              <a
+                style={{ marginLeft: 5 }}
+                onClick={this.download}
+                className={downloadUrl ? "" : "hide"}
+              >
+                (下载示例)
+              </a>
+            </div>
+          </div>
+        </div>
+        <div
+          className={`fu-component-style-err${
+            uploadState ? " success-color" : ""
+          }`}
+        >
+          {error}
+        </div>
+
+        {/* 查看数据 */}
+        <div
+          className={`fu-component-style-title ${
+            textareaHide && tableHide ? " hide" : ""
+          }`}
+        >
+          {dataSourceTitle || "查看数据"}
+          <Tooltip placement="top" title={tooltipTxt}>
+            <Icon
+              type="question-circle"
+              className={`fuc-style-title-tooltip ${
+                tooltipVisible ? "" : " hide"
+              }`}
+            />
+          </Tooltip>
+        </div>
+
+        {/* 文本区域数据 */}
+        {textareaHide ? (
+          ""
+        ) : (
+          <div className="fu-component-style-textarea">
+            <Input.TextArea
+              value={textarea}
+              disabled={true}
+              className="fuc-style-textarea-txt"
+            />
+          </div>
+        )}
+
+        {/* 表格数据 */}
+        {tableHide ? (
+          ""
+        ) : (
+          <div className="fu-component-style-table">
+            <Table
+              className={`${
+                !columns.length || columns.length > 3
+                  ? ""
+                  : this.columnsClass[columns.length]
+              }`}
+              pagination={false}
+              scroll={{ x: 384, y: 197 }}
+              bordered={true}
+              columns={columns}
+              dataSource={dataSource}
+              align="center"
+            />
+          </div>
+        )}
+
+        {/* 提交绘图 */}
+        <div
+          className={`fu-component-style-submit ${submitHide ? " hide" : ""}`}
+        >
+          <div
+            onClick={submitImg}
+            className={`fuc-style-submit-btn ${this.submitClass[submitState]}`}
+          >
+            {submitTxt || "提交绘图"}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export { FileUplaodComponent };

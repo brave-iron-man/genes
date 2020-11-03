@@ -1,0 +1,285 @@
+// 云图汇上传组件
+.file-upload-component-style {
+  margin-top: 40px;
+  // 标题
+  .fu-component-style-title {
+    font-size: 14px;
+    line-height: 20px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: rgba(41, 36, 35, 1);
+  }
+  .fuc-style-title-tooltip {
+    margin-left: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    color: rgba(0, 0, 0, 0.2);
+  }
+
+  // 上传按钮
+  .fu-component-style-upload {
+    position: relative;
+
+    .fuc-style-upload-block {
+      display: flex;
+    }
+
+    .fucs-upload-block-input {
+      width: 250px;
+      height: 34px;
+      border-color: #ccc;
+      border-radius: 2px;
+    }
+
+    .fucs-upload-block-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 110px;
+      height: 34px;
+      margin-left: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(83, 169, 255, 1);
+      border: 1px solid rgba(83, 169, 255, 1);
+      border-radius: 2px;
+      cursor: pointer;
+
+      &:hover {
+        box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2) inset;
+      }
+
+      img {
+        width: 14px;
+        height: 18px;
+        margin-right: 9px;
+      }
+    }
+
+    .fuc-style-upload-way {
+      display: none;
+      position: absolute;
+      width: 385px;
+      z-index: 2;
+      background: #fff;
+      box-shadow: 0px 4px 4px rgba(29, 106, 242, 0.1);
+
+      .fucs-upload-way-top {
+        display: flex;
+        margin-top: 23px;
+        margin-bottom: 12px;
+      }
+
+      .fucsu-way-top-local,
+      .fucsu-way-top-cloud,
+      .fucsu-way-top-example {
+        flex: 1;
+        text-align: center;
+        cursor: pointer;
+      }
+
+      .fucsu-way-top-cloud {
+        border-left: 1px solid rgba(204, 204, 204, 1);
+        border-right: 1px solid rgba(204, 204, 204, 1);
+      }
+
+      .fucsu-way-top-txt--active() {
+        color: rgba(83, 169, 255, 1) !important;
+      }
+
+      .fucsu-way-top-hover:hover {
+        .fucsuw-top-local-img {
+          .fucsuw-top-local-img--active;
+        }
+
+        .fucsuw-top-cloud-img {
+          .fucsuw-top-cloud-img--active;
+        }
+
+        .fucsuw-top-example-img {
+          .fucsuw-top-example-img--active;
+        }
+
+        .fucsu-way-top-txt--common {
+          .fucsu-way-top-txt--active;
+        }
+      }
+
+      .fucsuw-top-local-img {
+        width: 24px;
+        height: 22px;
+        margin: 0 auto;
+        background: url(../image/local-icon.png) no-repeat center;
+      }
+
+      .fucsuw-top-local-img--active {
+        background: url(../image/s_local-icon.png) no-repeat center;
+      }
+
+      .fucsuw-top-cloud-img {
+        width: 25px;
+        height: 20px;
+        margin: 0 auto;
+        background: url(../image/cloud-icon.png) no-repeat center;
+      }
+
+      .fucsuw-top-cloud-img--active {
+        background: url(../image/s_cloud-icon.png) no-repeat center;
+      }
+
+      .fucsuw-top-example-img {
+        width: 19px;
+        height: 22px;
+        margin: 0 auto;
+        background: url(../image/example-icon.png) no-repeat center;
+      }
+
+      .fucsuw-top-example-img--active {
+        background: url(../image/s_example-icon.png) no-repeat center;
+      }
+
+      .fucsuw-top-local-txt,
+      .fucsuw-top-cloud-txt,
+      .fucsuw-top-example-txt {
+        margin-top: 10px;
+        font-size: 12px;
+        line-height: 17px;
+        color: rgba(153, 153, 153, 1);
+      }
+
+      .fucs-upload-way-bottom {
+        display: flex;
+        align-items: baseline;
+        margin-left: 32px;
+        margin-bottom: 20px;
+
+        div {
+          font-size: 12px;
+          font-family: Helvetica;
+          color: rgba(131, 132, 134, 0.8);
+        }
+
+        .fucsu-way-bottom-format {
+          max-width: 234px;
+          word-break: break-all;
+        }
+      }
+    }
+
+    .ant-table {
+      overflow: auto;
+    }
+  }
+
+  // 文件上传出错
+  .fu-component-style-err {
+    height: 30px;
+    line-height: 30px;
+    margin-left: 10px;
+    font-size: 12px;
+    font-family: PingFang SC;
+    color: rgba(255, 92, 80, 1);
+  }
+
+  // 粘贴数据
+  .fu-component-style-textarea {
+    display: inline-block;
+    margin-bottom: 40px;
+
+    .fuc-style-textarea-txt {
+      width: 370px;
+      height: 308px;
+      overflow: auto;
+      resize: none;
+    }
+  }
+
+  // 查看数据
+  .fu-component-style-table {
+    width: 384px;
+    height: auto;
+    max-height: 250px;
+    // overflow-x: auto;
+    // overflow-y: hidden;
+    border: 1px solid #e9e9e9;
+  }
+
+  .thtd() {
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ant-table-bordered .ant-table-thead > tr > th,
+  .ant-table-bordered .ant-table-tbody > tr > td {
+    .thtd;
+    width: 100px;
+    height: 51px;
+  }
+
+  .fuc-style-table-one,
+  .fuc-style-table-two,
+  .fuc-style-table-three {
+    .ant-table-header {
+      overflow: auto !important;
+    }
+
+    .ant-table-body {
+      overflow: inherit !important;
+    }
+  }
+
+  .fuc-style-table-one {
+    .ant-table-bordered .ant-table-thead > tr > th,
+    .ant-table-bordered .ant-table-tbody > tr > td {
+      .thtd;
+      width: 384px;
+    }
+  }
+
+  .fuc-style-table-two {
+    .ant-table-bordered .ant-table-thead > tr > th,
+    .ant-table-bordered .ant-table-tbody > tr > td {
+      .thtd;
+      width: 192px;
+    }
+  }
+
+  .fuc-style-table-three {
+    .ant-table-bordered .ant-table-thead > tr > th,
+    .ant-table-bordered .ant-table-tbody > tr > td {
+      .thtd;
+      width: 128px;
+    }
+  }
+
+  .ant-upload.ant-upload-select {
+    display: block;
+  }
+
+  // 提交
+  .fu-component-style-submit {
+    display: flex;
+    justify-content: flex-end;
+    margin-right: 26px;
+    .fuc-style-submit-btn {
+      font-size: 14px;
+      width: 124px;
+      height: 40px;
+      line-height: 40px;
+      text-align: center;
+      font-weight: 500;
+      margin-top: 30px;
+      border-radius: 2px;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 1);
+      // box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
+      // background: linear-gradient(90deg,rgba(41, 187, 239, 1) 0%,rgba(29, 106, 242, 1) 100%);
+    }
+    .fuc-style-submit--disable {
+      box-shadow: none;
+      background: #ccc;
+    }
+  }
+}
