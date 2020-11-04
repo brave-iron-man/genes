@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { Input, Icon, Menu, Dropdown, Checkbox, message, Tooltip } from "antd";
 import { IconFont } from "../IconFontComponent";
 import { Parser } from "json2csv";
+import "../../../style/tableTitleComponent";
 
 const CheckboxGroup = Checkbox.Group;
 

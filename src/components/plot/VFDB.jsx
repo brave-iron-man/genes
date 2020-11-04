@@ -1,13 +1,48 @@
 import React, { Component } from "react";
+import { Tabs } from "antd";
+
+import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
+import { IconFont } from "../common/IconFontComponent";
+import {
+  checkBoxChangeMethod,
+  searchMethod,
+  dataReorganization,
+  debounce,
+  removeColPickMethod
+} from "../../utils/tableMethods";
 import {
   columnsData,
   storageFn,
   storageDel,
   colorPrefix
 } from "../../utils/utils";
-import { FileUplaodComponent } from "./../common/plotCommon/PlotComponent";
+import {
+  CloudTitleComponent,
+  FileUplaodComponent
+} from "./../common/plotCommon/PlotComponent";
+import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
+import {
+  AdjustmentContainer,
+  ItemListContainer
+} from "../common/plotCommon/AdjustmentContainer";
+
+const { TabPane } = Tabs;
+const tabEl = title => {
+  return (
+    <span>
+      <IconFont icon="icon-g_form" style={{ marginRight: "5px" }} />
+      {title}
+    </span>
+  );
+};
+const inputStyle = {
+  fontSize: 14,
+  marginLeft: 30,
+  fontFamily: "PingFang",
+  color: "rgba(0, 0, 0, 0.6)"
+};
 export default class VFDB extends Component {
   state = {
     tab: 0,
@@ -22,7 +57,51 @@ export default class VFDB extends Component {
     previewBool: false,
     uploadState: false,
     isFontweight: false,
-    submitTxt: "提交分析"
+    submitTxt: "提交分析",
+
+    columns: [],
+    reSet: false,
+    loading: false,
+    dataSource: [],
+    searchValue: "",
+    plainOptions: [],
+    originalData: [],
+    columns_backend: [],
+    TabPaneArr: [
+      {
+        title: "注释结果表"
+      },
+      {
+        title: "比对结果表"
+      }
+    ],
+
+    identity: "60",
+    gap_ratio: "0.1",
+    aln_ratio: "0.7",
+    evalue: "0.00001",
+    inputArr: [
+      {
+        type: "evalue",
+        labelName: "期望值",
+        placeholder: "取值范围[0, 1000]"
+      },
+      {
+        type: "identity",
+        labelName: "一致性",
+        placeholder: "取值范围[0, 100]"
+      },
+      {
+        type: "aln_ratio",
+        labelName: "比对率",
+        placeholder: "取值范围[0, 1]"
+      },
+      {
+        type: "gap_ratio",
+        labelName: "缺口率",
+        placeholder: "取值范围[0, 1]"
+      }
+    ]
   };
 
   componentDidMount() {}
@@ -42,6 +121,49 @@ export default class VFDB extends Component {
 
   // 示例文件接口
   sampleFn = () => {};
+
+  // 表格切换
+  tabPaneFn = key => {
+    this.setState(
+      {
+        reSet: true
+      },
+      () => {
+        this.setState({
+          reSet: false
+        });
+      }
+    );
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    let arr = [];
+    let { originalData, columns } = this.state;
+    searchMethod(originalData, columns, value, arr);
+    this.setState({
+      dataSource: arr,
+      searchValue: value
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const { searchValue } = this.state;
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(searchValue);
+      }
+    );
+  };
 
   // 右侧图表数据、图表调整
   tabFn = index => {
@@ -79,6 +201,12 @@ export default class VFDB extends Component {
     });
   };
 
+  // 图表调整
+  inputFn = (value, type) => {
+    console.log(value);
+    console.log(type);
+  };
+
   // 提交绘图
   submitImg = () => {
     const { submitState } = this.state;
@@ -112,15 +240,55 @@ export default class VFDB extends Component {
       uploadState,
       submitState,
       isFontweight,
-      plot_file_path
+      plot_file_path,
+
+      reSet,
+      loading,
+      columns,
+      TabPaneArr,
+      dataSource,
+      plainOptions,
+
+      inputArr
     } = this.state;
     const uploadProps = {};
     return (
       <div className="plot">
         <div className="plot-content">
-          <div className="plot-content-item1"></div>
+          <div className="plot-content-item1">
+            {/* 绘图标题 */}
+            <CloudTitleComponent title="VFDB数据库注释" />
+            {/* 表格数据 */}
+            <div className="plot-content-img-box">
+              <Tabs defaultActiveKey="1" onChange={this.tabPaneFn}>
+                {TabPaneArr.map((item, index) => (
+                  <TabPane tab={tabEl(item.title)} key={item.title}>
+                    <div style={{ position: "relative" }}>
+                      <TableTitleComponent
+                        reSet={reSet}
+                        columns={columns}
+                        title={item.title}
+                        fileName={item.title}
+                        dataSource={dataSource}
+                        plainOptions={plainOptions}
+                        checkBoxChange={this.checkBoxChange}
+                        searchChange={this.searchChangeDebounce}
+                      />
+                      <TableComponent
+                        loading={loading}
+                        columns={columns}
+                        dataSource={dataSource}
+                      />
+                    </div>
+                  </TabPane>
+                ))}
+              </Tabs>
+            </div>
+          </div>
           <div className="plot-content-item2">
+            {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+            {/* 文件上传 */}
             <FileUplaodComponent
               tab={tab}
               error={error}
@@ -138,6 +306,29 @@ export default class VFDB extends Component {
               isFontweight={isFontweight}
               plot_file_path={plot_file_path}
             />
+            {/* 图表调整 */}
+            <AdjustmentContainer tab={tab}>
+              {inputArr.map((item, index) => (
+                <InputAddonComponent
+                  key={item.type}
+                  defaulBool={true}
+                  labelName={item.labelName}
+                  placeholder={item.placeholder}
+                  inputValue={this.state[item.type]}
+                  onChange={e => this.inputFn(e.target.value, item.type)}
+                  inputStyle={{
+                    width: 242
+                  }}
+                  inputAddonStyle={{
+                    marginTop: 20
+                  }}
+                  labelNameStyle={{
+                    ...inputStyle,
+                    marginRight: 25
+                  }}
+                />
+              ))}
+            </AdjustmentContainer>
           </div>
         </div>
       </div>

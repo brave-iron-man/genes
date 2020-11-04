@@ -6,6 +6,76 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18028391",
+      "name": "view_help",
+      "font_class": "view_help",
+      "unicode": "e75d",
+      "unicode_decimal": 59229
+    },
+    {
+      "icon_id": "18012512",
+      "name": "CARD",
+      "font_class": "CARD",
+      "unicode": "e75c",
+      "unicode_decimal": 59228
+    },
+    {
+      "icon_id": "18012436",
+      "name": "InteRadar",
+      "font_class": "InteRadar",
+      "unicode": "e758",
+      "unicode_decimal": 59224
+    },
+    {
+      "icon_id": "18012437",
+      "name": "NR",
+      "font_class": "NR",
+      "unicode": "e759",
+      "unicode_decimal": 59225
+    },
+    {
+      "icon_id": "18012438",
+      "name": "Volcano",
+      "font_class": "Volcano",
+      "unicode": "e75a",
+      "unicode_decimal": 59226
+    },
+    {
+      "icon_id": "18012439",
+      "name": "VFDB",
+      "font_class": "VFDB",
+      "unicode": "e75b",
+      "unicode_decimal": 59227
+    },
+    {
+      "icon_id": "17431045",
+      "name": "cor_pearson",
+      "font_class": "cor_pearson",
+      "unicode": "e754",
+      "unicode_decimal": 59220
+    },
+    {
+      "icon_id": "17431046",
+      "name": "cca",
+      "font_class": "cca",
+      "unicode": "e755",
+      "unicode_decimal": 59221
+    },
+    {
+      "icon_id": "17431047",
+      "name": "triangle_heat map",
+      "font_class": "triangle_heatmap",
+      "unicode": "e756",
+      "unicode_decimal": 59222
+    },
+    {
+      "icon_id": "17431048",
+      "name": "pca",
+      "font_class": "pca1",
+      "unicode": "e757",
+      "unicode_decimal": 59223
+    },
+    {
       "icon_id": "17405478",
       "name": "warning ",
       "font_class": "warning",

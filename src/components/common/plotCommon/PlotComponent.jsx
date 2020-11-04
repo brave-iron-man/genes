@@ -2,11 +2,13 @@ import React, { Component } from "react";
 import { Input, Table, Upload, message, Icon, Tooltip } from "antd";
 import $ from "jquery";
 
+import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
 import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
 
+// 云图汇上传组件
 class FileUplaodComponent extends Component {
   state = {
     fileState: 0,
@@ -278,4 +280,15 @@ class FileUplaodComponent extends Component {
   }
 }
 
-export { FileUplaodComponent };
+// 云图汇标题
+const CloudTitleComponent = props => {
+  return (
+    <section className="cloud-title-component-style">
+      <div className="ct-component-style-txt">{props.title}</div>
+      <div className="ct-component-style-help">
+        <IconFont icon="icon-view_help" style={{ marginRight: 5 }} /> 查看帮助
+      </div>
+    </section>
+  );
+};
+export { FileUplaodComponent, CloudTitleComponent };
