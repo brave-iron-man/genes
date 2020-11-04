@@ -743,7 +743,9 @@ class HeatMapPlot extends Component {
         yaxisState: state.yaxisState,
         submitState: state.submitState,
         project_id: state.project_id,
-        is_group: state.is_group
+        is_group: state.is_group,
+        plot_file_path: state.plot_file_path,
+        plot_file_path2: state.plot_file_path2
       },
       noState: {
         chartOpen: this.chartOpen
