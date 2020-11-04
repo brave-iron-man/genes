@@ -232,13 +232,11 @@ class SpeciesAccumulationCurve extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -451,8 +449,8 @@ class SpeciesAccumulationCurve extends Component {
     handleFetchPostJson(processApi.specaccum_plot, params)
       .then(res => {
         if (res && res.data.code === 2000) {
-          let table = res.data.table.replace(/NaN/g, null);
-          let tableObj = JSON.parse(table);
+          // let table = res.data.table.replace(/NaN/g, null);
+          // let tableObj = JSON.parse(table);
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
             return;
@@ -461,7 +459,7 @@ class SpeciesAccumulationCurve extends Component {
           // let originalResponse = dataReorganization(table_data);
           this.setState(
             {
-              ...tableObj,
+              ...res.data.table,
               ...obj,
               // columns: originalResponse.columns,
               // originalData: originalResponse.data,
@@ -484,7 +482,7 @@ class SpeciesAccumulationCurve extends Component {
               this.highchartsFn();
             }
           );
-          if (!tableObj.arange_data.length) {
+          if (!res.data.table.arange_data.length) {
             message.error("分组或样品数据不满足要求！");
           }
         } else if (res.data.code === 4009) {

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs } from "antd";
+import { Tabs, Collapse, Icon, Tooltip } from "antd";
 
 import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -29,6 +29,7 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 
 const { TabPane } = Tabs;
+const { Panel } = Collapse;
 const tabEl = title => {
   return (
     <span>
@@ -308,26 +309,42 @@ export default class VFDB extends Component {
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
-              {inputArr.map((item, index) => (
-                <InputAddonComponent
-                  key={item.type}
-                  defaulBool={true}
-                  labelName={item.labelName}
-                  placeholder={item.placeholder}
-                  inputValue={this.state[item.type]}
-                  onChange={e => this.inputFn(e.target.value, item.type)}
-                  inputStyle={{
-                    width: 242
-                  }}
-                  inputAddonStyle={{
-                    marginTop: 20
-                  }}
-                  labelNameStyle={{
-                    ...inputStyle,
-                    marginRight: 25
-                  }}
-                />
-              ))}
+              <Collapse
+                className="chart-adjust-collapse-style"
+                expandIcon={({ isActive }) => (
+                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                )}
+              >
+                <Panel
+                  header={
+                    <Tooltip placement="bottomLeft" title="">
+                      <div>参数调整</div>
+                    </Tooltip>
+                  }
+                  key="1"
+                >
+                  {inputArr.map((item, index) => (
+                    <InputAddonComponent
+                      key={item.type}
+                      defaulBool={true}
+                      labelName={item.labelName}
+                      placeholder={item.placeholder}
+                      inputValue={this.state[item.type]}
+                      onChange={e => this.inputFn(e.target.value, item.type)}
+                      inputStyle={{
+                        width: 242
+                      }}
+                      inputAddonStyle={{
+                        marginBottom: index === inputArr.length - 1 ? 0 : 20
+                      }}
+                      labelNameStyle={{
+                        ...inputStyle,
+                        marginRight: 25
+                      }}
+                    />
+                  ))}
+                </Panel>
+              </Collapse>
             </AdjustmentContainer>
           </div>
         </div>
