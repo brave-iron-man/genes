@@ -100,6 +100,7 @@ class RdaAnalysis extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       tab: -1, //图表切换0：图表数据，1：图表调整
@@ -262,37 +263,175 @@ class RdaAnalysis extends Component {
     });
     // 刷新是调用调用原来的数据
     if (storageFn("plot")) {
-      var plot = JSON.parse(storageFn("plot"));
+      const plot = JSON.parse(storageFn("plot"));
+      const selected = this.state.selected;
+      const typeArr = ["hull", "none", "ellipse"];
+      typeArr.forEach((item, index) => {
+        if (item == plot.chartParam.plot_type) {
+          selected[index] = true;
+        } else {
+          selected[index] = false;
+        }
+      });
       this.setState({
+        chartParam: plot.chartParam,
+        themeParam: plot.themeParam,
+        xaxisParam: plot.xaxisParam,
+        yaxisParam: plot.yaxisParam,
+        legendParam: plot.legendParam,
+        parameterParam: plot.parameterParam,
         ...plot.submit,
         ...plot.other,
-        updateState: 2
+        updateState: 2,
+        selected: selected,
+        project_id: plot.project_id
       });
     } else {
       if (this.props.location.state) {
-        console.log(this.props.location.state);
-        // storageFn("tab", 1);
-        // let d = new Date();
-        // let params = {};
-        // this.props.location.state.params.forEach(item => {
-        //   params[item.en_name] = item.value;
-        // });
-        // this.setState(
-        //   {
-        //     ...params,
-        //     project_path:
-        //       this.props.location.state.img + "?random=" + d.toUTCString(),
-        //     tab: 1,
-        //     submitState: 2,
-        //     updateState: 2,
-        //     plot_file_path: this.props.location.state.path,
-        //     isFontweight: true
-        //   },
-        //   () => {
-        //     this.saveArg();
-        //   }
-        // );
-        this.sampleFn(false);
+        storageFn("tab", 1);
+        this.chartOpen = true;
+        let {
+          chartParam,
+          themeParam,
+          xaxisParam,
+          yaxisParam,
+          parameterParam,
+          legendParam
+        } = this.state;
+        let param = {
+          chartParam: chartParam,
+          themeParam: themeParam,
+          xaxisParam: xaxisParam,
+          yaxisParam: yaxisParam,
+          parameterParam: parameterParam,
+          legendParam: legendParam
+        };
+        handleFetchPostJson("/plottool/rda_preview/", {
+          project_id: this.props.location.state.project_id
+        }).then(res => {
+          if (res.data.code === 2000) {
+            let resource = res.data;
+            let plot_file_path = resource.data_file.path,
+              plot_file_path2 = resource.factor_file.path,
+              plot_file_path3 = resource.group_file.path;
+            let table = dataReorganization(resource.data_file.show_data),
+              table2 = dataReorganization(resource.factor_file.show_data),
+              table3 = dataReorganization(resource.group_file.show_data);
+            let project_path = resource.plot_data.png.preview;
+
+            const download_obj = { png: "", pdf: "" };
+            download_obj["pdf"] = resource.plot_data.pdf.down_url;
+            download_obj["png"] = resource.plot_data.png.down_url;
+            for (let key in resource.param_data) {
+              let value = resource.param_data[key];
+              if (key == "color_tip" || key == "color" || key == "plot_type") {
+                param["chartParam"][key] = value;
+              }
+              if (
+                key == "stand_species" ||
+                key == "scale_scores" ||
+                key == "show_species" ||
+                key == "show_factor" ||
+                key == "num_species" ||
+                key == "sort_species" ||
+                key == "show_label" ||
+                key == "confidence_ellipse" ||
+                key == "select_group" ||
+                key == "select_factor"
+              ) {
+                param["parameterParam"][key] = value;
+              }
+              if (key.split("_")[0] == "main") {
+                param["themeParam"][key] = value;
+              }
+              if (key.split("_")[0] == "x") {
+                param["xaxisParam"][key] = value;
+              }
+              if (key.split("_")[0] == "y") {
+                param["yaxisParam"][key] = value;
+              }
+              if (key.split("_")[0] == "legend") {
+                param["legendParam"][key] = value;
+              }
+            }
+
+            const checkedList = resource.param_data.select_factor.split(","),
+              checkedList2 = resource.param_data.select_group.split(",");
+
+            const first_factor = [...resource.factor_file.show_data[0]];
+            first_factor.shift();
+
+            let second_group = [],
+              backup_group = [];
+            table3.data.forEach(item => {
+              backup_group.push(item.Group);
+            });
+            second_group = [...new Set(backup_group)];
+
+            let indeterminate2, checkAll2, indeterminate, checkAll;
+            if (checkedList.length < first_factor.length) {
+              indeterminate = true;
+              checkAll = false;
+            } else {
+              indeterminate = false;
+              checkAll = true;
+            }
+            if (checkedList2.length < second_group.length) {
+              indeterminate2 = true;
+              checkAll2 = false;
+            } else {
+              indeterminate2 = false;
+              checkAll2 = true;
+            }
+
+            const selected = this.state.selected;
+            const typeArr = ["hull", "none", "ellipse"];
+            typeArr.forEach((item, index) => {
+              if (item == resource.param_data.plot_type) {
+                selected[index] = true;
+              } else {
+                selected[index] = false;
+              }
+            });
+
+            this.setState(
+              {
+                ...param,
+                isFontweight: true,
+                isFontweight2: true,
+                isFontweight3: true,
+                checkAll: checkAll,
+                checkAll2: checkAll2,
+                indeterminate: indeterminate,
+                indeterminate2: indeterminate2,
+                plainOptions: first_factor,
+                plainOptions2: second_group,
+                checkedList: checkedList,
+                checkedList2: checkedList2,
+                plot_file_path: plot_file_path,
+                plot_file_path2: plot_file_path2,
+                plot_file_path3: plot_file_path3,
+                data: table.data,
+                columns: table.columns,
+                data2: table2.data,
+                columns2: table2.columns,
+                data3: table3.data,
+                columns3: table3.columns,
+                project_path: project_path,
+
+                selected: selected,
+                download_obj: download_obj,
+                submitState: 2,
+                updateState: 2,
+                tab: 1,
+                project_id: this.props.location.state.project_id
+              },
+              () => {
+                this.saveArg();
+              }
+            );
+          }
+        });
       } else {
         this.sampleFn(false);
       }
@@ -300,42 +439,116 @@ class RdaAnalysis extends Component {
   }
 
   componentDidUpdate() {
-    // if (this.state.cloudFile && this.props.args.path) {
-    //   this.setState(
-    //     {
-    //       cloudFile: false
-    //     },
-    //     () => {
-    //       handleFetchPostJson(api.select_pdata, {
-    //         select_path: this.props.args.path
-    //       }).then(res => {
-    //         if (res.data.code === 2000) {
-    //           var data = columnsData(res.data);
-    //           this.setState(
-    //             {
-    //               plot_file_path: res.data.data_path,
-    //               isFontweight: true,
-    //               columns: data.columns,
-    //               data: data.data,
-    //               error: "文件上传成功",
-    //               submitState: 0,
-    //               uploadState: true
-    //             },
-    //             () => {
-    //               this.state.timer = setTimeout(() => {
-    //                 this.setState({
-    //                   uploadState: false,
-    //                   error: ""
-    //                 });
-    //               }, 3000);
-    //             }
-    //           );
-    //         }
-    //       });
-    //     }
-    //   );
-    // }
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false,
+          submitState: 0,
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.getShowTable(this.props.args.path, "data_file");
+        }
+      );
+    }
+
+    if (this.state.cloudFile2 && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile2: false,
+          submitState: 0,
+          plot_file_path2: this.props.args.path
+        },
+        () => {
+          this.getShowTable(this.props.args.path, "factor_file");
+        }
+      );
+    }
+
+    if (this.state.cloudFile3 && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile3: false,
+          submitState: 0,
+          plot_file_path3: this.props.args.path
+        },
+        () => {
+          this.getShowTable(this.props.args.path, "group_file");
+        }
+      );
+    }
   }
+
+  getShowTable = (path, tips) => {
+    handleFetchPostJson("plot/show_file/", { path: path }).then(res => {
+      if (res.data.code === 2000) {
+        if (tips === "data_file") {
+          let data1 = dataReorganization(
+            res.data.show_data.length > 51
+              ? res.data.show_data.slice(0, 51)
+              : res.data.show_data
+          );
+          this.setState(
+            {
+              data: data1.data,
+              columns: data1.columns,
+              error: "文件上传成功",
+              uploadState: true,
+              isFontweight: true
+            },
+            () => {
+              this.state.timer = setTimeout(() => {
+                this.setState({
+                  uploadState: false,
+                  error: ""
+                });
+              }, 3000);
+            }
+          );
+        } else if (tips == "factor_file") {
+          let data2 = dataReorganization(res.data.show_data);
+          this.setState(
+            {
+              data2: data2.data,
+              columns2: data2.columns,
+              error2: "文件上传成功",
+              uploadState2: true,
+              isFontweight2: true
+            },
+            () => {
+              this.state.timer = setTimeout(() => {
+                this.setState({
+                  uploadState2: false,
+                  error2: ""
+                });
+              }, 3000);
+            }
+          );
+        } else {
+          let data3 = dataReorganization(res.data.show_data);
+          this.setState(
+            {
+              data3: data3.data,
+              columns3: data3.columns,
+              error3: "文件上传成功",
+              uploadState3: true,
+              isFontweight3: true
+            },
+            () => {
+              this.state.timer = setTimeout(() => {
+                this.setState({
+                  uploadState3: false,
+                  error3: ""
+                });
+              }, 3000);
+            }
+          );
+        }
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   componentWillUnmount() {
     removeColPickMethod();
@@ -766,10 +979,32 @@ class RdaAnalysis extends Component {
       yaxisState,
       legendState,
       submitState,
-      project_path
+      project_path,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      parameterParam,
+      plot_file_path,
+      plot_file_path2,
+      plot_file_path3,
+      project_id
     } = this.state;
+
     var plotparams = {
-      submit: this.paramsFn(),
+      submit: {
+        plot_file_path: plot_file_path,
+        plot_file_path2: plot_file_path2,
+        plot_file_path3: plot_file_path3
+      },
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      legendParam: legendParam,
+      parameterParam: parameterParam,
+      project_id: project_id,
       other: {
         data: data,
         columns: columns,
@@ -818,22 +1053,19 @@ class RdaAnalysis extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "" },
-            random = new Date();
+          const download_obj = { png: "", pdf: "" };
           download_obj["pdf"] = res.data.plot_data.pdf.down_url;
           download_obj["png"] = res.data.plot_data.png.down_url;
           storageFn("tab", 1);
           this.setState(
             {
-              project_path:
-                res.data.plot_data.png.preview +
-                "?random=" +
-                random.toUTCString(),
+              project_path: res.data.plot_data.png.preview,
               tab: 1,
               submitState: 2,
               updateState: 2,
               submitTxt: "提交绘图",
-              download_obj: download_obj
+              download_obj: download_obj,
+              project_id: res.data.project_id
             },
             () => {
               this.saveArg();
@@ -851,39 +1083,58 @@ class RdaAnalysis extends Component {
   };
 
   // 更新视图
-  updateImg = type => {
-    // if (!this.state.updateState) return false;
-    // this.setState({
-    //   updateState: 1,
-    //   updateTxt: "更新中..."
-    // });
-    // var params = Object.assign(
-    //   { project_path: this.state.project_path },
-    //   this.paramsFn()
-    // );
-    // handleFetchPostJson(api.updateflower, params)
-    //   .then(res => {
-    //     if (res.data.code === 2000) {
-    //       var d = new Date();
-    //       this.setState(
-    //         {
-    //           updateState: 2,
-    //           updateTxt: "更新绘图",
-    //           project_path:
-    //             res.data.output_filepath + "?random=" + d.toUTCString()
-    //         },
-    //         () => {
-    //           this.saveArg();
-    //         }
-    //       );
-    //     } else {
-    //       this.setState({
-    //         updateState: 2,
-    //         updateTxt: "更新绘图"
-    //       });
-    //     }
-    //   })
-    //   .catch(err => {});
+  updateImg = () => {
+    const {
+      project_id,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      parameterParam
+    } = this.state;
+    if (!this.state.updateState) {
+      return false;
+    }
+    this.setState({
+      updateState: 1,
+      updateTxt: "更新中..."
+    });
+    const plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      parameterParam
+    );
+    const params = {};
+    params["project_id"] = project_id;
+    params["plot_param"] = plot_param;
+    handleFetchPostJson("/plottool/rda_update/", params).then(res => {
+      this.setState({
+        updateState: 2,
+        updateTxt: "更新绘图"
+      });
+      if (res.data.code === 2000) {
+        message.success("更新成功");
+        const download_obj = { png: "", pdf: "" };
+        download_obj["pdf"] = res.data.plot_data.pdf.down_url;
+        download_obj["png"] = res.data.plot_data.png.down_url;
+        this.setState(
+          {
+            project_path: res.data.plot_data.png.preview,
+            download_obj: download_obj
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.success("更新失败");
+      }
+    });
   };
 
   downloadButton = value => {
@@ -942,6 +1193,7 @@ class RdaAnalysis extends Component {
       legendParam,
       parameterParam
     } = this.state;
+    const random = new Date();
     // 本地文件上传
     const uploadProps = {
       showUploadList: false,
@@ -1210,7 +1462,10 @@ class RdaAnalysis extends Component {
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">
-                <Zmage className="zmage-container" src={project_path} />
+                <Zmage
+                  className="zmage-container"
+                  src={project_path + "?random=" + random.toUTCString()}
+                />
               </div>
 
               <div className="menu-down-container menu-down-container-other">

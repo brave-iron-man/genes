@@ -33,7 +33,8 @@ import {
   ChartSet,
   ThemeSet,
   XaxisSet,
-  YaxisSet
+  YaxisSet,
+  ParameterSet
 } from "../common/plotCommon/SetComponent";
 import {
   heatMapcoloArr,
@@ -117,6 +118,7 @@ class CorrelationPlot extends Component {
       themeState: false, //主标题设置
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
+      parameterState: false,
       chartParam: {
         color_name: "first_color",
         group_color: "first_color",
@@ -129,6 +131,12 @@ class CorrelationPlot extends Component {
         clustering: "cols_rows", //cols_rows,cols,rows,none
         latin_italics: true,
         text_color: "#000000"
+      },
+      parameterParam: {
+        cor_method: "pearson",
+        cluster_method: "complete",
+        cluster_distance: "euclidean",
+        scale: "none"
       },
       themeParam: {
         main_title: "",
@@ -798,11 +806,22 @@ class CorrelationPlot extends Component {
           yaxisState: this.state.yaxisState ? false : true
         }));
         break;
+      case "parameter":
+        this.setState(() => ({
+          parameterState: this.state.parameterState ? false : true
+        }));
+        break;
     }
   };
 
   formValueChange = (value, name, param, types) => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      parameterParam
+    } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       if (name == "show_name") {
@@ -815,6 +834,8 @@ class CorrelationPlot extends Component {
       } else {
         this.drawChart();
       }
+    } else if (param == "parameterParam") {
+      parameterParam[name] = value;
     } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
@@ -910,6 +931,12 @@ class CorrelationPlot extends Component {
         this.updateFn();
       }
     );
+  };
+
+  radioChangeOther = (e, name) => {
+    const { parameterParam } = this.state;
+    parameterParam[name] = e.target.value;
+    this.setState({ parameterParam: parameterParam });
   };
 
   radioChange = (e, name) => {
@@ -2146,7 +2173,8 @@ class CorrelationPlot extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      parameterParam
     } = this.state;
 
     const downMenu = (
@@ -2592,6 +2620,101 @@ class CorrelationPlot extends Component {
                       >
                         <Radio value={true}>是</Radio>
                         <Radio value={false}>否</Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+                </ItemListContainer>
+
+                {/*参数调整 */}
+                <ParameterSet
+                  parameterState={this.state.parameterState}
+                  diagramFn={this.diagramFn}
+                />
+                <ItemListContainer tips={this.state.parameterState}>
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1">相关性算法</div>
+                    <Select
+                      value={parameterParam.cor_method}
+                      className="chart-color-select"
+                      style={{ width: "225px" }}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "cor_method",
+                          "parameterParam"
+                        )
+                      }
+                    >
+                      <Option value="pearson">pearson</Option>
+                      <Option value="kendall">kendall</Option>
+                      <Option value="spearman">spearman</Option>
+                    </Select>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-color-item1"
+                      style={{ width: "70px" }}
+                    >
+                      聚类方式
+                    </div>
+                    <Select
+                      value={parameterParam.cluster_method}
+                      className="chart-color-select"
+                      style={{ width: "225px" }}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "cluster_method",
+                          "parameterParam"
+                        )
+                      }
+                    >
+                      <Option value="none">none</Option>
+                      <Option value="single">single</Option>
+                      <Option value="complete">complete</Option>
+                      <Option value="average">average</Option>
+                    </Select>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-color-item1"
+                      style={{ width: "70px" }}
+                    >
+                      距离算法
+                    </div>
+                    <Select
+                      value={parameterParam.cluster_distance}
+                      className="chart-color-select"
+                      style={{ width: "225px" }}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "cluster_distance",
+                          "parameterParam"
+                        )
+                      }
+                    >
+                      <Option value="euclidean">euclidean</Option>
+                      <Option value="manhattan">manhattan</Option>
+                    </Select>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-style-item1"
+                      style={{ width: "70px" }}
+                    >
+                      数据处理
+                    </div>
+                    <div className="chart-style-item2">
+                      <Radio.Group
+                        onChange={e => this.radioChangeOther(e, "scale")}
+                        value={parameterParam.scale}
+                      >
+                        <Radio value="none">none</Radio>
+                        <Radio value="log10">log10</Radio>
                       </Radio.Group>
                     </div>
                   </div>
