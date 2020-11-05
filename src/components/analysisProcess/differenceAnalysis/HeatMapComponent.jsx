@@ -461,7 +461,8 @@ class HeatMapComponent extends Component {
     this.setState(
       {
         chartSet: chartSet,
-        groupHeight: value ? 20 : -2
+        groupHeight: value ? 20 : -2,
+        disabled: value ? false : true
       },
       () => {
         this.createHeatMap();
@@ -1800,9 +1801,14 @@ class HeatMapComponent extends Component {
           let group_max_length = d3.max(data.groupArr, d => {
             return d.group.length;
           });
+          let chartSet = this.state.chartSet;
+          chartSet["isGroup"] = data.groupArr.length == 0 ? false : true;
           this.state.margin.bottom = max_x_length * 10 + 20;
           this.setState(
             {
+              checkDisabled: data.groupArr.length == 0 ? true : false,
+              disabled: data.groupArr.length == 0 ? true : false,
+              chartSet: chartSet,
               yLines: data.yLabel,
               xLines: data.xLabel,
               renameArr: data.xLabel,
@@ -2297,10 +2303,18 @@ class HeatMapComponent extends Component {
                               )
                             }
                           />
+                          <CheckboxComponent
+                            labelName="样品分组"
+                            checkboxName="显示样品分组"
+                            checked={chartSet.isGroup}
+                            checkboxChartChange={this.checkboxChartChangeGroup}
+                            disabled={this.state.checkDisabled}
+                          />
 
                           <SelectIconColumnComponent
                             value={chartSet.column_color_name}
                             labelName="分组颜色"
+                            disabled={this.state.disabled}
                             selectChartChange={value =>
                               this.selectChartChange(
                                 value,
@@ -2315,13 +2329,6 @@ class HeatMapComponent extends Component {
                             checkboxName="添加网络线"
                             checked={chartSet.add_grid}
                             checkboxChartChange={this.checkboxChartChange}
-                          />
-
-                          <CheckboxComponent
-                            labelName="样品分组"
-                            checkboxName="显示样品分组"
-                            checked={chartSet.isGroup}
-                            checkboxChartChange={this.checkboxChartChangeGroup}
                           />
 
                           <div className="form-details">

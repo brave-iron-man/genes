@@ -104,12 +104,9 @@ class RdaAnalysis extends Component {
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       tab: -1, //图表切换0：图表数据，1：图表调整
-      fileIndex: -1, //下载文件类型
       submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
       updateState: 0, //更新视图0：禁止更新，1：更新中,2：更新
       project_path: "", //图片路径
-
-      downloadState: false, //隐藏下载下拉
 
       cloudFile: false,
       error: "", //文件上传错误
@@ -252,7 +249,9 @@ class RdaAnalysis extends Component {
       checkAll2: true,
 
       plainOptions: [],
-      plainOptions2: []
+      plainOptions2: [],
+
+      is_show_species: false
     };
   }
 
@@ -262,8 +261,8 @@ class RdaAnalysis extends Component {
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
     // 刷新是调用调用原来的数据
-    if (storageFn("plot")) {
-      const plot = JSON.parse(storageFn("plot"));
+    if (storageFn("RdaPlot")) {
+      const plot = JSON.parse(storageFn("RdaPlot"));
       const selected = this.state.selected;
       const typeArr = ["hull", "none", "ellipse"];
       typeArr.forEach((item, index) => {
@@ -284,7 +283,8 @@ class RdaAnalysis extends Component {
         ...plot.other,
         updateState: 2,
         selected: selected,
-        project_id: plot.project_id
+        project_id: plot.project_id,
+        is_show_species: plot.parameterParam.show_species
       });
     } else {
       if (this.props.location.state) {
@@ -397,6 +397,7 @@ class RdaAnalysis extends Component {
             this.setState(
               {
                 ...param,
+                is_show_species: resource.param_data.show_species,
                 isFontweight: true,
                 isFontweight2: true,
                 isFontweight3: true,
@@ -553,7 +554,7 @@ class RdaAnalysis extends Component {
   componentWillUnmount() {
     removeColPickMethod();
     storageDel("tab");
-    storageDel("plot");
+    storageDel("RdaPlot");
     clearTimeout(this.state.timer);
   }
 
@@ -612,7 +613,8 @@ class RdaAnalysis extends Component {
           checkedList2: [...new Set(second_group)],
           plainOptions2: [...new Set(second_group)],
 
-          parameterParam: parameterParam
+          parameterParam: parameterParam,
+          is_show_species: parameterParam.show_species
         });
       } else {
         this.setState({
@@ -795,8 +797,13 @@ class RdaAnalysis extends Component {
   radioChange = (e, name) => {
     const parameterParam = this.state.parameterParam;
     parameterParam[name] = e.target.value;
+    let is_show_species;
+    if (name == "show_species") {
+      is_show_species = e.target.value;
+    }
     this.setState({
-      parameterParam: parameterParam
+      parameterParam: parameterParam,
+      is_show_species: is_show_species
     });
   };
 
@@ -1024,7 +1031,7 @@ class RdaAnalysis extends Component {
         project_path: project_path
       }
     };
-    storageFn("plot", JSON.stringify(plotparams));
+    storageFn("RdaPlot", JSON.stringify(plotparams));
   };
 
   //提交绘图
@@ -1669,30 +1676,6 @@ class RdaAnalysis extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
-                      排序方法
-                    </div>
-                    <Select
-                      value={parameterParam.sort_species}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "sort_species",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      <Option value="goodness">goodness</Option>
-                      <Option value="abundance">abundance</Option>
-                    </Select>
-                  </div>
-
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div
                       className="chart-style-item1"
@@ -1747,6 +1730,31 @@ class RdaAnalysis extends Component {
                     </div>
                   </div>
 
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-color-item1"
+                      style={{ width: "70px" }}
+                    >
+                      排序方法
+                    </div>
+                    <Select
+                      value={parameterParam.sort_species}
+                      className="chart-color-select"
+                      style={{ width: "225px" }}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "sort_species",
+                          "parameterParam"
+                        )
+                      }
+                      disabled={!this.state.is_show_species}
+                    >
+                      <Option value="goodness">goodness</Option>
+                      <Option value="abundance">abundance</Option>
+                    </Select>
+                  </div>
+
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div
                       className="chart-style-item1"
@@ -1766,6 +1774,7 @@ class RdaAnalysis extends Component {
                       placeholder="默认10，取值范围≥1 的整数"
                       className="chart-color-select"
                       style={{ width: "225px", background: "#f5f5f5" }}
+                      disabled={!this.state.is_show_species}
                     />
                   </div>
 

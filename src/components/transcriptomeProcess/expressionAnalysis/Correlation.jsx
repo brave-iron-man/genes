@@ -222,7 +222,8 @@ class Correlation extends Component {
       this.setState(
         {
           chartSet: chartSet,
-          groupHeight: value ? 20 : -2
+          groupHeight: value ? 20 : -2,
+          disabled: chartSet.show_group == "1" ? false : true
         },
         () => {
           if (name === "type" || name === "show_group") {
@@ -560,9 +561,7 @@ class Correlation extends Component {
     */
     const colors = heatMapColor[chartSet.color_name];
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -589,11 +588,9 @@ class Correlation extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSize + 5 + toRight},${i *
-          gridSize +
-          gridSize / 2 +
-          toBottom +
-          5})`;
+        return `translate(${xLines.length * gridSize + 5 + toRight},${
+          i * gridSize + gridSize / 2 + toBottom + 5
+        })`;
       })
       .attr("text-anchor", "start")
       .attr("fill", yAxisSet.y_text_color)
@@ -630,10 +627,9 @@ class Correlation extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize +
-          5 +
-          gridSize / 2 +
-          toRight},${yLines.length * gridSize + 6 + toBottom})rotate(-90)`;
+        return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
+          yLines.length * gridSize + 6 + toBottom
+        })rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", xAxisSet.x_text_color)
@@ -667,10 +663,7 @@ class Correlation extends Component {
       data_tip_backup.push(item.toFixed(2));
     });
 
-    const colorScale = d3
-      .scaleLinear()
-      .domain(data_tip_backup)
-      .range(colors);
+    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
 
     heatMapData.sort((a, b) => {
       return a.value - b.value;
@@ -712,17 +705,17 @@ class Correlation extends Component {
             .style(
               "left",
               (xLines.indexOf(hour) + 1) * gridSize +
-              toRight +
-              margin.left +
-              offsetX +
-              "px"
+                toRight +
+                margin.left +
+                offsetX +
+                "px"
             )
             .style(
               "top",
               (yLines.indexOf(day) + 1) * gridSize +
-              toBottom +
-              margin.top +
-              "px"
+                toBottom +
+                margin.top +
+                "px"
             );
           d3.select(".data-tips").text(day);
           d3.select(".hour-tips").text(
@@ -791,17 +784,17 @@ class Correlation extends Component {
           "x",
           Number.parseInt(
             xLines.indexOf(heatMapData[i].hour) * gridSize +
-            toRight +
-            gridSize / 2
+              toRight +
+              gridSize / 2
           )
         )
         .attr(
           "y",
           Number.parseInt(
             yLines.indexOf(heatMapData[i].day) * gridSize +
-            toBottom +
-            gridSize / 2 +
-            5
+              toBottom +
+              gridSize / 2 +
+              5
           )
         )
         .text(heatMapData[i].value.toFixed(4))
@@ -906,11 +899,13 @@ class Correlation extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
-        gridSize * xLines.length +
-        toRight +
-        this.state.max_length * 10 +
-        20},${margin.top + toBottom})`
+        `translate(${
+          margin.left +
+          gridSize * xLines.length +
+          toRight +
+          this.state.max_length * 10 +
+          20
+        },${margin.top + toBottom})`
       );
 
     legend_container
@@ -1029,12 +1024,14 @@ class Correlation extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
-        gridSize * xLines.length +
-        toRight +
-        50 +
-        this.state.max_length * 10 +
-        20},${margin.top + toBottom})`
+        `translate(${
+          margin.left +
+          gridSize * xLines.length +
+          toRight +
+          50 +
+          this.state.max_length * 10 +
+          20
+        },${margin.top + toBottom})`
       )
       .style("display", chartSet.show_group === "1" ? "block" : "none");
 
@@ -1092,9 +1089,9 @@ class Correlation extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-        toRight +
-        margin.left} 25)`
+        `translate(${
+          (width - margin.left - margin.right) / 2 + toRight + margin.left
+        } 25)`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -1109,9 +1106,9 @@ class Correlation extends Component {
       .attr("class", "xaxis-title")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-        margin.left +
-        toRight} ${height + toBottom - 40})`
+        `translate(${
+          (width - margin.left - margin.right) / 2 + margin.left + toRight
+        } ${height + toBottom - 40})`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -1126,9 +1123,9 @@ class Correlation extends Component {
       .attr("class", "yaxis-title")
       .attr(
         "transform",
-        `translate(${10} ${(height - margin.top - margin.bottom) / 2 +
-        margin.top +
-        toBottom}) rotate(-90)`
+        `translate(${10} ${
+          (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
+        }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
@@ -1238,7 +1235,7 @@ class Correlation extends Component {
             let childrenArr = item.children;
             item["x"] =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
-              2 +
+                2 +
               childrenArr[0]["x"];
           }
         }
@@ -1368,7 +1365,7 @@ class Correlation extends Component {
             let childrenArr = item.children;
             item["x"] =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
-              2 +
+                2 +
               childrenArr[0]["x"];
           }
         }
@@ -1596,11 +1593,13 @@ class Correlation extends Component {
       t = obj.target,
       treeDepth_num = this.state.treeDepth_num;
     if (t.isChildren) {
-      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${s.y +
-        treeDepth_num},${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${
+        s.y + treeDepth_num
+      },${t.x}L${t.y},${t.x}`;
     } else {
-      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${s.y +
-        (t.y - s.y) / 2},${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${
+        s.y + (t.y - s.y) / 2
+      },${t.x}L${t.y},${t.x}`;
     }
   };
 
@@ -1611,11 +1610,13 @@ class Correlation extends Component {
       treeDepth_num = this.state.treeDepth_num;
 
     if (t.isChildren) {
-      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${s.y +
-        treeDepth_num}L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${
+        s.y + treeDepth_num
+      }L${t.x},${t.y}`;
     } else {
-      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${s.y +
-        (t.y - s.y) / 2}L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${
+        s.y + (t.y - s.y) / 2
+      }L${t.x},${t.y}`;
     }
   };
 
@@ -1698,11 +1699,11 @@ class Correlation extends Component {
     let obj = params.cor_method
       ? {}
       : {
-        cor_method: "pearson",
-        cluster_method: "complete",
-        cluster_distance: "euclidean",
-        scale: "none"
-      };
+          cor_method: "pearson",
+          cluster_method: "complete",
+          cluster_distance: "euclidean",
+          scale: "none"
+        };
     this.setState({
       ...obj,
       ...other,
@@ -1857,6 +1858,8 @@ class Correlation extends Component {
 
         this.setState(
           {
+            checkDisabled: dataJson.group.length == 0 ? true : false,
+            disabled: dataJson.group.length == 0 ? true : false,
             yLines: data.yLabel,
             xLines: data.xLabel,
             heatMapData: data.heatMapData,
@@ -2160,13 +2163,13 @@ class Correlation extends Component {
                       <Icon type="loading" /> 运行中
                     </div>
                   ) : (
-                      <div
-                        className="form-content-button"
-                        onClick={this.submitClick}
-                      >
-                        运行
-                      </div>
-                    )}
+                    <div
+                      className="form-content-button"
+                      onClick={this.submitClick}
+                    >
+                      运行
+                    </div>
+                  )}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -2197,17 +2200,7 @@ class Correlation extends Component {
                               )
                             }
                           />
-                          <SelectIconColumnComponent
-                            value={chartSet.group_color}
-                            labelName="分组颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "group_color"
-                              )
-                            }
-                          />
+
                           <ColpickComponent
                             bg_color={chartSet.text_color}
                             color_button={"color-button-chartSet"}
@@ -2248,11 +2241,25 @@ class Correlation extends Component {
                                 checked={
                                   chartSet.show_group === "1" ? true : false
                                 }
+                                disabled={this.state.checkDisabled}
                               >
                                 显示分组
                               </Checkbox>
                             </div>
                           </div>
+
+                          <SelectIconColumnComponent
+                            value={chartSet.group_color}
+                            labelName="分组颜色"
+                            disabled={this.state.disabled}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "group_color"
+                              )
+                            }
+                          />
 
                           <SelectComponent
                             labelName="聚类方式"
