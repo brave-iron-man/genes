@@ -21,7 +21,8 @@ import {
 import {
   TooltipComponent,
   CloudTitleComponent,
-  FileUplaodComponent
+  FileUplaodComponent,
+  CloudUpdateComponent
 } from "./../common/plotCommon/PlotComponent";
 import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
 import {
@@ -76,6 +77,7 @@ export default class VFDB extends Component {
     fileState: 0,
     select: false,
     submitState: 0,
+    updateState: 2,
     downloadUrl: "",
     cloudFile: false,
     plot_file_path: "",
@@ -83,6 +85,7 @@ export default class VFDB extends Component {
     uploadState: false,
     isFontweight: false,
     submitTxt: "提交分析",
+    updateTxt: "更新绘图",
 
     columns: [],
     reSet: false,
@@ -239,9 +242,11 @@ export default class VFDB extends Component {
       textarea,
       fileState,
       submitTxt,
+      updateTxt,
       downloadUrl,
       uploadState,
       submitState,
+      updateState,
       isFontweight,
       plot_file_path,
 
@@ -343,6 +348,12 @@ export default class VFDB extends Component {
                 </Panel>
               </Collapse>
             </AdjustmentContainer>
+            {!!tab && (
+              <CloudUpdateComponent
+                updateTxt={updateTxt}
+                updateState={updateState}
+              />
+            )}
           </div>
         </div>
       </div>
