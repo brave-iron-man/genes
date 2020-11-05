@@ -52,6 +52,7 @@ const columns = [
 // 成功失败状态
 const status = {
   failed: <span className="fail-color">失败</span>,
+  ongoing: <span className="ongoing">进行中</span>,
   successed: "完成"
 };
 export default class DrawProject extends Component {

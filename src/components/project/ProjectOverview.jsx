@@ -155,6 +155,7 @@ const Process = props => {
             let state = val.plot_project_state
               ? val.plot_project_state
               : val.analysis_project_state;
+
             let result = judgeProcess(props.type, state);
             return (
               <li

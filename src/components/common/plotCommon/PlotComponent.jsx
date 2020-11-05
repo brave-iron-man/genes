@@ -1,5 +1,14 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message, Icon, Tooltip } from "antd";
+import {
+  Menu,
+  Icon,
+  Input,
+  Table,
+  Upload,
+  message,
+  Tooltip,
+  Dropdown
+} from "antd";
 import $ from "jquery";
 
 import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
@@ -77,6 +86,7 @@ class FileUplaodComponent extends Component {
     const {
       tab,
       error,
+      accept,
       fileTab,
       columns,
       textarea,
@@ -87,19 +97,62 @@ class FileUplaodComponent extends Component {
       tooltipTxt,
       submitHide,
       dataSource,
-      uploadProps,
       downloadUrl,
       submitState,
       uploadState,
       uploadTitle,
+      customUpload,
       isFontweight,
       textareaHide,
+      acceptTypeArr,
       uploadSubtitle,
       plot_file_path,
       tooltipVisible,
       uploadTitleHide,
       dataSourceTitle
     } = this.props;
+    const uploadProps = {
+      showUploadList: false,
+      accept: accept || ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) || [
+          ".txt",
+          ".tsv",
+          ".csv"
+        ];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          message.error("文件格式不正确！");
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          message.warning("文件最大不超过2M！");
+          return false;
+        }
+      },
+      onError(err) {
+        message.error("文件上传失败");
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage)
+          .then(res => {
+            if (res.data.code === 2000) {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                this.customUpload();
+              } else {
+                message.error("存储空间已达上限！");
+              }
+            }
+          })
+          .catch(err => {
+            message.error(err);
+          });
+      }
+    };
     return (
       <div className={`file-upload-component-style ${tab ? " hide" : ""}`}>
         <div
@@ -457,11 +510,12 @@ class PureFileUploadComponent extends Component {
       error,
       fileTab,
       txtFormat,
-      uploadProps,
+      // uploadProps,
       downloadUrl,
       uploadState,
       uploadTitle,
       isFontweight,
+      customUpload,
       uploadSubtitle,
       plot_file_path,
       uploadTitleHide,
@@ -657,8 +711,40 @@ const CloudUpdateComponent = props => {
   );
 };
 
+// 云图汇下载按钮组件
+const DownloadMenuComponent = props => {
+  const { downloadArr, downloadClass, downloadButton } = props;
+  const downMenu = (
+    <Menu>
+      {downloadArr.map((item, index) => (
+        <Menu.Item key={item.type}>
+          <a onClick={() => downloadButton(item.type)}>{item.txt}</a>
+        </Menu.Item>
+      ))}
+    </Menu>
+  );
+  return (
+    <div
+      className={`download-menu-component-style ${
+        downloadClass ? downloadClass : ""
+      }`}
+    >
+      <Dropdown overlay={downMenu} placement="bottomCenter">
+        <Icon
+          type="menu"
+          style={{
+            fontSize: "20px",
+            cursor: "pointer"
+          }}
+        />
+      </Dropdown>
+    </div>
+  );
+};
+
 export {
   PureFileUploadComponent,
+  DownloadMenuComponent,
   CloudUpdateComponent,
   TableSubmitComponent,
   FileUplaodComponent,
