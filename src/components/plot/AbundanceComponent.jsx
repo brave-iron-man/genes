@@ -100,9 +100,7 @@ class AbundanceComponent extends Component {
       }
     };
     this.Highcharts = null;
-    this.documentReady = false;
     this.chartOpen = false;
-    this.ready = true;
   }
 
   componentDidMount() {
@@ -130,23 +128,6 @@ class AbundanceComponent extends Component {
         this.sampleFn();
       }
     }
-
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0
-      ) {
-        if (this.documentReady) {
-          this.setState({
-            select: false
-          });
-        }
-      }
-    });
   }
 
   componentDidUpdate() {
@@ -167,7 +148,6 @@ class AbundanceComponent extends Component {
     storageDel("tab");
     storageDel("AbundancePlot");
     clearTimeout(timer);
-    this.documentReady = false;
   }
 
   sampleFn = index => {
@@ -216,29 +196,27 @@ class AbundanceComponent extends Component {
       formData.append("localfile", file.file.originFileObj);
       handleFetchPostJson("plot/iabun_local/", formData).then(res => {
         if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            this.setState(
-              {
-                submitState: 0,
-                dataSource: data.data,
-                uploadState: true,
-                columns: data.columns,
-                plot_file_path: res.data.local_filepath,
-                isFontweight: true,
-                abundanceData: res.data.plot_data,
-                error: "文件上传成功"
-              },
-              () => {
-                timer = setTimeout(() => {
-                  this.setState({
-                    error: "",
-                    uploadState: false
-                  });
-                }, 3000);
-              }
-            );
-          }
+          var data = columnsData(res.data);
+          this.setState(
+            {
+              submitState: 0,
+              dataSource: data.data,
+              uploadState: true,
+              columns: data.columns,
+              plot_file_path: res.data.local_filepath,
+              isFontweight: true,
+              abundanceData: res.data.plot_data,
+              error: "文件上传成功"
+            },
+            () => {
+              timer = setTimeout(() => {
+                this.setState({
+                  error: "",
+                  uploadState: false
+                });
+              }, 3000);
+            }
+          );
         } else {
           this.setState({
             error:
@@ -650,72 +628,70 @@ class AbundanceComponent extends Component {
     handleFetchPostJson("plot/iabun_yun/", { yun_data_path: path }).then(
       res => {
         if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            let params = type
-              ? {
-                  tab: 1,
-                  project_id: "",
-                  submitState: 1,
-                  plotTitle: "丰度等级曲线",
-                  abundanceData: res.data.plot_data
-                }
-              : {
-                  submitState: 0
-                };
-            let param = {
-              chartParam: this.state.chartParam,
-              themeParam: this.state.themeParam,
-              xaxisParam: this.state.xaxisParam,
-              yaxisParam: this.state.yaxisParam
-            };
-            type &&
-              this.props.location.state &&
-              this.props.location.state.params.forEach(item => {
-                if (item.en_name == "color" || item.en_name == "style") {
-                  param["chartParam"][item.en_name] = item.value;
-                }
-                if (
-                  item.en_name == "maintitle" ||
-                  item.en_name.split("_")[0] == "maintitle"
-                ) {
-                  param["themeParam"][item.en_name] = item.value;
-                }
-                if (item.en_name.split("_")[0] == "x") {
-                  param["xaxisParam"][item.en_name] = item.value;
-                }
-                if (item.en_name.split("_")[0] == "y") {
-                  param["yaxisParam"][item.en_name] = item.value;
-                }
-              });
-            this.setState(
-              {
-                ...param,
-                ...params,
-                dataSource: data.data,
-                uploadState: true,
-                columns: data.columns,
-                plot_file_path: res.data.yun_data_path,
-                isFontweight: true,
-                abundanceData: res.data.plot_data,
-                error: "文件上传成功"
-              },
-              () => {
-                timer = setTimeout(() => {
-                  this.setState({
-                    error: "",
-                    uploadState: false
-                  });
-                }, 3000);
-                if (type) {
-                  this.chartOpen = true;
-                  this.colorSelectWrap();
-                  this.drawChartMethod();
-                  this.updateFn(true);
-                }
+          var data = columnsData(res.data);
+          let params = type
+            ? {
+                tab: 1,
+                project_id: "",
+                submitState: 1,
+                plotTitle: "丰度等级曲线",
+                abundanceData: res.data.plot_data
               }
-            );
-          }
+            : {
+                submitState: 0
+              };
+          let param = {
+            chartParam: this.state.chartParam,
+            themeParam: this.state.themeParam,
+            xaxisParam: this.state.xaxisParam,
+            yaxisParam: this.state.yaxisParam
+          };
+          type &&
+            this.props.location.state &&
+            this.props.location.state.params.forEach(item => {
+              if (item.en_name == "color" || item.en_name == "style") {
+                param["chartParam"][item.en_name] = item.value;
+              }
+              if (
+                item.en_name == "maintitle" ||
+                item.en_name.split("_")[0] == "maintitle"
+              ) {
+                param["themeParam"][item.en_name] = item.value;
+              }
+              if (item.en_name.split("_")[0] == "x") {
+                param["xaxisParam"][item.en_name] = item.value;
+              }
+              if (item.en_name.split("_")[0] == "y") {
+                param["yaxisParam"][item.en_name] = item.value;
+              }
+            });
+          this.setState(
+            {
+              ...param,
+              ...params,
+              dataSource: data.data,
+              uploadState: true,
+              columns: data.columns,
+              plot_file_path: res.data.yun_data_path,
+              isFontweight: true,
+              abundanceData: res.data.plot_data,
+              error: "文件上传成功"
+            },
+            () => {
+              timer = setTimeout(() => {
+                this.setState({
+                  error: "",
+                  uploadState: false
+                });
+              }, 3000);
+              if (type) {
+                this.chartOpen = true;
+                this.colorSelectWrap();
+                this.drawChartMethod();
+                this.updateFn(true);
+              }
+            }
+          );
         } else {
           this.setState({
             error: res.data.message
@@ -726,7 +702,6 @@ class AbundanceComponent extends Component {
   };
 
   render() {
-    this.documentReady = true;
     const {
       tab,
       plot_file_path,
@@ -770,17 +745,7 @@ class AbundanceComponent extends Component {
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
+      customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
@@ -795,29 +760,27 @@ class AbundanceComponent extends Component {
                 handleFetchPostJson("plot/iabun_local/", formData)
                   .then(res => {
                     if (res.data.code === 2000) {
-                      if (this.ready) {
-                        var data = columnsData(res.data);
-                        this.setState(
-                          {
-                            submitState: 0,
-                            dataSource: data.data,
-                            uploadState: true,
-                            columns: data.columns,
-                            plot_file_path: res.data.local_filepath,
-                            isFontweight: true,
-                            abundanceData: res.data.plot_data,
-                            error: "文件上传成功"
-                          },
-                          () => {
-                            timer = setTimeout(() => {
-                              this.setState({
-                                error: "",
-                                uploadState: false
-                              });
-                            }, 3000);
-                          }
-                        );
-                      }
+                      var data = columnsData(res.data);
+                      this.setState(
+                        {
+                          submitState: 0,
+                          dataSource: data.data,
+                          uploadState: true,
+                          columns: data.columns,
+                          plot_file_path: res.data.local_filepath,
+                          isFontweight: true,
+                          abundanceData: res.data.plot_data,
+                          error: "文件上传成功"
+                        },
+                        () => {
+                          timer = setTimeout(() => {
+                            this.setState({
+                              error: "",
+                              uploadState: false
+                            });
+                          }, 3000);
+                        }
+                      );
                     } else {
                       this.setState({
                         error:

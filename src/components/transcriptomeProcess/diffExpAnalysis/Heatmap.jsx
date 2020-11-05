@@ -264,7 +264,8 @@ class Heatmap extends Component {
       this.setState(
         {
           chartSet: chartSet,
-          groupHeight: value ? 20 : -2
+          groupHeight: value ? 20 : -2,
+          disabled: chartSet.show_group === "1" ? false : true
         },
         () => {
           if (name === "type" || name === "show_group") {
@@ -1919,6 +1920,7 @@ class Heatmap extends Component {
         const originalResponse = dataReorganization(table_data);
         this.setState(
           {
+            disabled: dataJson.group.length == 0 ? true : false,
             loading: false,
             reSet: true,
             columns: originalResponse.columns,
@@ -2340,17 +2342,6 @@ class Heatmap extends Component {
                             }
                           />
 
-                          <SelectIconColumnComponent
-                            value={chartSet.group_color}
-                            labelName="分组颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "group_color"
-                              )
-                            }
-                          />
                           {/* <ColpickComponent
                             bg_color={chartSet.text_color}
                             color_button={"color-button-chartSet"}
@@ -2393,11 +2384,25 @@ class Heatmap extends Component {
                                 checked={
                                   chartSet.show_group === "1" ? true : false
                                 }
+                                // disabled={true}
                               >
                                 显示分组
                               </Checkbox>
                             </div>
                           </div>
+
+                          <SelectIconColumnComponent
+                            value={chartSet.group_color}
+                            labelName="分组颜色"
+                            disabled={this.state.disabled}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "group_color"
+                              )
+                            }
+                          />
 
                           <SelectComponent
                             labelName="聚类方式"

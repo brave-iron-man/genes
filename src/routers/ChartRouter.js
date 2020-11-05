@@ -65,6 +65,11 @@ const AsyncVFDB = asyncComponent(() => import("../components/plot/VFDB"));
 const AsyncVolcanoPlot = asyncComponent(() =>
   import("../components/plot/VolcanoPlot")
 );
+
+const AsyncCcaAnalysis = asyncComponent(() =>
+  import("../components/plot/CcaAnalysis")
+);
+
 const AsyncIntPlanarPCA = asyncComponent(() =>
   import("../components/plot/IntPlanarPCA")
 );
@@ -112,6 +117,7 @@ class ChartRouter extends React.Component {
         <Route path="/chart/vfdb" exact component={AsyncVFDB} />
         <Route path="/chart/card" exact component={AsyncCARD} />
         <Route path="/chart/volcano" exact component={AsyncVolcanoPlot} />
+        <Route path="/chart/CCA" exact component={AsyncCcaAnalysis} />
         <Route path="/chart/intPlanarPCA" exact component={AsyncIntPlanarPCA} />
         <Route
           path="/chart/relateNetwork"

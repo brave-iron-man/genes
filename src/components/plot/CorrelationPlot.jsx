@@ -217,8 +217,8 @@ class CorrelationPlot extends Component {
     this.setState({
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
-    if (storageFn("HeatMapPlot")) {
-      var plot = JSON.parse(storageFn("HeatMapPlot"));
+    if (storageFn("CorrelationPlot")) {
+      var plot = JSON.parse(storageFn("CorrelationPlot"));
       this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
@@ -426,7 +426,7 @@ class CorrelationPlot extends Component {
   componentWillUnmount() {
     removeColPickMethod();
     storageDel("tab");
-    storageDel("HeatMapPlot");
+    storageDel("CorrelationPlot");
     clearTimeout(this.uploadTimeout);
   }
 
@@ -756,7 +756,7 @@ class CorrelationPlot extends Component {
         chartOpen: this.chartOpen
       }
     };
-    storageFn("HeatMapPlot", JSON.stringify(plotparams));
+    storageFn("CorrelationPlot", JSON.stringify(plotparams));
   };
 
   submitImg = () => {
@@ -2512,28 +2512,6 @@ class CorrelationPlot extends Component {
                       })}
                     </Select>
                   </div>
-
-                  {/* <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
-                        <div
-                          style={{ background: themeParam.main_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
-                        </div>
-                        <div className="theme-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                            alt=""
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="colpick-move theme-color-colpick"></div>
-                  </div> */}
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1">数值颜色</div>

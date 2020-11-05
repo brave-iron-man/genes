@@ -16,6 +16,8 @@ import {
   debounce,
   removeColPickMethod
 } from "../../utils/tableMethods";
+import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
+import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -49,7 +51,6 @@ const maintitleFont = [
   { name: "黑体", value: "SimHei" }
 ];
 const maintitleFontsize = ["10", "12", "13", "14", "15", "16"];
-const color = d3.scaleOrdinal(d3.schemeCategory10);
 let timer = null; //定时器
 
 class InteStripBarplot extends Component {
@@ -77,10 +78,9 @@ class InteStripBarplot extends Component {
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
       chartParam: {
-        color: "Accent",
         style: "1",
-        legend_pos: "right",
-        type: "1"
+        type: "1",
+        color_name: "first_color"
       },
       themeParam: {
         maintitle: "",
@@ -345,6 +345,9 @@ class InteStripBarplot extends Component {
     const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
+      if (name == "color_name") {
+        this.drawChart(true);
+      }
     } else if (param === "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
@@ -766,13 +769,19 @@ class InteStripBarplot extends Component {
       samples,
       eventsArr,
       groupDetail,
-      max_length
+      chartParam
     } = this.state;
     // const eventsArr = eventsArr.reverse();
 
-    d3.select(".bar-container")
-      .select("svg")
-      .remove();
+    let color = valueArr[chartParam.color_name];
+    let backup_color = [...valueArr[chartParam.color_name]];
+    groupDetail.arr.forEach((item, index) => {
+      if (index >= 2) {
+        color = color.concat(backup_color);
+      }
+    });
+
+    d3.select(".bar-container").select("svg").remove();
 
     const svg = d3
       .select(".bar-container")
@@ -837,13 +846,9 @@ class InteStripBarplot extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container")
-      .select("path")
-      .attr("stroke", "#999999");
+    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
 
-    d3.select(".xaxis-container")
-      .selectAll("line")
-      .attr("stroke-width", "0");
+    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -896,8 +901,8 @@ class InteStripBarplot extends Component {
           return y(0);
         })
         .attr("fill", (d, i) => {
-          colorArr.push(color(i));
-          return color(i);
+          colorArr.push(color[i]);
+          return color[i];
         })
         .attr("class", (d, i) => {
           return `rect_${samples[i].replace(/[\s*|.]/g, "")}`;
@@ -905,14 +910,14 @@ class InteStripBarplot extends Component {
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
             .style("visibility", "visible")
-            .style("border-color", color(i))
+            .style("border-color", color[i])
             .select(".tips-title")
             .text(columns_chart[index]);
-          d3.select(".color-circle").style("background", color(i));
+          d3.select(".color-circle").style("background", color[i]);
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
-        .on("mousemove", function() {
+        .on("mousemove", function () {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -991,10 +996,10 @@ class InteStripBarplot extends Component {
 
     //以下是图例的生成
     svg.append("g").attr("class", "legend-container");
-    this.legendMethods();
+    this.legendMethods(color);
   };
 
-  legendMethods = () => {
+  legendMethods = color => {
     const {
       width,
       margin,
@@ -1005,9 +1010,7 @@ class InteStripBarplot extends Component {
     } = this.state;
 
     let legend = d3.select(".legend-container");
-    d3.select(".legend-container")
-      .selectAll("g")
-      .remove();
+    d3.select(".legend-container").selectAll("g").remove();
 
     d3.select(".legend-container").attr(
       "transform",
@@ -1025,7 +1028,7 @@ class InteStripBarplot extends Component {
         .append("rect")
         .attr("width", 11)
         .attr("height", 11)
-        .attr("fill", color(i));
+        .attr("fill", color[i]);
 
       let text_details = legend_items
         .append("text")
@@ -1096,24 +1099,9 @@ class InteStripBarplot extends Component {
         });
       }
 
-      //   legend_items
-      //   .append("rect")
-      //   .attr("x", 0)
-      //   .attr("y", 20 * i)
-      //   .attr("width", 12)
-      //   .attr("height", 12)
-      //   .attr("fill", color(i));
-      // legend_items
-      //   .append("text")
-      //   .text("test")
-      //   .attr("x", 20)
-      //   .attr("y", 20 * i + 9)
-      //   .text(eventsArr[i])
-      //   .attr("fill", "#000000");
-
       this.timeOut = setTimeout(() => {
         legend_items
-          .on("mouseover", function() {
+          .on("mouseover", function () {
             const arr = [...samples];
             const arr_backup = [...samples];
             const id = d3.select(this).attr("id");
@@ -1131,7 +1119,7 @@ class InteStripBarplot extends Component {
                 .attr("fill-opacity", 0);
             }
           })
-          .on("mouseout", function() {
+          .on("mouseout", function () {
             const arr = [...samples];
             for (let item of arr) {
               d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
@@ -1290,7 +1278,7 @@ class InteStripBarplot extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "interStripBarplot",
+      prefix: "带状条形图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -1353,7 +1341,7 @@ class InteStripBarplot extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           error: "文件上传失败"
         });
@@ -1491,14 +1479,31 @@ class InteStripBarplot extends Component {
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">图表颜色</div>
+                    <div className="chart-color-item1">分组颜色</div>
                     <Select
-                      defaultValue={"暂无颜色"}
+                      value={chartParam.color_name}
                       className="chart-color-select"
+                      style={{ width: "225px" }}
+                      onChange={value =>
+                        this.formValueChange(value, "color_name", "chartParam")
+                      }
                     >
-                      <Option key="0" value="0">
-                        暂无颜色
-                      </Option>
+                      {coloArr.map((item, index) => {
+                        return (
+                          <Option key={index} value={item.value}>
+                            <span
+                              style={{ position: "absolute", top: "-35px" }}
+                            >
+                              <IconFontSymbol
+                                icon={item.icon}
+                                style={{ fontSize: "100px" }}
+                              />
+                            </span>
+                            <span style={{ marginRight: "110px" }}></span>
+                            {item.name}
+                          </Option>
+                        );
+                      })}
                     </Select>
                   </div>
 
