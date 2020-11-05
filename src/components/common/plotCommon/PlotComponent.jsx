@@ -142,7 +142,7 @@ class FileUplaodComponent extends Component {
                   : Number(res.data.storage.replace(/G/, ""));
               let storageAll = Number(res.data.total_storage.replace(/G/, ""));
               if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                this.customUpload();
+                customUpload();
               } else {
                 message.error("存储空间已达上限！");
               }
@@ -521,6 +521,48 @@ class PureFileUploadComponent extends Component {
       uploadTitleHide,
       fileUploadClass
     } = this.props;
+    const uploadProps = {
+      showUploadList: false,
+      accept: accept || ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) || [
+          ".txt",
+          ".tsv",
+          ".csv"
+        ];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          message.error("文件格式不正确！");
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          message.warning("文件最大不超过2M！");
+          return false;
+        }
+      },
+      onError(err) {
+        message.error("文件上传失败");
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage)
+          .then(res => {
+            if (res.data.code === 2000) {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                customUpload();
+              } else {
+                message.error("存储空间已达上限！");
+              }
+            }
+          })
+          .catch(err => {
+            message.error(err);
+          });
+      }
+    };
     return (
       <div
         className={`file-upload-component-style ${

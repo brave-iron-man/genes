@@ -128,6 +128,9 @@ export default class VFDB extends Component {
   // 示例文件接口
   sampleFn = () => {};
 
+  // 本地上传
+  localUpload = () => {};
+
   // 表格切换
   tabPaneFn = key => {
     this.setState(
@@ -194,12 +197,11 @@ export default class VFDB extends Component {
       return false;
     } else if (index === 3) {
       this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
+    } else if (index === 2) {
       this.setState({
         cloudFile: true
       });
+      this.props.args.cloudFile(1);
     }
     this.setState({
       select: false,
@@ -257,7 +259,6 @@ export default class VFDB extends Component {
       dataSource,
       plainOptions
     } = this.state;
-    const uploadProps = {};
     return (
       <div className="plot">
         <div className="plot-content">
@@ -304,12 +305,14 @@ export default class VFDB extends Component {
               submitTxt={submitTxt}
               fileState={fileState}
               tooltipVisible={true}
+              fileTab={this.fileTab}
               uploadState={uploadState}
               downloadUrl={downloadUrl}
               submitState={submitState}
               dataSourceTitle="数据预览"
               submitImg={this.submitImg}
               isFontweight={isFontweight}
+              customUpload={this.localUpload}
               plot_file_path={plot_file_path}
             />
             {/* 图表调整 */}
