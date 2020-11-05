@@ -312,4 +312,33 @@ const TooltipComponent = props => {
     </Tooltip>
   );
 };
-export { FileUplaodComponent, CloudTitleComponent, TooltipComponent };
+
+// 云图汇更新按钮
+const CloudUpdateComponent = props => {
+  const updateClass = {
+    0: " hide",
+    1: " linear-gradient-btn",
+    2: " linear-gradient-btn-hover",
+    3: " cu-component-style-disable"
+  };
+  const { title, updateState, updateTxt, updateImg } = props;
+  return (
+    <div className="cloud-update-component-style">
+      <Tooltip title={title || ""}>
+        <div
+          onClick={updateImg}
+          className={`cu-component-style-btn ${updateClass[updateState]}`}
+        >
+          {updateTxt}
+        </div>
+      </Tooltip>
+    </div>
+  );
+};
+
+export {
+  FileUplaodComponent,
+  CloudTitleComponent,
+  TooltipComponent,
+  CloudUpdateComponent
+};
