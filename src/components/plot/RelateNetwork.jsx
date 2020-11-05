@@ -22,7 +22,9 @@ import {
   TooltipComponent,
   CloudTitleComponent,
   FileUplaodComponent,
-  CloudUpdateComponent
+  CloudUpdateComponent,
+  TableSubmitComponent,
+  PureFileUploadComponent
 } from "./../common/plotCommon/PlotComponent";
 import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
 import {
@@ -36,9 +38,11 @@ export default class VFDB extends Component {
   state = {
     tab: 0,
     error: "",
+    columns: [],
     textarea: "",
     fileState: 0,
     select: false,
+    dataSource: [],
     submitState: 0,
     updateState: 2,
     downloadUrl: "",
@@ -131,10 +135,12 @@ export default class VFDB extends Component {
     const {
       tab,
       error,
+      columns,
       textarea,
       fileState,
       submitTxt,
       updateTxt,
+      dataSource,
       downloadUrl,
       uploadState,
       submitState,
@@ -156,22 +162,38 @@ export default class VFDB extends Component {
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
-            <FileUplaodComponent
+            <PureFileUploadComponent
               tab={tab}
               error={error}
-              tableHide={true}
-              tooltipTxt="1111"
-              textarea={textarea}
-              submitTxt={submitTxt}
-              fileState={fileState}
-              tooltipVisible={true}
-              uploadState={uploadState}
               downloadUrl={downloadUrl}
+              uploadState={uploadState}
+              uploadSubtitle="数据文件*"
+              isFontweight={isFontweight}
+              plot_file_path={plot_file_path}
+            />
+            <PureFileUploadComponent
+              tab={tab}
+              error={error}
+              uploadTitleHide={true}
+              downloadUrl={downloadUrl}
+              uploadState={uploadState}
+              uploadSubtitle="分组文件*"
+              isFontweight={isFontweight}
+              plot_file_path={plot_file_path}
+              fileUploadClass="file-upload-component-style--margin"
+            />
+            <TableSubmitComponent
+              tab={tab}
+              tooltipTxt="1111"
+              columns={columns}
+              textareaHide={true}
+              tooltipVisible={true}
+              submitTxt={submitTxt}
+              dataSource={dataSource}
               submitState={submitState}
               dataSourceTitle="数据预览"
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              plot_file_path={plot_file_path}
+              fileUploadClass="file-upload-component-style--margin"
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
