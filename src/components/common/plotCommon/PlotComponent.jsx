@@ -291,4 +291,25 @@ const CloudTitleComponent = props => {
     </section>
   );
 };
-export { FileUplaodComponent, CloudTitleComponent };
+
+// 云图汇提示
+const TooltipComponent = props => {
+  const { title, content, status } = props;
+  let titleTxt = title
+    ? title
+    : storageFn("token")
+    ? status
+      ? ""
+      : "您还未提交绘图，不可点击！"
+    : "您还未登陆，不可点击！";
+  return (
+    <Tooltip
+      title={titleTxt}
+      placement="bottomLeft"
+      overlayClassName="chart-adjust-tooltip-style"
+    >
+      <div>{content || "参数调整"}</div>
+    </Tooltip>
+  );
+};
+export { FileUplaodComponent, CloudTitleComponent, TooltipComponent };

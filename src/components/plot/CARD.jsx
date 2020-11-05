@@ -19,6 +19,7 @@ import {
   colorPrefix
 } from "../../utils/utils";
 import {
+  TooltipComponent,
   CloudTitleComponent,
   FileUplaodComponent
 } from "./../common/plotCommon/PlotComponent";
@@ -44,6 +45,29 @@ const inputStyle = {
   fontFamily: "PingFang",
   color: "rgba(0, 0, 0, 0.6)"
 };
+
+const inputArr = [
+  {
+    type: "evalue",
+    labelName: "期望值",
+    placeholder: "取值范围[0, 1000]"
+  },
+  {
+    type: "identity",
+    labelName: "一致性",
+    placeholder: "取值范围[0, 100]"
+  },
+  {
+    type: "aln_ratio",
+    labelName: "比对率",
+    placeholder: "取值范围[0, 1]"
+  },
+  {
+    type: "gap_ratio",
+    labelName: "缺口率",
+    placeholder: "取值范围[0, 1]"
+  }
+];
 export default class VFDB extends Component {
   state = {
     tab: 0,
@@ -80,29 +104,7 @@ export default class VFDB extends Component {
     identity: "60",
     gap_ratio: "0.1",
     aln_ratio: "0.7",
-    evalue: "0.00001",
-    inputArr: [
-      {
-        type: "evalue",
-        labelName: "期望值",
-        placeholder: "取值范围[0, 1000]"
-      },
-      {
-        type: "identity",
-        labelName: "一致性",
-        placeholder: "取值范围[0, 100]"
-      },
-      {
-        type: "aln_ratio",
-        labelName: "比对率",
-        placeholder: "取值范围[0, 1]"
-      },
-      {
-        type: "gap_ratio",
-        labelName: "缺口率",
-        placeholder: "取值范围[0, 1]"
-      }
-    ]
+    evalue: "0.00001"
   };
 
   componentDidMount() {}
@@ -248,9 +250,7 @@ export default class VFDB extends Component {
       columns,
       TabPaneArr,
       dataSource,
-      plainOptions,
-
-      inputArr
+      plainOptions
     } = this.state;
     const uploadProps = {};
     return (
@@ -258,7 +258,7 @@ export default class VFDB extends Component {
         <div className="plot-content">
           <div className="plot-content-item1">
             {/* 绘图标题 */}
-            <CloudTitleComponent title="VFDB数据库注释" />
+            <CloudTitleComponent title="CARD数据库注释" />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
               <Tabs defaultActiveKey="1" onChange={this.tabPaneFn}>
@@ -316,12 +316,9 @@ export default class VFDB extends Component {
                 )}
               >
                 <Panel
-                  header={
-                    <Tooltip placement="bottomLeft" title="">
-                      <div>参数调整</div>
-                    </Tooltip>
-                  }
                   key="1"
+                  header={<TooltipComponent status={submitState} />}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   {inputArr.map((item, index) => (
                     <InputAddonComponent
@@ -334,12 +331,12 @@ export default class VFDB extends Component {
                       inputStyle={{
                         width: 242
                       }}
-                      inputAddonStyle={{
-                        marginBottom: index === inputArr.length - 1 ? 0 : 20
-                      }}
                       labelNameStyle={{
                         ...inputStyle,
                         marginRight: 25
+                      }}
+                      inputAddonStyle={{
+                        marginBottom: index === inputArr.length - 1 ? 0 : 20
                       }}
                     />
                   ))}

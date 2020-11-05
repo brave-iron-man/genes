@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs } from "antd";
+import { Tabs, Collapse, Icon, Tooltip } from "antd";
 
 import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -19,6 +19,7 @@ import {
   colorPrefix
 } from "../../utils/utils";
 import {
+  TooltipComponent,
   CloudTitleComponent,
   FileUplaodComponent
 } from "./../common/plotCommon/PlotComponent";
@@ -29,6 +30,7 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 
 const { TabPane } = Tabs;
+const { Panel } = Collapse;
 const tabEl = title => {
   return (
     <span>
@@ -43,6 +45,29 @@ const inputStyle = {
   fontFamily: "PingFang",
   color: "rgba(0, 0, 0, 0.6)"
 };
+
+const inputArr = [
+  {
+    type: "evalue",
+    labelName: "期望值",
+    placeholder: "取值范围[0, 1000]"
+  },
+  {
+    type: "identity",
+    labelName: "一致性",
+    placeholder: "取值范围[0, 100]"
+  },
+  {
+    type: "aln_ratio",
+    labelName: "比对率",
+    placeholder: "取值范围[0, 1]"
+  },
+  {
+    type: "gap_ratio",
+    labelName: "缺口率",
+    placeholder: "取值范围[0, 1]"
+  }
+];
 export default class VFDB extends Component {
   state = {
     tab: 0,
@@ -79,29 +104,7 @@ export default class VFDB extends Component {
     identity: "60",
     gap_ratio: "0.1",
     aln_ratio: "0.7",
-    evalue: "0.00001",
-    inputArr: [
-      {
-        type: "evalue",
-        labelName: "期望值",
-        placeholder: "取值范围[0, 1000]"
-      },
-      {
-        type: "identity",
-        labelName: "一致性",
-        placeholder: "取值范围[0, 100]"
-      },
-      {
-        type: "aln_ratio",
-        labelName: "比对率",
-        placeholder: "取值范围[0, 1]"
-      },
-      {
-        type: "gap_ratio",
-        labelName: "缺口率",
-        placeholder: "取值范围[0, 1]"
-      }
-    ]
+    evalue: "0.00001"
   };
 
   componentDidMount() {}
@@ -247,9 +250,7 @@ export default class VFDB extends Component {
       columns,
       TabPaneArr,
       dataSource,
-      plainOptions,
-
-      inputArr
+      plainOptions
     } = this.state;
     const uploadProps = {};
     return (
@@ -308,26 +309,39 @@ export default class VFDB extends Component {
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
-              {inputArr.map((item, index) => (
-                <InputAddonComponent
-                  key={item.type}
-                  defaulBool={true}
-                  labelName={item.labelName}
-                  placeholder={item.placeholder}
-                  inputValue={this.state[item.type]}
-                  onChange={e => this.inputFn(e.target.value, item.type)}
-                  inputStyle={{
-                    width: 242
-                  }}
-                  inputAddonStyle={{
-                    marginTop: 20
-                  }}
-                  labelNameStyle={{
-                    ...inputStyle,
-                    marginRight: 25
-                  }}
-                />
-              ))}
+              <Collapse
+                className="chart-adjust-collapse-style"
+                expandIcon={({ isActive }) => (
+                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                )}
+              >
+                <Panel
+                  key="1"
+                  header={<TooltipComponent status={submitState} />}
+                  // disabled={storageFn("token") && submitState ? false : true}
+                >
+                  {inputArr.map((item, index) => (
+                    <InputAddonComponent
+                      key={item.type}
+                      defaulBool={true}
+                      labelName={item.labelName}
+                      placeholder={item.placeholder}
+                      inputValue={this.state[item.type]}
+                      onChange={e => this.inputFn(e.target.value, item.type)}
+                      inputStyle={{
+                        width: 242
+                      }}
+                      labelNameStyle={{
+                        ...inputStyle,
+                        marginRight: 25
+                      }}
+                      inputAddonStyle={{
+                        marginBottom: index === inputArr.length - 1 ? 0 : 20
+                      }}
+                    />
+                  ))}
+                </Panel>
+              </Collapse>
             </AdjustmentContainer>
           </div>
         </div>
