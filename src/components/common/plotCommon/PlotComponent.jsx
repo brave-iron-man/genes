@@ -12,7 +12,7 @@ import {
 import $ from "jquery";
 
 import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
-import { handleFetchPostJson } from "../../../request/request";
+import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
 import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
@@ -21,7 +21,8 @@ import "../../../style/plotComponent";
 class FileUplaodComponent extends Component {
   state = {
     fileState: 0,
-    select: false
+    select: false,
+    defaultAcceptType: [".txt", ".tsv", ".csv"]
   };
   submitClass = {
     2: " fuc-style-submit--disable",
@@ -60,16 +61,16 @@ class FileUplaodComponent extends Component {
 
   // 下载示例文件
   download = () => {
-    const { downloadUrl } = this.props;
-    if (!downloadUrl) {
+    const { sample_path } = this.props;
+    if (!sample_path) {
       message.error("示例文件不存在！");
       return;
     } else {
       handleFetchPostJson(api.down_sample, {
-        sample_file: downloadUrl
+        sample_file: sample_path
       })
         .then(({ data }) => {
-          if (rdata.code === 2000) {
+          if (data.code === 2000) {
             location.href = data.sample_url;
           } else {
             message.error(
@@ -82,29 +83,28 @@ class FileUplaodComponent extends Component {
   };
 
   render() {
-    const { select, fileState } = this.state;
+    const { select, fileState, defaultAcceptType } = this.state;
     const {
       tab,
       error,
-      accept,
       fileTab,
       columns,
       textarea,
+      file_type,
       submitTxt,
       submitImg,
       tableHide,
-      txtFormat,
       tooltipTxt,
       submitHide,
       dataSource,
-      downloadUrl,
+      sample_path,
       submitState,
       uploadState,
       uploadTitle,
-      customUpload,
       isFontweight,
       textareaHide,
       acceptTypeArr,
+      uploadCallback,
       uploadSubtitle,
       plot_file_path,
       tooltipVisible,
@@ -113,24 +113,24 @@ class FileUplaodComponent extends Component {
     } = this.props;
     const uploadProps = {
       showUploadList: false,
-      accept: accept || ".txt, .csv, .tsv",
+      accept: (acceptTypeArr || defaultAcceptType).join(","),
       beforeUpload: file => {
-        var arr = (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) || [
-          ".txt",
-          ".tsv",
-          ".csv"
-        ];
+        console.log(file);
+        var arr =
+          (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) ||
+          defaultAcceptType;
+        console.log(arr);
         var name = file.name.substr(file.name.length - 4);
         if (arr.indexOf(name) === -1) {
-          message.error("文件格式不正确！");
+          uploadCallback("error", "文件格式不正确！");
           return false;
         } else if (file.size / 1024 / 1024 > 2) {
-          message.warning("文件最大不超过2M！");
+          uploadCallback("error", "文件最大不超过2M！");
           return false;
         }
       },
       onError(err) {
-        message.error("文件上传失败");
+        uploadCallback("error", "文件上传失败！");
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
@@ -142,9 +142,18 @@ class FileUplaodComponent extends Component {
                   : Number(res.data.storage.replace(/G/, ""));
               let storageAll = Number(res.data.total_storage.replace(/G/, ""));
               if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                customUpload();
+                const formData = new FormData();
+                formData.append("localfile", file);
+                if (file_type) {
+                  formData.append("file_type", file_type);
+                }
+                handleFetchPostJson(api.uploadlocal, formData)
+                  .then(({ data }) => {
+                    uploadCallback("response", data);
+                  })
+                  .catch(onError);
               } else {
-                message.error("存储空间已达上限！");
+                uploadCallback("error", "存储空间已达上限！");
               }
             }
           })
@@ -194,7 +203,15 @@ class FileUplaodComponent extends Component {
             <div className="fucs-upload-way-top">
               {/* 本地上传 */}
               <div
-                onClick={() => fileTab(1)}
+                onClick={() => {
+                  if (storageFn("token")) {
+                    // fileTab(1);
+                    this.setState({
+                      fileState: 1,
+                      select: false
+                    });
+                  }
+                }}
                 className={`fucsu-way-top-local${
                   storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
                 }`}
@@ -219,7 +236,15 @@ class FileUplaodComponent extends Component {
               </div>
               {/* 云端文件 */}
               <div
-                onClick={() => fileTab(2)}
+                onClick={() => {
+                  if (storageFn("token")) {
+                    fileTab(2);
+                    this.setState({
+                      fileState: 2,
+                      select: false
+                    });
+                  }
+                }}
                 className={`fucsu-way-top-cloud${
                   storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
                 }`}
@@ -239,7 +264,13 @@ class FileUplaodComponent extends Component {
               </div>
               {/* 示例文件 */}
               <div
-                onClick={() => fileTab(3)}
+                onClick={() => {
+                  fileTab(3);
+                  this.setState({
+                    fileState: 3,
+                    select: false
+                  });
+                }}
                 className="fucsu-way-top-example fucsu-way-top-hover"
               >
                 <div
@@ -259,12 +290,13 @@ class FileUplaodComponent extends Component {
             <div className="fucs-upload-way-bottom">
               <div className="fucsu-way-bottom-title">支持文件类型：</div>
               <div className="fucsu-way-bottom-format">
-                {txtFormat || "txt、tsv、csv"}
+                {acceptTypeArr.join("、").replace(/\.+/g, "") ||
+                  "txt、tsv、csv"}
               </div>
               <a
                 style={{ marginLeft: 5 }}
                 onClick={this.download}
-                className={downloadUrl ? "" : "hide"}
+                className={sample_path ? "" : "hide"}
               >
                 (下载示例)
               </a>
@@ -454,7 +486,8 @@ class TableSubmitComponent extends Component {
 class PureFileUploadComponent extends Component {
   state = {
     fileState: 0,
-    select: false
+    select: false,
+    defaultAcceptType: [".txt", ".tsv", ".csv"]
   };
 
   componentDidMount() {
@@ -483,16 +516,16 @@ class PureFileUploadComponent extends Component {
 
   // 下载示例文件
   download = () => {
-    const { downloadUrl } = this.props;
-    if (!downloadUrl) {
+    const { sample_path } = this.props;
+    if (!sample_path) {
       message.error("示例文件不存在！");
       return;
     } else {
       handleFetchPostJson(api.down_sample, {
-        sample_file: downloadUrl
+        sample_file: sample_path
       })
         .then(({ data }) => {
-          if (rdata.code === 2000) {
+          if (data.code === 2000) {
             location.href = data.sample_url;
           } else {
             message.error(
@@ -504,43 +537,41 @@ class PureFileUploadComponent extends Component {
     }
   };
   render() {
-    const { select, fileState } = this.state;
+    const { select, fileState, defaultAcceptType } = this.state;
     const {
       tab,
       error,
       fileTab,
-      txtFormat,
-      // uploadProps,
-      downloadUrl,
+      file_type,
+      sample_path,
       uploadState,
       uploadTitle,
       isFontweight,
-      customUpload,
+      acceptTypeArr,
       uploadSubtitle,
       plot_file_path,
+      uploadCallback,
       uploadTitleHide,
       fileUploadClass
     } = this.props;
     const uploadProps = {
       showUploadList: false,
-      accept: accept || ".txt, .csv, .tsv",
+      accept: (acceptTypeArr || defaultAcceptType).join(","),
       beforeUpload: file => {
-        var arr = (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) || [
-          ".txt",
-          ".tsv",
-          ".csv"
-        ];
+        var arr =
+          (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) ||
+          defaultAcceptType;
         var name = file.name.substr(file.name.length - 4);
         if (arr.indexOf(name) === -1) {
-          message.error("文件格式不正确！");
+          uploadCallback("error", "文件格式不正确！");
           return false;
         } else if (file.size / 1024 / 1024 > 2) {
-          message.warning("文件最大不超过2M！");
+          uploadCallback("error", "文件最大不超过2M！");
           return false;
         }
       },
       onError(err) {
-        message.error("文件上传失败");
+        uploadCallback("error", "文件上传失败");
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
@@ -552,9 +583,18 @@ class PureFileUploadComponent extends Component {
                   : Number(res.data.storage.replace(/G/, ""));
               let storageAll = Number(res.data.total_storage.replace(/G/, ""));
               if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                customUpload();
+                const formData = new FormData();
+                formData.append("localfile", file);
+                if (file_type) {
+                  formData.append("file_type", file_type);
+                }
+                handleFetchPostJson(api.uploadlocal, formData)
+                  .then(({ data }) => {
+                    uploadCallback("response", data);
+                  })
+                  .catch(onError);
               } else {
-                message.error("存储空间已达上限！");
+                uploadCallback("error", "存储空间已达上限！");
               }
             }
           })
@@ -608,7 +648,15 @@ class PureFileUploadComponent extends Component {
             <div className="fucs-upload-way-top">
               {/* 本地上传 */}
               <div
-                onClick={() => fileTab(1)}
+                onClick={() => {
+                  if (storageFn("token")) {
+                    fileTab(1);
+                    this.setState({
+                      fileState: 1,
+                      select: false
+                    });
+                  }
+                }}
                 className={`fucsu-way-top-local${
                   storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
                 }`}
@@ -633,7 +681,15 @@ class PureFileUploadComponent extends Component {
               </div>
               {/* 云端文件 */}
               <div
-                onClick={() => fileTab(2)}
+                onClick={() => {
+                  if (storageFn("token")) {
+                    fileTab(2);
+                    this.setState({
+                      fileState: 2,
+                      select: false
+                    });
+                  }
+                }}
                 className={`fucsu-way-top-cloud${
                   storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
                 }`}
@@ -653,7 +709,13 @@ class PureFileUploadComponent extends Component {
               </div>
               {/* 示例文件 */}
               <div
-                onClick={() => fileTab(3)}
+                onClick={() => {
+                  fileTab(3);
+                  this.setState({
+                    fileState: 3,
+                    select: false
+                  });
+                }}
                 className="fucsu-way-top-example fucsu-way-top-hover"
               >
                 <div
@@ -673,12 +735,13 @@ class PureFileUploadComponent extends Component {
             <div className="fucs-upload-way-bottom">
               <div className="fucsu-way-bottom-title">支持文件类型：</div>
               <div className="fucsu-way-bottom-format">
-                {txtFormat || "txt、tsv、csv"}
+                {acceptTypeArr.join("、").replace(/\.+/g, "") ||
+                  "txt、tsv、csv"}
               </div>
               <a
                 style={{ marginLeft: 5 }}
                 onClick={this.download}
-                className={downloadUrl ? "" : "hide"}
+                className={sample_path ? "" : "hide"}
               >
                 (下载示例)
               </a>

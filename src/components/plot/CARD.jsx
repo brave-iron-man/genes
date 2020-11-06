@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip } from "antd";
+import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
 
 import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -29,9 +29,12 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
+import { handleFetchGet, handleFetchPostJson } from "../../request/request";
+import api from "../../fetch/cloudPlot";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+let timer = null;
 const tabEl = title => {
   return (
     <span>
@@ -46,6 +49,17 @@ const inputStyle = {
   fontFamily: "PingFang",
   color: "rgba(0, 0, 0, 0.6)"
 };
+
+const tabPaneArr = [
+  {
+    title: "注释结果表",
+    type: "annotationTable"
+  },
+  {
+    title: "比对结果表",
+    type: "compareTable"
+  }
+];
 
 const inputArr = [
   {
@@ -74,43 +88,39 @@ export default class VFDB extends Component {
     tab: 0,
     error: "",
     textarea: "",
-    fileState: 0,
-    select: false,
     submitState: 0,
-    updateState: 2,
-    downloadUrl: "",
+    updateState: 3,
+    sample_path: "",
     cloudFile: false,
     plot_file_path: "",
-    previewBool: false,
     uploadState: false,
     isFontweight: false,
     submitTxt: "提交分析",
-    updateTxt: "更新绘图",
+    updateTxt: "更新分析",
+    updateTitle: "123456",
 
     columns: [],
     reSet: false,
     loading: false,
     dataSource: [],
     searchValue: "",
+    compareTable: {},
     plainOptions: [],
     originalData: [],
+    annotationTable: {},
     columns_backend: [],
-    TabPaneArr: [
-      {
-        title: "注释结果表"
-      },
-      {
-        title: "比对结果表"
-      }
-    ],
+    tableKey: "annotationTable",
 
+    project_id: "",
     identity: "60",
     gap_ratio: "0.1",
     aln_ratio: "0.7",
     evalue: "0.00001"
   };
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.cardSample();
+  }
 
   componentDidUpdate() {
     // if (this.state.cloudFile && this.props.args.path) {
@@ -125,21 +135,102 @@ export default class VFDB extends Component {
     // }
   }
 
-  // 示例文件接口
-  sampleFn = () => {};
+  componentWillUnmount() {
+    clearTimeout(timer);
+  }
 
-  // 本地上传
-  localUpload = () => {};
+  // 示例文件接口
+  cardSample = () => {
+    this.setState({
+      loading: true
+    });
+    handleFetchGet(api.card_sample)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          const annotationTable = dataReorganization(
+            data.output_demo.annotation
+          );
+          console.log(this.state.tableKey);
+          console.log(annotationTable);
+          // const compareTable = dataReorganization(data.output_demo.compare);
+          const tableObj =
+            this.state.tableKey === "compareTable"
+              ? {
+                  data: [],
+                  columns: [],
+                  plainOptions: []
+                }
+              : annotationTable;
+          this.setState(
+            {
+              reSet: true,
+              // compareTable,
+              submitState: 0,
+              loading: false,
+              annotationTable,
+              columns: tableObj.columns,
+              dataSource: tableObj.data,
+              originalData: tableObj.data,
+              sample_path: data.input_demo.path,
+              columns_backend: tableObj.columns,
+              plainOptions: tableObj.plainOptions,
+              plot_file_path: data.input_demo.path,
+              textarea: data.input_demo.show_data.join("")
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
+  };
+
+  // 云端接口
+  boxFile = path => {
+    handleFetchPostJson(api.box_file, {
+      path
+    })
+      .then(({ data }) => {})
+      .catch(err => {
+        message.error("获取失败！");
+      });
+  };
+
+  // 结果预览
+  cardPreview = id => {
+    handleFetchPostJson(api.card_preview, {
+      project_id: id
+    })
+      .then(({ data }) => {})
+      .catch(err => {
+        message.error("获取失败！");
+      });
+  };
 
   // 表格切换
   tabPaneFn = key => {
     this.setState(
       {
-        reSet: true
+        reSet: true,
+        loading: true,
+        tableKey: key,
+        columns: this.state[key].columns || [],
+        dataSource: this.state[key].data || [],
+        originalData: this.state[key].data || [],
+        columns_backend: this.state[key].columns || [],
+        plainOptions: this.state[key].plainOptions || []
       },
       () => {
         this.setState({
-          reSet: false
+          reSet: false,
+          loading: false
         });
       }
     );
@@ -179,73 +270,177 @@ export default class VFDB extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
-  // 显示隐藏上传文件下拉框
-  showUpload = () => {
-    const { select } = this.state;
-    this.setState({
-      select: !select,
-      error: ""
-    });
+  // 本地上传
+  localUpload = (type, data) => {
+    if (type === "error") {
+      this.setState({
+        error: data
+      });
+    } else {
+      if (data.code === 2000) {
+        this.setState(
+          {
+            submitState: 0,
+            uploadState: true,
+            error: "文件上传成功！",
+            sample_path: data.file_save_path,
+            textarea: data.show_data.join("")
+          },
+          () => {
+            timer = setTimeout(() => {
+              this.setState({
+                error: "",
+                uploadState: false
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        this.setState({
+          error: data.message
+        });
+      }
+    }
   };
 
   // 文件上传选择
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    } else if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
+    console.log(index);
+    if (index === 2) {
       this.props.args.cloudFile(1);
+    } else if (index === 3) {
+      this.cardSample();
     }
-    this.setState({
-      select: false,
-      fileState: index
-    });
+    // if (!storageFn("token") && index !== 3) {
+    //   return false;
+    // } else if (index === 3) {
+    //   this.cardSample(index);
+    // } else if (index === 2) {
+    //   this.setState({
+    //     cloudFile: true
+    //   });
+    //   this.props.args.cloudFile(1);
+    // }
   };
 
   // 图表调整
-  inputFn = (value, type) => {
-    console.log(value);
+  inputFn = (type, value) => {
     console.log(type);
+    console.log(value);
   };
 
-  // 提交绘图
+  // 提交分析
   submitImg = () => {
-    const { submitState } = this.state;
+    const {
+      evalue,
+      identity,
+      gap_ratio,
+      aln_ratio,
+      submitState,
+      plot_file_path
+    } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
-      return false;
+      return;
     } else if (submitState) {
-      return false;
+      return;
     }
-    this.setState(
-      {
-        previewBool: true
-      },
-      () => {
-        this.updateFn(true);
+    this.setState({
+      submitState: 1,
+      submitTxt: "分析中..."
+    });
+    handleFetchPostJson(api.card, {
+      data_file: plot_file_path,
+      plot_param: {
+        evalue,
+        identity,
+        gap_ratio,
+        aln_ratio
       }
-    );
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            tab: 1,
+            updateTitle: "",
+            updateState: 2,
+            project_id: data.project_id
+          });
+          message.success(data.message);
+        } else {
+          message.success(data.message);
+        }
+        this.setState(
+          {
+            submitState: 2,
+            submitTxt: "提交分析"
+          },
+          () => {
+            sessionStorage.setItem("card", JSON.stringify(this.state));
+          }
+        );
+      })
+      .catch(err => {
+        message.error("提交失败！");
+      });
   };
 
-  // 更新绘图
-  updateFn = () => {};
+  // 更新分析
+  updateFn = () => {
+    const {
+      evalue,
+      identity,
+      gap_ratio,
+      aln_ratio,
+      project_id,
+      updateState
+    } = this.state;
+    if (updateState !== 2) return;
+    this.setState({
+      updateState: 1,
+      updateTxt: "更新中"
+    });
+    handleFetchPostJson(api.card_update, {
+      project_id,
+      plot_param: {
+        evalue,
+        identity,
+        gap_ratio,
+        aln_ratio
+      }
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          message.success(data.message);
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            updateState: 2,
+            updateTxt: "更新分析"
+          },
+          () => {
+            sessionStorage.setItem("card", JSON.stringify(this.state));
+          }
+        );
+      })
+      .catch(err => {
+        message.error("更新失败！");
+      });
+  };
 
   render() {
     const {
       tab,
       error,
       textarea,
-      fileState,
       submitTxt,
       updateTxt,
-      downloadUrl,
+      updateTitle,
+      sample_path,
       uploadState,
       submitState,
       updateState,
@@ -255,7 +450,6 @@ export default class VFDB extends Component {
       reSet,
       loading,
       columns,
-      TabPaneArr,
       dataSource,
       plainOptions
     } = this.state;
@@ -267,9 +461,12 @@ export default class VFDB extends Component {
             <CloudTitleComponent title="CARD数据库注释" />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
-              <Tabs defaultActiveKey="1" onChange={this.tabPaneFn}>
-                {TabPaneArr.map((item, index) => (
-                  <TabPane tab={tabEl(item.title)} key={item.title}>
+              <Tabs
+                defaultActiveKey="annotationTable"
+                onChange={this.tabPaneFn}
+              >
+                {tabPaneArr.map((item, index) => (
+                  <TabPane tab={tabEl(item.title)} key={item.type}>
                     <div style={{ position: "relative" }}>
                       <TableTitleComponent
                         reSet={reSet}
@@ -299,21 +496,22 @@ export default class VFDB extends Component {
             <FileUplaodComponent
               tab={tab}
               error={error}
+              file_type="txt"
               tableHide={true}
               tooltipTxt="1111"
               textarea={textarea}
               submitTxt={submitTxt}
-              fileState={fileState}
               tooltipVisible={true}
               fileTab={this.fileTab}
               uploadState={uploadState}
-              downloadUrl={downloadUrl}
+              sample_path={sample_path}
               submitState={submitState}
               dataSourceTitle="数据预览"
               submitImg={this.submitImg}
               isFontweight={isFontweight}
-              customUpload={this.localUpload}
               plot_file_path={plot_file_path}
+              uploadCallback={this.localUpload}
+              acceptTypeArr={[".fas", ".fasta", ".faa"]}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
@@ -335,7 +533,7 @@ export default class VFDB extends Component {
                       labelName={item.labelName}
                       placeholder={item.placeholder}
                       inputValue={this.state[item.type]}
-                      onChange={e => this.inputFn(e.target.value, item.type)}
+                      onChange={e => this.inputFn(item.type, e.target.value)}
                       inputStyle={{
                         width: 242
                       }}
@@ -353,6 +551,7 @@ export default class VFDB extends Component {
             </AdjustmentContainer>
             {!!tab && (
               <CloudUpdateComponent
+                title={updateTitle}
                 updateTxt={updateTxt}
                 updateState={updateState}
               />
