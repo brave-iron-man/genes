@@ -112,10 +112,10 @@ export default class VFDB extends Component {
     tableKey: "annotationTable",
 
     project_id: "",
-    identity: "60",
+    identity: "45",
     gap_ratio: "0.1",
     aln_ratio: "0.7",
-    evalue: "0.00001"
+    evalue: "0.000001"
   };
 
   componentDidMount() {
@@ -385,16 +385,32 @@ export default class VFDB extends Component {
   inputFn = (type, value) => {
     console.log(type);
     console.log(value);
-    // if (type === "evalue") {
-    //   if () {
+    if (type === "evalue") {
+      // if () {
+      // } else {
+      // }
+    } else if (type === "identity") {
+    } else if (type === "aln_ratio") {
+    } else {
+    }
+  };
 
-    //   } else {
-
-    //   }
-    // } else if (type === "identity") {
-    // } else if (type === "aln_ratio") {
-    // } else {
-    // }
+  submitUpdate = () => {
+    const { evalue, identity, gap_ratio, aln_ratio } = this.state;
+    if (!evalue) {
+      message.warning("期望值不能为空！");
+      return false;
+    } else if (!identity) {
+      message.warning("一致性不能为空！");
+      return false;
+    } else if (!aln_ratio) {
+      message.warning("比对率不能为空！");
+      return false;
+    } else if (!gap_ratio) {
+      message.warning("缺口率不能为空！");
+      return false;
+    }
+    return true;
   };
 
   // 提交分析
@@ -413,6 +429,7 @@ export default class VFDB extends Component {
     } else if (submitState) {
       return;
     }
+    if (!this.submitUpdate()) return;
     this.setState({
       submitState: 1,
       submitTxt: "分析中..."
@@ -472,6 +489,7 @@ export default class VFDB extends Component {
       this.props.args.showPopup(1);
       return;
     } else if (updateState !== 2) return;
+    if (!this.submitUpdate()) return;
     this.setState({
       updateState: 1,
       updateTxt: "更新中"
@@ -600,7 +618,7 @@ export default class VFDB extends Component {
                 <Panel
                   key="1"
                   header={<TooltipComponent status={submitState} />}
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   {inputArr.map((item, index) => (
                     <InputAddonComponent
@@ -615,7 +633,8 @@ export default class VFDB extends Component {
                       }}
                       labelNameStyle={{
                         ...inputStyle,
-                        marginRight: 25
+                        marginRight: 25,
+                        whiteSpace: "nowrap"
                       }}
                       inputAddonStyle={{
                         marginBottom: index === inputArr.length - 1 ? 0 : 20

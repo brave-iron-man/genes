@@ -338,7 +338,8 @@ export default class VFDB extends Component {
                       }}
                       labelNameStyle={{
                         ...inputStyle,
-                        marginRight: 25
+                        marginRight: 25,
+                        whiteSpace: "nowrap"
                       }}
                       inputAddonStyle={{
                         marginBottom: index === inputArr.length - 1 ? 0 : 20
