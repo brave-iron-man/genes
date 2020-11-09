@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-10-10 18:12:18
+ * @Last Modified time: 2020-11-09 15:44:21
  */
 
 import React, { Component } from "react";
@@ -66,6 +66,7 @@ const typeArr = [
   "tec_transcriptome"
 ];
 const routeType = ["transcriptome", "com_transcriptome", "tec_transcriptome"];
+const plotRoute = ["RDA", "CARD", "VFDB", "IntePCA", "InteCorMap", "CCA"];
 // 绘图、云分析回退
 const goObj = {
   plot: () => {
@@ -1098,7 +1099,7 @@ export default class ProjectDetail extends Component {
   //文件预览(云图汇-调用脚本的)
   preveiwFn = () => {
     const { state } = this.props.location;
-    if (state.en_name == "RDA") {
+    if (plotRoute.indexOf(state.en_name) !== -1) {
       history.push({
         pathname: "/chart/" + state.en_name,
         state: {

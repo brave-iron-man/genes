@@ -16,6 +16,9 @@ const apiJson = {
 };
 // 可选文件
 const selectFiles = ["txt", "tsv", "csv"];
+const selectFilesObj = {
+  "/chart/CARD": ["fas", "fasta", "faa"]
+};
 class CloudFile extends Component {
   state = {
     tab: 0, //tab切换
@@ -39,7 +42,8 @@ class CloudFile extends Component {
     publicData: [] //公共数据
   };
   apiJson = this.props.api ? this.props.api : apiJson;
-  selectFiles = this.props.fileFormat ? this.props.fileFormat : selectFiles;
+  selectFiles =
+    this.props.fileFormat || selectFilesObj[location.pathname] || selectFiles;
   componentDidMount() {
     this.apiJson[0] && this.perPubData(0);
     this.apiJson[1] && this.perPubData(1);
@@ -155,7 +159,10 @@ class CloudFile extends Component {
 
   //选中txt、tsv、csv当前行
   rowFn = record => {
-    if (record.type === "file" && selectFiles.indexOf(record.suffix) !== -1) {
+    if (
+      record.type === "file" &&
+      this.selectFiles.indexOf(record.suffix) !== -1
+    ) {
       this.setState({
         path: this.state.active === record.key ? "" : record.key,
         active: this.state.active === record.key ? "" : record.key
