@@ -112,31 +112,41 @@ export default class VFDB extends Component {
     tableKey: "annotationTable",
 
     project_id: "",
-    identity: "60",
+    identity: "45",
     gap_ratio: "0.1",
     aln_ratio: "0.7",
-    evalue: "0.00001"
+    evalue: "0.000001"
   };
 
   componentDidMount() {
-    this.cardSample();
+    const { state } = this.props.location;
+    if (sessionStorage.getItem("card")) {
+      this.setState({
+        ...JSON.parse(sessionStorage.getItem("card"))
+      });
+    } else if (state && state.project_id) {
+      this.cardPreview(state.project_id);
+    } else {
+      this.cardSample();
+    }
   }
 
   componentDidUpdate() {
-    // if (this.state.cloudFile && this.props.args.path) {
-    //   this.setState(
-    //     {
-    //       cloudFile: false
-    //     },
-    //     () => {
-    //       // this.barPlotYun(this.props.args.path);
-    //     }
-    //   );
-    // }
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false
+        },
+        () => {
+          this.boxFile(this.props.args.path);
+        }
+      );
+    }
   }
 
   componentWillUnmount() {
     clearTimeout(timer);
+    sessionStorage.removeItem("card");
   }
 
   // 示例文件接口
@@ -147,47 +157,26 @@ export default class VFDB extends Component {
     handleFetchGet(api.card_sample)
       .then(({ data }) => {
         if (data.code === 2000) {
-          const annotationTable = dataReorganization(
-            data.output_demo.annotation
-          );
-          console.log(this.state.tableKey);
-          console.log(annotationTable);
-          // const compareTable = dataReorganization(data.output_demo.compare);
-          const tableObj =
-            this.state.tableKey === "compareTable"
-              ? {
-                  data: [],
-                  columns: [],
-                  plainOptions: []
-                }
-              : annotationTable;
-          this.setState(
-            {
-              reSet: true,
-              // compareTable,
-              submitState: 0,
-              loading: false,
-              annotationTable,
-              columns: tableObj.columns,
-              dataSource: tableObj.data,
-              originalData: tableObj.data,
-              sample_path: data.input_demo.path,
-              columns_backend: tableObj.columns,
-              plainOptions: tableObj.plainOptions,
-              plot_file_path: data.input_demo.path,
-              textarea: data.input_demo.show_data.join("")
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-            }
+          this.setState({
+            sample_path: data.input_demo.path
+          });
+          this.tableData(
+            data.output_demo.annotation,
+            data.output_demo.compare,
+            data.input_demo.path,
+            data.input_demo.show_data
           );
         } else {
           message.error(data.message);
         }
+        this.setState({
+          loading: false
+        });
       })
       .catch(err => {
+        this.setState({
+          loading: false
+        });
         message.error("获取数据失败！");
       });
   };
@@ -197,7 +186,29 @@ export default class VFDB extends Component {
     handleFetchPostJson(api.box_file, {
       path
     })
-      .then(({ data }) => {})
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState(
+            {
+              uploadState: true,
+              isFontweight: true,
+              plot_file_path: path,
+              error: "文件上传成功！",
+              textarea: data.show_data.join("")
+            },
+            () => {
+              timer = setTimeout(() => {
+                this.setState({
+                  error: "",
+                  uploadState: false
+                });
+              }, 3000);
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
       .catch(err => {
         message.error("获取失败！");
       });
@@ -205,13 +216,65 @@ export default class VFDB extends Component {
 
   // 结果预览
   cardPreview = id => {
+    this.setState({
+      loading: true
+    });
     handleFetchPostJson(api.card_preview, {
       project_id: id
     })
-      .then(({ data }) => {})
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            ...data.param_data
+          });
+          this.tableData(
+            data.plot_data.annotation,
+            data.plot_data.compare,
+            data.data_file.path,
+            data.data_file.show_data
+          );
+        } else {
+          message.error(data.message);
+        }
+        this.setState({
+          loading: false
+        });
+      })
       .catch(err => {
+        this.setState({
+          loading: false
+        });
         message.error("获取失败！");
       });
+  };
+
+  // 表格处理数据
+  tableData = (annotation, compare, path, show_data) => {
+    const annotationTable = dataReorganization(annotation);
+    const compareTable = dataReorganization(compare);
+    const tableObj =
+      this.state.tableKey === "compareTable" ? compareTable : annotationTable;
+    this.setState(
+      {
+        reSet: true,
+        compareTable,
+        submitState: 0,
+        annotationTable,
+        isFontweight: false,
+        plot_file_path: path,
+        columns: tableObj.columns,
+        dataSource: tableObj.data,
+        originalData: tableObj.data,
+        textarea: show_data.join(""),
+        columns_backend: tableObj.columns,
+        plainOptions: tableObj.plainOptions
+      },
+      () => {
+        this.setState({
+          reSet: false
+        });
+      }
+    );
   };
 
   // 表格切换
@@ -284,8 +347,9 @@ export default class VFDB extends Component {
           {
             submitState: 0,
             uploadState: true,
+            isFontweight: true,
             error: "文件上传成功！",
-            sample_path: data.file_save_path,
+            plot_file_path: data.file_save_path,
             textarea: data.show_data.join("")
           },
           () => {
@@ -307,28 +371,46 @@ export default class VFDB extends Component {
 
   // 文件上传选择
   fileTab = index => {
-    console.log(index);
     if (index === 2) {
+      this.setState({
+        cloudFile: true
+      });
       this.props.args.cloudFile(1);
     } else if (index === 3) {
       this.cardSample();
     }
-    // if (!storageFn("token") && index !== 3) {
-    //   return false;
-    // } else if (index === 3) {
-    //   this.cardSample(index);
-    // } else if (index === 2) {
-    //   this.setState({
-    //     cloudFile: true
-    //   });
-    //   this.props.args.cloudFile(1);
-    // }
   };
 
   // 图表调整
   inputFn = (type, value) => {
     console.log(type);
     console.log(value);
+    if (type === "evalue") {
+      // if () {
+      // } else {
+      // }
+    } else if (type === "identity") {
+    } else if (type === "aln_ratio") {
+    } else {
+    }
+  };
+
+  submitUpdate = () => {
+    const { evalue, identity, gap_ratio, aln_ratio } = this.state;
+    if (!evalue) {
+      message.warning("期望值不能为空！");
+      return false;
+    } else if (!identity) {
+      message.warning("一致性不能为空！");
+      return false;
+    } else if (!aln_ratio) {
+      message.warning("比对率不能为空！");
+      return false;
+    } else if (!gap_ratio) {
+      message.warning("缺口率不能为空！");
+      return false;
+    }
+    return true;
   };
 
   // 提交分析
@@ -347,6 +429,7 @@ export default class VFDB extends Component {
     } else if (submitState) {
       return;
     }
+    if (!this.submitUpdate()) return;
     this.setState({
       submitState: 1,
       submitTxt: "分析中..."
@@ -370,20 +453,25 @@ export default class VFDB extends Component {
           });
           message.success(data.message);
         } else {
-          message.success(data.message);
+          message.error(data.message);
         }
         this.setState(
           {
-            submitState: 2,
-            submitTxt: "提交分析"
+            submitTxt: "提交分析",
+            submitState: data.code === 2000 ? 2 : 0
           },
           () => {
-            sessionStorage.setItem("card", JSON.stringify(this.state));
+            if (data.code === 2000) {
+              sessionStorage.setItem("card", JSON.stringify(this.state));
+            }
           }
         );
       })
       .catch(err => {
         message.error("提交失败！");
+        this.setState({
+          submitState: 0
+        });
       });
   };
 
@@ -397,7 +485,11 @@ export default class VFDB extends Component {
       project_id,
       updateState
     } = this.state;
-    if (updateState !== 2) return;
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return;
+    } else if (updateState !== 2) return;
+    if (!this.submitUpdate()) return;
     this.setState({
       updateState: 1,
       updateTxt: "更新中"
@@ -423,7 +515,9 @@ export default class VFDB extends Component {
             updateTxt: "更新分析"
           },
           () => {
-            sessionStorage.setItem("card", JSON.stringify(this.state));
+            if (data.code === 2000) {
+              sessionStorage.setItem("card", JSON.stringify(this.state));
+            }
           }
         );
       })
@@ -524,7 +618,7 @@ export default class VFDB extends Component {
                 <Panel
                   key="1"
                   header={<TooltipComponent status={submitState} />}
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   {inputArr.map((item, index) => (
                     <InputAddonComponent
@@ -539,7 +633,8 @@ export default class VFDB extends Component {
                       }}
                       labelNameStyle={{
                         ...inputStyle,
-                        marginRight: 25
+                        marginRight: 25,
+                        whiteSpace: "nowrap"
                       }}
                       inputAddonStyle={{
                         marginBottom: index === inputArr.length - 1 ? 0 : 20
@@ -554,6 +649,7 @@ export default class VFDB extends Component {
                 title={updateTitle}
                 updateTxt={updateTxt}
                 updateState={updateState}
+                updateImg={this.updateFn}
               />
             )}
           </div>

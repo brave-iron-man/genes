@@ -115,13 +115,15 @@ class FileUplaodComponent extends Component {
       showUploadList: false,
       accept: (acceptTypeArr || defaultAcceptType).join(","),
       beforeUpload: file => {
-        console.log(file);
-        var arr =
+        const arr =
           (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) ||
           defaultAcceptType;
-        console.log(arr);
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
+
+        const strArr = file.name.split(".");
+        if (strArr.length !== 2) {
+          uploadCallback("error", "文件名格式不正确！");
+          return false;
+        } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
           uploadCallback("error", "文件格式不正确！");
           return false;
         } else if (file.size / 1024 / 1024 > 2) {
@@ -558,17 +560,21 @@ class PureFileUploadComponent extends Component {
       showUploadList: false,
       accept: (acceptTypeArr || defaultAcceptType).join(","),
       beforeUpload: file => {
-        var arr =
+        const arr =
           (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) ||
           defaultAcceptType;
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          uploadCallback("error", "文件格式不正确！");
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          uploadCallback("error", "文件最大不超过2M！");
-          return false;
-        }
+
+          const strArr = file.name.split(".");
+          if (strArr.length !== 2) {
+            uploadCallback("error", "文件名格式不正确！");
+            return false;
+          } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
+            uploadCallback("error", "文件格式不正确！");
+            return false;
+          } else if (file.size / 1024 / 1024 > 2) {
+            uploadCallback("error", "文件最大不超过2M！");
+            return false;
+          }
       },
       onError(err) {
         uploadCallback("error", "文件上传失败");
