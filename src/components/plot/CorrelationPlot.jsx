@@ -12,18 +12,14 @@ import {
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
-import {
-  columnsData,
-  storageFn,
-  storageDel,
-  colorPrefix
-} from "../../utils/utils";
+import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import {
   colorRgb,
   dataJsonMethod,
   stripscript,
   debounceOther,
-  removeColPickMethod
+  removeColPickMethod,
+  dataReorganization
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -123,8 +119,6 @@ class CorrelationPlot extends Component {
         color_name: "first_color",
         group_color: "first_color",
         type: "1",
-        rows_name: "1",
-        cols_name: "1",
         show_group: "1",
         number: "1",
         show_name: "cols_rows",
@@ -232,115 +226,130 @@ class CorrelationPlot extends Component {
     } else {
       if (this.props.location.state) {
         //此处为项目中心的详情跳转过来的 需要进行一些调整
-        // this.chartOpen = true;
-        // let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
-        // let param = {
-        //   chartParam: chartParam,
-        //   themeParam: themeParam,
-        //   xaxisParam: xaxisParam,
-        //   yaxisParam: yaxisParam
-        // };
-        // let project_id = this.props.location.state.project_id;
-        // handleFetchPostJson("plot/preview_iheatmap/", {
-        //   project_id: project_id
-        // }).then(res => {
-        //   if (res.data.code === 2000) {
-        //     let data_file = res.data.data_file,
-        //       group_file = res.data.group_file,
-        //       param_data = res.data.param_data,
-        //       plot_data = res.data.plot_data;
-        //     for (let key in param_data) {
-        //       let value = param_data[key];
-        //       if (
-        //         key == "color_name" ||
-        //         key == "group_color" ||
-        //         key == "type" ||
-        //         key == "rows_name" ||
-        //         key == "cols_name" ||
-        //         key == "show_group" ||
-        //         key == "show_name" ||
-        //         key == "clustering" ||
-        //         key == "latin_italics"
-        //       ) {
-        //         param["chartParam"][key] = value;
-        //       }
-        //       if (key.split("_")[0] == "main") {
-        //         param["themeParam"][key] = value;
-        //       }
-        //       if (key.split("_")[0] == "x") {
-        //         param["xaxisParam"][key] = value;
-        //       }
-        //       if (key.split("_")[0] == "y") {
-        //         param["yaxisParam"][key] = value;
-        //       }
-        //     }
-        //     let data1 = columnsData(data_file);
-        //     let data2 = columnsData(group_file);
-        //     let dataJson = plot_data;
-        //     let data;
-        //     if (dataJson.grouporder) {
-        //       data = dataJsonMethod(dataJson, dataJson.grouporder);
-        //     } else {
-        //       data = dataJsonMethod(dataJson);
-        //     }
-        //     let yLabel_length = [],
-        //       xLabel_length = [];
-        //     data.yLabel.forEach(item => {
-        //       yLabel_length.push(item.length);
-        //     });
-        //     data.xLabel.forEach(item => {
-        //       xLabel_length.push(item.length);
-        //     });
-        //     let max_length = d3.max(yLabel_length, d => {
-        //       return d;
-        //     });
-        //     let max_x_length = d3.max(xLabel_length, d => {
-        //       return d;
-        //     });
-        //     let group_max_length = d3.max(data.groupArr, d => {
-        //       return d.group.length;
-        //     });
-        //     this.state.margin.right =
-        //       max_length * 10 + group_max_length * 16 + 100;
-        //     this.state.margin.bottom = max_x_length * 10 + 50;
-        //     chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-        //     this.setState(
-        //       {
-        //         ...param,
-        //         submitState: 1,
-        //         project_id: project_id,
-        //         plot_file_path: data_file.path,
-        //         plot_file_path2: group_file.path,
-        //         dataSource: data1.data,
-        //         columns: data1.columns,
-        //         dataSource2: data2.data,
-        //         columns2: data2.columns,
-        //         tab: 1,
-        //         yLines: data.yLabel,
-        //         xLines: data.xLabel,
-        //         heatMapData: data.heatMapData,
-        //         colJSON: data.colJSON,
-        //         rowJSON: data.rowJSON,
-        //         groupArr: data.groupArr,
-        //         uniqueArr: data.uniqueArr,
-        //         max_length: max_length,
-        //         max_x_length: max_x_length,
-        //         group_max_length: group_max_length,
-        //         renameArr: data.xLabel,
-        //         chartParam: chartParam,
-        //         is_group: dataJson.group.length == 0 ? true : false,
-        //         groupHeight: dataJson.group.length == 0 ? -2 : 20
-        //       },
-        //       () => {
-        //         this.resizeChange();
-        //       }
-        //     );
-        //   } else {
-        //     message.warning(res.data.message);
-        //   }
-        // });
+        this.chartOpen = true;
+        let {
+          chartParam,
+          themeParam,
+          xaxisParam,
+          yaxisParam,
+          parameterParam
+        } = this.state;
+        let param = {
+          chartParam: chartParam,
+          themeParam: themeParam,
+          xaxisParam: xaxisParam,
+          yaxisParam: yaxisParam,
+          parameterParam: parameterParam
+        };
+        let project_id = this.props.location.state.project_id;
+        handleFetchPostJson("/plottool/icormap_preview/", {
+          project_id: project_id
+        }).then(res => {
+          if (res.data.code === 2000) {
+            let data_file = res.data.data_file,
+              group_file = res.data.group_file,
+              param_data = res.data.param_data,
+              plot_data = res.data.plot_data;
+            for (let key in param_data) {
+              let value = param_data[key];
+              if (
+                key == "color_name" ||
+                key == "group_color" ||
+                key == "type" ||
+                key == "rows_name" ||
+                key == "cols_name" ||
+                key == "show_group" ||
+                key == "show_name" ||
+                key == "clustering" ||
+                key == "latin_italics"
+              ) {
+                param["chartParam"][key] = value;
+              }
+              if (key.split("_")[0] == "main") {
+                param["themeParam"][key] = value;
+              }
+              if (key.split("_")[0] == "x") {
+                param["xaxisParam"][key] = value;
+              }
+              if (key.split("_")[0] == "y") {
+                param["yaxisParam"][key] = value;
+              }
+              if (
+                key == "cor_method" ||
+                key == "cluster_method" ||
+                key == "cluster_distance" ||
+                key == "scale"
+              ) {
+                param["parameterParam"][key] = value;
+              }
+            }
+            let data1 = dataReorganization(data_file.show_data);
+            let data2 = dataReorganization(group_file.show_data);
+            let dataJson = plot_data;
+            let data;
+            if (dataJson.grouporder) {
+              data = dataJsonMethod(dataJson, dataJson.grouporder);
+            } else {
+              data = dataJsonMethod(dataJson);
+            }
+            let yLabel_length = [],
+              xLabel_length = [];
+            data.yLabel.forEach(item => {
+              yLabel_length.push(item.length);
+            });
+            data.xLabel.forEach(item => {
+              xLabel_length.push(item.length);
+            });
+            let max_length = d3.max(yLabel_length, d => {
+              return d;
+            });
+            let max_x_length = d3.max(xLabel_length, d => {
+              return d;
+            });
+            let group_max_length = d3.max(data.groupArr, d => {
+              return d.group.length;
+            });
+            this.state.margin.right =
+              max_length * 10 + group_max_length * 16 + 100;
+            this.state.margin.bottom = max_x_length * 10 + 50;
+            chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+            this.setState(
+              {
+                ...param,
+                submitState: 1,
+                project_id: project_id,
+                plot_file_path: data_file.path,
+                plot_file_path2: group_file.path,
+                dataSource: data1.data,
+                columns: data1.columns,
+                dataSource2: data2.data,
+                columns2: data2.columns,
+                tab: 1,
+                yLines: data.yLabel,
+                xLines: data.xLabel,
+                heatMapData: data.heatMapData,
+                colJSON: data.colJSON,
+                rowJSON: data.rowJSON,
+                groupArr: data.groupArr,
+                uniqueArr: data.uniqueArr,
+                max_length: max_length,
+                max_x_length: max_x_length,
+                group_max_length: group_max_length,
+                renameArr: data.xLabel,
+                chartParam: chartParam,
+                is_group: dataJson.group.length == 0 ? true : false,
+                groupHeight: dataJson.group.length == 0 ? -2 : 20
+              },
+              () => {
+                this.resizeChange();
+              }
+            );
+          } else {
+            message.warning(res.data.message);
+          }
+        });
       } else {
-        this.sampleFn();
+        this.sampleFn(false);
       }
     }
   }
@@ -352,7 +361,7 @@ class CorrelationPlot extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.right =
-          this.state.max_length * 10 + this.state.group_max_length * 16 + 100;
+          this.state.max_length * 12 + this.state.group_max_length * 16 + 100;
         this.state.bottom = this.state.max_x_length * 10 + 20;
         this.setState(
           {
@@ -378,8 +387,7 @@ class CorrelationPlot extends Component {
         {
           cloudFile: false,
           submitState: 0,
-          plot_file_path: this.props.args.path,
-          plot_file_path2: ""
+          plot_file_path: this.props.args.path
         },
         () => {
           this.getShowTable(this.props.args.path, "data_file");
@@ -405,17 +413,51 @@ class CorrelationPlot extends Component {
     handleFetchPostJson("plot/show_file/", { path: path }).then(res => {
       if (res.data.code === 2000) {
         if (tips === "data_file") {
-          let data1 = columnsData(res.data);
-          this.setState({
-            dataSource: data1.data,
-            columns: data1.columns
-          });
+          let data1 = dataReorganization(
+            res.data.show_data.length > 51
+              ? res.data.show_data.slice(0, 51)
+              : res.data.show_data
+          );
+          this.setState(
+            {
+              dataSource: data1.data,
+              columns: data1.columns,
+              error: "文件上传成功",
+              uploadState: true,
+              isFontweight: true
+            },
+            () => {
+              this.state.timer = setTimeout(() => {
+                this.setState({
+                  uploadState: false,
+                  error: ""
+                });
+              }, 3000);
+            }
+          );
         } else {
-          let data2 = columnsData(res.data);
-          this.setState({
-            dataSource2: data2.data,
-            columns2: data2.columns
-          });
+          let data2 = dataReorganization(
+            res.data.show_data.length > 51
+              ? res.data.show_data.slice(0, 51)
+              : res.data.show_data
+          );
+          this.setState(
+            {
+              dataSource2: data2.data,
+              columns2: data2.columns,
+              error2: "文件上传成功",
+              uploadState2: true,
+              isFontweight2: true
+            },
+            () => {
+              this.state.timer = setTimeout(() => {
+                this.setState({
+                  uploadState2: false,
+                  error2: ""
+                });
+              }, 3000);
+            }
+          );
         }
       } else {
         message.error(res.data.message);
@@ -430,13 +472,21 @@ class CorrelationPlot extends Component {
     clearTimeout(this.uploadTimeout);
   }
 
-  sampleFn = (index, isOther) => {
-    GETSERIALIZE("plot/iheatmap_sample/").then(res => {
+  sampleFn = isFontweight => {
+    GETSERIALIZE("/plottool/icormap_sample/").then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.data.show_data };
         let data_origin2 = { show_data: res.data.group.show_group };
-        let data1 = columnsData(data_origin);
-        let data2 = columnsData(data_origin2);
+        let data1 = dataReorganization(
+          data_origin.show_data.length > 51
+            ? data_origin.show_data.slice(0, 51)
+            : data_origin.show_data
+        );
+        let data2 = dataReorganization(
+          data_origin2.show_data.length > 51
+            ? data_origin2.show_data.slice(0, 51)
+            : data_origin2.show_data
+        );
         let dataJson = res.data.json;
 
         let data;
@@ -494,7 +544,9 @@ class CorrelationPlot extends Component {
             error: "",
             error2: "",
             downloadUrl: res.data.data.data_path,
-            downloadUrl2: res.data.group.group_path //分组文件下载示例
+            downloadUrl2: res.data.group.group_path, //分组文件下载示例
+            isFontweight: isFontweight,
+            isFontweight2: isFontweight
           },
           () => {
             this.resizeChange();
@@ -553,7 +605,7 @@ class CorrelationPlot extends Component {
     if (!storageFn("token") && index !== 3) {
       return false;
     } else if (index === 3) {
-      this.sampleFn(index);
+      this.sampleFn(true);
     }
     if (index === 2) {
       this.props.args.cloudFile(1);
@@ -571,7 +623,7 @@ class CorrelationPlot extends Component {
     if (!storageFn("token") && index !== 3) {
       return false;
     } else if (index === 3) {
-      this.sampleFn(index, true);
+      this.sampleFn(true);
     }
     if (index === 2) {
       this.props.args.cloudFile(1);
@@ -591,6 +643,7 @@ class CorrelationPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
+      parameterParam,
       plot_file_path,
       plot_file_path2
     } = this.state;
@@ -600,7 +653,8 @@ class CorrelationPlot extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      parameterParam
     );
     params["data_file"] = plot_file_path;
     params["group_file"] = plot_file_path2; // group获取绘图数据加的参数
@@ -610,22 +664,8 @@ class CorrelationPlot extends Component {
 
   submitFn = () => {
     let params;
-    // if (this.state.project_id) {
-    //   params = Object.assign(this.paramsFn(), {
-    //     project_id: this.state.project_id
-    //   });
-    // } else if (
-    //   !this.state.previewBool &&
-    //   this.props.location.state &&
-    //   this.props.location.state.project_id
-    // ) {
-    //   params = Object.assign(this.paramsFn(), {
-    //     project_id: this.props.location.state.project_id
-    //   });
-    // } else {
     params = this.paramsFn();
-    // }
-    handleFetchPostJson("plot/iheatmap/", params).then(res => {
+    handleFetchPostJson("/plottool/icormap/", params).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
         let dataJson = res.data.plot_data || {};
@@ -695,7 +735,8 @@ class CorrelationPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      project_id
+      project_id,
+      parameterParam
     } = this.state;
     let params = {};
     params["project_id"] = project_id;
@@ -704,10 +745,11 @@ class CorrelationPlot extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      parameterParam
     );
     params["plot_param"] = plot_param;
-    handleFetchPostJson("plot/update_iheatmap/", params).then(res => {
+    handleFetchPostJson("/plottool/icormap_update/", params).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
       } else {
@@ -723,7 +765,8 @@ class CorrelationPlot extends Component {
         chartParam: state.chartParam,
         themeParam: state.themeParam,
         xaxisParam: state.xaxisParam,
-        yaxisParam: state.yaxisParam
+        yaxisParam: state.yaxisParam,
+        parameterParam: state.parameterParam
       },
       other: {
         dataSource: state.dataSource,
@@ -1418,7 +1461,7 @@ class CorrelationPlot extends Component {
           margin.left +
           gridSize * xLines.length +
           toRight +
-          this.state.max_length * 10
+          this.state.max_length * 12
         },${margin.top + toBottom})`
       );
 
@@ -1548,7 +1591,7 @@ class CorrelationPlot extends Component {
           gridSize * xLines.length +
           toRight +
           50 +
-          this.state.max_length * 10
+          this.state.max_length * 12
         },${margin.top + toBottom})`
       )
       .style(
@@ -2230,7 +2273,11 @@ class CorrelationPlot extends Component {
               handleFetchPostJson("plot/uploadlocal/", formData)
                 .then(res => {
                   if (res.data.code === 2000) {
-                    var data = columnsData(res.data);
+                    var data = dataReorganization(
+                      res.data.show_data.length > 51
+                        ? res.data.show_data.slice(0, 51)
+                        : res.data.show_data
+                    );
                     this.setState(
                       {
                         submitState: 0,
@@ -2239,7 +2286,7 @@ class CorrelationPlot extends Component {
                         columns: data.columns,
                         plot_file_path: res.data.file_save_path,
                         plot_file_path2: "",
-                        // isFontweight: true,
+                        isFontweight: true,
                         error: "文件上传成功"
                       },
                       () => {
@@ -2305,7 +2352,11 @@ class CorrelationPlot extends Component {
               handleFetchPostJson("plot/uploadlocal/", formData)
                 .then(res => {
                   if (res.data.code === 2000) {
-                    var data = columnsData(res.data);
+                    var data = dataReorganization(
+                      res.data.show_data.length > 51
+                        ? res.data.show_data.slice(0, 51)
+                        : res.data.show_data
+                    );
                     this.setState(
                       {
                         submitState: 0,
@@ -2313,7 +2364,7 @@ class CorrelationPlot extends Component {
                         uploadState2: true,
                         columns2: data.columns,
                         plot_file_path2: res.data.file_save_path,
-                        // isFontweight2: true,
+                        isFontweight2: true,
                         error2: "文件上传成功"
                       },
                       () => {

@@ -109,7 +109,7 @@ class ChartRouter extends React.Component {
         />
         <Route path="/chart/InteHeatMap" exact component={AsyncHeatMapPlot} />
         <Route
-          path="/chart/correlationPlot"
+          path="/chart/InteCorMap"
           exact
           component={AsyncCorrelationPlot}
         />

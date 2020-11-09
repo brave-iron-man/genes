@@ -35,7 +35,7 @@ class SelectedIcon extends Component {
                 className="image-details"
                 onClick={() => this.selectClick(index)}
                 key={index}
-                style={{ marginRight: "20px" }}
+                style={{ marginRight: "20px", cursor: "pointer" }}
               >
                 {selected[index] ? (
                   isImageContainer ? (
