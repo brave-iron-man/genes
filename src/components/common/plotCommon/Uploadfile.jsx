@@ -483,6 +483,13 @@ fengexian
             <div className="submit linear-gradient-btn-hover">
               {this.props.submitTxt}
             </div>
+          ) : this.props.submitState === 2 ? (
+            <div
+              className={`submit linear-gradient-btn"
+              }`}
+            >
+              {this.props.submitTxt}
+            </div>
           ) : (
             <div
               onClick={this.submitImg}

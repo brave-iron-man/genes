@@ -664,6 +664,10 @@ class CorrelationPlot extends Component {
   submitFn = () => {
     let params;
     params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
     handleFetchPostJson("/plottool/icormap/", params).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
@@ -715,6 +719,7 @@ class CorrelationPlot extends Component {
             groupHeight: dataJson.group.length == 0 ? -2 : 20,
             plotTitle: "交互相关系数图",
             submitState: 1,
+            submitTxt: "提交绘图",
             tab: 1
           },
           () => {
@@ -723,6 +728,10 @@ class CorrelationPlot extends Component {
           }
         );
       } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
         message.error(res.data.message);
       }
     });
