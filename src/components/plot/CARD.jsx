@@ -31,7 +31,9 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/cloudPlot";
-
+const aRe = /^(0|(0\.[0-9]?)|1)$/;
+const iRe = /^(0|([1-9][0-9]?)|100)$/;
+const eRe = /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 let timer = null;
@@ -97,7 +99,7 @@ export default class VFDB extends Component {
     isFontweight: false,
     submitTxt: "提交分析",
     updateTxt: "更新分析",
-    updateTitle: "123456",
+    updateTitle: "提交分析后才可以点击！",
 
     columns: [],
     reSet: false,
@@ -383,16 +385,16 @@ export default class VFDB extends Component {
 
   // 图表调整
   inputFn = (type, value) => {
-    console.log(type);
-    console.log(value);
     if (type === "evalue") {
-      // if () {
-      // } else {
-      // }
+      if (value.length && !eRe.test(value)) return;
     } else if (type === "identity") {
-    } else if (type === "aln_ratio") {
-    } else {
+      if (value.length && !iRe.test(value)) return;
+    } else if (type === "aln_ratio" || type === "gap_ratio") {
+      if (value.length && !aRe.test(value)) return;
     }
+    this.setState({
+      [type]: value
+    });
   };
 
   submitUpdate = () => {
@@ -451,7 +453,9 @@ export default class VFDB extends Component {
             updateState: 2,
             project_id: data.project_id
           });
-          message.success(data.message);
+          message.success(
+            `分析任务编号：${data.project_id}, 请稍后点击“查看结果！`
+          );
         } else {
           message.error(data.message);
         }
@@ -505,7 +509,9 @@ export default class VFDB extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          message.success(data.message);
+          message.success(
+            `分析任务编号：${data.project_id}, 请稍后点击“查看结果！`
+          );
         } else {
           message.error(data.message);
         }
@@ -552,7 +558,11 @@ export default class VFDB extends Component {
         <div className="plot-content">
           <div className="plot-content-item1">
             {/* 绘图标题 */}
-            <CloudTitleComponent title="CARD数据库注释" />
+            <CloudTitleComponent
+              title="CARD数据库注释"
+              resultTitle="查看结果"
+              helpTitle="查看帮助"
+            />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
               <Tabs
@@ -592,7 +602,6 @@ export default class VFDB extends Component {
               error={error}
               file_type="txt"
               tableHide={true}
-              tooltipTxt="1111"
               textarea={textarea}
               submitTxt={submitTxt}
               tooltipVisible={true}
@@ -605,6 +614,7 @@ export default class VFDB extends Component {
               isFontweight={isFontweight}
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
+              tooltipTxt="下框仅展示部分上传数据"
               acceptTypeArr={[".fas", ".fasta", ".faa"]}
             />
             {/* 图表调整 */}
@@ -623,7 +633,7 @@ export default class VFDB extends Component {
                   {inputArr.map((item, index) => (
                     <InputAddonComponent
                       key={item.type}
-                      defaulBool={true}
+                      // defaulBool={true}
                       labelName={item.labelName}
                       placeholder={item.placeholder}
                       inputValue={this.state[item.type]}

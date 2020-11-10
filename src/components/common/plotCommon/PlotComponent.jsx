@@ -9,7 +9,9 @@ import {
   Tooltip,
   Dropdown
 } from "antd";
+import { Link } from "react-router-dom";
 import $ from "jquery";
+import { history } from "../../../App";
 
 import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
@@ -564,17 +566,17 @@ class PureFileUploadComponent extends Component {
           (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) ||
           defaultAcceptType;
 
-          const strArr = file.name.split(".");
-          if (strArr.length !== 2) {
-            uploadCallback("error", "文件名格式不正确！");
-            return false;
-          } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
-            uploadCallback("error", "文件格式不正确！");
-            return false;
-          } else if (file.size / 1024 / 1024 > 2) {
-            uploadCallback("error", "文件最大不超过2M！");
-            return false;
-          }
+        const strArr = file.name.split(".");
+        if (strArr.length !== 2) {
+          uploadCallback("error", "文件名格式不正确！");
+          return false;
+        } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
+          uploadCallback("error", "文件格式不正确！");
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          uploadCallback("error", "文件最大不超过2M！");
+          return false;
+        }
       },
       onError(err) {
         uploadCallback("error", "文件上传失败");
@@ -771,8 +773,24 @@ const CloudTitleComponent = props => {
   return (
     <section className="cloud-title-component-style">
       <div className="ct-component-style-txt">{props.title}</div>
-      <div className="ct-component-style-help">
-        <IconFont icon="icon-view_help" style={{ marginRight: 5 }} /> 查看帮助
+      <div className="ct-component-style-icon">
+        <Link
+          target="_blank"
+          to={props.resultRoute || "/project/projectList/listCloud"}
+        >
+          <Tooltip placement="bottom" title={props.resultTitle}>
+            <div className="ctc-style-icon-result">
+              <IconFont icon="icon-view_result2" />
+            </div>
+          </Tooltip>
+        </Link>
+        <Link target="_blank" to={props.helpRoute || "/cloudClassroom"}>
+          <Tooltip placement="bottom" title={props.helpTitle}>
+            <div className="ctc-style-icon-help">
+              <IconFont icon="icon-view_help" />
+            </div>
+          </Tooltip>
+        </Link>
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip } from "antd";
+import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
 
 import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -29,9 +29,14 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-
+import { handleFetchGet, handleFetchPostJson } from "../../request/request";
+import api from "../../fetch/cloudPlot";
+const aRe = /^(0|(0\.[0-9]?)|1)$/;
+const iRe = /^(0|([1-9][0-9]?)|100)$/;
+const eRe = /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+let timer = null;
 const tabEl = title => {
   return (
     <span>
@@ -46,6 +51,17 @@ const inputStyle = {
   fontFamily: "PingFang",
   color: "rgba(0, 0, 0, 0.6)"
 };
+
+const tabPaneArr = [
+  {
+    title: "注释结果表",
+    type: "annotationTable"
+  },
+  {
+    title: "比对结果表",
+    type: "compareTable"
+  }
+];
 
 const inputArr = [
   {
@@ -74,69 +90,212 @@ export default class VFDB extends Component {
     tab: 0,
     error: "",
     textarea: "",
-    fileState: 0,
-    select: false,
     submitState: 0,
-    updateState: 2,
-    downloadUrl: "",
+    updateState: 3,
+    sample_path: "",
     cloudFile: false,
     plot_file_path: "",
-    previewBool: false,
     uploadState: false,
     isFontweight: false,
     submitTxt: "提交分析",
-    updateTxt: "更新绘图",
+    updateTxt: "更新分析",
+    updateTitle: "提交分析后才可以点击！",
 
     columns: [],
     reSet: false,
     loading: false,
     dataSource: [],
     searchValue: "",
+    compareTable: {},
     plainOptions: [],
     originalData: [],
+    annotationTable: {},
     columns_backend: [],
-    TabPaneArr: [
-      {
-        title: "注释结果表"
-      },
-      {
-        title: "比对结果表"
-      }
-    ],
+    tableKey: "annotationTable",
 
-    identity: "60",
+    project_id: "",
+    identity: "45",
     gap_ratio: "0.1",
     aln_ratio: "0.7",
-    evalue: "0.00001"
+    evalue: "0.000001"
   };
 
-  componentDidMount() {}
+  componentDidMount() {
+    const { state } = this.props.location;
+    if (sessionStorage.getItem("vfd")) {
+      this.setState({
+        ...JSON.parse(sessionStorage.getItem("vfd"))
+      });
+    } else if (state && state.project_id) {
+      this.cardPreview(state.project_id);
+    } else {
+      this.cardSample();
+    }
+  }
 
   componentDidUpdate() {
-    // if (this.state.cloudFile && this.props.args.path) {
-    //   this.setState(
-    //     {
-    //       cloudFile: false
-    //     },
-    //     () => {
-    //       // this.barPlotYun(this.props.args.path);
-    //     }
-    //   );
-    // }
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false
+        },
+        () => {
+          this.boxFile(this.props.args.path);
+        }
+      );
+    }
+  }
+
+  componentWillUnmount() {
+    clearTimeout(timer);
+    sessionStorage.removeItem("vfd");
   }
 
   // 示例文件接口
-  sampleFn = () => {};
+  cardSample = () => {
+    this.setState({
+      loading: true
+    });
+    handleFetchGet(api.vfdb_sample)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            sample_path: data.input_demo.path
+          });
+          this.tableData(
+            data.output_demo.annotation,
+            data.output_demo.compare,
+            data.input_demo.path,
+            data.input_demo.show_data
+          );
+        } else {
+          message.error(data.message);
+        }
+        this.setState({
+          loading: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          loading: false
+        });
+        message.error("获取数据失败！");
+      });
+  };
+
+  // 云端接口
+  boxFile = path => {
+    handleFetchPostJson(api.box_file, {
+      path
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState(
+            {
+              uploadState: true,
+              isFontweight: true,
+              plot_file_path: path,
+              error: "文件上传成功！",
+              textarea: data.show_data.join("")
+            },
+            () => {
+              timer = setTimeout(() => {
+                this.setState({
+                  error: "",
+                  uploadState: false
+                });
+              }, 3000);
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取失败！");
+      });
+  };
+
+  // 结果预览
+  cardPreview = id => {
+    this.setState({
+      loading: true
+    });
+    handleFetchPostJson(api.vfdb_preview, {
+      project_id: id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            ...data.param_data
+          });
+          this.tableData(
+            data.plot_data.annotation,
+            data.plot_data.compare,
+            data.data_file.path,
+            data.data_file.show_data
+          );
+        } else {
+          message.error(data.message);
+        }
+        this.setState({
+          loading: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          loading: false
+        });
+        message.error("获取失败！");
+      });
+  };
+
+  // 表格处理数据
+  tableData = (annotation, compare, path, show_data) => {
+    const annotationTable = dataReorganization(annotation);
+    const compareTable = dataReorganization(compare);
+    const tableObj =
+      this.state.tableKey === "compareTable" ? compareTable : annotationTable;
+    this.setState(
+      {
+        reSet: true,
+        compareTable,
+        submitState: 0,
+        annotationTable,
+        isFontweight: false,
+        plot_file_path: path,
+        columns: tableObj.columns,
+        dataSource: tableObj.data,
+        originalData: tableObj.data,
+        textarea: show_data.join(""),
+        columns_backend: tableObj.columns,
+        plainOptions: tableObj.plainOptions
+      },
+      () => {
+        this.setState({
+          reSet: false
+        });
+      }
+    );
+  };
 
   // 表格切换
   tabPaneFn = key => {
     this.setState(
       {
-        reSet: true
+        reSet: true,
+        loading: true,
+        tableKey: key,
+        columns: this.state[key].columns || [],
+        dataSource: this.state[key].data || [],
+        originalData: this.state[key].data || [],
+        columns_backend: this.state[key].columns || [],
+        plainOptions: this.state[key].plainOptions || []
       },
       () => {
         this.setState({
-          reSet: false
+          reSet: false,
+          loading: false
         });
       }
     );
@@ -176,74 +335,212 @@ export default class VFDB extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
-  // 显示隐藏上传文件下拉框
-  showUpload = () => {
-    const { select } = this.state;
-    this.setState({
-      select: !select,
-      error: ""
-    });
+  // 本地上传
+  localUpload = (type, data) => {
+    if (type === "error") {
+      this.setState({
+        error: data
+      });
+    } else {
+      if (data.code === 2000) {
+        this.setState(
+          {
+            submitState: 0,
+            uploadState: true,
+            isFontweight: true,
+            error: "文件上传成功！",
+            plot_file_path: data.file_save_path,
+            textarea: data.show_data.join("")
+          },
+          () => {
+            timer = setTimeout(() => {
+              this.setState({
+                error: "",
+                uploadState: false
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        this.setState({
+          error: data.message
+        });
+      }
+    }
   };
 
   // 文件上传选择
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
     if (index === 2) {
-      this.props.args.cloudFile(1);
       this.setState({
         cloudFile: true
       });
+      this.props.args.cloudFile(1);
+    } else if (index === 3) {
+      this.cardSample();
     }
-    this.setState({
-      select: false,
-      fileState: index
-    });
   };
 
   // 图表调整
-  inputFn = (value, type) => {
-    console.log(value);
-    console.log(type);
+  inputFn = (type, value) => {
+    if (type === "evalue") {
+      if (value.length && !eRe.test(value)) return;
+    } else if (type === "identity") {
+      if (value.length && !iRe.test(value)) return;
+    } else if (type === "aln_ratio" || type === "gap_ratio") {
+      if (value.length && !aRe.test(value)) return;
+    }
+    this.setState({
+      [type]: value
+    });
   };
 
-  // 提交绘图
-  submitImg = () => {
-    const { submitState } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
+  submitUpdate = () => {
+    const { evalue, identity, gap_ratio, aln_ratio } = this.state;
+    if (!evalue) {
+      message.warning("期望值不能为空！");
       return false;
-    } else if (submitState) {
+    } else if (!identity) {
+      message.warning("一致性不能为空！");
+      return false;
+    } else if (!aln_ratio) {
+      message.warning("比对率不能为空！");
+      return false;
+    } else if (!gap_ratio) {
+      message.warning("缺口率不能为空！");
       return false;
     }
-    this.setState(
-      {
-        previewBool: true
-      },
-      () => {
-        this.updateFn(true);
-      }
-    );
+    return true;
   };
 
-  // 更新绘图
-  updateFn = () => {};
+  // 提交分析
+  submitImg = () => {
+    const {
+      evalue,
+      identity,
+      gap_ratio,
+      aln_ratio,
+      submitState,
+      plot_file_path
+    } = this.state;
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return;
+    } else if (submitState) {
+      return;
+    }
+    if (!this.submitUpdate()) return;
+    this.setState({
+      submitState: 1,
+      submitTxt: "分析中..."
+    });
+    handleFetchPostJson(api.vfdb, {
+      data_file: plot_file_path,
+      plot_param: {
+        evalue,
+        identity,
+        gap_ratio,
+        aln_ratio
+      }
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            tab: 1,
+            updateTitle: "",
+            updateState: 2,
+            project_id: data.project_id
+          });
+          message.success(
+            `分析任务编号：${data.project_id}, 请稍后点击“查看结果！`
+          );
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            submitTxt: "提交分析",
+            submitState: data.code === 2000 ? 2 : 0
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem("vfd", JSON.stringify(this.state));
+            }
+          }
+        );
+      })
+      .catch(err => {
+        message.error("提交失败！");
+        this.setState({
+          submitState: 0
+        });
+      });
+  };
+
+  // 更新分析
+  updateFn = () => {
+    const {
+      evalue,
+      identity,
+      gap_ratio,
+      aln_ratio,
+      project_id,
+      updateState
+    } = this.state;
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return;
+    } else if (updateState !== 2) return;
+    if (!this.submitUpdate()) return;
+    this.setState({
+      updateState: 1,
+      updateTxt: "更新中"
+    });
+    handleFetchPostJson(api.vfdb_update, {
+      project_id,
+      plot_param: {
+        evalue,
+        identity,
+        gap_ratio,
+        aln_ratio
+      }
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          message.success(
+            `分析任务编号：${data.project_id}, 请稍后点击“查看结果！`
+          );
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            updateState: 2,
+            updateTxt: "更新分析"
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem("vfd", JSON.stringify(this.state));
+            }
+          }
+        );
+      })
+      .catch(err => {
+        message.error("更新失败！");
+      });
+  };
 
   render() {
     const {
       tab,
       error,
       textarea,
-      fileState,
       submitTxt,
       updateTxt,
-      downloadUrl,
+      updateTitle,
+      sample_path,
       uploadState,
       submitState,
       updateState,
@@ -253,22 +550,27 @@ export default class VFDB extends Component {
       reSet,
       loading,
       columns,
-      TabPaneArr,
       dataSource,
       plainOptions
     } = this.state;
-    const uploadProps = {};
     return (
       <div className="plot">
         <div className="plot-content">
           <div className="plot-content-item1">
             {/* 绘图标题 */}
-            <CloudTitleComponent title="VFDB数据库注释" />
+            <CloudTitleComponent
+              title="VFDB数据库注释"
+              resultTitle="查看结果"
+              helpTitle="查看帮助"
+            />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
-              <Tabs defaultActiveKey="1" onChange={this.tabPaneFn}>
-                {TabPaneArr.map((item, index) => (
-                  <TabPane tab={tabEl(item.title)} key={item.title}>
+              <Tabs
+                defaultActiveKey="annotationTable"
+                onChange={this.tabPaneFn}
+              >
+                {tabPaneArr.map((item, index) => (
+                  <TabPane tab={tabEl(item.title)} key={item.type}>
                     <div style={{ position: "relative" }}>
                       <TableTitleComponent
                         reSet={reSet}
@@ -298,19 +600,22 @@ export default class VFDB extends Component {
             <FileUplaodComponent
               tab={tab}
               error={error}
+              file_type="txt"
               tableHide={true}
-              tooltipTxt="1111"
               textarea={textarea}
               submitTxt={submitTxt}
-              fileState={fileState}
               tooltipVisible={true}
+              fileTab={this.fileTab}
               uploadState={uploadState}
-              downloadUrl={downloadUrl}
+              sample_path={sample_path}
               submitState={submitState}
               dataSourceTitle="数据预览"
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               plot_file_path={plot_file_path}
+              uploadCallback={this.localUpload}
+              tooltipTxt="下框仅展示部分上传数据"
+              acceptTypeArr={[".fas", ".fasta", ".faa"]}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
@@ -323,16 +628,16 @@ export default class VFDB extends Component {
                 <Panel
                   key="1"
                   header={<TooltipComponent status={submitState} />}
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   {inputArr.map((item, index) => (
                     <InputAddonComponent
                       key={item.type}
-                      defaulBool={true}
+                      // defaulBool={true}
                       labelName={item.labelName}
                       placeholder={item.placeholder}
                       inputValue={this.state[item.type]}
-                      onChange={e => this.inputFn(e.target.value, item.type)}
+                      onChange={e => this.inputFn(item.type, e.target.value)}
                       inputStyle={{
                         width: 242
                       }}
@@ -351,8 +656,10 @@ export default class VFDB extends Component {
             </AdjustmentContainer>
             {!!tab && (
               <CloudUpdateComponent
+                title={updateTitle}
                 updateTxt={updateTxt}
                 updateState={updateState}
+                updateImg={this.updateFn}
               />
             )}
           </div>

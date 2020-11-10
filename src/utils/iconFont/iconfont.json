@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18081765",
+      "name": "result",
+      "font_class": "view_result2",
+      "unicode": "e75e",
+      "unicode_decimal": 59230
+    },
+    {
       "icon_id": "18028391",
       "name": "view_help",
       "font_class": "view_help",
