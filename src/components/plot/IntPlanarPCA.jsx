@@ -133,84 +133,85 @@ export default class VFDB extends Component {
     } = this.state;
     const uploadProps = {};
     return (
-      <div className="plot">
-        <div className="plot-content">
-          <div className="plot-content-item1">
-            {/* 绘图标题 */}
-            <CloudTitleComponent title="交互二维PCA示例图" />
-            {/* 表格数据 */}
-            <div className="plot-content-img-box"></div>
-          </div>
-          <div className="plot-content-item2">
-            {/* 图表数据、图表调整头 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            {/* 文件上传 */}
-            <FileUplaodComponent
-              tab={tab}
-              error={error}
-              tableHide={true}
-              tooltipTxt="1111"
-              textarea={textarea}
-              submitTxt={submitTxt}
-              fileState={fileState}
-              tooltipVisible={true}
-              uploadState={uploadState}
-              downloadUrl={downloadUrl}
-              submitState={submitState}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              plot_file_path={plot_file_path}
-            />
-            {/* 图表调整 */}
-            <AdjustmentContainer tab={tab}>
-              <Collapse
-                className="chart-adjust-collapse-style"
-                expandIcon={({ isActive }) => (
-                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                )}
-              >
-                <Panel
-                  key="1"
-                  header={
-                    <TooltipComponent status={submitState} content="全局设置" />
-                  }
-                  // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
-                <Panel
-                  key="2"
-                  header={<TooltipComponent status={submitState} />}
-                  // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
-                <Panel
-                  key="3"
-                  header={
-                    <TooltipComponent
-                      status={submitState}
-                      content="主标题设置"
-                    />
-                  }
-                  // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
-                <Panel
-                  key="4"
-                  header={
-                    <TooltipComponent status={submitState} content="X轴设置" />
-                  }
-                  // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
-                <Panel
-                  key="5"
-                  header={
-                    <TooltipComponent status={submitState} content="Y轴设置" />
-                  }
-                  // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
-              </Collapse>
-            </AdjustmentContainer>
-          </div>
-        </div>
-      </div>
+      <div>dddd</div>
+      // <div className="plot">
+      //   <div className="plot-content">
+      //     <div className="plot-content-item1">
+      //       {/* 绘图标题 */}
+      //       <CloudTitleComponent title="交互二维PCA示例图" />
+      //       {/* 表格数据 */}
+      //       <div className="plot-content-img-box"></div>
+      //     </div>
+      //     <div className="plot-content-item2">
+      //       {/* 图表数据、图表调整头 */}
+      //       <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+      //       {/* 文件上传 */}
+      //       <FileUplaodComponent
+      //         tab={tab}
+      //         error={error}
+      //         tableHide={true}
+      //         tooltipTxt="1111"
+      //         textarea={textarea}
+      //         submitTxt={submitTxt}
+      //         fileState={fileState}
+      //         tooltipVisible={true}
+      //         uploadState={uploadState}
+      //         downloadUrl={downloadUrl}
+      //         submitState={submitState}
+      //         dataSourceTitle="数据预览"
+      //         submitImg={this.submitImg}
+      //         isFontweight={isFontweight}
+      //         plot_file_path={plot_file_path}
+      //       />
+      //       {/* 图表调整 */}
+      //       <AdjustmentContainer tab={tab}>
+      //         <Collapse
+      //           className="chart-adjust-collapse-style"
+      //           expandIcon={({ isActive }) => (
+      //             <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+      //           )}
+      //         >
+      //           <Panel
+      //             key="1"
+      //             header={
+      //               <TooltipComponent status={submitState} content="全局设置" />
+      //             }
+      //             // disabled={storageFn("token") && submitState ? false : true}
+      //           ></Panel>
+      //           <Panel
+      //             key="2"
+      //             header={<TooltipComponent status={submitState} />}
+      //             // disabled={storageFn("token") && submitState ? false : true}
+      //           ></Panel>
+      //           <Panel
+      //             key="3"
+      //             header={
+      //               <TooltipComponent
+      //                 status={submitState}
+      //                 content="主标题设置"
+      //               />
+      //             }
+      //             // disabled={storageFn("token") && submitState ? false : true}
+      //           ></Panel>
+      //           <Panel
+      //             key="4"
+      //             header={
+      //               <TooltipComponent status={submitState} content="X轴设置" />
+      //             }
+      //             // disabled={storageFn("token") && submitState ? false : true}
+      //           ></Panel>
+      //           <Panel
+      //             key="5"
+      //             header={
+      //               <TooltipComponent status={submitState} content="Y轴设置" />
+      //             }
+      //             // disabled={storageFn("token") && submitState ? false : true}
+      //           ></Panel>
+      //         </Collapse>
+      //       </AdjustmentContainer>
+      //     </div>
+      //   </div>
+      // </div>
     );
   }
 }
