@@ -565,8 +565,11 @@ export const recordMsgSuccess = rnumber => {
 
 // 云图汇异步成功提示
 export const cloudPlotMsgSuccess = id => {
+  message.config({
+    top: 150
+  });
   message.success(
-    <span style={{ position: "relative", top: "50px" }}>
+    <span>
       分析任务编号：{id}, 请稍后点击此按钮
       <span
         style={{
@@ -585,7 +588,10 @@ export const cloudPlotMsgSuccess = id => {
         />
       </span>
       "查看结果"
-    </span>
+    </span>,
+    () => {
+      message.destroy();
+    }
   );
 };
 // 图例宽度累加求和
