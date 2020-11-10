@@ -770,27 +770,40 @@ class PureFileUploadComponent extends Component {
 
 // 云图汇标题
 const CloudTitleComponent = props => {
+  const {
+    title,
+    resultBool,
+    resultRoute,
+    resultTitle,
+    helpBool,
+    helpRoute,
+    helpTitle
+  } = props;
   return (
     <section className="cloud-title-component-style">
-      <div className="ct-component-style-txt">{props.title}</div>
+      <div className="ct-component-style-txt">{title}</div>
       <div className="ct-component-style-icon">
-        <Link
-          target="_blank"
-          to={props.resultRoute || "/project/projectList/listCloud"}
-        >
-          <Tooltip placement="bottom" title={props.resultTitle}>
-            <div className="ctc-style-icon-result">
-              <IconFont icon="icon-view_result2" />
-            </div>
-          </Tooltip>
-        </Link>
-        <Link target="_blank" to={props.helpRoute || "/cloudClassroom"}>
-          <Tooltip placement="bottom" title={props.helpTitle}>
-            <div className="ctc-style-icon-help">
-              <IconFont icon="icon-view_help" />
-            </div>
-          </Tooltip>
-        </Link>
+        {resultBool && (
+          <Link
+            target="_blank"
+            to={resultRoute || "/project/projectList/listCloud"}
+          >
+            <Tooltip placement="bottom" title={resultTitle}>
+              <div className="ctc-style-icon-result">
+                <IconFont icon="icon-view_result2" />
+              </div>
+            </Tooltip>
+          </Link>
+        )}
+        {helpBool && (
+          <Link target="_blank" to={helpRoute || "/cloudClassroom"}>
+            <Tooltip placement="bottom" title={helpTitle}>
+              <div className="ctc-style-icon-help">
+                <IconFont icon="icon-view_help" />
+              </div>
+            </Tooltip>
+          </Link>
+        )}
       </div>
     </section>
   );

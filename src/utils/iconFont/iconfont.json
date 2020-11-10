@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18139453",
+      "name": "Violin_illustration",
+      "font_class": "Violin_illustration",
+      "unicode": "e75f",
+      "unicode_decimal": 59231
+    },
+    {
       "icon_id": "18081765",
       "name": "result",
       "font_class": "view_result2",

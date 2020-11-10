@@ -464,9 +464,7 @@ export default class VFDB extends Component {
             updateState: 2,
             project_id: data.project_id
           });
-          message.success(
-            `分析任务编号：${data.project_id}, 请稍后点击"查看结果"`
-          );
+          cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
         }
@@ -510,9 +508,7 @@ export default class VFDB extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          message.success(
-            `分析任务编号：${data.project_id}, 请稍后点击"查看结果"`
-          );
+          cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
         }
@@ -563,6 +559,8 @@ export default class VFDB extends Component {
               title="VFDB数据库注释"
               resultTitle="查看结果"
               helpTitle="查看帮助"
+              resultBool={true}
+              helpBool={true}
             />
             {/* 表格数据 */}
             <div className="plot-content-img-box">

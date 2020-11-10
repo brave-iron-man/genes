@@ -1,6 +1,7 @@
 import React from "react";
 import { message } from "antd";
 import DataFrame from "dataframe-js";
+import { IconFont } from "../components/common/IconFontComponent";
 
 // 空字符串
 export const sRe = /\s/g;
@@ -445,7 +446,10 @@ export const fontTransform = {
   RDA: "icon-cca",
   CCA: "icon-cca",
   IntePCA: "icon-pca1",
-  InteCorMap: "icon-cor_pearson"
+  InteCorMap: "icon-cor_pearson",
+  Volcano: "icon-Volcano",
+  InteRadar: "icon-InteRadar",
+  Violin: "icon-Violin_illustration"
 };
 
 // 匹配h1、h2标签、属性、内容
@@ -559,6 +563,31 @@ export const recordMsgSuccess = rnumber => {
   );
 };
 
+// 云图汇异步成功提示
+export const cloudPlotMsgSuccess = id => {
+  message.success(
+    <span style={{ position: "relative", top: "50px" }}>
+      分析任务编号：{id}, 请稍后点击此按钮
+      <span
+        style={{
+          display: "inline-block",
+          width: 20,
+          height: 24,
+          marginLeft: 5,
+          lineHeight: "22px",
+          textAlign: "center",
+          background: "#f0f0f0"
+        }}
+      >
+        <IconFont
+          icon="icon-view_result2"
+          style={{ fontSize: 14, color: "#53a9ff" }}
+        />
+      </span>
+      "查看结果"
+    </span>
+  );
+};
 // 图例宽度累加求和
 export const widthSum = (arr, count) => {
   if (!count) return 0;
