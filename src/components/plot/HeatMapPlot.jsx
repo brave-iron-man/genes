@@ -676,6 +676,10 @@ class HeatMapPlot extends Component {
           }
         );
       } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
         message.error(res.data.message);
       }
     });
@@ -762,7 +766,8 @@ class HeatMapPlot extends Component {
     }
     this.setState(
       {
-        submitTxt: "绘图中..."
+        submitTxt: "绘图中...",
+        submitState: 2
       },
       () => {
         this.submitFn();
