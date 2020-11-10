@@ -439,7 +439,13 @@ export const fontTransform = {
   ScatterPlot: "icon-scatter_plot",
   InteAbundancePlot: "icon-abundance",
   InteStripBarplot: "icon-strip_chart",
-  InteHeatMap: "icon-heatmap"
+  InteHeatMap: "icon-heatmap",
+  CARD: "icon-CARD",
+  VFDB: "icon-VFDB",
+  RDA: "icon-cca",
+  CCA: "icon-cca",
+  IntePCA: "icon-pca1",
+  InteCorMap: "icon-cor_pearson"
 };
 
 // 匹配h1、h2标签、属性、内容
