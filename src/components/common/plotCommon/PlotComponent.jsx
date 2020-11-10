@@ -11,7 +11,6 @@ import {
 } from "antd";
 import { Link } from "react-router-dom";
 import $ from "jquery";
-import { history } from "../../../App";
 
 import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
@@ -294,7 +293,8 @@ class FileUplaodComponent extends Component {
             <div className="fucs-upload-way-bottom">
               <div className="fucsu-way-bottom-title">支持文件类型：</div>
               <div className="fucsu-way-bottom-format">
-                {acceptTypeArr.join("、").replace(/\.+/g, "") ||
+                {(acceptTypeArr &&
+                  acceptTypeArr.join("、").replace(/\.+/g, "")) ||
                   "txt、tsv、csv"}
               </div>
               <a
@@ -743,7 +743,8 @@ class PureFileUploadComponent extends Component {
             <div className="fucs-upload-way-bottom">
               <div className="fucsu-way-bottom-title">支持文件类型：</div>
               <div className="fucsu-way-bottom-format">
-                {acceptTypeArr.join("、").replace(/\.+/g, "") ||
+                {(acceptTypeArr &&
+                  acceptTypeArr.join("、").replace(/\.+/g, "")) ||
                   "txt、tsv、csv"}
               </div>
               <a

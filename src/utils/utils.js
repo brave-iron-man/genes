@@ -570,7 +570,7 @@ export const cloudPlotMsgSuccess = id => {
   });
   message.success(
     <span>
-      分析任务编号：{id}, 请稍后点击此按钮
+      分析任务编号：{id}, 请稍后点击此图标
       <span
         style={{
           display: "inline-block",
