@@ -415,16 +415,30 @@ export default class VFDB extends Component {
     return true;
   };
 
+  // 参数处理
+  paramsFn = () => {
+    const { evalue, identity, gap_ratio, aln_ratio } = this.state;
+
+    return {
+      identity,
+      evalue:
+        evalue.charAt(evalue.length - 1) === "."
+          ? evalue.substr(0, evalue.length - 1)
+          : evalue,
+      gap_ratio:
+        gap_ratio.charAt(gap_ratio.length - 1) === "."
+          ? gap_ratio.substr(0, gap_ratio.length - 1)
+          : gap_ratio,
+      aln_ratio:
+        aln_ratio.charAt(aln_ratio.length - 1) === "."
+          ? aln_ratio.substr(0, aln_ratio.length - 1)
+          : aln_ratio
+    };
+  };
+
   // 提交分析
   submitImg = () => {
-    const {
-      evalue,
-      identity,
-      gap_ratio,
-      aln_ratio,
-      submitState,
-      plot_file_path
-    } = this.state;
+    const { submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -439,10 +453,7 @@ export default class VFDB extends Component {
     handleFetchPostJson(api.card, {
       data_file: plot_file_path,
       plot_param: {
-        evalue,
-        identity,
-        gap_ratio,
-        aln_ratio
+        ...this.paramsFn()
       }
     })
       .then(({ data }) => {
@@ -454,7 +465,7 @@ export default class VFDB extends Component {
             project_id: data.project_id
           });
           message.success(
-            `分析任务编号：${data.project_id}, 请稍后点击“查看结果！`
+            `分析任务编号：${data.project_id}, 请稍后点击"查看结果"`
           );
         } else {
           message.error(data.message);
@@ -481,14 +492,7 @@ export default class VFDB extends Component {
 
   // 更新分析
   updateFn = () => {
-    const {
-      evalue,
-      identity,
-      gap_ratio,
-      aln_ratio,
-      project_id,
-      updateState
-    } = this.state;
+    const { project_id, updateState } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -496,21 +500,18 @@ export default class VFDB extends Component {
     if (!this.submitUpdate()) return;
     this.setState({
       updateState: 1,
-      updateTxt: "更新中"
+      updateTxt: "更新中..."
     });
     handleFetchPostJson(api.card_update, {
       project_id,
       plot_param: {
-        evalue,
-        identity,
-        gap_ratio,
-        aln_ratio
+        ...this.paramsFn()
       }
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           message.success(
-            `分析任务编号：${data.project_id}, 请稍后点击“查看结果！`
+            `分析任务编号：${data.project_id}, 请稍后点击"查看结果"`
           );
         } else {
           message.error(data.message);
