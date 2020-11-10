@@ -306,7 +306,7 @@ class CcaAnalysis extends Component {
           parameterParam: parameterParam,
           legendParam: legendParam
         };
-        handleFetchPostJson("/plottool/rda_preview/", {
+        handleFetchPostJson("/plottool/cca_preview/", {
           project_id: this.props.location.state.project_id
         }).then(res => {
           if (res.data.code === 2000) {
@@ -560,7 +560,7 @@ class CcaAnalysis extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/rda_sample/").then(res => {
+    handleFetchGet("/plottool/cca_sample/").then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           factor_data = res.data.factor,
@@ -1047,7 +1047,7 @@ class CcaAnalysis extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/rda/", this.paramsFn())
+    handleFetchPostJson("/plottool/cca/", this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -1118,7 +1118,7 @@ class CcaAnalysis extends Component {
     const params = {};
     params["project_id"] = project_id;
     params["plot_param"] = plot_param;
-    handleFetchPostJson("/plottool/rda_update/", params).then(res => {
+    handleFetchPostJson("/plottool/cca_update/", params).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"

@@ -444,6 +444,7 @@ class Uploadfile extends Component {
             columns={this.props.columns}
             dataSource={this.props.data}
             align="center"
+            rowKey={(record, index) => `tableKey${index}`}
           />
         </div>
 
@@ -466,6 +467,7 @@ class Uploadfile extends Component {
             columns={this.props.columns2}
             dataSource={this.props.data2}
             align="center"
+            rowKey={(record, index) => `tableKey${index}`}
           />
         </div>
         {/* 

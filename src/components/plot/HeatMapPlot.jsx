@@ -89,7 +89,6 @@ class HeatMapPlot extends Component {
     this.state = {
       downloadUrl: "",
       downloadUrl2: "",
-      previewBool: false,
       project_id: "",
       plotTitle: "交互热图示例",
       tab: -1,
@@ -763,7 +762,6 @@ class HeatMapPlot extends Component {
     }
     this.setState(
       {
-        previewBool: true,
         submitTxt: "绘图中..."
       },
       () => {

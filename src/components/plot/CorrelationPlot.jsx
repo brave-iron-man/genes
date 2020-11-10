@@ -86,7 +86,6 @@ class CorrelationPlot extends Component {
     this.state = {
       downloadUrl: "",
       downloadUrl2: "",
-      previewBool: false,
       project_id: "",
       plotTitle: "交互相关系数图示例",
       tab: -1,
@@ -128,8 +127,8 @@ class CorrelationPlot extends Component {
       },
       parameterParam: {
         cor_method: "pearson",
-        cluster_method: "complete",
-        cluster_distance: "euclidean",
+        clustering_method: "complete",
+        clustering_distance: "euclidean",
         scale: "none"
       },
       themeParam: {
@@ -201,7 +200,7 @@ class CorrelationPlot extends Component {
       renameArr: [],
       is_group: false
     };
-    this.chartOpen = true; //原来是false
+    this.chartOpen = false; //原来是false
     this.uploadTimeout = null;
   }
 
@@ -276,8 +275,8 @@ class CorrelationPlot extends Component {
               }
               if (
                 key == "cor_method" ||
-                key == "cluster_method" ||
-                key == "cluster_distance" ||
+                key == "clustering_method" ||
+                key == "clustering_distance" ||
                 key == "scale"
               ) {
                 param["parameterParam"][key] = value;
@@ -427,7 +426,7 @@ class CorrelationPlot extends Component {
               isFontweight: true
             },
             () => {
-              this.state.timer = setTimeout(() => {
+              this.uploadTimeout = setTimeout(() => {
                 this.setState({
                   uploadState: false,
                   error: ""
@@ -450,7 +449,7 @@ class CorrelationPlot extends Component {
               isFontweight2: true
             },
             () => {
-              this.state.timer = setTimeout(() => {
+              this.uploadTimeout = setTimeout(() => {
                 this.setState({
                   uploadState2: false,
                   error2: ""
@@ -736,7 +735,8 @@ class CorrelationPlot extends Component {
       xaxisParam,
       yaxisParam,
       project_id,
-      parameterParam
+      parameterParam,
+      isParameter
     } = this.state;
     let params = {};
     params["project_id"] = project_id;
@@ -751,7 +751,66 @@ class CorrelationPlot extends Component {
     params["plot_param"] = plot_param;
     handleFetchPostJson("/plottool/icormap_update/", params).then(res => {
       if (res.data.code === 2000) {
-        this.saveArg();
+        this.state.project_id = res.data.project_id;
+        let dataJson = res.data.plot_data || {};
+        let data;
+        if (dataJson.grouporder) {
+          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        } else {
+          data = dataJsonMethod(dataJson);
+        }
+
+        let yLabel_length = [],
+          xLabel_length = [];
+        data.yLabel.forEach(item => {
+          yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
+        });
+        let max_length = d3.max(yLabel_length, d => {
+          return d;
+        });
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
+        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.chartOpen = true;
+        let chartParam = this.state.chartParam;
+        if (isParameter) {
+          chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+        }
+        this.setState(
+          {
+            yLines: data.yLabel,
+            xLines: data.xLabel,
+            heatMapData: data.heatMapData,
+            colJSON: data.colJSON,
+            rowJSON: data.rowJSON,
+            groupArr: data.groupArr,
+            uniqueArr: data.uniqueArr,
+            max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
+            renameArr: data.xLabel,
+            chartParam: chartParam,
+            is_group: dataJson.group.length == 0 ? true : false,
+            groupHeight: dataJson.group.length == 0 ? -2 : 20,
+            plotTitle: "交互相关系数图",
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+            if (isParameter) {
+              this.resizeChange();
+            }
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -791,6 +850,7 @@ class CorrelationPlot extends Component {
         themeState: state.themeState,
         xaxisState: state.xaxisState,
         yaxisState: state.yaxisState,
+        parameterState: state.parameterState,
         submitState: state.submitState,
         project_id: state.project_id,
         is_group: state.is_group
@@ -809,14 +869,7 @@ class CorrelationPlot extends Component {
     } else if (this.state.submitState) {
       return false;
     }
-    this.setState(
-      {
-        previewBool: true
-      },
-      () => {
-        this.submitFn();
-      }
-    );
+    this.submitFn();
   };
 
   tabFn = index => {
@@ -828,30 +881,37 @@ class CorrelationPlot extends Component {
 
   diagramFn = name => {
     if (!storageFn("token") || !this.chartOpen) return;
+    const {
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      parameterState
+    } = this.state;
     switch (name) {
       case "graph":
         this.setState(() => ({
-          graphState: this.state.graphState ? false : true
+          graphState: !graphState
         }));
         break;
       case "theme":
         this.setState(() => ({
-          themeState: this.state.themeState ? false : true
+          themeState: !themeState
         }));
         break;
       case "xaxis":
         this.setState(() => ({
-          xaxisState: this.state.xaxisState ? false : true
+          xaxisState: !xaxisState
         }));
         break;
       case "yaxis":
         this.setState(() => ({
-          yaxisState: this.state.yaxisState ? false : true
+          yaxisState: !yaxisState
         }));
         break;
       case "parameter":
         this.setState(() => ({
-          parameterState: this.state.parameterState ? false : true
+          parameterState: !parameterState
         }));
         break;
     }
@@ -900,7 +960,8 @@ class CorrelationPlot extends Component {
         chartParam: chartParam,
         themeParam: themeParam,
         xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam
+        yaxisParam: yaxisParam,
+        isParameter: param == "parameterParam" ? true : false
       },
       () => {
         this.updateFn();
@@ -968,7 +1029,8 @@ class CorrelationPlot extends Component {
     }
     this.setState(
       {
-        chartParam: chartParam
+        chartParam: chartParam,
+        isParameter: false
       },
       () => {
         this.updateFn();
@@ -979,7 +1041,15 @@ class CorrelationPlot extends Component {
   radioChangeOther = (e, name) => {
     const { parameterParam } = this.state;
     parameterParam[name] = e.target.value;
-    this.setState({ parameterParam: parameterParam });
+    this.setState(
+      {
+        parameterParam: parameterParam,
+        isParameter: true
+      },
+      () => {
+        this.updateFn();
+      }
+    );
   };
 
   radioChange = (e, name) => {
@@ -987,7 +1057,8 @@ class CorrelationPlot extends Component {
     chartParam[name] = e.target.value;
     this.setState(
       {
-        chartParam: chartParam
+        chartParam: chartParam,
+        isParameter: false
       },
       () => {
         this.updateFn();
@@ -1084,7 +1155,14 @@ class CorrelationPlot extends Component {
           });
           this.updateMethodTag("yaxisParam");
         }
-        this.updateFn();
+        this.setState(
+          {
+            isParameter: false
+          },
+          () => {
+            this.updateFn();
+          }
+        );
         $(el).colpickHide();
       }
     });
@@ -2285,7 +2363,6 @@ class CorrelationPlot extends Component {
                         uploadState: true,
                         columns: data.columns,
                         plot_file_path: res.data.file_save_path,
-                        plot_file_path2: "",
                         isFontweight: true,
                         error: "文件上传成功"
                       },
@@ -2658,6 +2735,7 @@ class CorrelationPlot extends Component {
                 <ParameterSet
                   parameterState={this.state.parameterState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.parameterState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
@@ -2688,13 +2766,13 @@ class CorrelationPlot extends Component {
                       聚类方式
                     </div>
                     <Select
-                      value={parameterParam.cluster_method}
+                      value={parameterParam.clustering_method}
                       className="chart-color-select"
                       style={{ width: "225px" }}
                       onChange={value =>
                         this.formValueChange(
                           value,
-                          "cluster_method",
+                          "clustering_method",
                           "parameterParam"
                         )
                       }
@@ -2714,13 +2792,13 @@ class CorrelationPlot extends Component {
                       距离算法
                     </div>
                     <Select
-                      value={parameterParam.cluster_distance}
+                      value={parameterParam.clustering_distance}
                       className="chart-color-select"
                       style={{ width: "225px" }}
                       onChange={value =>
                         this.formValueChange(
                           value,
-                          "cluster_distance",
+                          "clustering_distance",
                           "parameterParam"
                         )
                       }
