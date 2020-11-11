@@ -4,6 +4,7 @@ import {
   Icon,
   Input,
   Table,
+  Select,
   Upload,
   message,
   Tooltip,
@@ -12,8 +13,9 @@ import {
 import { Link } from "react-router-dom";
 import $ from "jquery";
 
-import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
+import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
+import { colorRgb } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
 import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
@@ -885,12 +887,341 @@ const DownloadMenuComponent = props => {
   );
 };
 
+// 选择框
+class SelectComponent extends Component {
+  render() {
+    const {
+      value,
+      disabled,
+      selectBox,
+      selectArr,
+      labelName,
+      selectChange,
+      labelNameStyle,
+      defaultValueBool
+    } = this.props;
+    const valueObj = defaultValueBool
+      ? {
+          defaultValue: value
+        }
+      : {
+          value: value
+        };
+    return (
+      <div className="cloud-select-component-style" style={{ ...selectBox }}>
+        <span
+          className="cs-component-style-label"
+          style={{ ...labelNameStyle }}
+        >
+          {labelName}
+        </span>
+        <Select
+          {...valueObj}
+          disabled={disabled}
+          onChange={selectChange}
+          className="cs-component-style-wrap"
+        >
+          {selectArr.map((item, index) => (
+            <Select.Option
+              className="csc-style-wrap-option"
+              key={typeof item === "object" ? item.value : item}
+              value={typeof item === "object" ? item.value : item}
+              disabled={typeof item === "object" ? item.disabled : false}
+            >
+              {typeof item === "object" ? item.name : item}
+            </Select.Option>
+          ))}
+        </Select>
+      </div>
+    );
+  }
+}
+
+// 主标题
+class ThemeSetComponent extends Component {
+  componentWillUnmount() {
+    $(".colpick_rgbhex").remove();
+  }
+  render() {
+    const {
+      sizeArr,
+      colorBg,
+      themeBox,
+      familyArr,
+      sizeValue,
+      labelName,
+      inputValue,
+      colorClass,
+      inputChange,
+      inputDefaul,
+      sizeDefault,
+      familyValue,
+      selectChange,
+      familyDefault,
+      colorDisabled
+    } = this.props;
+    const inputValueObj = inputDefaul
+      ? {
+          defaultValue: inputValue
+        }
+      : {
+          value: inputValue
+        };
+
+    const familyValueObj = familyDefault
+      ? {
+          defaultValue: familyValue
+        }
+      : {
+          value: familyValue
+        };
+
+    const sizeValueObj = sizeDefault
+      ? {
+          defaultValue: sizeValue
+        }
+      : {
+          value: sizeValue
+        };
+    return (
+      <div className="theme-set-component-style" style={{ ...themeBox }}>
+        <div className="ts-component-style-label">
+          {labelName || "文本样式"}
+        </div>
+        <div className="ts-component-style-title">
+          <span className="tsc-style-title-label">标题</span>
+          <Input
+            {...inputValueObj}
+            className="tsc-style-title-input"
+            onChange={inputChange}
+          />
+        </div>
+        <div className="ts-component-style-select">
+          <span className="tsc-style-select-label">字体</span>
+          <div className="tsc-style-select-wrap">
+            <Select
+              {...familyValueObj}
+              className="tscs-select-wrap-first"
+              onChange={value => selectChange(value, "family")}
+            >
+              {familyArr.map((item, index) => (
+                <Select.Option
+                  value={typeof item === "object" ? item.value : item}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  {typeof item === "object" ? item.name : item}
+                </Select.Option>
+              ))}
+            </Select>
+            <Select
+              {...sizeValueObj}
+              className="tscs-select-wrap-second"
+              onChange={value => selectChange(value, "size")}
+            >
+              {sizeArr.map((item, index) => (
+                <Select.Option
+                  value={typeof item === "object" ? item.value : item}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  {typeof item === "object" ? item.name : item}
+                </Select.Option>
+              ))}
+            </Select>
+          </div>
+        </div>
+        <div className="ts-component-style-color">
+          <div className="tsc-style-color-label">颜色</div>
+          <div className="tsc-style-color-template">
+            <div
+              style={{ background: colorBg }}
+              className="tscs-color-template-bg"
+            ></div>
+            <div className="tscs-color-template-rgb">{colorRgb(colorBg)}</div>
+            {colorDisabled ? (
+              <div className="tscs-color-template-img--disabled">
+                <img
+                  alt="color_template.png"
+                  className="tscsc-tempate-img-item"
+                  src={require("../../../image/color_template.png")}
+                />
+              </div>
+            ) : (
+              <div className={`tscs-color-template-img ${colorClass || ""}`}>
+                <img
+                  alt="color_template.png"
+                  className="tscsc-tempate-img-item"
+                  src={require("../../../image/color_template.png")}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+// X轴、Y轴标签
+class ThemeSetRotateComponent extends Component {
+  componentWillUnmount() {
+    $(".colpick_rgbhex").remove();
+  }
+  render() {
+    const {
+      sizeArr,
+      colorBg,
+      themeBox,
+      familyArr,
+      rotateArr,
+      sizeValue,
+      labelName,
+      colorClass,
+      rotateHide,
+      inputChange,
+      sizeDefault,
+      rotateValue,
+      familyValue,
+      selectChange,
+      rotateDefault,
+      familyDefault,
+      colorDisabled
+    } = this.props;
+    const familyValueObj = familyDefault
+      ? {
+          defaultValue: familyValue
+        }
+      : {
+          value: familyValue
+        };
+
+    const sizeValueObj = sizeDefault
+      ? {
+          defaultValue: sizeValue
+        }
+      : {
+          value: sizeValue
+        };
+
+    const rotateValueObj = rotateDefault
+      ? {
+          defaultValue: rotateValue
+        }
+      : {
+          value: rotateValue
+        };
+    return (
+      <div className="theme-set-component-style" style={{ ...themeBox }}>
+        <div className="ts-component-style-label">
+          {labelName || "标签样式"}
+        </div>
+        <div className="ts-component-style-select">
+          <span className="tsc-style-select-label">字体</span>
+          <div className="tsc-style-select-wrap">
+            <Select
+              {...familyValueObj}
+              className="tscs-select-wrap-first"
+              onChange={value => selectChange(value, "family")}
+            >
+              {familyArr.map((item, index) => (
+                <Select.Option
+                  value={typeof item === "object" ? item.value : item}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  {typeof item === "object" ? item.name : item}
+                </Select.Option>
+              ))}
+            </Select>
+            <Select
+              {...sizeValueObj}
+              className="tscs-select-wrap-second"
+              onChange={value => selectChange(value, "size")}
+            >
+              {sizeArr.map((item, index) => (
+                <Select.Option
+                  value={typeof item === "object" ? item.value : item}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  {typeof item === "object" ? item.name : item}
+                </Select.Option>
+              ))}
+            </Select>
+          </div>
+        </div>
+        <div className="ts-component-style-color">
+          <div className="tsc-style-color-label">颜色</div>
+          <div className="tsc-style-color-template">
+            <div
+              style={{ background: colorBg }}
+              className="tscs-color-template-bg"
+            ></div>
+            <div className="tscs-color-template-rgb">{colorRgb(colorBg)}</div>
+            {colorDisabled ? (
+              <div className="tscs-color-template-img--disabled">
+                <img
+                  alt="color_template.png"
+                  className="tscsc-tempate-img-item"
+                  src={require("../../../image/color_template.png")}
+                />
+              </div>
+            ) : (
+              <div className={`tscs-color-template-img ${colorClass || ""}`}>
+                <img
+                  alt="color_template.png"
+                  className="tscsc-tempate-img-item"
+                  src={require("../../../image/color_template.png")}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+        {!rotateHide && (
+          <div className="ts-component-style-rotate">
+            <span className="tsc-style-rotate-label">旋转角度</span>
+            <Select
+              {...rotateValueObj}
+              className="tsc-style-rotate-select"
+              onChange={value => selectChange(value, "rotate")}
+            >
+              {rotateArr.map((item, index) => (
+                <Select.Option
+                  value={typeof item === "object" ? item.value : item}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  {typeof item === "object" ? item.name : item}
+                </Select.Option>
+              ))}
+            </Select>
+          </div>
+        )}
+      </div>
+    );
+  }
+}
+
+// 图标颜色
+class ChartColorsComponent extends Component {
+  render() {
+    const {} = this.props;
+    return (
+      <div className="chart-colors-component-style">
+        <span className="cc-component-style-label">{labelName || ""}</span>
+        <Select>
+          <Select.Option></Select.Option>
+        </Select>
+      </div>
+    );
+  }
+}
+
 export {
   PureFileUploadComponent,
+  ThemeSetRotateComponent,
   DownloadMenuComponent,
   CloudUpdateComponent,
   TableSubmitComponent,
   FileUplaodComponent,
   CloudTitleComponent,
-  TooltipComponent
+  ThemeSetComponent,
+  TooltipComponent,
+  SelectComponent
 };

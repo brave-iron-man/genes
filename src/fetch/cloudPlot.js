@@ -11,5 +11,11 @@ export default {
   vfdb: "plottool/vfdb/", // VFDB数据库注释提交分析
   vfdb_sample: "plottool/vfdb_sample/", // VFDB数据库注释示例数据获取
   vfdb_preview: "plottool/vfdb_preview/", // VFDB数据库注释示结果预览
-  vfdb_update: "plottool/vfdb_update/" // VFDB数据库注释示例数据更新绘图
+  vfdb_update: "plottool/vfdb_update/", // VFDB数据库注释示例数据更新绘图
+
+  // 交互二维PCA
+  ipca: "plottool/ipca/", // 交互PCA分析提交绘图
+  ipca_sample: "plottool/ipca_sample/", // 示例数据获取
+  ipca_update: "plottool/ipca_update/", // 交互PCA分析更新绘图
+  ipca_preview: "plottool/ipca_preview/" // 交互PCA分析结果预览
 };

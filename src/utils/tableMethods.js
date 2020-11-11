@@ -34,7 +34,7 @@ const checkBoxChangeMethod = (value, columns, new_columns) => {
 //防抖的方法
 const debounce = (func, wait = 300) => {
   let timeout; // 定时器变量
-  return function (event) {
+  return function(event) {
     clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
     event.persist && event.persist(); //保留对事件的引用
     //const event = e && {...e}   //深拷贝事件对象
@@ -47,7 +47,7 @@ const debounce = (func, wait = 300) => {
 //防抖的方法
 const debounceOther = (func, wait = 800) => {
   let timeout; // 定时器变量
-  return function () {
+  return function() {
     clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
     // event.persist && event.persist(); //保留对事件的引用
     //const event = e && {...e}   //深拷贝事件对象

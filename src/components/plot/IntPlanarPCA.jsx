@@ -6,28 +6,30 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import { IconFont } from "../common/IconFontComponent";
 import {
-  checkBoxChangeMethod,
+  debounce,
   searchMethod,
   dataReorganization,
-  debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  checkBoxChangeMethod
 } from "../../utils/tableMethods";
 import {
-  columnsData,
   storageFn,
   storageDel,
-  colorPrefix
+  colorPrefix,
+  columnsData
 } from "../../utils/utils";
 import {
+  SelectComponent,
   TooltipComponent,
+  ThemeSetComponent,
   CloudTitleComponent,
   FileUplaodComponent,
-  CloudUpdateComponent
+  ThemeSetRotateComponent
 } from "./../common/plotCommon/PlotComponent";
 import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentContainer,
-  ItemListContainer
+  ItemListContainer,
+  AdjustmentContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/cloudPlot";
@@ -38,6 +40,8 @@ export default class VFDB extends Component {
   state = {
     tab: 0,
     error: "",
+    selectX: "",
+    selectY: "",
     submitState: 0,
     updateState: 3,
     sample_path: "",
@@ -204,6 +208,14 @@ export default class VFDB extends Component {
     }
   };
 
+  // 参数调整
+  selectChange = (value, type) => {
+    console.log(value);
+  };
+
+  // 输入框
+  inputChange = () => {};
+
   // 提交分析
   submitImg = () => {
     return;
@@ -263,6 +275,8 @@ export default class VFDB extends Component {
     const {
       tab,
       error,
+      selectX,
+      selectY,
       columns,
       submitTxt,
       dataSource,
@@ -328,7 +342,27 @@ export default class VFDB extends Component {
                   key="2"
                   header={<TooltipComponent status={submitState} />}
                   // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
+                >
+                  <SelectComponent
+                    value={selectX}
+                    labelName="X轴为"
+                    selectArr={[
+                      { name: "dd", value: "11" },
+                      { name: "bb", value: "22" }
+                    ]}
+                    selectChange={value => this.selectChange(value, "selectX")}
+                  />
+                  <SelectComponent
+                    value={selectY}
+                    labelName="Y轴为"
+                    selectArr={[
+                      { name: "dd", value: "11" },
+                      { name: "bb", value: "22" }
+                    ]}
+                    selectBox={{ marginTop: 25 }}
+                    selectChange={value => this.selectChange(value, "selectY")}
+                  />
+                </Panel>
                 <Panel
                   key="3"
                   header={
@@ -338,21 +372,90 @@ export default class VFDB extends Component {
                     />
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
+                >
+                  <ThemeSetComponent
+                    colorBg="#000"
+                    inputValue="dd"
+                    sizeArr={["10", "11"]}
+                    familyArr={["微软雅黑"]}
+                    inputChange={e => {
+                      console.log(e.target.value);
+                    }}
+                    selectChange={(value, type) => {
+                      console.log(value);
+                    }}
+                  />
+                </Panel>
                 <Panel
                   key="4"
                   header={
                     <TooltipComponent content="X轴设置" status={submitState} />
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
+                >
+                  <ThemeSetComponent
+                    colorBg="#000"
+                    inputValue="dd"
+                    sizeArr={["10", "11"]}
+                    familyArr={["微软雅黑"]}
+                    inputChange={e => {
+                      console.log(e.target.value);
+                    }}
+                    selectChange={(value, type) => {
+                      console.log(value);
+                    }}
+                  />
+                  <ThemeSetRotateComponent
+                    colorBg="#000"
+                    sizeArr={["10", "11"]}
+                    familyArr={["微软雅黑"]}
+                    rotateArr={["22", "33"]}
+                    inputChange={e => {
+                      console.log(e.target.value);
+                    }}
+                    selectChange={(value, type) => {
+                      console.log(value);
+                    }}
+                    themeBox={{
+                      marginTop: 50
+                    }}
+                  />
+                </Panel>
                 <Panel
                   key="5"
                   header={
                     <TooltipComponent content="Y轴设置" status={submitState} />
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
+                >
+                  <ThemeSetComponent
+                    colorBg="#000"
+                    inputValue="dd"
+                    sizeArr={["10", "11"]}
+                    familyArr={["微软雅黑"]}
+                    inputChange={e => {
+                      console.log(e.target.value);
+                    }}
+                    selectChange={(value, type) => {
+                      console.log(value);
+                    }}
+                  />
+                  <ThemeSetRotateComponent
+                    colorBg="#000"
+                    sizeArr={["10", "11"]}
+                    familyArr={["微软雅黑"]}
+                    rotateArr={["22", "33"]}
+                    inputChange={e => {
+                      console.log(e.target.value);
+                    }}
+                    selectChange={(value, type) => {
+                      console.log(value);
+                    }}
+                    themeBox={{
+                      marginTop: 50
+                    }}
+                  />
+                </Panel>
               </Collapse>
             </AdjustmentContainer>
           </div>
