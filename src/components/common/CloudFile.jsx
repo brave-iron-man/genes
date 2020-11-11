@@ -17,7 +17,8 @@ const apiJson = {
 // 可选文件
 const selectFiles = ["txt", "tsv", "csv"];
 const selectFilesObj = {
-  "/chart/CARD": ["fas", "fasta", "faa"]
+  "/chart/CARD": ["fas", "fasta", "faa"],
+  "/chart/VFDB": ["fas", "fasta", "faa"]
 };
 class CloudFile extends Component {
   state = {

@@ -16,7 +16,8 @@ import {
   columnsData,
   storageFn,
   storageDel,
-  colorPrefix
+  colorPrefix,
+  cloudPlotMsgSuccess
 } from "../../utils/utils";
 import {
   TooltipComponent,
