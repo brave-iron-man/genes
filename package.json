@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
+    "@antv/data-set": "^0.11.7",
+    "@antv/g2": "^3.5.1",
     "aliplayer-react": "^0.4.3",
     "antd": "^3.23.6",
     "array-move": "^2.2.1",

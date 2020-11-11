@@ -76,6 +76,9 @@ const AsyncIntPlanarPCA = asyncComponent(() =>
 const AsyncRelateNetwork = asyncComponent(() =>
   import("../components/plot/RelateNetwork")
 );
+const AsyncViolinPlot = asyncComponent(() =>
+  import("../components/plot/ViolinPlot")
+);
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -124,6 +127,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncRelateNetwork}
         />
+        <Route path="/chart/violin" exact component={AsyncViolinPlot} />
       </Switch>
     );
   }
