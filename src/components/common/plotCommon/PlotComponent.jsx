@@ -15,6 +15,7 @@ import $ from "jquery";
 
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
+import { coloArr } from "../../common/analysisCommon/FormComponent";
 import { colorRgb } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
 import api from "../../../fetch/fetch";
@@ -1201,12 +1202,46 @@ class ThemeSetRotateComponent extends Component {
 // 图标颜色
 class ChartColorsComponent extends Component {
   render() {
-    const {} = this.props;
+    const {
+      labelName,
+      selectValue,
+      selectChange,
+      defaultValueBool
+    } = this.props;
+    const valueObj = defaultValueBool
+      ? {
+          defaultValue: selectValue
+        }
+      : {
+          value: selectValue
+        };
     return (
       <div className="chart-colors-component-style">
-        <span className="cc-component-style-label">{labelName || ""}</span>
-        <Select>
-          <Select.Option></Select.Option>
+        <span className="cc-component-style-label">
+          {labelName || "图标颜色"}
+        </span>
+        <Select
+          {...valueObj}
+          onChange={selectChange}
+          className="cc-component-style-select"
+        >
+          {coloArr.map((item, index) => (
+            <Select.Option value={item.value} key={item.value}>
+              <span
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  height: 20
+                }}
+              >
+                <IconFontSymbol
+                  icon={item.icon}
+                  style={{ fontSize: "100px" }}
+                />
+                <span style={{ marginLeft: 10 }}>{item.name}</span>
+              </span>
+            </Select.Option>
+          ))}
         </Select>
       </div>
     );
@@ -1217,6 +1252,7 @@ export {
   PureFileUploadComponent,
   ThemeSetRotateComponent,
   DownloadMenuComponent,
+  ChartColorsComponent,
   CloudUpdateComponent,
   TableSubmitComponent,
   FileUplaodComponent,

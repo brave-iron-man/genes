@@ -6,13 +6,6 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import { IconFont } from "../common/IconFontComponent";
 import {
-  debounce,
-  searchMethod,
-  dataReorganization,
-  removeColPickMethod,
-  checkBoxChangeMethod
-} from "../../utils/tableMethods";
-import {
   storageFn,
   storageDel,
   colorPrefix,
@@ -24,9 +17,14 @@ import {
   ThemeSetComponent,
   CloudTitleComponent,
   FileUplaodComponent,
+  ChartColorsComponent,
   ThemeSetRotateComponent
 } from "./../common/plotCommon/PlotComponent";
-import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
+import {
+  valueArr,
+  InputAddonComponent,
+  MultiCheckboxComponent
+} from "../common/analysisCommon/FormComponent";
 import {
   ItemListContainer,
   AdjustmentContainer
@@ -337,7 +335,14 @@ export default class VFDB extends Component {
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
-                ></Panel>
+                >
+                  <ChartColorsComponent
+                    selectChange={value => {
+                      console.log(value);
+                    }}
+                  />
+                  {/* <MultiCheckboxComponent /> */}
+                </Panel>
                 <Panel
                   key="2"
                   header={<TooltipComponent status={submitState} />}

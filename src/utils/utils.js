@@ -447,9 +447,13 @@ export const fontTransform = {
   CCA: "icon-cca",
   IntePCA: "icon-pca1",
   InteCorMap: "icon-cor_pearson",
-  Volcano: "icon-Volcano",
+  Volcano: "icon-ViolinPlot",
   InteRadar: "icon-InteRadar",
-  Violin: "icon-Violin_illustration"
+  ViolinPlot: "icon-Violin_illustration",
+  AssoNetWorkPlot: "icon-huaban86",
+  SankeyPlot: "icon-SankeyPlot",
+  Go: "icon-GO",
+  KEGG: "icon-KEGG"
 };
 
 // 匹配h1、h2标签、属性、内容

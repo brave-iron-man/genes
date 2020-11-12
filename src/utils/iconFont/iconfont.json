@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18167174",
+      "name": "SankeyPlot",
+      "font_class": "SankeyPlot",
+      "unicode": "e763",
+      "unicode_decimal": 59235
+    },
+    {
+      "icon_id": "18156258",
+      "name": "GO",
+      "font_class": "GO",
+      "unicode": "e761",
+      "unicode_decimal": 59233
+    },
+    {
+      "icon_id": "18156259",
+      "name": "KEGG",
+      "font_class": "KEGG",
+      "unicode": "e762",
+      "unicode_decimal": 59234
+    },
+    {
+      "icon_id": "18152722",
+      "name": "AssoNetWorkPlot",
+      "font_class": "huaban86",
+      "unicode": "e760",
+      "unicode_decimal": 59232
+    },
+    {
       "icon_id": "18139453",
       "name": "Violin_illustration",
       "font_class": "Violin_illustration",
@@ -50,7 +78,7 @@
     {
       "icon_id": "18012438",
       "name": "Volcano",
-      "font_class": "Volcano",
+      "font_class": "ViolinPlot",
       "unicode": "e75a",
       "unicode_decimal": 59226
     },
