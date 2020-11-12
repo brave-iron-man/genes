@@ -487,6 +487,7 @@ class ViolinPlot extends Component {
 
     handleFetchPostJson("/plottool/violin/", params).then(res => {
       if (res.data.code === 2000) {
+        this.chartOpen = true;
         this.setState(
           {
             plotTitle: "小提琴图",
