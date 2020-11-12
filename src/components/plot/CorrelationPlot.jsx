@@ -2727,14 +2727,14 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">是否斜体</div>
+                    <div className="chart-style-item1">行名字体样式</div>
                     <div className="chart-style-item2">
                       <Radio.Group
                         onChange={e => this.radioChange(e, "latin_italics")}
                         value={chartParam.latin_italics}
                       >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
+                        <Radio value={true}>倾斜</Radio>
+                        <Radio value={false}>正常</Radio>
                       </Radio.Group>
                     </div>
                   </div>

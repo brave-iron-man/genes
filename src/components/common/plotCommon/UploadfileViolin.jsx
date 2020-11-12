@@ -111,7 +111,7 @@ class UploadfileViolin extends Component {
                 }}
               >
                 数据文件
-                <span
+                {/* <span
                   style={{
                     position: "absolute",
                     right: "-8px",
@@ -120,7 +120,7 @@ class UploadfileViolin extends Component {
                   }}
                 >
                   *
-                </span>
+                </span> */}
               </div>
               <Input
                 value={
