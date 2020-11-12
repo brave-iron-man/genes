@@ -211,7 +211,7 @@ class CorrelationPlot extends Component {
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
     if (storageFn("CorrelationPlot")) {
-      var plot = JSON.parse(storageFn("CorrelationPlot"));
+      let plot = JSON.parse(storageFn("CorrelationPlot"));
       this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {

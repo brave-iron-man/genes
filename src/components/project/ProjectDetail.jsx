@@ -66,7 +66,15 @@ const typeArr = [
   "tec_transcriptome"
 ];
 const routeType = ["transcriptome", "com_transcriptome", "tec_transcriptome"];
-const plotRoute = ["RDA", "CARD", "VFDB", "IntePCA", "InteCorMap", "CCA"];
+const plotRoute = [
+  "RDA",
+  "CARD",
+  "VFDB",
+  "IntePCA",
+  "InteCorMap",
+  "CCA",
+  "ViolinPlot"
+];
 // 绘图、云分析回退
 const goObj = {
   plot: () => {

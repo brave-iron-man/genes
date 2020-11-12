@@ -163,7 +163,7 @@ class VolcanoPlot extends Component {
       height: 0,
       margin: {
         top: 40,
-        right: 150,
+        right: 80,
         bottom: 50,
         left: 80
       },
@@ -275,7 +275,7 @@ class VolcanoPlot extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
+            width: clientWidth * 0.95,
             height: clientHeight * 0.85,
             container_width: clientWidth * 0.95
           },
@@ -1466,28 +1466,32 @@ class VolcanoPlot extends Component {
               <div
                 className="tabs-container"
                 id="tabs-container"
-                style={{ width: this.state.container_width }}
+                style={{
+                  width: this.state.container_width,
+                  paddingTop: "40px",
+                  textAlign: "center"
+                }}
               >
-                <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
-                  <TabPane tab="火山图" key="first-image">
-                    <div className="charts1" key="chart1">
-                      <div className="tips-content1 tips-content">
-                        <div>
-                          <span>X: </span>
-                          <span className="data-tips1"></span>
-                        </div>
-                        <div>
-                          <span>Y: </span>
-                          <span className="value-tips1"></span>
-                        </div>
-                        <div>
-                          <span>name: </span>
-                          <span className="group-tips1"></span>
-                        </div>
-                      </div>
+                {/* <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
+                  <TabPane tab="火山图" key="first-image"> */}
+                <div className="charts1" key="chart1">
+                  <div className="tips-content1 tips-content">
+                    <div>
+                      <span>X: </span>
+                      <span className="data-tips1"></span>
                     </div>
-                  </TabPane>
-                  <TabPane tab="MA图" key="second-image">
+                    <div>
+                      <span>Y: </span>
+                      <span className="value-tips1"></span>
+                    </div>
+                    <div>
+                      <span>name: </span>
+                      <span className="group-tips1"></span>
+                    </div>
+                  </div>
+                </div>
+                {/* </TabPane> */}
+                {/* <TabPane tab="MA图" key="second-image">
                     <div className="charts2" key="chart2">
                       <div className="tips-content2 tips-content">
                         <div>
@@ -1504,8 +1508,8 @@ class VolcanoPlot extends Component {
                         </div>
                       </div>
                     </div>
-                  </TabPane>
-                </Tabs>
+                  </TabPane> */}
+                {/* </Tabs> */}
               </div>
             </div>
           </div>

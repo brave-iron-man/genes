@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
-import dataSource from "./violinData";
 import {
   Input,
   Select,
@@ -13,7 +12,7 @@ import {
   Slider
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import UploadfileViolin from "../common/plotCommon/UploadfileViolin";
 import {
   columnsData,
   storageFn,
@@ -22,8 +21,9 @@ import {
 } from "../../utils/utils";
 import {
   colorRgb,
-  debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  dataReorganization,
+  debounceOther
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
@@ -39,9 +39,7 @@ import {
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
 import api from "../../fetch/fetch";
-import "../../style/barplot";
 import "../../style/InteStripBarplot";
-import { $CombinedState } from "redux";
 
 const { Option } = Select;
 const maintitleFont = [
@@ -55,8 +53,18 @@ const maintitleFont = [
   { name: "楷体", value: "KaiTi" },
   { name: "黑体", value: "SimHei" }
 ];
-const maintitleFontsize = ["10", "12", "13", "14", "15", "16"];
-let timer = null; //定时器
+const maintitleFontsize = [
+  "10",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20"
+];
 
 class ViolinPlot extends Component {
   constructor(...props) {
@@ -75,13 +83,13 @@ class ViolinPlot extends Component {
       uploadState: false,
       columns: [],
       data: [],
+      group: "none",
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false, //图表设置
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
       chartParam: {
-        add_gride: true,
         add_box: true,
         color_name: "first_color",
         opacity_scale: 0.3,
@@ -93,7 +101,7 @@ class ViolinPlot extends Component {
         x_title_size: "12",
         x_title_color: "#000000",
         x_text_font: "Arial",
-        x_text_size: "10",
+        x_text_size: "12",
         x_text_color: "#000000"
       },
       yaxisParam: {
@@ -114,7 +122,7 @@ class ViolinPlot extends Component {
         left: 70
       }
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -125,10 +133,8 @@ class ViolinPlot extends Component {
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
 
-    this.resizeChange();
-
     if (storageFn("ViolinPlot")) {
-      var plot = JSON.parse(storageFn("ViolinPlot"));
+      let plot = JSON.parse(storageFn("ViolinPlot"));
       this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
@@ -136,13 +142,70 @@ class ViolinPlot extends Component {
           ...plot.other
         },
         () => {
-          // this.drawChart();
+          this.resizeChange();
         }
       );
     } else {
       if (this.props.location.state) {
+        this.chartOpen = true;
+        let { chartParam, xaxisParam, yaxisParam } = this.state;
+        let param = {
+          chartParam: chartParam,
+          xaxisParam: xaxisParam,
+          yaxisParam: yaxisParam
+        };
+        let project_id = this.props.location.state.project_id;
+        handleFetchPostJson("/plottool/violin_preview/", {
+          project_id: project_id
+        }).then(res => {
+          if (res.data.code === 2000) {
+            let data_file = res.data.data_file,
+              param_data = res.data.param_data,
+              chartData = res.data.plot_data;
+            for (let key in param_data) {
+              let value = param_data[key];
+              if (
+                key == "add_box" ||
+                key == "color_name" ||
+                key == "opacity_scale" ||
+                key == "banwidth_scale"
+              ) {
+                param["chartParam"][key] = value;
+              }
+              if (key.split("_")[0] == "x") {
+                param["xaxisParam"][key] = value;
+              }
+              if (key.split("_")[0] == "y") {
+                param["yaxisParam"][key] = value;
+              }
+            }
+            let data = dataReorganization(data_file.show_data);
+            this.setState(
+              {
+                ...param,
+                submitState: 1,
+                project_id: project_id,
+                plot_file_path: data_file.path,
+                data: data.data,
+                columns: data.columns,
+                tab: 1,
+                chartData: chartData,
+                group: chartData
+                  ? chartData[0].group !== undefined
+                    ? "true"
+                    : "false"
+                  : "none"
+              },
+              () => {
+                this.resizeChange();
+              }
+            );
+          } else {
+            message.warning(res.data.message);
+          }
+        });
       } else {
-        // this.sampleFn();
+        this.sampleFn();
       }
     }
   }
@@ -165,17 +228,96 @@ class ViolinPlot extends Component {
     }
   };
 
-  componentDidUpdate() {}
+  componentDidUpdate() {
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false,
+          submitState: 0,
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.getShowTable(this.props.args.path, "data_file");
+        }
+      );
+    }
+  }
+
+  getShowTable = path => {
+    handleFetchPostJson("plot/show_file/", { path: path }).then(res => {
+      if (res.data.code === 2000) {
+        let data = dataReorganization(
+          res.data.show_data.length > 51
+            ? res.data.show_data.slice(0, 51)
+            : res.data.show_data
+        );
+        this.setState(
+          {
+            data: data.data,
+            columns: data.columns,
+            error: "文件上传成功",
+            uploadState: true,
+            isFontweight: true
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                uploadState: false,
+                error: ""
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   componentWillUnmount() {
     removeColPickMethod();
     storageDel("tab");
     storageDel("ViolinPlot");
-    clearTimeout(timer);
     clearTimeout(this.timeOut);
   }
 
-  sampleFn = () => {};
+  sampleFn = isFontweight => {
+    handleFetchGet("/plottool/vio_sample/").then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            chartData: res.data.json || [],
+            group: res.data.json
+              ? res.data.json[0].group !== undefined
+                ? "true"
+                : "false"
+              : "none"
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
+  };
 
   showUpload = () => {
     const select = this.state.select;
@@ -232,13 +374,16 @@ class ViolinPlot extends Component {
     }
   };
 
-  formValueChange = (value, name, param, types) => {
+  selectGroup = value => {
+    this.setState({
+      group: value
+    });
+  };
+
+  formValueChange = (value, name, param) => {
     const { chartParam, xaxisParam, yaxisParam } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
-      if (name == "color_name") {
-        this.createViolin();
-      }
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
     } else {
@@ -249,6 +394,8 @@ class ViolinPlot extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     });
+    this.createViolin();
+    this.updateFn();
   };
 
   transparencyChange = (value, name) => {
@@ -258,43 +405,8 @@ class ViolinPlot extends Component {
       chartParam: chartParam
     });
     this.createViolin();
+    this.updateFn();
   };
-
-  // updateMethodTag = type => {
-  //   const { xaxisParam, yaxisParam } = this.state;
-  //   if (type === "xaxisParam") {
-  //     d3.selectAll(".xaxis-container")
-  //       .selectAll("text")
-  //       .attr("fill", xaxisParam.x_text_color)
-  //       .attr("font-size", xaxisParam.x_text_size)
-  //       .attr("font-family", xaxisParam.x_text_font);
-  //   } else {
-  //     d3.selectAll(".yaxis-container")
-  //       .selectAll("text")
-  //       .attr("fill", yaxisParam.y_text_color)
-  //       .attr("font-size", yaxisParam.y_text_size)
-  //       .attr("font-family", yaxisParam.y_text_font);
-  //   }
-  // };
-
-  // updateMethod = type => {
-  //   const { xaxisParam, yaxisParam } = this.state;
-  //   if (type === "xaxisParam") {
-  //     d3.selectAll(".x-title-container")
-  //       .selectAll("text")
-  //       .text(xaxisParam.x_title)
-  //       .attr("fill", xaxisParam.x_title_color)
-  //       .attr("font-size", xaxisParam.x_title_size)
-  //       .attr("font-family", xaxisParam.x_title_font);
-  //   } else {
-  //     d3.selectAll(".y-title-container")
-  //       .selectAll("text")
-  //       .text(yaxisParam.y_title)
-  //       .attr("fill", yaxisParam.y_title_color)
-  //       .attr("font-size", yaxisParam.y_title_size)
-  //       .attr("font-family", yaxisParam.y_title_font);
-  //   }
-  // };
 
   plotStyleFn = (name, e) => {
     const chartParam = this.state.chartParam;
@@ -302,8 +414,8 @@ class ViolinPlot extends Component {
     this.setState({
       chartParam: chartParam
     });
-
-    // this.updateFn(false);
+    this.createViolin();
+    this.updateFn();
   };
 
   colorSelectWrap = () => {
@@ -347,23 +459,83 @@ class ViolinPlot extends Component {
           xaxisParam: xaxisParam,
           yaxisParam: yaxisParam
         });
-        // this.updateFn(false);
+        this.createViolin();
+        this.updateFn();
         $(el).colpickHide();
       }
     });
   };
 
-  submitImg = () => {};
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    this.paramsFn();
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    if (params.group == "none") {
+      message.warning("请选择分组信息！");
+      return false;
+    }
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+
+    handleFetchPostJson("/plottool/violin/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            plotTitle: "小提琴图",
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: res.data.plot_data || []
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
 
   paramsFn = () => {
-    const { chartParam, xaxisParam, yaxisParam, plot_file_path } = this.state;
-    const params = Object.assign({}, chartParam, xaxisParam, yaxisParam);
-    params["plot_filepath"] = plot_file_path;
+    const params = {};
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      plot_file_path,
+      group
+    } = this.state;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam
+    );
+    params["data_file"] = plot_file_path;
+    params["plot_param"] = plot_param;
+    params["group"] = group == "none" ? "none" : group == "true" ? true : false;
     return params;
   };
 
   saveArg = () => {
-    const { chartParam, xaxisParam, yaxisParam } = this.state;
+    const { chartParam, xaxisParam, yaxisParam, chartData } = this.state;
     const stateValue = this.state;
     const plotparams = {
       submit: {
@@ -380,7 +552,8 @@ class ViolinPlot extends Component {
         xaxisState: stateValue.xaxisState,
         yaxisState: stateValue.yaxisState,
         submitState: stateValue.submitState,
-        project_id: stateValue.project_id
+        project_id: stateValue.project_id,
+        chartData: chartData
       },
       noState: {
         chartOpen: this.chartOpen
@@ -389,41 +562,96 @@ class ViolinPlot extends Component {
     storageFn("ViolinPlot", JSON.stringify(plotparams));
   };
 
+  updateFn = debounceOther(() => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      project_id
+    } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam
+    );
+    params["plot_param"] = plot_param;
+    handleFetchPostJson("/plottool/violin_update/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            plotTitle: "小提琴图",
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
+
   downloadButton = () => {
     let canvas = document.querySelector("canvas");
     let a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png"); // 将画布内的信息导出为png图片数据
-    a.download = "小提琴图"; // 设定下载名称
-    a.click(); // 点击触发下载
+    a.href = canvas.toDataURL("image/png");
+    a.download = "小提琴图";
+    a.click();
   };
 
   createViolin = () => {
     document.getElementById("mountNode").innerHTML = "";
-
-    const { height, chartParam } = this.state;
-    const ds = new DataSet({
-      state: {
-        bandwidth: parseFloat(chartParam.banwidth_scale, 10),
-        step: parseFloat(0.2, 10)
+    const {
+      height,
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      chartData
+    } = this.state;
+    const ds = new DataSet({});
+    let isGroup,
+      fieldsOrigin = [],
+      allValue = [],
+      max_value = 0,
+      min_value = 0,
+      dataOrigin = chartData[0],
+      dataSource = chartData,
+      fields = [];
+    for (let key in dataOrigin) {
+      fieldsOrigin.push(key);
+    }
+    isGroup = fieldsOrigin.includes("group");
+    isGroup && fieldsOrigin.splice(fieldsOrigin.indexOf("group"), 1);
+    fields = fieldsOrigin;
+    chartData.forEach(item => {
+      for (let key in item) {
+        if (key != "group") {
+          allValue.push(item[key]);
+        }
       }
     });
+    max_value = Math.max(...allValue);
+    min_value = Math.min(...allValue);
 
-    const fields = ["PetalWidth", "PetalLength", "SepalWidth", "SepalLength"];
-    // 小提琴图用 KDE transform 提供数据
     const dv1 = ds
       .createView()
       .source(dataSource)
       .transform({
         type: "kde",
-        bandwidth: chartParam.banwidth_scale, //ds.state.bandwidth, // 计算概率函数的 bandwidth
-        step: ds.state.step, // 计算采样点的数据间隔。注意不能比采样数据范围大
-        extent: [-1, 10], // 采样范围
+        bandwidth: chartParam.banwidth_scale,
+        extent: [min_value - 2, max_value + 2],
         fields: fields,
-        as: ["key", "y", "size"], // 生成的统计字段：字段名、采样点、采样点对应的概率值
-        groupBy: [""],
-        minSize: 0.01 // 小于这个值的概率将被忽略
+        as: ["key", "y", "size"],
+        groupBy: isGroup ? ["group"] : [""]
       });
-    // 需要根据分组提供分位值等统计数据，所以提前拍平数据
     const dv2 = ds.createView().source(dataSource);
     dv2.transform({
       type: "fold",
@@ -437,7 +665,7 @@ class ViolinPlot extends Component {
         type: "bin.quantile",
         field: "value",
         as: "y",
-        groupBy: ["key", ""],
+        groupBy: ["key", isGroup ? "group" : ""],
         p: [0.025, 0.975]
       });
     // 计算 Q1 和 Q3 分位值，用于画分位线
@@ -448,7 +676,7 @@ class ViolinPlot extends Component {
         type: "bin.quantile",
         field: "value",
         as: "y",
-        groupBy: ["key", ""],
+        groupBy: ["key", isGroup ? "group" : ""],
         p: [1 / 4, 3 / 4]
       });
     // 计算中位值
@@ -460,41 +688,52 @@ class ViolinPlot extends Component {
         fields: ["value"],
         operations: ["median"],
         as: ["y"],
-        groupBy: ["key", ""]
+        groupBy: ["key", isGroup ? "group" : ""]
       });
     const chart = new G2.Chart({
       container: "mountNode",
       forceFit: true,
       height: height,
-      padding: 70,
+      padding: [70, 120, 70, 70],
       animate: false,
       theme: {
         widthRatio: {
-          column: 0.7 // 小提琴图最宽处占总宽度的比例
+          column: 0.7
         },
         colors: valueArr[chartParam.color_name]
       }
     });
 
-    chart.legend(false);
+    chart.legend(isGroup ? { position: "right-center" } : false);
     chart.scale({
       key: {
         sync: true,
-        alias: "这是X轴标题"
-      }, // key 字段在其中一个 view 映射到 color 了，在其他所以需要同步，否则
+        alias: xaxisParam.x_title
+      },
       y: {
         sync: true,
-        alias: "这是Y轴标题"
+        alias: yaxisParam.y_title
       }
     });
 
     chart.axis("key", {
-      title: {
+      title:
+        xaxisParam.x_title.trim() == ""
+          ? null
+          : {
+              textStyle: {
+                fontSize: xaxisParam.x_title_size,
+                textAlign: "center",
+                fill: xaxisParam.x_title_color,
+                fontFamily: xaxisParam.x_title_font
+              }
+            },
+      label: {
         textStyle: {
-          fontSize: 12, // 文本大小
-          textAlign: "center", // 文本对齐方式
-          fill: "red", // 文本颜色
-          fontFamily: "SimSun"
+          fontWeight: "normal",
+          fontSize: xaxisParam.x_text_size,
+          fill: xaxisParam.x_text_color,
+          fontFamily: xaxisParam.x_text_font
         }
       },
       grid: {
@@ -511,12 +750,23 @@ class ViolinPlot extends Component {
       }
     });
     chart.axis("y", {
-      title: {
+      title:
+        yaxisParam.y_title.trim() == ""
+          ? null
+          : {
+              textStyle: {
+                fontSize: yaxisParam.y_title_size,
+                textAlign: "center",
+                fill: yaxisParam.y_title_color,
+                fontFamily: yaxisParam.y_title_font
+              }
+            },
+      label: {
         textStyle: {
-          fontSize: 12, // 文本大小
-          textAlign: "center", // 文本对齐方式
-          fill: "red", // 文本颜色
-          fontFamily: "SimSun"
+          fontWeight: "normal",
+          fontSize: yaxisParam.y_text_size,
+          fill: yaxisParam.y_text_color,
+          fontFamily: yaxisParam.y_text_font
         }
       },
       line: G2.Global.axis.top.line,
@@ -524,69 +774,91 @@ class ViolinPlot extends Component {
       grid: null
     });
 
+    let adjustCfg = isGroup
+      ? [
+          {
+            type: "dodge",
+            marginRatio: 1 / 32
+          }
+        ]
+      : [];
+
     // violin plot
     const view1 = chart.view();
     view1.source(dv1);
     view1
       .violin()
       .position("key*y")
-      .color("key")
+      .color(isGroup ? "group" : "key")
       .size("size")
       .style({
         lineWidth: 1,
         fillOpacity: chartParam.opacity_scale,
         strokeOpacity: 0.75
       })
-      .tooltip(false);
+      .tooltip(false)
+      .adjust(adjustCfg);
     // 95% confidence interval
     const view3 = chart.view();
-    view3.source(dv3);
-    view3
-      .interval()
-      .position("key*y")
-      .color("key")
-      .size(1)
-      .style({
-        fill: "black",
-        lineWidth: 0
-      })
-      .tooltip(false);
+    if (chartParam.add_box) {
+      view3.source(dv3);
+      view3
+        .interval()
+        .position("key*y")
+        .color(isGroup ? "group" : "key")
+        .size(1)
+        .style({
+          fill: "black",
+          lineWidth: 0
+        })
+        .tooltip(false)
+        .adjust(adjustCfg);
+    }
+
     // Q1 / Q3
     const view4 = chart.view();
-    view4.source(dv4);
-    view4
-      .interval()
-      .position("key*y")
-      .color("key")
-      .size(8)
-      .style({
-        fill: "black",
-        fillOpacity: 1
-      })
-      .tooltip("y", function (value) {
-        return {
-          name: "Q1-Q3",
-          value: value
-        };
-      });
+    if (chartParam.add_box) {
+      view4.source(dv4);
+      view4
+        .interval()
+        .position("key*y")
+        .color(isGroup ? "group" : "key")
+        .size(8)
+        .style({
+          fill: "black",
+          fillOpacity: 1
+        })
+        .tooltip("y", function (value) {
+          return {
+            name: "Q1-Q3",
+            value: value
+          };
+        })
+        .adjust(adjustCfg);
+    }
+
     // median
     const view5 = chart.view();
-    view5.source(dv5);
-    view5
-      .point()
-      .position("key*y")
-      .color("Species")
-      .size(3)
-      .style({
-        fill: "white",
-        lineWidth: 0
-      })
-      .tooltip("y", function (value) {
-        return {
-          name: "Median",
-          value: value
-        };
-      });
+    if (chartParam.add_box) {
+      view5.source(dv5);
+      view5
+        .point()
+        .position("key*y")
+        .color(isGroup ? "group" : "key")
+        .size(3)
+        .style({
+          fill: "white",
+          lineWidth: 0
+        })
+        .tooltip("y", function (value) {
+          return {
+            name: "Median",
+            value: value
+          };
+        })
+        .adjust(adjustCfg);
+    }
+
     chart.render();
   };
 
@@ -667,7 +939,7 @@ class ViolinPlot extends Component {
                           error: "文件上传成功"
                         },
                         () => {
-                          timer = setTimeout(() => {
+                          this.timeOut = setTimeout(() => {
                             this.setState({
                               error: "",
                               uploadState: false
@@ -728,7 +1000,7 @@ class ViolinPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponent
+            <UploadfileViolin
               tab={tab}
               downloadUrl={this.state.downloadUrl}
               plot_file_path={plot_file_path}
@@ -744,8 +1016,9 @@ class ViolinPlot extends Component {
               submitState={submitState}
               submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
               isFontweight={isFontweight}
+              selectGroup={this.selectGroup}
+              groupValue={this.state.group}
             />
 
             <AdjustmentContainer tab={tab}>
@@ -798,13 +1071,6 @@ class ViolinPlot extends Component {
                       图表样式
                     </div>
                     <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.add_gride}
-                        onChange={e => this.plotStyleFn("add_gride", e)}
-                      >
-                        <span className="check-val">添加网格线</span>
-                      </Checkbox>
-
                       <Checkbox
                         checked={chartParam.add_box}
                         onChange={e => this.plotStyleFn("add_box", e)}

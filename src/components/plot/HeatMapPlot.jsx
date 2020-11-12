@@ -207,7 +207,7 @@ class HeatMapPlot extends Component {
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
     if (storageFn("HeatMapPlot")) {
-      var plot = JSON.parse(storageFn("HeatMapPlot"));
+      let plot = JSON.parse(storageFn("HeatMapPlot"));
       this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
