@@ -1,12 +1,18 @@
 import React, { Component } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import $ from "jquery";
 
 import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import { IconFont } from "../common/IconFontComponent";
 import {
+  realR,
+  hoverR,
+  symbolR,
+  symbolArr,
   storageFn,
+  symbolIcon,
   storageDel,
   colorPrefix,
   columnsData
@@ -15,14 +21,20 @@ import {
   SelectComponent,
   TooltipComponent,
   ThemeSetComponent,
+  LineStyleComponent,
+  ChartTypeComponent,
   CloudTitleComponent,
-  FileUplaodComponent,
+  FileUploadComponent,
   ChartColorsComponent,
   ThemeSetRotateComponent
 } from "./../common/plotCommon/PlotComponent";
 import {
   valueArr,
+  CheckedGroup,
+  Transparency,
+  ShowGroupName,
   InputAddonComponent,
+  MultiSelectComponent,
   MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
 import {
@@ -33,13 +45,14 @@ import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/cloudPlot";
 const { Panel } = Collapse;
 let timer = null;
+const xyTwoArr = ["PC1", "PC2"];
+const xyThreeArr = ["PC1", "PC2", "PC3"];
 
 export default class VFDB extends Component {
   state = {
     tab: 0,
     error: "",
-    selectX: "",
-    selectY: "",
+
     submitState: 0,
     updateState: 3,
     sample_path: "",
@@ -52,7 +65,96 @@ export default class VFDB extends Component {
     updateTitle: "提交分析后才可以点击！",
 
     columns: [],
-    dataSource: []
+    dataSource: [],
+
+    checkedArr: [
+      {
+        checked: false,
+        txt: "添加网格线"
+      },
+      {
+        checked: false,
+        txt: "添加中心点连线",
+        disabled: false
+      },
+      {
+        checked: false,
+        txt: "原点辅助线"
+      },
+      {
+        checked: true,
+        txt: "添加边框"
+      }
+    ],
+    iconArr: [
+      {
+        checked: true,
+        title: "散点图",
+        disabled: false,
+        icon: "icon-g_scatter_plot",
+        iconActive: "icon-scatter_plot1"
+      },
+      {
+        checked: false,
+        disabled: false,
+        title: "按组连线",
+        icon: "icon-g_group_connection",
+        iconActive: "icon-group_connection"
+      },
+      {
+        checked: false,
+        disabled: false,
+        title: "置信椭圆",
+        icon: "icon-g_confidence_ellipse",
+        iconActive: "icon-confidence_ellipse"
+      }
+    ],
+    topArr: [
+      { input: 0, value: "A", name: "A", placeholder: "[0 - 3]" },
+      { input: 0, value: "B", name: "B", placeholder: "[0 - 3]" },
+      { input: 0, value: "C", name: "C", placeholder: "[0 - 3]" }
+    ],
+    opacity: 0.2,
+    dotSize: "5",
+    topValue: "A",
+    lineShape: "0",
+    bottomValue: "0",
+    placeholder: "[0 - 3]",
+    checkedAll: false,
+    groupcheckedArr: [
+      { name: "A", checked: true },
+      { name: "B", checked: true },
+      { name: "C", checked: true }
+    ],
+    selectLeftValue: "A",
+    indeterminate: false,
+    chartColor: "first_color",
+    selectRightValue: "circle",
+    selectLeftArr: ["A", "B", "C"],
+
+    selectX: "PC1",
+    selectY: "PC2",
+
+    main_title: "",
+    main_title_size: "12",
+    main_title_font: "Arial",
+    main_title_color: "#000000",
+
+    x_title: "",
+    x_title_size: "12",
+    x_text_size: "12",
+    x_text_font: "Arial",
+    x_title_font: "Arial",
+    x_text_color: "#000000",
+    x_title_color: "#000000",
+
+    y_title: "",
+    y_text_size: "12",
+    y_title_size: "12",
+    y_text_font: "Arial",
+    y_title_font: "Arial",
+    y_text_color: "#000000",
+    y_title_color: "#000000"
   };
 
   componentDidMount() {
@@ -66,6 +168,7 @@ export default class VFDB extends Component {
     // } else {
     //   this.cardSample();
     // }
+    this.ipcaSample();
   }
 
   componentDidUpdate() {
@@ -85,6 +188,21 @@ export default class VFDB extends Component {
     clearTimeout(timer);
     sessionStorage.removeItem("intPlanarPCA");
   }
+
+  // 获取示例
+  ipcaSample = () => {
+    handleFetchGet(api.ipca_sample)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          console.log(data);
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取示例数据失败！");
+      });
+  };
 
   // 示例文件接口
   cardSample = () => {
@@ -207,12 +325,154 @@ export default class VFDB extends Component {
   };
 
   // 参数调整
-  selectChange = (value, type) => {
+  selectChange = (value, type, panel, subType) => {
     console.log(value);
+    let obj = {};
+    if (type === "chartColor") {
+      obj[type] = value;
+    } else if (type === "selectLeftValue") {
+      obj[type] = value;
+    } else if (type === "selectRightValue") {
+      obj[type] = value;
+    } else if (type === "dotSize") {
+      obj[type] = value;
+    } else if (type === "lineShape") {
+      obj[type] = value;
+    } else if (type === "opacity") {
+      obj[type] = value;
+    } else if (type === "selectX") {
+      obj[type] = value;
+    } else if (type === "selectY") {
+      obj[type] = value;
+    } else if (panel === "theme") {
+      if (type === "family") {
+        obj["main_title_font"] = value;
+      } else {
+        obj["main_title_size"] = value;
+      }
+    } else if (panel === "xAxis") {
+      if (subType === "title") {
+        if (type === "family") {
+          obj["x_title_font"] = value;
+        } else {
+          obj["x_title_size"] = value;
+        }
+      } else {
+        if (type === "family") {
+          obj["x_text_font"] = value;
+        } else {
+          obj["x_text_size"] = value;
+        }
+      }
+    } else if (panel === "yAxis") {
+      if (subType === "title") {
+        if (type === "family") {
+          obj["y_title_font"] = value;
+        } else {
+          obj["y_title_size"] = value;
+        }
+      } else {
+        if (type === "family") {
+          obj["y_text_font"] = value;
+        } else {
+          obj["y_text_size"] = value;
+        }
+      }
+    }
+    this.setState(obj);
+  };
+
+  // 图表样式
+  checkboxChartChange = (value, index) => {
+    const { checkedArr } = this.state;
+    checkedArr[index].checked = value;
+    this.setState({
+      checkedArr
+    });
+  };
+
+  checkedAllChange = () => {};
+
+  checkedChange = () => {};
+
+  topChange = () => {};
+
+  bottomChange = () => {};
+
+  // 图表类型
+  selectChart = index => {
+    const { iconArr } = this.state;
+    iconArr.forEach((item, i) => {
+      iconArr[i].checked = false;
+    });
+    iconArr[index].checked = true;
+    this.setState({
+      iconArr
+    });
   };
 
   // 输入框
-  inputChange = () => {};
+  inputChange = (value, type) => {
+    this.setState({
+      [type]: value
+    });
+  };
+
+  // 图表展开折叠
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#theme-set-title-color",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#xAxis-set-title-color",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#xAxis-set-text-color",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#yAxis-set-title-color",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#yAxis-set-text-color",
+          "yAxisSet",
+          "y_text_color"
+        );
+      });
+    }
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        this.setState({
+          [name]: "#" + hex
+        });
+        $(el).colpickHide();
+      }
+    });
+  };
 
   // 提交分析
   submitImg = () => {
@@ -273,8 +533,6 @@ export default class VFDB extends Component {
     const {
       tab,
       error,
-      selectX,
-      selectY,
       columns,
       submitTxt,
       dataSource,
@@ -282,7 +540,48 @@ export default class VFDB extends Component {
       uploadState,
       submitState,
       isFontweight,
-      plot_file_path
+      plot_file_path,
+
+      topArr,
+      iconArr,
+      opacity,
+      dotSize,
+      topValue,
+      lineShape,
+      checkedAll,
+      checkedArr,
+      chartColor,
+      bottomValue,
+      placeholder,
+      indeterminate,
+      selectLeftArr,
+      groupcheckedArr,
+      selectLeftValue,
+      selectRightValue,
+
+      selectX,
+      selectY,
+
+      main_title,
+      main_title_font,
+      main_title_size,
+      main_title_color,
+
+      x_title,
+      x_text_size,
+      x_text_font,
+      x_title_font,
+      x_title_size,
+      x_text_color,
+      x_title_color,
+
+      y_title,
+      y_text_font,
+      y_text_size,
+      y_text_color,
+      y_title_font,
+      y_title_size,
+      y_title_color
     } = this.state;
     return (
       <div className="plot">
@@ -301,7 +600,7 @@ export default class VFDB extends Component {
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
-            <FileUplaodComponent
+            <FileUploadComponent
               tab={tab}
               error={error}
               file_type="txt"
@@ -324,52 +623,159 @@ export default class VFDB extends Component {
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse
+                onChange={this.collapseChange}
                 className="chart-adjust-collapse-style"
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
               >
                 <Panel
-                  key="1"
+                  key="globalSet"
                   header={
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
-                    selectChange={value => {
-                      console.log(value);
+                    selectValue={chartColor}
+                    selectChange={value =>
+                      this.selectChange(value, "chartColor")
+                    }
+                  />
+                  <MultiCheckboxComponent
+                    labelName="图表样式"
+                    checkedArr={checkedArr}
+                    checkedContainer={{
+                      marginTop: 20,
+                      marginLeft: 30,
+                      marginBottom: 10
+                    }}
+                    checkedStyle={{
+                      marginLeft: 13
+                    }}
+                    checkboxStyle={{
+                      marginRight: 5,
+                      marginBottom: 15
+                    }}
+                    checkboxChartChange={this.checkboxChartChange}
+                  />
+
+                  <CheckedGroup
+                    labelName="显示分组"
+                    checkedAll={checkedAll}
+                    indeterminate={indeterminate}
+                    checkedArr={groupcheckedArr}
+                    checkedChange={this.checkedChange}
+                    checkedWrapStyle={{ marginLeft: 13 }}
+                    checkedAllChange={this.checkedAllChange}
+                    checkedGroupStyle={{ marginBottom: 30, paddingLeft: 30 }}
+                  />
+
+                  <ShowGroupName
+                    topArr={topArr}
+                    labelName="显示名称"
+                    topValue={topValue}
+                    bottomValue={bottomValue}
+                    placeholder={placeholder}
+                    topChange={this.topChange}
+                    bottomChange={this.bottomChange}
+                    selectContainer={{ marginLeft: 13 }}
+                    groupNameContainer={{ marginBottom: 30, paddingLeft: 30 }}
+                  />
+
+                  <ChartTypeComponent
+                    iconArr={iconArr}
+                    selectChart={this.selectChart}
+                  />
+
+                  <MultiSelectComponent
+                    {...{
+                      labelName: "点的形状",
+                      selectRightArr: symbolArr,
+                      selectLeftArr: selectLeftArr,
+                      selectLeftValue: selectLeftValue,
+                      selectRightValue: selectRightValue,
+                      selectLeftChange: value =>
+                        this.selectChange(value, "selectLeftValue"),
+                      selectRightChange: value =>
+                        this.selectChange(value, "selectRightValue"),
+                      selectContainer: {
+                        paddingLeft: 30,
+                        margin: "15px 0"
+                      },
+                      selectStyle: {
+                        marginLeft: 13
+                      },
+                      selectLeftStyle: {
+                        fontWeight: "normal",
+                        width: 140
+                      },
+                      selectRightStyle: {
+                        fontWeight: "normal",
+                        width: 68
+                      }
                     }}
                   />
-                  {/* <MultiCheckboxComponent /> */}
+                  <SelectComponent
+                    value={dotSize}
+                    labelName="点的大小"
+                    selectArr={symbolR}
+                    selectBox={{
+                      marginTop: 25
+                    }}
+                    labelNameStyle={{ marginRight: 13 }}
+                    selectChange={value => this.selectChange(value, "dotSize")}
+                  />
+
+                  <LineStyleComponent
+                    value={lineShape}
+                    selectChange={value => this.selectChange(value, lineShape)}
+                  />
+
+                  <Transparency
+                    {...{
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                      value: opacity,
+                      labelName: "透明度",
+                      iconStyle: {
+                        marginLeft: 27
+                      },
+                      sliderStyle: {
+                        width: 203
+                      },
+                      transparencyStyle: {
+                        marginTop: 25,
+                        paddingLeft: 30
+                      },
+                      onChange: value => this.selectChange(value, "opacity")
+                    }}
+                  />
                 </Panel>
                 <Panel
-                  key="2"
+                  key="paramsSet"
                   header={<TooltipComponent status={submitState} />}
                   // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <SelectComponent
                     value={selectX}
-                    labelName="X轴为"
-                    selectArr={[
-                      { name: "dd", value: "11" },
-                      { name: "bb", value: "22" }
-                    ]}
+                    labelName="X轴"
+                    selectArr={xyTwoArr}
+                    labelNameStyle={{ marginRight: 46 }}
                     selectChange={value => this.selectChange(value, "selectX")}
                   />
                   <SelectComponent
                     value={selectY}
-                    labelName="Y轴为"
-                    selectArr={[
-                      { name: "dd", value: "11" },
-                      { name: "bb", value: "22" }
-                    ]}
+                    labelName="Y轴"
+                    selectArr={xyTwoArr}
                     selectBox={{ marginTop: 25 }}
+                    labelNameStyle={{ marginRight: 46 }}
                     selectChange={value => this.selectChange(value, "selectY")}
                   />
                 </Panel>
                 <Panel
-                  key="3"
+                  key="themeSet"
                   header={
                     <TooltipComponent
                       content="主标题设置"
@@ -379,83 +785,82 @@ export default class VFDB extends Component {
                   // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
-                    colorBg="#000"
-                    inputValue="dd"
-                    sizeArr={["10", "11"]}
-                    familyArr={["微软雅黑"]}
-                    inputChange={e => {
-                      console.log(e.target.value);
-                    }}
-                    selectChange={(value, type) => {
-                      console.log(value);
-                    }}
+                    inputValue={main_title}
+                    colorBg={main_title_color}
+                    sizeValue={main_title_size}
+                    familyValue={main_title_font}
+                    colorClass="theme-set-title-color"
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "main_title")
+                    }
+                    selectChange={(value, type) =>
+                      this.selectChange(value, type, "theme")
+                    }
                   />
                 </Panel>
                 <Panel
-                  key="4"
+                  key="xAxisSet"
                   header={
                     <TooltipComponent content="X轴设置" status={submitState} />
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
-                    colorBg="#000"
-                    inputValue="dd"
-                    sizeArr={["10", "11"]}
-                    familyArr={["微软雅黑"]}
-                    inputChange={e => {
-                      console.log(e.target.value);
-                    }}
-                    selectChange={(value, type) => {
-                      console.log(value);
-                    }}
+                    inputValue={x_title}
+                    colorBg={x_title_color}
+                    sizeValue={x_title_size}
+                    familyValue={x_title_font}
+                    colorClass="xAxis-set-title-color"
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "x_title")
+                    }
+                    selectChange={(value, type) =>
+                      this.selectChange(value, type, "xAxis", "title")
+                    }
                   />
                   <ThemeSetRotateComponent
-                    colorBg="#000"
-                    sizeArr={["10", "11"]}
-                    familyArr={["微软雅黑"]}
-                    rotateArr={["22", "33"]}
-                    inputChange={e => {
-                      console.log(e.target.value);
-                    }}
-                    selectChange={(value, type) => {
-                      console.log(value);
-                    }}
+                    rotateHide={true}
+                    colorBg={x_text_color}
+                    sizeValue={x_text_size}
+                    familyValue={x_text_font}
+                    colorClass="xAxis-set-text-color"
+                    selectChange={(value, type) =>
+                      this.selectChange(value, type, "xAxis", "text")
+                    }
                     themeBox={{
                       marginTop: 50
                     }}
                   />
                 </Panel>
                 <Panel
-                  key="5"
+                  key="yAxisSet"
                   header={
                     <TooltipComponent content="Y轴设置" status={submitState} />
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
-                    colorBg="#000"
-                    inputValue="dd"
-                    sizeArr={["10", "11"]}
-                    familyArr={["微软雅黑"]}
-                    inputChange={e => {
-                      console.log(e.target.value);
-                    }}
-                    selectChange={(value, type) => {
-                      console.log(value);
-                    }}
+                    inputValue={y_title}
+                    colorBg={y_title_color}
+                    sizeValue={y_title_size}
+                    familyValue={y_title_font}
+                    cocolorClass="yAxis-set-title-color"
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "y_title")
+                    }
+                    selectChange={(value, type) =>
+                      this.selectChange(value, type, "yAxis", "title")
+                    }
                   />
                   <ThemeSetRotateComponent
-                    colorBg="#000"
-                    sizeArr={["10", "11"]}
-                    familyArr={["微软雅黑"]}
-                    rotateArr={["22", "33"]}
-                    inputChange={e => {
-                      console.log(e.target.value);
-                    }}
-                    selectChange={(value, type) => {
-                      console.log(value);
-                    }}
+                    rotateHide={true}
+                    colorBg={y_text_color}
+                    sizeValue={y_text_size}
+                    familyValue={y_text_font}
+                    colorClass="yAxis-set-text-color"
+                    selectChange={(value, type) =>
+                      this.selectChange(value, type, "yAxis", "text")
+                    }
                     themeBox={{
                       marginTop: 50
                     }}

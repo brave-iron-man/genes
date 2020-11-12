@@ -15,14 +15,14 @@ import $ from "jquery";
 
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
+import { storageFn, fontSizeArr, fontFamilyArr } from "../../../utils/utils";
 import { coloArr } from "../../common/analysisCommon/FormComponent";
 import { colorRgb } from "../../../utils/tableMethods";
-import { storageFn } from "../../../utils/utils";
 import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
 
 // 云图汇文件上传和表格展示组件
-class FileUplaodComponent extends Component {
+class FileUploadComponent extends Component {
   state = {
     fileState: 0,
     select: false,
@@ -384,6 +384,14 @@ class FileUplaodComponent extends Component {
     );
   }
 }
+
+// 多个文件上传
+class MoreFileUploadComponent extends Component {
+  render() {
+    // return ();
+  }
+}
+
 // 表格、提交组件
 class TableSubmitComponent extends Component {
   submitClass = {
@@ -1005,7 +1013,7 @@ class ThemeSetComponent extends Component {
               className="tscs-select-wrap-first"
               onChange={value => selectChange(value, "family")}
             >
-              {familyArr.map((item, index) => (
+              {(familyArr || fontFamilyArr).map((item, index) => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -1019,7 +1027,7 @@ class ThemeSetComponent extends Component {
               className="tscs-select-wrap-second"
               onChange={value => selectChange(value, "size")}
             >
-              {sizeArr.map((item, index) => (
+              {(sizeArr || fontSizeArr).map((item, index) => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -1047,7 +1055,7 @@ class ThemeSetComponent extends Component {
                 />
               </div>
             ) : (
-              <div className={`tscs-color-template-img ${colorClass || ""}`}>
+              <div className="tscs-color-template-img" id={colorClass || ""}>
                 <img
                   alt="color_template.png"
                   className="tscsc-tempate-img-item"
@@ -1078,7 +1086,6 @@ class ThemeSetRotateComponent extends Component {
       labelName,
       colorClass,
       rotateHide,
-      inputChange,
       sizeDefault,
       rotateValue,
       familyValue,
@@ -1123,7 +1130,7 @@ class ThemeSetRotateComponent extends Component {
               className="tscs-select-wrap-first"
               onChange={value => selectChange(value, "family")}
             >
-              {familyArr.map((item, index) => (
+              {(familyArr || fontFamilyArr).map((item, index) => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -1137,7 +1144,7 @@ class ThemeSetRotateComponent extends Component {
               className="tscs-select-wrap-second"
               onChange={value => selectChange(value, "size")}
             >
-              {sizeArr.map((item, index) => (
+              {(sizeArr || fontSizeArr).map((item, index) => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -1165,7 +1172,10 @@ class ThemeSetRotateComponent extends Component {
                 />
               </div>
             ) : (
-              <div className={`tscs-color-template-img ${colorClass || ""}`}>
+              <div
+                className="tscs-color-template-img"
+                id={`${colorClass || ""}`}
+              >
                 <img
                   alt="color_template.png"
                   className="tscsc-tempate-img-item"
@@ -1206,6 +1216,8 @@ class ChartColorsComponent extends Component {
       labelName,
       selectValue,
       selectChange,
+      chartColorsBox,
+      labelNameStyle,
       defaultValueBool
     } = this.props;
     const valueObj = defaultValueBool
@@ -1216,8 +1228,14 @@ class ChartColorsComponent extends Component {
           value: selectValue
         };
     return (
-      <div className="chart-colors-component-style">
-        <span className="cc-component-style-label">
+      <div
+        className="chart-colors-component-style"
+        style={{ ...chartColorsBox }}
+      >
+        <span
+          className="cc-component-style-label"
+          style={{ ...labelNameStyle }}
+        >
           {labelName || "图标颜色"}
         </span>
         <Select
@@ -1248,6 +1266,127 @@ class ChartColorsComponent extends Component {
   }
 }
 
+// 图标类型
+class ChartTypeComponent extends Component {
+  render() {
+    const {
+      type,
+      iconArr,
+      labelName,
+      selectChart,
+      chartTypeBox,
+      labelNameStyle
+    } = this.props;
+    return (
+      <div className="chart-type-component-style" style={{ ...chartTypeBox }}>
+        <span
+          className="ct-component-style-label"
+          style={{ ...labelNameStyle }}
+        >
+          {labelName || "图表类型"}
+        </span>
+        <div className="ct-component-style-icon">
+          {iconArr.map((item, index) =>
+            type === "single" ? (
+              <Tooltip placement="bottom" title={item.title} key={item.title}>
+                <div
+                  onClick={() => selectChart(index)}
+                  className={`ctc-style-icon-wrap ${
+                    item.disabled ? " ctc-style-icon-wrap--disabled" : ""
+                  }`}
+                >
+                  <IconFont
+                    style={{ fontSize: 35 }}
+                    icon={item.checked ? item.iconActive : item.icon}
+                  />
+                </div>
+              </Tooltip>
+            ) : (
+              <Tooltip placement="bottom" title={item.title} key={item.title}>
+                <div
+                  onClick={() => selectChart(index)}
+                  className={`ctc-style-icon-wrap ${
+                    item.disabled ? " ctc-style-icon-wrap--disabled" : ""
+                  }`}
+                >
+                  <IconFontSymbol
+                    style={{ fontSize: 35 }}
+                    icon={item.checked ? item.iconActive : item.icon}
+                  />
+                </div>
+              </Tooltip>
+            )
+          )}
+        </div>
+      </div>
+    );
+  }
+}
+
+// 线条样式
+class LineStyleComponent extends Component {
+  state = {
+    arr: [
+      {
+        value: "0",
+        img: require("../../../image/straigh_line.png")
+      },
+      {
+        value: "10 10",
+        img: require("../../../image/short_straight_line.png")
+      },
+      {
+        value: "2 2",
+        img: require("../../../image/point.png")
+      },
+      {
+        value: "10 10 2 2",
+        img: require("../../../image/dash_dot.png")
+      },
+      {
+        value: "20 10 2 2",
+        img: require("../../../image/long_dash.png")
+      }
+    ]
+  };
+  render() {
+    const { arr } = this.state;
+    const {
+      value,
+      disabled,
+      labelName,
+      defaulBool,
+      selectChange,
+      lineStyleBox,
+      labelNameStyle
+    } = this.props;
+    let valueObj = defaulBool ? { defaultValue: value } : { value: value };
+    return (
+      <div className="line-style-component-style" style={{ ...lineStyleBox }}>
+        <span
+          className="ls-component-style-label"
+          style={{ ...labelNameStyle }}
+        >
+          {labelName || "线条样式"}
+        </span>
+        <div className="ls-component-style-select">
+          <Select
+            {...valueObj}
+            disabled={disabled}
+            onChange={selectChange}
+            className="lsc-style-select-wrap"
+          >
+            {arr.map((item, index) => (
+              <Select.Option key={item.value}>
+                <img src={item.img} style={{ width: 190 }} />
+              </Select.Option>
+            ))}
+          </Select>
+        </div>
+      </div>
+    );
+  }
+}
 export {
   PureFileUploadComponent,
   ThemeSetRotateComponent,
@@ -1255,8 +1394,10 @@ export {
   ChartColorsComponent,
   CloudUpdateComponent,
   TableSubmitComponent,
-  FileUplaodComponent,
+  FileUploadComponent,
   CloudTitleComponent,
+  ChartTypeComponent,
+  LineStyleComponent,
   ThemeSetComponent,
   TooltipComponent,
   SelectComponent

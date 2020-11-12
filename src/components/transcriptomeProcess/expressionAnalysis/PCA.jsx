@@ -2998,6 +2998,7 @@ class PCA extends Component {
           iconSelectedArr[2].disabled =
             data.res.type !== "three" ? true : false;
 
+          console.log(topArr);
           this.setState(
             {
               topArr,

@@ -491,8 +491,9 @@
 .chart-colors-component-style {
   display: flex;
   align-items: center;
+  padding-left: 30px;
   .cc-component-style-label {
-    margin-right: 32px;
+    margin-right: 13px;
     font-size: 14px;
     font-family: PingFang;
     color: rgba(0, 0, 0, 0.6);
@@ -501,6 +502,61 @@
     width: 242px;
     height: 34px;
   }
+  .ant-select-selection {
+    background: #f5f5f5;
+  }
+
+  .ant-select-selection__rendered {
+    display: flex;
+    align-items: center;
+  }
+}
+
+// 图标类型
+.chart-type-component-style {
+  display: flex;
+  padding-left: 30px;
+  .ct-component-style-label {
+    margin-right: 13px;
+    font-size: 14px;
+    font-family: PingFang;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .ct-component-style-icon {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .ctc-style-icon-wrap {
+    margin-right: 15px;
+    margin-bottom: 15px;
+    cursor: pointer;
+  }
+  .ctc-style-icon-wrap--disabled {
+    cursor: not-allowed;
+  }
+}
+
+// 线条样式
+.line-style-component-style {
+  display: flex;
+  align-items: center;
+  padding-left: 30px;
+  margin-top: 25px;
+
+  .lsc-style-select-wrap {
+    width: 242px;
+    height: 34px;
+  }
+
+  .ls-component-style-label {
+    margin-right: 13px;
+    font-size: 14px;
+    font-family: PingFang;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
   .ant-select-selection {
     background: #f5f5f5;
   }

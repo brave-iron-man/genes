@@ -22,7 +22,7 @@ import {
 import {
   TooltipComponent,
   CloudTitleComponent,
-  FileUplaodComponent,
+  FileUploadComponent,
   CloudUpdateComponent
 } from "./../common/plotCommon/PlotComponent";
 import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
@@ -597,7 +597,7 @@ export default class VFDB extends Component {
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
-            <FileUplaodComponent
+            <FileUploadComponent
               tab={tab}
               error={error}
               file_type="txt"

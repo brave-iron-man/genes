@@ -1,4 +1,5 @@
 import React from "react";
+import * as d3 from "d3";
 import { message } from "antd";
 import DataFrame from "dataframe-js";
 import { IconFont } from "../components/common/IconFontComponent";
@@ -607,3 +608,128 @@ export const widthSum = (arr, count) => {
   }
   return num;
 };
+
+// PCA的icon类型
+export const symbolArr = [
+  {
+    name: (
+      <IconFont
+        icon="icon-round"
+        style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
+      />
+    ),
+    value: "circle"
+  },
+  {
+    name: (
+      <IconFont
+        icon="icon-square"
+        style={{ color: "#ccc", fontSize: 12, marginLeft: 2 }}
+      />
+    ),
+    value: "square"
+  },
+  {
+    name: (
+      <IconFont icon="icon-triangle" style={{ color: "#ccc", fontSize: 13 }} />
+    ),
+    value: "triangle"
+  },
+  {
+    name: <IconFont icon="icon-symbolcross" style={{ color: "#ccc" }} />,
+    value: "cross"
+  },
+  {
+    name: (
+      <IconFont
+        icon="icon-symbolstar"
+        style={{ color: "#ccc", fontSize: 18 }}
+      />
+    ),
+    value: "star"
+  },
+  {
+    name: (
+      <IconFont
+        icon="icon-symboldiamond"
+        style={{ color: "#ccc", fontSize: 20, marginLeft: -2 }}
+      />
+    ),
+    value: "diamond"
+  },
+  {
+    name: <IconFont icon="icon-symbolwye" style={{ color: "#ccc" }} />,
+    value: "wye"
+  }
+];
+
+export const symbolIcon = {
+  circle: d3.symbolCircle,
+  cross: d3.symbolCross,
+  diamond: d3.symbolDiamond,
+  square: d3.symbolSquare,
+  star: d3.symbolStar,
+  triangle: d3.symbolTriangle,
+  wye: d3.symbolWye
+};
+
+export const symbolR = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// PCA正常状态下的大小
+export const realR = {
+  1: 10,
+  2: 20,
+  3: 30,
+  4: 40,
+  5: 50,
+  6: 60,
+  7: 70,
+  8: 80,
+  9: 90,
+  10: 100
+};
+
+// PCA hover时的大小
+export const hoverR = {
+  1: 15,
+  2: 30,
+  3: 45,
+  4: 60,
+  5: 75,
+  6: 90,
+  7: 105,
+  8: 120,
+  9: 135,
+  10: 150
+};
+
+export const fontFamilyArr = [
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "微软雅黑", value: "Microsoft Yahei" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" }
+];
+
+export const fontSizeArr = [
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20"
+];
