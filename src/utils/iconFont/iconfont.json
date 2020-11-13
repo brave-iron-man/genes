@@ -6,6 +6,41 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18199213",
+      "name": "sharp",
+      "font_class": "sharp1",
+      "unicode": "e765",
+      "unicode_decimal": 59237
+    },
+    {
+      "icon_id": "18198201",
+      "name": "transparent",
+      "font_class": "transparent",
+      "unicode": "e768",
+      "unicode_decimal": 59240
+    },
+    {
+      "icon_id": "18197648",
+      "name": "opaque",
+      "font_class": "opaque",
+      "unicode": "e766",
+      "unicode_decimal": 59238
+    },
+    {
+      "icon_id": "18197649",
+      "name": "sharp",
+      "font_class": "sharp",
+      "unicode": "e767",
+      "unicode_decimal": 59239
+    },
+    {
+      "icon_id": "18182440",
+      "name": "ArcDiagram ",
+      "font_class": "ArcDiagram",
+      "unicode": "e764",
+      "unicode_decimal": 59236
+    },
+    {
       "icon_id": "18167174",
       "name": "SankeyPlot",
       "font_class": "SankeyPlot",
