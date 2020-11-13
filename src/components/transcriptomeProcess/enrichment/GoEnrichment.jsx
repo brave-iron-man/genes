@@ -655,9 +655,9 @@ class GoEnrichment extends Component {
       .text(xAxisSetSecond.x_title)
       .attr("class", "xAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSetSecond.main_title_color)
-      .attr("font-size", themeSetSecond.main_title_size)
-      .attr("font-family", themeSetSecond.main_title_font);
+      .attr("fill", xAxisSetSecond.x_title_color)
+      .attr("font-size", xAxisSetSecond.x_title_size)
+      .attr("font-family", xAxisSetSecond.x_title_font);
 
     svg
       .append("g")
@@ -672,9 +672,9 @@ class GoEnrichment extends Component {
       .text(yAxisSetSecond.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSetSecond.main_title_color)
-      .attr("font-size", themeSetSecond.main_title_size)
-      .attr("font-family", themeSetSecond.main_title_font);
+      .attr("fill", yAxisSetSecond.y_title_color)
+      .attr("font-size", yAxisSetSecond.y_title_size)
+      .attr("font-family", yAxisSetSecond.y_title_font);
 
     svg
       .append("g")

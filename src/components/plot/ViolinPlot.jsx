@@ -9,7 +9,8 @@ import {
   Dropdown,
   Icon,
   message,
-  Slider
+  Slider,
+  InputNumber
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileViolin from "../common/plotCommon/UploadfileViolin";
@@ -26,7 +27,7 @@ import {
   debounceOther
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
+import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -111,7 +112,9 @@ class ViolinPlot extends Component {
         y_title_color: "#000000",
         y_text_font: "Arial",
         y_text_size: "12",
-        y_text_color: "#000000"
+        y_text_color: "#000000",
+        y_range_min: 0,
+        y_range_max: 0
       },
       width: 0,
       height: 0,
@@ -221,7 +224,7 @@ class ViolinPlot extends Component {
             height: clientHeight * 0.95
           },
           () => {
-            this.createViolin();
+            this.createViolin(true);
           }
         );
       }
@@ -394,6 +397,17 @@ class ViolinPlot extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     });
+    if (
+      typeof yaxisParam.y_range_max !== "number" ||
+      typeof yaxisParam.y_range_min !== "number"
+    ) {
+      message.warning("Y轴取值范围必须是数字");
+      return false;
+    }
+    if (yaxisParam.y_range_max <= yaxisParam.y_range_min) {
+      message.warning("Y轴的最大值必须大于最小值");
+      return false;
+    }
     this.createViolin();
     this.updateFn();
   };
@@ -608,7 +622,7 @@ class ViolinPlot extends Component {
     a.click();
   };
 
-  createViolin = () => {
+  createViolin = isRange => {
     document.getElementById("mountNode").innerHTML = "";
     const {
       height,
@@ -639,8 +653,16 @@ class ViolinPlot extends Component {
         }
       }
     });
-    max_value = Math.max(...allValue);
-    min_value = Math.min(...allValue);
+    max_value = Math.max(...allValue) + 1;
+    min_value = Math.min(...allValue) - 1;
+
+    if (isRange) {
+      yaxisParam["y_range_max"] = max_value;
+      yaxisParam["y_range_min"] = min_value;
+      this.setState({
+        yaxisParam: yaxisParam
+      });
+    }
 
     const dv1 = ds
       .createView()
@@ -648,7 +670,7 @@ class ViolinPlot extends Component {
       .transform({
         type: "kde",
         bandwidth: chartParam.banwidth_scale,
-        extent: [min_value - 2, max_value + 2],
+        extent: [min_value, max_value],
         fields: fields,
         as: ["key", "y", "size"],
         groupBy: isGroup ? ["group"] : [""]
@@ -713,7 +735,9 @@ class ViolinPlot extends Component {
       },
       y: {
         sync: true,
-        alias: yaxisParam.y_title
+        alias: yaxisParam.y_title,
+        min: yaxisParam.y_range_min,
+        max: yaxisParam.y_range_max
       }
     });
 
@@ -1087,14 +1111,13 @@ class ViolinPlot extends Component {
                       className="chart-style-item2"
                       style={{ display: "flex", alignItems: "center" }}
                     >
-                      <img
-                        src={require("../../image/opacity.png")}
+                      <IconFont
+                        icon="icon-transparent"
                         style={{
-                          width: 16,
-                          height: 16,
-                          marginRight: 20
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
                         }}
-                        alt="透明度"
                       />
                       <Slider
                         min={0}
@@ -1104,25 +1127,37 @@ class ViolinPlot extends Component {
                         onChange={value =>
                           this.transparencyChange(value, "opacity_scale")
                         }
-                        style={{ width: 182, margin: 0 }}
+                        style={{
+                          width: 144,
+                          marginLeft: 20,
+                          marginRight: 20,
+                          position: "relative",
+                          top: 2
+                        }}
+                      />
+                      <IconFont
+                        icon="icon-opaque"
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
+                        }}
                       />
                     </div>
                   </div>
-
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1">核函数带宽</div>
                     <div
                       className="chart-style-item2"
                       style={{ display: "flex", alignItems: "center" }}
                     >
-                      <img
-                        src={require("../../image/opacity.png")}
+                      <IconFont
+                        icon="icon-sharp"
                         style={{
-                          width: 16,
-                          height: 16,
-                          marginRight: 20
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
                         }}
-                        alt="透明度"
                       />
                       <Slider
                         min={0.04}
@@ -1132,7 +1167,21 @@ class ViolinPlot extends Component {
                         onChange={value =>
                           this.transparencyChange(value, "banwidth_scale")
                         }
-                        style={{ width: 182, margin: 0 }}
+                        style={{
+                          width: 144,
+                          marginLeft: 20,
+                          marginRight: 20,
+                          position: "relative",
+                          top: 2
+                        }}
+                      />
+                      <IconFont
+                        icon="icon-sharp1"
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
+                        }}
                       />
                     </div>
                   </div>
@@ -1375,7 +1424,6 @@ class ViolinPlot extends Component {
                   </div>
 
                   <div className="third-title">标签样式</div>
-
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
@@ -1440,6 +1488,33 @@ class ViolinPlot extends Component {
                       </div>
                     </div>
                     <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
+                  </div>
+
+                  <div className="third-title">Y轴</div>
+
+                  <div className="family">
+                    <div className="family-item1">取值范围</div>
+                    <InputNumber
+                      value={yaxisParam.y_range_min}
+                      onChange={e =>
+                        this.formValueChange(e, "y_range_min", "yaxisParam")
+                      }
+                      type="number"
+                      className="caption-item2"
+                      style={{ width: "85px", marginRight: "15px" }}
+                      max={yaxisParam.y_range_max - 1}
+                    />
+                    to
+                    <InputNumber
+                      value={yaxisParam.y_range_max}
+                      min={yaxisParam.y_range_min + 1}
+                      onChange={e =>
+                        this.formValueChange(e, "y_range_max", "yaxisParam")
+                      }
+                      type="number"
+                      className="caption-item2"
+                      style={{ width: "85px", marginLeft: "15px" }}
+                    />
                   </div>
                 </ItemListContainer>
               </ul>
