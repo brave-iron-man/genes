@@ -1388,6 +1388,7 @@ class LineStyleComponent extends Component {
   }
 }
 export {
+  MoreFileUploadComponent,
   PureFileUploadComponent,
   ThemeSetRotateComponent,
   DownloadMenuComponent,

@@ -962,7 +962,12 @@ export default class PieNetwork extends Component {
             updateState: 0,
             submitTxt: "提交绘图"
           }));
-          this.props.args.notifyFn(1, res.data.message);
+          if (res.data.code === 4011) {
+            message.warning(res.data.message);
+          } else {
+            message.error(res.data.message);
+          }
+          // this.props.args.notifyFn(1, res.data.message);
         } else {
           if (this.ready) {
             storageFn("tabPN", 1);

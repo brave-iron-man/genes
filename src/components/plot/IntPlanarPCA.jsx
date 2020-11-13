@@ -1,10 +1,12 @@
 import React, { Component } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import * as d3 from "d3";
 import $ from "jquery";
 
 import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
+import Uploadfile from "../common/plotCommon/Uploadfile";
 import { IconFont } from "../common/IconFontComponent";
 import {
   realR,
@@ -43,6 +45,7 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/cloudPlot";
+import fetch from "../../fetch/fetch";
 const { Panel } = Collapse;
 let timer = null;
 const xyTwoArr = ["PC1", "PC2"];
@@ -52,20 +55,29 @@ export default class VFDB extends Component {
   state = {
     tab: 0,
     error: "",
-
-    submitState: 0,
-    updateState: 3,
-    sample_path: "",
-    cloudFile: false,
-    plot_file_path: "",
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交分析",
-    updateTxt: "更新分析",
-    updateTitle: "提交分析后才可以点击！",
-
+    error2: "",
     columns: [],
+    columns2: [],
+    fileState: 0,
+    fileState2: 0,
+    select: false,
+    submitState: 0,
+    select2: false,
     dataSource: [],
+    dataSource2: [],
+    downloadUrl: "",
+    downloadUrl2: "",
+    cloudFile: false,
+    cloudFile2: false,
+    uploadState: false,
+    plot_file_path: "",
+    plot_file_path2: "",
+    uploadState2: false,
+    isFontweight: false,
+    isFontweight2: false,
+    submitTxt: "提交绘图",
+
+    project_id: "",
 
     checkedArr: [
       {
@@ -159,29 +171,45 @@ export default class VFDB extends Component {
 
   componentDidMount() {
     const { state } = this.props.location;
-    // if (sessionStorage.getItem("intPlanarPCA")) {
-    //   this.setState({
-    //     ...JSON.parse(sessionStorage.getItem("intPlanarPCA"))
-    //   });
-    // } else if (state && state.project_id) {
-    //   this.cardPreview(state.project_id);
-    // } else {
-    //   this.cardSample();
-    // }
-    this.ipcaSample();
+    if (sessionStorage.getItem("intPlanarPCA")) {
+      this.setState({
+        ...JSON.parse(sessionStorage.getItem("intPlanarPCA"))
+      });
+    } else if (state && state.project_id) {
+      this.resultPreview(state.project_id);
+    } else {
+      this.sampleFn("default");
+    }
   }
 
   componentDidUpdate() {
-    // if (this.state.cloudFile && this.props.args.path) {
-    //   this.setState(
-    //     {
-    //       cloudFile: false
-    //     },
-    //     () => {
-    //       this.boxFile(this.props.args.path);
-    //     }
-    //   );
-    // }
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          submitState: 0,
+          cloudFile: false,
+          plot_file_path2: "",
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.cloudFileFn(this.props.args.path, "data");
+        }
+      );
+    }
+
+    if (this.state.cloudFile2 && this.props.args.path) {
+      this.setState(
+        {
+          submitState: 0,
+          cloudFile2: false,
+          // plot_file_path: "",
+          plot_file_path2: this.props.args.path
+        },
+        () => {
+          this.cloudFileFn(this.props.args.path, "group");
+        }
+      );
+    }
   }
 
   componentWillUnmount() {
@@ -190,63 +218,115 @@ export default class VFDB extends Component {
   }
 
   // 获取示例
-  ipcaSample = () => {
+  sampleFn = type => {
     handleFetchGet(api.ipca_sample)
       .then(({ data }) => {
+        let stateObj = {};
         if (data.code === 2000) {
-          console.log(data);
+          const dataObj = columnsData(data.data);
+          const groupObj = columnsData({ show_data: data.group.show_group });
+          if (type === "data") {
+            stateObj = {
+              // columns: dataObj.columns,
+              // dataSource: dataObj.data,
+              plot_file_path: data.data.data_path
+            };
+          } else if (type === "group") {
+            stateObj = {
+              // columns2: groupObj.columns,
+              // dataSource2: groupObj.data,
+              plot_file_path2: data.group.group_path
+            };
+          } else {
+            stateObj = {
+              // columns: dataObj.columns,
+              // dataSource: dataObj.data,
+              // columns2: groupObj.columns,
+              // dataSource2: groupObj.data,
+              plot_file_path: data.data.data_path,
+              plot_file_path2: data.group.group_path
+            };
+          }
+          stateObj.error = "";
+          stateObj.error2 = "";
+          stateObj.submitState = 0;
+          stateObj.downloadUrl = data.data.data_path;
+          stateObj.downloadUrl2 = data.group.group_path;
         } else {
-          message.error(data.message);
+          stateObj = {
+            downloadUrl: "",
+            downloadUrl2: "",
+            error: data.message || "示例文件出错啦",
+            error2: data.message || "示例文件出错啦"
+          };
         }
+        this.setState(stateObj);
       })
       .catch(err => {
         message.error("获取示例数据失败！");
       });
   };
 
-  // 示例文件接口
-  cardSample = () => {
-    handleFetchGet(api.vfdb_sample)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            sample_path: data.input_demo.path
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {
-        message.error("获取数据失败！");
-      });
-  };
-
   // 云端接口
-  boxFile = path => {
-    handleFetchPostJson(api.box_file, {
-      path
+  cloudFileFn = (path, type) => {
+    handleFetchPostJson(fetch.select_pdata, {
+      select_path: path
     })
       .then(({ data }) => {
+        let stateObj = {};
+        let disappear = {};
         if (data.code === 2000) {
-          this.setState(
-            {
+          if (type === "data") {
+            let dataObj = columnsData({
+              show_data: data.show_data
+            });
+            stateObj = {
               uploadState: true,
               isFontweight: true,
-              plot_file_path: path,
-              error: "文件上传成功！"
-            },
-            () => {
-              timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-            }
-          );
+              error: "文件上传成功！",
+              // columns: dataObj.columns,
+              // dataSource: dataObj.data,
+              plot_file_path: data.data_path
+            };
+            disappear = {
+              error: "",
+              uploadState: false
+            };
+          } else {
+            let groupObj = columnsData({
+              show_data: data.show_data
+            });
+            stateObj = {
+              uploadState2: true,
+              isFontweight2: true,
+              error2: "文件上传成功！",
+              // columns2: groupObj.columns,
+              // dataSource2: groupObj.data,
+              plot_file_path2: data.data_path
+            };
+            disappear = {
+              error2: "",
+              uploadState2: false
+            };
+          }
         } else {
-          message.error(data.message);
+          stateObj =
+            type === "data"
+              ? {
+                  uploadState: false,
+                  error: data.message
+                }
+              : {
+                  uploadState2: false,
+                  error2: data.message
+                };
         }
+        this.setState(stateObj, () => {
+          if (data.code !== 2000) return;
+          timer = setTimeout(() => {
+            this.setState(disappear);
+          }, 3000);
+        });
       })
       .catch(err => {
         message.error("获取失败！");
@@ -254,8 +334,8 @@ export default class VFDB extends Component {
   };
 
   // 结果预览
-  cardPreview = id => {
-    handleFetchPostJson(api.vfdb_preview, {
+  resultPreview = id => {
+    handleFetchPostJson(api.ipca_preview, {
       project_id: id
     })
       .then(({ data }) => {
@@ -279,49 +359,56 @@ export default class VFDB extends Component {
     });
   };
 
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
-  };
-
-  // 文件上传选择
   fileTab = index => {
+    if (!storageFn("token") && index !== 3) {
+      return false;
+    } else if (index === 3) {
+      this.sampleFn("data");
+    }
     if (index === 2) {
+      this.props.args.cloudFile(1);
       this.setState({
         cloudFile: true
       });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      // this.cardSample();
     }
+    this.setState({
+      select: false,
+      fileState: index
+    });
+  };
+
+  fileTab2 = index => {
+    if (!storageFn("token") && index !== 3) {
+      return false;
+    } else if (index === 3) {
+      this.sampleFn("group");
+    }
+    if (index === 2) {
+      this.props.args.cloudFile(1);
+      this.setState({
+        cloudFile2: true
+      });
+    }
+    this.setState({
+      select2: false,
+      fileState2: index
+    });
+  };
+
+  showUpload = () => {
+    const { select } = this.state;
+    this.setState({
+      error: "",
+      select: !select
+    });
+  };
+
+  showUpload2 = () => {
+    const { select2 } = this.state;
+    this.setState({
+      error2: "",
+      select2: !select2
+    });
   };
 
   // 参数调整
@@ -474,41 +561,72 @@ export default class VFDB extends Component {
     });
   };
 
+  // 保存参数
+  saveArg = () => {
+    const {
+      tab,
+      error,
+      error2,
+      select,
+      select2,
+      columns,
+      columns2,
+      submitTxt,
+      fileState,
+      fileState2,
+      cloudFile,
+      project_id,
+      cloudFile2,
+      dataSource,
+      submitState,
+      uploadState,
+      dataSource2,
+      downloadUrl,
+      downloadUrl2,
+      uploadState2,
+      isFontweight,
+      isFontweight2,
+      plot_file_path,
+      plot_file_path2,
+      ...other
+    } = this.state;
+  };
   // 提交分析
   submitImg = () => {
-    return;
-    const { submitState, plot_file_path } = this.state;
+    const { submitState, plot_file_path, plot_file_path2 } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
     } else if (submitState) {
       return;
+    } else if (!plot_file_path) {
+      message.warning("请上传数据文件！");
+      return;
+    } else if (!plot_file_path2) {
+      message.warning("请上传分组文件！");
+      return;
     }
     this.setState({
       submitState: 1,
-      submitTxt: "分析中..."
+      submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.vfdb, {
+    handleFetchPostJson(api.ipca, {
       data_file: plot_file_path,
-      plot_param: {}
+      group_file: plot_file_path2,
+      plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
             tab: 1,
-            updateTitle: "",
-            updateState: 2,
             project_id: data.project_id
           });
-          message.success(
-            `分析任务编号：${data.project_id}, 请稍后点击"查看结果"`
-          );
         } else {
           message.error(data.message);
         }
         this.setState(
           {
-            submitTxt: "提交分析",
+            submitTxt: "提交绘图",
             submitState: data.code === 2000 ? 2 : 0
           },
           () => {
@@ -529,18 +647,42 @@ export default class VFDB extends Component {
       });
   };
 
+  // 更新
+  updateFn = () => {
+    const { project_id } = this.state;
+    handleFetchPostJson(api.ipca_update, {
+      project_id: project_id,
+      plot_param: this.saveArg()
+    })
+      .then(({ data }) => {})
+      .catch(err => {
+        message.error("更新失败！");
+      });
+  };
+
   render() {
     const {
       tab,
       error,
+      error2,
+      select,
+      select2,
       columns,
+      columns2,
       submitTxt,
+      fileState,
+      fileState2,
       dataSource,
-      sample_path,
+      dataSource2,
       uploadState,
+      uploadState2,
       submitState,
+      downloadUrl,
+      downloadUrl2,
       isFontweight,
+      isFontweight2,
       plot_file_path,
+      plot_file_path2,
 
       topArr,
       iconArr,
@@ -583,43 +725,233 @@ export default class VFDB extends Component {
       y_title_size,
       y_title_color
     } = this.state;
+
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        const arr = [".txt", ".tsv", ".csv"];
+        const strArr = file.name.split(".");
+        if (strArr.length !== 2) {
+          this.setState({
+            error: "文件名格式不正确！"
+          });
+          return false;
+        } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
+          this.setState({
+            error: "文件格式不正确！"
+          });
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.setState({
+            error: "文件最大不超过2M！"
+          });
+          return false;
+        }
+      },
+      onError: () => {
+        this.setState({
+          error: "文件上传失败！"
+        });
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(fetch.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson("plot/uploadlocal/", formData)
+                .then(({ data }) => {
+                  let stateObj = {};
+                  let disappear = {};
+                  if (data.code === 2000) {
+                    let dataObj = columnsData(data);
+                    stateObj = {
+                      submitState: 0,
+                      uploadState: true,
+                      isFontweight: true,
+                      plot_file_path2: "",
+                      error: "文件上传成功",
+                      // dataSource: dataObj.data,
+                      // columns: dataObj.columns,
+                      plot_file_path: data.file_save_path
+                    };
+                    disappear = {
+                      error: "",
+                      uploadState: false
+                    };
+                  } else {
+                    stateObj = {
+                      uploadState: false,
+                      error: data.message || "文件格式有问题，请重新上传！"
+                    };
+                  }
+                  this.setState(stateObj, () => {
+                    if (data.code !== 2000) return;
+                    timer = setTimeout(() => {
+                      this.setState(disappear);
+                    }, 3000);
+                  });
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
+            }
+          }
+        });
+      }
+    };
+
+    const uploadProps2 = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        const arr = [".txt", ".tsv", ".csv"];
+        const strArr = file.name.split(".");
+        if (strArr.length !== 2) {
+          this.setState({
+            error2: "文件名格式不正确！"
+          });
+          return false;
+        } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
+          this.setState({
+            error2: "文件格式不正确！"
+          });
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.setState({
+            error2: "文件最大不超过2M！"
+          });
+          return false;
+        }
+      },
+      onError: () => {
+        this.setState({
+          error2: "文件上传失败"
+        });
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(fetch.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson("plot/uploadlocal/", formData)
+                .then(({ data }) => {
+                  let stateObj = {};
+                  let disappear = {};
+                  if (data.code === 2000) {
+                    let groupObj = columnsData(data);
+                    stateObj = {
+                      submitState: 0,
+                      uploadState2: true,
+                      isFontweight2: true,
+                      error2: "文件上传成功",
+                      // columns2: groupObj.columns,
+                      // dataSource2: groupObj.data,
+                      plot_file_path2: data.file_save_path
+                    };
+                    disappear = {
+                      error2: "",
+                      uploadState2: false
+                    };
+                  } else {
+                    stateObj = {
+                      uploadState2: false,
+                      error2: data.message || "文件格式有问题，请重新上传！"
+                    };
+                  }
+                  this.setState(stateObj, () => {
+                    if (data.code !== 2000) return;
+                    timer = setTimeout(() => {
+                      this.setState(disappear);
+                    }, 3000);
+                  });
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
+            }
+          }
+        });
+      }
+    };
     return (
       <div className="plot">
         <div className="plot-content">
           <div className="plot-content-item1">
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="VFDB数据库注释"
+              title="交互二维PCA图"
               helpTitle="查看帮助"
               helpBool={true}
             />
             {/* 表格数据 */}
-            <div className="plot-content-img-box"></div>
+            <div className="plot-content-img-box">
+              <div
+                className="pc-img-box-svg"
+                style={{
+                  position: "absolute",
+                  top: 40,
+                  width: "100%",
+                  height: "calc(100% - 40px)",
+                  minHeight: 480,
+                  overflow: "auto",
+                  background: "red"
+                }}
+              ></div>
+            </div>
           </div>
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            {/* 文件上传 */}
-            <FileUploadComponent
+
+            {/* 上传+表格+提交按钮 */}
+            <Uploadfile
               tab={tab}
               error={error}
-              file_type="txt"
+              select={select}
               columns={columns}
-              textareaHide={true}
+              data={dataSource}
               submitTxt={submitTxt}
-              tooltipVisible={true}
+              fileState={fileState}
               fileTab={this.fileTab}
-              dataSource={dataSource}
               uploadState={uploadState}
-              sample_path={sample_path}
+              downloadUrl={downloadUrl}
+              uploadProps={uploadProps}
               submitState={submitState}
-              dataSourceTitle="数据预览"
               submitImg={this.submitImg}
               isFontweight={isFontweight}
+              showUpload={this.showUpload}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-              tooltipTxt="下框仅展示部分上传数据"
+              /*********** 
+               这是分割线
+                
+                *************/
+              error2={error2}
+              select2={select2}
+              columns2={columns2}
+              data2={dataSource2}
+              fileState2={fileState2}
+              fileTab2={this.fileTab2}
+              downloadUrl2={downloadUrl2}
+              uploadState2={uploadState2}
+              uploadProps2={uploadProps2}
+              isFontweight2={isFontweight2}
+              showUpload2={this.showUpload2}
+              plot_file_path2={plot_file_path2}
             />
+
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse
@@ -844,7 +1176,7 @@ export default class VFDB extends Component {
                     colorBg={y_title_color}
                     sizeValue={y_title_size}
                     familyValue={y_title_font}
-                    cocolorClass="yAxis-set-title-color"
+                    colorClass="yAxis-set-title-color"
                     inputChange={e =>
                       this.inputChange(e.target.value, "y_title")
                     }
