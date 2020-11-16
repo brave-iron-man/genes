@@ -50,6 +50,8 @@ import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 const { Panel } = Collapse;
 let timer = null;
+let timerResize = null;
+let timerInput = null;
 const addLine = {
   PC1_PC2: "PC2_PC1",
   PC2_PC3: "PC3_PC2",
@@ -219,6 +221,7 @@ export default class VFDB extends Component {
     } else {
       this.sampleFn("default");
     }
+    $(window).bind("resize", this.resizeFn);
   }
 
   componentDidUpdate() {
@@ -253,8 +256,30 @@ export default class VFDB extends Component {
 
   componentWillUnmount() {
     clearTimeout(timer);
+    clearTimeout(timerInput);
+    clearTimeout(timerResize);
+    $(window).unbind("resize", this.resizeFn);
     sessionStorage.removeItem("intPlanarPCA");
   }
+  resizeFn = () => {
+    this.setState({
+      update: true,
+      width: this.container.clientWidth,
+      height: this.container.clientHeight - 20
+    });
+    clearTimeout(this.timer);
+    timerResize = setTimeout(() => {
+      clearTimeout(this.timer);
+      if (this.state.update) {
+        if (!d3.select(".svg-pca").empty()) {
+          this.chartUpdate();
+        }
+      }
+      this.setState({
+        update: false
+      });
+    }, 1000);
+  };
 
   // 数据格式转换
   dataTransform = data => {
@@ -296,7 +321,8 @@ export default class VFDB extends Component {
     let { checkedArr, iconArr } = this.state;
     obj.list.forEach((item, index) => {
       groupIndex[item.group] = index;
-      symbolObj[item.group] = d3.symbolCircle;
+      symbolObj[item.group] = "circle";
+      // symbolObj[item.group] = d3.symbolCircle;
       legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
       topArr.push({
         input: 0,
@@ -903,7 +929,7 @@ export default class VFDB extends Component {
       d3
         .symbol()
         .type((d, i) => {
-          return symbolObj[d.group];
+          return symbolIcon[symbolObj[d.group]];
         })
         .size(90)
     );
@@ -918,7 +944,7 @@ export default class VFDB extends Component {
         d3
           .symbol()
           .type((d, i) => {
-            return symbolObj[d.group];
+            return symbolIcon[symbolObj[d.group]];
           })
           .size(90)
       )
@@ -1045,7 +1071,7 @@ export default class VFDB extends Component {
         d3
           .symbol()
           .type((d, i) => {
-            return symbolObj[d.group];
+            return symbolIcon[symbolObj[d.group]];
           })
           .size(realR[dotSize])
       )
@@ -1073,7 +1099,7 @@ export default class VFDB extends Component {
         d3
           .symbol()
           .type((d, i) => {
-            return symbolObj[d.group];
+            return symbolIcon[symbolObj[d.group]];
           })
           // .size(50)
           .size(realR[dotSize])
@@ -1185,7 +1211,7 @@ export default class VFDB extends Component {
         d3
           .symbol()
           .type((d, i) => {
-            return symbolObj[d.group];
+            return symbolIcon[symbolObj[d.group]];
           })
           .size(realR[dotSize])
       )
@@ -1772,7 +1798,6 @@ export default class VFDB extends Component {
 
     // 图例
     let legend = svg.append("g").attr("class", "legend-pca");
-    // .attr("transform", "translate(0, 17)");
     this.legendFn();
     this.symbolFn();
     this.xAxisStyle();
@@ -1781,7 +1806,7 @@ export default class VFDB extends Component {
     this.yAxisTitle();
     this.themeTitle();
 
-    // symbol mouseover、mouseout
+    // // symbol mouseover、mouseout
     this.mouseClick();
   };
 
@@ -1899,7 +1924,8 @@ export default class VFDB extends Component {
     } else if (type === "selectRightValue") {
       d3.selectAll(groupClass).attr("d", d3.symbol().type(symbolIcon[value]));
       d3.selectAll(symbolClass).attr("d", d3.symbol().type(symbolIcon[value]));
-      symbolObj[selectLeftValue] = symbolIcon[value];
+      symbolObj[selectLeftValue] = value;
+      // symbolObj[selectLeftValue] = symbolIcon[value];
       let index = selectLeftArr.findIndex(
         (item, index) => item.name === selectLeftValue
       );
@@ -2168,6 +2194,7 @@ export default class VFDB extends Component {
 
   // 输入框
   inputChange = (value, type) => {
+    clearTimeout(timerInput);
     const { varArr, startIndex, endIndex } = this.state;
     if (type === "main_title") {
       d3.select(".t-title-pca text").text(value);
@@ -2181,7 +2208,7 @@ export default class VFDB extends Component {
         [type]: value
       },
       () => {
-        this.updateFn();
+        timerInput = setTimeout(this.updateFn, 1000);
       }
     );
   };
