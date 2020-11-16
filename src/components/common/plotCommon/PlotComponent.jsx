@@ -1209,7 +1209,7 @@ class ThemeSetRotateComponent extends Component {
   }
 }
 
-// 图标颜色
+// 图表颜色
 class ChartColorsComponent extends Component {
   render() {
     const {
@@ -1236,7 +1236,7 @@ class ChartColorsComponent extends Component {
           className="cc-component-style-label"
           style={{ ...labelNameStyle }}
         >
-          {labelName || "图标颜色"}
+          {labelName || "图表颜色"}
         </span>
         <Select
           {...valueObj}
@@ -1266,7 +1266,7 @@ class ChartColorsComponent extends Component {
   }
 }
 
-// 图标类型
+// 图表类型
 class ChartTypeComponent extends Component {
   render() {
     const {
