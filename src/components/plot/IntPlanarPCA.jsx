@@ -3,11 +3,10 @@ import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
 
+import Uploadfile from "../common/plotCommon/Uploadfile";
 import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
-import Uploadfile from "../common/plotCommon/Uploadfile";
-import { IconFont } from "../common/IconFontComponent";
 import {
   realR,
   hoverR,
@@ -18,7 +17,8 @@ import {
   symbolIcon,
   storageDel,
   colorPrefix,
-  columnsData
+  columnsData,
+  downloadImg
 } from "../../utils/utils";
 import {
   SelectComponent,
@@ -29,6 +29,7 @@ import {
   CloudTitleComponent,
   FileUploadComponent,
   ChartColorsComponent,
+  DownloadMenuComponent,
   ThemeSetRotateComponent
 } from "./../common/plotCommon/PlotComponent";
 import {
@@ -54,7 +55,20 @@ const addLine = {
   PC2_PC3: "PC3_PC2",
   PC1_PC3: "PC3_PC1"
 };
-
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件"
+  }
+];
 const xyTwoArr = ["PC1", "PC2"];
 const numRe = /^(0?|[1-9][0-9]*)$/;
 const xyThreeArr = ["PC1", "PC2", "PC3"];
@@ -2279,6 +2293,22 @@ export default class VFDB extends Component {
     } = this.state;
     return other;
   };
+
+  downloadButton = type => {
+    const { initialData } = this.state;
+    if (!initialData.length) return;
+    let svg = document.querySelector("#svg-pca");
+    downloadImg(
+      svg,
+      "交互PCA分析",
+      type,
+      svg.clientWidth,
+      svg.clientHeight,
+      handleFetchPostJson,
+      message
+    );
+  };
+
   // 提交分析
   submitImg = () => {
     const { submitState, plot_file_path, plot_file_path2 } = this.state;
@@ -2601,6 +2631,14 @@ export default class VFDB extends Component {
             />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
+              <DownloadMenuComponent
+                downloadStyle={{
+                  top: 10,
+                  right: 15
+                }}
+                downloadArr={downloadArr}
+                downloadButton={this.downloadButton}
+              />
               <div
                 id="pc-img-box-svg"
                 className="pc-img-box-svg"

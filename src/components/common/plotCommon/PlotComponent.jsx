@@ -867,7 +867,7 @@ const CloudUpdateComponent = props => {
 
 // 云图汇下载按钮组件
 const DownloadMenuComponent = props => {
-  const { downloadArr, downloadClass, downloadButton } = props;
+  const { downloadArr, downloadClass, downloadStyle, downloadButton } = props;
   const downMenu = (
     <Menu>
       {downloadArr.map((item, index) => (
@@ -879,6 +879,7 @@ const DownloadMenuComponent = props => {
   );
   return (
     <div
+      style={{ ...downloadStyle }}
       className={`download-menu-component-style ${
         downloadClass ? downloadClass : ""
       }`}
