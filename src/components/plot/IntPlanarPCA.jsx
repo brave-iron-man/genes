@@ -2024,7 +2024,7 @@ export default class VFDB extends Component {
   };
 
   // 图表样式
-  checkboxChartChange = (value, index) => {
+  checkboxChartChange = (checked, index) => {
     let { checkedArr, initialData } = this.state;
     checkedArr[index].checked = checked;
     if (!index) {
