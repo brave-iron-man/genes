@@ -2413,7 +2413,14 @@ export default class VFDB extends Component {
       project_id: project_id,
       plot_param: this.saveArg()
     })
-      .then(({ data }) => {})
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          sessionStorage.setItem(
+            "intPlanarPCA",
+            JSON.stringify(this.state)
+          );
+        } 
+      })
       .catch(err => {
         message.error("更新失败！");
       });
