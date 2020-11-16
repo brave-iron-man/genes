@@ -203,13 +203,13 @@ class CcaAnalysis extends Component {
         {
           icon: "icon-g_scatter_plot",
           iconActive: "icon-scatter_plot1",
-          name: "散点图",
-          disabled: false
+          name: "散点图"
         },
         {
           icon: "icon-g_group_connection",
           iconActive: "icon-group_connection",
-          name: "按组连线"
+          name: "按组连线",
+          disabled: false
         },
         {
           icon: "icon-g_confidence_ellipse",
@@ -218,7 +218,7 @@ class CcaAnalysis extends Component {
           disabled: false
         }
       ],
-      selected: [false, true, false],
+      selected: [true, false, false],
 
       timer: null, //定时器
       downloadArr: [
@@ -264,7 +264,7 @@ class CcaAnalysis extends Component {
     if (storageFn("CCAplot")) {
       const plot = JSON.parse(storageFn("CCAplot"));
       const selected = this.state.selected;
-      const typeArr = ["hull", "none", "ellipse"];
+      const typeArr = ["none", "hull", "ellipse"];
       typeArr.forEach((item, index) => {
         if (item == plot.chartParam.plot_type) {
           selected[index] = true;
@@ -284,7 +284,8 @@ class CcaAnalysis extends Component {
         updateState: 2,
         selected: selected,
         project_id: plot.project_id,
-        is_show_species: plot.parameterParam.show_species
+        is_show_species: plot.parameterParam.show_species,
+        isFactor: !plot.parameterParam.show_factor
       });
     } else {
       if (this.props.location.state) {
@@ -385,7 +386,7 @@ class CcaAnalysis extends Component {
             }
 
             const selected = this.state.selected;
-            const typeArr = ["hull", "none", "ellipse"];
+            const typeArr = ["none", "hull", "ellipse"];
             typeArr.forEach((item, index) => {
               if (item == resource.param_data.plot_type) {
                 selected[index] = true;
@@ -397,6 +398,7 @@ class CcaAnalysis extends Component {
             this.setState(
               {
                 ...param,
+                isFactor: !param.show_factor,
                 is_show_species: resource.param_data.show_species,
                 isFontweight: true,
                 isFontweight2: true,
@@ -585,6 +587,7 @@ class CcaAnalysis extends Component {
         parameterParam["select_group"] = [...new Set(second_group)].toString();
 
         this.setState({
+          isFactor: !this.state.parameterParam.show_factor,
           plot_file_path: data.data_path,
           plot_file_path2: factor_data.factor_path,
           plot_file_path3: group_data.group_path,
@@ -802,7 +805,8 @@ class CcaAnalysis extends Component {
     }
     this.setState({
       parameterParam: parameterParam,
-      is_show_species: is_show_species
+      is_show_species: is_show_species,
+      isFactor: name === "show_factor" ? !e.target.value : this.state.isFactor
     });
   };
 
@@ -814,9 +818,9 @@ class CcaAnalysis extends Component {
     }
     selected[index] = true;
     if (index == 0) {
-      chartParam["plot_type"] = "hull";
-    } else if (index == 1) {
       chartParam["plot_type"] = "none";
+    } else if (index == 1) {
+      chartParam["plot_type"] = "hull";
     } else {
       chartParam["plot_type"] = "ellipse";
     }
@@ -1682,24 +1686,6 @@ class CcaAnalysis extends Component {
                       className="chart-style-item1"
                       style={{ width: "70px" }}
                     >
-                      显示因子
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "show_factor")}
-                        value={parameterParam.show_factor}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
-
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
                       显示样品名
                     </div>
                     <div className="chart-style-item2">
@@ -1784,12 +1770,31 @@ class CcaAnalysis extends Component {
                       className="chart-style-item1"
                       style={{ width: "70px" }}
                     >
+                      显示因子
+                    </div>
+                    <div className="chart-style-item2">
+                      <Radio.Group
+                        onChange={e => this.radioChange(e, "show_factor")}
+                        value={parameterParam.show_factor}
+                      >
+                        <Radio value={true}>是</Radio>
+                        <Radio value={false}>否</Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-style-item1"
+                      style={{ width: "70px" }}
+                    >
                       对应因子
                     </div>
                     <Checkbox
                       indeterminate={this.state.indeterminate}
                       onChange={value => this.onCheckAllChange(value, false)}
                       checked={this.state.checkAll}
+                      disabled={this.state.isFactor}
                     >
                       全部因子
                     </Checkbox>
@@ -1799,6 +1804,7 @@ class CcaAnalysis extends Component {
                       options={this.state.plainOptions}
                       value={this.state.checkedList}
                       onChange={value => this.onChange(value, false)}
+                      disabled={this.state.isFactor}
                     />
                   </div>
 

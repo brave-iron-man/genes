@@ -770,8 +770,12 @@ class ViolinPlot extends Component {
           stroke: "white"
         }
       },
+      line: {
+        stroke: "#909090" // 设置线的颜色
+      },
       tickLine: {
-        alignWithLabel: false
+        alignWithLabel: false,
+        stroke: "#909090"
       }
     });
     chart.axis("y", {
@@ -794,8 +798,13 @@ class ViolinPlot extends Component {
           fontFamily: yaxisParam.y_text_font
         }
       },
-      line: G2.Global.axis.top.line,
-      tickLine: G2.Global.axis.top.tickLine,
+      line: {
+        lineWidth: 0.5,
+        stroke: "#909090"
+      },
+      tickLine: {
+        stroke: "#909090"
+      },
       grid: null
     });
 
@@ -1152,7 +1161,7 @@ class ViolinPlot extends Component {
                       style={{ display: "flex", alignItems: "center" }}
                     >
                       <IconFont
-                        icon="icon-sharp"
+                        icon="icon-sharp1"
                         style={{
                           width: "16px",
                           height: "16px",
@@ -1176,7 +1185,7 @@ class ViolinPlot extends Component {
                         }}
                       />
                       <IconFont
-                        icon="icon-sharp1"
+                        icon="icon-smooth"
                         style={{
                           width: "16px",
                           height: "16px",

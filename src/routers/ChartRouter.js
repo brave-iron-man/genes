@@ -82,6 +82,13 @@ const AsyncViolinPlot = asyncComponent(() =>
 const AsyncKeggEnrichmentPlot = asyncComponent(() =>
   import("../components/plot/KeggEnrichmentPlot")
 );
+const AsyncGoEnrichmentPlot = asyncComponent(() =>
+  import("../components/plot/GoEnrichmentPlot")
+);
+const AsyncRadarChart = asyncComponent(() =>
+  import("../components/plot/RadarChart")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -136,6 +143,12 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncKeggEnrichmentPlot}
         />
+        <Route
+          path="/chart/goEnrichment"
+          exact
+          component={AsyncGoEnrichmentPlot}
+        />
+        <Route path="/chart/radarChart" exact component={AsyncRadarChart} />
       </Switch>
     );
   }

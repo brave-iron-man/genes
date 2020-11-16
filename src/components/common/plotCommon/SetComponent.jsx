@@ -196,7 +196,9 @@ class XaxisSet extends Component {
                   this.props.xaxisState ? " icon-active" : ""
                 }`}
               />
-              <div className="xaxis-txt">X轴设置</div>
+              <div className="xaxis-txt">
+                {this.props.isTag ? "标签设置" : "X轴设置"}
+              </div>
             </div>
           </Popover>
         ) : (
@@ -207,7 +209,9 @@ class XaxisSet extends Component {
                 this.props.xaxisState ? " icon-active" : ""
               }`}
             />
-            <div className="xaxis-txt">X轴设置</div>
+            <div className="xaxis-txt">
+              {this.props.isTag ? "标签设置" : "X轴设置"}
+            </div>
           </div>
         )}
       </li>

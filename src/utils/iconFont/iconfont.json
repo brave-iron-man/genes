@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18199448",
+      "name": "smooth",
+      "font_class": "smooth",
+      "unicode": "e767",
+      "unicode_decimal": 59239
+    },
+    {
       "icon_id": "18199213",
       "name": "sharp",
       "font_class": "sharp1",
@@ -25,13 +32,6 @@
       "font_class": "opaque",
       "unicode": "e766",
       "unicode_decimal": 59238
-    },
-    {
-      "icon_id": "18197649",
-      "name": "sharp",
-      "font_class": "sharp",
-      "unicode": "e767",
-      "unicode_decimal": 59239
     },
     {
       "icon_id": "18182440",

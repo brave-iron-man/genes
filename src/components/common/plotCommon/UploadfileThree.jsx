@@ -181,7 +181,7 @@ class UploadfileThree extends Component {
                 }}
               >
                 数据文件
-                <span
+                {/* <span
                   style={{
                     position: "absolute",
                     right: "-8px",
@@ -190,7 +190,7 @@ class UploadfileThree extends Component {
                   }}
                 >
                   *
-                </span>
+                </span> */}
               </div>
               <Input
                 value={
@@ -331,7 +331,7 @@ class UploadfileThree extends Component {
                 }}
               >
                 因子文件
-                <span
+                {/* <span
                   style={{
                     position: "absolute",
                     right: "-8px",
@@ -340,7 +340,7 @@ class UploadfileThree extends Component {
                   }}
                 >
                   *
-                </span>
+                </span> */}
               </div>
               <Input
                 value={
@@ -481,7 +481,7 @@ class UploadfileThree extends Component {
                 }}
               >
                 分组文件
-                <span
+                {/* <span
                   style={{
                     position: "absolute",
                     right: "-8px",
@@ -490,7 +490,7 @@ class UploadfileThree extends Component {
                   }}
                 >
                   *
-                </span>
+                </span> */}
               </div>
               <Input
                 value={
